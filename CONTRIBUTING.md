@@ -1,4 +1,4 @@
-# Contributing to xcr-web
+# Contributing to xcr-websites
 
 Thank you for your interest in Credits. This repository holds the Credits websites. Bug reports, reviews and
 pull requests are welcome.

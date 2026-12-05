@@ -60,10 +60,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout xcr-web
+      - name: Checkout xcr-websites
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          path: xcr-web
+          path: xcr-websites
           persist-credentials: false
 
       - name: Checkout xcr-core
@@ -86,7 +86,7 @@ jobs:
           toolchain: stable
 
       - name: Check dev-site generated blocks, crate counts & HTML lints
-        working-directory: xcr-web
+        working-directory: xcr-websites
         env:
           XCR_CORE_DIR: ../xcr-core
           XCR_GATEWAY_DIR: ../xcr-gateway
@@ -100,7 +100,7 @@ jobs:
       # main and fail if the committed pages differ, so the project site can't fall behind the
       # specification it publishes.
       - name: Check xcr-credits.org pages match xcr-core's documents
-        working-directory: xcr-web
+        working-directory: xcr-websites
         env:
           XCR_CORE_DIR: ../xcr-core
         run: |
@@ -153,7 +153,7 @@ jobs:
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::xcr-credits.${{ matrix.site }} was built and checked but not published; add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (or connect Cloudflare Workers Builds to xcr-org/xcr-web) to publish it."
+            echo "::notice::xcr-credits.${{ matrix.site }} was built and checked but not published; add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (or connect Cloudflare Workers Builds to xcr-org/xcr-websites) to publish it."
           fi
 
       - name: Publish to Cloudflare Workers

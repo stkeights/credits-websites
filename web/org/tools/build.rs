@@ -229,7 +229,7 @@ fn main() {
     let root = PathBuf::from(".");
     let core = core_root(&root);
     if !root.join("web/org").exists() {
-        eprintln!("Run this from the xcr-web repository root.");
+        eprintln!("Run this from the xcr-websites repository root.");
         std::process::exit(2);
     }
     if args.get(1).map(String::as_str) == Some("serve") {
@@ -238,7 +238,7 @@ fn main() {
         return;
     }
     if !core.join("docs/WHITEPAPER.md").exists() {
-        eprintln!("Can't find xcr-core docs/WHITEPAPER.md; set XCR_CORE_DIR or clone xcr-core alongside xcr-web.");
+        eprintln!("Can't find xcr-core docs/WHITEPAPER.md; set XCR_CORE_DIR or clone xcr-core alongside xcr-websites.");
         std::process::exit(2);
     }
     let icons = load_icons(&root.join("web/org/src/icons"));
@@ -1301,35 +1301,35 @@ mod release_probe {
         assert_eq!(
             doc_route("docs/UPGRADES.md"),
             Some("upgrades/"),
-            "xcr-web.org the upgrades document was not a page"
+            "xcr-websites.org the upgrades document was not a page"
         );
         assert_eq!(
             doc_route("docs/NOT-A-DOCUMENT.md"),
             None,
-            "xcr-web.org an unknown document was given a page"
+            "xcr-websites.org an unknown document was given a page"
         );
         let core = core_root(Path::new("."));
         let upgrades = core.join("docs/UPGRADES.md");
         assert!(
             upgrades.is_file(),
-            "xcr-web.org the upgrades document was not accepted at {}",
+            "xcr-websites.org the upgrades document was not accepted at {}",
             upgrades.display()
         );
         let text = read(&upgrades);
         assert!(
             !text.is_empty(),
-            "xcr-web.org the upgrades document was empty"
+            "xcr-websites.org the upgrades document was empty"
         );
         let missing = core.join("docs/THIS-SOURCE-IS-NOT-THERE.md");
         assert!(
             !missing.exists(),
-            "xcr-web.org the missing-source fixture exists at {}",
+            "xcr-websites.org the missing-source fixture exists at {}",
             missing.display()
         );
         let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| read(&missing)));
         assert!(
             refused.is_err(),
-            "xcr-web.org a missing source was read"
+            "xcr-websites.org a missing source was read"
         );
     }
 }

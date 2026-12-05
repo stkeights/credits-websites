@@ -2225,13 +2225,13 @@ fn paragraph_after(page: &str, from: usize) -> String {
 
 fn build(check_only: bool) {
     if !Path::new("web/dev").exists() {
-        die("run this from the xcr-web repository root");
+        die("run this from the xcr-websites repository root");
     }
     if !resolve_source_path("crates/xcr-cli/src/main.rs").exists() {
-        die("can't find xcr-core sources; set XCR_CORE_DIR or clone xcr-core alongside xcr-web");
+        die("can't find xcr-core sources; set XCR_CORE_DIR or clone xcr-core alongside xcr-websites");
     }
     if !resolve_source_path("crates/xcr-gateway/src/jsonrpc.rs").exists() {
-        die("can't find xcr-gateway sources; set XCR_GATEWAY_DIR or clone xcr-gateway alongside xcr-web");
+        die("can't find xcr-gateway sources; set XCR_GATEWAY_DIR or clone xcr-gateway alongside xcr-websites");
     }
     let mut search: Vec<SearchEntry> = Vec::new();
     let cli = parse_cli();
