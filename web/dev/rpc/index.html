@@ -83,7 +83,7 @@
 <main id="main" class="docs-main" tabindex="-1">
 <div class="prose wide">
 <h1>RPC reference</h1>
-<p class="lead">Two ways to talk to the network from code. The gateway (<code>xcr-gateway</code>) speaks JSON over HTTP and suits most integrations. Nodes (<code>xcr-node</code>) speak a compact binary protocol over UDP, which the SDK's <code>xcr-net</code> crate implements.</p>
+<p class="lead">Two ways to talk to the network from code. The gateway (<code>xcr-gateway</code>) speaks JSON over HTTP and suits most integrations. Nodes (<code>xcr-node</code>) speak a compact binary protocol over UDP, which the SDK's <code>xcr-net-link</code> crate implements.</p>
 <p>There are no public RPC endpoints yet: run a gateway against a node you trust, or your own node. Everything on this page is generated from the source.</p>
 
 <h2 id="jsonrpc">Gateway JSON-RPC</h2>
@@ -188,9 +188,9 @@
 <!-- /gen:rpc-http -->
 
 <h2 id="node">Node RPC</h2>
-<p>Nodes answer requests on their UDP port (9501 on the practice network, 9500 on mainnet, 9400 for <code>xcr-node daemon</code>). Each request is one <code>NodeRpcRequest</code>, encoded as a one-byte tag followed by its fields, inside the transport's frame; the node replies with one <code>NodeRpcResponse</code>. Use <code>xcr_net::rpc_call</code> rather than building packets by hand:</p>
+<p>Nodes answer requests on their UDP port (9501 on the practice network, 9500 on mainnet, 9400 for <code>xcr-node daemon</code>). Each request is one <code>NodeRpcRequest</code>, encoded as a one-byte tag followed by its fields, inside the transport's frame; the node replies with one <code>NodeRpcResponse</code>. Use <code>xcr_net_link::rpc_call</code> rather than building packets by hand:</p>
 <div class="code-block"><span class="code-title">Rust</span><pre><code>use std::time::Duration;
-use xcr_net::{NodeRpcRequest, NodeRpcResponse, rpc_call};
+use xcr_net_link::{NodeRpcRequest, NodeRpcResponse, rpc_call};
 
 let node = "203.0.113.7:9501".parse()?; // any node on the network
 match rpc_call(node, &amp;NodeRpcRequest::GetNetworkTelemetry, Duration::from_secs(2))? {
@@ -199,10 +199,10 @@ match rpc_call(node, &amp;NodeRpcRequest::GetNetworkTelemetry, Duration::from_se
     }
     other =&gt; println!("unexpected reply: {other:?}"),
 }</code></pre></div>
-<p><code>xcr-net</code> is licensed under Apache-2.0, like every crate in <code>xcr-core</code>; see <a href="../sdk/#licence">Licence</a>.</p>
+<p><code>xcr-net-link</code> is licensed under Apache-2.0, like every crate in <code>xcr-core</code>; see <a href="../sdk/#licence">Licence</a>.</p>
 <h3 id="node-requests">Requests</h3>
 <!-- gen:rpc-node-requests -->
-<p class="ref-count">122 request types in <code>xcr_net::NodeRpcRequest</code>.</p>
+<p class="ref-count">122 request types in <code>xcr_net_link::NodeRpcRequest</code>.</p>
 <div class="table-scroll"><table class="ref-table">
 <thead><tr><th scope="col">Tag</th><th scope="col">Message</th><th scope="col">Fields</th></tr></thead>
 <tbody>
@@ -333,7 +333,7 @@ match rpc_call(node, &amp;NodeRpcRequest::GetNetworkTelemetry, Duration::from_se
 <!-- /gen:rpc-node-requests -->
 <h3 id="node-responses">Responses</h3>
 <!-- gen:rpc-node-responses -->
-<p class="ref-count">49 response types in <code>xcr_net::NodeRpcResponse</code>.</p>
+<p class="ref-count">49 response types in <code>xcr_net_link::NodeRpcResponse</code>.</p>
 <div class="table-scroll"><table class="ref-table">
 <thead><tr><th scope="col">Tag</th><th scope="col">Message</th><th scope="col">Fields</th></tr></thead>
 <tbody>

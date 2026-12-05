@@ -1547,13 +1547,13 @@ fn parse_enum(src: &str, name: &str, table: &str) -> Vec<Variant> {
 
 fn gen_node_rpc(search: &mut Vec<SearchEntry>) -> (String, String) {
     // The enums live in `rpc.rs`; the tag numbers live in the message tables.
-    let src = read("crates/xcr-wire/src/rpc.rs");
+    let src = read("crates/xcr-net-protocol/src/rpc.rs");
     let mut tables = Vec::new();
     for (name, label) in [("NodeRpcRequest", "request"), ("NodeRpcResponse", "response")] {
-        let table = read(&format!("crates/xcr-wire/src/rpc/{label}_table.rs"));
+        let table = read(&format!("crates/xcr-net-protocol/src/rpc/{label}_table.rs"));
         let vs = parse_enum(&src, name, &table);
         let mut html = String::new();
-        let _ = writeln!(html, "<p class=\"ref-count\">{} {label} types in <code>xcr_net::{name}</code>.</p>", vs.len());
+        let _ = writeln!(html, "<p class=\"ref-count\">{} {label} types in <code>xcr_net_link::{name}</code>.</p>", vs.len());
         html.push_str("<div class=\"table-scroll\"><table class=\"ref-table\">\n<thead><tr><th scope=\"col\">Tag</th><th scope=\"col\">Message</th><th scope=\"col\">Fields</th></tr></thead>\n<tbody>\n");
         for v in &vs {
             let fields: Vec<String> = v

@@ -102,7 +102,7 @@ fn main() {
         .with_invoice("ORDER-1001");
     println!("{}", request.to_uri()); // xcr:@coffee.xcr?chips=495&amp;inv=ORDER-1001
 }</code></pre></div>
-<p>More examples are on <a href="../accept-payments/">Accept payments</a>. The SDK builds and checks things on the device; to send them, talk to a node with <a href="../rpc/#node"><code>xcr-net</code></a> or a gateway's <a href="../rpc/#jsonrpc">JSON-RPC</a>.</p>
+<p>More examples are on <a href="../accept-payments/">Accept payments</a>. The SDK builds and checks things on the device; to send them, talk to a node with <a href="../rpc/#node"><code>xcr-net-link</code></a> or a gateway's <a href="../rpc/#jsonrpc">JSON-RPC</a>.</p>
 
 <h2 id="amounts">Amounts</h2>
 <p>Amounts are <code>xcr_types::Amount</code>, a whole number of bits: 1 XCR = 100 chips = 1,000,000 bits. <code>parse_decimal_xcr("4.95")</code> reads decimal XCR, and <code>Amount::from_chips</code>, <code>from_credits</code> (whole XCR) and <code>from_bits</code> build them from integers. Never use floating point for money.</p>

@@ -219,7 +219,7 @@
 <article class="ref-item" id="NODE_RELEASE_CHUNK_BYTES">
 <h3><code>xcr_sdk::NODE_RELEASE_CHUNK_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const NODE_RELEASE_CHUNK_BYTES: usize</code></pre>
-<p>Size of each P2P-streamed binary chunk (<code>32 KiB</code>, comfortably inside <code>xcr-net</code>'s <code>128 KiB</code> QUIC-UDP transport datagram reassembler).</p>
+<p>Size of each P2P-streamed binary chunk (<code>32 KiB</code>, comfortably inside <code>xcr-net-link</code>'s <code>128 KiB</code> QUIC-UDP transport datagram reassembler).</p>
 </article>
 <article class="ref-item" id="MAX_NODE_RELEASE_BINARY_BYTES">
 <h3><code>xcr_sdk::MAX_NODE_RELEASE_BINARY_BYTES</code> <span class="chip">const</span></h3>
@@ -229,7 +229,7 @@
 <article class="ref-item" id="MAX_NODE_RELEASE_MANIFEST_BYTES">
 <h3><code>xcr_sdk::MAX_NODE_RELEASE_MANIFEST_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_NODE_RELEASE_MANIFEST_BYTES: usize</code></pre>
-<p>Maximum serialized manifest text bytes accepted over P2P gossip (<code>88 KiB</code>, the same bound as <code>xcr_net::MAX_RELEASE_MANIFEST_WIRE_BYTES</code>, so a manifest and one chunk share a packet).</p>
+<p>Maximum serialized manifest text bytes accepted over P2P gossip (<code>88 KiB</code>, the same bound as <code>xcr_net_link::MAX_RELEASE_MANIFEST_WIRE_BYTES</code>, so a manifest and one chunk share a packet).</p>
 </article>
 <article class="ref-item" id="FOUNDER_RELEASE_KEY_SUNSET_EPOCHS">
 <h3><code>xcr_sdk::FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code> <span class="chip">const</span></h3>
