@@ -1289,3 +1289,47 @@ fn serve(webroot: &Path, port: u16) {
         }
     }
 }
+
+#[cfg(test)]
+mod release_probe {
+    use super::*;
+
+    /// The upgrades document is a page. A source that is not there is refused.
+    /// This does not write HTML.
+    #[test]
+    fn the_release_probe_passes() {
+        assert_eq!(
+            doc_route("docs/UPGRADES.md"),
+            Some("upgrades/"),
+            "xcr-web.org the upgrades document was not a page"
+        );
+        assert_eq!(
+            doc_route("docs/NOT-A-DOCUMENT.md"),
+            None,
+            "xcr-web.org an unknown document was given a page"
+        );
+        let core = core_root(Path::new("."));
+        let upgrades = core.join("docs/UPGRADES.md");
+        assert!(
+            upgrades.is_file(),
+            "xcr-web.org the upgrades document was not accepted at {}",
+            upgrades.display()
+        );
+        let text = read(&upgrades);
+        assert!(
+            !text.is_empty(),
+            "xcr-web.org the upgrades document was empty"
+        );
+        let missing = core.join("docs/THIS-SOURCE-IS-NOT-THERE.md");
+        assert!(
+            !missing.exists(),
+            "xcr-web.org the missing-source fixture exists at {}",
+            missing.display()
+        );
+        let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| read(&missing)));
+        assert!(
+            refused.is_err(),
+            "xcr-web.org a missing source was read"
+        );
+    }
+}

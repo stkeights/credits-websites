@@ -43,8 +43,6 @@
 // never shown, and text only ever reaches the page through textContent.
 (function () {
   "use strict";
-  var card = document.querySelector("[data-pay]");
-  if (!card) return;
   var $ = function (name) { return document.querySelector("[data-pay-" + name + "]"); };
 
   var MAX_LINK = 8192;
@@ -82,7 +80,7 @@
 
   // The kinds of recipient the app recognises, in the words the app uses.
   function recipientKind(to) {
-    if (/^address/private:[0-9a-f]{64,}$/i.test(to)) return "Private address";
+    if (/^address\/private:[0-9a-f]{64,}$/i.test(to)) return "Private address";
     if (/^xcrsid1_[0-9a-f]{64}$/i.test(to)) return "Private address (short code)";
     if (/^address:[0-9a-f]{12,72}$/i.test(to) || /^[0-9a-f]{64}$/i.test(to)) return "Public address";
     if (/^@?[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+(:[0-9]{1,5})?$/i.test(to) ||
@@ -152,6 +150,16 @@
     out.uri = "xcr:" + body;
     return out;
   }
+
+  // Node's release check calls parse directly. A browser loads this file as a classic
+  // script, where `module` is absent, and then draws the page.
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { parse: parse };
+    return;
+  }
+
+  var card = document.querySelector("[data-pay]");
+  if (!card) return;
 
   function show() {
     $("loading").hidden = true;
