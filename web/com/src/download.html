@@ -21,7 +21,7 @@ nav: download
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
         <h2 id="computer">For your computer</h2>
-        <p class="lead-muted">The windowed desktop is not the launch release. Linux is published first, then Windows. Each release is published on <a href="https://github.com/xcr-org/xcr-desktop/releases">GitHub Releases</a> with its checksums. If a download link doesn't work, that step hasn't been published yet.</p>
+        <p class="lead-muted">There is no published executable. Build the text wallet and the text node from <a href="https://github.com/xcr-org/xcr-core">xcr-core</a>, <a href="https://github.com/xcr-org/xcr-tui">xcr-tui</a>, and <a href="https://github.com/xcr-org/xcr-tui-linux">xcr-tui-linux</a> or <a href="https://github.com/xcr-org/xcr-tui-windows">xcr-tui-windows</a>. The steps are in <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/GETTING_STARTED.md">Getting started</a>.</p>
         <div class="download-shot"><figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="{{root}}img/desktop-home-light.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="{{root}}img/desktop-home-dark.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure></div>
         <div class="grid grid-3 platform-grid">
           <article class="card platform-card" id="windows" data-name="Windows" data-summary="Credits Desktop for Windows 10 and 11 (64-bit).">
@@ -34,12 +34,14 @@ nav: download
             <p class="needs">{{i:desktop}}Windows 10 or 11, 64-bit (x86-64)</p>
             <div class="install">
               <p class="install-label">Or install with Start menu shortcuts and the <code>xcr-cli</code> command line tool, in PowerShell: download the installer, check it with the <a href="https://cli.github.com">GitHub CLI</a>, read it, then run it.</p>
-              <pre class="cmd"><code>irm https://github.com/xcr-org/xcr-desktop/releases/latest/download/install-desktop.ps1 -OutFile install-desktop.ps1
-gh attestation verify install-desktop.ps1 --repo xcr-org/xcr-desktop
-powershell -ExecutionPolicy Bypass -File .\install-desktop.ps1 -RequireAttestation</code></pre>
+              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-core.git
+git clone https://github.com/xcr-org/xcr-tui.git
+git clone https://github.com/xcr-org/xcr-tui-windows.git
+cd xcr-tui-windows
+powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" data-primary data-label="Download for Windows" href="https://github.com/xcr-org/xcr-desktop/releases/latest/download/xcr-desktop-windows-x86_64.exe">{{i:download-simple}}Download for Windows</a>
+              <a class="btn btn-primary" data-primary data-label="Build for Windows" href="https://github.com/xcr-org/xcr-tui-windows">{{i:download-simple}}Build for Windows</a>
               <a class="check-link" href="#check">How to check the download</a>
             </div>
           </article>
@@ -68,12 +70,14 @@ powershell -ExecutionPolicy Bypass -File .\install-desktop.ps1 -RequireAttestati
             <p class="needs">{{i:desktop}}Linux x86-64, X11 or Wayland</p>
             <div class="install">
               <p class="install-label">Or install from a terminal: download the installer, check it with the <a href="https://cli.github.com">GitHub CLI</a>, read it, then run it.</p>
-              <pre class="cmd"><code>curl --proto '=https' --tlsv1.2 -fsSLO https://github.com/xcr-org/xcr-desktop/releases/latest/download/install-desktop.sh
-gh attestation verify install-desktop.sh --repo xcr-org/xcr-desktop
-XCR_REQUIRE_ATTESTATION=1 bash install-desktop.sh</code></pre>
+              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-core.git
+git clone https://github.com/xcr-org/xcr-tui.git
+git clone https://github.com/xcr-org/xcr-tui-linux.git
+cd xcr-tui-linux
+sh install.sh</code></pre>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" data-primary data-label="Download for Linux" href="https://github.com/xcr-org/xcr-desktop/releases/latest/download/xcr-desktop-linux-x86_64">{{i:download-simple}}Download for Linux</a>
+              <a class="btn btn-primary" data-primary data-label="Build for Linux" href="https://github.com/xcr-org/xcr-tui-linux">{{i:download-simple}}Build for Linux</a>
               <a class="check-link" href="#check">How to check the download</a>
             </div>
           </article>
@@ -129,7 +133,7 @@ XCR_REQUIRE_ATTESTATION=1 bash install-desktop.sh</code></pre>
             <p>A checksum is a fingerprint of the file. If even one byte were changed, it would be completely different.</p>
             <p class="mb-0"><strong>Windows</strong>, in PowerShell, in the folder you saved it to:</p>
             <pre class="cmd"><code>Get-FileHash .\xcr-desktop-windows-x86_64.exe -Algorithm SHA256</code></pre>
-            <p>Compare the printed SHA-256 against <code>SHA256SUMS.txt</code> on the <a href="https://github.com/xcr-org/xcr-desktop/releases/latest">latest release</a> and the <code>windows_x86_64_sha256</code> line of the <a href="https://raw.githubusercontent.com/xcr-org/xcr-desktop/desktop-binaries/desktop-update.manifest">signed release manifest</a>. PowerShell prints it in capitals; that's the same value.</p>
+            <p>There is no published executable and no binaries branch. Build the text apps from source, as above. PowerShell prints a hash in capitals; that's the same value as lowercase.</p>
             <p class="mb-0">On Linux, in the folder that holds the download and <code>SHA256SUMS.txt</code>: <code>sha256sum -c SHA256SUMS.txt --ignore-missing</code>.</p>
           </div>
           <div>
