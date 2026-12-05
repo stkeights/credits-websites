@@ -158,7 +158,7 @@ const CLI_GROUPS: &[(&str, &str, &str)] = &[
     ("assets", "Tokens, names, deeds and endorsements", "Things issued and held on Credits."),
     ("together", "Together", "Held payments, drops, group pledges, burns and polls."),
     ("keys", "Keys, checks and contracts", "Limited and restricted keys, pre-signed and cold transfers, checks, subscriptions, channels and scripts."),
-    ("chains", "Other chains", "Atomic swaps with Bitcoin, Lightning and other coins."),
+    ("chains", "Other chains", "Atomic swaps with Bitcoin and Lightning."),
     ("node", "Network and node", "Ask a node about the network, or control your own node."),
     ("maint", "Maintainers and testing", "Release signing and tools for testing your own network."),
 ];
@@ -459,7 +459,7 @@ const SDK_MODULES: &[(&str, &str)] = &[
     ("held_payments_and_drops", "Held payments, drops and burn receipts."),
     ("hex", "Hex encoding and decoding."),
     ("history", "The wallet's encrypted activity log, and the tax CSV built from it."),
-    ("htlc_offers", "Hash-locked escrows and swap offers for atomic swaps with other coins."),
+    ("htlc_offers", "Hash-locked escrows and swap offers for atomic swaps with Bitcoin and Lightning."),
     ("keystore", "Password-encrypted wallet files (<code>XCRENC03</code> / <code>XCRENC01</code>) and seeds that wipe themselves from memory."),
     ("lanes_and_bundles", "Payment lanes (several payers from one wallet at once) and bundles."),
     ("legacy_and_vault", "On-chain Safety Vault digests, multi-recipient stealth-blinded Heartbeat Legacy Splits and ML-KEM-768 512-byte encrypted personal messages."),
