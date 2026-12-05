@@ -1205,12 +1205,12 @@
 </article>
 <article class="ref-item" id="cmd-node-release-sign">
 <h3><code>node-release-sign</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
-<p>Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. For maintainers.</p>
+<p>Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. Runs <code>xcr-node --release-suite</code> on each binary first, including an accept and a refuse for each internal component and every decision the kernel makes, and signs nothing if it fails. For maintainers.</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--bundle &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--query &lt;text&gt;</code> <code>--param &lt;text&gt;</code> <code>--value &lt;number&gt;</code> <code>--grace-days &lt;days&gt;</code> <code>--manifest &lt;file&gt;</code> <code>--target &lt;platform&gt;</code> <code>--protocol-version &lt;number&gt;</code> <code>--required-by-epoch &lt;number&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-node-release-signal">
 <h3><code>node-release-signal</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
-<p>As a miner: signals that you rebuilt a node release from its source (<code>--manifest</code>, <code>--source-tree-root</code>, <code>--toolchain-digest</code>) and got the same binaries, signed with your node's share key (<code>--data-dir</code>). After the Phase 2 handover a release installs only when 85% of compute has signalled for it. Pass the signal to your node with <code>node-release-seed --manifest</code>.</p>
+<p>As a miner: signals that you rebuilt an updated version of the node from its source (<code>--manifest</code>, <code>--source-tree-root</code>, <code>--toolchain-digest</code>) and got the same binaries, signed with your node's share key (<code>--data-dir</code>). While the compute a node has seen is too small or too concentrated, compute cannot veto a signed update. Once the window is full and broad, an update installs only when 85% of compute has signalled for one rebuilt source. Pass the signal to your node with <code>node-release-seed --manifest</code>.</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--out &lt;file&gt;</code> <code>--data-dir &lt;text&gt;</code> <code>--source-tree-root &lt;text&gt;</code> <code>--toolchain-digest &lt;text&gt;</code> <code>--manifest &lt;file&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-node-release-seed">
