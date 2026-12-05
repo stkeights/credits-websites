@@ -60,7 +60,7 @@
           <h3>Mainnet genesis</h3>
           <div class="card">
             <p>Epoch 0 of <code>xcr-mainnet-2027</code>. Mainnet opens on 1 January 2027 at 00:00 UTC, or earlier if the network is ready. Until then, mainnet nodes wait in standby so no work can be done ahead of time. At launch, the first Bitcoin block mined at or after the launch time seeds the first epoch, with circulating supply at exactly zero. Until that moment, anything live is the practice network.</p>
-            <p>At launch, Credits ships as nodes (<code>xcr-node</code> for Linux), Credits Desktop for Windows and Linux, and the command-line tools for Windows and Linux. Fewer platforms at the start means a sooner launch, and nobody relies on an app that hasn&#39;t been fully tested.</p>
+            <p>At launch, Credits publishes the node (<code>xcr-node</code> for Linux) and a small command-line wallet for Linux and Windows: make or restore a wallet, see the balance, send, receive, and talk to a node. The windowed desktop follows, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it.</p>
           </div>
         </div>
       </li>
@@ -68,9 +68,9 @@
         <span class="icon-tile">{{icon:device-mobile}}</span>
         <div>
           <div class="when">After launch, no date given</div>
-          <h3>Credits for Mac, iPhone and Android <span class="chip">{{icon:clock}}Coming soon</span></h3>
+          <h3>The windowed app, then Android, then Apple <span class="chip">{{icon:clock}}After launch</span></h3>
           <div class="card">
-            <p>The apps for macOS, iPhone and iPad, and Android are built in the open and keep gaining features alongside the desktop app, but they are not released until each has been fully tested. Developers can build them from source today: <a href="https://github.com/xcr-org/xcr-desktop">xcr-desktop</a> (macOS), <a href="https://github.com/xcr-org/xcr-ios">xcr-ios</a> and <a href="https://github.com/xcr-org/xcr-android">xcr-android</a>.</p>
+            <p>The windowed desktop is published after the command-line launch, Linux first and then Windows, with a gap between them. Android follows those. Mac, iPhone and iPad are last, and they are looked at together. The source stays public: <a href="https://github.com/xcr-org/xcr-desktop">xcr-desktop</a>, <a href="https://github.com/xcr-org/xcr-android">xcr-android</a> and <a href="https://github.com/xcr-org/xcr-ios">xcr-ios</a>.</p>
           </div>
         </div>
       </li>
@@ -135,8 +135,8 @@
           <tr><td><a href="{{root}}upgrades/#6-what-mainnet-doesnt-have-coin-weighted-parameter-voting">Advisory polls</a></td><td><span class="chip">{{icon:info}}Practice network only</span></td><td>Results are never applied on any network. Mainnet refuses them.</td></tr>
           <tr><td><a href="{{root}}upgrades/#9-status">Signed desktop and node update manifests</a></td><td><span class="chip success">{{icon:check-circle}}Done</span></td><td>Desktop, node and <code>xcr-cli release-verify</code> require a classical and a post-quantum signature. The post-quantum release key must be pinned before the next release.</td></tr>
           <tr><td><a href="{{root}}security/#4-verifying-the-code">External audit</a></td><td><span class="chip warning">{{icon:clock}}Not done yet</span></td><td>Recommended as value on mainnet grows.</td></tr>
-          <tr><td><a href="https://xcr-credits.com/download/">Apps at launch</a></td><td><span class="chip success">{{icon:check-circle}}Ready</span></td><td>Nodes on Linux; Credits Desktop and the command-line tools on Windows and Linux.</td></tr>
-          <tr><td><a href="https://xcr-credits.com/download/">Credits for Mac, iPhone and Android</a></td><td><span class="chip">{{icon:clock}}Coming soon</span></td><td>Built in the open; released once fully tested.</td></tr>
+          <tr><td><a href="https://xcr-credits.com/download/">Apps at launch</a></td><td><span class="chip success">{{icon:check-circle}}Ready</span></td><td>The node on Linux, and a small command-line wallet on Linux and Windows.</td></tr>
+          <tr><td><a href="https://xcr-credits.com/download/">Windowed desktop, Android, then Apple</a></td><td><span class="chip">{{icon:clock}}After launch</span></td><td>Linux desktop, then Windows desktop, then Android, then Mac and iPhone and iPad, with a gap between each.</td></tr>
           <tr><td><a href="{{root}}security/#3-threats-and-mitigations">Catch-up sync verification</a></td><td><span class="chip success">{{icon:check-circle}}Done</span></td><td>Sync chunks are checked against ledger state roots and compute-share proofs; peers that don't match are rejected.</td></tr>
         </tbody>
       </table>

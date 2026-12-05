@@ -1,13 +1,13 @@
 path: download/index.html
 title: Download
-description: Download Credits Desktop for Windows and Linux and check your download. Credits for Mac, iPhone and Android is coming soon.
+description: At launch, the node for Linux and a small command-line wallet for Linux and Windows. The windowed desktop follows, then Android, then Mac and iPhone.
 nav: download
 ---
     <div class="page-head">
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">Download</li></ol></nav>
         <h1>Get Credits</h1>
-        <p class="lead">Credits Desktop runs on Windows and Linux, on the practice network today. Mainnet opens on 1 January 2027, or earlier if the network is ready. Credits for Mac, iPhone and Android is coming soon: we&#39;re releasing it once it has been fully tested, so you never rely on an app that isn&#39;t ready.</p>
+        <p class="lead">At launch, Credits publishes the node for Linux and a small command-line wallet for Linux and Windows. The windowed desktop follows, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
         <div class="detect" id="detect" aria-live="polite">
           <div>
             <p class="detect-title" data-detect-title>Choose your device below</p>
@@ -21,7 +21,7 @@ nav: download
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
         <h2 id="computer">For your computer</h2>
-        <p class="lead-muted">Credits Desktop: the wallet, trading, the Safety Vault, and earning by helping run the network. Each release is published on <a href="https://github.com/xcr-org/xcr-desktop/releases">GitHub Releases</a> with its checksums. If a download link doesn't work, that release hasn't been published yet; check the releases page.</p>
+        <p class="lead-muted">The windowed desktop is not the launch release. Linux is published first, then Windows. Each release is published on <a href="https://github.com/xcr-org/xcr-desktop/releases">GitHub Releases</a> with its checksums. If a download link doesn't work, that step hasn't been published yet.</p>
         <div class="download-shot"><figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="{{root}}img/desktop-home-light.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="{{root}}img/desktop-home-dark.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure></div>
         <div class="grid grid-3 platform-grid">
           <article class="card platform-card" id="windows" data-name="Windows" data-summary="Credits Desktop for Windows 10 and 11 (64-bit).">
@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File .\install-desktop.ps1 -RequireAttestati
             </div>
           </article>
 
-          <article class="card platform-card" id="macos" data-name="a Mac" data-summary="Credits for Mac is coming soon. For now, Credits Desktop runs on Windows and Linux.">
+          <article class="card platform-card" id="macos" data-name="a Mac" data-summary="Credits for Mac is last, with iPhone and iPad, after Android.">
             <div class="card-top">
               <span class="icon-tile">{{i:apple-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
@@ -82,9 +82,9 @@ XCR_REQUIRE_ATTESTATION=1 bash install-desktop.sh</code></pre>
 
       <section class="section tight" aria-labelledby="phone">
         <h2 id="phone">For your phone</h2>
-        <p class="lead-muted">Credits Mobile is coming soon: pay, receive, swap and use the Safety Vault on the go. It is a light wallet, so it doesn&#39;t run a node or earn in the background, and it uses the same 24 recovery words as the desktop app. We&#39;ll release it once it has been fully tested.</p>
+        <p class="lead-muted">Android follows the desktop apps, after they have been out long enough to see how people use them. iPhone and iPad are last, with Mac. The phone app is a light wallet: it does not run a node, and it uses the same 24 recovery words.</p>
         <div class="grid grid-2">
-          <article class="card platform-card" id="android" data-name="Android" data-summary="Credits for Android is coming soon. For now, Credits runs on Windows and Linux computers.">
+          <article class="card platform-card" id="android" data-name="Android" data-summary="Credits for Android follows the desktop apps, with a gap after Windows.">
             <div class="card-top">
               <span class="icon-tile">{{i:android-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
@@ -101,7 +101,7 @@ XCR_REQUIRE_ATTESTATION=1 bash install-desktop.sh</code></pre>
             </div>
           </article>
 
-          <article class="card platform-card" id="iphone" data-name="iPhone or iPad" data-summary="Credits for iPhone and iPad is coming soon. For now, Credits runs on Windows and Linux computers.">
+          <article class="card platform-card" id="iphone" data-name="iPhone or iPad" data-summary="Credits for iPhone and iPad is last, with Mac.">
             <div class="card-top">
               <span class="icon-tile">{{i:apple-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>

@@ -17,7 +17,7 @@ The shared stylesheet, fonts, theme toggle and logo live in `web/shared/`. `scri
 
 - **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the protocol (27 crates with no third-party dependencies), the node (`xcr-node`), the command-line wallet (`xcr-cli`), the SDK (`xcr-sdk`) and the specifications (`docs/`).
 - **[`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway):** the self-hosted merchant gateway (checkout, paid APIs, a loopback-only browser wallet) and the `explorer-data` snapshot that `xcr-credits.net` reads.
-- **[`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop):** Credits Desktop for Windows and Linux (macOS coming soon), released through GitHub Releases with build attestation and a signed update manifest.
+- **[`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop):** the windowed wallet, published after the command-line launch, Linux first and then Windows, with a gap between them. Mac is last, with iPhone and iPad.
 - **[`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios):** Credits for iPhone and iPad (coming soon).
 - **[`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android):** Credits for Android (coming soon).
 - **[`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui):** the shared design system (`xcr-ui`), the mobile app engine (`xcr-mobile`) and the optional multi-chain wallet (`xcr-multichain`).
