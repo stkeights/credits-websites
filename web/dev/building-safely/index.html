@@ -132,7 +132,7 @@
 </figure>
 <ul>
 <li><strong>Recovery words are the wallet.</strong> Anyone who has them controls it on every network. Keep them off servers, out of logs, out of chat and out of source control, and never ask users to type them into a web page.</li>
-<li><strong>Seal wallet files.</strong> Create them with <code>--password</code> (or <a href="../cli/#cmd-encrypt-wallet"><code>encrypt-wallet</code></a> later). The SDK keeps seeds in memory that wipes itself when dropped; don't copy seeds into ordinary strings or byte arrays.</li>
+<li><strong>Seal wallet files.</strong> Encrypt them at the hidden passphrase prompt (or with <a href="../cli/#cmd-encrypt-wallet"><code>encrypt-wallet</code></a>, or <code>--password-stdin</code> from a script; passphrases are never taken on the command line). Wallet files use two-slot Argon2id encryption (<code>XCRENC06</code>), and the SDK keeps seeds in memory that wipes itself when dropped; don't copy seeds into ordinary strings or byte arrays.</li>
 <li><strong>Keep spending keys off machines that browse the web.</strong> A gateway or bot that holds a wallet belongs on its own computer, bound to <code>127.0.0.1</code>, behind a proxy that passes only the public shop endpoints. See <a href="../accept-payments/#gateway">Run the gateway</a>.</li>
 <li><strong>Put savings behind time.</strong> Safety Vault withdrawals wait 24 hours and can be cancelled in that time. Larger amounts can need several signers with <a href="../cli/#cmd-multisig-create">multisig</a>.</li>
 </ul>
@@ -152,7 +152,7 @@
 <ul>
 <li><strong>Same code, separate keys.</strong> One recovery phrase gives different keys on mainnet, the practice network and a devnet, so a practice wallet can't spend mainnet money and a payment signed for one network can't be replayed on another.</li>
 <li><strong>Pick the network on purpose.</strong> <code>xcr-cli</code> and <code>xcr-gateway</code> default to mainnet. Pass <code>--testnet</code> (or <code>--devnet</code>) on every command while you build.</li>
-<li><strong>A devnet of your own:</strong> <code>xcr-node daemon</code> runs one node on your computer at <code>127.0.0.1:9400</code>, and <code>xcr-cli --devnet</code> talks to it. Nothing leaves your machine. See <a href="../run-a-node/#maintain">other node commands</a>.</li>
+<li><strong>A devnet of your own:</strong> <code>xcr-headless-node daemon</code> runs one node on your computer at <code>127.0.0.1:9400</code>, and <code>xcr-cli --devnet</code> talks to it. Nothing leaves your machine. See <a href="../run-a-node/#maintain">other node commands</a>.</li>
 <li><strong>Things that differ:</strong> new practice wallets start with a little practice XCR; mainnet wallets start empty. Polls exist only on the practice network. Nobody reports dollar or euro prices on the practice network yet.</li>
 </ul>
 
@@ -166,7 +166,7 @@
 <h2 id="releases">Check what you run</h2>
 <ul>
 <li>The installer checks each download against the SHA-256 checksum published with the release; do the same if you download by hand (<a href="../run-a-node/#install">example</a>). A checksum catches a damaged download but is not a signature.</li>
-<li>Credits Desktop and <code>xcr-node</code> install an update only if it carries both release signatures, classical and quantum-safe, and matches its SHA-256 checksum. <code>xcr-cli release-verify <a href="../cli/#cmd-release-verify"><code>xcr-cli release-verify</code></a> runs the same check by hand.lt;manifest<a href="../cli/#cmd-release-verify"><code>xcr-cli release-verify</code></a> runs the same check by hand.gt; <a href="../cli/#cmd-release-verify"><code>xcr-cli release-verify</code></a> runs the same check by hand.lt;file<a href="../cli/#cmd-release-verify"><code>xcr-cli release-verify</code></a> runs the same check by hand.gt;</code> runs the same check by hand.</li>
+<li>Credits Desktop and <code>xcr-headless-node</code> install an update only if it carries both release signatures, classical and quantum-safe, and matches its SHA-256 checksum. Before Mainnet's 3-of-5 release authority is pinned, automatic Mainnet node updates stay off even if requested; when enabled, a candidate node build must also keep the same constitutional rule fingerprint (<code>--constitution-report</code>) and replay the node's own recent seals to the exact same state roots (<code>--shadow-replay</code>). <code>xcr-cli release-verify &lt;manifest&gt; [binary]</code> and <code>xcr-cli node-release-verify &lt;manifest&gt; [binary]</code> (or the standalone <code>xcr-release-verify</code> tool) run the signature and hash checks by hand.</li>
 <li>Pin the SDK to a commit (<code>rev</code>) and read the changes before you move it.</li>
 </ul>
 

@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<title>xcr_sdk::family_pockets · Credits for developers</title>
-<meta name="description" content="Family Pockets: a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger.">
+<title>xcr_sdk::family_accounts · Credits for developers</title>
+<meta name="description" content="Family Accounts (shown as Family Pockets in the apps): a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../shared/credits.css">
 <link rel="stylesheet" href="../../assets/dev.css">
@@ -66,7 +66,7 @@
     <h4>Reference</h4>
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
-      <li><a href="#main" aria-current="page">family_pockets</a></li>
+      <li><a href="#main" aria-current="page">family_accounts</a></li>
       <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
       <li><a href="#constants">Constants</a></li>
@@ -82,16 +82,16 @@
 </aside>
 <!-- /gen:sidebar -->
 <main id="main" class="docs-main" tabindex="-1">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">family_pockets</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">family_accounts</span></nav>
 <div class="prose wide">
-<h1><code>xcr_sdk::family_pockets</code></h1>
-<p class="lead">Family Pockets: a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger.</p>
-<p class="muted">Generated from <code>crates/xcr-sdk/src/family_pockets.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h1><code>xcr_sdk::family_accounts</code></h1>
+<p class="lead">Family Accounts (shown as Family Pockets in the apps): a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger.</p>
+<p class="muted">Generated from <code>crates/xcr-sdk/src/family_accounts.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="ChildKey">
-<h3><code>xcr_sdk::family_pockets::ChildKey</code> <span class="chip">struct</span></h3>
+<h3><code>xcr_sdk::family_accounts::ChildKey</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ChildKey</code></pre>
-<p>The child's Family Pocket key: rebuilt from the child's wallet seed and 32 bytes of randomness the child's device keeps. Holds no secret itself.</p>
+<p>The child's Family Account key: rebuilt from the child's wallet seed and 32 bytes of randomness the child's device keeps. Holds no secret itself.</p>
 <details class="members"><summary>Public fields and methods (4)</summary><ul>
 <li><code>pub entropy: [u8; 32]</code></li>
 <li><code>pub fn create() -&gt; Self</code><br><span class="muted">A new key for this device.</span></li>
@@ -100,9 +100,9 @@
 </ul></details>
 </article>
 <article class="ref-item" id="FamilyJoinCode">
-<h3><code>xcr_sdk::family_pockets::FamilyJoinCode</code> <span class="chip">struct</span></h3>
+<h3><code>xcr_sdk::family_accounts::FamilyJoinCode</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct FamilyJoinCode</code></pre>
-<p>What the child's app shows the parent: the child's name, Family Pocket key and own address.</p>
+<p>What the child's app shows the parent: the child's name, Family Account key and own address.</p>
 <details class="members"><summary>Public fields and methods (6)</summary><ul>
 <li><code>pub name: String</code></li>
 <li><code>pub child_key: PublicKey</code></li>
@@ -113,9 +113,9 @@
 </ul></details>
 </article>
 <article class="ref-item" id="FamilyAsk">
-<h3><code>xcr_sdk::family_pockets::FamilyAsk</code> <span class="chip">struct</span></h3>
+<h3><code>xcr_sdk::family_accounts::FamilyAsk</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct FamilyAsk</code></pre>
-<p>A child's signed request for the parent to pay something larger than the Family Pocket allows. <code>recipient</code> is what the child typed (an @handle, an <code>address:</code> address or a private <code>address/private:</code> address); the parent's app pays it the way it pays anyone.</p>
+<p>A child's signed request for the parent to pay something larger than the Family Account allows. <code>recipient</code> is what the child typed (an @handle, an <code>address:</code> address or a private <code>address/private:</code> address); the parent's app pays it the way it pays anyone.</p>
 <details class="members"><summary>Public fields and methods (13)</summary><ul>
 <li><code>pub session_id: Hash32</code></li>
 <li><code>pub recipient: String</code></li>
@@ -127,45 +127,45 @@
 <li><code>pub fn digest(session_id: &amp;Hash32, recipient: &amp;str, amount: Amount, note: &amp;str, salt: &amp;[u8; 16]) -&gt; Hash32</code><br><span class="muted">The request's id: what the child's key signs, and what the parent's app remembers so it never pays the same request twice.</span></li>
 <li><code>pub fn id(&amp;self) -&gt; Hash32</code></li>
 <li><code>pub fn sign(child_seed: &amp;[u8; 32], key: &amp;ChildKey, session_id: Hash32, recipient: &amp;str, amount: Amount, note: &amp;str, salt: [u8; 16]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">The child signs a request.</span></li>
-<li><code>pub fn verify(&amp;self, child_key: &amp;PublicKey) -&gt; bool</code><br><span class="muted">True if the request was signed by the Family Pocket key <code>child_key</code>.</span></li>
+<li><code>pub fn verify(&amp;self, child_key: &amp;PublicKey) -&gt; bool</code><br><span class="muted">True if the request was signed by the Family Account key <code>child_key</code>.</span></li>
 <li><code>pub fn to_code(&amp;self) -&gt; String</code></li>
 <li><code>pub fn parse(code: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
 <article class="ref-item" id="key_fingerprint">
-<h3><code>xcr_sdk::family_pockets::key_fingerprint</code> <span class="chip">fn</span></h3>
+<h3><code>xcr_sdk::family_accounts::key_fingerprint</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn key_fingerprint(key: &amp;PublicKey) -&gt; String</code></pre>
 <p>A short code to compare on both phones before setting up, so the parent knows the join code came from the child: four groups of four characters.</p>
 </article>
 <article class="ref-item" id="clip_name">
-<h3><code>xcr_sdk::family_pockets::clip_name</code> <span class="chip">fn</span></h3>
+<h3><code>xcr_sdk::family_accounts::clip_name</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn clip_name(name: &amp;str, max: usize) -&gt; String</code></pre>
 <p>Cuts <code>name</code> to <code>MAX_FAMILY_NAME_BYTES</code> on a character boundary.</p>
 </article>
 <article class="ref-item" id="issue_family_grant">
-<h3><code>xcr_sdk::family_pockets::issue_family_grant</code> <span class="chip">fn</span></h3>
+<h3><code>xcr_sdk::family_accounts::issue_family_grant</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn issue_family_grant(chain: &amp;ChainDomain, parent_seed: &amp;[u8; 32], child_key: &amp;PublicKey, cap: Amount, expiry_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;LimitedKeyGrant, &amp;'static str&gt;</code></pre>
 <p>The parent signs a limited key for the child's key: any recipient, up to <code>cap</code> in total (fees included), until <code>expiry_unix</code>. The returned grant holds no secret.</p>
 </article>
 <article class="ref-item" id="sign_family_spend">
-<h3><code>xcr_sdk::family_pockets::sign_family_spend</code> <span class="chip">fn</span></h3>
+<h3><code>xcr_sdk::family_accounts::sign_family_spend</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_family_spend(chain: &amp;ChainDomain, child_seed: &amp;[u8; 32], key: &amp;ChildKey, grant: &amp;LimitedKeyGrant, recipient: Address, amount: Amount, spend_salt: [u8; 16]) -&gt; Result&lt;(Hash32, Vec&lt;u8&gt;), &amp;'static str&gt;</code></pre>
-<p>The child signs a payment from the Family Pocket. Returns <code>(spend_id, signature)</code> for <code>ExecuteLimitedKey</code>.</p>
+<p>The child signs a payment from the Family Account. Returns <code>(spend_id, signature)</code> for <code>ExecuteLimitedKey</code>.</p>
 </article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="MAX_FAMILY_NAME_BYTES">
-<h3><code>xcr_sdk::family_pockets::MAX_FAMILY_NAME_BYTES</code> <span class="chip">const</span></h3>
+<h3><code>xcr_sdk::family_accounts::MAX_FAMILY_NAME_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_FAMILY_NAME_BYTES: usize</code></pre>
 <p>Longest name in a join code, in bytes.</p>
 </article>
 <article class="ref-item" id="MAX_ASK_NOTE_BYTES">
-<h3><code>xcr_sdk::family_pockets::MAX_ASK_NOTE_BYTES</code> <span class="chip">const</span></h3>
+<h3><code>xcr_sdk::family_accounts::MAX_ASK_NOTE_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_ASK_NOTE_BYTES: usize</code></pre>
 <p>Longest note on a request to a parent, in bytes.</p>
 </article>
 <article class="ref-item" id="MAX_ASK_RECIPIENT_BYTES">
-<h3><code>xcr_sdk::family_pockets::MAX_ASK_RECIPIENT_BYTES</code> <span class="chip">const</span></h3>
+<h3><code>xcr_sdk::family_accounts::MAX_ASK_RECIPIENT_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_ASK_RECIPIENT_BYTES: usize</code></pre>
 <p>Longest recipient text in a request: a private <code>address/private:</code> address fits.</p>
 </article>

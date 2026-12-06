@@ -283,7 +283,7 @@
 <li><code>pub fn seal(&amp;self, seed: &amp;[u8; 32]) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Seals the book with a key from <code>seed</code>.</span></li>
 <li><code>pub fn open(raw: &amp;[u8], seed: &amp;[u8; 32]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Opens a sealed book. <code>None</code> if it isn't one, was changed, or <code>seed</code> is another wallet's.</span></li>
 <li><code>pub fn load(path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Reads the book at <code>path</code>. No file is an empty book (shield off). A file that is there but can't be opened with <code>seed</code> is an error, never &quot;shield off&quot;: the caller must not send on the strength of settings it couldn't read.</span></li>
-<li><code>pub fn save(&amp;self, path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Seals and saves the book through a temp file.</span></li>
+<li><code>pub fn save(&amp;self, path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Seals and saves the book as an owner-only file.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="UndoCode">

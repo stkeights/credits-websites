@@ -91,7 +91,7 @@
 <p>The SDK isn't on crates.io yet. Add it from the repository, and pin a commit with <code>rev</code> once your integration works, so updates arrive only when you choose.</p>
 <div class="code-block"><span class="code-title">Cargo.toml</span><pre><code>[dependencies]
 xcr-sdk = { git = "https://github.com/xcr-org/xcr-core", branch = "main" }</code></pre></div>
-<p>It needs current stable Rust (edition 2024) and builds with no other dependencies outside the repository. This reference follows the <code>main</code> branch, which can be ahead of the latest release.</p>
+<p>It needs current stable Rust (edition 2024; <code>rust-toolchain.toml</code> in <code>xcr-core</code> pins the exact compiler) and builds with zero third-party Rust dependencies across <code>xcr-core</code> and the sealed <code>xcr-immutable</code> rules workspace. This reference follows the <code>main</code> branch, which can be ahead of the latest release.</p>
 
 <h2 id="first-request">A first payment request</h2>
 <div class="code-block"><span class="code-title">src/main.rs</span><pre><code>use xcr_sdk::{PaymentRequestUri, parse_decimal_xcr};
@@ -108,7 +108,7 @@ fn main() {
 <p>Amounts are <code>xcr_types::Amount</code>, a whole number of bits: 1 XCR = 100 chips = 1,000,000 bits. <code>parse_decimal_xcr("4.95")</code> reads decimal XCR, and <code>Amount::from_chips</code>, <code>from_credits</code> (whole XCR) and <code>from_bits</code> build them from integers. Never use floating point for money.</p>
 
 <h2 id="licence">Licence</h2>
-<p>The SDK and every crate in <code>xcr-core</code> are licensed under <a href="https://github.com/xcr-org/xcr-core/blob/main/LICENSE">Apache-2.0</a>, including an explicit patent grant. Exchanges, wallets, payment processors, merchant systems, accounting tools, explorers and app-store publishers may use, modify and distribute them without copyleft restrictions or a separate CLA; <a href="https://github.com/xcr-org/xcr-core/blob/main/LICENSING.md">LICENSING.md</a> and <a href="https://github.com/xcr-org/xcr-core/blob/main/TRADEMARK.md">TRADEMARK.md</a> have the full terms.</p>
+<p>The SDK and every crate in <code>xcr-core</code> and <code>xcr-immutable</code> are licensed under <a href="https://github.com/xcr-org/xcr-core/blob/main/LICENSE">Apache-2.0</a>, including an explicit patent grant. Exchanges, wallets, payment processors, merchant systems, accounting tools, explorers and app-store publishers may use, modify and distribute them without copyleft restrictions or a separate CLA; <a href="https://github.com/xcr-org/xcr-core/blob/main/LICENSING.md">LICENSING.md</a> and <a href="https://github.com/xcr-org/xcr-core/blob/main/TRADEMARK.md">TRADEMARK.md</a> have the full terms.</p>
 
 <h2 id="modules">Modules</h2>
 <p>Each module page lists its public types, functions and constants, with signatures and the first paragraph of their documentation, generated from <code>crates/xcr-sdk/src</code>. Items you can import from the crate root are shown with their short path.</p>
@@ -116,37 +116,43 @@ fn main() {
 <div class="table-scroll"><table>
 <thead><tr><th scope="col">Module</th><th scope="col">What's in it</th><th scope="col">Items</th></tr></thead>
 <tbody>
+<tr><td><a href="account_registration/"><code>account_registration</code></a></td><td>Opening an Account: only an account's own key may open it, signing over the address, daily limit, test-network starting grant and <code>ChainDomain</code>.</td><td class="num">4</td></tr>
 <tr><td><a href="address_check/"><code>address_check</code></a></td><td>Look-alike address protection: is a recipient known, new, or made to look like one the wallet knows?</td><td class="num">8</td></tr>
 <tr><td><a href="admin_cookie/"><code>admin_cookie</code></a></td><td>Owner-only 256-bit loopback authentication cookie (<code>admin.cookie</code>) for local daemon lifecycle and release-seeding RPCs.</td><td class="num">8</td></tr>
-<tr><td><a href="bolt11_swap/"><code>bolt11_swap</code></a></td><td>Lightning invoices and Bitcoin P2WSH scripts for swaps between XCR and Bitcoin.</td><td class="num">5</td></tr>
+<tr><td><a href="bolt11_swap/"><code>bolt11_swap</code></a></td><td>Lightning invoices and Bitcoin/Litecoin P2WSH scripts for cross-chain swaps with XCR.</td><td class="num">5</td></tr>
 <tr><td><a href="bundle_plans/"><code>bundle_plans</code></a></td><td>Plans a bundle (up to 16 steps that all happen or none do) in the wallet, before anything is signed.</td><td class="num">11</td></tr>
+<tr><td><a href="bundles/"><code>bundles</code></a></td><td>Atomic multi-step transaction bundles: every step settles together or none do.</td><td class="num">8</td></tr>
+<tr><td><a href="burn_receipts/"><code>burn_receipts</code></a></td><td>Provable XCR and token burns with a public memo and verifiable receipt.</td><td class="num">6</td></tr>
 <tr><td><a href="cancel_copilot/"><code>cancel_copilot</code></a></td><td>A registered co-pilot who may cancel a cancellable send back to its sender, and never spend.</td><td class="num">18</td></tr>
 <tr><td><a href="cancellable_sends/"><code>cancellable_sends</code></a></td><td>Payments with a short cancel window, during which only the sender can take them back.</td><td class="num">13</td></tr>
 <tr><td><a href="cash_links/"><code>cash_links</code></a></td><td>PIN cash links (<code>xcrcash1_</code>): send XCR by a link in a message, built on held payments.</td><td class="num">22</td></tr>
 <tr><td><a href="century_backup/"><code>century_backup</code></a></td><td>Language-neutral Reed–Solomon <code>RS(44, 36)</code> numeric seed plate that self-heals corroded or misread groups over multi-century storage.</td><td class="num">9</td></tr>
 <tr><td><a href="checkout/"><code>checkout</code></a></td><td>What a shop hands a wallet: covered-fee requests, pay buttons and invoices priced in a local currency, plus a small HTTP client.</td><td class="num">19</td></tr>
-<tr><td><a href="checks/"><code>checks</code></a></td><td>Checks (<code>xcrcheck1_</code>): the payee takes up to a signed maximum.</td><td class="num">10</td></tr>
+<tr><td><a href="checks/"><code>checks</code></a></td><td>Cheques (<code>xcrcheck1_</code>): the payee takes up to a signed maximum.</td><td class="num">10</td></tr>
 <tr><td><a href="co_pilot/"><code>co_pilot</code></a></td><td>New-recipient shield and co-pilot: large first-time payments go out cancellable, and a trusted person is told.</td><td class="num">27</td></tr>
-<tr><td><a href="cold_sign/"><code>cold_sign</code></a></td><td>Cold signing for a key kept on an offline device: transfer requests (<code>xcrunsigned2_</code>, checked against the real recipient on the offline device; <code>xcrunsigned1_</code> still signs, unchecked), signed replies (<code>xcrsigned2_</code>, quantum-safe only, shown as several QR codes), and claims of private payments (<code>xcrview1_</code>, <code>xcrclaimreq1_</code>, <code>xcrclaimsig1_</code>). The seed signs in software, so the device is only as safe as it is kept offline. Public <code>address:</code> Pocket recipients and multisig claims are not supported yet, and the note is not covered by the signature.</td><td class="num">27</td></tr>
+<tr><td><a href="cold_sign/"><code>cold_sign</code></a></td><td>Cold signing for a key kept on an offline device: transfer requests (<code>xcrunsigned2_</code>, checked against the real recipient on the offline device; <code>xcrunsigned1_</code> still signs, unchecked), signed replies (<code>xcrsigned2_</code>, quantum-safe only, shown as several QR codes), and claims of private payments (<code>xcrview1_</code>, <code>xcrclaimreq1_</code>, <code>xcrclaimsig1_</code>). The seed signs in software, so the device is only as safe as it is kept offline. Public <code>address:</code> recipients and multisig claims are not supported yet, and the note is not covered by the signature.</td><td class="num">27</td></tr>
 <tr><td><a href="credscript/"><code>credscript</code></a></td><td>Scripts that lock XCR under simple, bounded conditions, such as an inheritance with a waiting period.</td><td class="num">11</td></tr>
-<tr><td><a href="deeds_and_endorsements/"><code>deeds_and_endorsements</code></a></td><td>Deeds (one-of-a-kind items) and endorsements (signed claims about someone).</td><td class="num">24</td></tr>
+<tr><td><a href="deeds/"><code>deeds</code></a></td><td>One-of-a-kind deeds with an on-chain content fingerprint and an encrypted local wallet journal.</td><td class="num">13</td></tr>
+<tr><td><a href="deposit_filter/"><code>deposit_filter</code></a></td><td>Per-account minimum deposit filters and optional approved-sender allowlists.</td><td class="num">4</td></tr>
 <tr><td><a href="desktop_update/"><code>desktop_update</code></a></td><td>The signed update manifest Credits Desktop checks before installing an update.</td><td class="num">8</td></tr>
+<tr><td><a href="drops/"><code>drops</code></a></td><td>Claimable multi-recipient XCR drops (<code>xcrdrop1_</code>) and creator reclaim after expiry.</td><td class="num">15</td></tr>
 <tr><td><a href="duress/"><code>duress</code></a></td><td>The two-slot wallet file behind the duress PIN: one slot holds the wallet, the other random bytes or a decoy wallet.</td><td class="num">11</td></tr>
+<tr><td><a href="endorsements/"><code>endorsements</code></a></td><td>Signed, revocable endorsements (<code>xcrclaim1_</code>) with only a commitment stored on chain.</td><td class="num">13</td></tr>
 <tr><td><a href="estate_seal/"><code>estate_seal</code></a></td><td>Estate seal (<code>xcrestate1_</code>): the inheritance kit split into K-of-N guardian cards.</td><td class="num">10</td></tr>
-<tr><td><a href="family_pockets/"><code>family_pockets</code></a></td><td>Family Pockets: a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger.</td><td class="num">10</td></tr>
+<tr><td><a href="family_accounts/"><code>family_accounts</code></a></td><td>Family Accounts (shown as Family Pockets in the apps): a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger.</td><td class="num">10</td></tr>
 <tr><td><a href="free_transfers/"><code>free_transfers</code></a></td><td>The free daily transfers every funded wallet gets.</td><td class="num">6</td></tr>
 <tr><td><a href="group_pledges/"><code>group_pledges</code></a></td><td>Group pledges: all-or-nothing funding towards a goal.</td><td class="num">7</td></tr>
 <tr><td><a href="group_tabs/"><code>group_tabs</code></a></td><td>Group tabs (<code>xcrgroup1_</code>): shared expenses as co-signed IOUs, settled with bundles.</td><td class="num">33</td></tr>
 <tr><td><a href="guardian_keys/"><code>guardian_keys</code></a></td><td>Registering a fresh Safety Vault guardian key, a quantum-safe key whose one-time signatures can each be used once.</td><td class="num">14</td></tr>
 <tr><td><a href="handles/"><code>handles</code></a></td><td>Paying a readable name: <code>.well-known/xcr-pay.json</code> lookups and the local address book.</td><td class="num">3</td></tr>
-<tr><td><a href="held_payments_and_drops/"><code>held_payments_and_drops</code></a></td><td>Held payments, drops and burn receipts.</td><td class="num">26</td></tr>
+<tr><td><a href="held_payments/"><code>held_payments</code></a></td><td>Time-bound held payments that a recipient can claim or the sender can reclaim after the deadline.</td><td class="num">6</td></tr>
 <tr><td><a href="hex/"><code>hex</code></a></td><td>Hex encoding and decoding.</td><td class="num">7</td></tr>
 <tr><td><a href="history/"><code>history</code></a></td><td>The wallet's encrypted activity log, and the tax CSV built from it.</td><td class="num">15</td></tr>
-<tr><td><a href="htlc_offers/"><code>htlc_offers</code></a></td><td>Hash-locked escrows and swap offers for atomic swaps with Bitcoin and Lightning.</td><td class="num">9</td></tr>
-<tr><td><a href="key_rotation/"><code>key_rotation</code></a></td><td>The rule for changing an account's key. Written and tested; not yet enforced by the node.</td><td class="num">24</td></tr>
-<tr><td><a href="keystore/"><code>keystore</code></a></td><td>Password-encrypted wallet files (<code>XCRENC03</code> / <code>XCRENC01</code>) and seeds that wipe themselves from memory.</td><td class="num">36</td></tr>
-<tr><td><a href="lanes_and_bundles/"><code>lanes_and_bundles</code></a></td><td>Payment lanes (several payers from one wallet at once) and bundles.</td><td class="num">21</td></tr>
-<tr><td><a href="legacy_and_vault/"><code>legacy_and_vault</code></a></td><td>On-chain Safety Vault digests, multi-recipient stealth-blinded Heartbeat Legacy Splits and ML-KEM-768 512-byte encrypted personal messages.</td><td class="num">23</td></tr>
+<tr><td><a href="htlc_offers/"><code>htlc_offers</code></a></td><td>Hash-locked escrows and swap offers for atomic swaps with Bitcoin, Litecoin and Lightning.</td><td class="num">9</td></tr>
+<tr><td><a href="key_rotation/"><code>key_rotation</code></a></td><td>The rule for changing an account's key. Written and tested; not yet switched on by the node.</td><td class="num">27</td></tr>
+<tr><td><a href="keystore/"><code>keystore</code></a></td><td>Two-slot Argon2id password-encrypted wallet files (<code>XCRENC06</code>, reading <code>XCRENC01</code>–<code>XCRENC06</code>) and seeds that wipe themselves from memory.</td><td class="num">36</td></tr>
+<tr><td><a href="lanes/"><code>lanes</code></a></td><td>Parallel payment lanes (several registers or scripts paying from one account at once), time-gated lane payments and lane advances.</td><td class="num">15</td></tr>
+<tr><td><a href="legacy/"><code>legacy</code></a></td><td>Multi-recipient stealth-blinded Heartbeat Legacy Splits, proof-of-life check-ins and ML-KEM-768 512-byte encrypted personal messages.</td><td class="num">16</td></tr>
 <tr><td><a href="light_client/"><code>light_client</code></a></td><td>A light client that follows the network's certified state with very little memory.</td><td class="num">2</td></tr>
 <tr><td><a href="limited_keys/"><code>limited_keys</code></a></td><td>Limited keys (<code>xcrlimitkey1_</code>) for apps and scripts, and covered fees.</td><td class="num">11</td></tr>
 <tr><td><a href="liquidity_pools/"><code>liquidity_pools</code></a></td><td>Liquidity pools and best-price swaps.</td><td class="num">14</td></tr>
@@ -154,29 +160,30 @@ fn main() {
 <tr><td><a href="milestone_pledges/"><code>milestone_pledges</code></a></td><td>Milestone pledges: a pot released in stages, which backers holding more than half of it can stop and have refunded.</td><td class="num">26</td></tr>
 <tr><td><a href="mnemonic/"><code>mnemonic</code></a></td><td>The 24 recovery words.</td><td class="num">6</td></tr>
 <tr><td><a href="multisig/"><code>multisig</code></a></td><td>k-of-n multisig wallets over the cold-transfer flow.</td><td class="num">7</td></tr>
-<tr><td><a href="node_update/"><code>node_update</code></a></td><td>Post-quantum signed multi-platform node release manifests (<code>XCR_NODE_RELEASE_V1</code>), <code>32 KiB</code> binary Merkle chunk proofs for P2P swarm distribution and deterministic canary rollout schedules.</td><td class="num">16</td></tr>
+<tr><td><a href="node_update/"><code>node_update</code></a></td><td>Post-quantum signed multi-platform node release manifests (<code>XCR_NODE_RELEASE_V1</code>), <code>32 KiB</code> binary Merkle chunk proofs for P2P swarm distribution and deterministic canary rollout schedules.</td><td class="num">18</td></tr>
 <tr><td><a href="offline_allowance/"><code>offline_allowance</code></a></td><td>Offline allowances: a small amount set aside while online that a phone can spend in person with no internet.</td><td class="num">19</td></tr>
-<tr><td><a href="onchain_names/"><code>onchain_names</code></a></td><td>On-chain <code>@name.xcr</code> handles.</td><td class="num">15</td></tr>
+<tr><td><a href="onchain_names/"><code>onchain_names</code></a></td><td>On-chain <code>@name.xcr</code> handles.</td><td class="num">16</td></tr>
 <tr><td><a href="order_book/"><code>order_book</code></a></td><td>The order book, converting payments and fees paid in tokens.</td><td class="num">7</td></tr>
 <tr><td><a href="ownership/"><code>ownership</code></a></td><td>Proof that a wallet controls an address (<code>xcrown1_</code>), for exchanges.</td><td class="num">9</td></tr>
 <tr><td><a href="paychan/"><code>paychan</code></a></td><td>Payment channels for many tiny payments to one recipient.</td><td class="num">14</td></tr>
 <tr><td><a href="payment_plans/"><code>payment_plans</code></a></td><td>Plans a converting payment in the wallet, before anything is signed.</td><td class="num">9</td></tr>
 <tr><td><a href="payment_receipts/"><code>payment_receipts</code></a></td><td>Receipts that travel from wallet to shop, never on chain: what a payment was for, with optional invoice details.</td><td class="num">20</td></tr>
 <tr><td><a href="payment_uri/"><code>payment_uri</code></a></td><td><code>xcr:</code> payment requests and <code>xcr://claim#</code> claim links.</td><td class="num">5</td></tr>
-<tr><td><a href="pocket_registration/"><code>pocket_registration</code></a></td><td>Opening a Pocket. Only a Pocket's own key may open it: the registration is signed by the key whose address the Pocket has, over the address, the daily limit, the starting grant it asks for (test networks only) and the network (<code>ChainDomain</code>). Nobody else can create a Pocket for someone else's key, or choose its daily limit for them.</td><td class="num">4</td></tr>
-<tr><td><a href="polls_and_deposit_filter/"><code>polls_and_deposit_filter</code></a></td><td>Advisory polls (practice network only) and deposit filters.</td><td class="num">11</td></tr>
-<tr><td><a href="presigned_and_restricted_keys/"><code>presigned_and_restricted_keys</code></a></td><td>Pre-signed transfers, restricted keys and the pay button JSON.</td><td class="num">14</td></tr>
+<tr><td><a href="polls/"><code>polls</code></a></td><td>Advisory balance-weighted polls and delegation (practice network only; Mainnet has no polls).</td><td class="num">9</td></tr>
+<tr><td><a href="presigned_keys/"><code>presigned_keys</code></a></td><td>Offline pre-signed lane transfers (<code>xcrpresigned1_</code> / <code>xcrpresigned2_</code>), bounded subscription schedules and pay button JSON.</td><td class="num">10</td></tr>
 <tr><td><a href="price_feeds/"><code>price_feeds</code></a></td><td>Reference prices and converting a local-currency amount to XCR.</td><td class="num">9</td></tr>
 <tr><td><a href="qr/"><code>qr</code></a></td><td>A QR code encoder, with SVG and terminal output.</td><td class="num">4</td></tr>
 <tr><td><a href="recipient/"><code>recipient</code></a></td><td>Strict parsing of whatever someone pastes as a recipient.</td><td class="num">8</td></tr>
-<tr><td><a href="release_authority/"><code>release_authority</code></a></td><td>The pinned keys every app, node and installer accepts a signed release from: the classical signature and a quantum-safe signature (one key, or a <code>k</code>-of-<code>n</code> policy) must both verify.</td><td class="num">19</td></tr>
+<tr><td><a href="release_authority/"><code>release_authority</code></a></td><td>The pinned keys every app, node and installer accepts a signed release from: the classical signature and a quantum-safe signature (one key, or a <code>k</code>-of-<code>n</code> policy) must both verify.</td><td class="num">23</td></tr>
 <tr><td><a href="reserves/"><code>reserves</code></a></td><td>Private proof of reserves: show you hold at least what you owe customers, without showing any customer's balance.</td><td class="num">19</td></tr>
+<tr><td><a href="restricted_keys/"><code>restricted_keys</code></a></td><td>Consensus-enforced poll-only and price-banded trade-only keys that can never withdraw funds.</td><td class="num">22</td></tr>
 <tr><td><a href="seed_version/"><code>seed_version</code></a></td><td>Telling current seeds from guessable ones made by earlier builds.</td><td class="num">6</td></tr>
 <tr><td><a href="shamir/"><code>shamir</code></a></td><td>Splitting a seed into guardian shares, any k of n of which restore it.</td><td class="num">4</td></tr>
 <tr><td><a href="silent_sos/"><code>silent_sos</code></a></td><td>Silent guardian SOS: a wallet opened with the duress PIN quietly tells chosen guardians, who can cancel the decoy vault's withdrawals with cancellations signed in advance.</td><td class="num">28</td></tr>
 <tr><td><a href="subscriptions/"><code>subscriptions</code></a></td><td>Recurring payments the payer runs; nothing can pull money.</td><td class="num">2</td></tr>
 <tr><td><a href="text_parts/"><code>text_parts</code></a></td><td>Long codes, such as quantum-safe signed payments, in numbered parts that fit QR codes and text messages.</td><td class="num">11</td></tr>
 <tr><td><a href="tokens/"><code>tokens</code></a></td><td>Fixed-supply tokens anyone can issue.</td><td class="num">3</td></tr>
+<tr><td><a href="vault/"><code>vault</code></a></td><td>On-chain 24-hour Safety Vault deposit, queued withdrawal and zero-fee guardian/owner cancellation digests.</td><td class="num">10</td></tr>
 <tr><td><a href="vault_ledger/"><code>vault_ledger</code></a></td><td>The on-device Safety Vault ledger shared by Credits Desktop and Credits Mobile.</td><td class="num">8</td></tr>
 <tr><td><a href="wallet_keys/"><code>wallet_keys</code></a></td><td>How a wallet's keys are derived from its seed.</td><td class="num">17</td></tr>
 <tr><td><a href="wallet_notebook/"><code>wallet_notebook</code></a></td><td>The wallet's private notebook on the device: contacts, paid addresses, envelopes and alert settings.</td><td class="num">13</td></tr>

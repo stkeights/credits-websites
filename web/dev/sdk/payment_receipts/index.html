@@ -152,7 +152,7 @@
 <p>The payment a receipt is for.</p>
 <details class="members"><summary>Variants and methods (6)</summary><ul>
 <li><code>Private</code><br><span class="muted">A private payment: the transfer exactly as signed, and the output it paid. The recipient recomputes the transaction id, checks the output opens with its own scanning key, and asks a node whether that transaction is final.</span></li>
-<li><code>Public</code><br><span class="muted">A transfer to a public pocket (an exchange's deposit pocket). The exchange matches it against the deposit it saw.</span></li>
+<li><code>Public</code><br><span class="muted">A transfer to a public account (an exchange's deposit account). The exchange matches it against the deposit it saw.</span></li>
 <li><code>pub fn tx_id(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code><br><span class="muted">The payment's transaction id on the network <code>chain</code>.</span></li>
 <li><code>pub fn amount(&amp;self) -&gt; Amount</code></li>
 <li><code>pub fn payer(&amp;self) -&gt; Address</code></li>
@@ -197,7 +197,7 @@
 <article class="ref-item" id="receipt_key">
 <h3><code>xcr_sdk::payment_receipts::receipt_key</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn receipt_key(link: &amp;str) -&gt; Option&lt;String&gt;</code></pre>
-<p>The private address to seal a receipt to, when the link pays a public pocket (<code>rkey=</code>): a full <code>address/private:</code> address or a published short code (<code>xcrsid1_</code>).</p>
+<p>The private address to seal a receipt to, when the link pays a public account (<code>rkey=</code>): a full <code>address/private:</code> address or a published short code (<code>xcrsid1_</code>).</p>
 </article>
 <article class="ref-item" id="asks_travel_rule">
 <h3><code>xcr_sdk::payment_receipts::asks_travel_rule</code> <span class="chip">fn</span></h3>

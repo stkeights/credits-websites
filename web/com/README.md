@@ -101,8 +101,7 @@ perl web/com/tools/well-known.pl check
 - **App links:** `APPLE_TEAM_ID` and `ANDROID_CERT_SHA256` in `src/well-known.conf` (see above).
 
 - **Download:** Google Play and App Store links (the phone cards say "not available yet").
-- **Desktop downloads:** the page links to `releases/latest/download/` on `xcr-org/xcr-desktop`, so
-  it names no version or checksum. The links work once a desktop release is published there.
+- **Desktop downloads:** at launch, `download/` links to the `xcr-tui-windows` and `xcr-tui-linux` source repositories; update the cards when signed `Credits Desktop` releases are published after launch.
 - **Desktop screenshots:** the site shows phone screens only. Credits Desktop renders its own
   snapshots (`crates/xcr-desktop/tests/snapshots/`); add a desktop picture once they are re-rendered
   in the current colours.

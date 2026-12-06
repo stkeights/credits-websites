@@ -132,7 +132,7 @@ Built once in `xcr-ui` and once in `web/shared/credits.css`; screens use these i
 | **List row** | Leading avatar or icon tile, title and subtitle, trailing value and status chip. The whole row is the target; a chevron only when it opens a new screen. |
 | **Activity row** | Direction icon + words ("Received from @sam", "Swap XCR → USDC"), time, signed amount, status chip when not final. Grouped by day. A swap signs its XCR side ("Swapped XCR for 196 USDX", −100.00 XCR). When the app can't tell which way an amount went, the amount stays in the words and no unsigned figure is shown. |
 | **Buttons** | Primary (filled), Secondary (tinted), Tertiary (text), Destructive (danger outline, filled only inside its own confirmation). Height 48 on phones and 40 on desktop; the compact size is 40 on phones and 32 on desktop. One primary per screen. |
-| **Segmented control** | Pill track for 2–4 peer views (Swap / Orders / Bitcoin / Cash; Week / Month / Year). |
+| **Segmented control** | Pill track for 2–4 peer views (Swap / Orders / BTC & LTC / Cash; Week / Month / Year). |
 | **Inputs** | Label above, helper or error below, never placeholder-only. Amount input: big number, currency switch (XCR ⇄ fiat), "Max" chip, available balance under it. Recipient input: paste, scan, contacts; recognises `@handles`, addresses and payment requests. Price room (how far a price may move before a trade is refused) is one set everywhere a trade happens, swaps, converting payments and bundles: 0.5%, 1% or 3%, 1% to start. |
 | **Review sheet** | Bottom sheet on phones (drag handle, medium and full detents), centred dialog on desktop. Plain-language summary, full address in groups, fee, total, "first time paying this address" note, hold-to-confirm or biometric on phones. |
 | **Status chip** | Soft-tinted, icon + word: Pending, Confirmed, Held, Cancelled, Failed, Expires in 2 h. |
@@ -151,9 +151,9 @@ Features are grouped by what someone is trying to do. When a feature is added, i
 |---|---|
 | **Home** | Balance card and quick actions; things that need you ("2 held payments to review", "Vault withdrawal ready on Thu", "Back up your phrase"); holdings; recent activity. On phones, a row here opens Other assets. |
 | **Pay** | Send; Receive (QR, `@handle`, payment requests); Request and invoices (priced in dollars or euros, paid in XCR); pay buttons; pre-signed and cancellable sends; payment lanes; contacts and handles; merchant tools and compliance reports. |
-| **Trade** | Swap (best of pool and order book); limit orders and the book; Bitcoin (cross-chain swaps and their status); cash (P2P bank-transfer trades step by step); converting payments and bundles. |
+| **Trade** | Swap (best of pool and order book); limit orders and the book; BTC & LTC (cross-chain Bitcoin, Lightning and Litecoin swaps and their status); cash (P2P bank-transfer trades step by step); converting payments and bundles. |
 | **Grow** | Pool liquidity; the 24-hour Safety Vault; on desktop, earnings from mining and proving. |
-| **Other assets** | An optional Bitcoin wallet, held by the same recovery phrase. Other coins are not available yet. It is off until the user turns it on, and the app asks no server about Bitcoin while it is off. On phones it opens from Home; on desktop it is a sidebar destination under Money. |
+| **Other assets** | Optional Bitcoin and Litecoin wallets, held by the same recovery phrase. Other coins are not available yet. Each is off until the user turns it on, and the app asks no server about Bitcoin or Litecoin while they are off. On phones it opens from Home; on desktop it is a sidebar destination under Money. |
 | **You** (phone) / sidebar groups (desktop) | Together (held payments, group pledges, polls, burn receipts); Ownership (deeds, endorsements, deposit filter); Family and recovery; Security checkup; Offline and connectivity; Settings (appearance, currency, network, lock, licences); Advanced (privacy controls, node). |
 
 Every feature must be reachable in at most three taps or clicks from launch, and findable by search on desktop.

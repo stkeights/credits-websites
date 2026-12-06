@@ -129,7 +129,7 @@ let request = PaymentRequestUri::new("@coffee.xcr")
     .with_memo("Flat white");
 let link = request.to_uri(); // xcr:@coffee.xcr?chips=495&amp;inv=ORDER-1001&amp;memo=Flat+white
 let svg = request.to_qr_code().expect("fits in a QR code").to_svg(4);</code></pre></div>
-<p>The gateway makes them over HTTP too: <code>GET /api/invoice-uri?amount=4.95&amp;invoice=ORDER-1001&amp;memo=Flat%20white</code> returns <code>{"uri": "xcr:…", "invoice": "ORDER-1001"}</code>, and <code>GET /api/qr.svg?data=&lt;link&gt;</code> draws the QR code. The gateway's links carry your full receiving address rather than a short code, so their QR codes are denser.</p>
+<p>The gateway makes them over HTTP too: on the loopback wallet address (<code>--wallet-http</code>), <code>GET /api/invoice-uri?amount=4.95&amp;invoice=ORDER-1001&amp;memo=Flat%20white</code> returns <code>{"uri": "xcr:…", "invoice": "ORDER-1001"}</code>; on the public <code>--http</code> address, naming an invoice requires your server's signed checkout intent (<a href="#pay-buttons">pay buttons</a>). <code>GET /api/qr.svg?data=&lt;link&gt;</code> draws the QR code. The gateway's links carry your full receiving address rather than a short code, so their QR codes are denser.</p>
 
 <h2 id="gateway">Run the gateway</h2>
 <p><code>xcr-gateway</code> is a small HTTP server that holds your shop's wallet and talks to a node. Its public address (<code>--http</code>) serves the pay button, payment requests, checkout status and the other shop endpoints, and sends webhooks. A separate address on your own computer (<code>--wallet-http</code>, off by default) serves the wallet page, JSON-RPC and the agent endpoint. No release binaries are published for the gateway, so build it from <a href="https://github.com/xcr-org/xcr-gateway">its repository</a> with Rust 1.88 or later:</p>
@@ -151,7 +151,7 @@ xcr-gateway --testnet --wallet shop.wallet --password-file shop.pass --http 127.
 <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
 <tbody>
 <tr><td><code>--http &lt;ip:port&gt;</code></td><td><code>127.0.0.1:8080</code></td><td>Where customers reach the checkout. This address serves the shop endpoints only, never the wallet page, so it is the one to put behind a reverse proxy.</td></tr>
-<tr><td><code>--wallet-http &lt;ip:port&gt;</code></td><td>off</td><td>Turns on the gateway's wallet page, on its own address. It must be on this computer (<code>127.0.0.1</code> or <code>[::1]</code>); never point a proxy at it.</td></tr>
+<tr><td><code>--wallet-http &lt;ip:port&gt;</code></td><td>off</td><td>Turns on the gateway's wallet page, <code>/rpc</code> and <code>/mcp</code> on a numeric loopback IP (<code>127.0.0.1</code> or <code>[::1]</code>; hostnames such as <code>localhost</code> are refused). Protected by an owner-only operator token written beside the wallet (<code>&lt;wallet&gt;.operator-token</code> or <code>&lt;wallet&gt;.testnet.operator-token</code>; open the wallet page once via <code>/login#&lt;token&gt;</code>, or pass <code>Authorization: Bearer &lt;token&gt;</code> to <code>/rpc</code>; AI agents on <code>/mcp</code> can use the MCP-only <code>&lt;wallet&gt;.agent-token</code>). Never point a proxy at it.</td></tr>
 <tr><td><code>--testnet</code>, <code>--devnet</code>, <code>--mainnet</code></td><td>mainnet</td><td>Which network, and so which of the wallet's keys, to use. <code>--testnet</code> also connects to the practice network.</td></tr>
 <tr><td><code>--node &lt;ip:port&gt;</code></td><td></td><td>Use this node instead.</td></tr>
 <tr><td><code>--wallet &lt;file&gt;</code></td><td><code>./credit.wallet</code></td><td>The shop's wallet.</td></tr>
@@ -191,7 +191,7 @@ sig = hmac.new(secret.encode(), msg, hashlib.sha256).hexdigest()</code></pre></d
 </ul>
 
 <h3 id="pay-button-json">Pay buttons for wallets</h3>
-<p>A wallet can also open a pay button directly: <code>GET /api/pay-button?to=@coffee.xcr&amp;amount=4.95&amp;label=Flat%20white</code> returns its choices as JSON, and Credits Desktop and Credits Mobile show them under <strong>Open a pay button</strong>. Each choice is an ordinary <code>xcr:</code> link, so paying one goes through the usual review.</p>
+<p>A wallet can also open a pay button directly: <code>GET /api/pay-button?amount=4.95&amp;label=Flat%20white</code> returns its choices as JSON paying your gateway's wallet (the public <code>--http</code> address refuses <code>?to=</code> with <code>403</code> so nobody can redirect your button; <code>--wallet-http</code> accepts <code>to</code>), and Credits Desktop and Credits Mobile show them under <strong>Open a pay button</strong>. Each choice is an ordinary <code>xcr:</code> link, so paying one goes through the usual review.</p>
 <div class="code-block"><span class="code-title">JSON</span><pre><code>{"schema":"xcr-pay-button-v1","title":"Pay with Credits","description":"Pays 4.95 XCR to @coffee.xcr","label":"Flat white (4.95 XCR)",
  "links":{"actions":[{"label":"Pay 4.95 XCR","href":"xcr:@coffee.xcr?amount=4.95&amp;memo=Flat+white"},
                      {"label":"Tip 1.00 XCR","href":"xcr:@coffee.xcr?amount=1.00&amp;memo=Tip"}]}}</code></pre></div>
@@ -218,23 +218,24 @@ let link = invoice.to_uri(); // xcr:@coffee.xcr?price=15.00&amp;currency=EUR&amp
 <p>A payment to your private receiving address sits on the network for your wallet to find and claim. A claim is confirmed when the current epoch is sealed, within a minute. The gateway finds and claims payments when it's asked for checkout status (at most once a second) and when its own wallet page scans. It doesn't watch in the background, so poll checkout status for orders you're waiting on.</p>
 
 <h3 id="checkout-status">Checkout status</h3>
-<div class="code-block"><pre><code>curl "http://127.0.0.1:8080/api/checkout-status?inv=FIRST-1"</code></pre></div>
-<pre class="output"><code><span class="out">{"paid":true,"amount":"∀ 1.499990 XCR","memo":"FIRST-1: First payment"}</span></code></pre>
+<div class="code-block"><pre><code>curl "http://127.0.0.1:8080/api/checkout-status?invoice=ORDER-1042&amp;amount_bits=4950000&amp;expires=1767225600&amp;sig=…64hex…"</code></pre></div>
+<pre class="output"><code><span class="out">{"paid":true,"amount":"∀ 4.949990 XCR","memo":"ORDER-1042: Flat white"}</span></code></pre>
 <ul>
+<li>Pass the same signed checkout intent (<code>invoice</code>, <code>amount_bits</code>, <code>expires</code>, <code>sig</code>) on the public <code>--http</code> address so the price is verified even if the gateway restarted; on <code>--wallet-http</code> you can also pass <code>inv=ORDER-1042</code> for an invoice opened there.</li>
 <li>A payment counts when its memo is the reference exactly, the reference followed by <code>: </code> and a note, or the reference followed by <code> (fee covered)</code>. <code>ORDER-1</code> doesn't match a payment for <code>ORDER-10</code>.</li>
-<li>The amount is what reached your wallet, after the small fee for claiming it. Compare against what you asked for with that in mind.</li>
-<li>The answer is <code>{"paid":false}</code> while nothing has arrived, and also while the wallet is locked.</li>
+<li>The amount is what reached your wallet, after the small fee for claiming it, and <code>"paid":true</code> is reported only once what arrived reaches the invoice's signed price.</li>
+<li>The answer is <code>{"paid":false}</code> while nothing has arrived; if the gateway's wallet is locked, it answers <code>503 Service Unavailable</code> with <code>{"locked":true,…}</code>.</li>
 </ul>
 
 <h3 id="webhooks">Webhooks</h3>
 <p>Start the gateway with <code>--webhook</code> and <code>--webhook-secret-file</code>, and it posts a notification each time it claims a payment:</p>
 <div class="code-block"><span class="code-title">HTTP</span><pre><code>POST /xcr HTTP/1.1
 Content-Type: application/json
-X-XCR-Signature: t=1798761600,v1=0f78a48ecfe2aa6d75444ae27693491c97139d54bb5353953957e67e26915ea4
+X-XCR-Signature: t=1798761600,v1=d3838c29200d79304f33b9bb8b769f482b5a8debff4ca528d273c845534de61e
 
 {"id":"evt_5f1c0a9e2b7d4c38a6e1f0b9d2c4e7a1","event":"payment.settled","timestamp":1798761600,"invoice":"ORDER-1001","expected_bits":4950000,"received_bits":4950000,"paid":true,"amount":"∀ 4.950000 XCR","bits":4950000,"one_time_address":"address:abc","memo":"ORDER-1001: Flat white"}</code></pre></div>
 <p>The URL must be <code>https://</code>: a notification says which orders were paid, so it must not cross a network in plain text. <code>http://</code> is accepted only for a server on the same computer.</p>
-<p><code>v1</code> is the hex HMAC-SHA256 (the standard one, RFC 2104) of <code>t</code>, a full stop and the body exactly as received, with your webhook secret as the key. The example above was signed with the secret <code>whsec_test</code>, so you can test your check against it. Your endpoint must do three things, in this order:</p>
+<p><code>v1</code> is the hex HMAC-SHA256 (the standard one, RFC 2104) of <code>t</code>, a full stop and the body exactly as received, with your webhook secret as the key. The test vector above was signed with the key <code>whsec_test</code> so you can check your verifier against it (a live gateway requires a secret of at least 16 characters). Your endpoint must do three things, in this order:</p>
 <ol>
 <li><strong>Check the signature</strong> on the raw body, before parsing the JSON. Answer <code>400</code> if it fails.</li>
 <li><strong>Refuse an old timestamp</strong>: more than 5 minutes from your clock. A copy of a notification replayed later fails here.</li>

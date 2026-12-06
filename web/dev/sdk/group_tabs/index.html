@@ -130,7 +130,7 @@
 <article class="ref-item" id="GroupMember">
 <h3><code>xcr_sdk::GroupMember</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct GroupMember</code></pre>
-<p>One member of a group: their pocket address and the name the group knows them by.</p>
+<p>One member of a group: their account address and the name the group knows them by.</p>
 <details class="members"><summary>Public fields and methods (2)</summary><ul>
 <li><code>pub address: Address</code></li>
 <li><code>pub name: String</code></li>
@@ -232,7 +232,7 @@
 <li><code>pub fn id(&amp;self) -&gt; Hash32</code></li>
 <li><code>pub fn signatures(&amp;self) -&gt; &amp;[ExpenseSignature]</code></li>
 <li><code>pub fn add_signature(&amp;mut self, s: ExpenseSignature) -&gt; Result&lt;bool, TabError&gt;</code><br><span class="muted">Adds a signature after checking it. <code>Ok(false)</code> if that signer had already signed.</span></li>
-<li><code>pub fn sign(&amp;mut self, seed: &amp;[u8; 32]) -&gt; Result&lt;bool, TabError&gt;</code><br><span class="muted">Signs with the wallet's pocket key and adds the signature.</span></li>
+<li><code>pub fn sign(&amp;mut self, seed: &amp;[u8; 32]) -&gt; Result&lt;bool, TabError&gt;</code><br><span class="muted">Signs with the wallet's account key and adds the signature.</span></li>
 <li><code>pub fn merge(&amp;mut self, other: &amp;SignedExpense) -&gt; Result&lt;usize, TabError&gt;</code><br><span class="muted">Takes in the signatures another copy of the same entry has, and returns how many were new.</span></li>
 <li><code>pub fn missing_signers(&amp;self) -&gt; Result&lt;Vec&lt;Address&gt;, TabError&gt;</code><br><span class="muted">Who still has to sign, in ascending address order.</span></li>
 <li><code>pub fn is_complete(&amp;self) -&gt; bool</code><br><span class="muted">Whether the payer and every debtor have signed.</span></li>
@@ -250,7 +250,7 @@
 <li><code>pub group_id: Hash32</code></li>
 <li><code>pub entry_id: Hash32</code></li>
 <li><code>pub signature: ExpenseSignature</code></li>
-<li><code>pub fn sign(seed: &amp;[u8; 32], expense: &amp;Expense) -&gt; Result&lt;Self, TabError&gt;</code><br><span class="muted">Signs <code>expense</code> with the wallet's pocket key.</span></li>
+<li><code>pub fn sign(seed: &amp;[u8; 32], expense: &amp;Expense) -&gt; Result&lt;Self, TabError&gt;</code><br><span class="muted">Signs <code>expense</code> with the wallet's account key.</span></li>
 <li><code>pub fn to_code(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_code(code: &amp;str) -&gt; Result&lt;Self, TabError&gt;</code></li>
 </ul></details>
@@ -366,7 +366,7 @@
 <li><code>pub fn seal(&amp;self, seed: &amp;[u8; 32], entropy: [u8; 32]) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Seals the book with a key from the wallet's <code>seed</code>. <code>entropy</code> is fresh randomness.</span></li>
 <li><code>pub fn open(sealed: &amp;[u8], seed: &amp;[u8; 32]) -&gt; Result&lt;Self, TabError&gt;</code><br><span class="muted">Opens a sealed book. Refused if it was changed or <code>seed</code> is another wallet's.</span></li>
 <li><code>pub fn load(path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Reads the book at <code>path</code>: empty if there is no file yet, an error if the file is there but can't be opened (so a damaged book is never silently replaced by an empty one).</span></li>
-<li><code>pub fn save(&amp;self, path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Seals and saves the book through a temporary file.</span></li>
+<li><code>pub fn save(&amp;self, path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Seals and saves the book as an owner-only file.</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
@@ -383,7 +383,7 @@
 <article class="ref-item" id="sign_expense">
 <h3><code>xcr_sdk::sign_expense</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_expense(seed: &amp;[u8; 32], expense: &amp;Expense) -&gt; Result&lt;ExpenseSignature, TabError&gt;</code></pre>
-<p>Signs <code>expense</code> with the wallet's pocket key. The wallet must be its payer or one of its debtors.</p>
+<p>Signs <code>expense</code> with the wallet's account key. The wallet must be its payer or one of its debtors.</p>
 </article>
 <article class="ref-item" id="settle_balances">
 <h3><code>xcr_sdk::settle_balances</code> <span class="chip">fn</span></h3>

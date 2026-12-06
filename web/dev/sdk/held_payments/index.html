@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<title>xcr_sdk::pocket_registration · Credits for developers</title>
-<meta name="description" content="Opening a Pocket. Only a Pocket's own key may open it: the registration is signed by the key whose address the Pocket has, over the address, the daily limit, the starting grant it asks for (test networks only) and the network (ChainDomain). Nobody else can create a Pocket for someone else's key, or choose its daily limit for them.">
+<title>xcr_sdk::held_payments · Credits for developers</title>
+<meta name="description" content="Time-bound held payments that a recipient can claim or the sender can reclaim after the deadline.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../shared/credits.css">
 <link rel="stylesheet" href="../../assets/dev.css">
@@ -66,7 +66,7 @@
     <h4>Reference</h4>
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
-      <li><a href="#main" aria-current="page">pocket_registration</a></li>
+      <li><a href="#main" aria-current="page">held_payments</a></li>
       <li><a href="#functions">Functions</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
@@ -80,31 +80,37 @@
 </aside>
 <!-- /gen:sidebar -->
 <main id="main" class="docs-main" tabindex="-1">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">pocket_registration</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">held_payments</span></nav>
 <div class="prose wide">
-<h1><code>xcr_sdk::pocket_registration</code></h1>
-<p class="lead">Opening a Pocket. Only a Pocket's own key may open it: the registration is signed by the key whose address the Pocket has, over the address, the daily limit, the starting grant it asks for (test networks only) and the network (<code>ChainDomain</code>). Nobody else can create a Pocket for someone else's key, or choose its daily limit for them.</p>
-<p class="muted">Generated from <code>crates/xcr-sdk/src/pocket_registration.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h1><code>xcr_sdk::held_payments</code></h1>
+<p class="lead">Time-bound held payments that a recipient can claim or the sender can reclaim after the deadline.</p>
+<p class="muted">Generated from <code>crates/xcr-sdk/src/held_payments.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="functions">Functions</h2>
-<article class="ref-item" id="pocket_registration_digest">
-<h3><code>xcr_sdk::pocket_registration_digest</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn pocket_registration_digest(chain: &amp;ChainDomain, address: &amp;Address, daily_limit: Amount, grant_from_miner: Amount) -&gt; Hash32</code></pre>
-<p>What a Pocket's key signs to open its Pocket.</p>
+<article class="ref-item" id="held_payment_create_digest">
+<h3><code>xcr_sdk::held_payment_create_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn held_payment_create_digest(chain: &amp;ChainDomain, sender: &amp;Address, recipient_address: &amp;Address, amount: Amount, expiry_unix: u64, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
 </article>
-<article class="ref-item" id="sign_pocket_registration">
-<h3><code>xcr_sdk::sign_pocket_registration</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn sign_pocket_registration(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], daily_limit: Amount, grant_from_miner: Amount) -&gt; (Address, PublicKey, Vec&lt;u8&gt;)</code></pre>
-<p>Signs the registration of the wallet's own Pocket (the pocket key of <code>master_seed</code>). Returns its address, its public key and the signature.</p>
+<article class="ref-item" id="sign_held_payment_create">
+<h3><code>xcr_sdk::sign_held_payment_create</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_held_payment_create(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], recipient_address: &amp;Address, amount: Amount, expiry_unix: u64, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;(Address, PublicKey, Hash32, Vec&lt;u8&gt;), &amp;'static str&gt;</code></pre>
 </article>
-<article class="ref-item" id="sign_pocket_registration_with_key">
-<h3><code>xcr_sdk::sign_pocket_registration_with_key</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn sign_pocket_registration_with_key(chain: &amp;ChainDomain, kp: &amp;mut Keypair, daily_limit: Amount, grant_from_miner: Amount) -&gt; (Address, PublicKey, Vec&lt;u8&gt;)</code></pre>
-<p>Signs the registration of <code>kp</code>'s own Pocket, for a key that is not a wallet's pocket key (a miner's reward key, a test key).</p>
+<article class="ref-item" id="held_payment_claim_digest">
+<h3><code>xcr_sdk::held_payment_claim_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn held_payment_claim_digest(chain: &amp;ChainDomain, claim_id: &amp;Hash32, actor: &amp;Address) -&gt; Hash32</code></pre>
 </article>
-<article class="ref-item" id="verify_pocket_registration">
-<h3><code>xcr_sdk::verify_pocket_registration</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn verify_pocket_registration(chain: &amp;ChainDomain, address: &amp;Address, public_key: &amp;PublicKey, daily_limit: Amount, grant_from_miner: Amount, signature: &amp;[u8]) -&gt; bool</code></pre>
-<p>Whether <code>signature</code> is <code>public_key</code>'s registration of its own Pocket at <code>address</code>.</p>
+<article class="ref-item" id="sign_held_payment_claim">
+<h3><code>xcr_sdk::sign_held_payment_claim</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_held_payment_claim(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], claim_id: &amp;Hash32) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
+</article>
+<article class="ref-item" id="verify_gift_or_burn_sig">
+<h3><code>xcr_sdk::verify_gift_or_burn_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_gift_or_burn_sig(pubkey: &amp;PublicKey, actor: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Checks an account's own signature <code>signature_bytes</code> over <code>digest</code>: <code>pubkey</code> may act for <code>actor</code> and signed it.</p>
+</article>
+<article class="ref-item" id="verify_gift_or_burn_sig_in">
+<h3><code>xcr_sdk::held_payments::verify_gift_or_burn_sig_in</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_gift_or_burn_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, actor: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p><code>verify_gift_or_burn_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>actor</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
 </article>
 </div>
 </main>

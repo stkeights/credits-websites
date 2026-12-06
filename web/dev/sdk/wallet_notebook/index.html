@@ -178,7 +178,7 @@
 <li><code>pub fn seal(&amp;self, seed: &amp;[u8; 32]) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Seals the notebook with a key from <code>seed</code>.</span></li>
 <li><code>pub fn open(raw: &amp;[u8], seed: &amp;[u8; 32]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Opens a sealed notebook. <code>None</code> if it isn't one or <code>seed</code> is the wrong wallet's.</span></li>
 <li><code>pub fn load(path: &amp;Path, seed: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">Reads the notebook at <code>path</code>; empty if there is none yet.</span></li>
-<li><code>pub fn save(&amp;self, path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Seals and saves the notebook through a temp file.</span></li>
+<li><code>pub fn save(&amp;self, path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Seals and saves the notebook as an owner-only file.</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>

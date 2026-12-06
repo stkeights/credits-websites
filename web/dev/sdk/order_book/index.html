@@ -102,7 +102,7 @@
 <li><code>pub immediate_or_cancel: bool</code></li>
 <li><code>pub fee: Amount</code></li>
 <li><code>pub salt: [u8; 16]</code></li>
-<li><code>pub sig65: Vec&lt;u8&gt;</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
 <li><code>pub fn compute_id(chain: &amp;ChainDomain, maker: &amp;Address, asset_id: &amp;Hash32, is_sell_asset: bool, asset_units: u64, price_bits_per_unit: u64, immediate_or_cancel: bool, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></li>
 <li><code>pub fn checked_quote_bits(units: u64, price_bits_per_unit: u64) -&gt; Option&lt;u64&gt;</code><br><span class="muted">Computes exact total <code>XCR</code> bits required for <code>units * price_bits_per_unit</code> using <code>u128</code> overflow checks.</span></li>
 <li><code>pub fn sign_new(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], asset_id: Hash32, is_sell_asset: bool, asset_units: u64, price_bits_per_unit: u64, immediate_or_cancel: bool, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;Self, &amp;'static str&gt;</code></li>

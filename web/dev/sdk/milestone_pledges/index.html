@@ -181,7 +181,7 @@
 <article class="ref-item" id="sign_milestone_pledge_create">
 <h3><code>xcr_sdk::sign_milestone_pledge_create</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_milestone_pledge_create(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], beneficiary: &amp;Address, title: &amp;str, goal_amount: Amount, deadline_unix: u64, tranches: &amp;[Tranche], fee: Amount, salt: [u8; 16]) -&gt; Result&lt;(Address, PublicKey, Hash32, Vec&lt;u8&gt;), &amp;'static str&gt;</code></pre>
-<p>Signs the creation of a milestone pledge with the creator's Pocket key. Returns the creator, their key, the pledge's id and the signature.</p>
+<p>Signs the creation of a milestone pledge with the creator's Account key. Returns the creator, their key, the pledge's id and the signature.</p>
 </article>
 <article class="ref-item" id="group_pledge_veto_digest">
 <h3><code>xcr_sdk::group_pledge_veto_digest</code> <span class="chip">fn</span></h3>
@@ -201,7 +201,7 @@
 <article class="ref-item" id="sign_group_pledge_veto">
 <h3><code>xcr_sdk::sign_group_pledge_veto</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_group_pledge_veto(chain: &amp;ChainDomain, backer_master_seed: &amp;[u8; 32], group_pledge_id: &amp;Hash32, withdraw: bool, fee: Amount, salt: [u8; 16]) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
-<p>Signs a veto, or its withdrawal, with the backer's Pocket key. Returns the backer, their key, the signed id and the signature.</p>
+<p>Signs a veto, or its withdrawal, with the backer's Account key. Returns the backer, their key, the signed id and the signature.</p>
 </article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="MIN_TRANCHES">

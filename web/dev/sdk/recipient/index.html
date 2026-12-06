@@ -95,9 +95,9 @@
 <li><code>StealthId</code><br><span class="muted">A short code (<code>xcrsid1_</code>) naming a published stealth address, fetched and checked against its hash before paying.</span></li>
 <li><code>Handle</code><br><span class="muted">A normalized on-chain handle, stored as <code>@name</code>.</span></li>
 <li><code>Remote</code><br><span class="muted">A domain handle resolved over <code>.well-known/xcr-pay.json</code>.</span></li>
-<li><code>Pocket</code><br><span class="muted">A registered public pocket: <code>address:</code> short id or full 64-hex address.</span></li>
+<li><code>Account</code><br><span class="muted">A registered public account: <code>address:…</code> text or full 64-hex address.</span></li>
 <li><code>pub fn as_str(&amp;self) -&gt; &amp;str</code></li>
-<li><code>pub fn is_private(&amp;self) -&gt; bool</code><br><span class="muted">Payments to everything except a raw pocket go out as private stealth payments.</span></li>
+<li><code>pub fn is_private(&amp;self) -&gt; bool</code><br><span class="muted">Payments to everything except a raw account go out as private stealth payments.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ParsedRecipient">
@@ -113,9 +113,10 @@
 <article class="ref-item" id="RecipientError">
 <h3><code>xcr_sdk::RecipientError</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum RecipientError</code></pre>
-<details class="members"><summary>Variants and methods (2)</summary><ul>
+<details class="members"><summary>Variants and methods (3)</summary><ul>
 <li><code>Empty</code></li>
 <li><code>Unrecognized</code></li>
+<li><code>NodeAddress</code><br><span class="muted">A <code>node:</code> value names a node. A payment accepts an <code>address:</code> string (or raw 64 hex).</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="HandleLookup">
@@ -144,7 +145,7 @@
 <details class="members"><summary>Variants and methods (8)</summary><ul>
 <li><code>Empty</code></li>
 <li><code>Unrecognized</code><br><span class="muted">Not a format any wallet recognises.</span></li>
-<li><code>PublicPocket</code><br><span class="muted">A public pocket: pay it with a public (fee-free) transfer, not a stealth payment.</span></li>
+<li><code>PublicAccount</code><br><span class="muted">A public account: pay it with a public (fee-free) transfer, not a stealth payment.</span></li>
 <li><code>HandleNotRegistered</code></li>
 <li><code>HandleWithoutPrivateAddress</code></li>
 <li><code>ShortCodeNotFound</code><br><span class="muted">No node has the stealth address this short code names (it was never published, or hasn't reached this node yet).</span></li>

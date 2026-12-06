@@ -131,7 +131,7 @@ function renderTransaction(d) {
       ["check-circle", "Status", el("span", {}, confirmed(), " · final")],
       ["receipt", "Transaction ID", el("span", { class: "hash" }, String(d.target))],
       ["cube", "Confirmed in epoch", epochLink(d.epoch), HELP.epoch],
-      ["coins", "Amount", privateValue("Hidden for privacy", "Amounts are sealed so only the people involved can see them.")],
+      ["coins", "Amount", privateValue("Not shown", "This explorer does not display payment amounts; shielded-pool spends also hide amounts on chain.")],
       ["users-three", "From and to", privateValue("Hidden for privacy", "Payments go to one-time stealth addresses, so they can't be linked to people.")],
       ["fingerprint", "Ledger fingerprint", hashNode(String(d.state_root)), HELP.fingerprint],
     ])));

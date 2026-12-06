@@ -91,7 +91,7 @@
 <article class="ref-item" id="PlatformTarget">
 <h3><code>xcr_sdk::PlatformTarget</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum PlatformTarget</code></pre>
-<p>Canonical OS + CPU target labels for prebuilt <code>xcr-node</code> binaries.</p>
+<p>Canonical OS + CPU target labels for prebuilt <code>xcr-headless-node</code> binaries.</p>
 <details class="members"><summary>Variants and methods (9)</summary><ul>
 <li><code>LinuxX86_64</code></li>
 <li><code>LinuxAarch64</code></li>
@@ -101,7 +101,7 @@
 <li><code>pub const ALL: [Self; 5]</code></li>
 <li><code>pub const fn as_str(self) -&gt; &amp;'static str</code></li>
 <li><code>pub fn parse(s: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
-<li><code>pub const fn current() -&gt; Option&lt;Self&gt;</code><br><span class="muted">Detects the compile-time target of the running <code>xcr-node</code> binary.</span></li>
+<li><code>pub const fn current() -&gt; Option&lt;Self&gt;</code><br><span class="muted">Detects the compile-time target of the running <code>xcr-headless-node</code> binary.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ReproducibleBuildAttestation">
@@ -117,7 +117,7 @@
 <article class="ref-item" id="ComputeAttestedRelease">
 <h3><code>xcr_sdk::ComputeAttestedRelease</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ComputeAttestedRelease</code></pre>
-<p>A release together with the miners' signals for its reproducible build: the form a release takes once the release keys have retired (<code>docs/UPGRADES.md</code> §11, Phase 2).</p>
+<p>A release together with the miners' signals for its reproducible build. A node installs it only when the keys have allowed it to be sent and these signals cover 85% of compute (<code>docs/UPGRADES.md</code> §11).</p>
 <details class="members"><summary>Public fields and methods (8)</summary><ul>
 <li><code>pub manifest: NodeReleaseManifest</code></li>
 <li><code>pub source_tree_root: Hash32</code></li>
@@ -143,7 +143,7 @@
 <article class="ref-item" id="NodeBinaryArtifact">
 <h3><code>xcr_sdk::NodeBinaryArtifact</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct NodeBinaryArtifact</code></pre>
-<p>Signed metadata for one platform's <code>xcr-node</code> binary inside a <code>NodeReleaseManifest</code>.</p>
+<p>Signed metadata for one platform's <code>xcr-headless-node</code> binary inside a <code>NodeReleaseManifest</code>.</p>
 <details class="members"><summary>Public fields and methods (8)</summary><ul>
 <li><code>pub target: PlatformTarget</code></li>
 <li><code>pub byte_len: u64</code></li>
@@ -168,8 +168,8 @@
 <article class="ref-item" id="NodeReleaseManifest">
 <h3><code>xcr_sdk::NodeReleaseManifest</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct NodeReleaseManifest</code></pre>
-<p>Signed multi-platform release manifest gossiped across the <code>xcr-node</code> P2P mesh.</p>
-<details class="members"><summary>Public fields and methods (24)</summary><ul>
+<p>Signed multi-platform release manifest gossiped across the <code>xcr-headless-node</code> P2P mesh.</p>
+<details class="members"><summary>Public fields and methods (25)</summary><ul>
 <li><code>pub version: String</code></li>
 <li><code>pub build_number: u64</code></li>
 <li><code>pub protocol_version: u16</code></li>
@@ -191,6 +191,7 @@
 <li><code>pub fn authority_signing_digest(&amp;self) -&gt; Hash32</code><br><span class="muted">The message each member of a <code>k</code>-of-<code>n</code> release policy signs with <code>MultisigPolicy::sign_share</code>.</span></li>
 <li><code>pub fn attach_authority_signature(&amp;mut self, authority: &amp;ReleaseAuthority, signature: &amp;Signature) -&gt; bool</code><br><span class="muted">Attaches the combined signature of a <code>k</code>-of-<code>n</code> release policy. Returns <code>false</code> and changes nothing unless the manifest then verifies under <code>authority</code>.</span></li>
 <li><code>pub fn verify_signatures(&amp;self, authority: &amp;ReleaseAuthority) -&gt; bool</code><br><span class="muted">Verifies the manifest under <code>authority</code>. All of these must hold:</span></li>
+<li><code>pub fn verify_unanimous_threshold_signatures(&amp;self, authority: &amp;ReleaseAuthority) -&gt; bool</code><br><span class="muted"><code>true</code> when <code>authority</code> is a multi-member <code>k</code>-of-<code>n</code> threshold policy (<code>n &gt;= 2</code>), <code>Self::verify_signatures</code> holds, and all <code>n</code> of <code>n</code> members signed (<code>SR-13</code> emergency security patch fast-lane).</span></li>
 <li><code>pub fn rollout_schedule_for_node(&amp;self, node_id: &amp;Address, first_seen_epoch: u64) -&gt; (CanaryWave, u64)</code><br><span class="muted">Computes <code>(CanaryWave, unlock_epoch)</code> for <code>node_id</code> starting from <code>first_seen_epoch</code>.</span></li>
 <li><code>pub fn to_manifest_text(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_manifest_text(text: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses a manifest. Each field may appear once; blank lines, <code>#</code> comments and fields this release doesn't know are skipped. None of that text is trusted: the signatures are over the parsed values (<code>Self::signing_digest</code>), so what a line says counts only if <code>Self::verify_signatures</code> then accepts the result, and a skipped line counts for nothing.</span></li>
@@ -224,7 +225,7 @@
 <article class="ref-item" id="MAX_NODE_RELEASE_BINARY_BYTES">
 <h3><code>xcr_sdk::MAX_NODE_RELEASE_BINARY_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_NODE_RELEASE_BINARY_BYTES: usize</code></pre>
-<p>Maximum <code>xcr-node</code> binary size accepted over P2P swarm (<code>64 MiB</code> = <code>2,048</code> chunks).</p>
+<p>Maximum <code>xcr-headless-node</code> binary size accepted over P2P swarm (<code>64 MiB</code> = <code>2,048</code> chunks).</p>
 </article>
 <article class="ref-item" id="MAX_NODE_RELEASE_MANIFEST_BYTES">
 <h3><code>xcr_sdk::MAX_NODE_RELEASE_MANIFEST_BYTES</code> <span class="chip">const</span></h3>
@@ -234,12 +235,22 @@
 <article class="ref-item" id="FOUNDER_RELEASE_KEY_SUNSET_EPOCHS">
 <h3><code>xcr_sdk::FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const FOUNDER_RELEASE_KEY_SUNSET_EPOCHS: u64</code></pre>
-<p>Epochs (<code>10 years</code> = <code>5,256,000</code> 1-minute epochs) after which a single founder release key is no longer accepted, for releases or for handing over to a replacement policy (<code>docs/LONG_TERM_SUSTAINABILITY.md</code> #3). A <code>k</code>-of-<code>n</code> policy is not affected: its signers are replaced through signed replacement policies (<code>release_succession</code>), and it retires only at the handover to the network (<code>docs/UPGRADES.md</code> §11).</p>
+<p>Epochs (<code>10 years</code> = <code>5,256,000</code> 1-minute epochs) after which a single founder release key is no longer accepted, for releases or for handing over to a replacement policy (<code>docs/LONG_TERM_SUSTAINABILITY.md</code> #3). A <code>k</code>-of-<code>n</code> policy is not affected: its signers are replaced through signed replacement policies (<code>release_succession</code>). The policy keeps deciding when an update can be sent (<code>docs/UPGRADES.md</code> §11).</p>
+</article>
+<article class="ref-item" id="EMERGENCY_PATCH_GRACE_EPOCHS">
+<h3><code>xcr_sdk::node_update::EMERGENCY_PATCH_GRACE_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const EMERGENCY_PATCH_GRACE_EPOCHS: u64</code></pre>
+<p>Emergency security patch notice window (<code>24 hours</code> = <code>1,440</code> 1-minute epochs) when a release carries unanimous <code>n</code>-of-<code>n</code> threshold custodian signatures AND <code>&gt;= 85%</code> compute supermajority (<code>docs/SELF_REGULATION.md</code> §4.1 <code>SR-13</code>).</p>
+</article>
+<article class="ref-item" id="CUSTODIAN_INACTIVITY_SUNSET_EPOCHS">
+<h3><code>xcr_sdk::node_update::CUSTODIAN_INACTIVITY_SUNSET_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CUSTODIAN_INACTIVITY_SUNSET_EPOCHS: u64</code></pre>
+<p>Custodian-extinction dead-man sunset (<code>5 years</code> = <code>2,628,000</code> 1-minute epochs): if the threshold release authority goes completely silent for <code>5 years</code> (e.g. simultaneous loss of <code>&gt; n - k</code> custodian keys), nodes allow pure <code>&gt;= 85%</code> compute-supermajority + full <code>30-day</code> grace + constitution + shadow-verified releases so the network can never freeze (<code>SR-13</code>).</p>
 </article>
 <article class="ref-item" id="REPRODUCIBLE_BUILD_SUPERMAJORITY_BPS">
 <h3><code>xcr_sdk::REPRODUCIBLE_BUILD_SUPERMAJORITY_BPS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const REPRODUCIBLE_BUILD_SUPERMAJORITY_BPS: u64</code></pre>
-<p>Share of the window's compute (<code>85.00% = 8,500 bps</code>) that must signal for a build before it installs, once the release keys have retired.</p>
+<p>Share of the window's compute (<code>85.00% = 8,500 bps</code>) that must signal for a build before a node installs it, in both phases. The keys still decide when the update can be sent.</p>
 </article>
 </div>
 </main>

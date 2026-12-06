@@ -35,7 +35,8 @@
 //! Builds the generated parts of xcr-credits.dev (`web/dev/`) from the source code, and serves
 //! `web/` for local previews. One file, standard library only, no network.
 //!
-//! From the repository root:
+//! From the repository root (with `xcr-immutable`, `xcr-core` and `xcr-gateway` checked out
+//! alongside `xcr-websites`, or `XCR_IMMUTABLE_DIR`, `XCR_CORE_DIR` and `XCR_GATEWAY_DIR` set):
 //!
 //! ```text
 //! rustc --edition 2024 -O scripts/dev-site.rs -o target/dev-site
@@ -158,7 +159,7 @@ const CLI_GROUPS: &[(&str, &str, &str)] = &[
     ("assets", "Tokens, names, deeds and endorsements", "Things issued and held on Credits."),
     ("together", "Together", "Held payments, drops, group pledges, burns and polls."),
     ("keys", "Keys, checks and contracts", "Limited and restricted keys, pre-signed and cold transfers, checks, subscriptions, channels and scripts."),
-    ("chains", "Other chains", "Atomic swaps with Bitcoin and Lightning."),
+    ("chains", "Other chains", "Atomic swaps with Bitcoin, Litecoin and Lightning."),
     ("node", "Network and node", "Ask a node about the network, or control your own node."),
     ("maint", "Maintainers and testing", "Release signing and tools for testing your own network."),
 ];
@@ -183,8 +184,8 @@ const CLI_DOCS: &[(&str, &str, &str, bool)] = &[
     ("export-pubkey", "wallet", "Prints the wallet's public key, for a watch-only device that prepares cold transfers.", false),
     ("pocket-id", "wallet", "Prints the wallet's public key and address, for setting up restricted keys and held payments.", false),
     ("balance", "pay", "Shows the wallet's spendable balance, daily limit and nonce, as the node reports them.", false),
-    ("pay", "pay", "Pays a payment request (<code>xcr:</code> link), <code>@handle</code> or address (<code>--to</code>). Where the shielded pool takes deposits (the practice and development networks today), a payment to a private address is a private pool spend, and a payment to a public or stealth address is refused unless you add <code>--public</code>. On Mainnet the pool stays closed until its audit, so payments are public and the wallet says why.", false),
-    ("pool-target", "pay", "Sets the private balance the wallet keeps topped up from its Pocket while the pool takes deposits (<code>--amount</code>, in XCR; 0 turns automatic shielding off). The default is the Pocket's daily limit.", false),
+    ("pay", "pay", "Pays a payment request (<code>xcr:</code> link), <code>@handle</code> or address (<code>--to</code>). Where the shielded pool takes deposits (the practice and development networks today), a payment to a shielded address (<code>address/shielded:…</code>) is a private pool spend, and a payment to a public (<code>address:…</code>) or stealth (<code>address/private:…</code>) address is refused unless you add <code>--public</code>. On Mainnet the pool stays closed until its audit, so payments are public and the wallet says why.", false),
+    ("pool-target", "pay", "Sets the private balance the wallet keeps topped up from its spending balance while the pool takes deposits (<code>--amount</code>, in XCR; 0 turns automatic shielding off). The default is the daily limit.", false),
     ("pay-free", "pay", "Sends a public payment to an <code>address:</code> address, using one of the wallet's free transfers for the day when it has one.", false),
     ("pay-multi", "pay", "Pays several recipients in one go (<code>--batch</code>).", false),
     ("send-cancellable", "pay", "Sends an amount to an address or <code>@handle</code> (<code>--to</code>) with a window in which only you can cancel it (<code>--window</code>: 10 minutes to 24 hours, e.g. <code>10m</code>, <code>1h</code>, <code>24h</code>). Prints the send ID to cancel it with; after the window it settles and is final.", false),
@@ -381,11 +382,14 @@ const CLI_DOCS: &[(&str, &str, &str, bool)] = &[
     ("release-archives-sign", "maint", "Signs the archive manifest (<code>XCR_ARCHIVES_V1</code>) of a node and CLI release: each archive's name and SHA-256, the tag and the channel (<code>--tag</code>, <code>--channel</code>, one <code>--archive &lt;target&gt; &lt;file&gt;</code> per archive). The install scripts check it before they unpack anything. With <code>--policy</code> it adds only the classical signature, for <code>release-cosign</code>. For maintainers.", false),
     ("release-authority", "maint", "Prints the release-signing key and the quantum-safe release key this build accepts updates from.", false),
     ("release-policy", "maint", "Makes the <code>xcrmsig1_…</code> policy of a <code>k</code>-of-<code>n</code> release authority (<code>--threshold</code>, <code>--members</code>) and prints the quantum-safe key to pin for it. For maintainers.", false),
+    ("release-key-create", "maint", "Prepares a one-seat addition (<code>--key</code>) to a release policy's custodian list (<code>--replaces</code>, <code>--members</code>) for key custodians to co-sign with <code>release-cosign</code> and <code>release-combine</code>. For maintainers.", false),
+    ("release-key-update", "maint", "Prepares a one-seat custodian key replacement (<code>--key</code> to <code>--new-key</code>) in a release policy (<code>--replaces</code>, <code>--members</code>) for key custodians to co-sign. For maintainers.", false),
+    ("release-key-remove", "maint", "Prepares a one-seat removal (<code>--key</code>) from a release policy's custodian list (<code>--replaces</code>, <code>--members</code>) for key custodians to co-sign. For maintainers.", false),
     ("release-cosign", "maint", "Adds one member's quantum-safe signature share to a release manifest signed under a <code>k</code>-of-<code>n</code> policy (<code>--policy</code>, <code>--manifest</code>). For maintainers.", false),
     ("release-combine", "maint", "Joins <code>k</code> members' signature shares (<code>--signatures</code>) and attaches the policy's signature to the release manifest. For maintainers.", false),
-    ("node-release-sign", "maint", "Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. Runs <code>xcr-node --release-suite</code> on each binary first, including an accept and a refuse for each internal component and every decision the kernel makes, and signs nothing if it fails. For maintainers.", false),
+    ("node-release-sign", "maint", "Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. Runs <code>xcr-headless-node --release-suite</code> on each binary first, including an accept and a refuse for each internal component and every decision the kernel makes, and signs nothing if it fails. For maintainers.", false),
     ("node-release-signal", "maint", "As a miner: signals that you rebuilt an updated version of the node from its source (<code>--manifest</code>, <code>--source-tree-root</code>, <code>--toolchain-digest</code>) and got the same binaries, signed with your node's share key (<code>--data-dir</code>). While the compute a node has seen is too small or too concentrated, compute cannot veto a signed update. Once the window is full and broad, an update installs only when 85% of compute has signalled for one rebuilt source. Pass the signal to your node with <code>node-release-seed --manifest</code>.", false),
-    ("node-release-seed", "maint", "Verifies a local <code>xcr-node</code> binary against a signed <code>XCR_NODE_RELEASE_V1</code> manifest (<code>--manifest</code>, <code>--bundle</code>) and seeds its <code>32 KiB</code> Merkle-proved chunks into one or more nodes so the P2P swarm distributes the update without a central server.", false),
+    ("node-release-seed", "maint", "Verifies a local <code>xcr-headless-node</code> binary against a signed <code>XCR_NODE_RELEASE_V1</code> manifest (<code>--manifest</code>, <code>--bundle</code>) and seeds its <code>32 KiB</code> Merkle-proved chunks into one or more nodes so the P2P swarm distributes the update without a central server.", false),
     ("bench", "maint", "Measures payment throughput against your own test nodes (<code>--nodes</code>, <code>--txs</code>, <code>--streams</code>). Don't point it at public nodes.", false),
     ("attack-audit", "maint", "Sends deliberately invalid transactions to your own test nodes and checks every one is refused. Don't point it at public nodes.", false),
 ];
@@ -429,10 +433,13 @@ const CLI_FLAG_SKIP: &[(&str, &[&str])] = &[("burn-xcr", &["--escrow-id", "--sup
 
 /// Plain summaries of the SDK modules.
 const SDK_MODULES: &[(&str, &str)] = &[
+    ("account_registration", "Opening an Account: only an account's own key may open it, signing over the address, daily limit, test-network starting grant and <code>ChainDomain</code>."),
     ("address_check", "Look-alike address protection: is a recipient known, new, or made to look like one the wallet knows?"),
     ("admin_cookie", "Owner-only 256-bit loopback authentication cookie (<code>admin.cookie</code>) for local daemon lifecycle and release-seeding RPCs."),
-    ("bolt11_swap", "Lightning invoices and Bitcoin P2WSH scripts for swaps between XCR and Bitcoin."),
+    ("bolt11_swap", "Lightning invoices and Bitcoin/Litecoin P2WSH scripts for cross-chain swaps with XCR."),
     ("bundle_plans", "Plans a bundle (up to 16 steps that all happen or none do) in the wallet, before anything is signed."),
+    ("bundles", "Atomic multi-step transaction bundles: every step settles together or none do."),
+    ("burn_receipts", "Provable XCR and token burns with a public memo and verifiable receipt."),
     ("cancellable_sends", "Payments with a short cancel window, during which only the sender can take them back."),
     ("century_backup", "Language-neutral Reed–Solomon <code>RS(44, 36)</code> numeric seed plate that self-heals corroded or misread groups over multi-century storage."),
     ("checkout", "What a shop hands a wallet: covered-fee requests, pay buttons and invoices priced in a local currency, plus a small HTTP client."),
@@ -443,26 +450,29 @@ const SDK_MODULES: &[(&str, &str)] = &[
     ("metered_checks", "Metered cheques (<code>xcrmeter1_</code>): a ceiling for a pump, charger or hotel that the payee can cash only up to the running total the payer's device signed."),
     ("milestone_pledges", "Milestone pledges: a pot released in stages, which backers holding more than half of it can stop and have refunded."),
     ("cancel_copilot", "A registered co-pilot who may cancel a cancellable send back to its sender, and never spend."),
-    ("key_rotation", "The rule for changing an account's key. Written and tested; not yet enforced by the node."),
+    ("key_rotation", "The rule for changing an account's key. Written and tested; not yet switched on by the node."),
     ("silent_sos", "Silent guardian SOS: a wallet opened with the duress PIN quietly tells chosen guardians, who can cancel the decoy vault's withdrawals with cancellations signed in advance."),
-    ("checks", "Checks (<code>xcrcheck1_</code>): the payee takes up to a signed maximum."),
-    ("cold_sign", "Cold signing for a key kept on an offline device: transfer requests (<code>xcrunsigned2_</code>, checked against the real recipient on the offline device; <code>xcrunsigned1_</code> still signs, unchecked), signed replies (<code>xcrsigned2_</code>, quantum-safe only, shown as several QR codes), and claims of private payments (<code>xcrview1_</code>, <code>xcrclaimreq1_</code>, <code>xcrclaimsig1_</code>). The seed signs in software, so the device is only as safe as it is kept offline. Public <code>address:</code> Pocket recipients and multisig claims are not supported yet, and the note is not covered by the signature."),
+    ("checks", "Cheques (<code>xcrcheck1_</code>): the payee takes up to a signed maximum."),
+    ("cold_sign", "Cold signing for a key kept on an offline device: transfer requests (<code>xcrunsigned2_</code>, checked against the real recipient on the offline device; <code>xcrunsigned1_</code> still signs, unchecked), signed replies (<code>xcrsigned2_</code>, quantum-safe only, shown as several QR codes), and claims of private payments (<code>xcrview1_</code>, <code>xcrclaimreq1_</code>, <code>xcrclaimsig1_</code>). The seed signs in software, so the device is only as safe as it is kept offline. Public <code>address:</code> recipients and multisig claims are not supported yet, and the note is not covered by the signature."),
     ("credscript", "Scripts that lock XCR under simple, bounded conditions, such as an inheritance with a waiting period."),
-    ("deeds_and_endorsements", "Deeds (one-of-a-kind items) and endorsements (signed claims about someone)."),
+    ("deeds", "One-of-a-kind deeds with an on-chain content fingerprint and an encrypted local wallet journal."),
+    ("deposit_filter", "Per-account minimum deposit filters and optional approved-sender allowlists."),
+    ("drops", "Claimable multi-recipient XCR drops (<code>xcrdrop1_</code>) and creator reclaim after expiry."),
     ("duress", "The two-slot wallet file behind the duress PIN: one slot holds the wallet, the other random bytes or a decoy wallet."),
     ("desktop_update", "The signed update manifest Credits Desktop checks before installing an update."),
+    ("endorsements", "Signed, revocable endorsements (<code>xcrclaim1_</code>) with only a commitment stored on chain."),
+    ("family_accounts", "Family Accounts (shown as Family Pockets in the apps): a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger."),
     ("free_transfers", "The free daily transfers every funded wallet gets."),
-    ("family_pockets", "Family Pockets: a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger."),
     ("group_pledges", "Group pledges: all-or-nothing funding towards a goal."),
     ("guardian_keys", "Registering a fresh Safety Vault guardian key, a quantum-safe key whose one-time signatures can each be used once."),
     ("handles", "Paying a readable name: <code>.well-known/xcr-pay.json</code> lookups and the local address book."),
-    ("held_payments_and_drops", "Held payments, drops and burn receipts."),
+    ("held_payments", "Time-bound held payments that a recipient can claim or the sender can reclaim after the deadline."),
     ("hex", "Hex encoding and decoding."),
     ("history", "The wallet's encrypted activity log, and the tax CSV built from it."),
-    ("htlc_offers", "Hash-locked escrows and swap offers for atomic swaps with Bitcoin and Lightning."),
-    ("keystore", "Password-encrypted wallet files (<code>XCRENC03</code> / <code>XCRENC01</code>) and seeds that wipe themselves from memory."),
-    ("lanes_and_bundles", "Payment lanes (several payers from one wallet at once) and bundles."),
-    ("legacy_and_vault", "On-chain Safety Vault digests, multi-recipient stealth-blinded Heartbeat Legacy Splits and ML-KEM-768 512-byte encrypted personal messages."),
+    ("htlc_offers", "Hash-locked escrows and swap offers for atomic swaps with Bitcoin, Litecoin and Lightning."),
+    ("keystore", "Two-slot Argon2id password-encrypted wallet files (<code>XCRENC06</code>, reading <code>XCRENC01</code>–<code>XCRENC06</code>) and seeds that wipe themselves from memory."),
+    ("lanes", "Parallel payment lanes (several registers or scripts paying from one account at once), time-gated lane payments and lane advances."),
+    ("legacy", "Multi-recipient stealth-blinded Heartbeat Legacy Splits, proof-of-life check-ins and ML-KEM-768 512-byte encrypted personal messages."),
     ("light_client", "A light client that follows the network's certified state with very little memory."),
     ("limited_keys", "Limited keys (<code>xcrlimitkey1_</code>) for apps and scripts, and covered fees."),
     ("liquidity_pools", "Liquidity pools and best-price swaps."),
@@ -478,17 +488,19 @@ const SDK_MODULES: &[(&str, &str)] = &[
     ("payment_plans", "Plans a converting payment in the wallet, before anything is signed."),
     ("payment_receipts", "Receipts that travel from wallet to shop, never on chain: what a payment was for, with optional invoice details."),
     ("payment_uri", "<code>xcr:</code> payment requests and <code>xcr://claim#</code> claim links."),
-    ("polls_and_deposit_filter", "Advisory polls (practice network only) and deposit filters."),
-    ("presigned_and_restricted_keys", "Pre-signed transfers, restricted keys and the pay button JSON."),
+    ("polls", "Advisory balance-weighted polls and delegation (practice network only; Mainnet has no polls)."),
+    ("presigned_keys", "Offline pre-signed lane transfers (<code>xcrpresigned1_</code> / <code>xcrpresigned2_</code>), bounded subscription schedules and pay button JSON."),
     ("price_feeds", "Reference prices and converting a local-currency amount to XCR."),
     ("qr", "A QR code encoder, with SVG and terminal output."),
     ("recipient", "Strict parsing of whatever someone pastes as a recipient."),
     ("reserves", "Private proof of reserves: show you hold at least what you owe customers, without showing any customer's balance."),
+    ("restricted_keys", "Consensus-enforced poll-only and price-banded trade-only keys that can never withdraw funds."),
     ("seed_version", "Telling current seeds from guessable ones made by earlier builds."),
     ("shamir", "Splitting a seed into guardian shares, any k of n of which restore it."),
     ("text_parts", "Long codes, such as quantum-safe signed payments, in numbered parts that fit QR codes and text messages."),
     ("subscriptions", "Recurring payments the payer runs; nothing can pull money."),
     ("tokens", "Fixed-supply tokens anyone can issue."),
+    ("vault", "On-chain 24-hour Safety Vault deposit, queued withdrawal and zero-fee guardian/owner cancellation digests."),
     ("vault_ledger", "The on-device Safety Vault ledger shared by Credits Desktop and Credits Mobile."),
     ("wallet_keys", "How a wallet's keys are derived from its seed."),
     ("wallet_notebook", "The wallet's private notebook on the device: contacts, paid addresses, envelopes and alert settings."),
@@ -530,11 +542,11 @@ const HTTP_DOCS: &[(&str, &str, &str)] = &[
     ("GET", "/api/invoice-uri", "A payment request to this wallet: <code>{\"uri\",\"invoice\"}</code>. An invoice on the public address needs the shop's signed checkout intent (<code>invoice</code>, <code>amount_bits</code>, <code>expires</code>, <code>sig</code>; <a href=\"../accept-payments/#pay-buttons\">pay buttons</a>): <code>403</code> if it is missing, altered or expired, <code>409</code> if the invoice is already open at another price. The wallet address takes <code>amount</code> instead. <code>cover=1</code> offers to pay the customer's network fee."),
     ("GET", "/api/qr.svg", "A QR code (SVG) for <code>data</code>, or for this wallet's receiving code if it's left out."),
     ("GET", "/api/checkout-status", "Whether a payment for the reference <code>inv</code> has arrived (its memo is the reference, or starts with it and <code>: </code>): <code>{\"paid\":true,\"amount\",\"memo\"}</code> or <code>{\"paid\":false}</code>. It is paid only once what arrived reaches the invoice's signed price; the page passes the same checkout intent, so an invoice is still known after the gateway restarts."),
-    ("GET", "/api/pay-button", "A pay button (<code>xcr-pay-button-v1</code> JSON) that pays <code>amount</code> to <code>to</code> with <code>label</code> as the note, plus a 1.00 XCR tip choice."),
+    ("GET", "/api/pay-button", "A pay button (<code>xcr-pay-button-v1</code> JSON) that pays <code>amount</code> to this shop's wallet with <code>label</code> as the note, plus a 1.00 XCR tip choice. On the public <code>--http</code> address <code>?to=</code> is refused with <code>403</code> so nobody can rewrite where your pay button sends money; the loopback wallet address accepts <code>to</code>."),
     ("GET", "/.well-known/xcr-pay.json", "This wallet's receiving address, so wallets can pay <code>user@your-host</code>."),
-    ("POST", "/rpc", "JSON-RPC 2.0, on the wallet address (<code>--wallet-http</code>) only. See the methods above."),
+    ("POST", "/rpc", "JSON-RPC 2.0, on the loopback wallet address (<code>--wallet-http</code>) only, authenticated with <code>Authorization: Bearer &lt;operator-token&gt;</code>. See the methods above."),
     ("POST", "/api/cover-fee", "Takes a customer's <code>xcrfeecover1_…</code> request (the request body), adds the shop's fee and submits the payment. Only payments to this wallet are covered."),
-    ("POST", "/mcp", "Model Context Protocol (<code>MCP 2025-03-26</code> JSON-RPC 2.0) server for AI agents: <code>initialize</code>, <code>ping</code>, <code>tools/list</code> and <code>tools/call</code> over a scoped agent budget. On the wallet address (<code>--wallet-http</code>) only."),
+    ("POST", "/mcp", "Model Context Protocol (<code>MCP 2025-03-26</code> JSON-RPC 2.0) server for AI agents: <code>initialize</code>, <code>ping</code>, <code>tools/list</code> and <code>tools/call</code> over a scoped agent budget. On the loopback wallet address (<code>--wallet-http</code>) only, authenticated with the operator token or the MCP-only <code>&lt;wallet&gt;.agent-token</code>."),
     ("GET", "/api/402/challenge", "Issues a single-use <code>HTTP 402 Payment Required</code> challenge (<code>WWW-Authenticate: XCR-402 …</code>) for <code>resource</code> at <code>amount</code> or <code>chips</code>."),
     ("GET", "/api/402/verify", "Verifies and redeems a single-use <code>Authorization: XCR-402 …</code> (or <code>X-XCR-Payment</code>) receipt once the matching payment has settled."),
 ];
@@ -705,11 +717,48 @@ fn gateway_root() -> PathBuf {
     core_root()
 }
 
+fn immutable_root() -> PathBuf {
+    if let Ok(p) = std::env::var("XCR_IMMUTABLE_DIR")
+        && !p.is_empty()
+    {
+        return PathBuf::from(p);
+    }
+    for cand in [".", "../xcr-immutable"] {
+        let p = PathBuf::from(cand);
+        if p.join("crates/messages/xcr-net-protocol/src/rpc.rs").exists() {
+            return p;
+        }
+    }
+    PathBuf::from("../xcr-immutable")
+}
+
 fn resolve_source_path(path: &str) -> PathBuf {
     if path.starts_with("crates/xcr-gateway/") {
         gateway_root().join(path)
-    } else if path.starts_with("crates/") {
-        core_root().join(path)
+    } else if let Some(rest) = path.strip_prefix("crates/") {
+        let in_core = core_root().join(path);
+        if in_core.exists() {
+            return in_core;
+        }
+        let imm = immutable_root().join("crates");
+        if let Some((crate_name, tail)) = rest.split_once('/') {
+            for group in [
+                "money",
+                "messages",
+                "crypto",
+                "proofs",
+                "consensus",
+                "seal",
+                "ledger",
+                "contracts",
+            ] {
+                let candidate = imm.join(group).join(crate_name).join(tail);
+                if candidate.exists() {
+                    return candidate;
+                }
+            }
+        }
+        in_core
     } else {
         PathBuf::from(path)
     }
@@ -955,10 +1004,13 @@ fn parse_cli() -> Cli {
     let lines: Vec<&str> = loop_body.lines().collect();
     let mut opts: Vec<CliOpt> = Vec::new();
     let mut k = 0;
-    let is_arm_start = |t: &str| t.starts_with("\"--");
+    let is_arm_start = |raw: &str| {
+        let ind = raw.len() - raw.trim_start().len();
+        let t = raw.trim_start();
+        ind == 12 && (t.starts_with("\"--") || t.starts_with("flag @"))
+    };
     while k < lines.len() {
-        let t = lines[k].trim();
-        if is_arm_start(t) {
+        if is_arm_start(lines[k]) {
             let mut header = String::new();
             while k < lines.len() {
                 let l = lines[k].trim();
@@ -972,10 +1024,15 @@ fn parse_cli() -> Cli {
             let flags = quoted_with_prefix(&header, "--");
             let takes_value = header.contains("args.len()");
             let mut var = String::new();
+            let mut arm_refuses = header.contains("=> fail(");
             while k < lines.len() {
-                let l = lines[k].trim();
-                if is_arm_start(l) || l.starts_with("other =>") {
+                let raw = lines[k];
+                let l = raw.trim();
+                if is_arm_start(raw) || (raw.len() - raw.trim_start().len() == 12 && l.starts_with("other =>")) {
                     break;
+                }
+                if l.contains("process::exit(2)") || l.starts_with("fail(") {
+                    arm_refuses = true;
                 }
                 if var.is_empty() {
                     // The first known variable this arm assigns or pushes to, anywhere on the line
@@ -1005,9 +1062,9 @@ fn parse_cli() -> Cli {
             if var.is_empty() && flags.iter().all(|f| f == "--devnet" || f == "--mainnet") {
                 var = "use_testnet".into();
             }
-            // A flag the CLI refuses on purpose (`"--words" => fail(...)`, a secret that must
-            // not be on the command line) sets nothing and is left off the pages.
-            if var.is_empty() && header.contains("=> fail(") {
+            // A flag the CLI refuses on purpose (`"--words" => fail(...)` or removed flags) sets
+            // nothing and is left off the pages.
+            if var.is_empty() && arm_refuses {
                 continue;
             }
             if var.is_empty() {
@@ -1041,24 +1098,36 @@ fn parse_cli() -> Cli {
         }
     }
 
-    // Command functions can also live in the modules main.rs declares (`mod x;` → src/x.rs), and
-    // the dispatch may name them by path (`x::cmd_y`).
+    // Command functions can also live in the modules main.rs declares (`mod x;` → src/x.rs or
+    // src/x/mod.rs, recursively), and the dispatch may name them by path (`x::cmd_y`).
+    fn append_cli_module(out: &mut String, dir: &str, name: &str) {
+        let file = format!("{dir}/{name}.rs");
+        if resolve_source_path(&file).exists() {
+            out.push('\n');
+            out.push_str(&read(&file));
+            return;
+        }
+        let subdir = format!("{dir}/{name}");
+        let mod_rs = read(&format!("{subdir}/mod.rs"));
+        out.push('\n');
+        out.push_str(&mod_rs);
+        for sub in mod_rs.lines() {
+            let t = sub.trim();
+            let child = t
+                .strip_prefix("pub mod ")
+                .or_else(|| t.strip_prefix("mod "))
+                .and_then(|r| r.strip_suffix(';'));
+            if let Some(s) = child
+                && s != "tests"
+            {
+                append_cli_module(out, &subdir, s);
+            }
+        }
+    }
     let mut all_src = src.clone();
     for line in src.lines() {
         if let Some(m) = line.trim().strip_prefix("mod ").and_then(|r| r.strip_suffix(';')) {
-            all_src.push('\n');
-            let file = format!("crates/xcr-cli/src/{m}.rs");
-            if resolve_source_path(&file).exists() {
-                all_src.push_str(&read(&file));
-                continue;
-            }
-            // A folder module (`src/x/mod.rs`) that declares one file per group of commands.
-            for sub in read(&format!("crates/xcr-cli/src/{m}/mod.rs")).lines() {
-                if let Some(s) = sub.trim().strip_prefix("pub mod ").and_then(|r| r.strip_suffix(';')) {
-                    all_src.push_str(&read(&format!("crates/xcr-cli/src/{m}/{s}.rs")));
-                    all_src.push('\n');
-                }
-            }
+            append_cli_module(&mut all_src, "crates/xcr-cli/src", m);
         }
     }
 
@@ -1066,8 +1135,7 @@ fn parse_cli() -> Cli {
     for (names, text) in arms {
         let (body, vars) = if let Some(i) = text.find("cmd_") {
             let fname: String = text[i..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
-            let body = fn_body(&all_src, &format!("fn {fname}(opts: &CliOpts)"))
-                .or_else(|| fn_body(&all_src, &format!("fn {fname}(_opts: &CliOpts)")))
+            let body = fn_body(&all_src, &format!("fn {fname}("))
                 .unwrap_or_else(|| die(&format!("xcr-cli: no {fname}")))
                 .to_owned();
             let mut vars = BTreeSet::new();
@@ -1110,26 +1178,34 @@ fn value_hint(flag: &str, var: &str) -> &'static str {
         "node_addr" => "ip:port",
         "node_list" => "ip:port,…",
         "wallet_path" | "bundle_path" | "out_path" | "new_wallet_path" | "sponsor_wallet"
-        | "manifest_path" | "admin_cookie_path" => "file",
+        | "manifest_path" | "admin_cookie_path" | "built_binary" | "genesis_headers_file" => "file",
+        "node_data_dir" => "folder",
         "amount_override" => "XCR",
         "recipient" => "recipient",
         "tax_year" => "year",
         "words_phrase" => "24 words",
         "hashlock_hex" | "preimage_hex" | "pubkey_hex" | "parent_header_hex"
-        | "child_header_hex" => "hex",
+        | "child_header_hex" | "source_tree_root_hex" | "toolchain_digest_hex"
+        | "genesis_headers_hex" => "hex",
+        "custodian_key" | "new_custodian_key" => "key",
         "unsigned_uri" | "signed_uri" | "multisig_policy_uri" | "check_uri" | "voucher_uri"
-        | "script_uri" | "limited_key_uri" | "view_key_uri" | "executor_key_uri" => "code",
+        | "script_uri" | "limited_key_uri" | "view_key_uri" | "executor_key_uri"
+        | "reading_uri" => "code",
         _ if flag.ends_with("-id") => "id",
         _ if flag.ends_with("-secs") => "seconds",
         _ if flag.ends_with("-days") => "days",
         "chips" | "threshold" | "total_shares" | "split_ways" | "sub_id" | "bench_txs"
         | "bench_streams" | "asset_supply" | "price_bits" | "fee_token_units" | "min_out_units"
         | "lane_id" | "param_value" | "fiat_cents" | "inactivity_epochs" | "grace_epochs"
-        | "deeds_recipient_index" | "protocol_version_arg" | "required_by_epoch_arg" => "number",
+        | "deeds_recipient_index" | "protocol_version_arg" | "required_by_epoch_arg"
+        | "pico_total" | "sos_tickets" | "sos_first_id" | "not_before_unix" | "units_arg"
+        | "band_min_sell_bits" | "band_max_buy_bits" | "band_max_units_day"
+        | "band_max_units_order" | "band_max_fee_bits" | "band_max_fee_bits_day" => "number",
         "target_arg" => "platform",
         "release_tag" => "tag",
         "release_channel" => "channel",
         "release_archives" => "target> <file",
+        "release_artifacts" => "target> <url> <file",
         _ => "text",
     }
 }
@@ -1665,19 +1741,72 @@ fn take_sig(lines: &[&str], k: &mut usize) -> String {
     normalise_sig(s.trim_end_matches('{').trim_end_matches(';').trim_end_matches('}').trim())
 }
 
+/// Drops unit tests (`#[cfg(test)]` onward) and deprecated compatibility shims
+/// (`// xcr-rename: keep-begin` .. `// xcr-rename: keep-end`) so generated docs show current APIs.
+fn strip_tests_and_deprecated(src: &str) -> String {
+    let mut out = String::new();
+    let mut skipping_deprecated = false;
+    for line in src.split("#[cfg(test)]").next().unwrap_or("").lines() {
+        let t = line.trim();
+        if t.starts_with("// xcr-rename: keep-begin") {
+            skipping_deprecated = true;
+            continue;
+        }
+        if t.starts_with("// xcr-rename: keep-end") {
+            skipping_deprecated = false;
+            continue;
+        }
+        if !skipping_deprecated {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
+/// Reads `crates/xcr-{krate}/src/{module}.rs` or `crates/xcr-{krate}/src/{module}/mod.rs` plus
+/// its child modules.
+fn read_external_crate_module(krate: &str, module: &str) -> String {
+    let direct = format!("crates/xcr-{krate}/src/{module}.rs");
+    if resolve_source_path(&direct).exists() {
+        return strip_tests_and_deprecated(&read(&direct));
+    }
+    let mod_rs = format!("crates/xcr-{krate}/src/{module}/mod.rs");
+    let main_part = strip_tests_and_deprecated(&read(&mod_rs));
+    let mut out = main_part.clone();
+    for sub in main_part.lines() {
+        let t = sub.trim();
+        let child = t
+            .strip_prefix("pub mod ")
+            .or_else(|| t.strip_prefix("mod "))
+            .and_then(|r| r.strip_suffix(';'));
+        if let Some(c) = child
+            && c != "tests"
+        {
+            let child_src = strip_tests_and_deprecated(&read(&format!(
+                "crates/xcr-{krate}/src/{module}/{c}.rs"
+            )));
+            for l in child_src.lines() {
+                if !l.trim_start().starts_with("//!") {
+                    out.push_str(l);
+                    out.push('\n');
+                }
+            }
+        }
+    }
+    out
+}
+
 /// An SDK module may hand its whole contents on from another crate
-/// (`pub use xcr_contracts::tokens::*;`), or keep them in files of its own
-/// (`mod plans; pub use plans::*;`, with the code in `<module>/plans.rs`). The reference documents
-/// what the module offers, so this returns the source it re-exports, in the order of the
-/// `pub use` lines, then any of its files that only add methods.
-///
-/// When the contents come from another crate, they are followed by whatever the SDK file adds
-/// itself; its own module comment only points at that crate and is dropped. When they come
-/// from the module's own files, the SDK file comes first, as it is, and the comments of its
-/// files are dropped.
-fn follow_glob_reexports(name: &str, own: &str) -> String {
+/// (`pub use xcr_contracts::tokens::*;` or a braced `pub use xcr_contracts::restricted_keys::{…};`),
+/// or keep them in files of its own (`mod plans; pub use plans::*;`, with the code in
+/// `<module>/plans.rs`). The reference documents what the module offers, so this returns the
+/// source it re-exports, in the order of the `pub use` lines, then any of its files that only add
+/// methods, along with an optional allowlist when items were re-exported via braces `{…}`.
+fn follow_glob_reexports(name: &str, own: &str) -> (String, Option<BTreeSet<String>>) {
     let mut followed = String::new();
     let mut from_other_crate = false;
+    let mut allowed: Option<BTreeSet<String>> = None;
     let mut children: Vec<&str> = own
         .lines()
         .filter_map(|l| l.trim().strip_prefix("mod ")?.strip_suffix(';'))
@@ -1692,8 +1821,7 @@ fn follow_glob_reexports(name: &str, own: &str) -> String {
             if module.contains("::") {
                 continue;
             }
-            let src = read(&format!("crates/xcr-{krate}/src/{module}.rs"));
-            followed.push_str(src.split("#[cfg(test)]").next().unwrap_or(""));
+            followed.push_str(&read_external_crate_module(krate, module));
             followed.push('\n');
             from_other_crate = true;
         } else if !path.contains("::") && children.iter().any(|c| *c == path) {
@@ -1701,16 +1829,45 @@ fn follow_glob_reexports(name: &str, own: &str) -> String {
             children.retain(|c| *c != path);
         }
     }
+    // Braced re-exports from another crate (`pub use xcr_contracts::restricted_keys::{ ... };`).
+    let mut s = 0;
+    while let Some(p) = own[s..].find("pub use xcr_") {
+        let i = s + p + 12;
+        let Some(semi) = own[i..].find(';') else { break };
+        let stmt = &own[i..i + semi];
+        s = i + semi + 1;
+        if let Some((path, braced)) = stmt.split_once("::{")
+            && let Some((krate, module)) = path.trim().split_once("::")
+            && !module.contains("::")
+        {
+            followed.push_str(&read_external_crate_module(krate, module));
+            followed.push('\n');
+            from_other_crate = true;
+            let set = allowed.get_or_insert_with(BTreeSet::new);
+            for tok in braced.trim_end_matches('}').split(',') {
+                let item = tok.split(" as ").last().unwrap_or(tok).trim();
+                if !item.is_empty() {
+                    set.insert(item.to_owned());
+                }
+            }
+            for l in own.lines() {
+                let t = l.trim();
+                if item_kind(t).is_some() {
+                    set.insert(item_name(t));
+                }
+            }
+        }
+    }
     // A file with only methods of types declared elsewhere has nothing to re-export.
     for child in children {
         push_child(&mut followed, name, child);
     }
     if followed.is_empty() {
-        return own.to_owned();
+        return (own.to_owned(), None);
     }
     if !from_other_crate {
         // The module's own items come first in its file, ahead of the `mod` lines.
-        return format!("{own}\n{followed}");
+        return (format!("{own}\n{followed}"), None);
     }
     for line in own.lines() {
         if !line.trim_start().starts_with("//!") {
@@ -1718,13 +1875,13 @@ fn follow_glob_reexports(name: &str, own: &str) -> String {
             followed.push('\n');
         }
     }
-    followed
+    (followed, allowed)
 }
 
 /// Appends the source of `<module>/<child>.rs`, without its tests and its module comment.
 fn push_child(out: &mut String, module: &str, child: &str) {
-    let src = read(&format!("crates/xcr-sdk/src/{module}/{child}.rs"));
-    for l in src.split("#[cfg(test)]").next().unwrap_or("").lines() {
+    let src = strip_tests_and_deprecated(&read(&format!("crates/xcr-sdk/src/{module}/{child}.rs")));
+    for l in src.lines() {
         if !l.trim_start().starts_with("//!") {
             out.push_str(l);
             out.push('\n');
@@ -1733,7 +1890,12 @@ fn push_child(out: &mut String, module: &str, child: &str) {
 }
 
 fn parse_sdk() -> Vec<SdkModule> {
-    let lib = read("crates/xcr-sdk/src/lib.rs");
+    let lib = strip_tests_and_deprecated(&read("crates/xcr-sdk/src/lib.rs"));
+    let pub_mods: BTreeSet<String> = lib
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("pub mod ")?.strip_suffix(';'))
+        .map(str::to_owned)
+        .collect();
     let mut reexports: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut s = 0;
     while let Some(p) = lib[s..].find("pub use ") {
@@ -1761,8 +1923,11 @@ fn parse_sdk() -> Vec<SdkModule> {
     let mut mods = Vec::new();
     for f in files {
         let name = f.file_stem().unwrap().to_string_lossy().into_owned();
+        if name == "lib" || !pub_mods.contains(&name) {
+            continue;
+        }
         let text = fs::read_to_string(&f).unwrap();
-        let text = follow_glob_reexports(&name, text.split("#[cfg(test)]").next().unwrap_or(""));
+        let (text, allowed_items) = follow_glob_reexports(&name, &strip_tests_and_deprecated(&text));
         let text = text.as_str();
         let lines: Vec<&str> = text.lines().collect();
         let mut items: Vec<SdkItem> = Vec::new();
@@ -1892,12 +2057,11 @@ fn parse_sdk() -> Vec<SdkModule> {
             }
             k += 1;
         }
-        if name == "lib" {
-            continue;
+        if let Some(allowed) = &allowed_items {
+            items.retain(|it| allowed.contains(&it.name));
         }
         let summary = SDK_MODULES.iter().find(|m| m.0 == name).map(|m| m.1.to_owned()).unwrap_or_else(|| {
-            eprintln!("dev-site: warning: no summary for xcr_sdk::{name}; using its doc comment");
-            md_inline(&first_paragraph(&module_doc))
+            die(&format!("SDK_MODULES: missing summary for xcr_sdk::{name}"));
         });
         let reexported = reexports.get(&name).cloned().unwrap_or_default();
         mods.push(SdkModule { name, summary, items, reexported });
@@ -2226,6 +2390,9 @@ fn paragraph_after(page: &str, from: usize) -> String {
 fn build(check_only: bool) {
     if !Path::new("web/dev").exists() {
         die("run this from the xcr-websites repository root");
+    }
+    if !immutable_root().join("crates/messages/xcr-net-protocol/src/rpc.rs").exists() {
+        die("can't find xcr-immutable sources; set XCR_IMMUTABLE_DIR or clone xcr-immutable alongside xcr-websites");
     }
     if !resolve_source_path("crates/xcr-cli/src/main.rs").exists() {
         die("can't find xcr-core sources; set XCR_CORE_DIR or clone xcr-core alongside xcr-websites");

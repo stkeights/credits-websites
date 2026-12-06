@@ -89,60 +89,42 @@
 <li><strong>Trademarks (Section 6):</strong> <code>Apache-2.0</code> does not grant permission to use the project's trademarks, currency ticker, or visual marks. Use of the <strong>Credits</strong> and <strong>XCR</strong> names and the <code>∀</code> mark is governed by <a href="../licence/#trademark">TRADEMARK.md</a>.</li>
 </ul>
 <h2 id="third-party-code">Third-party code <a class="heading-anchor" href="#third-party-code" aria-label="Link to this section">#</a></h2>
-<p>This core repository builds with zero external Rust crates (<code>Cargo.lock</code> contains only the 27 workspace crates). Reference files and test vectors copied from other projects keep their own licences, as noted beside them (for example the <a href="https://github.com/xcr-org/xcr-core/blob/main/crates/xcr-stark/tests/vectors/rpo/README.md">RPO reference files</a>). The brand-asset renderer in <code>assets/brand/render</code> is a separate workspace that uses the third-party <code>resvg</code> crate; it is not part of the Credits build. Third-party UI and platform libraries used by Credits Desktop and Credits Mobile are documented in <a href="https://github.com/xcr-org/xcr-desktop"><code>xcr-org/xcr-desktop</code></a>, <a href="https://github.com/xcr-org/xcr-ios"><code>xcr-org/xcr-ios</code></a>, <a href="https://github.com/xcr-org/xcr-android"><code>xcr-org/xcr-android</code></a>, and <a href="https://github.com/xcr-org/xcr-ui"><code>xcr-org/xcr-ui</code></a>.</p>
+<p>This core repository builds with zero external Rust crates (<code>Cargo.lock</code> contains only the 16 workspace crates and the 13 rules crates from <a href="https://github.com/xcr-org/xcr-immutable"><code>xcr-org/xcr-immutable</code></a>). Reference files and test vectors copied from other projects keep their own licences, as noted beside them (for example the <a href="https://github.com/xcr-org/xcr-immutable/blob/main/crates/proofs/xcr-stark/tests/vectors/rpo/README.md">RPO reference files</a>). The brand-asset renderer in <code>assets/brand/render</code> is a separate workspace that uses the third-party <code>resvg</code> crate; it is not part of the Credits build. Third-party UI and platform libraries used by Credits Desktop and Credits Mobile are documented in <a href="https://github.com/xcr-org/xcr-desktop"><code>xcr-org/xcr-desktop</code></a>, <a href="https://github.com/xcr-org/xcr-ios"><code>xcr-org/xcr-ios</code></a>, <a href="https://github.com/xcr-org/xcr-android"><code>xcr-org/xcr-android</code></a>, and <a href="https://github.com/xcr-org/xcr-ui"><code>xcr-org/xcr-ui</code></a>.</p>
 <p class="source-note">This page is generated from <a href="https://github.com/xcr-org/xcr-core/blob/main/LICENSING.md"><code>LICENSING.md</code></a> in the Credits repository, which is the source of truth.</p>
 <span id="trademark" class="anchor"></span>
 <h2 data-doc id="credits-xcr---trademark--brand-policy">Credits (<code>XCR</code> / <code>∀</code>) Trademark &amp; Brand Policy <a class="heading-anchor" href="#credits-xcr---trademark--brand-policy" aria-label="Link to this section">#</a></h2>
-<p>Copyright (c) 2026 Sam Keightley and Credits (<code>XCR</code>) Contributors.</p>
-<p>The source code in this repository is free and open-source software, licensed under the <a href="https://github.com/xcr-org/xcr-core/blob/main/LICENSE"><strong>Apache License, Version 2.0</strong></a> (<code>Apache-2.0</code>). It grants broad rights under copyright and patent law so anyone can audit, verify, compile, modify, and distribute the software.</p>
-<p><strong>Copyright licences do not grant trademark rights</strong>, and under Section 6 of the Apache License, Version 2.0, this licence grants no permission to use the trade names, trademarks, service marks, or product names of the project except as required for reasonable and customary use in describing the origin of the work. This policy explains how the <strong>Credits</strong> brand may be used so the community, merchants, exchanges, and independent developers can build freely while everyday users remain protected against impersonation and lookalike forks.</p>
+<p><em>Copyright © 2026 Sam Keightley and Credits (<code>XCR</code>) Contributors.</em></p>
+<p>The source code in this repository is free and open-source software licensed under the <strong><a href="https://github.com/xcr-org/xcr-core/blob/main/LICENSE">Apache License, Version 2.0</a></strong> (<code>Apache-2.0</code>), granting broad copyright and patent permissions to audit, compile, modify, and redistribute the code.</p>
+<p><strong>Copyright licences do not grant trademark rights.</strong> Under Section 6 of <code>Apache-2.0</code>, the software licence does not permit the use of the project's trade names, trademarks, service marks, or product names, except as required for reasonable and customary attribution. This policy defines clear rules so developers, merchants, and exchanges can build openly while protecting everyday users from counterfeit binaries and lookalike forks.</p>
 <hr>
 <h3 id="1-covered-marks">1. Covered Marks <a class="heading-anchor" href="#1-covered-marks" aria-label="Link to this section">#</a></h3>
-<p>This policy applies to the word marks, tickers, visual crests, and application identifiers associated with the canonical Credits network (collectively, the <strong>&quot;Credits Marks&quot;</strong>):</p>
+<p>This policy governs the word marks, currency identifiers, and visual symbols associated with the canonical Credits network (collectively, the <strong>&quot;Credits Marks&quot;</strong>):</p>
 <ul>
-<li><strong>Project &amp; Application Names:</strong> <code>Credits</code>, <code>Credits Desktop</code>, <code>Credits Node</code>, <code>Credits Gateway</code>, and <code>CredScript</code>.</li>
-<li><strong>Currency Ticker &amp; Namespace:</strong> <code>XCR</code> and the <code>.xcr</code> human-readable handle designation when used to represent the native currency or canonical network.</li>
-<li><strong>Visual Logos &amp; Symbols:</strong> The <strong>Double-Bar V</strong> currency crest (and its stylized Unicode representation <code>∀</code> when paired with Credits branding or the official blue-teal crest icon).</li>
+<li><strong>Word Marks &amp; Product Names:</strong> <code>Credits</code>, <code>Credits Desktop</code>, <code>Credits Mobile</code>, <code>Credits Node</code>, <code>Credits Gateway</code>, and <code>CredScript</code>.</li>
+<li><strong>Ticker &amp; Namespace:</strong> <code>XCR</code> and the <code>.xcr</code> handle namespace when referring to the native currency or canonical ledger.</li>
+<li><strong>Visual Marks:</strong> The <strong>Double-Bar V</strong> shield crest and its stylised <code>∀</code> symbol when paired with Credits branding or the official blue-teal palette.</li>
 </ul>
 <hr>
-<h3 id="2-permitted-uses-no-permission-required">2. Permitted Uses (No Permission Required) <a class="heading-anchor" href="#2-permitted-uses-no-permission-required" aria-label="Link to this section">#</a></h3>
-<p>You are warmly welcome to use the Credits Marks without prior written permission in all of the following cases:</p>
+<h3 id="2-permitted-uses-no-permission-required">2. Permitted Uses <em>(No Permission Required)</em> <a class="heading-anchor" href="#2-permitted-uses-no-permission-required" aria-label="Link to this section">#</a></h3>
+<p>You may use the Credits Marks without prior written approval in any of the following scenarios:</p>
 <ol>
-<li><strong>Running &amp; Distributing Unmodified Software on the Canonical Network:</strong>
-<ul>
-<li>Compiling from unmodified official source releases in <a href="https://github.com/xcr-org/xcr-core"><code>xcr-org/xcr-core</code></a> or redistributing verbatim, cryptographically verified official binaries that connect to the canonical Credits network (<code>Chain ID: xcr-mainnet-2027</code>, Mainnet Genesis <code>2027-01-01T00:00:00Z</code>, zero premine <code>∀ 0.000000 XCR</code>) or its official Practice Testnet.</li>
-</ul></li>
-<li><strong>Ecosystem Tools, Merchants, &amp; Exchanges (Nominative Fair Use):</strong>
-<ul>
-<li>Accurately stating that your wallet, merchant checkout, payment processor, hardware signer, liquidity venue, or analytics tool supports or integrates with <strong>Credits (<code>XCR</code>)</strong>, provided your product uses its own distinct brand name and does not imply official endorsement.</li>
-</ul></li>
-<li><strong>Research, Journalism, &amp; Education:</strong>
-<ul>
-<li>Referencing the Credits Marks in security audits, benchmarks, tutorials, academic papers, or community discussions.</li>
-</ul></li>
+<li><strong>Unmodified Canonical Software:</strong> Compiling unmodified official source releases from <a href="https://github.com/xcr-org/xcr-immutable"><code>xcr-org/xcr-immutable</code></a>, <a href="https://github.com/xcr-org/xcr-core"><code>xcr-org/xcr-core</code></a>, <a href="https://github.com/xcr-org/xcr-tui"><code>xcr-org/xcr-tui</code></a>, <a href="https://github.com/xcr-org/xcr-tui-linux"><code>xcr-org/xcr-tui-linux</code></a>, or <a href="https://github.com/xcr-org/xcr-tui-windows"><code>xcr-org/xcr-tui-windows</code></a>, or redistributing verbatim, cryptographically verified official binaries that connect exclusively to the canonical Credits Mainnet (<code>xcr-mainnet-2027</code>, genesis <code>2027-01-01T00:00:00Z</code>, zero premine) or official Practice Testnet (<code>xcr-testnet-beta-2027</code>).</li>
+<li><strong>Ecosystem Integrations (Nominative Fair Use):</strong> Truthfully stating that your wallet, merchant POS, payment gateway, hardware signer, exchange, or analytics service supports or integrates with <strong>Credits (<code>XCR</code>)</strong>, provided your product uses its own distinct brand identity and does not imply official endorsement or authorship.</li>
+<li><strong>Research, Audits &amp; Commentary:</strong> Referencing the Credits Marks in security audits, benchmarks, documentation, academic papers, news coverage, or community education.</li>
 </ol>
 <hr>
 <h3 id="3-uses-requiring-full-rebranding">3. Uses Requiring Full Rebranding <a class="heading-anchor" href="#3-uses-requiring-full-rebranding" aria-label="Link to this section">#</a></h3>
-<p>To protect users from confusion, counterfeit binaries, and altered monetary rules, you <strong>may not</strong> use the Credits Marks if you do any of the following:</p>
+<p>To protect users against impersonation, tampered installers, and altered monetary rules, you <strong>must remove all Credits Marks and rebrand completely</strong> if you do any of the following:</p>
 <ol>
-<li><strong>Alternative Networks or Ledger Forks:</strong>
-<ul>
-<li>If you launch a separate network with a different genesis block, chain ID, supply schedule, premine, fee split, or consensus rule set, <strong>you must remove the Credits Marks</strong> and choose a distinct project name, currency ticker, application title, and window icon.</li>
-</ul></li>
-<li><strong>Modified Binary Distribution:</strong>
-<ul>
-<li>If you distribute modified builds of <code>xcr-desktop</code>, <code>xcr-node</code>, <code>xcr-cli</code>, or <code>xcr-gateway</code> (including builds with replaced update-signing keys, altered default endpoints, or injected fees), you must distribute them under a clearly distinct name and icon rather than <code>Credits</code> or <code>Credits Desktop</code>.</li>
-</ul></li>
-<li><strong>Impersonation or Deceptive Domains:</strong>
-<ul>
-<li>You may not present third-party websites, repositories, social accounts, or installers as the official Credits release channel.</li>
-</ul></li>
+<li><strong>Launch an Alternative Network or Ledger Fork:</strong> Any network operating with a different genesis state, chain ID, issuance schedule, premine, fee split, or consensus rule set must adopt a distinct project name, ticker, handle suffix, and visual logo.</li>
+<li><strong>Distribute Modified Binaries:</strong> Any modified build of <code>xcr-headless-node</code>, <code>xcr-tui-wallet</code>, <code>xcr-tui-node</code>, <code>xcr-desktop</code>, <code>xcr-cli</code>, <code>xcr-gateway</code>, or mobile clients (<code>Credits Mobile</code>)—including builds with altered update-signing keys, modified default RPC/peer endpoints, or added fees—must ship under a distinct application name and icon.</li>
+<li><strong>Impersonate Official Channels:</strong> Third-party websites, repositories, social accounts, app-store listings, or binary installers may never present themselves as official Credits release channels.</li>
 </ol>
 <hr>
-<h3 id="4-summary-principle">4. Summary Principle <a class="heading-anchor" href="#4-summary-principle" aria-label="Link to this section">#</a></h3>
+<h3 id="4-guiding-principle">4. Guiding Principle <a class="heading-anchor" href="#4-guiding-principle" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><strong>The code belongs to everyone</strong> (<code>Apache-2.0</code>).</li>
-<li><strong>The name and crest identify one honest, zero-premine network</strong> (<code>xcr-mainnet-2027</code>) so users always know which software and ledger they are trusting.</li>
+<li><strong>The brand identifies one honest, zero-premine network</strong> (<code>xcr-mainnet-2027</code>), ensuring users always know which software and ledger they are trusting.</li>
 </ul>
 <p class="source-note">This page is generated from <a href="https://github.com/xcr-org/xcr-core/blob/main/TRADEMARK.md"><code>TRADEMARK.md</code></a> in the Credits repository, which is the source of truth.</p>
 <h2 id="website-notices">This website's third-party notices <a class="heading-anchor" href="#website-notices" aria-label="Link to this section">#</a></h2>

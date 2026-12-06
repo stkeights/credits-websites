@@ -1,13 +1,13 @@
 path: download/index.html
 title: Download
-description: At launch, the node for Linux and a small command-line wallet for Linux and Windows. The windowed desktop follows, then Android, then Mac and iPhone.
+description: At launch, build the text wallet and node from source on Linux and Windows. Credits Desktop follows, then Android, then Mac and iPhone.
 nav: download
 ---
     <div class="page-head">
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">Download</li></ol></nav>
         <h1>Get Credits</h1>
-        <p class="lead">At launch, Credits publishes the node for Linux and a small command-line wallet for Linux and Windows. The windowed desktop follows, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="lead">At launch, Credits publishes the node and the text wallet and text node for Linux and Windows, built from source. Windowed Credits Desktop follows after launch, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
         <div class="detect" id="detect" aria-live="polite">
           <div>
             <p class="detect-title" data-detect-title>Choose your device below</p>
@@ -21,28 +21,26 @@ nav: download
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
         <h2 id="computer">For your computer</h2>
-        <p class="lead-muted">There is no published executable. Build the text wallet and the text node from <a href="https://github.com/xcr-org/xcr-core">xcr-core</a>, <a href="https://github.com/xcr-org/xcr-tui">xcr-tui</a>, and <a href="https://github.com/xcr-org/xcr-tui-linux">xcr-tui-linux</a> or <a href="https://github.com/xcr-org/xcr-tui-windows">xcr-tui-windows</a>. The steps are in <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/GETTING_STARTED.md">Getting started</a>.</p>
+        <p class="lead-muted">There is no prebuilt desktop executable yet. Build the text wallet (<code>xcr-tui-wallet</code>) and text node (<code>xcr-tui-node</code>) from source with Rust and Git; Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-tui">xcr-tui</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-immutable">xcr-immutable</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/GETTING_STARTED.md">Getting started</a>. Windowed Credits Desktop (shown below) follows after launch.</p>
         <div class="download-shot"><figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="{{root}}img/desktop-home-light.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="{{root}}img/desktop-home-dark.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure></div>
         <div class="grid grid-3 platform-grid">
-          <article class="card platform-card" id="windows" data-name="Windows" data-summary="Credits Desktop for Windows 10 and 11 (64-bit).">
+          <article class="card platform-card" id="windows" data-name="Windows" data-summary="Build the Credits terminal wallet and node from source on Windows 10 and 11 (64-bit); Credits Desktop follows after launch.">
             <div class="card-top">
               <span class="icon-tile">{{i:windows-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Windows</h3>
-            <p>One file, no installer: save it and open it. It updates itself and checks every update&#39;s signatures and checksum first.</p>
-            <p class="needs">{{i:desktop}}Windows 10 or 11, 64-bit (x86-64)</p>
+            <p>Build and install <code>xcr-tui-wallet</code> and <code>xcr-tui-node</code> from source for your user account (no administrator prompt). Windowed Credits Desktop for Windows follows after the Linux desktop release.</p>
+            <p class="needs">{{i:desktop}}Windows 10 or 11, 64-bit (x86-64), Git and Rust</p>
             <div class="install">
-              <p class="install-label">Or install with Start menu shortcuts and the <code>xcr-cli</code> command line tool, in PowerShell: download the installer, check it with the <a href="https://cli.github.com">GitHub CLI</a>, read it, then run it.</p>
-              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-core.git
-git clone https://github.com/xcr-org/xcr-tui.git
-git clone https://github.com/xcr-org/xcr-tui-windows.git
+              <p class="install-label">In PowerShell: clone the Windows text-app repository, read <code>install.ps1</code>, then run it to compile and add both commands to your user <code>PATH</code>:</p>
+              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-tui-windows.git
 cd xcr-tui-windows
 powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
             </div>
             <div class="actions">
               <a class="btn btn-primary" data-primary data-label="Build for Windows" href="https://github.com/xcr-org/xcr-tui-windows">{{i:download-simple}}Build for Windows</a>
-              <a class="check-link" href="#check">How to check the download</a>
+              <a class="check-link" href="#check">How releases are checked</a>
             </div>
           </article>
 
@@ -60,25 +58,23 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
             </div>
           </article>
 
-          <article class="card platform-card" id="linux" data-name="Linux" data-summary="Credits Desktop for Linux (x86-64).">
+          <article class="card platform-card" id="linux" data-name="Linux" data-summary="Build the Credits terminal wallet and node from source on Linux; Credits Desktop for Linux follows first after launch.">
             <div class="card-top">
               <span class="icon-tile">{{i:linux-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Linux</h3>
-            <p>One 64-bit program for X11 and Wayland desktops. The installer checks the download against the release&#39;s checksums first, and adds the <code>xcr-cli</code> command line tool.</p>
-            <p class="needs">{{i:desktop}}Linux x86-64, X11 or Wayland</p>
+            <p>Build and install <code>xcr-tui-wallet</code> and <code>xcr-tui-node</code> into <code>~/.local/bin</code>. Windowed Credits Desktop for Linux (X11 and Wayland) is the first graphical app published after launch.</p>
+            <p class="needs">{{i:desktop}}Linux x86-64 or ARM64, Git and Rust</p>
             <div class="install">
-              <p class="install-label">Or install from a terminal: download the installer, check it with the <a href="https://cli.github.com">GitHub CLI</a>, read it, then run it.</p>
-              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-core.git
-git clone https://github.com/xcr-org/xcr-tui.git
-git clone https://github.com/xcr-org/xcr-tui-linux.git
+              <p class="install-label">In a terminal: clone the Linux text-app repository, read <code>install.sh</code>, then run it:</p>
+              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-tui-linux.git
 cd xcr-tui-linux
 sh install.sh</code></pre>
             </div>
             <div class="actions">
               <a class="btn btn-primary" data-primary data-label="Build for Linux" href="https://github.com/xcr-org/xcr-tui-linux">{{i:download-simple}}Build for Linux</a>
-              <a class="check-link" href="#check">How to check the download</a>
+              <a class="check-link" href="#check">How releases are checked</a>
             </div>
           </article>
         </div>
@@ -127,21 +123,21 @@ sh install.sh</code></pre>
       <section class="section tight" aria-labelledby="check">
         <div class="split">
           <div>
-            <h2 id="check">Check your download</h2>
-            <p>Only download Credits from this page or from the official repositories under <a href="https://github.com/xcr-org">github.com/xcr-org</a>. A copy from anywhere else could be a fake that steals your money.</p>
+            <h2 id="check">Check what you build or download</h2>
+            <p>Only clone or download Credits from this page or from the official repositories under <a href="https://github.com/xcr-org">github.com/xcr-org</a>. A copy from anywhere else could be a fake that steals your money.</p>
             <h3>1. Compare the checksum</h3>
-            <p>A checksum is a fingerprint of the file. If even one byte were changed, it would be completely different.</p>
-            <p class="mb-0"><strong>Windows</strong>, in PowerShell, in the folder you saved it to:</p>
-            <pre class="cmd"><code>Get-FileHash .\xcr-desktop-windows-x86_64.exe -Algorithm SHA256</code></pre>
-            <p>There is no published executable and no binaries branch. Build the text apps from source, as above. PowerShell prints a hash in capitals; that's the same value as lowercase.</p>
-            <p class="mb-0">On Linux, in the folder that holds the download and <code>SHA256SUMS.txt</code>: <code>sha256sum -c SHA256SUMS.txt --ignore-missing</code>.</p>
+            <p>Today you build the text apps directly from source, and every repository pins its upstream dependencies to exact 40-character Git commit hashes. When you download a published node archive (from <a href="https://xcr-credits.net/releases/">xcr-credits.net/releases</a>) or a future Credits Desktop release, check its SHA-256 fingerprint first:</p>
+            <p class="mb-0"><strong>Windows</strong>, in PowerShell, in the folder you saved an archive or executable to:</p>
+            <pre class="cmd"><code>Get-FileHash .\credits-v0.5.2-testnet-windows-x86_64.tar.gz -Algorithm SHA256</code></pre>
+            <p>PowerShell prints a hash in capitals; that's the same value as lowercase.</p>
+            <p class="mb-0">On Linux, in the folder that holds the download and its <code>.sha256</code> or <code>SHA256SUMS.txt</code> file: <code>sha256sum -c SHA256SUMS.txt --ignore-missing</code>.</p>
           </div>
           <div>
             <h3 class="mt-0">2. Verify the signatures</h3>
-            <p>Each release has a manifest signed offline with two release keys: a classical one and a quantum-resistant one. Credits Desktop installs an update only if both signatures are valid, the build is newer than its own, and the file's SHA-256 is the one the manifest signs.</p>
-            <p class="mb-0">The classical release public key built into the apps is:</p>
-            <code class="hash cmd">5209f3b3 72912a03 d185bfa8 c0523bd3 8dc09d5c 7b62a735 74ae380f a0f79902</code>
-            <p>To check a manifest and a download yourself, use <code>xcr-cli</code> (installed with Credits Desktop, or from <a href="https://xcr-credits.dev/quick-start/">xcr-credits.dev</a>):</p>
+            <p>Signed release manifests carry two offline signatures: a classical Ed25519 authentication signature and a quantum-resistant signature (under a 3-of-5 custodian policy before Mainnet opens). Credits Desktop and the headless node install an update only if both signatures verify, the build is newer than their own, and the file's SHA-256 matches the manifest.</p>
+            <p class="mb-0">The classical release authentication key pinned in the codebase is:</p>
+            <code class="hash cmd">595bf972 fe2a4284 ec08efe0 715245a8 d94ad008 57c6e0cb 352937ba 4508cff9</code>
+            <p>To check a signed manifest and binary yourself, use <code>xcr-cli</code> (built from <code>xcr-org/xcr-core</code>, see <a href="https://xcr-credits.dev/quick-start/">xcr-credits.dev</a>):</p>
             <pre class="cmd"><code>xcr-cli release-verify desktop-update.manifest .\xcr-desktop-windows-x86_64.exe</code></pre>
             <p>If you use the GitHub CLI, <code>gh attestation verify &lt;file&gt; --repo xcr-org/xcr-desktop</code> also shows that the file was built by the project's release workflow from the tagged source.</p>
             <h3 class="mt-8">Windows says "Windows protected your PC"</h3>
@@ -168,7 +164,7 @@ sh install.sh</code></pre>
           <a class="card feature-card" href="https://xcr-credits.dev/">
             <span class="icon-tile">{{i:terminal-window}}</span>
             <h3>Command-line tools and nodes</h3>
-            <p>Credits Desktop installs the <code>xcr-cli</code> command line tool and keeps it up to date. Its guide, the SDK and running a node are on xcr-credits.dev.</p>
+            <p>Guides for <code>xcr-cli</code>, the Rust SDK, accepting payments and running <code>xcr-headless-node</code> are on xcr-credits.dev.</p>
             <span class="more">xcr-credits.dev {{i:arrow-right}}</span>
           </a>
         </div>

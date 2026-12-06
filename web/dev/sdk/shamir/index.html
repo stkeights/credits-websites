@@ -90,15 +90,16 @@
 <article class="ref-item" id="ShamirShare">
 <h3><code>xcr_sdk::ShamirShare</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ShamirShare</code></pre>
-<p>Single <code>K-of-N</code> Shamir Guardian Share (<code>x in 1..=16</code>, <code>y</code> = 32-byte evaluation vector).</p>
-<details class="members"><summary>Public fields and methods (10)</summary><ul>
+<p>Single <code>K-of-N</code> Shamir Guardian Share (<code>x in 1..=16</code>, <code>y</code> = 32-byte evaluation vector, plus optional 4-byte <code>GF(256)</code> evaluation of the secret MAC for tamper detection).</p>
+<details class="members"><summary>Public fields and methods (11)</summary><ul>
 <li><code>pub threshold: u8</code></li>
 <li><code>pub total_shares: u8</code></li>
 <li><code>pub index: u8</code></li>
 <li><code>pub set_id: [u8; 4]</code></li>
 <li><code>pub y: [u8; 32]</code></li>
+<li><code>pub mac_share: Option&lt;[u8; 4]&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
-<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">Encodes this share as <code>xcrshare1_&lt;K&gt;of&lt;N&gt;_&lt;idx&gt;_&lt;setid8&gt;_&lt;y64&gt;_&lt;chk8&gt;</code> (<code>95–98</code> chars, fits in a small QR!).</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">Encodes this share as <code>xcrshare1_&lt;K&gt;of&lt;N&gt;_&lt;idx&gt;_&lt;setid8&gt;_&lt;y72|y64&gt;_&lt;chk8&gt;</code> (fits in a small QR!).</span></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ShamirError&gt;</code></li>
 <li><code>pub fn format_guardian_card(&amp;self) -&gt; String</code><br><span class="muted">Formats a printable Guardian Card containing both the URI and 24-word evaluation table.</span></li>
 <li><code>pub fn to_qr_code(&amp;self) -&gt; Result&lt;QrCode, QrError&gt;</code></li>

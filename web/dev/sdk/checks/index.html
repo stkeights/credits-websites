@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>xcr_sdk::checks · Credits for developers</title>
-<meta name="description" content="Checks (xcrcheck1_): the payee takes up to a signed maximum.">
+<meta name="description" content="Cheques (xcrcheck1_): the payee takes up to a signed maximum.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../shared/credits.css">
 <link rel="stylesheet" href="../../assets/dev.css">
@@ -85,12 +85,12 @@
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">checks</span></nav>
 <div class="prose wide">
 <h1><code>xcr_sdk::checks</code></h1>
-<p class="lead">Checks (<code>xcrcheck1_</code>): the payee takes up to a signed maximum.</p>
+<p class="lead">Cheques (<code>xcrcheck1_</code>): the payee takes up to a signed maximum.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/checks.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
-<article class="ref-item" id="DigitalCheck">
-<h3><code>xcr_sdk::DigitalCheck</code> <span class="chip">struct</span></h3>
-<pre class="sig"><code>pub struct DigitalCheck</code></pre>
+<article class="ref-item" id="DigitalCheque">
+<h3><code>xcr_sdk::DigitalCheque</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct DigitalCheque</code></pre>
 <p>Signed pre-authorized digital check (<code>xcrcheck1_&lt;hex&gt;</code>): a 161-byte body followed by the drawer's signature (65 bytes for Schnorr keys, 5,359 for hybrid keys, which embed their key bundle so the check verifies offline).</p>
 <details class="members"><summary>Public fields and methods (19)</summary><ul>
 <li><code>pub check_id: Hash32</code></li>
@@ -100,11 +100,11 @@
 <li><code>pub max_amount: Amount</code></li>
 <li><code>pub expiry_unix: u64</code></li>
 <li><code>pub salt: [u8; 16]</code></li>
-<li><code>pub drawer_sig65: Vec&lt;u8&gt;</code></li>
+<li><code>pub drawer_signature_bytes: Vec&lt;u8&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub const BODY_LEN: usize</code><br><span class="muted">Length of the fixed body before the drawer signature.</span></li>
 <li><code>pub fn compute_id(chain: &amp;ChainDomain, drawer: &amp;Address, drawer_pubkey: &amp;PublicKey, payee: &amp;Address, max_amount: Amount, expiry_unix: u64, salt: &amp;[u8; 16]) -&gt; Hash32</code></li>
-<li><code>pub fn issue(chain: &amp;ChainDomain, drawer_master_seed: &amp;[u8; 32], payee: Address, max_amount: Amount, expiry_unix: u64, salt: [u8; 16]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Issues and signs an &quot;up-to-<code>max_amount</code>&quot; <code>DigitalCheck</code> without moving funds yet.</span></li>
+<li><code>pub fn issue(chain: &amp;ChainDomain, drawer_master_seed: &amp;[u8; 32], payee: Address, max_amount: Amount, expiry_unix: u64, salt: [u8; 16]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Issues and signs an &quot;up-to-<code>max_amount</code>&quot; <code>DigitalCheque</code> without moving funds yet.</span></li>
 <li><code>pub fn verify(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">Verifies drawer identity and the drawer's signature over <code>check_id</code>.</span></li>
 <li><code>pub fn verify_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">The same check as the ledger <code>keys</code> says: the key must be the one that may act for the account now.</span></li>
 <li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
@@ -127,7 +127,7 @@
 </article>
 <article class="ref-item" id="sign_check_cash">
 <h3><code>xcr_sdk::sign_check_cash</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn sign_check_cash(chain: &amp;ChainDomain, payee_master_seed: &amp;[u8; 32], check: &amp;DigitalCheck, actual_amount: Amount) -&gt; Result&lt;(PublicKey, Vec&lt;u8&gt;), &amp;'static str&gt;</code></pre>
+<pre class="sig"><code>pub fn sign_check_cash(chain: &amp;ChainDomain, payee_master_seed: &amp;[u8; 32], check: &amp;DigitalCheque, actual_amount: Amount) -&gt; Result&lt;(PublicKey, Vec&lt;u8&gt;), &amp;'static str&gt;</code></pre>
 <p>Signs a <code>CashCheck</code> claim as <code>payee</code> for <code>actual_amount &lt;= check.max_amount</code>.</p>
 </article>
 <article class="ref-item" id="sign_check_cancel">
@@ -135,14 +135,14 @@
 <pre class="sig"><code>pub fn sign_check_cancel(chain: &amp;ChainDomain, drawer_master_seed: &amp;[u8; 32], check_id: &amp;Hash32) -&gt; (Address, PublicKey, Vec&lt;u8&gt;)</code></pre>
 <p>Signs a 1-RTT <code>CancelCheck</code> revocation as <code>drawer</code>.</p>
 </article>
-<article class="ref-item" id="check_cancelled_marker">
-<h3><code>xcr_sdk::check_cancelled_marker</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn check_cancelled_marker(check_id: &amp;Hash32) -&gt; Hash32</code></pre>
+<article class="ref-item" id="cheque_cancelled_marker">
+<h3><code>xcr_sdk::cheque_cancelled_marker</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn cheque_cancelled_marker(check_id: &amp;Hash32) -&gt; Hash32</code></pre>
 <p>The second spent id a cancel records beside the cheque's own id, so the chain tells a cancelled cheque from a cashed one (both put the cheque's id among the spent ids). It is not a signing digest and is the same on every network.</p>
 </article>
-<article class="ref-item" id="check_status">
-<h3><code>xcr_sdk::check_status</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn check_status(is_spent: impl Fn(&amp;Hash32) -&gt; bool, check_id: &amp;Hash32) -&gt; u8</code></pre>
+<article class="ref-item" id="cheque_status">
+<h3><code>xcr_sdk::cheque_status</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn cheque_status(is_spent: impl Fn(&amp;Hash32) -&gt; bool, check_id: &amp;Hash32) -&gt; u8</code></pre>
 <p>What happened to the cheque <code>check_id</code>, given which ids are spent on chain.</p>
 </article>
 <h2 id="constants">Constants</h2>

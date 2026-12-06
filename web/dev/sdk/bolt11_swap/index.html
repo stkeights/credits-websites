@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>xcr_sdk::bolt11_swap · Credits for developers</title>
-<meta name="description" content="Lightning invoices and Bitcoin P2WSH scripts for swaps between XCR and Bitcoin.">
+<meta name="description" content="Lightning invoices and Bitcoin/Litecoin P2WSH scripts for cross-chain swaps with XCR.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../shared/credits.css">
 <link rel="stylesheet" href="../../assets/dev.css">
@@ -84,7 +84,7 @@
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">bolt11_swap</span></nav>
 <div class="prose wide">
 <h1><code>xcr_sdk::bolt11_swap</code></h1>
-<p class="lead">Lightning invoices and Bitcoin P2WSH scripts for swaps between XCR and Bitcoin.</p>
+<p class="lead">Lightning invoices and Bitcoin/Litecoin P2WSH scripts for cross-chain swaps with XCR.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/bolt11_swap.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="Bolt11Invoice">
@@ -99,7 +99,7 @@
 <li><code>pub description: String</code></li>
 <li><code>pub expiry_secs: u64</code></li>
 <li><code>pub fn parse(raw_invoice: &amp;str) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Decodes and Bech32-verifies a <code>BOLT-11</code> invoice (<code>lnbc...</code>, <code>lntb...</code>, <code>lnbcrt...</code>).</span></li>
-<li><code>pub fn encode_with_sig(network_prefix: &amp;str, amount_sats: Option&lt;u64&gt;, timestamp_unix: u64, payment_hash: &amp;Hash32, description: &amp;str, expiry_secs: u64, sig65: &amp;[u8]) -&gt; Result&lt;String, &amp;'static str&gt;</code><br><span class="muted">Encodes a Bech32-valid <code>BOLT-11</code> Lightning invoice (<code>lnbc...</code> / <code>lntb...</code>) binding <code>payment_hash</code>.</span></li>
+<li><code>pub fn encode_with_sig(network_prefix: &amp;str, amount_sats: Option&lt;u64&gt;, timestamp_unix: u64, payment_hash: &amp;Hash32, description: &amp;str, expiry_secs: u64, signature_bytes: &amp;[u8]) -&gt; Result&lt;String, &amp;'static str&gt;</code><br><span class="muted">Encodes a Bech32-valid <code>BOLT-11</code> Lightning invoice (<code>lnbc...</code> / <code>lntb...</code>) binding <code>payment_hash</code>.</span></li>
 <li><code>pub fn verify_preimage(&amp;self, preimage: &amp;[u8; 32]) -&gt; bool</code><br><span class="muted">Constant-time check that <code>SHA-256(preimage) == self.payment_hash</code>.</span></li>
 </ul></details>
 </article>

@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>xcr_sdk::htlc_offers · Credits for developers</title>
-<meta name="description" content="Hash-locked escrows and swap offers for atomic swaps with Bitcoin and Lightning.">
+<meta name="description" content="Hash-locked escrows and swap offers for atomic swaps with Bitcoin, Litecoin and Lightning.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../shared/credits.css">
 <link rel="stylesheet" href="../../assets/dev.css">
@@ -85,14 +85,14 @@
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">htlc_offers</span></nav>
 <div class="prose wide">
 <h1><code>xcr_sdk::htlc_offers</code></h1>
-<p class="lead">Hash-locked escrows and swap offers for atomic swaps with Bitcoin and Lightning.</p>
+<p class="lead">Hash-locked escrows and swap offers for atomic swaps with Bitcoin, Litecoin and Lightning.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/htlc_offers.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="AtomicSwapOffer">
 <h3><code>xcr_sdk::AtomicSwapOffer</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct AtomicSwapOffer</code></pre>
 <p>Cryptographically signed, non-custodial P2P Atomic Swap Order Intent (<code>xcroffer1_</code>).</p>
-<details class="members"><summary>Public fields and methods (20)</summary><ul>
+<details class="members"><summary>Public fields and methods (21)</summary><ul>
 <li><code>pub offer_id: Hash32</code></li>
 <li><code>pub maker_address: Address</code></li>
 <li><code>pub maker_pubkey: PublicKey</code></li>
@@ -102,8 +102,9 @@
 <li><code>pub hashlock: Hash32</code></li>
 <li><code>pub timelock_secs: u64</code></li>
 <li><code>pub expiry_unix: u64</code></li>
-<li><code>pub signature_65: Vec&lt;u8&gt;</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Largest canonical wire encoding of a signed <code>AtomicSwapOffer</code>, including a 5,359-byte hybrid Schnorr + ML-DSA-65 signature with embedded key bundle (<code>HYBRID_SIGNATURE_WITH_KEY_BYTES</code>).</span></li>
 <li><code>pub fn sign_new(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], xcr_amount: Amount, counter_asset: &amp;str, counter_amount: &amp;str, hashlock: Hash32, timelock_secs: u64, expiry_unix: u64) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Creates and signs a new P2P Atomic Swap intent using <code>master_seed</code>.</span></li>
 <li><code>pub fn compute_id(chain: &amp;ChainDomain, maker_address: &amp;Address, maker_pubkey: &amp;PublicKey, xcr_amount: Amount, counter_asset: &amp;str, counter_amount: &amp;str, hashlock: &amp;Hash32, timelock_secs: u64, expiry_unix: u64) -&gt; Hash32</code></li>
 <li><code>pub fn verify(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">Verifies maker key ownership, canonical <code>offer_id</code>, and the maker's signature.</span></li>
@@ -134,23 +135,23 @@
 <article class="ref-item" id="sign_htlc_lock">
 <h3><code>xcr_sdk::sign_htlc_lock</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_htlc_lock(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], recipient: &amp;Address, amount: Amount, fee: Amount, hashlock: &amp;Hash32, expiry_unix: u64, salt: [u8; 16]) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
-<p>Signs an <code>HtlcLock</code> request with the sender's <code>Spending Pocket</code> keypair.</p>
+<p>Signs an <code>HtlcLock</code> request with the sender's <code>Spending Account</code> keypair.</p>
 </article>
 <article class="ref-item" id="counter_asset_is_script_htlc">
 <h3><code>xcr_sdk::counter_asset_is_script_htlc</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn counter_asset_is_script_htlc(counter_asset: &amp;str) -&gt; bool</code></pre>
-<p>Whether a swap against <code>counter_asset</code> settles with a script HTLC that needs no contract of ours on the other chain: Bitcoin, Lightning or Litecoin (<code>BTC</code>, <code>BTC-LN</code>, <code>LTC</code>, ...). Every other asset (ETH, ERC-20 tokens, rollups, and any code not recognised) needs the EVM swap contract. The reading matches the gateway's (<code>CounterChain::of_asset</code>).</p>
+<p>Whether a swap against <code>counter_asset</code> settles with a script HTLC that needs no contract of ours on the other chain. Bitcoin, Lightning and Litecoin are that kind of swap (<code>BTC</code>, <code>BTC-LN</code>, <code>LTC</code>). Every other asset (ETH, ERC-20 tokens, rollups, and any code not recognised) needs the EVM swap contract. The reading matches the gateway's (<code>CounterChain::of_asset</code>). Launch lists Bitcoin, Litecoin and Lightning; see <code>swap_offer_open_on_mainnet</code>.</p>
 </article>
 <article class="ref-item" id="swap_offer_open_on_mainnet">
 <h3><code>xcr_sdk::swap_offer_open_on_mainnet</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn swap_offer_open_on_mainnet(counter_asset: &amp;str) -&gt; bool</code></pre>
-<p>Whether Mainnet lists a swap offer against <code>counter_asset</code>: always for Bitcoin, Lightning and Litecoin; for anything that needs the EVM swap contract only once that contract has been audited (<code>EVM_SWAP_CONTRACT_AUDITED</code>). Practice networks list every offer, so the swap keeps being exercised there.</p>
+<p>Whether Mainnet lists a swap offer against <code>counter_asset</code>. Launch lists Bitcoin, Litecoin and Lightning. Ethereum, tokens and every other coin stay closed until that coin has been reviewed and added here. <code>EVM_SWAP_CONTRACT_AUDITED</code> does not open them on its own. Practice networks list every offer, so the other coins keep being exercised there.</p>
 </article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="EVM_SWAP_CONTRACT_AUDITED">
 <h3><code>xcr_sdk::EVM_SWAP_CONTRACT_AUDITED</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const EVM_SWAP_CONTRACT_AUDITED: bool</code></pre>
-<p>Whether <code>CreditAtomicSwap.sol</code> (the EVM swap contract in the <code>xcr-gateway</code> repository) has had its independent audit. Until it has, the project deploys it nowhere and Mainnet lists no swap offer that needs it (<code>swap_offer_open_on_mainnet</code>). Set to <code>true</code> in the release that follows a clean audit report, together with the deployed addresses (<code>docs/BITCOIN_ETHEREUM_XRP.md</code> §5).</p>
+<p>Whether <code>CreditAtomicSwap.sol</code> (the EVM swap contract in the <code>xcr-gateway</code> repository) has had its independent audit. It has not, so the project deploys it nowhere. Setting this does not open a coin: <code>swap_offer_open_on_mainnet</code> lists Bitcoin, Litecoin and Lightning (<code>docs/BITCOIN_ETHEREUM_XRP.md</code> §5).</p>
 </article>
 <article class="ref-item" id="EVM_SWAPS_CLOSED_ON_MAINNET">
 <h3><code>xcr_sdk::EVM_SWAPS_CLOSED_ON_MAINNET</code> <span class="chip">const</span></h3>

@@ -14,7 +14,7 @@ The source code in this repository is free and open-source software, licensed un
 
 This policy applies to the word marks, tickers, visual crests, and application identifiers associated with the canonical Credits network (collectively, the **"Credits Marks"**):
 
-- **Project & Application Names:** `Credits`, `Credits Desktop`, `Credits Node`, `Credits Gateway`, and `CredScript`.
+- **Project & Application Names:** `Credits`, `Credits Desktop`, `Credits Mobile`, `Credits Node`, `Credits Gateway`, and `CredScript`.
 - **Currency Ticker & Namespace:** `XCR` and the `.xcr` human-readable handle designation when used to represent the native currency or canonical network.
 - **Visual Logos & Symbols:** The **Double-Bar V** currency crest (and its stylized Unicode representation `∀` when paired with Credits branding or the official blue-teal crest icon).
 
@@ -25,7 +25,7 @@ This policy applies to the word marks, tickers, visual crests, and application i
 You are warmly welcome to use the Credits Marks without prior written permission in all of the following cases:
 
 1. **Running & Distributing Unmodified Software on the Canonical Network:**
-   - Compiling from unmodified official source releases in [`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core) or redistributing verbatim, cryptographically verified official binaries that connect to the canonical Credits network (`Chain ID: xcr-mainnet-2027`, Mainnet Genesis `2027-01-01T00:00:00Z`, zero premine `∀ 0.000000 XCR`) or its official Practice Testnet.
+   - Compiling from unmodified official source releases in [`xcr-org/xcr-immutable`](https://github.com/xcr-org/xcr-immutable), [`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core), [`xcr-org/xcr-tui`](https://github.com/xcr-org/xcr-tui), [`xcr-org/xcr-tui-linux`](https://github.com/xcr-org/xcr-tui-linux), [`xcr-org/xcr-tui-windows`](https://github.com/xcr-org/xcr-tui-windows), [`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway), [`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui), [`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop), [`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android), and [`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios), or redistributing verbatim, cryptographically verified official binaries that connect to the canonical Credits network (`Chain ID: xcr-mainnet-2027`, Mainnet Genesis `2027-01-01T00:00:00Z`, zero premine `∀ 0.000000 XCR`) or its official Practice Testnet.
 2. **Ecosystem Tools, Merchants, & Exchanges (Nominative Fair Use):**
    - Accurately stating that your wallet, merchant checkout, payment processor, hardware signer, liquidity venue, or analytics tool supports or integrates with **Credits (`XCR`)**, provided your product uses its own distinct brand name and does not imply official endorsement.
 3. **Research, Journalism, & Education:**
@@ -40,7 +40,7 @@ To protect users from confusion, counterfeit binaries, and altered monetary rule
 1. **Alternative Networks or Ledger Forks:**
    - If you launch a separate network with a different genesis block, chain ID, supply schedule, premine, fee split, or consensus rule set, **you must remove the Credits Marks** and choose a distinct project name, currency ticker, application title, and window icon.
 2. **Modified Binary Distribution:**
-   - If you distribute modified builds of `xcr-desktop`, `xcr-node`, `xcr-cli`, or `xcr-gateway` (including builds with replaced update-signing keys, altered default endpoints, or injected fees), you must distribute them under a clearly distinct name and icon rather than `Credits` or `Credits Desktop`.
+   - If you distribute modified builds of `xcr-desktop`, `xcr-headless-node`, `xcr-tui-wallet`, `xcr-tui-node`, `xcr-cli`, `xcr-gateway`, `xcr-android`, or `xcr-ios` (including builds with replaced update-signing keys, altered default endpoints, or injected fees), you must distribute them under a clearly distinct name and icon rather than `Credits`, `Credits Desktop`, or `Credits Mobile`.
 3. **Impersonation or Deceptive Domains:**
    - You may not present third-party websites, repositories, social accounts, or installers as the official Credits release channel.
 

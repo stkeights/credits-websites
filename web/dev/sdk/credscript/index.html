@@ -95,8 +95,8 @@
 <details class="members"><summary>Variants and methods (11)</summary><ul>
 <li><code>PushTrue</code></li>
 <li><code>PushFalse</code></li>
-<li><code>CheckSig</code><br><span class="muted">Consumes <code>Signature65</code> witness item and pushes <code>pk.verify(spend_digest, sig)</code>.</span></li>
-<li><code>CheckThreshold</code><br><span class="muted">Consumes <code>k</code> distinct <code>(key_idx, sig65)</code> witness items and pushes <code>true</code> iff <code>&gt;= k</code> verify.</span></li>
+<li><code>CheckSig</code><br><span class="muted">Consumes <code>SignatureBytes</code> witness item and pushes <code>pk.verify(spend_digest, sig)</code>.</span></li>
+<li><code>CheckThreshold</code><br><span class="muted">Consumes <code>k</code> distinct <code>(key_idx, signature_bytes)</code> witness items and pushes <code>true</code> iff <code>&gt;= k</code> verify.</span></li>
 <li><code>Sha256Eq</code><br><span class="muted">Consumes <code>Preimage32</code> witness item and pushes <code>SHA-256(preimage) == expected_hash</code>.</span></li>
 <li><code>AfterUnix</code><br><span class="muted">Pushes <code>ctx.now_unix &gt;= unlock_unix</code> (inheritance / dead-man's switch).</span></li>
 <li><code>BeforeUnix</code><br><span class="muted">Pushes <code>ctx.now_unix &lt;= deadline_unix</code> (refund / expiry window).</span></li>
@@ -111,7 +111,7 @@
 <pre class="sig"><code>pub enum CredWitnessItem</code></pre>
 <p>Witness items consumed sequentially by <code>CheckSig</code>, <code>CheckThreshold</code>, and <code>Sha256Eq</code>.</p>
 <details class="members"><summary>Variants and methods (3)</summary><ul>
-<li><code>Signature65</code></li>
+<li><code>SignatureBytes</code></li>
 <li><code>ThresholdSigs</code></li>
 <li><code>Preimage32</code></li>
 </ul></details>
@@ -130,14 +130,15 @@
 <h3><code>xcr_sdk::CredScript</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct CredScript</code></pre>
 <p>Bounded deterministic smart-vault predicate program (<code>xcrscript1_&lt;hex&gt;</code>).</p>
-<details class="members"><summary>Public fields and methods (11)</summary><ul>
+<details class="members"><summary>Public fields and methods (12)</summary><ul>
 <li><code>pub ops: Vec&lt;CredOp&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub fn new(ops: Vec&lt;CredOp&gt;) -&gt; Result&lt;Self, &amp;'static str&gt;</code></li>
-<li><code>pub fn inheritance_vault(owner: PublicKey, heir: PublicKey, unlock_unix: u64) -&gt; Self</code><br><span class="muted">Ready-made Dead-Man's Switch / Inheritance Vault: Owner can spend anytime (<code>branch 1</code>), OR Heir can spend once <code>now_unix &gt;= unlock_unix</code> (<code>branch 2</code>). Witness layout: <code>[Signature65(owner_or_empty), Signature65(heir_or_empty)]</code>.</span></li>
+<li><code>pub fn inheritance_vault(owner: PublicKey, heir: PublicKey, unlock_unix: u64) -&gt; Self</code><br><span class="muted">Ready-made Dead-Man's Switch / Inheritance Vault: Owner can spend anytime (<code>branch 1</code>), OR Heir can spend once <code>now_unix &gt;= unlock_unix</code> (<code>branch 2</code>). Witness layout: <code>[SignatureBytes(owner_or_empty), SignatureBytes(heir_or_empty)]</code>.</span></li>
 <li><code>pub fn two_of_three_escrow(buyer: PublicKey, seller: PublicKey, arbiter: PublicKey) -&gt; Self</code><br><span class="muted">Ready-made 2-of-3 Commercial Escrow Vault (<code>buyer</code>, <code>seller</code>, <code>arbiter</code>).</span></li>
 <li><code>pub fn script_hash(&amp;self) -&gt; Hash32</code><br><span class="muted">Canonical 32-byte <code>Pay-to-Script-Hash</code> (<code>P2SH</code>) commitment hiding the script until spent.</span></li>
 <li><code>pub fn evaluate(&amp;self, witness: &amp;[CredWitnessItem], ctx: &amp;CredEvalContext) -&gt; bool</code><br><span class="muted">Deterministically evaluates <code>self</code> in <code>O(ops.len())</code> time with zero dynamic loops.</span></li>
+<li><code>pub fn evaluate_payouts(&amp;self, witness: &amp;[CredWitnessItem], spend_digest: &amp;Hash32, now_unix: u64, payouts: &amp;[(Address, Amount)]) -&gt; bool</code><br><span class="muted">Evaluates <code>self</code> against the full payout slice (<code>STATE-07</code>), requiring <code>!payouts.is_empty()</code> and that every payout recipient equals <code>expected</code> when <code>CredOp::RequireRecipient</code> runs.</span></li>
 <li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
 <li><code>pub fn from_bytes(raw: &amp;[u8]) -&gt; Option&lt;Self&gt;</code></li>
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>

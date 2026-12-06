@@ -94,14 +94,13 @@
 <div class="banner"><svg data-icon="info" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg><div><p>The practice network (<code>xcr-testnet-beta-2027</code>) is live today. Mainnet (<code>xcr-mainnet-2027</code>) opens on 1 January 2027 at 00:00 UTC, or earlier if the network is ready. Every command below takes <code>--testnet</code>; leave it out and <code>xcr-cli</code> talks to a node on your own computer at <code>127.0.0.1:9400</code>.</p></div></div>
 
 <h2 id="install">Install the tools</h2>
-<p>The installer downloads <code>xcr-cli</code> and <code>xcr-node</code> from GitHub Releases, checks the archive against the SHA-256 checksum published with the same release, and installs them in <code>~/.local/bin</code>. The checksum catches a damaged download. It is not a signature: anyone who could change the release could change both files, so read the script or build from source if you need more assurance. The commands name one release twice: in the address of the installer script, so you run the script as it was published with that release and not whatever is on the main branch today, and in <code>XCR_VERSION</code>, the release it downloads. They save the script to a file rather than piping it into a shell, so you can read it before you run it. To install a newer release from the <a href="https://xcr-credits.net/releases/">network site</a> or <a href="https://github.com/xcr-org/xcr-core/releases">GitHub Releases</a>, change both; at the time of writing the latest is <code>v0.5.2-testnet</code>.</p>
+<p>The installer downloads <code>xcr-cli</code> and the headless node (<code>xcr-headless-node</code>; named <code>xcr-node</code> in the earlier <code>v0.5.2-testnet</code> archive) from GitHub Releases, checks the archive against the SHA-256 checksum published with the same release, and installs them in <code>~/.local/bin</code>. The checksum catches a damaged download; newer releases also check a signed <code>XCR_ARCHIVES_V1</code> manifest before unpacking. The commands name one release twice: in the address of the installer script, so you run the script as it was published with that release and not whatever is on the main branch today, and in <code>XCR_VERSION</code>, the release it downloads. They save the script to a file rather than piping it into a shell, so you can read it before you run it. To install a newer release from the <a href="https://xcr-credits.net/releases/">network site</a> or <a href="https://github.com/xcr-org/xcr-core/releases">GitHub Releases</a>, change both; at the time of writing the latest published tag is <code>v0.5.2-testnet</code>.</p>
 <div class="code-block"><span class="code-title">Linux (x86-64)</span><pre><code>curl --proto '=https' --tlsv1.2 -fsSLO https://raw.githubusercontent.com/xcr-org/xcr-core/v0.5.2-testnet/scripts/install.sh
 less install.sh
 XCR_VERSION=v0.5.2-testnet sh install.sh
 export PATH="$HOME/.local/bin:$PATH"
 xcr-cli --version</code></pre></div>
-<p>You can read the script before you run it: it is <a href="https://github.com/xcr-org/xcr-core/blob/v0.5.2-testnet/scripts/install.sh">under 90 lines of shell</a>. <code>xcr-gateway</code> is not in these releases; <a href="../accept-payments/#gateway">build it from source</a> when you need it. Releases are for Linux and Windows; prebuilt macOS binaries are coming soon, so on a Mac <a href="#install-from-source">build from source</a> for now.</p>
-<p>Already using <a href="https://xcr-credits.com/download/">Credits Desktop</a> on Windows or Linux? Its installer puts <code>xcr-cli</code>, built from the same xcr-core as the app, beside the app and on your <code>PATH</code>, and app updates keep it current; you still need <code>xcr-node</code> from above to run a node of your own.</p>
+<p>You can read the script before you run it: it is <a href="https://github.com/xcr-org/xcr-core/blob/main/scripts/install.sh">about 250 lines of shell</a>. <code>xcr-gateway</code> is not in these releases; <a href="../accept-payments/#gateway">build it from source</a> when you need it. At launch, Credits ships the node and the command-line and terminal apps (<a href="https://github.com/xcr-org/xcr-tui-linux"><code>xcr-tui-wallet</code> and <code>xcr-tui-node</code></a>) on Linux and Windows; windowed <a href="https://xcr-credits.com/download/">Credits Desktop</a> follows after launch (Linux first, then Windows), then Android, and finally Mac, iPhone and iPad together. On a Mac, <a href="#install-from-source">build from source</a>.</p>
 
 <h3 id="install-from-source">Windows, or building from source</h3>
 <p>On Windows (x86-64), the PowerShell installer does the same job and installs to <code>%USERPROFILE%\.credits\bin</code>:</p>
@@ -109,11 +108,11 @@ xcr-cli --version</code></pre></div>
 notepad install.ps1
 $env:XCR_VERSION = "v0.5.2-testnet"; powershell -ExecutionPolicy Bypass -File .\install.ps1
 xcr-cli --version</code></pre></div>
-<p>Or build the tools from source on any system. You need <a href="https://www.rust-lang.org/tools/install">current stable Rust</a> and Git.</p>
+<p>Or build the tools from source on any system. You need <a href="https://www.rust-lang.org/tools/install">Rust</a> (<code>rust-toolchain.toml</code> pins the exact version) and Git.</p>
 <div class="code-block"><span class="code-title">Any system</span><pre><code>git clone https://github.com/xcr-org/xcr-core.git
 cd xcr-core
 cargo build --release -p xcr-cli -p xcr-node</code></pre></div>
-<p>The programs are then in <code>target/release/</code> (<code>target\release\</code> on Windows, with <code>.exe</code> names). Use that path in place of <code>xcr-cli</code> below, or add the folder to your <code>PATH</code>.</p>
+<p>The programs (<code>xcr-cli</code> and <code>xcr-headless-node</code>) are then in <code>target/release/</code> (<code>target\release\</code> on Windows, with <code>.exe</code> names). Use that path in place of <code>xcr-cli</code> below, or add the folder to your <code>PATH</code>.</p>
 
 <h2 id="check">Check the network</h2>
 <p>Ask a practice-network node how things stand. <code>--testnet</code> picks a node from your wallet's own list of practice-network nodes (saved beside the wallet; the built-in nodes only introduce it to others); <code>--node &lt;ip:port&gt;</code> picks one yourself.</p>
@@ -138,7 +137,7 @@ Nonce              : 0
 
 24-Word Paper Recovery Sheet (store offline):
 …</span></code></pre>
-<p>The recovery words are the wallet. For practice wallets that doesn't matter; for anything real, keep them offline and add <code>--password &lt;text&gt;</code> to encrypt the file. See the <a href="../cli/#wallet">wallet commands</a>.</p>
+<p>The recovery words are the wallet. For practice wallets that doesn't matter; for anything real, keep them offline and seal the wallet file at the hidden passphrase prompt (or later with <a href="../cli/#cmd-encrypt-wallet"><code>encrypt-wallet</code></a>; scripts can pass <code>--password-stdin</code>, never a password on the command line). See the <a href="../cli/#wallet">wallet commands</a>.</p>
 
 <h2 id="request">Ask for a payment</h2>
 <p>Bob makes a payment request: an <code>xcr:</code> link, shown with a QR code in the terminal. It carries the amount, an invoice reference and a memo, and points to Bob's private receiving address by a short code the node publishes.</p>
@@ -150,13 +149,13 @@ Memo               : First payment</span></code></pre>
 <p>Amounts are in XCR. Links may express them in chips (1 XCR = 100 chips) or bits (1 XCR = 1,000,000 bits).</p>
 
 <h2 id="pay">Pay it</h2>
-<p>Alice pays the link. Copy the whole link from Bob's output and keep the quotes: it contains <code>&amp;</code>, which shells otherwise treat specially.</p>
-<div class="code-block"><pre><code>xcr-cli pay --testnet --wallet alice.wallet --to "xcr:xcrsid1_…?chips=150&amp;inv=FIRST-1&amp;memo=First+payment"</code></pre></div>
+<p>Alice pays the link. Where the shielded pool is open (the practice network today), <code>pay</code> is private by default and sends from the pool to a shielded address (<code>address/shielded:…</code>); pass <code>--public</code> when paying a stealth invoice or public address outside the pool. Copy the whole link from Bob's output and keep the quotes: it contains <code>&amp;</code>, which shells otherwise treat specially.</p>
+<div class="code-block"><pre><code>xcr-cli pay --testnet --public --wallet alice.wallet --to "xcr:xcrsid1_…?chips=150&amp;inv=FIRST-1&amp;memo=First+payment"</code></pre></div>
 <pre class="output"><code><span class="out">Accepted          : true (1-RTT P2P quorum finalized (3 independent validators))
 Tx ID             : 442ca03fb7e0d4a1790f43155ec97d66f04b07232e82e8a67f916fd63e5a8cf6
 1-RTT WAN Latency : 243 ms (672B Bulletproof)
 Fee Split         : worker=0.000350 XCR | burned=0.000075 XCR</span></code></pre>
-<p>The payment is final when the command returns, in a fraction of a second. <code>pay</code> also takes an <code>@handle</code> or a private receiving address (<code>address/private:…</code>) with <code>--amount</code>. To pay a public <code>address:</code> address, use <a href="../cli/#cmd-pay-free"><code>pay-free</code></a>.</p>
+<p>The payment is final when the command returns, in a fraction of a second. <code>pay</code> takes a shielded pool address (<code>address/shielded:…</code>, from <a href="../cli/#cmd-pool-keys"><code>pool-keys</code></a>) privately by default where the pool is open, or an <code>@handle</code>, stealth receiving address (<code>address/private:…</code>) or public <code>address:</code> address with <code>--public</code> and <code>--amount</code> (or use <a href="../cli/#cmd-pay-free"><code>pay-free</code></a> for free daily public transfers).</p>
 
 <h2 id="receive">Receive it</h2>
 <p>Private payments wait for the recipient to claim them. A claim is confirmed when the current epoch is sealed, within a minute. Bob claims, then checks his balance. To keep claiming as payments arrive, use <a href="../cli/#cmd-watch"><code>watch</code></a>.</p>

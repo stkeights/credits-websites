@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>xcr_sdk::cold_sign · Credits for developers</title>
-<meta name="description" content="Cold signing for a key kept on an offline device: transfer requests (xcrunsigned2_, checked against the real recipient on the offline device; xcrunsigned1_ still signs, unchecked), signed replies (xcrsigned2_, quantum-safe only, shown as several QR codes), and claims of private payments (xcrview1_, xcrclaimreq1_, xcrclaimsig1_). The seed signs in software, so the device is only as safe as it is kept offline. Public address: Pocket recipients and multisig claims are not supported yet, and the note is not covered by the signature.">
+<meta name="description" content="Cold signing for a key kept on an offline device: transfer requests (xcrunsigned2_, checked against the real recipient on the offline device; xcrunsigned1_ still signs, unchecked), signed replies (xcrsigned2_, quantum-safe only, shown as several QR codes), and claims of private payments (xcrview1_, xcrclaimreq1_, xcrclaimsig1_). The seed signs in software, so the device is only as safe as it is kept offline. Public address: recipients and multisig claims are not supported yet, and the note is not covered by the signature.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../shared/credits.css">
 <link rel="stylesheet" href="../../assets/dev.css">
@@ -85,7 +85,7 @@
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">cold_sign</span></nav>
 <div class="prose wide">
 <h1><code>xcr_sdk::cold_sign</code></h1>
-<p class="lead">Cold signing for a key kept on an offline device: transfer requests (<code>xcrunsigned2_</code>, checked against the real recipient on the offline device; <code>xcrunsigned1_</code> still signs, unchecked), signed replies (<code>xcrsigned2_</code>, quantum-safe only, shown as several QR codes), and claims of private payments (<code>xcrview1_</code>, <code>xcrclaimreq1_</code>, <code>xcrclaimsig1_</code>). The seed signs in software, so the device is only as safe as it is kept offline. Public <code>address:</code> Pocket recipients and multisig claims are not supported yet, and the note is not covered by the signature.</p>
+<p class="lead">Cold signing for a key kept on an offline device: transfer requests (<code>xcrunsigned2_</code>, checked against the real recipient on the offline device; <code>xcrunsigned1_</code> still signs, unchecked), signed replies (<code>xcrsigned2_</code>, quantum-safe only, shown as several QR codes), and claims of private payments (<code>xcrview1_</code>, <code>xcrclaimreq1_</code>, <code>xcrclaimsig1_</code>). The seed signs in software, so the device is only as safe as it is kept offline. Public <code>address:</code> recipients and multisig claims are not supported yet, and the note is not covered by the signature.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/cold_sign.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="ColdSignError">
@@ -97,8 +97,8 @@
 <li><code>NotAReply</code><br><span class="muted">Not an <code>xcrsigned2_</code> reply, or one that is cut short or damaged.</span></li>
 <li><code>SignatureNotHybrid</code><br><span class="muted">The signature is not a hybrid signature with its key bundle, nor a multisig of them.</span></li>
 <li><code>AccountNotQuantumSafe</code><br><span class="muted">The account key is not a hybrid key or a multisig of hybrid keys.</span></li>
-<li><code>WrongWallet</code><br><span class="muted">The signing wallet does not own the transfer's <code>from</code> Pocket.</span></li>
-<li><code>WrongAccountKey</code><br><span class="muted">The account key does not hash to the transfer's <code>from</code> Pocket.</span></li>
+<li><code>WrongWallet</code><br><span class="muted">The signing wallet does not own the transfer's <code>from</code> Account.</span></li>
+<li><code>WrongAccountKey</code><br><span class="muted">The account key does not hash to the transfer's <code>from</code> Account.</span></li>
 <li><code>DifferentTransfer</code><br><span class="muted">The reply answers a different transfer.</span></li>
 <li><code>InvalidSignature</code><br><span class="muted">The signature does not verify for this account and transfer.</span></li>
 <li><code>NotARequest</code><br><span class="muted">Not a cold-signing request this device reads, or one that is cut short or damaged.</span></li>
@@ -106,7 +106,7 @@
 <li><code>AmountMismatch</code><br><span class="muted">The value commitment is not the one the amount makes.</span></li>
 <li><code>AmountOverflow</code><br><span class="muted">The amount and fee, or the claimed amounts, add up to more than an amount can hold.</span></li>
 <li><code>NotYourPayment</code><br><span class="muted">A claim request names a payment this wallet's stealth keys did not receive.</span></li>
-<li><code>ClaimToAnotherPocket</code><br><span class="muted">A claim request would sweep payments into a Pocket that isn't this wallet's own.</span></li>
+<li><code>ClaimToAnotherAccount</code><br><span class="muted">A claim request would sweep payments into an Account that isn't this wallet's own.</span></li>
 <li><code>TooManyClaims</code><br><span class="muted">A claim request or reply with no payment, or more than <code>MAX_COLD_CLAIMS</code>.</span></li>
 <li><code>DifferentClaimRequest</code><br><span class="muted">The claim reply answers a different claim request.</span></li>
 <li><code>pub const fn message(self) -&gt; &amp;'static str</code><br><span class="muted">What went wrong, in words for the owner.</span></li>
@@ -133,7 +133,7 @@
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
 <li><code>pub fn to_qr_code(&amp;self) -&gt; Result&lt;QrCode, QrError&gt;</code></li>
-<li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;SignedColdTransfer, ColdSignError&gt;</code><br><span class="muted">Signs this transfer on the air-gapped device with the wallet's hybrid pocket key (zero network I/O). The signature carries the key bundle, so the watch-only device checks both halves with no chain state and a node accepts it whether or not this is the account's first spend. There is no fallback to any other kind of signature.</span></li>
+<li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;SignedColdTransfer, ColdSignError&gt;</code><br><span class="muted">Signs this transfer on the air-gapped device with the wallet's hybrid account key (zero network I/O). The signature carries the key bundle, so the watch-only device checks both halves with no chain state and a node accepts it whether or not this is the account's first spend. There is no fallback to any other kind of signature.</span></li>
 <li><code>pub fn attach_verified_signature(&amp;self, chain: &amp;ChainDomain, signed: &amp;SignedColdTransfer, account_key: &amp;PublicKey) -&gt; Result&lt;Transaction, ColdSignError&gt;</code><br><span class="muted">Turns this transfer and the air-gapped device's reply into the transaction to broadcast.</span></li>
 </ul></details>
 </article>
@@ -183,8 +183,8 @@
 <p>Everything a cold transfer's output is made from, worked out the same way by the online device that prepares it and the offline device that checks it.</p>
 <details class="members"><summary>Public fields and methods (6)</summary><ul>
 <li><code>pub stealth_output: StealthOutput</code><br><span class="muted">The on-chain output header: one-time address, view tag, and what the recipient opens it with (the ephemeral key and the ML-KEM ciphertext, announced after the payment).</span></li>
-<li><code>pub kdf: [u8; 32]</code><br><span class="muted">The output's claim witness.</span></li>
-<li><code>pub memo_key: [u8; 32]</code><br><span class="muted">The key the note to the recipient is sealed with, separate from <code>kdf</code> so claiming the payment never reveals the note.</span></li>
+<li><code>pub stealth_tweak: [u8; 32]</code><br><span class="muted">The output's claim witness.</span></li>
+<li><code>pub memo_key: [u8; 32]</code><br><span class="muted">The key the note to the recipient is sealed with, separate from <code>stealth_tweak</code> so claiming the payment never reveals the note.</span></li>
 <li><code>pub gamma: Scalar</code><br><span class="muted">Blinding of the amount's value commitment.</span></li>
 <li><code>pub value_commitment: [u8; 32]</code><br><span class="muted"><code>amount·B + gamma·H</code>: the commitment the range proof is for.</span></li>
 <li><code>pub bulletproof_seed: [u8; 32]</code><br><span class="muted">Seed of the range proof's own randomness (online device only).</span></li>
@@ -218,12 +218,12 @@
 <details class="members"><summary>Variants and methods (8)</summary><ul>
 <li><code>Transfer</code><br><span class="muted"><code>xcrunsigned2_</code>: a transfer whose recipient the device checks.</span></li>
 <li><code>UncheckedTransfer</code><br><span class="muted"><code>xcrunsigned1_</code>: a transfer naming only a one-time address. Still signed, with <code>RECIPIENT_NOT_CHECKED</code> on the review screen.</span></li>
-<li><code>Claim</code><br><span class="muted"><code>xcrclaimreq1_</code>: private payments to claim into this wallet's Pocket.</span></li>
+<li><code>Claim</code><br><span class="muted"><code>xcrclaimreq1_</code>: private payments to claim into this wallet's Account.</span></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">Reads one whole request of any kind.</span></li>
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">The request as text, the way it was read.</span></li>
 <li><code>pub fn transfer(&amp;self) -&gt; Option&lt;&amp;UnsignedColdTransfer&gt;</code><br><span class="muted">The transfer a transfer request signs (<code>None</code> for a claim).</span></li>
 <li><code>pub fn review(&amp;self, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;ColdReview, ColdSignError&gt;</code><br><span class="muted">Checks the request as far as this device can and describes it for the owner's review.</span></li>
-<li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, ColdSignature), ColdSignError&gt;</code><br><span class="muted">Reviews (<code>Self::review</code>) and signs the request with this wallet's keys: a transfer with its hybrid pocket key, a claim with its stealth spend key.</span></li>
+<li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, ColdSignature), ColdSignError&gt;</code><br><span class="muted">Reviews (<code>Self::review</code>) and signs the request with this wallet's keys: a transfer with its hybrid account key, a claim with its stealth spend key.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ColdSignature">
@@ -244,7 +244,7 @@
 <details class="members"><summary>Variants and methods (3)</summary><ul>
 <li><code>Private</code><br><span class="muted">A private address, checked: the payment's one-time address is made from it.</span></li>
 <li><code>Unchecked</code><br><span class="muted">Only a one-time address: who it belongs to was not checked.</span></li>
-<li><code>OwnPocket</code><br><span class="muted">This wallet's own Pocket (claims).</span></li>
+<li><code>OwnAccount</code><br><span class="muted">This wallet's own Account (claims).</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ColdReview">
@@ -292,25 +292,25 @@
 <p>One private payment to claim.</p>
 <details class="members"><summary>Public fields and methods (3)</summary><ul>
 <li><code>pub one_time_address: Address</code></li>
-<li><code>pub kdf: [u8; 32]</code><br><span class="muted">The claim witness the view key found for it.</span></li>
+<li><code>pub stealth_tweak: [u8; 32]</code><br><span class="muted">The claim witness the view key found for it.</span></li>
 <li><code>pub amount: Amount</code><br><span class="muted">What the online device's node says the output holds.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ColdClaimRequest">
 <h3><code>xcr_sdk::ColdClaimRequest</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ColdClaimRequest</code></pre>
-<p>The online device's request to claim up to <code>MAX_COLD_CLAIMS</code> private payments into <code>claimant</code> (<code>xcrclaimreq1_&lt;url-safe base64: claimant (32) ‖ count (1) ‖ count × (one-time address (32) ‖ kdf (32) ‖ amount (8))&gt;</code>).</p>
+<p>The online device's request to claim up to <code>MAX_COLD_CLAIMS</code> private payments into <code>claimant</code> (<code>xcrclaimreq1_&lt;url-safe base64: claimant (32) ‖ count (1) ‖ count × (one-time address (32) ‖ stealth_tweak (32) ‖ amount (8))&gt;</code>).</p>
 <details class="members"><summary>Public fields and methods (11)</summary><ul>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub fn new(claimant: Address, claims: Vec&lt;ColdClaim&gt;) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">A request to claim <code>claims</code> (one to <code>MAX_COLD_CLAIMS</code>, no address twice) into <code>claimant</code>.</span></li>
-<li><code>pub const fn claimant(&amp;self) -&gt; Address</code><br><span class="muted">The Pocket the payments go to.</span></li>
+<li><code>pub const fn claimant(&amp;self) -&gt; Address</code><br><span class="muted">The Account the payments go to.</span></li>
 <li><code>pub fn claims(&amp;self) -&gt; &amp;[ColdClaim]</code><br><span class="muted">The payments to claim.</span></li>
 <li><code>pub fn total(&amp;self) -&gt; Option&lt;Amount&gt;</code><br><span class="muted">What the payments hold together, as the online device reports it. <code>None</code> on overflow.</span></li>
 <li><code>pub fn id(&amp;self) -&gt; Hash32</code><br><span class="muted">The id a reply names: a hash of the whole request.</span></li>
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
 <li><code>pub fn to_qr_parts(&amp;self) -&gt; Vec&lt;String&gt;</code><br><span class="muted">The request as <code>xcrpart1_</code> QR parts (a single code when it fits one).</span></li>
-<li><code>pub fn check(&amp;self, master_seed: &amp;[u8; 32]) -&gt; Result&lt;(), ColdSignError&gt;</code><br><span class="muted">The offline device's check: the payments go into this wallet's own Pocket (<code>ColdSignError::ClaimToAnotherPocket</code>), and each one-time address is this wallet's, made from its own spend key and the witness given (<code>ColdSignError::NotYourPayment</code>).</span></li>
+<li><code>pub fn check(&amp;self, master_seed: &amp;[u8; 32]) -&gt; Result&lt;(), ColdSignError&gt;</code><br><span class="muted">The offline device's check: the payments go into this wallet's own Account (<code>ColdSignError::ClaimToAnotherAccount</code>), and each one-time address is this wallet's, made from its own spend key and the witness given (<code>ColdSignError::NotYourPayment</code>).</span></li>
 <li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;SignedColdClaims, ColdSignError&gt;</code><br><span class="muted">Checks the request (<code>Self::check</code>) and signs each claim, for the network <code>chain</code>, with the wallet's stealth spend key (zero network I/O).</span></li>
 </ul></details>
 </article>
@@ -356,7 +356,7 @@
 <li><code>pub fn new(chain: ChainDomain, request: ColdClaimRequest, spend_pub: [u8; 32]) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">Starts collecting the reply to <code>request</code>, whose payments the stealth spend key committed to by <code>spend_pub</code> (from the wallet's view key) must sign for the network <code>chain</code>. Refuses a request with a payment that key can't claim.</span></li>
 <li><code>pub fn progress(&amp;self) -&gt; (usize, usize)</code><br><span class="muted">Parts collected so far and how many the reply has.</span></li>
 <li><code>pub fn add(&amp;mut self, scanned: &amp;str) -&gt; Result&lt;ColdClaimReplyProgress, ColdSignError&gt;</code><br><span class="muted">Adds one scanned QR code, or pasted text holding several parts or the whole reply. On any error the parts collected so far are dropped.</span></li>
-<li><code>pub fn verify(&amp;self, signed: &amp;SignedColdClaims) -&gt; Result&lt;Vec&lt;VerifiedColdClaim&gt;, ColdSignError&gt;</code><br><span class="muted">Checks a whole reply against the request: it names this request, holds one signature per payment, and each signature is a valid claim of that payment into the request's Pocket by the wallet's spend key.</span></li>
+<li><code>pub fn verify(&amp;self, signed: &amp;SignedColdClaims) -&gt; Result&lt;Vec&lt;VerifiedColdClaim&gt;, ColdSignError&gt;</code><br><span class="muted">Checks a whole reply against the request: it names this request, holds one signature per payment, and each signature is a valid claim of that payment into the request's Account by the wallet's spend key.</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>

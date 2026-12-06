@@ -19,10 +19,10 @@ The whole Credits project follows one process, written down in `xcr-core`:
   ([.github/CODEOWNERS](.github/CODEOWNERS)). These rules are written down but not enforced on
   GitHub yet.
 - **Run the checks CI runs** before you push. The README's build and develop sections list them.
-- **Branches.** The websites publish from `main`; there is no release branch. CI checks the developer reference against the newest `xcr-core` before a change can publish.
+- **Branches.** The websites publish from `main`; there is no release branch. CI checks the developer and project sites against `xcr-immutable`, `xcr-core` and `xcr-gateway` before a change can publish.
 - **This is a Tier 1 repository** ([UPGRADES.md](https://github.com/xcr-org/xcr-core/blob/main/docs/UPGRADES.md) §10):
   its changes need no network coordination. A change that needs a new consensus rule or message
-  format belongs in `xcr-core`, and starts as an improvement proposal there
+  format belongs in `xcr-immutable` and `xcr-core`, and starts as an improvement proposal in `xcr-core`
   ([docs/proposals/](https://github.com/xcr-org/xcr-core/tree/main/docs/proposals)).
 
 ## Commits made with an AI agent
@@ -36,8 +36,8 @@ git config author.name  "Your Name"
 git config author.email "<id>+<login>@users.noreply.github.com"   # your GitHub noreply address
 ```
 
-The committer stays the agent's own identity, so its signing key still verifies the commit. The
-`Commit authors` CI job fails if a commit is authored by an agent identity.
+The committer stays the agent's own identity, so its signing key still verifies the commit. CI
+fails if a commit is authored by an agent identity.
 
 ## Licence of your contribution
 

@@ -26,7 +26,7 @@ nav: help
             <details id="update">
               <summary>How do I update? {{i:caret-down}}</summary>
               <div class="answer">
-                <p>Credits Desktop checks for updates by itself and downloads them in the background. When one is ready, it shows a <strong>Restart to update</strong> button. Before offering it, the app checks the update's signatures and checksum, and it refuses anything that doesn't match. If an update is marked as required before a certain point, install it soon, so you stay on the same rules as the rest of the network.</p>
+                <p>Credits Desktop checks for signed update manifests (and downloads in the background only if you turn background downloads on). When a verified update is available, it asks before installing and shows an <strong>Update now</strong> button. Before offering any update, the app checks both release signatures and the file's SHA-256 checksum, and refuses anything that doesn't match. If an update is marked as required before a certain point, install it soon, so you stay on the same rules as the rest of the network.</p>
               </div>
             </details>
             <details>

@@ -43,7 +43,7 @@
       <div class="see">
         <span class="icon-tile">{{icon:storefront}}</span>
         <h3>Public address</h3>
-        <p class="for">An <code>@handle</code> or <code>address:</code> address. Good for shops, fundraising and anything you want on the record.</p>
+        <p class="for">An <code>address:</code> address, or an <code>@handle</code> without a private address attached. Good for shops, fundraising and anything you want on the record.</p>
         <dl>
           <div><dt>Who paid</dt><dd><span class="chip shown">{{icon:eye}}Shown</span></dd></div>
           <div><dt>Who was paid</dt><dd><span class="chip shown">{{icon:eye}}Shown</span></dd></div>
@@ -53,7 +53,7 @@
       <div class="see">
         <span class="icon-tile">{{icon:user-switch}}</span>
         <h3>Private address</h3>
-        <p class="for">The person you pay shares a private address. Each payment lands at a new one-time address that can't be linked to them or to their other payments.</p>
+        <p class="for">The person you pay shares an <code>address/private:</code> address (or attaches one to their <code>@handle</code>). Each payment lands at a new one-time address that can't be linked to them or to their other payments.</p>
         <dl>
           <div><dt>Who paid</dt><dd><span class="chip shown">{{icon:eye}}Shown</span></dd></div>
           <div><dt>Who was paid</dt><dd><span class="chip success">{{icon:eye-slash}}Hidden</span></dd></div>
@@ -63,7 +63,7 @@
       <div class="see">
         <span class="icon-tile success">{{icon:lock}}</span>
         <h3>Private balance</h3>
-        <p class="for">Move money into your private balance first. Payments from it hide everything, with protection designed to hold up against quantum computers. Today you use it from the command-line wallet; the apps don't have a screen for it yet.</p>
+        <p class="for">Move money into your private balance (<code>address/shielded:</code>) first. Payments from it hide everything, with protection designed to hold up against quantum computers. Where the pool is open (the practice network today; Mainnet after audit), <code>xcr-cli pay</code> uses it by default; the windowed apps don't have a screen for it yet.</p>
         <dl>
           <div><dt>Who paid</dt><dd><span class="chip success">{{icon:eye-slash}}Hidden</span></dd></div>
           <div><dt>Who was paid</dt><dd><span class="chip success">{{icon:eye-slash}}Hidden</span></dd></div>

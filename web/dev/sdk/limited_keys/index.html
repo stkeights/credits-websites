@@ -100,7 +100,7 @@
 <li><code>pub allowed_recipient: Option&lt;Address&gt;</code></li>
 <li><code>pub expiry_unix: u64</code></li>
 <li><code>pub salt: [u8; 16]</code></li>
-<li><code>pub owner_sig65: Vec&lt;u8&gt;</code></li>
+<li><code>pub owner_signature_bytes: Vec&lt;u8&gt;</code></li>
 <li><code>pub session_secret: Option&lt;[u8; 32]&gt;</code><br><span class="muted">Optional 32-byte session secret included when exporting <code>xcrlimitkey1_</code> to the authorized app.</span></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub fn compute_id(chain: &amp;ChainDomain, owner: &amp;Address, owner_pubkey: &amp;PublicKey, session_pubkey: &amp;PublicKey, max_spend: Amount, allowed_recipient: Option&lt;&amp;Address&gt;, expiry_unix: u64, salt: &amp;[u8; 16]) -&gt; Hash32</code></li>

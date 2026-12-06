@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<title>xcr_sdk::lanes_and_bundles · Credits for developers</title>
-<meta name="description" content="Payment lanes (several payers from one wallet at once) and bundles.">
+<title>xcr_sdk::lanes · Credits for developers</title>
+<meta name="description" content="Parallel payment lanes (several registers or scripts paying from one account at once), time-gated lane payments and lane advances.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../shared/credits.css">
 <link rel="stylesheet" href="../../assets/dev.css">
@@ -66,7 +66,7 @@
     <h4>Reference</h4>
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
-      <li><a href="#main" aria-current="page">lanes_and_bundles</a></li>
+      <li><a href="#main" aria-current="page">lanes</a></li>
       <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
       <li><a href="#constants">Constants</a></li>
@@ -82,11 +82,11 @@
 </aside>
 <!-- /gen:sidebar -->
 <main id="main" class="docs-main" tabindex="-1">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">lanes_and_bundles</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">lanes</span></nav>
 <div class="prose wide">
-<h1><code>xcr_sdk::lanes_and_bundles</code></h1>
-<p class="lead">Payment lanes (several payers from one wallet at once) and bundles.</p>
-<p class="muted">Generated from <code>crates/xcr-sdk/src/lanes_and_bundles.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h1><code>xcr_sdk::lanes</code></h1>
+<p class="lead">Parallel payment lanes (several registers or scripts paying from one account at once), time-gated lane payments and lane advances.</p>
+<p class="muted">Generated from <code>crates/xcr-sdk/src/lanes.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="LanePayTimeError">
 <h3><code>xcr_sdk::LanePayTimeError</code> <span class="chip">enum</span></h3>
@@ -105,23 +105,6 @@
 <li><code>NotForward</code><br><span class="muted">The lane already expects <code>current_seq</code>, which is at or past <code>new_seq</code>.</span></li>
 <li><code>TooFar</code><br><span class="muted"><code>new_seq</code> is above <code>MAX_LANE_ADVANCE_SEQ</code>.</span></li>
 </ul></details>
-</article>
-<article class="ref-item" id="BundleOp">
-<h3><code>xcr_sdk::BundleOp</code> <span class="chip">enum</span></h3>
-<pre class="sig"><code>pub enum BundleOp</code></pre>
-<p>Single step inside an all-or-nothing composable <code>Bundle</code>.</p>
-<details class="members"><summary>Variants and methods (6)</summary><ul>
-<li><code>TransferXcr</code></li>
-<li><code>TransferAsset</code></li>
-<li><code>BuyToken</code></li>
-<li><code>SellToken</code></li>
-<li><code>pub fn encode_into(&amp;self, out: &amp;mut Vec&lt;u8&gt;)</code></li>
-<li><code>pub fn decode_at(bytes: &amp;[u8], pos: &amp;mut usize) -&gt; Option&lt;Self&gt;</code></li>
-</ul></details>
-</article>
-<article class="ref-item" id="SignedBundle">
-<h3><code>xcr_sdk::SignedBundle</code> <span class="chip">type</span></h3>
-<pre class="sig"><code>pub type SignedBundle = (Address, PublicKey, Vec&lt;u8&gt;, Hash32, Vec&lt;u8&gt;)</code></pre>
 </article>
 <h2 id="functions">Functions</h2>
 <article class="ref-item" id="parallel_lane_pay_digest">
@@ -152,10 +135,20 @@
 <pre class="sig"><code>pub const fn next_lane_seq(lane_seq: u64) -&gt; Option&lt;u64&gt;</code></pre>
 <p>The sequence number a lane expects after a payment at <code>lane_seq</code>, or <code>None</code> when the lane has no number left.</p>
 </article>
+<article class="ref-item" id="verify_lane_sig">
+<h3><code>xcr_sdk::verify_lane_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_lane_sig(pubkey: &amp;PublicKey, sender: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Checks an account's own signature <code>signature_bytes</code> over <code>digest</code>: <code>pubkey</code> may act for <code>sender</code> and signed it.</p>
+</article>
+<article class="ref-item" id="verify_lane_sig_in">
+<h3><code>xcr_sdk::lanes::verify_lane_sig_in</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_lane_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, sender: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p><code>verify_lane_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>sender</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
+</article>
 <article class="ref-item" id="lane_advance_digest">
 <h3><code>xcr_sdk::lane_advance_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn lane_advance_digest(chain: &amp;ChainDomain, sender: &amp;Address, lane_id: u32, new_seq: u64, fee: Amount) -&gt; Hash32</code></pre>
-<p>What the Pocket's owner signs to move a lane forward to <code>new_seq</code> without paying anyone. It is also the operation's id.</p>
+<p>What the Account's owner signs to move a lane forward to <code>new_seq</code> without paying anyone. It is also the operation's id.</p>
 </article>
 <article class="ref-item" id="sign_lane_advance">
 <h3><code>xcr_sdk::sign_lane_advance</code> <span class="chip">fn</span></h3>
@@ -167,37 +160,11 @@
 <pre class="sig"><code>pub const fn check_lane_advance(lane_id: u32, current_seq: u64, new_seq: u64) -&gt; Result&lt;(), LaneAdvanceError&gt;</code></pre>
 <p>Whether lane <code>lane_id</code>, which now expects <code>current_seq</code> (0 for a lane never used), may be moved forward to <code>new_seq</code>. On <code>Ok</code> the handler stores <code>new_seq</code> as the lane's next number.</p>
 </article>
-<article class="ref-item" id="encode_bundle_ops">
-<h3><code>xcr_sdk::encode_bundle_ops</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn encode_bundle_ops(ops: &amp;[BundleOp]) -&gt; Vec&lt;u8&gt;</code></pre>
-</article>
-<article class="ref-item" id="decode_bundle_ops">
-<h3><code>xcr_sdk::decode_bundle_ops</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn decode_bundle_ops(bytes: &amp;[u8]) -&gt; Option&lt;Vec&lt;BundleOp&gt;&gt;</code></pre>
-</article>
-<article class="ref-item" id="bundle_digest">
-<h3><code>xcr_sdk::bundle_digest</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn bundle_digest(chain: &amp;ChainDomain, sender: &amp;Address, ops_bytes: &amp;[u8], max_xcr_debit: Amount, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
-</article>
-<article class="ref-item" id="sign_bundle">
-<h3><code>xcr_sdk::sign_bundle</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn sign_bundle(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], ops: &amp;[BundleOp], max_xcr_debit: Amount, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;SignedBundle, &amp;'static str&gt;</code></pre>
-</article>
-<article class="ref-item" id="verify_bundle_or_lane_sig">
-<h3><code>xcr_sdk::verify_bundle_or_lane_sig</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn verify_bundle_or_lane_sig(pubkey: &amp;PublicKey, sender: &amp;Address, digest: &amp;Hash32, sig65: &amp;[u8]) -&gt; bool</code></pre>
-<p>Checks an account's own signature <code>sig65</code> over <code>digest</code>: <code>pubkey</code> may act for <code>sender</code> and signed it.</p>
-</article>
-<article class="ref-item" id="verify_bundle_or_lane_sig_in">
-<h3><code>xcr_sdk::lanes_and_bundles::verify_bundle_or_lane_sig_in</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn verify_bundle_or_lane_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, sender: &amp;Address, digest: &amp;Hash32, sig65: &amp;[u8]) -&gt; bool</code></pre>
-<p><code>verify_bundle_or_lane_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>sender</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
-</article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="MAX_LANE_ID">
 <h3><code>xcr_sdk::MAX_LANE_ID</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_LANE_ID: u32</code></pre>
-<p>The highest lane id a Pocket may use (lanes are numbered <code>1..=MAX_LANE_ID</code>).</p>
+<p>The highest lane id an Account may use (lanes are numbered <code>1..=MAX_LANE_ID</code>).</p>
 </article>
 <article class="ref-item" id="MAX_LANE_ADVANCE_SEQ">
 <h3><code>xcr_sdk::MAX_LANE_ADVANCE_SEQ</code> <span class="chip">const</span></h3>

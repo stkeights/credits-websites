@@ -116,10 +116,10 @@
 <pre class="sig"><code>pub fn prove_ownership(chain: &amp;ChainDomain, kp: &amp;mut Keypair, challenge: &amp;str) -&gt; Result&lt;String, OwnershipError&gt;</code></pre>
 <p>Signs an ownership proof for <code>kp</code>'s address.</p>
 </article>
-<article class="ref-item" id="prove_pocket_ownership">
-<h3><code>xcr_sdk::prove_pocket_ownership</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn prove_pocket_ownership(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], challenge: &amp;str) -&gt; Result&lt;String, OwnershipError&gt;</code></pre>
-<p>Signs an ownership proof for the wallet's pocket address.</p>
+<article class="ref-item" id="prove_account_ownership">
+<h3><code>xcr_sdk::prove_account_ownership</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn prove_account_ownership(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], challenge: &amp;str) -&gt; Result&lt;String, OwnershipError&gt;</code></pre>
+<p>Signs an ownership proof for the wallet's account address.</p>
 </article>
 <article class="ref-item" id="read_ownership_proof">
 <h3><code>xcr_sdk::read_ownership_proof</code> <span class="chip">fn</span></h3>

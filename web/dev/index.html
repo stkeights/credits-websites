@@ -98,7 +98,7 @@
       <li>
         <div>
           <h3>Get the tools</h3>
-          <p>Build the command-line wallet from source. You need Git and current stable Rust; it takes a few minutes.</p>
+          <p>Build the command-line wallet from source. You need Git and Rust (<code>rust-toolchain.toml</code> pins the version); Cargo fetches the pinned rules workspace automatically.</p>
           <div class="code-block"><span class="code-title">Step 1</span><pre><code>git clone https://github.com/xcr-org/xcr-core.git
 cd xcr-core
 cargo build --release -p xcr-cli
@@ -118,9 +118,9 @@ xcr-cli init-wallet --testnet --wallet friend.wallet</code></pre></div>
       <li>
         <div>
           <h3>Send a hello</h3>
-          <p>Your friend asks for 1 XCR, you pay the link, and your friend claims it.</p>
+          <p>Your friend asks for 1 XCR, you pay the link, and your friend claims it. Where the shielded pool is open (the practice network today), <code>pay</code> is private by default and asks for <code>--public</code> when paying a stealth or public address outside the pool.</p>
           <div class="code-block"><span class="code-title">Step 3</span><pre><code>LINK=$(xcr-cli invoice --testnet --wallet friend.wallet --amount 1.00 --memo "Hello, Credits" | sed -n 's/^Payment Request URI: //p')
-xcr-cli pay --testnet --wallet hello.wallet --to "$LINK"
+xcr-cli pay --testnet --public --wallet hello.wallet --to "$LINK"
 xcr-cli claim-stealth --testnet --wallet friend.wallet</code></pre></div>
           <p class="result"><svg data-icon="check" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg><span><code>Accepted : true</code>, final in well under a second, then <code>[CLAIMED] … Memo: "Hello, Credits"</code>.</span></p>
         </div>

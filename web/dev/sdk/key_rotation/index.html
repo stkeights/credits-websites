@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>xcr_sdk::key_rotation · Credits for developers</title>
-<meta name="description" content="The rule for changing an account's key. Written and tested; not yet enforced by the node.">
+<meta name="description" content="The rule for changing an account's key. Written and tested; not yet switched on by the node.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../shared/credits.css">
 <link rel="stylesheet" href="../../assets/dev.css">
@@ -85,7 +85,7 @@
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">key_rotation</span></nav>
 <div class="prose wide">
 <h1><code>xcr_sdk::key_rotation</code></h1>
-<p class="lead">The rule for changing an account's key. Written and tested; not yet enforced by the node.</p>
+<p class="lead">The rule for changing an account's key. Written and tested; not yet switched on by the node.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/key_rotation.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="KeyRecord">
@@ -124,7 +124,7 @@
 <h3><code>xcr_sdk::key_rotation::KeyRotationError</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum KeyRotationError</code></pre>
 <p>Why a rotation is refused.</p>
-<details class="members"><summary>Variants and methods (14)</summary><ul>
+<details class="members"><summary>Variants and methods (15)</summary><ul>
 <li><code>WrongAccount</code><br><span class="muted">The certificate is for another account.</span></li>
 <li><code>GenerationExhausted</code><br><span class="muted">The account has made 2^32 - 1 rotations.</span></li>
 <li><code>WrongGeneration</code><br><span class="muted">The certificate's generation is not the one after the stored generation. A certificate already used, or one skipping ahead, lands here.</span></li>
@@ -139,16 +139,18 @@
 <li><code>WrongEscapeKey</code><br><span class="muted">The escape key is not the one whose root the account registered.</span></li>
 <li><code>BadEscapeSignature</code><br><span class="muted">The escape key did not sign the certificate.</span></li>
 <li><code>OutgoingKeyNotAccepted</code><br><span class="muted">The certificate is signed by the outgoing key, and the network or the account accepts only key changes signed by the escape key.</span></li>
+<li><code>EscapeSignaturesExhausted</code><br><span class="muted">The FORS escape key has reached its maximum safe signature budget (<code>MAX_ESCAPE_SIGNATURES</code>).</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="EscapeRootError">
 <h3><code>xcr_sdk::key_rotation::EscapeRootError</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum EscapeRootError</code></pre>
 <p>Why registering an escape root is refused.</p>
-<details class="members"><summary>Variants and methods (3)</summary><ul>
+<details class="members"><summary>Variants and methods (4)</summary><ul>
 <li><code>NotTheActiveKey</code><br><span class="muted">The key is not the account's active key.</span></li>
 <li><code>BadSignature</code><br><span class="muted">The signature is not the active key's over the registration.</span></li>
 <li><code>AlreadyRegistered</code><br><span class="muted">The account already has an escape root. It is set once.</span></li>
+<li><code>InvalidEscapeRoot</code><br><span class="muted">The escape root is all-zero or already registered to another account.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="EscapeRegistration">
@@ -169,7 +171,7 @@
 <article class="ref-item" id="key_record_commitment">
 <h3><code>xcr_sdk::key_rotation::key_record_commitment</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn key_record_commitment(account: &amp;Address, record: Option&lt;&amp;KeyRecord&gt;) -&gt; Hash32</code></pre>
-<p>What an account's Pocket commits to in its reserved slot (<code>PocketState::aux_commitment</code>): the hash of its key record, so the state root commits to who may act for the account. An account with no record keeps the slot at zero, as every Pocket had before rotation existed.</p>
+<p>What an account's Account commits to in its reserved slot (<code>AccountState::aux_commitment</code>): the hash of its key record, so the state root commits to who may act for the account. An account with no record keeps the slot at zero, as every Account had before rotation existed.</p>
 </article>
 <article class="ref-item" id="may_act">
 <h3><code>xcr_sdk::key_rotation::may_act</code> <span class="chip">fn</span></h3>
@@ -196,19 +198,24 @@
 <pre class="sig"><code>pub fn check_key_rotation(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, cert: &amp;KeyRotationCert, seal_epoch: EpochId, limits: &amp;RotationLimits&lt;'_&gt;) -&gt; Result&lt;KeyRecord, KeyRotationError&gt;</code></pre>
 <p>The key record to store when <code>cert</code> runs for <code>account</code> in the seal of epoch <code>seal_epoch</code>.</p>
 </article>
+<article class="ref-item" id="next_escape_sig_nullifier">
+<h3><code>xcr_sdk::key_rotation::next_escape_sig_nullifier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn next_escape_sig_nullifier(escape_root: &amp;Hash32, mut is_spent: impl FnMut(&amp;Hash32) -&gt; bool) -&gt; Result&lt;Hash32, KeyRotationError&gt;</code></pre>
+<p>Allocates the next unused FORS signature budget slot (<code>0..MAX_ESCAPE_SIGNATURES</code>) for <code>escape_root</code>, or refuses with <code>KeyRotationError::EscapeSignaturesExhausted</code> (<code>CRYPTO-03</code>).</p>
+</article>
 <article class="ref-item" id="sign_key_rotation">
 <h3><code>xcr_sdk::key_rotation::sign_key_rotation</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_key_rotation(chain: &amp;ChainDomain, account: &amp;Address, generation: u32, outgoing_seed: &amp;[u8; 32], incoming_seed: &amp;[u8; 32], effective_epoch: EpochId) -&gt; Result&lt;KeyRotationCert, &amp;'static str&gt;</code></pre>
-<p>Signs a routine rotation of <code>account</code> from the key of <code>outgoing_seed</code> to the key of <code>incoming_seed</code>, as generation <code>generation</code>, for epoch <code>effective_epoch</code>. Both seeds are wallet seeds (<code>crate::keys::pocket_keypair</code>).</p>
+<p>Signs a routine rotation of <code>account</code> from the key of <code>outgoing_seed</code> to the key of <code>incoming_seed</code>, as generation <code>generation</code>, for epoch <code>effective_epoch</code>. Both seeds are wallet seeds (<code>crate::keys::account_keypair</code>).</p>
 </article>
 <article class="ref-item" id="sign_key_rotation_with_escape">
 <h3><code>xcr_sdk::key_rotation::sign_key_rotation_with_escape</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn sign_key_rotation_with_escape(chain: &amp;ChainDomain, account: &amp;Address, generation: u32, previous_pubkey: &amp;PublicKey, escape: &amp;ForsStatelessKeypair, incoming_seed: &amp;[u8; 32], effective_epoch: EpochId) -&gt; Result&lt;KeyRotationCert, &amp;'static str&gt;</code></pre>
+<pre class="sig"><code>pub fn sign_key_rotation_with_escape(chain: &amp;ChainDomain, account: &amp;Address, generation: u32, previous_pubkey: &amp;PublicKey, escape: &amp;ForsFewTimeKeypair, incoming_seed: &amp;[u8; 32], effective_epoch: EpochId) -&gt; Result&lt;KeyRotationCert, &amp;'static str&gt;</code></pre>
 <p>Signs a rotation of <code>account</code> away from <code>previous_pubkey</code> under the account's escape key, for when the outgoing key can no longer be trusted to sign.</p>
 </article>
 <article class="ref-item" id="escape_keypair">
 <h3><code>xcr_sdk::key_rotation::escape_keypair</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn escape_keypair(master_seed: &amp;[u8; 32]) -&gt; ForsStatelessKeypair</code></pre>
+<pre class="sig"><code>pub fn escape_keypair(master_seed: &amp;[u8; 32]) -&gt; ForsFewTimeKeypair</code></pre>
 <p>The wallet's hash-only escape keypair. It comes from the same seed as the account key, so it protects against the account's signature algorithms being broken, not against the seed being stolen. Building it hashes 8,192 leaves.</p>
 </article>
 <article class="ref-item" id="escape_root_register_digest">
@@ -223,8 +230,13 @@
 </article>
 <article class="ref-item" id="sign_escape_root_register">
 <h3><code>xcr_sdk::key_rotation::sign_escape_root_register</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn sign_escape_root_register(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], escape: &amp;ForsStatelessPublicKey, fee: Amount, escape_signed_only: bool) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
+<pre class="sig"><code>pub fn sign_escape_root_register(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], escape: &amp;ForsFewTimePublicKey, fee: Amount, escape_signed_only: bool) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
 <p>Signs registering <code>escape</code> as the escape key of the wallet's own account, which must not have rotated yet: <code>(account, pubkey, tx_id, signature)</code>. With <code>escape_signed_only</code> the account accepts only key changes signed by the escape key from then on.</p>
+</article>
+<article class="ref-item" id="escape_sig_use_nullifier">
+<h3><code>xcr_sdk::key_rotation::escape_sig_use_nullifier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_sig_use_nullifier(escape_root: &amp;Hash32, slot: u8) -&gt; Hash32</code></pre>
+<p>Deterministic nullifier slot recording one FORS escape signature under <code>escape_root</code>.</p>
 </article>
 <article class="ref-item" id="check_escape_root_registration">
 <h3><code>xcr_sdk::key_rotation::check_escape_root_registration</code> <span class="chip">fn</span></h3>
@@ -251,6 +263,11 @@
 <h3><code>xcr_sdk::key_rotation::ESCAPE_KEY_TAG</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const ESCAPE_KEY_TAG: &amp;str</code></pre>
 <p>Domain tag for a wallet's escape key.</p>
+</article>
+<article class="ref-item" id="MAX_ESCAPE_SIGNATURES">
+<h3><code>xcr_sdk::key_rotation::MAX_ESCAPE_SIGNATURES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_ESCAPE_SIGNATURES: u8</code></pre>
+<p>Maximum FORS escape signatures permitted per registered <code>escape_root</code> (<code>CRYPTO-03</code>).</p>
 </article>
 </div>
 </main>

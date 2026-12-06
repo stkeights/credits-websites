@@ -68,6 +68,7 @@
     <ul class="toc">
       <li><a href="#main" aria-current="page">release_authority</a></li>
       <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
       <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
@@ -101,10 +102,11 @@
 <h3><code>xcr_sdk::ArchiveCheckError</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum ArchiveCheckError</code></pre>
 <p>Why an archive was refused.</p>
-<details class="members"><summary>Variants and methods (5)</summary><ul>
+<details class="members"><summary>Variants and methods (6)</summary><ul>
 <li><code>BadSignature</code><br><span class="muted">The signatures don't hold under the authority, or one is missing.</span></li>
 <li><code>WrongChannel</code><br><span class="muted">The manifest is for another channel than the one asked for.</span></li>
 <li><code>WrongTag</code><br><span class="muted">The manifest is for another release than the one asked for.</span></li>
+<li><code>TagTooOld</code><br><span class="muted">The manifest is older than the minimum release floor asked for.</span></li>
 <li><code>NoSuchTarget</code><br><span class="muted">The manifest lists no archive for this target.</span></li>
 <li><code>DigestMismatch</code><br><span class="muted">The downloaded file is not the archive the manifest names.</span></li>
 </ul></details>
@@ -138,16 +140,17 @@
 <h3><code>xcr_sdk::ArchiveExpectation</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ArchiveExpectation&lt;'a&gt;</code></pre>
 <p>What an installer expects of the manifest it downloaded.</p>
-<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
 <li><code>pub target: &amp;'a str</code><br><span class="muted">The archive the installer needs, for example <code>linux-x86_64</code>.</span></li>
 <li><code>pub channel: Option&lt;&amp;'a str&gt;</code><br><span class="muted">The channel the installer asked for, if it asked for one.</span></li>
 <li><code>pub tag: Option&lt;&amp;'a str&gt;</code><br><span class="muted">The release tag the installer asked for, if it asked for one.</span></li>
+<li><code>pub min_tag: Option&lt;&amp;'a str&gt;</code><br><span class="muted">Optional minimum release tag floor (<code>tag &gt;= min_tag</code>) to prevent rollback to old releases.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ReleaseAuthority">
 <h3><code>xcr_sdk::ReleaseAuthority</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ReleaseAuthority</code></pre>
-<p>The pair of keys a release must be signed with.</p>
+<p>The pair of keys an updated version must be signed with.</p>
 <details class="members"><summary>Public fields and methods (15)</summary><ul>
 <li><code>pub fn new(classical_pubkey: [u8; 32], quantum_safe_key: PublicKey) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>None</code> unless <code>classical_pubkey</code> is a valid curve point and <code>quantum_safe_key</code> is a hybrid key or a multisig of hybrid keys.</span></li>
 <li><code>pub fn official() -&gt; Self</code><br><span class="muted">The authority compiled into this build.</span></li>
@@ -179,7 +182,7 @@
 <li><code>pub fn draft(previous: ReleaseAuthority, next_classical_pubkey: [u8; 32], next_policy: MultisigPolicy, reason: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">An unsigned rotation from <code>previous</code> to (<code>next_classical_pubkey</code>, <code>next_policy</code>). <code>None</code> unless the next authority is allowed: a <code>k</code>-of-<code>n</code> policy with <code>MIN_RELEASE_POLICY_THRESHOLD &lt;= k &lt;= MAX_RELEASE_POLICY_THRESHOLD</code>, a valid classical key, and not the same as <code>previous</code>.</span></li>
 <li><code>pub fn next_authority(&amp;self) -&gt; Option&lt;ReleaseAuthority&gt;</code><br><span class="muted">The authority releases are signed with after this rotation.</span></li>
 <li><code>pub fn signing_digest(&amp;self) -&gt; Hash32</code><br><span class="muted">What the previous authority signs: both authorities in full and the reason.</span></li>
-<li><code>pub fn verify(&amp;self) -&gt; bool</code><br><span class="muted"><code>true</code> when the rotation is signed by <code>previous</code> and names an allowed authority.</span></li>
+<li><code>pub fn verify(&amp;self) -&gt; bool</code><br><span class="muted"><code>true</code> when the rotation is signed by <code>previous</code> and names an allowed authority. A group signs a change of one member with <code>release_group_change_threshold</code> signatures.</span></li>
 <li><code>pub fn attach_authority_signature(&amp;mut self, signature: &amp;Signature) -&gt; bool</code><br><span class="muted">Attaches the previous policy's combined signature (<code>MultisigPolicy::combine</code> of <code>k</code> members' shares over <code>Self::signing_digest</code>). Returns <code>false</code> and changes nothing unless the rotation then verifies.</span></li>
 <li><code>pub fn sign_as_single_signer(&amp;mut self, master_seed: &amp;[u8; 32]) -&gt; bool</code><br><span class="muted">Signs as the single founder key held in <code>master_seed</code> (<code>previous</code> must be that key's authority). Returns <code>false</code> and changes nothing otherwise.</span></li>
 <li><code>pub fn to_text(&amp;self) -&gt; String</code><br><span class="muted">The text form passed between signers and nodes.</span></li>
@@ -215,6 +218,27 @@
 <li><code>pub fn parse_stored(text: &amp;str) -&gt; Vec&lt;ReleasePolicyRotation&gt;</code><br><span class="muted">Splits text written by <code>Self::to_text</code> into rotations, dropping any that don't parse.</span></li>
 </ul></details>
 </article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="is_valid_version_tag">
+<h3><code>xcr_sdk::release_authority::is_valid_version_tag</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_valid_version_tag(tag: &amp;str) -&gt; bool</code></pre>
+<p>Whether <code>tag</code> is a well-formed numeric version tag (<code>vX.Y.Z[-suffix]</code>).</p>
+</article>
+<article class="ref-item" id="release_tag_at_least">
+<h3><code>xcr_sdk::release_authority::release_tag_at_least</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn release_tag_at_least(tag: &amp;str, min_tag: &amp;str) -&gt; bool</code></pre>
+<p>Semver-aware version comparison (<code>tag &gt;= min_tag</code>), comparing numeric segments numerically (<code>v0.5.10 &gt;= v0.5.6</code>) and ordering pre-release/channel suffixes below bare stable tags of identical numeric version (<code>v1.0.0-testnet &lt; v1.0.0</code>, while <code>v1.0.0-testnet &gt;= v1.0.0-testnet</code>).</p>
+</article>
+<article class="ref-item" id="release_approval_threshold">
+<h3><code>xcr_sdk::release_approval_threshold</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn release_approval_threshold(members: usize) -&gt; Option&lt;u8&gt;</code></pre>
+<p>How many of <code>members</code> approve an updated version: more than half. A group smaller than 2, or one whose majority would exceed <code>MAX_RELEASE_POLICY_THRESHOLD</code>, has no threshold.</p>
+</article>
+<article class="ref-item" id="release_group_change_threshold">
+<h3><code>xcr_sdk::release_group_change_threshold</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn release_group_change_threshold(members: usize) -&gt; Option&lt;u8&gt;</code></pre>
+<p>How many of <code>members</code> must approve a change to the group: one more than <code>release_approval_threshold</code>, and never more than the group itself.</p>
+</article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="ARCHIVE_MANIFEST_FORMAT">
 <h3><code>xcr_sdk::ARCHIVE_MANIFEST_FORMAT</code> <span class="chip">const</span></h3>
@@ -234,17 +258,17 @@
 <article class="ref-item" id="OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX">
 <h3><code>xcr_sdk::OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX: &amp;str</code></pre>
-<p>Official classical Curve25519 release key (64 hex).</p>
+<p>The pinned authentication key (64 hex). The field in code is <code>classical_pubkey</code>.</p>
 </article>
 <article class="ref-item" id="OFFICIAL_RELEASE_AUTHORITY_KEY_HEX">
 <h3><code>xcr_sdk::OFFICIAL_RELEASE_AUTHORITY_KEY_HEX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const OFFICIAL_RELEASE_AUTHORITY_KEY_HEX: &amp;str</code></pre>
-<p>Official quantum-safe release key (66 hex): one scheme byte (<code>04</code> for a single hybrid key, <code>05</code> for a <code>k</code>-of-<code>n</code> policy) followed by the 32-byte key commitment.</p>
+<p>The release key (66 hex). The keyholders make it from their authentication keys. It starts with <code>05</code> when they made it together, or <code>04</code> when it is still a single authentication key.</p>
 </article>
 <article class="ref-item" id="MAX_RELEASE_POLICY_THRESHOLD">
 <h3><code>xcr_sdk::MAX_RELEASE_POLICY_THRESHOLD</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_RELEASE_POLICY_THRESHOLD: usize</code></pre>
-<p>Most signatures a <code>k</code>-of-<code>n</code> release policy may require. A node release manifest travels between nodes in one packet together with a chunk of the binary, and six member signatures are what fits.</p>
+<p>Most signatures a <code>k</code>-of-<code>n</code> release policy may require. A manifest for an updated version of the node travels between nodes in one packet together with a chunk of the binary, and six member signatures are what fits.</p>
 </article>
 <article class="ref-item" id="RELEASE_POLICY_ROTATION_FORMAT">
 <h3><code>xcr_sdk::RELEASE_POLICY_ROTATION_FORMAT</code> <span class="chip">const</span></h3>

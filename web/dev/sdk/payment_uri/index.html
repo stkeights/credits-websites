@@ -116,9 +116,9 @@
 <li><code>pub memo: Option&lt;String&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub fn new(secret: [u8; 32], amount: Option&lt;Amount&gt;, memo: Option&lt;String&gt;) -&gt; Self</code></li>
-<li><code>pub fn derive_claim_material(&amp;self) -&gt; (StealthOutput, [u8; 32], [u8; 32], StealthKeypair)</code><br><span class="muted">Derives the deterministic <code>(StealthOutput, kdf, spend_pub)</code> locked by this voucher's secret so the redeemer can claim in <code>O(1)</code> without scanning all network stealth outputs.</span></li>
-<li><code>pub fn claim_memo_key(&amp;self) -&gt; [u8; 32]</code><br><span class="muted">The memo key of this voucher's output: the funding payment's Pedersen blinding, its Bulletproof seed and its sealed memo all derive from it, never from the <code>kdf</code> that the claim publishes (XCR-07).</span></li>
-<li><code>pub fn sign_claim_for(&amp;self, chain: &amp;ChainDomain, claimant_pocket: &amp;Address) -&gt; (Address, [u8; 32], [u8; 32], Vec&lt;u8&gt;)</code><br><span class="muted">Signs the hybrid claim sweeping this voucher into <code>claimant_pocket</code>: <code>(one_time_address, spend_pub, kdf, claim_signature)</code>.</span></li>
+<li><code>pub fn derive_claim_material(&amp;self) -&gt; (StealthOutput, [u8; 32], [u8; 32], StealthKeypair)</code><br><span class="muted">Derives the deterministic <code>(StealthOutput, stealth_tweak, spend_pub)</code> locked by this voucher's secret so the redeemer can claim in <code>O(1)</code> without scanning all network stealth outputs.</span></li>
+<li><code>pub fn claim_memo_key(&amp;self) -&gt; [u8; 32]</code><br><span class="muted">The memo key of this voucher's output: the funding payment's Pedersen blinding, its Bulletproof seed and its sealed memo all derive from it, never from the <code>stealth_tweak</code> that the claim publishes (XCR-07).</span></li>
+<li><code>pub fn sign_claim_for(&amp;self, chain: &amp;ChainDomain, claimant_account: &amp;Address) -&gt; (Address, [u8; 32], [u8; 32], Vec&lt;u8&gt;)</code><br><span class="muted">Signs the hybrid claim sweeping this voucher into <code>claimant_account</code>: <code>(one_time_address, spend_pub, stealth_tweak, claim_signature)</code>.</span></li>
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
 <li><code>pub fn parse(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
 <li><code>pub fn to_qr_code(&amp;self) -&gt; Result&lt;QrCode, QrError&gt;</code></li>

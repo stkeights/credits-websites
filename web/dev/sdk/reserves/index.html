@@ -97,9 +97,9 @@
 <li><code>Invalid</code><br><span class="muted">A limit was exceeded or an input is unusable; the text says which.</span></li>
 <li><code>Short</code><br><span class="muted">The shop holds less than it owes, so no proof is possible.</span></li>
 <li><code>BadLiabilityProof</code><br><span class="muted">A customer's balance proof doesn't check out.</span></li>
-<li><code>BadOwnershipProof</code><br><span class="muted">A pocket's ownership proof doesn't check out.</span></li>
-<li><code>BalanceMoved</code><br><span class="muted">A pocket now holds less than the report counted for it.</span></li>
-<li><code>Lookup</code><br><span class="muted">The balance of a pocket couldn't be read.</span></li>
+<li><code>BadOwnershipProof</code><br><span class="muted">An account's ownership proof doesn't check out.</span></li>
+<li><code>BalanceMoved</code><br><span class="muted">An account now holds less than the report counted for it.</span></li>
+<li><code>Lookup</code><br><span class="muted">The balance of an account couldn't be read.</span></li>
 <li><code>BadSurplusProof</code><br><span class="muted">The proof that assets cover liabilities doesn't check out.</span></li>
 <li><code>EntryForAnotherReport</code><br><span class="muted">The entry isn't for this report.</span></li>
 <li><code>EntryNotIncluded</code><br><span class="muted">The entry's leaf isn't in the report as the entry says.</span></li>
@@ -130,7 +130,7 @@
 <article class="ref-item" id="AssetClaim">
 <h3><code>xcr_sdk::reserves::AssetClaim</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct AssetClaim</code></pre>
-<p>A pocket counted as assets.</p>
+<p>An account counted as assets.</p>
 <details class="members"><summary>Public fields and methods (3)</summary><ul>
 <li><code>pub address: Address</code></li>
 <li><code>pub balance: Amount</code><br><span class="muted">Its balance when the report was made.</span></li>
@@ -147,8 +147,8 @@
 <li><code>pub leaves: Vec&lt;LiabilityLeaf&gt;</code></li>
 <li><code>pub assets: Vec&lt;AssetClaim&gt;</code></li>
 <li><code>pub surplus_proof: Vec&lt;u8&gt;</code><br><span class="muted">Bulletproof that <code>assets − liabilities</code> is in <code>[0, 2^64)</code>.</span></li>
-<li><code>pub fn challenge(label: &amp;str, as_of_unix: u64, root: &amp;Hash32, asset_total: Amount) -&gt; String</code><br><span class="muted">The text each pocket signs. It names the report, its liability root and the asset total, so an ownership proof only ever vouches for this one report.</span></li>
-<li><code>pub fn build(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side with each wallet seed and proves the surplus. <code>wallets</code> pairs a seed with its pocket's current balance. Fails with <code>ReservesError::Short</code> when the pockets hold less than customers are owed.</span></li>
+<li><code>pub fn challenge(label: &amp;str, as_of_unix: u64, root: &amp;Hash32, asset_total: Amount) -&gt; String</code><br><span class="muted">The text each account signs. It names the report, its liability root and the asset total, so an ownership proof only ever vouches for this one report.</span></li>
+<li><code>pub fn build(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side with each wallet seed and proves the surplus. <code>wallets</code> pairs a seed with its account's current balance. Fails with <code>ReservesError::Short</code> when the accounts hold less than customers are owed.</span></li>
 <li><code>pub fn asset_total(&amp;self) -&gt; Option&lt;Amount&gt;</code><br><span class="muted">What the report counts as held.</span></li>
 <li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
 <li><code>pub fn from_bytes(raw: &amp;[u8]) -&gt; Result&lt;Self, ReservesError&gt;</code></li>
@@ -164,7 +164,7 @@
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
 <li><code>pub entries: usize</code><br><span class="muted">Leaves in the report: customers plus any padding the shop added to hide the count.</span></li>
-<li><code>pub asset_total: Amount</code><br><span class="muted">What the pockets held when the report was made.</span></li>
+<li><code>pub asset_total: Amount</code><br><span class="muted">What the accounts held when the report was made.</span></li>
 <li><code>pub asset_total_now: Amount</code><br><span class="muted">What they hold now, as the node reported.</span></li>
 <li><code>pub addresses: Vec&lt;Address&gt;</code></li>
 <li><code>pub liabilities_root: Hash32</code></li>
@@ -191,7 +191,7 @@
 <article class="ref-item" id="LiabilitySet">
 <h3><code>xcr_sdk::reserves::LiabilitySet</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct LiabilitySet</code></pre>
-<p>The liability half of a report, before the pockets sign it.</p>
+<p>The liability half of a report, before the accounts sign it.</p>
 <details class="members"><summary>Public fields and methods (5)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
@@ -209,12 +209,12 @@
 <article class="ref-item" id="liabilities_root">
 <h3><code>xcr_sdk::reserves::liabilities_root</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn liabilities_root(leaves: &amp;[LiabilityLeaf]) -&gt; Option&lt;(Hash32, EdwardsPoint)&gt;</code></pre>
-<p>Root of the Merkle sum tree over <code>leaves</code>: the hash the pockets sign, and the commitment to the total owed. <code>None</code> if a commitment isn't the canonical encoding of a prime-order-subgroup point (XCR-20: a torsion pair <code>C1 + T</code>, <code>C2 - T</code> would otherwise cancel in the sum).</p>
+<p>Root of the Merkle sum tree over <code>leaves</code>: the hash the accounts sign, and the commitment to the total owed. <code>None</code> if a commitment isn't the canonical encoding of a prime-order-subgroup point (XCR-20: a torsion pair <code>C1 + T</code>, <code>C2 - T</code> would otherwise cancel in the sum).</p>
 </article>
 <article class="ref-item" id="verify_reserves">
 <h3><code>xcr_sdk::reserves::verify_reserves</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn verify_reserves(chain: &amp;ChainDomain, report: &amp;ReservesReport, balance_now: &amp;mut dyn FnMut(&amp;Address) -&gt; Result&lt;Amount, String&gt;) -&gt; Result&lt;ReservesSummary, ReservesError&gt;</code></pre>
-<p>Checks a whole report: every customer balance is a valid non-negative amount, the tree adds up, each pocket's owner signed this report, each pocket still holds at least what was counted (read through <code>balance_now</code>), and the pockets cover the hidden total owed.</p>
+<p>Checks a whole report: every customer balance is a valid non-negative amount, the tree adds up, each account's owner signed this report, each account still holds at least what was counted (read through <code>balance_now</code>), and the accounts cover the hidden total owed.</p>
 </article>
 <article class="ref-item" id="check_entry">
 <h3><code>xcr_sdk::reserves::check_entry</code> <span class="chip">fn</span></h3>
@@ -245,7 +245,7 @@
 <article class="ref-item" id="MAX_RESERVES_ADDRESSES">
 <h3><code>xcr_sdk::reserves::MAX_RESERVES_ADDRESSES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_RESERVES_ADDRESSES: usize</code></pre>
-<p>Most pockets a report may count as assets.</p>
+<p>Most accounts a report may count as assets.</p>
 </article>
 <article class="ref-item" id="MAX_RESERVES_LABEL_BYTES">
 <h3><code>xcr_sdk::reserves::MAX_RESERVES_LABEL_BYTES</code> <span class="chip">const</span></h3>

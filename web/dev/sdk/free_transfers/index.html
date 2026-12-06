@@ -97,24 +97,24 @@
 </article>
 <article class="ref-item" id="verify_free_transfer_sig">
 <h3><code>xcr_sdk::verify_free_transfer_sig</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn verify_free_transfer_sig(pubkey: &amp;PublicKey, sender: &amp;Address, digest: &amp;Hash32, sig65: &amp;[u8]) -&gt; bool</code></pre>
-<p>Checks an account's own signature <code>sig65</code> over <code>digest</code>: <code>pubkey</code> may act for <code>sender</code> and signed it.</p>
+<pre class="sig"><code>pub fn verify_free_transfer_sig(pubkey: &amp;PublicKey, sender: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Checks an account's own signature <code>signature_bytes</code> over <code>digest</code>: <code>pubkey</code> may act for <code>sender</code> and signed it.</p>
 </article>
 <article class="ref-item" id="verify_free_transfer_sig_in">
 <h3><code>xcr_sdk::free_transfers::verify_free_transfer_sig_in</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn verify_free_transfer_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, sender: &amp;Address, digest: &amp;Hash32, sig65: &amp;[u8]) -&gt; bool</code></pre>
+<pre class="sig"><code>pub fn verify_free_transfer_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, sender: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
 <p><code>verify_free_transfer_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>sender</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
 </article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="FREE_TRANSFERS_PER_DAY">
 <h3><code>xcr_sdk::FREE_TRANSFERS_PER_DAY</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const FREE_TRANSFERS_PER_DAY: u8</code></pre>
-<p>Number of free transfers per UTC day for funded Pockets.</p>
+<p>Number of free transfers per UTC day for funded Accounts.</p>
 </article>
 <article class="ref-item" id="FREE_TRANSFER_MIN_BALANCE_BITS">
 <h3><code>xcr_sdk::FREE_TRANSFER_MIN_BALANCE_BITS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const FREE_TRANSFER_MIN_BALANCE_BITS: u64</code></pre>
-<p>The <code>Spending Pocket</code> balance (<code>1.000000 XCR</code>) a free transfer must leave behind, so that fee-free transfers need money that stays put and cannot be farmed by empty Pockets.</p>
+<p>The <code>Spending Account</code> balance (<code>1.000000 XCR</code>) a free transfer must leave behind, so that fee-free transfers need money that stays put and cannot be farmed by empty Accounts.</p>
 </article>
 </div>
 </main>

@@ -139,7 +139,7 @@
 <li><code>pub sender_pubkey: PublicKey</code></li>
 <li><code>pub fee: Amount</code><br><span class="muted">Fee of the held payment itself.</span></li>
 <li><code>pub salt: [u8; 16]</code></li>
-<li><code>pub sig65: Vec&lt;u8&gt;</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
 </ul></details>
 </article>
 <article class="ref-item" id="SignedCashLinkClaim">
@@ -150,7 +150,7 @@
 <li><code>pub claim_id: Hash32</code></li>
 <li><code>pub actor: Address</code><br><span class="muted">The one-time account: the only address the node will pay this claim to.</span></li>
 <li><code>pub actor_pubkey: PublicKey</code></li>
-<li><code>pub sig65: Vec&lt;u8&gt;</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
 </ul></details>
 </article>
 <article class="ref-item" id="SignedCashLinkSweep">
@@ -166,7 +166,7 @@
 <li><code>pub expiry_unix: u64</code></li>
 <li><code>pub fee: Amount</code></li>
 <li><code>pub salt: [u8; 16]</code></li>
-<li><code>pub sig65: Vec&lt;u8&gt;</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>

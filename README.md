@@ -15,12 +15,14 @@ The shared stylesheet, fonts, theme toggle and logo live in `web/shared/`. `scri
 
 ## Related repositories
 
-- **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the protocol (29 crates with no third-party dependencies), the node (`xcr-node`), the command-line wallet (`xcr-cli`), the SDK (`xcr-sdk`) and the specifications (`docs/`).
+- **[`xcr-org/xcr-immutable`](https://github.com/xcr-org/xcr-immutable):** the sealed consensus, cryptography, zero-knowledge, ledger and contract rules crates (zero third-party Rust dependencies).
+- **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the runtime, networking, storage, wallet and SDK workspace (16 crates with no third-party dependencies), the headless node (`xcr-headless-node`, in crate `xcr-node`), the command-line wallet (`xcr-cli`), the SDK (`xcr-sdk`) and the specifications (`docs/`).
+- **[`xcr-org/xcr-tui`](https://github.com/xcr-org/xcr-tui)** · **[`xcr-tui-linux`](https://github.com/xcr-org/xcr-tui-linux)** · **[`xcr-tui-windows`](https://github.com/xcr-org/xcr-tui-windows):** the terminal wallet (`xcr-tui-wallet`) and terminal node (`xcr-tui-node`) published at launch on Linux and Windows.
 - **[`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway):** the self-hosted merchant gateway (checkout, paid APIs, a loopback-only browser wallet) and the `explorer-data` snapshot that `xcr-credits.net` reads.
 - **[`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop):** the windowed wallet, published after the command-line launch, Linux first and then Windows, with a gap between them. Mac is last, with iPhone and iPad.
-- **[`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios):** Credits for iPhone and iPad (coming soon).
-- **[`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android):** Credits for Android (coming soon).
-- **[`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui):** the shared design system (`xcr-ui`), the mobile app engine (`xcr-mobile`) and the optional multi-chain wallet (`xcr-multichain`).
+- **[`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android):** Credits for Android (published after Desktop).
+- **[`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios):** Credits for iPhone and iPad (published last, with Mac).
+- **[`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui):** the shared design system (`xcr-ui`), the mobile app engine (`xcr-mobile`) and the optional Bitcoin and Litecoin wallet (`xcr-multichain`).
 
 ## Build and preview
 
@@ -30,7 +32,7 @@ Assemble and link-check all four static sites:
 bash scripts/build-sites.sh
 ```
 
-Rebuild or check the generated parts of the developer site (`web/dev/`) against checkouts of `xcr-core` and `xcr-gateway` next to this repository (or set `XCR_CORE_DIR` and `XCR_GATEWAY_DIR`):
+Rebuild or check the generated parts of the developer site (`web/dev/`) against checkouts of `xcr-immutable`, `xcr-core` and `xcr-gateway` next to this repository (or set `XCR_IMMUTABLE_DIR`, `XCR_CORE_DIR` and `XCR_GATEWAY_DIR`):
 
 ```bash
 rustc --edition 2024 -O scripts/dev-site.rs -o target/dev-site
@@ -66,11 +68,11 @@ perl web/com/tools/well-known.pl check
 
 ### Keeping the sites in step with the code
 
-The `Websites` workflow checks out `xcr-core` and `xcr-gateway` on every push and fails if `web/dev/` is out of date with the Rust sources:
+The `Websites` workflow checks out `xcr-immutable`, `xcr-core` and `xcr-gateway` and fails if `web/dev/` or `web/org/` is out of date with the Rust sources and specifications:
 - Adding a public module in `xcr-sdk` requires an entry in `SDK_MODULES` in `scripts/dev-site.rs`.
 - Adding a CLI subcommand or flag variable in `xcr-cli/src/main.rs` requires an entry in `CLI_DOCS` / `value_hint`.
 - Adding a JSON-RPC method (`jsonrpc.rs`) or HTTP route (`live_wallet.rs` / `lib.rs`) in `xcr-gateway` requires an entry in `JSONRPC_DOCS` / `HTTP_DOCS`.
-- When `xcr-core/docs/{WHITEPAPER,CONSENSUS_PONC,QUANTUM_READINESS,ZK_COMPLIANCE,UPGRADES,SECURITY}.md`, `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/`. Nothing checks this automatically.
+- When `xcr-core/docs/{WHITEPAPER,CONSENSUS_PONC,QUANTUM_READINESS,ZK_COMPLIANCE,UPGRADES,SECURITY}.md`, `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches `xcr-core`).
 
 ## Contributing
 

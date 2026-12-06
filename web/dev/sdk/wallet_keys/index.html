@@ -102,35 +102,35 @@
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
-<article class="ref-item" id="pocket_secret">
-<h3><code>xcr_sdk::pocket_secret</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn pocket_secret(master_seed: &amp;[u8; 32]) -&gt; [u8; 32]</code></pre>
-<p>The pocket key's 32-byte secret seed.</p>
+<article class="ref-item" id="account_secret">
+<h3><code>xcr_sdk::account_secret</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn account_secret(master_seed: &amp;[u8; 32]) -&gt; [u8; 32]</code></pre>
+<p>The account key's 32-byte secret seed.</p>
 </article>
-<article class="ref-item" id="pocket_keypair">
-<h3><code>xcr_sdk::pocket_keypair</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn pocket_keypair(master_seed: &amp;[u8; 32]) -&gt; Keypair</code></pre>
-<p>The wallet's pocket keypair: its public address and the key that signs its transactions.</p>
+<article class="ref-item" id="account_keypair">
+<h3><code>xcr_sdk::account_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn account_keypair(master_seed: &amp;[u8; 32]) -&gt; Keypair</code></pre>
+<p>The wallet's account keypair: its public address and the key that signs its transactions.</p>
 </article>
-<article class="ref-item" id="legacy_pocket_keypair">
-<h3><code>xcr_sdk::legacy_pocket_keypair</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn legacy_pocket_keypair(master_seed: &amp;[u8; 32]) -&gt; Keypair</code></pre>
-<p>The Schnorr-only pocket keypair that wallets used before hybrid accounts. Same seed, different address: kept only so funds still held at old testnet addresses can be swept to the new one.</p>
+<article class="ref-item" id="legacy_account_keypair">
+<h3><code>xcr_sdk::legacy_account_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn legacy_account_keypair(master_seed: &amp;[u8; 32]) -&gt; Keypair</code></pre>
+<p>The Schnorr-only account keypair that wallets used before hybrid accounts. Same seed, different address: kept only so funds still held at old testnet addresses can be swept to the new one.</p>
 </article>
 <article class="ref-item" id="sign_self_contained">
 <h3><code>xcr_sdk::sign_self_contained</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_self_contained(kp: &amp;mut Keypair, message: &amp;[u8]) -&gt; Vec&lt;u8&gt;</code></pre>
 <p>Signs <code>message</code> so that anyone can check it from the signer's 33-byte public key alone, with no chain state: hybrid Schnorr + ML-DSA-65 keys embed their key bundle (5,359 bytes), other keys produce their normal signature. Used for contract authorizations and for offline instruments (checks, swap offers, vouchers) that are verified before or without the chain.</p>
 </article>
-<article class="ref-item" id="verify_pocket_sig">
-<h3><code>xcr_sdk::verify_pocket_sig</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn verify_pocket_sig(pubkey: &amp;PublicKey, owner: &amp;Address, digest: &amp;Hash32, sig65: &amp;[u8]) -&gt; bool</code></pre>
-<p>Checks a <code>sign_self_contained</code> signature <code>sig65</code> over <code>digest</code>: <code>pubkey</code> must hash to <code>owner</code> and verify the signature.</p>
+<article class="ref-item" id="verify_address_sig">
+<h3><code>xcr_sdk::verify_address_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_address_sig(pubkey: &amp;PublicKey, owner: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Checks a <code>sign_self_contained</code> signature <code>signature_bytes</code> over <code>digest</code>: <code>pubkey</code> must hash to <code>owner</code> and verify the signature.</p>
 </article>
-<article class="ref-item" id="verify_pocket_sig_in">
-<h3><code>xcr_sdk::wallet_keys::verify_pocket_sig_in</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn verify_pocket_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, owner: &amp;Address, digest: &amp;Hash32, sig65: &amp;[u8]) -&gt; bool</code></pre>
-<p><code>verify_pocket_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>owner</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
+<article class="ref-item" id="verify_address_sig_in">
+<h3><code>xcr_sdk::wallet_keys::verify_address_sig_in</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_address_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, owner: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p><code>verify_address_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>owner</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
 </article>
 <article class="ref-item" id="network_seed">
 <h3><code>xcr_sdk::network_seed</code> <span class="chip">fn</span></h3>
@@ -158,10 +158,10 @@
 <p>Sixteen fresh random bytes for a transaction salt, domain-separated by <code>tag</code>. Salts only need to be unique, so this mixes OS randomness with the process id; nothing comes from the seed.</p>
 </article>
 <h2 id="constants">Constants</h2>
-<article class="ref-item" id="POCKET_KEY_TAG">
-<h3><code>xcr_sdk::POCKET_KEY_TAG</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const POCKET_KEY_TAG: &amp;str</code></pre>
-<p>Domain tag for the public pocket (spending and signing) key.</p>
+<article class="ref-item" id="ACCOUNT_KEY_TAG">
+<h3><code>xcr_sdk::ACCOUNT_KEY_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ACCOUNT_KEY_TAG: &amp;str</code></pre>
+<p>Domain tag for the public account (spending and signing) key.</p>
 </article>
 <article class="ref-item" id="ACCOUNT_SCHEME">
 <h3><code>xcr_sdk::ACCOUNT_SCHEME</code> <span class="chip">const</span></h3>

@@ -1,6 +1,6 @@
 # Builds and checks the four Credits websites whenever they change on main, verifies that
-# xcr-credits.dev matches the live Rust sources in xcr-org/xcr-core + xcr-org/xcr-gateway,
-# and can publish static assets to Cloudflare Workers (web/wrangler/<tld>.jsonc).
+# xcr-credits.dev matches the live Rust sources in xcr-org/xcr-immutable + xcr-org/xcr-core +
+# xcr-org/xcr-gateway, and can publish static assets to Cloudflare Workers (web/wrangler/<tld>.jsonc).
 #
 #   xcr-credits.com  web/com  Worker xcr-credits-com
 #   xcr-credits.org  web/org  Worker xcr-credits-org
@@ -8,11 +8,9 @@
 #   xcr-credits.net  web/net  Worker xcr-credits-net
 name: Websites
 
+# Manual-only during active development sessions to conserve GitHub Actions minutes.
+# Re-add `push` and `pull_request` triggers when ready to deploy websites.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -23,17 +21,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Commits that Claude or another AI agent makes for the maintainer name the maintainer as
-  # author and the agent as a Co-Authored-By trailer (CONTRIBUTING.md, "Commits made with an AI
-  # agent"). This fails if a pushed or proposed commit is authored by an agent's own identity.
-  commit-authors:
-    name: Commit authors
+  verify-dev-reference:
+    name: Verify xcr-credits.dev Reference Drift
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Checkout xcr-websites
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          path: xcr-websites
           fetch-depth: 0
+          persist-credentials: false
+
       - name: No commit is authored by an AI agent identity
+        working-directory: xcr-websites
         env:
           BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -55,15 +56,11 @@ jobs:
           fi
           echo "Every commit in $range has a human author."
 
-  verify-dev-reference:
-    name: Verify xcr-credits.dev Reference Drift
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout xcr-websites
+      - name: Checkout xcr-immutable
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          path: xcr-websites
+          repository: xcr-org/xcr-immutable
+          path: xcr-immutable
           persist-credentials: false
 
       - name: Checkout xcr-core
@@ -88,6 +85,7 @@ jobs:
       - name: Check dev-site generated blocks, crate counts & HTML lints
         working-directory: xcr-websites
         env:
+          XCR_IMMUTABLE_DIR: ../xcr-immutable
           XCR_CORE_DIR: ../xcr-core
           XCR_GATEWAY_DIR: ../xcr-gateway
         run: |

@@ -113,7 +113,7 @@
 <pre class="sig"><code>pub struct EstateKit</code></pre>
 <p>What the heirs need after the owner's death: the account the Legacy Split plan belongs to, the restricted legacy sweep key for its shielded pool notes, and the owner's letter.</p>
 <details class="members"><summary>Public fields and methods (3)</summary><ul>
-<li><code>pub owner: Address</code><br><span class="muted">The owner's account (Pocket address): the <code>--owner</code> of the claim, finalize and sweep steps.</span></li>
+<li><code>pub owner: Address</code><br><span class="muted">The owner's account (Account address): the <code>--owner</code> of the claim, finalize and sweep steps.</span></li>
 <li><code>pub legacy_key: Vec&lt;u8&gt;</code><br><span class="muted">The legacy sweep key as raw bytes (the hex part of an <code>xcrlegacy1_</code> code).</span></li>
 <li><code>pub letter: String</code><br><span class="muted">A letter to the heirs or executor; empty if none.</span></li>
 </ul></details>
