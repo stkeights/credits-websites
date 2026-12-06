@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" /></p>
 
-# Credits websites and brand kit (`xcr-websites`)
+# Credits websites and brand kit (`xcr-web`)
 
 The four static websites, shared design tokens, brand kit and research reports for **Credits (`XCR`)**:
 
@@ -15,14 +15,15 @@ The shared stylesheet, fonts, theme toggle and logo live in `web/shared/`. `scri
 
 ## Related repositories
 
-- **[`xcr-org/xcr-immutable`](https://github.com/xcr-org/xcr-immutable):** the sealed consensus, cryptography, zero-knowledge, ledger and contract rules crates (zero third-party Rust dependencies).
-- **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the runtime, networking, storage, wallet and SDK workspace (16 crates with no third-party dependencies), the headless node (`xcr-headless-node`, in crate `xcr-node`), the command-line wallet (`xcr-cli`), the SDK (`xcr-sdk`) and the specifications (`docs/`).
-- **[`xcr-org/xcr-tui`](https://github.com/xcr-org/xcr-tui)** · **[`xcr-tui-linux`](https://github.com/xcr-org/xcr-tui-linux)** · **[`xcr-tui-windows`](https://github.com/xcr-org/xcr-tui-windows):** the terminal wallet (`xcr-tui-wallet`) and terminal node (`xcr-tui-node`) published at launch on Linux and Windows.
-- **[`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway):** the self-hosted merchant gateway (checkout, paid APIs, a loopback-only browser wallet) and the `explorer-data` snapshot that `xcr-credits.net` reads.
+- **[`xcr-org/xcr-protocol`](https://github.com/xcr-org/xcr-protocol):** the deterministic consensus, cryptography, zero-knowledge, ledger and contract rules workspace (14 protocol crates with zero third-party Rust dependencies and zero network sockets).
+- **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the runtime, networking, storage, wallet and SDK workspace (17 crates with no third-party dependencies), the node library (`xcr-node`), the command-line wallet (`xcr-cli`), the SDK (`xcr-sdk`) and the specifications (`docs/`).
+- **[`xcr-org/xcr-console`](https://github.com/xcr-org/xcr-console):** **Credits Console** (`xcr-console`, 6 console crates with zero third-party dependencies): the unified cross-platform terminal wallet, miner, background daemon and headless server (`peer`, `daemon`, `genesis-status`, `compact-wal`, `repair-wal`, `self-check`), with `install.sh` and `install.ps1` source installers (replacing `xcr-tui` and `xcr-headless-node`).
+- **[`xcr-org/xcr-operator-keys`](https://github.com/xcr-org/xcr-operator-keys):** the phrase-stretched operator and keyholder ceremony tool (`crates/xcr-operator-keys`).
+- **[`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway):** the self-hosted merchant gateway workspace (5 gateway crates: `xcr-http-kit`, `xcr-tx-broadcaster`, `xcr-merchant-pos`, `xcr-http402`, `xcr-gateway`), alongside [`xcr-org/xcr-web-wallet`](https://github.com/xcr-org/xcr-web-wallet), [`xcr-org/xcr-explorer`](https://github.com/xcr-org/xcr-explorer) (whose `explorer-data` snapshot `xcr-credits.net` reads), and [`xcr-org/xcr-evm-swaps`](https://github.com/xcr-org/xcr-evm-swaps).
 - **[`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop):** the windowed wallet, published after the command-line launch, Linux first and then Windows, with a gap between them. Mac is last, with iPhone and iPad.
 - **[`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android):** Credits for Android (published after Desktop).
 - **[`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios):** Credits for iPhone and iPad (published last, with Mac).
-- **[`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui):** the shared design system (`xcr-ui`), the mobile app engine (`xcr-mobile`) and the optional Bitcoin and Litecoin wallet (`xcr-multichain`).
+- **[`xcr-org/xcr-client-shared`](https://github.com/xcr-org/xcr-client-shared):** the shared design system (`xcr-ui`), the mobile app engine (`xcr-mobile`) and the optional feature-gated multi-chain wallet (`xcr-multichain`).
 
 ## Build and preview
 
@@ -32,7 +33,7 @@ Assemble and link-check all four static sites:
 bash scripts/build-sites.sh
 ```
 
-Rebuild or check the generated parts of the developer site (`web/dev/`) against checkouts of `xcr-immutable`, `xcr-core` and `xcr-gateway` next to this repository (or set `XCR_IMMUTABLE_DIR`, `XCR_CORE_DIR` and `XCR_GATEWAY_DIR`):
+Rebuild or check the generated parts of the developer site (`web/dev/`) against checkouts of `xcr-protocol`, `xcr-core` and `xcr-gateway` next to this repository (or set `XCR_PROTOCOL_DIR`, `XCR_CORE_DIR` and `XCR_GATEWAY_DIR`; legacy `xcr-immutable` / `XCR_IMMUTABLE_DIR` checkouts also resolve):
 
 ```bash
 rustc --edition 2024 -O scripts/dev-site.rs -o target/dev-site
@@ -68,10 +69,10 @@ perl web/com/tools/well-known.pl check
 
 ### Keeping the sites in step with the code
 
-The `Websites` workflow checks out `xcr-immutable`, `xcr-core` and `xcr-gateway` and fails if `web/dev/` or `web/org/` is out of date with the Rust sources and specifications:
+The `Websites` workflow checks out `xcr-protocol`, `xcr-core` and `xcr-gateway` and fails if `web/dev/` or `web/org/` is out of date with the Rust sources and specifications:
 - Adding a public module in `xcr-sdk` requires an entry in `SDK_MODULES` in `scripts/dev-site.rs`.
 - Adding a CLI subcommand or flag variable in `xcr-cli/src/main.rs` requires an entry in `CLI_DOCS` / `value_hint`.
-- Adding a JSON-RPC method (`jsonrpc.rs`) or HTTP route (`live_wallet.rs` / `lib.rs`) in `xcr-gateway` requires an entry in `JSONRPC_DOCS` / `HTTP_DOCS`.
+- Adding a JSON-RPC method (`crates/xcr-http-kit/src/jsonrpc.rs`) or HTTP route (`live_wallet.rs`) in `xcr-gateway` / `xcr-web-wallet` requires an entry in `JSONRPC_DOCS` / `HTTP_DOCS`.
 - When `xcr-core/docs/{WHITEPAPER,CONSENSUS_PONC,QUANTUM_READINESS,ZK_COMPLIANCE,UPGRADES,SECURITY}.md`, `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches `xcr-core`).
 
 ## Contributing

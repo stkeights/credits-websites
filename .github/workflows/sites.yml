@@ -1,5 +1,5 @@
 # Builds and checks the four Credits websites whenever they change on main, verifies that
-# xcr-credits.dev matches the live Rust sources in xcr-org/xcr-immutable + xcr-org/xcr-core +
+# xcr-credits.dev matches the live Rust sources in xcr-org/xcr-protocol + xcr-org/xcr-core +
 # xcr-org/xcr-gateway, and can publish static assets to Cloudflare Workers (web/wrangler/<tld>.jsonc).
 #
 #   xcr-credits.com  web/com  Worker xcr-credits-com
@@ -26,15 +26,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout xcr-websites
+      - name: Checkout xcr-web
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          path: xcr-websites
+          path: xcr-web
           fetch-depth: 0
           persist-credentials: false
 
       - name: No commit is authored by an AI agent identity
-        working-directory: xcr-websites
+        working-directory: xcr-web
         env:
           BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -56,12 +56,10 @@ jobs:
           fi
           echo "Every commit in $range has a human author."
 
-      - name: Checkout xcr-immutable
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          repository: xcr-org/xcr-immutable
-          path: xcr-immutable
-          persist-credentials: false
+      - name: Checkout xcr-protocol (with legacy xcr-immutable fallback)
+        run: |
+          git clone --depth 1 https://github.com/xcr-org/xcr-protocol.git xcr-protocol \
+            || git clone --depth 1 https://github.com/xcr-org/xcr-immutable.git xcr-protocol
 
       - name: Checkout xcr-core
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -77,15 +75,19 @@ jobs:
           path: xcr-gateway
           persist-credentials: false
 
+      - name: Checkout optional xcr-web-wallet (if split from xcr-gateway)
+        run: |
+          git clone --depth 1 https://github.com/xcr-org/xcr-web-wallet.git xcr-web-wallet || true
+
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-12-04
         with:
           toolchain: stable
 
       - name: Check dev-site generated blocks, crate counts & HTML lints
-        working-directory: xcr-websites
+        working-directory: xcr-web
         env:
-          XCR_IMMUTABLE_DIR: ../xcr-immutable
+          XCR_PROTOCOL_DIR: ../xcr-protocol
           XCR_CORE_DIR: ../xcr-core
           XCR_GATEWAY_DIR: ../xcr-gateway
         run: |
@@ -98,7 +100,7 @@ jobs:
       # main and fail if the committed pages differ, so the project site can't fall behind the
       # specification it publishes.
       - name: Check xcr-credits.org pages match xcr-core's documents
-        working-directory: xcr-websites
+        working-directory: xcr-web
         env:
           XCR_CORE_DIR: ../xcr-core
         run: |
@@ -127,6 +129,10 @@ jobs:
         run: perl web/com/tools/well-known.pl check
 
       # The HTML check of xcr-credits.org compiles scripts/dev-site.rs.
+      - name: Checkout optional xcr-web-wallet (if split from xcr-gateway)
+        run: |
+          git clone --depth 1 https://github.com/xcr-org/xcr-web-wallet.git xcr-web-wallet || true
+
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-12-04
         with:
@@ -151,7 +157,7 @@ jobs:
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::xcr-credits.${{ matrix.site }} was built and checked but not published; add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (or connect Cloudflare Workers Builds to xcr-org/xcr-websites) to publish it."
+            echo "::notice::xcr-credits.${{ matrix.site }} was built and checked but not published; add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (or connect Cloudflare Workers Builds to xcr-org/xcr-web) to publish it."
           fi
 
       - name: Publish to Cloudflare Workers

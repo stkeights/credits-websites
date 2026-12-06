@@ -93,7 +93,7 @@
 
 <h2 id="requirements">What you need</h2>
 <ul>
-<li><strong>A computer that stays on</strong>, running Linux or Windows. You can run the headless daemon (<code>xcr-headless-node</code>, built from crate <code>xcr-node</code>) or the interactive terminal node (<a href="https://github.com/xcr-org/xcr-tui-linux"><code>xcr-tui-node</code></a>). Prebuilt macOS binaries are coming later; on a Mac, build from source for now. No minimum hardware is published yet.</li>
+<li><strong>A computer that stays on</strong>, running Linux or Windows. You can run <strong>Credits Console</strong> (<a href="https://github.com/xcr-org/xcr-console"><code>xcr-console</code></a>, either interactively or as a headless server with <code>peer</code> / <code>daemon</code>, built on crate <code>xcr-node</code>). Prebuilt macOS binaries are coming later; on a Mac, build from source for now. No minimum hardware is published yet.</li>
 <li><strong>A reachable UDP port</strong> so other nodes can talk to yours: 9501 on the practice network, 9500 on mainnet. Open it in your firewall and forward it on your router if you're behind one.</li>
 <li><strong>Disk space for the data directory</strong>, which holds the ledger's write-ahead log (<code>credit.wal</code>). It grows with the network; <a href="#maintain"><code>compact-wal</code></a> shrinks it.</li>
 <li><strong>CPU time.</strong> Compute shares use half your cores by default, leaving the rest for checking proofs and signatures. A graphics card, if the node finds one, helps with proofs only while there are transactions to prove.</li>
@@ -109,7 +109,7 @@ cargo build --release -p xcr-node
 curl -fsSLO https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz.sha256
 sha256sum -c xcr-node-linux-x86_64.tar.gz.sha256
 tar -xzf xcr-node-linux-x86_64.tar.gz</code></pre></div>
-<p>Only continue if <code>sha256sum</code> prints <code>OK</code>. Newer releases publish <code>xcr-headless-node-linux-x86_64.tar.gz</code> and a signed <code>XCR_ARCHIVES_V1</code> manifest checked by the <a href="../quick-start/#install">installer</a>. On Linux or Windows you can also build <a href="https://github.com/xcr-org/xcr-tui-linux"><code>xcr-tui-node</code></a> for a live terminal dashboard.</p>
+<p>Only continue if <code>sha256sum</code> prints <code>OK</code>. Newer releases publish a signed <code>XCR_ARCHIVES_V1</code> manifest checked by the <a href="../quick-start/#install">installer</a>. On Linux or Windows you can build <a href="https://github.com/xcr-org/xcr-console"><code>xcr-console</code></a> for both headless server operation and a live terminal dashboard.</p>
 
 <h2 id="practice">Join the practice network</h2>
 <div class="code-block"><pre><code>./xcr-headless-node peer --testnet --bind 0.0.0.0:9501 --data-dir ./my-testnet-node</code></pre></div>

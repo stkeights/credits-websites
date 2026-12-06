@@ -21,7 +21,7 @@ nav: download
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
         <h2 id="computer">For your computer</h2>
-        <p class="lead-muted">There is no prebuilt desktop executable yet. Build the text wallet (<code>xcr-tui-wallet</code>) and text node (<code>xcr-tui-node</code>) from source with Rust and Git; Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-tui">xcr-tui</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-immutable">xcr-immutable</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/GETTING_STARTED.md">Getting started</a>. Windowed Credits Desktop (shown below) follows after launch.</p>
+        <p class="lead-muted">There is no prebuilt desktop executable yet. Build <strong>Credits Console</strong> (<code>xcr-console</code>: terminal wallet, miner and server node) from source with Rust and Git; Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-console">xcr-console</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/GETTING_STARTED.md">Getting started</a>. Windowed Credits Desktop (shown below) follows after launch.</p>
         <div class="download-shot"><figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="{{root}}img/desktop-home-light.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="{{root}}img/desktop-home-dark.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure></div>
         <div class="grid grid-3 platform-grid">
           <article class="card platform-card" id="windows" data-name="Windows" data-summary="Build the Credits terminal wallet and node from source on Windows 10 and 11 (64-bit); Credits Desktop follows after launch.">
@@ -30,16 +30,16 @@ nav: download
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Windows</h3>
-            <p>Build and install <code>xcr-tui-wallet</code> and <code>xcr-tui-node</code> from source for your user account (no administrator prompt). Windowed Credits Desktop for Windows follows after the Linux desktop release.</p>
+            <p>Build and install <code>xcr-console</code> from source for your user account (no administrator prompt). Windowed Credits Desktop for Windows follows after the Linux desktop release.</p>
             <p class="needs">{{i:desktop}}Windows 10 or 11, 64-bit (x86-64), Git and Rust</p>
             <div class="install">
-              <p class="install-label">In PowerShell: clone the Windows text-app repository, read <code>install.ps1</code>, then run it to compile and add both commands to your user <code>PATH</code>:</p>
-              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-tui-windows.git
-cd xcr-tui-windows
+              <p class="install-label">In PowerShell: clone <code>xcr-console</code>, read <code>install.ps1</code>, then run it to compile and add <code>xcr-console</code> to your user <code>PATH</code>:</p>
+              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-console.git
+cd xcr-console
 powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" data-primary data-label="Build for Windows" href="https://github.com/xcr-org/xcr-tui-windows">{{i:download-simple}}Build for Windows</a>
+              <a class="btn btn-primary" data-primary data-label="Build for Windows" href="https://github.com/xcr-org/xcr-console">{{i:download-simple}}Build for Windows</a>
               <a class="check-link" href="#check">How releases are checked</a>
             </div>
           </article>
@@ -64,16 +64,16 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Linux</h3>
-            <p>Build and install <code>xcr-tui-wallet</code> and <code>xcr-tui-node</code> into <code>~/.local/bin</code>. Windowed Credits Desktop for Linux (X11 and Wayland) is the first graphical app published after launch.</p>
+            <p>Build and install <code>xcr-console</code> into <code>~/.local/bin</code>. Windowed Credits Desktop for Linux (X11 and Wayland) is the first graphical app published after launch.</p>
             <p class="needs">{{i:desktop}}Linux x86-64 or ARM64, Git and Rust</p>
             <div class="install">
-              <p class="install-label">In a terminal: clone the Linux text-app repository, read <code>install.sh</code>, then run it:</p>
-              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-tui-linux.git
-cd xcr-tui-linux
-sh install.sh</code></pre>
+              <p class="install-label">In a terminal: clone <code>xcr-console</code>, read <code>install.sh</code>, then run it:</p>
+              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-console.git
+cd xcr-console
+sh ./install.sh</code></pre>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" data-primary data-label="Build for Linux" href="https://github.com/xcr-org/xcr-tui-linux">{{i:download-simple}}Build for Linux</a>
+              <a class="btn btn-primary" data-primary data-label="Build for Linux" href="https://github.com/xcr-org/xcr-console">{{i:download-simple}}Build for Linux</a>
               <a class="check-link" href="#check">How releases are checked</a>
             </div>
           </article>

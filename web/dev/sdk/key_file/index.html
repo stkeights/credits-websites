@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::key_file · Credits for developers</title>
+<meta name="description" content="Versioned key-file headers: refusing a file from a newer version, and migrating an older one only after keeping a backup.">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../../shared/theme.js"></script>
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">key_file</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">key_file</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::key_file</code></h1>
+<p class="lead">Versioned key-file headers: refusing a file from a newer version, and migrating an older one only after keeping a backup.</p>
+<p class="muted">Generated from <code>crates/xcr-secrets/src/key_file.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="KeyFileFamily">
+<h3><code>xcr_sdk::key_file::KeyFileFamily</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct KeyFileFamily</code></pre>
+<p>One family of key files: the magic's name and how its version is written.</p>
+<details class="members"><summary>Public fields and methods (8)</summary><ul>
+<li><code>pub name: &amp;'static str</code><br><span class="muted">The magic before the version, e.g. <code>XCRENC</code>.</span></li>
+<li><code>pub digits: usize</code><br><span class="muted">How many decimal digits the version takes in a binary header (<code>2</code> for <code>XCRENC06</code>), or <code>0</code> for a text file, whose version runs to the first space or line end (<code>XCR_GUARDIAN_KEY_V1 ...</code>).</span></li>
+<li><code>pub newest: u32</code><br><span class="muted">The newest version this build reads and writes.</span></li>
+<li><code>pub what: &amp;'static str</code><br><span class="muted">What the file is, for messages (&quot;wallet file&quot;).</span></li>
+<li><code>pub fn version(&amp;self, raw: &amp;[u8]) -&gt; Option&lt;u32&gt;</code><br><span class="muted">The version in <code>raw</code>'s header, if it starts with this family's magic. <code>None</code> for any other file.</span></li>
+<li><code>pub fn newer_version(&amp;self, raw: &amp;[u8]) -&gt; Option&lt;u32&gt;</code><br><span class="muted"><code>Some(version)</code> when <code>raw</code> is this family's file in a version newer than this build reads (<code>Self::newest</code>).</span></li>
+<li><code>pub fn magic(&amp;self, version: u32) -&gt; String</code><br><span class="muted">The magic of <code>version</code>: <code>XCRENC06</code>, <code>XCR_GUARDIAN_KEY_V1</code>.</span></li>
+<li><code>pub fn refuse_newer(&amp;self, path: &amp;Path, raw: &amp;[u8]) -&gt; io::Result&lt;()&gt;</code><br><span class="muted"><code>newer_format_error</code> when <code>raw</code>, read from <code>path</code>, is from a newer version.</span></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="newer_format_error">
+<h3><code>xcr_sdk::key_file::newer_format_error</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn newer_format_error(path: &amp;Path, what: &amp;str, magic: &amp;str) -&gt; io::Error</code></pre>
+<p>The error for a key file written by a newer version of Credits: kind <code>io::ErrorKind::Unsupported</code>, telling the user to upgrade. The file is never changed.</p>
+</article>
+<article class="ref-item" id="is_newer_format_error">
+<h3><code>xcr_sdk::key_file::is_newer_format_error</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_newer_format_error(e: &amp;io::Error) -&gt; bool</code></pre>
+<p><code>true</code> for <code>newer_format_error</code>: a caller that would otherwise replace an unreadable file must stop instead.</p>
+</article>
+<article class="ref-item" id="backup_path">
+<h3><code>xcr_sdk::key_file::backup_path</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn backup_path(path: &amp;Path, family: &amp;KeyFileFamily, old_version: u32) -&gt; PathBuf</code></pre>
+<p>Where <code>replace_keeping_backup</code> keeps the old file: <code>&lt;name&gt;.v&lt;old version&gt;.bak</code> beside it, with the version as its magic writes it (<code>wallet.dat.v03.bak</code>).</p>
+</article>
+<article class="ref-item" id="replace_keeping_backup">
+<h3><code>xcr_sdk::key_file::replace_keeping_backup</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn replace_keeping_backup(path: &amp;Path, family: &amp;KeyFileFamily, old: &amp;[u8], new: &amp;[u8]) -&gt; io::Result&lt;PathBuf&gt;</code></pre>
+<p>Migrates the key file at <code>path</code> from <code>old</code> (its bytes, which the caller has just opened and decrypted) to <code>new</code> (the same keys in the current version), keeping <code>old</code> as a backup.</p>
+</article>
+<article class="ref-item" id="remove_migration_backups">
+<h3><code>xcr_sdk::key_file::remove_migration_backups</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn remove_migration_backups(path: &amp;Path) -&gt; io::Result&lt;usize&gt;</code></pre>
+<p>Deletes the migration backups (<code>&lt;name&gt;.v&lt;digits&gt;.bak</code>) beside <code>path</code>. Call it only after the file at <code>path</code> has opened successfully in the current version. Returns how many it removed.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="PLAIN_WALLET">
+<h3><code>xcr_sdk::key_file::PLAIN_WALLET</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PLAIN_WALLET: KeyFileFamily</code></pre>
+<p>Plain wallet file: <code>XCRSEED1</code> + the 32-byte master seed.</p>
+</article>
+<article class="ref-item" id="SEALED_WALLET">
+<h3><code>xcr_sdk::key_file::SEALED_WALLET</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const SEALED_WALLET: KeyFileFamily</code></pre>
+<p>Passphrase-sealed wallet file: <code>XCRENC01</code>..<code>XCRENC06</code> (<code>xcr_sdk::keystore</code>, <code>xcr_sdk::duress</code>).</p>
+</article>
+<article class="ref-item" id="NODE_IDENTITY">
+<h3><code>xcr_sdk::key_file::NODE_IDENTITY</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const NODE_IDENTITY: KeyFileFamily</code></pre>
+<p>The node's peer and validator identity, <code>node_identity.bin</code>: <code>XCRNKEY1</code> + 32-byte seed.</p>
+</article>
+<article class="ref-item" id="GUARDIAN_KEY">
+<h3><code>xcr_sdk::key_file::GUARDIAN_KEY</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const GUARDIAN_KEY: KeyFileFamily</code></pre>
+<p>A device's guardian key, <code>guardian-key.txt</code> (<code>xcr_sdk::guardian_keys</code>).</p>
+</article>
+<article class="ref-item" id="WOTS_LEAF_COUNTER">
+<h3><code>xcr_sdk::key_file::WOTS_LEAF_COUNTER</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const WOTS_LEAF_COUNTER: KeyFileFamily</code></pre>
+<p>A WOTS+ guardian key's next-unused-leaf counter, <code>wots-&lt;root&gt;.leaf</code> (<code>xcr_sdk::wots_leaf_store</code>).</p>
+</article>
+<article class="ref-item" id="KEY_FILE_FAMILIES">
+<h3><code>xcr_sdk::key_file::KEY_FILE_FAMILIES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const KEY_FILE_FAMILIES: [KeyFileFamily; 5]</code></pre>
+<p>Every key-file family, for checks that must cover them all.</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+      </div>
+      <div>
+        <h4>Credits sites</h4>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Trust</h4>
+        <ul>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

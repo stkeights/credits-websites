@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::atomic_swap_offers · Credits for developers</title>
+<meta name="description" content="Swap offers for atomic swaps with Bitcoin, Litecoin and Lightning, and when each counter-asset opens on mainnet.">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../../shared/theme.js"></script>
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">atomic_swap_offers</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">atomic_swap_offers</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::atomic_swap_offers</code></h1>
+<p class="lead">Swap offers for atomic swaps with Bitcoin, Litecoin and Lightning, and when each counter-asset opens on mainnet.</p>
+<p class="muted">Generated from <code>crates/xcr-contracts/src/atomic_swap_offers.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="AtomicSwapOffer">
+<h3><code>xcr_sdk::atomic_swap_offers::AtomicSwapOffer</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct AtomicSwapOffer</code></pre>
+<p>Cryptographically signed, non-custodial P2P Atomic Swap Order Intent (<code>xcroffer1_</code>).</p>
+<details class="members"><summary>Public fields and methods (21)</summary><ul>
+<li><code>pub offer_id: Hash32</code></li>
+<li><code>pub maker_address: Address</code></li>
+<li><code>pub maker_pubkey: PublicKey</code></li>
+<li><code>pub xcr_amount: Amount</code></li>
+<li><code>pub counter_asset: String</code></li>
+<li><code>pub counter_amount: String</code></li>
+<li><code>pub hashlock: Hash32</code></li>
+<li><code>pub timelock_secs: u64</code></li>
+<li><code>pub expiry_unix: u64</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Largest canonical wire encoding of a signed <code>AtomicSwapOffer</code>, including a 5,359-byte hybrid Schnorr + ML-DSA-65 signature with embedded key bundle (<code>HYBRID_SIGNATURE_WITH_KEY_BYTES</code>).</span></li>
+<li><code>pub fn sign_new(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], xcr_amount: Amount, counter_asset: &amp;str, counter_amount: &amp;str, hashlock: Hash32, timelock_secs: u64, expiry_unix: u64) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Creates and signs a new P2P Atomic Swap intent using <code>master_seed</code>.</span></li>
+<li><code>pub fn compute_id(chain: &amp;ChainDomain, maker_address: &amp;Address, maker_pubkey: &amp;PublicKey, xcr_amount: Amount, counter_asset: &amp;str, counter_amount: &amp;str, hashlock: &amp;Hash32, timelock_secs: u64, expiry_unix: u64) -&gt; Hash32</code></li>
+<li><code>pub fn verify(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">Verifies maker key ownership, canonical <code>offer_id</code>, and the maker's signature.</span></li>
+<li><code>pub fn verify_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">The same check as the ledger <code>keys</code> says: the key must be the one that may act for the account now.</span></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
+<li><code>pub fn from_bytes(chain: &amp;ChainDomain, raw: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Stateless: valid if the account has not rotated its key (<code>docs/KEY_ROTATION_PLAN.md</code> §4, problem 1). A node checks through the ledger with the <code>_in</code> form.</span></li>
+<li><code>pub fn from_bytes_in(keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain, raw: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>Self::from_bytes</code>, checking the maker's key as the ledger <code>keys</code> says.</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_uri(chain: &amp;ChainDomain, uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="counter_asset_is_script_htlc">
+<h3><code>xcr_sdk::atomic_swap_offers::counter_asset_is_script_htlc</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn counter_asset_is_script_htlc(counter_asset: &amp;str) -&gt; bool</code></pre>
+<p>Whether a swap against <code>counter_asset</code> settles with a script HTLC that needs no contract of ours on the other chain. Bitcoin, Lightning and Litecoin are that kind of swap (<code>BTC</code>, <code>BTC-LN</code>, <code>LTC</code>). Every other asset (ETH, ERC-20 tokens, rollups, and any code not recognised) needs the EVM swap contract. The reading matches the gateway's (<code>CounterChain::of_asset</code>). Launch lists Bitcoin, Litecoin and Lightning; see <code>swap_offer_open_on_mainnet</code>.</p>
+</article>
+<article class="ref-item" id="swap_offer_open_on_mainnet">
+<h3><code>xcr_sdk::atomic_swap_offers::swap_offer_open_on_mainnet</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn swap_offer_open_on_mainnet(counter_asset: &amp;str) -&gt; bool</code></pre>
+<p>Whether Mainnet lists a swap offer against <code>counter_asset</code>. Launch lists Bitcoin, Litecoin and Lightning. Ethereum, tokens and every other coin stay closed until that coin has been reviewed and added here. <code>EVM_SWAP_CONTRACT_AUDITED</code> does not open them on its own. Practice networks list every offer, so the other coins keep being exercised there.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="EVM_SWAP_CONTRACT_AUDITED">
+<h3><code>xcr_sdk::atomic_swap_offers::EVM_SWAP_CONTRACT_AUDITED</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const EVM_SWAP_CONTRACT_AUDITED: bool</code></pre>
+</article>
+<article class="ref-item" id="EVM_SWAPS_CLOSED_ON_MAINNET">
+<h3><code>xcr_sdk::atomic_swap_offers::EVM_SWAPS_CLOSED_ON_MAINNET</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const EVM_SWAPS_CLOSED_ON_MAINNET: &amp;str</code></pre>
+<p>Why Mainnet refuses an offer that <code>swap_offer_open_on_mainnet</code> rejects.</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+      </div>
+      <div>
+        <h4>Credits sites</h4>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Trust</h4>
+        <ul>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

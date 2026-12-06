@@ -69,6 +69,7 @@
       <li><a href="#main" aria-current="page">handles</a></li>
       <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
@@ -87,6 +88,15 @@
 <p class="lead">Paying a readable name: <code>.well-known/xcr-pay.json</code> lookups and the local address book.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/handles.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
+<article class="ref-item" id="SignedHandleRegistration">
+<h3><code>xcr_sdk::SignedHandleRegistration</code> <span class="chip">type</span></h3>
+<pre class="sig"><code>pub type SignedHandleRegistration = (String, Address, PublicKey, Amount, Hash32, Vec&lt;u8&gt;)</code></pre>
+</article>
+<article class="ref-item" id="SignedHandleRelease">
+<h3><code>xcr_sdk::SignedHandleRelease</code> <span class="chip">type</span></h3>
+<pre class="sig"><code>pub type SignedHandleRelease = (String, Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>A signed release: <code>(normalized_name, owner, owner_pubkey, tx_id, signature_bytes)</code>.</p>
+</article>
 <article class="ref-item" id="LocalHandleBook">
 <h3><code>xcr_sdk::LocalHandleBook</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct LocalHandleBook</code></pre>
@@ -100,6 +110,62 @@
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="normalize_xcr_handle">
+<h3><code>xcr_sdk::normalize_xcr_handle</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn normalize_xcr_handle(raw: &amp;str) -&gt; Option&lt;String&gt;</code></pre>
+<p>Normalizes <code>@alice.xcr</code>, <code>@alice</code>, or <code>alice.xcr</code> into canonical lowercase <code>alice</code>.</p>
+</article>
+<article class="ref-item" id="format_xcr_handle">
+<h3><code>xcr_sdk::format_xcr_handle</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn format_xcr_handle(normalized: &amp;str) -&gt; String</code></pre>
+<p>Formats a normalized handle (<code>alice</code>) in canonical display form (<code>@alice.xcr</code>).</p>
+</article>
+<article class="ref-item" id="registration_fee_for_handle">
+<h3><code>xcr_sdk::registration_fee_for_handle</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn registration_fee_for_handle(normalized: &amp;str) -&gt; Amount</code></pre>
+<p>Anti-squatting registration fee (<code>1.00 XCR</code> for scarce 3-4 char names; <code>0.10 XCR</code> for 5+ chars).</p>
+</article>
+<article class="ref-item" id="registration_fee_for_handle_at_epoch">
+<h3><code>xcr_sdk::handles::registration_fee_for_handle_at_epoch</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn registration_fee_for_handle_at_epoch(normalized: &amp;str, epoch: u64, launch_dutch_epochs: u64, active_handle_count: usize) -&gt; Amount</code></pre>
+<p>Epoch- and namespace-aware registration fee (<code>docs/SELF_REGULATION.md</code> §3.4 <code>SR-12</code>): - When <code>launch_dutch_epochs == 0</code> (<code>LocalDevnet</code>), equals <code>registration_fee_for_handle</code>. - During the launch window (<code>epoch &lt; launch_dutch_epochs</code>), scarce <code>3..=4</code>-char handles decay linearly from <code>50.0 XCR</code> at <code>Epoch 0</code> to <code>1.0 XCR</code> at <code>launch_dutch_epochs</code> (<code>30 days</code>). - Above <code>100,000</code> active handles, adds <code>+1x</code> base fee per <code>100,000</code> active handles (up to <code>17x</code>) so century-scale namespace squatting stays expensive while human handles stay affordable.</p>
+</article>
+<article class="ref-item" id="handle_register_digest">
+<h3><code>xcr_sdk::handle_register_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn handle_register_digest(chain: &amp;ChainDomain, normalized_name: &amp;str, owner: &amp;Address, stealth_uri: &amp;str, fee: Amount) -&gt; Hash32</code></pre>
+</article>
+<article class="ref-item" id="sign_handle_register">
+<h3><code>xcr_sdk::sign_handle_register</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_handle_register(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], raw_handle: &amp;str, stealth_uri: &amp;str) -&gt; Result&lt;SignedHandleRegistration, &amp;'static str&gt;</code></pre>
+</article>
+<article class="ref-item" id="handle_transfer_digest">
+<h3><code>xcr_sdk::handle_transfer_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn handle_transfer_digest(chain: &amp;ChainDomain, normalized_name: &amp;str, current_owner: &amp;Address, new_owner: &amp;Address, new_stealth_uri: &amp;str, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+</article>
+<article class="ref-item" id="sign_handle_transfer">
+<h3><code>xcr_sdk::sign_handle_transfer</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_handle_transfer(chain: &amp;ChainDomain, current_owner_seed: &amp;[u8; 32], raw_handle: &amp;str, new_owner: &amp;Address, new_stealth_uri: &amp;str, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;(String, Address, PublicKey, Hash32, Vec&lt;u8&gt;), &amp;'static str&gt;</code></pre>
+</article>
+<article class="ref-item" id="verify_handle_sig">
+<h3><code>xcr_sdk::verify_handle_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_handle_sig(pubkey: &amp;PublicKey, owner: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Checks an account's own signature <code>signature_bytes</code> over <code>digest</code>: <code>pubkey</code> may act for <code>owner</code> and signed it.</p>
+</article>
+<article class="ref-item" id="verify_handle_sig_in">
+<h3><code>xcr_sdk::handles::verify_handle_sig_in</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_handle_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, owner: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p><code>verify_handle_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>owner</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
+</article>
+<article class="ref-item" id="handle_release_digest">
+<h3><code>xcr_sdk::handle_release_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn handle_release_digest(chain: &amp;ChainDomain, normalized_name: &amp;str, owner: &amp;Address, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>What the owner signs to release <code>@name.xcr</code> back to the open namespace. Also the request's id; <code>salt</code> lets an owner who takes the handle again release it again later.</p>
+</article>
+<article class="ref-item" id="sign_handle_release">
+<h3><code>xcr_sdk::sign_handle_release</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_handle_release(chain: &amp;ChainDomain, owner_seed: &amp;[u8; 32], raw_handle: &amp;str, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;SignedHandleRelease, &amp;'static str&gt;</code></pre>
+<p>Signs the release of <code>raw_handle</code> with the account key derived from <code>owner_seed</code>.</p>
+</article>
 <article class="ref-item" id="resolve_remote_handle">
 <h3><code>xcr_sdk::resolve_remote_handle</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn resolve_remote_handle(handle: &amp;str, timeout: Duration) -&gt; io::Result&lt;StealthMetaAddress&gt;</code></pre>
@@ -109,6 +175,17 @@
 <h3><code>xcr_sdk::format_well_known_pay_json</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn format_well_known_pay_json(handle_name: &amp;str, stealth: &amp;StealthMetaAddress, network: &amp;str) -&gt; String</code></pre>
 <p>Formats the <code>.well-known/xcr-pay.json</code> payload served by <code>xcr-gateway</code> so any merchant gateway automatically acts as a live resolvable <code>@handle</code> endpoint.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="DEFAULT_HANDLE_LEASE_EPOCHS">
+<h3><code>xcr_sdk::DEFAULT_HANDLE_LEASE_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const DEFAULT_HANDLE_LEASE_EPOCHS: u64</code></pre>
+<p>Epochs without signed activity (<code>5 years</code> = <code>2,628,000</code> 1-minute epochs) after which the handle of a wallet holding no XCR becomes due to be freed. A wallet with funds keeps its handle indefinitely and never renews (<code>docs/LONG_TERM_SUSTAINABILITY.md</code> #9). The rule table holds the value in force (<code>xcr_consensus::HandleExpiryRules</code>).</p>
+</article>
+<article class="ref-item" id="DEFAULT_HANDLE_GRACE_EPOCHS">
+<h3><code>xcr_sdk::DEFAULT_HANDLE_GRACE_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const DEFAULT_HANDLE_GRACE_EPOCHS: u64</code></pre>
+<p>Grace period (<code>30 days</code> = <code>43,200</code> epochs) after <code>DEFAULT_HANDLE_LEASE_EPOCHS</code> before a due handle is actually freed.</p>
 </article>
 </div>
 </main>

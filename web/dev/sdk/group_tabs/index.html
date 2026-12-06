@@ -373,7 +373,7 @@
 <article class="ref-item" id="code_parts">
 <h3><code>xcr_sdk::group_tabs::code_parts</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn code_parts(code: &amp;str, part_chars: usize) -&gt; Option&lt;Vec&lt;String&gt;&gt;</code></pre>
-<p>Splits a long group tab code into numbered <code>xcrpart1_</code> parts of at most <code>part_chars</code> characters of code each (<code>crate::text_parts::QR_PART_CHARS</code> for QR codes, <code>crate::text_parts::SMS_PART_CHARS</code> for text messages). <code>None</code> if it would take more than <code>crate::text_parts::MAX_PARTS</code> parts.</p>
+<p>Splits a long group tab code into numbered <code>xcrpart1_</code> parts of at most <code>part_chars</code> characters of code each (<code>crate::multipart_qr::QR_PART_CHARS</code> for QR codes, <code>crate::multipart_qr::SMS_PART_CHARS</code> for text messages). <code>None</code> if it would take more than <code>crate::multipart_qr::MAX_PARTS</code> parts.</p>
 </article>
 <article class="ref-item" id="join_code_parts">
 <h3><code>xcr_sdk::group_tabs::join_code_parts</code> <span class="chip">fn</span></h3>

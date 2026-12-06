@@ -38,7 +38,7 @@
 //
 // The fragment never leaves the browser: it isn't sent with the page request, this script sends
 // nothing anywhere, and the site has no analytics. Everything in it is text a stranger may have
-// written, so it is read strictly, as the app reads it (xcr-ui crates/xcr-mobile/src/core/
+// written, so it is read strictly, as the app reads it (xcr-client-shared crates/xcr-mobile/src/core/
 // pay_link.rs): any unknown, repeated or malformed part refuses the whole request, cash links are
 // never shown, and text only ever reaches the page through textContent.
 (function () {

@@ -1,4 +1,4 @@
-# Contributing to xcr-websites
+# Contributing to xcr-web
 
 Thank you for your interest in Credits. This repository holds the Credits websites. Bug reports, reviews and
 pull requests are welcome.
@@ -19,10 +19,10 @@ The whole Credits project follows one process, written down in `xcr-core`:
   ([.github/CODEOWNERS](.github/CODEOWNERS)). These rules are written down but not enforced on
   GitHub yet.
 - **Run the checks CI runs** before you push. The README's build and develop sections list them.
-- **Branches.** The websites publish from `main`; there is no release branch. CI checks the developer and project sites against `xcr-immutable`, `xcr-core` and `xcr-gateway` before a change can publish.
+- **Branches.** The websites publish from `main`; there is no release branch. CI checks the developer and project sites against `xcr-protocol`, `xcr-core` and `xcr-gateway` before a change can publish.
 - **This is a Tier 1 repository** ([UPGRADES.md](https://github.com/xcr-org/xcr-core/blob/main/docs/UPGRADES.md) §10):
   its changes need no network coordination. A change that needs a new consensus rule or message
-  format belongs in `xcr-immutable` and `xcr-core`, and starts as an improvement proposal in `xcr-core`
+  format belongs in `xcr-protocol` and `xcr-core`, and starts as an improvement proposal in `xcr-core`
   ([docs/proposals/](https://github.com/xcr-org/xcr-core/tree/main/docs/proposals)).
 
 ## Commits made with an AI agent
