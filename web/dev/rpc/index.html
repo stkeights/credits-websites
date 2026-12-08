@@ -83,7 +83,7 @@
 <main id="main" class="docs-main" tabindex="-1">
 <div class="prose wide">
 <h1>RPC reference</h1>
-<p class="lead">Two ways to talk to the network from code. The gateway (<code>xcr-gateway</code>) speaks JSON over HTTP and suits most integrations. Nodes (<code>xcr-headless-node</code>) speak a compact binary protocol over UDP, which <code>xcr-p2p</code> implements.</p>
+<p class="lead">Two ways to talk to the network from code. The gateway (<code>xcr-gateway</code>) speaks JSON over HTTP and suits most integrations. Nodes (<code>xcr-console</code>, built on <code>xcr-node</code>) speak a compact binary protocol over UDP, which <code>xcr-p2p</code> implements.</p>
 <p>There are no public RPC endpoints yet: run a gateway against a node you trust, or your own node. Everything on this page is generated from the source.</p>
 
 <h2 id="jsonrpc">Gateway JSON-RPC</h2>
@@ -189,7 +189,7 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8081/rpc -d '{"jsonrp
 <!-- /gen:rpc-http -->
 
 <h2 id="node">Node RPC</h2>
-<p>Nodes answer requests on their UDP port (9501 on the practice network, 9500 on mainnet, 9400 for <code>xcr-headless-node daemon</code>). Each request is one <code>NodeRpcRequest</code>, encoded as a one-byte tag followed by its fields, inside the transport's frame; the node replies with one <code>NodeRpcResponse</code>. Use <code>xcr_p2p::rpc_call</code> rather than building packets by hand:</p>
+<p>Nodes answer requests on their UDP port (9501 on the practice network, 9500 on mainnet, 9400 for <code>xcr-console daemon</code>). Each request is one <code>NodeRpcRequest</code>, encoded as a one-byte tag followed by its fields, inside the transport's frame; the node replies with one <code>NodeRpcResponse</code>. Use <code>xcr_p2p::rpc_call</code> rather than building packets by hand:</p>
 <div class="code-block"><span class="code-title">Rust</span><pre><code>use std::time::Duration;
 use xcr_p2p::{NodeRpcRequest, NodeRpcResponse, rpc_call};
 

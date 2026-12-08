@@ -195,7 +195,7 @@ sig = hmac.new(secret.encode(), msg, hashlib.sha256).hexdigest()</code></pre></d
 <div class="code-block"><span class="code-title">JSON</span><pre><code>{"schema":"xcr-pay-button-v1","title":"Pay with Credits","description":"Pays 4.95 XCR to @coffee.xcr","label":"Flat white (4.95 XCR)",
  "links":{"actions":[{"label":"Pay 4.95 XCR","href":"xcr:@coffee.xcr?amount=4.95&amp;memo=Flat+white"},
                      {"label":"Tip 1.00 XCR","href":"xcr:@coffee.xcr?amount=1.00&amp;memo=Tip"}]}}</code></pre></div>
-<p>Build or read this JSON with <code>PayButton</code> in the <a href="../sdk/checkout/#PayButton"><code>checkout</code></a> module. Wallets ignore any action that isn't an <code>xcr:</code> link.</p>
+<p>Build or read this JSON with <code>PayButton</code> in the <a href="../sdk/merchant_checkout/#PayButton"><code>merchant_checkout</code></a> module. Wallets ignore any action that isn't an <code>xcr:</code> link.</p>
 
 <h2 id="local-currency">Invoices in dollars or euros</h2>
 <p>Price something in a local currency and get paid in XCR. The link carries a <code>price</code> and a three-letter <code>currency</code> instead of an amount:</p>

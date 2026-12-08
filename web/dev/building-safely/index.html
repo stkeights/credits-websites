@@ -127,7 +127,7 @@
 </div>
 <figcaption>
 <p>Start at the bottom: give a script a limited key, a market maker a restricted key, and keep the wallet's own key for people. A key that can only do one small thing can only lose one small thing.</p>
-<ul class="refs"><li><span class="label">Reference</span><a href="../cli/#cmd-limited-key-issue"><code>limited-key-issue</code></a>, <a href="../cli/#cmd-restricted-key-bind"><code>restricted-key-bind</code></a>, <a href="../cli/#cmd-cold-prepare"><code>cold-prepare</code></a></li><li><a href="../sdk/limited_keys/"><code>limited_keys</code></a>, <a href="../sdk/cold_sign/"><code>cold_sign</code></a>, <a href="../sdk/keystore/"><code>keystore</code></a></li></ul>
+<ul class="refs"><li><span class="label">Reference</span><a href="../cli/#cmd-limited-key-issue"><code>limited-key-issue</code></a>, <a href="../cli/#cmd-restricted-key-bind"><code>restricted-key-bind</code></a>, <a href="../cli/#cmd-cold-prepare"><code>cold-prepare</code></a></li><li><a href="../sdk/session_keys/"><code>session_keys</code></a>, <a href="../sdk/cold_sign/"><code>cold_sign</code></a>, <a href="../sdk/keystore_v6/"><code>keystore_v6</code></a></li></ul>
 </figcaption>
 </figure>
 <ul>
@@ -143,7 +143,7 @@
 <li><strong>Accounts</strong> sign with Schnorr and ML-DSA-65 together, and a signature counts only if both verify. Mainnet accepts only these hybrid accounts (and hybrid multisig) from the first block; the SDK's wallet keys are already hybrid.</li>
 <li><strong>Private receiving addresses and node connections</strong> combine X25519 with ML-KEM-768. Payments become linkable to the claiming account once claimed.</li>
 <li><strong>Safety Vault guardian keys</strong> are hash-based one-time keys. Each may sign once, so the SDK records every one-time key on disk before it signs (<a href="../sdk/wots_leaf_store/"><code>wots_leaf_store</code></a>). Always sign through it, never around it.</li>
-<li><strong>Plan for size.</strong> A quantum-safe signature is about 5.4 KB, too long for one QR code. Use <a href="../sdk/text_parts/"><code>text_parts</code></a> to move signed codes in numbered pieces.</li>
+<li><strong>Plan for size.</strong> A quantum-safe signature is about 5.4 KB, too long for one QR code. Use <a href="../sdk/multipart_qr/"><code>multipart_qr</code></a> to move signed codes in numbered pieces.</li>
 <li>The quantum-safe private pool is live but <strong>has not had an independent audit</strong>, and neither has the rest of the cryptography. <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/QUANTUM_READINESS.md">QUANTUM_READINESS.md</a> tracks every component and what's still to do.</li>
 </ul>
 
@@ -152,7 +152,7 @@
 <ul>
 <li><strong>Same code, separate keys.</strong> One recovery phrase gives different keys on mainnet, the practice network and a devnet, so a practice wallet can't spend mainnet money and a payment signed for one network can't be replayed on another.</li>
 <li><strong>Pick the network on purpose.</strong> <code>xcr-cli</code> and <code>xcr-gateway</code> default to mainnet. Pass <code>--testnet</code> (or <code>--devnet</code>) on every command while you build.</li>
-<li><strong>A devnet of your own:</strong> <code>xcr-headless-node daemon</code> runs one node on your computer at <code>127.0.0.1:9400</code>, and <code>xcr-cli --devnet</code> talks to it. Nothing leaves your machine. See <a href="../run-a-node/#maintain">other node commands</a>.</li>
+<li><strong>A devnet of your own:</strong> <code>xcr-console daemon</code> runs one node on your computer at <code>127.0.0.1:9400</code>, and <code>xcr-cli --devnet</code> talks to it. Nothing leaves your machine. See <a href="../run-a-node/#maintain">other node commands</a>.</li>
 <li><strong>Things that differ:</strong> new practice wallets start with a little practice XCR; mainnet wallets start empty. Polls exist only on the practice network. Nobody reports dollar or euro prices on the practice network yet.</li>
 </ul>
 
@@ -166,7 +166,7 @@
 <h2 id="releases">Check what you run</h2>
 <ul>
 <li>The installer checks each download against the SHA-256 checksum published with the release; do the same if you download by hand (<a href="../run-a-node/#install">example</a>). A checksum catches a damaged download but is not a signature.</li>
-<li>Credits Desktop and <code>xcr-headless-node</code> install an update only if it carries both release signatures, classical and quantum-safe, and matches its SHA-256 checksum. Before Mainnet's 3-of-5 release authority is pinned, automatic Mainnet node updates stay off even if requested; when enabled, a candidate node build must also keep the same constitutional rule fingerprint (<code>--constitution-report</code>) and replay the node's own recent seals to the exact same state roots (<code>--shadow-replay</code>). <code>xcr-cli release-verify &lt;manifest&gt; [binary]</code> and <code>xcr-cli node-release-verify &lt;manifest&gt; [binary]</code> (or the standalone <code>xcr-release-verify</code> tool) run the signature and hash checks by hand.</li>
+<li>Credits Desktop and <code>xcr-console</code> install an update only if it carries both release signatures, classical and quantum-safe, and matches its SHA-256 checksum. Before Mainnet's 3-of-5 release authority is pinned, automatic Mainnet node updates stay off even if requested; when enabled, a candidate node build must also keep the same constitutional rule fingerprint (<code>--constitution-report</code>) and replay the node's own recent seals to the exact same state roots (<code>--shadow-replay</code>). <code>xcr-cli release-verify &lt;manifest&gt; [binary]</code> and <code>xcr-cli node-release-verify &lt;manifest&gt; [binary]</code> (or the standalone <code>xcr-release-verify</code> tool) run the signature and hash checks by hand.</li>
 <li>Pin the SDK to a commit (<code>rev</code>) and read the changes before you move it.</li>
 </ul>
 

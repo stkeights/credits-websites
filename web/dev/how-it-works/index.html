@@ -123,7 +123,7 @@
 </div>
 <figcaption>
 <p>One recovery phrase makes a separate set of keys for each network, so a practice wallet can never spend mainnet money and a payment signed on one network can't be replayed on another. Payers send to a one-time address made from your receiving address, which only your wallet recognises and claims.</p>
-<ul class="refs"><li><span class="label">Reference</span><a href="../sdk/wallet_keys/"><code>wallet_keys</code></a>: how keys come from the seed</li><li><a href="../sdk/mnemonic/"><code>mnemonic</code></a>, <a href="../sdk/onchain_names/"><code>onchain_names</code></a>, <a href="../sdk/vault_ledger/"><code>vault_ledger</code></a></li><li><a href="../cli/#wallet">Wallet commands</a> in the CLI</li></ul>
+<ul class="refs"><li><span class="label">Reference</span><a href="../sdk/wallet_keys/"><code>wallet_keys</code></a>: how keys come from the seed</li><li><a href="../sdk/mnemonic/"><code>mnemonic</code></a>, <a href="../sdk/handles/"><code>handles</code></a>, <a href="../sdk/vault_ledger/"><code>vault_ledger</code></a></li><li><a href="../cli/#wallet">Wallet commands</a> in the CLI</li></ul>
 </figcaption>
 </figure>
 
@@ -202,7 +202,7 @@
 </div>
 <figcaption>
 <p>Contracts are built-in kinds with fixed rules, and every node runs the same checks. Scripts are small, bounded conditions, so their result is known before you send. Either the condition is met and the money moves, or it goes back: nobody can freeze it or send it anywhere else.</p>
-<ul class="refs"><li><span class="label">Reference</span><a href="../cli/#keys">Keys, checks and contracts</a>, <a href="../cli/#together">Together</a> and <a href="../cli/#chains">Other chains</a> in the CLI</li><li><a href="../sdk/credscript/"><code>credscript</code></a>, <a href="../sdk/held_payments/"><code>held_payments</code></a>, <a href="../sdk/drops/"><code>drops</code></a>, <a href="../sdk/htlc_offers/"><code>htlc_offers</code></a>, <a href="../sdk/group_pledges/"><code>group_pledges</code></a></li></ul>
+<ul class="refs"><li><span class="label">Reference</span><a href="../cli/#keys">Keys, checks and contracts</a>, <a href="../cli/#together">Together</a> and <a href="../cli/#chains">Other chains</a> in the CLI</li><li><a href="../sdk/credscript/"><code>credscript</code></a>, <a href="../sdk/held_payments/"><code>held_payments</code></a>, <a href="../sdk/drops/"><code>drops</code></a>, <a href="../sdk/atomic_swap_offers/"><code>atomic_swap_offers</code></a>, <a href="../sdk/group_pledges/"><code>group_pledges</code></a></li></ul>
 </figcaption>
 </figure>
 
@@ -211,7 +211,7 @@
 <div class="dgm-art">
 <svg role="img" aria-labelledby="d4-t d4-d" viewBox="0 0 340 364">
 <title id="d4-t">How the gateway, a node and the network connect</title>
-<desc id="d4-d">Your website or server talks to xcr-gateway over HTTP and JSON-RPC. The gateway holds your shop's wallet and serves pay buttons and webhooks. It talks to a Credits node (xcr-headless-node) over the node's UDP RPC. The node keeps the ledger and is part of the Credits network, where nodes vote and payments become final. A customer's wallet pays your payment link straight to the network; the gateway sees the payment arrive.</desc>
+<desc id="d4-d">Your website or server talks to xcr-gateway over HTTP and JSON-RPC. The gateway holds your shop's wallet and serves pay buttons and webhooks. It talks to a Credits node (xcr-console) over the node's UDP RPC. The node keeps the ledger and is part of the Credits network, where nodes vote and payments become final. A customer's wallet pays your payment link straight to the network; the gateway sees the payment arrive.</desc>
 <defs><marker id="d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <rect class="d-box" x="16" y="8" width="196" height="60" rx="12"/>
 <text class="d-t" x="30" y="34">Your site or server</text>
@@ -224,7 +224,7 @@
 <line class="d-line" x1="114" y1="174" x2="114" y2="198" marker-end="url(#d4-a)"/>
 <text class="d-label" x="122" y="192">UDP RPC</text>
 <rect class="d-box" x="16" y="200" width="196" height="60" rx="12"/>
-<text class="d-t" x="30" y="226"><tspan class="d-mono">xcr-headless-node</tspan></text>
+<text class="d-t" x="30" y="226"><tspan class="d-mono">xcr-console</tspan></text>
 <text class="d-s" x="30" y="246">Keeps the ledger</text>
 <line class="d-line" x1="114" y1="260" x2="114" y2="284" marker-end="url(#d4-a)"/>
 <rect class="d-solid" x="16" y="286" width="308" height="70" rx="12"/>

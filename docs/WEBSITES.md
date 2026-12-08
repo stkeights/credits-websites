@@ -37,7 +37,7 @@ web/
 Primary action: **Get Credits** (download).
 
 - **Home:** hero on the brand gradient ("Digital cash that's private, instant and yours"), the apps with real screenshots, what you can do (send and receive, swap, earn with your computer, the Safety Vault, pay and get paid, do things together), safety in plain words, a short "how it works", download again.
-- **Download:** at launch, instructions to build the command-line tools and text apps (`xcr-tui-wallet` and `xcr-tui-node`) from source on Linux and Windows, with release-verification steps and the staged release order that follows: Credits Desktop (Linux first, then Windows), Android, and finally Mac, iPhone and iPad together.
+- **Download:** at launch, instructions to build **Credits Console** (`xcr-console`: unified terminal wallet, miner and server node) and the command-line tools (`xcr-cli`) from source on Linux and Windows, with release-verification steps and the staged release order that follows: Credits Desktop (Linux first, then Windows), Android, and finally Mac, iPhone and iPad together.
 - **Features:** one page per home in the app (Pay, Trade, Grow, Together, Ownership, Family and recovery, Security), written for people, not engineers. A feature that exists only in the command line or SDK is not described as an app feature.
 - **Help centre:** getting started, backing up and restoring, fees, safety and scams, troubleshooting, contact.
 - **Safety:** how the Safety Vault, review sheets and cancellable sends protect you; how to spot scams.

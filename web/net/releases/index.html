@@ -75,7 +75,7 @@
         <p class="muted">Node and command-line tools. <a href="https://github.com/xcr-org/xcr-core/releases/tag/v0.5.2-testnet">Release notes on GitHub</a>.</p>
 
         <h3 class="mt-4">Node binary</h3>
-        <p class="muted">What node operators install from <code>v0.5.2-testnet</code>: <code>xcr-node</code> and its licence (newer source builds and releases name the binary and archive <code>xcr-headless-node</code>).</p>
+        <p class="muted">What node operators install from <code>v0.5.2-testnet</code>: <code>xcr-node</code> and its licence (newer source builds and releases unify the terminal wallet, miner and server node into <a href="https://github.com/xcr-org/xcr-console"><code>xcr-console</code></a>).</p>
         <ul class="list downloads">
           <li class="list-row">
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#terminal-window"/></svg></span>
@@ -185,7 +185,7 @@
           </div>
           <p>The archives on this page have SHA-256 checksums only. A checksum catches a damaged download; it is not a signature. Desktop releases and node self-updates carry manifests signed offline with the release keys, which you can check with <code>xcr-cli</code>:</p>
           <pre><code>xcr-cli release-verify desktop-update.manifest xcr-desktop-windows-x86_64.exe
-xcr-cli node-release-verify node-release.manifest xcr-headless-node</code></pre>
+xcr-cli node-release-verify node-release.manifest xcr-console</code></pre>
           <p class="muted"><code>xcr-cli</code> checks the classical and the quantum-safe release signature against the keys built into it, and the file's SHA-256 against the manifest.</p>
         </div>
       </section>

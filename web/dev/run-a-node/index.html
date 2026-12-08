@@ -100,30 +100,30 @@
 </ul>
 
 <h2 id="install">Install</h2>
-<p>Build the headless node from source (recommended at launch), or download a signed Linux archive. Note that the earlier <code>v0.5.2-testnet</code> tag named the archive and binary <code>xcr-node</code>, whereas current builds and newer releases name them <code>xcr-headless-node</code> (<code>xcr-headless-node-linux-x86_64.tar.gz</code> and <code>aarch64</code>):</p>
-<div class="code-block"><span class="code-title">Build from source (Linux, Windows or macOS)</span><pre><code>git clone https://github.com/xcr-org/xcr-core.git
-cd xcr-core
-cargo build --release -p xcr-node
-./target/release/xcr-headless-node --version</code></pre></div>
+<p>Build <strong>Credits Console</strong> (<code>xcr-console</code>) from source (recommended at launch), or download a signed Linux archive. Note that the earlier <code>v0.5.2-testnet</code> tag named the archive and binary <code>xcr-node</code>, whereas current builds and newer releases unify the terminal wallet, miner and server node into <code>xcr-console</code> (<code>xcr-console-linux-x86_64.tar.gz</code> and <code>aarch64</code>):</p>
+<div class="code-block"><span class="code-title">Build from source (Linux or Windows)</span><pre><code>git clone https://github.com/xcr-org/xcr-console.git
+cd xcr-console
+cargo build --release -p xcr-console
+./target/release/xcr-console --version</code></pre></div>
 <div class="code-block"><span class="code-title">Historical v0.5.2-testnet archive (Linux x86-64; use aarch64 on ARM64)</span><pre><code>curl -fsSLO https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz
 curl -fsSLO https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz.sha256
 sha256sum -c xcr-node-linux-x86_64.tar.gz.sha256
 tar -xzf xcr-node-linux-x86_64.tar.gz</code></pre></div>
-<p>Only continue if <code>sha256sum</code> prints <code>OK</code>. Newer releases publish a signed <code>XCR_ARCHIVES_V1</code> manifest checked by the <a href="../quick-start/#install">installer</a>. On Linux or Windows you can build <a href="https://github.com/xcr-org/xcr-console"><code>xcr-console</code></a> for both headless server operation and a live terminal dashboard.</p>
+<p>Only continue if <code>sha256sum</code> prints <code>OK</code>. Newer releases publish a signed <code>XCR_ARCHIVES_V1</code> manifest checked by the <a href="../quick-start/#install">installer</a>. Running <code>xcr-console</code> without arguments opens the live 60-FPS terminal dashboard; passing <code>peer</code> runs it as a headless server.</p>
 
 <h2 id="practice">Join the practice network</h2>
-<div class="code-block"><pre><code>./xcr-headless-node peer --testnet --bind 0.0.0.0:9501 --data-dir ./my-testnet-node</code></pre></div>
+<div class="code-block"><pre><code>./xcr-console peer --testnet --bind 0.0.0.0:9501 --data-dir ./my-testnet-node</code></pre></div>
 <p><code>--bind 0.0.0.0:9501</code> listens on every interface, so other nodes can reach you. On first run the node creates its own payout wallet at <code>&lt;data-dir&gt;/node.wallet</code> (unless a startup <code>pay_to.pub</code> file in the data directory directs rewards to another wallet; changing that file takes effect the next time the node starts). The node also writes an owner-only loopback token at <code>&lt;data-dir&gt;/admin.cookie</code> so only local commands run as your OS user can shut it down or seed updates. Check it from another terminal:</p>
 <div class="code-block"><pre><code>xcr-cli status --node 127.0.0.1:9501</code></pre></div>
 
 <h2 id="mainnet">Get ready for mainnet</h2>
 <p>Mainnet opens on 1 January 2027 at 00:00 UTC, or earlier if the network is ready. A mainnet node started before launch waits in a standby group with the other early nodes. It starts epoch 0 by itself once the launch time built into the release has passed and Bitcoin has confirmed the first block mined after it six times. The node checks the Bitcoin headers itself. Nothing is issued before then: genesis supply is zero.</p>
-<div class="code-block"><pre><code>./xcr-headless-node genesis-status
-./xcr-headless-node peer --mainnet --bind 0.0.0.0:9500 --data-dir ./my-mainnet-node</code></pre></div>
+<div class="code-block"><pre><code>./xcr-console genesis-status
+./xcr-console peer --mainnet --bind 0.0.0.0:9500 --data-dir ./my-mainnet-node</code></pre></div>
 <p><code>genesis-status</code> shows the launch time built into your release and whether the launch gate is open. Use a separate data directory for each network.</p>
 
 <h2 id="configure">Configure</h2>
-<p>Options for <code>xcr-headless-node peer</code>:</p>
+<p>Options for <code>xcr-console peer</code>:</p>
 <div class="table-scroll"><table>
 <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
 <tbody>
@@ -144,7 +144,7 @@ tar -xzf xcr-node-linux-x86_64.tar.gz</code></pre></div>
 
 <h3 id="service">Run it as a service</h3>
 <p>On Linux, systemd restarts the node if it stops and starts it at boot. An example unit, for a user called <code>xcr</code>:</p>
-<div class="code-block"><span class="code-title">/etc/systemd/system/xcr-headless-node.service</span><pre><code>[Unit]
+<div class="code-block"><span class="code-title">/etc/systemd/system/xcr-console.service</span><pre><code>[Unit]
 Description=Credits node (practice network)
 After=network-online.target
 Wants=network-online.target
@@ -152,17 +152,17 @@ Wants=network-online.target
 [Service]
 User=xcr
 WorkingDirectory=/home/xcr
-ExecStart=/home/xcr/xcr-headless-node peer --testnet --bind 0.0.0.0:9501 --data-dir /home/xcr/my-testnet-node
+ExecStart=/home/xcr/xcr-console peer --testnet --bind 0.0.0.0:9501 --data-dir /home/xcr/my-testnet-node
 Restart=on-failure
 
 [Install]
 WantedBy=multi-user.target</code></pre></div>
 <div class="code-block"><pre><code>sudo systemctl daemon-reload
-sudo systemctl enable --now xcr-headless-node
-journalctl -u xcr-headless-node -f</code></pre></div>
+sudo systemctl enable --now xcr-console
+journalctl -u xcr-console -f</code></pre></div>
 
 <h2 id="upgrade">Upgrade</h2>
-<p>On the practice network, <code>xcr-headless-node peer</code> updates itself by default (<code>--auto-update=canary</code>); on Mainnet, automatic updates remain off until the 3-of-5 release authority is pinned before launch. When auto-update is on, the node receives a release manifest from its peers and accepts it only if both release signatures (classical and quantum-safe) verify. It fetches the new build from peers in 32 KiB chunks, checks each chunk's Merkle proof, runs <code>--self-check</code>, verifies that the candidate's constitutional fingerprint (<code>--constitution-report</code>) is unchanged, and replays up to 1,440 of its own finalized seals in a scratch copy (<code>--shadow-replay</code>) so any state-root divergence aborts the update. Once the compute window is broad enough, it also waits until 85% of observed compute has signalled a matching reproducible source rebuild. Nodes switch over in three canary waves (1%, the next 9%, then the remaining 90%), and roll back automatically if the new build fails to stay up.</p>
+<p>On the practice network, <code>xcr-console peer</code> updates itself by default (<code>--auto-update=canary</code>); on Mainnet, automatic updates remain off until the 3-of-5 release authority is pinned before launch. When auto-update is on, the node receives a release manifest from its peers and accepts it only if both release signatures (classical and quantum-safe) verify. It fetches the new build from peers in 32 KiB chunks, checks each chunk's Merkle proof, runs <code>--self-check</code>, verifies that the candidate's constitutional fingerprint (<code>--constitution-report</code>) is unchanged, and replays up to 1,440 of its own finalized seals in a scratch copy (<code>--shadow-replay</code>) so any state-root divergence aborts the update. Once the compute window is broad enough, it also waits until 85% of observed compute has signalled a matching reproducible source rebuild. Nodes switch over in three canary waves (1%, the next 9%, then the remaining 90%), and roll back automatically if the new build fails to stay up.</p>
 <p>You choose the policy with <code>--auto-update=&lt;canary|locked-in|stage|eager|off&gt;</code> or the <code>XCR_AUTO_UPDATE</code> environment variable. <code>xcr-cli node-update-status --node &lt;ip:port&gt;</code> shows a node's rollout state and the progress of any upgrade being signalled.</p>
 <ul>
 <li><strong>Practice-network nodes, by script:</strong> if you run with <code>--auto-update=off</code> or <code>stage</code>, you can run the redeploy script on the server as the user that owns the node, naming the release to move to (both in the script's address and in <code>XCR_RELEASE</code>). It checks SHA-256, backs up the data directory to <code>~/xcr-backups/</code>, never installs an older build, and restarts the node through its systemd unit.</li>
@@ -181,15 +181,15 @@ XCR_RELEASE=v0.5.2-testnet sh redeploy-testnet-node.sh</code></pre></div>
 <div class="table-scroll"><table>
 <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
 <tbody>
-<tr><td><code>xcr-headless-node --version</code></td><td>Prints the build, as <code>major.minor.build.commit</code>.</td></tr>
-<tr><td><code>xcr-headless-node --self-check</code></td><td>Checks that this build can start on this machine. The updater runs it on a new build before switching to it.</td></tr>
-<tr><td><code>xcr-headless-node --release-suite</code></td><td>Runs an embedded accept-and-refuse check across every internal subsystem before <code>xcr-cli node-release-sign</code> will sign a binary.</td></tr>
-<tr><td><code>xcr-headless-node --constitution-report</code></td><td>Prints the build's constitutional monetary and consensus constants and their hash, checked before any self-update is accepted.</td></tr>
-<tr><td><code>xcr-headless-node --shadow-replay --data-dir &lt;dir&gt;</code></td><td>Replays finalized seals from <code>&lt;dir&gt;</code> in a temporary copy and verifies every epoch's state root matches.</td></tr>
-<tr><td><code>xcr-headless-node genesis-status</code></td><td>Shows mainnet's launch time and whether the launch gate is open.</td></tr>
-<tr><td><code>xcr-headless-node compact-wal --data-dir &lt;dir&gt;</code></td><td>Rewrites the ledger log as a compact checkpoint and checks the ledger's state is unchanged. Stop the node first.</td></tr>
-<tr><td><code>xcr-headless-node repair-wal --data-dir &lt;dir&gt;</code></td><td>Truncates a torn trailing write-ahead log record after an unclean power loss, keeping every intact sealed epoch. Stop the node first.</td></tr>
-<tr><td><code>xcr-headless-node daemon --bind 127.0.0.1:9400 --data-dir ./credit-data</code></td><td>A single node on your own computer for development. <code>xcr-cli</code> talks to it by default.</td></tr>
+<tr><td><code>xcr-console --version</code></td><td>Prints the build, as <code>major.minor.build.commit</code>.</td></tr>
+<tr><td><code>xcr-console --self-check</code></td><td>Checks that this build can start on this machine. The updater runs it on a new build before switching to it.</td></tr>
+<tr><td><code>xcr-console --release-suite</code></td><td>Runs an embedded accept-and-refuse check across every internal subsystem before <code>xcr-cli node-release-sign</code> will sign a binary.</td></tr>
+<tr><td><code>xcr-console --constitution-report</code></td><td>Prints the build's constitutional monetary and consensus constants and their hash, checked before any self-update is accepted.</td></tr>
+<tr><td><code>xcr-console --shadow-replay --data-dir &lt;dir&gt;</code></td><td>Replays finalized seals from <code>&lt;dir&gt;</code> in a temporary copy and verifies every epoch's state root matches.</td></tr>
+<tr><td><code>xcr-console genesis-status</code></td><td>Shows mainnet's launch time and whether the launch gate is open.</td></tr>
+<tr><td><code>xcr-console compact-wal --data-dir &lt;dir&gt;</code></td><td>Rewrites the ledger log as a compact checkpoint and checks the ledger's state is unchanged. Stop the node first.</td></tr>
+<tr><td><code>xcr-console repair-wal --data-dir &lt;dir&gt;</code></td><td>Cuts a mid-file damaged write-ahead log at the damage after saving a backup copy, so the node catches up cleanly from peers. Stop the node first.</td></tr>
+<tr><td><code>xcr-console daemon --bind 127.0.0.1:9400 --data-dir ./credit-data</code></td><td>A single node on your own computer for development. <code>xcr-cli</code> talks to it by default.</td></tr>
 </tbody>
 </table></div>
 </div>

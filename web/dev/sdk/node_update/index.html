@@ -91,7 +91,7 @@
 <article class="ref-item" id="PlatformTarget">
 <h3><code>xcr_sdk::PlatformTarget</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum PlatformTarget</code></pre>
-<p>Canonical OS + CPU target labels for prebuilt <code>xcr-headless-node</code> binaries.</p>
+<p>Canonical OS + CPU target labels for prebuilt <code>xcr-console</code> node binaries.</p>
 <details class="members"><summary>Variants and methods (9)</summary><ul>
 <li><code>LinuxX86_64</code></li>
 <li><code>LinuxAarch64</code></li>
@@ -101,7 +101,7 @@
 <li><code>pub const ALL: [Self; 5]</code></li>
 <li><code>pub const fn as_str(self) -&gt; &amp;'static str</code></li>
 <li><code>pub fn parse(s: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
-<li><code>pub const fn current() -&gt; Option&lt;Self&gt;</code><br><span class="muted">Detects the compile-time target of the running <code>xcr-headless-node</code> binary.</span></li>
+<li><code>pub const fn current() -&gt; Option&lt;Self&gt;</code><br><span class="muted">Detects the compile-time target of the running <code>xcr-console</code> node binary.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ReproducibleBuildAttestation">
@@ -143,7 +143,7 @@
 <article class="ref-item" id="NodeBinaryArtifact">
 <h3><code>xcr_sdk::NodeBinaryArtifact</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct NodeBinaryArtifact</code></pre>
-<p>Signed metadata for one platform's <code>xcr-headless-node</code> binary inside a <code>NodeReleaseManifest</code>.</p>
+<p>Signed metadata for one platform's <code>xcr-console</code> node binary inside a <code>NodeReleaseManifest</code>.</p>
 <details class="members"><summary>Public fields and methods (8)</summary><ul>
 <li><code>pub target: PlatformTarget</code></li>
 <li><code>pub byte_len: u64</code></li>
@@ -168,7 +168,7 @@
 <article class="ref-item" id="NodeReleaseManifest">
 <h3><code>xcr_sdk::NodeReleaseManifest</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct NodeReleaseManifest</code></pre>
-<p>Signed multi-platform release manifest gossiped across the <code>xcr-headless-node</code> P2P mesh.</p>
+<p>Signed multi-platform release manifest gossiped across the <code>xcr-console</code> P2P mesh.</p>
 <details class="members"><summary>Public fields and methods (25)</summary><ul>
 <li><code>pub version: String</code></li>
 <li><code>pub build_number: u64</code></li>
@@ -225,7 +225,7 @@
 <article class="ref-item" id="MAX_NODE_RELEASE_BINARY_BYTES">
 <h3><code>xcr_sdk::MAX_NODE_RELEASE_BINARY_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_NODE_RELEASE_BINARY_BYTES: usize</code></pre>
-<p>Maximum <code>xcr-headless-node</code> binary size accepted over P2P swarm (<code>64 MiB</code> = <code>2,048</code> chunks).</p>
+<p>Maximum <code>xcr-console</code> node binary size accepted over P2P swarm (<code>64 MiB</code> = <code>2,048</code> chunks).</p>
 </article>
 <article class="ref-item" id="MAX_NODE_RELEASE_MANIFEST_BYTES">
 <h3><code>xcr_sdk::MAX_NODE_RELEASE_MANIFEST_BYTES</code> <span class="chip">const</span></h3>

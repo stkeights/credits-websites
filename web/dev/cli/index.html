@@ -99,7 +99,7 @@
 <div class="code-block"><pre><code>xcr-cli &lt;command&gt; [options]</code></pre></div>
 <ul>
 <li>The command comes first, then options in any order. <code>xcr-cli --version</code> prints the version.</li>
-<li>Commands that talk to a node use <code>127.0.0.1:9400</code> (a local <code>xcr-headless-node daemon</code>) unless you pass <code>--testnet</code> for the practice network or <code>--node &lt;ip:port&gt;</code>.</li>
+<li>Commands that talk to a node use <code>127.0.0.1:9400</code> (a local <code>xcr-console daemon</code>) unless you pass <code>--testnet</code> for the practice network or <code>--node &lt;ip:port&gt;</code>.</li>
 <li>Wallet commands use <code>./credit.wallet</code> unless you pass <code>--wallet &lt;file&gt;</code>. If the wallet is encrypted, <code>xcr-cli</code> asks for the passphrase at a hidden terminal prompt (or reads it from standard input with <code>--password-stdin</code>; passphrases are never passed on the command line).</li>
 <li>Amounts: <code>--amount</code> takes decimal XCR (<code>--amount 4.95</code>). <code>--chips</code> takes whole chips (1 XCR = 100 chips) and is used when <code>--amount</code> isn't given.</li>
 <li>Options a command doesn't use are ignored. An unknown option or command prints a short usage line and exits with status 2.</li>
@@ -1220,7 +1220,7 @@
 </article>
 <article class="ref-item" id="cmd-node-release-sign">
 <h3><code>node-release-sign</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
-<p>Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. Runs <code>xcr-headless-node --release-suite</code> on each binary first, including an accept and a refuse for each internal component and every decision the kernel makes, and signs nothing if it fails. For maintainers.</p>
+<p>Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. Runs <code>xcr-console --release-suite</code> on each binary first, including an accept and a refuse for each internal component and every decision the kernel makes, and signs nothing if it fails. For maintainers.</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--bundle &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--query &lt;text&gt;</code> <code>--param &lt;text&gt;</code> <code>--value &lt;number&gt;</code> <code>--grace-days &lt;days&gt;</code> <code>--manifest &lt;file&gt;</code> <code>--target &lt;platform&gt;</code> <code>--protocol-version &lt;number&gt;</code> <code>--required-by-epoch &lt;number&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-node-release-signal">
@@ -1230,7 +1230,7 @@
 </article>
 <article class="ref-item" id="cmd-node-release-seed">
 <h3><code>node-release-seed</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
-<p>Verifies a local <code>xcr-headless-node</code> binary against a signed <code>XCR_NODE_RELEASE_V1</code> manifest (<code>--manifest</code>, <code>--bundle</code>) and seeds its <code>32 KiB</code> Merkle-proved chunks into one or more nodes so the P2P swarm distributes the update without a central server.</p>
+<p>Verifies a local <code>xcr-console</code> node binary against a signed <code>XCR_NODE_RELEASE_V1</code> manifest (<code>--manifest</code>, <code>--bundle</code>) and seeds its <code>32 KiB</code> Merkle-proved chunks into one or more nodes so the P2P swarm distributes the update without a central server.</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--nodes &lt;ip:port,…&gt;</code> <code>--bundle &lt;file&gt;</code> <code>--manifest &lt;file&gt;</code> <code>--target &lt;platform&gt;</code> <code>--admin-cookie &lt;file&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-bench">
