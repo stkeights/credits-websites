@@ -463,6 +463,7 @@ const SDK_MODULES: &[(&str, &str)] = &[
     ("credscript", "Scripts that lock XCR under simple, bounded conditions, such as an inheritance with a waiting period."),
     ("deeds", "One-of-a-kind deeds with an on-chain content fingerprint and an encrypted local wallet journal."),
     ("deposit_filter", "Per-account minimum deposit filters and optional approved-sender allowlists."),
+    ("device_pairing", "Post-quantum ML-KEM-768 peer-to-peer device pairing (<code>xcrpair1_</code> and <code>xcrpairbundle1_</code>) with short spoken verification words."),
     ("drops", "Claimable multi-recipient XCR drops (<code>xcrdrop1_</code>) and creator reclaim after expiry."),
     ("duress_policy", "The duress PIN: the second slot of a wallet file holds random bytes or a decoy wallet sealed under the duress PIN, and older files migrate to <code>XCRENC06</code>."),
     ("desktop_update", "The signed update manifest Credits Desktop checks before installing an update."),

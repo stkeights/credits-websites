@@ -89,7 +89,7 @@
 <p class="muted">Generated from <code>crates/xcr-contracts/src/atomic_swap_offers.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="AtomicSwapOffer">
-<h3><code>xcr_sdk::atomic_swap_offers::AtomicSwapOffer</code> <span class="chip">struct</span></h3>
+<h3><code>xcr_sdk::AtomicSwapOffer</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct AtomicSwapOffer</code></pre>
 <p>Cryptographically signed, non-custodial P2P Atomic Swap Order Intent (<code>xcroffer1_</code>).</p>
 <details class="members"><summary>Public fields and methods (21)</summary><ul>
@@ -118,22 +118,22 @@
 </article>
 <h2 id="functions">Functions</h2>
 <article class="ref-item" id="counter_asset_is_script_htlc">
-<h3><code>xcr_sdk::atomic_swap_offers::counter_asset_is_script_htlc</code> <span class="chip">fn</span></h3>
+<h3><code>xcr_sdk::counter_asset_is_script_htlc</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn counter_asset_is_script_htlc(counter_asset: &amp;str) -&gt; bool</code></pre>
 <p>Whether a swap against <code>counter_asset</code> settles with a script HTLC that needs no contract of ours on the other chain. Bitcoin, Lightning and Litecoin are that kind of swap (<code>BTC</code>, <code>BTC-LN</code>, <code>LTC</code>). Every other asset (ETH, ERC-20 tokens, rollups, and any code not recognised) needs the EVM swap contract. The reading matches the gateway's (<code>CounterChain::of_asset</code>). Launch lists Bitcoin, Litecoin and Lightning; see <code>swap_offer_open_on_mainnet</code>.</p>
 </article>
 <article class="ref-item" id="swap_offer_open_on_mainnet">
-<h3><code>xcr_sdk::atomic_swap_offers::swap_offer_open_on_mainnet</code> <span class="chip">fn</span></h3>
+<h3><code>xcr_sdk::swap_offer_open_on_mainnet</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn swap_offer_open_on_mainnet(counter_asset: &amp;str) -&gt; bool</code></pre>
 <p>Whether Mainnet lists a swap offer against <code>counter_asset</code>. Launch lists Bitcoin, Litecoin and Lightning. Ethereum, tokens and every other coin stay closed until that coin has been reviewed and added here. <code>EVM_SWAP_CONTRACT_AUDITED</code> does not open them on its own. Practice networks list every offer, so the other coins keep being exercised there.</p>
 </article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="EVM_SWAP_CONTRACT_AUDITED">
-<h3><code>xcr_sdk::atomic_swap_offers::EVM_SWAP_CONTRACT_AUDITED</code> <span class="chip">const</span></h3>
+<h3><code>xcr_sdk::EVM_SWAP_CONTRACT_AUDITED</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const EVM_SWAP_CONTRACT_AUDITED: bool</code></pre>
 </article>
 <article class="ref-item" id="EVM_SWAPS_CLOSED_ON_MAINNET">
-<h3><code>xcr_sdk::atomic_swap_offers::EVM_SWAPS_CLOSED_ON_MAINNET</code> <span class="chip">const</span></h3>
+<h3><code>xcr_sdk::EVM_SWAPS_CLOSED_ON_MAINNET</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const EVM_SWAPS_CLOSED_ON_MAINNET: &amp;str</code></pre>
 <p>Why Mainnet refuses an offer that <code>swap_offer_open_on_mainnet</code> rejects.</p>
 </article>

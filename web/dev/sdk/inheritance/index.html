@@ -67,6 +67,7 @@
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
       <li><a href="#main" aria-current="page">inheritance</a></li>
+      <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
       <li><a href="#constants">Constants</a></li>
     </ul>
@@ -86,6 +87,20 @@
 <h1><code>xcr_sdk::inheritance</code></h1>
 <p class="lead">Multi-recipient stealth-blinded Heartbeat Legacy Splits, proof-of-life check-ins and ML-KEM-768 512-byte encrypted personal messages.</p>
 <p class="muted">Generated from <code>crates/xcr-contracts/src/inheritance.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="PreSignedHeartbeat">
+<h3><code>xcr_sdk::PreSignedHeartbeat</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PreSignedHeartbeat</code></pre>
+<p>One epoch-gated <code>ProofOfLife</code> check-in pre-signed on an air-gapped cold device for later watch-only submission (<code>IFR-14</code>). Carries zero spending capability and is accepted only inside <code>[target_epoch - HEARTBEAT_FUTURE_SLACK_EPOCHS ..= target_epoch + HEARTBEAT_PAST_WINDOW_EPOCHS]</code>.</p>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub owner: Address</code></li>
+<li><code>pub owner_pubkey: PublicKey</code></li>
+<li><code>pub target_epoch: EpochId</code></li>
+<li><code>pub salt: [u8; 16]</code></li>
+<li><code>pub tx_id: Hash32</code></li>
+<li><code>pub sig: Vec&lt;u8&gt;</code></li>
+</ul></details>
+</article>
 <h2 id="functions">Functions</h2>
 <article class="ref-item" id="seal_legacy_note_512">
 <h3><code>xcr_sdk::seal_legacy_note_512</code> <span class="chip">fn</span></h3>
@@ -143,6 +158,11 @@
 <pre class="sig"><code>pub fn sign_legacy_owner(kp: &amp;mut Keypair, digest: &amp;Hash32) -&gt; Vec&lt;u8&gt;</code></pre>
 <p>Signs a legacy operation as the account owner, embedding the 1,984-byte <code>HybridKeyBundle</code> when <code>kp</code> is a hybrid post-quantum keypair so verifiers can check the signature even if the account has never spent before.</p>
 </article>
+<article class="ref-item" id="build_presigned_heartbeat_batch">
+<h3><code>xcr_sdk::build_presigned_heartbeat_batch</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn build_presigned_heartbeat_batch(chain: &amp;ChainDomain, kp: &amp;mut Keypair, first_target_epoch: EpochId, interval_epochs: u64, count: usize, salt_seed: &amp;[u8; 32]) -&gt; Result&lt;Vec&lt;PreSignedHeartbeat&gt;, &amp;'static str&gt;</code></pre>
+<p>Generates a deterministic schedule of <code>count</code> (<code>1..=MAX_PRESIGNED_HEARTBEAT_BATCH</code>) epoch-gated <code>PreSignedHeartbeat</code> envelopes spaced <code>interval_epochs</code> (<code>&gt;= 60</code>) apart starting at <code>first_target_epoch</code>, without exposing spend authority to the companion relay device (<code>IFR-14</code>).</p>
+</article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="MAX_LEGACY_NOTE_TEXT_BYTES">
 <h3><code>xcr_sdk::MAX_LEGACY_NOTE_TEXT_BYTES</code> <span class="chip">const</span></h3>
@@ -158,6 +178,21 @@
 <h3><code>xcr_sdk::DEFAULT_LEGACY_GRACE_EPOCHS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const DEFAULT_LEGACY_GRACE_EPOCHS: u64</code></pre>
 <p>Default live-owner cancel grace window once an inactivity claim begins: <code>30 days</code> (<code>43,200</code> epochs).</p>
+</article>
+<article class="ref-item" id="HEARTBEAT_FUTURE_SLACK_EPOCHS">
+<h3><code>xcr_sdk::HEARTBEAT_FUTURE_SLACK_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const HEARTBEAT_FUTURE_SLACK_EPOCHS: u64</code></pre>
+<p>Future clock tolerance (<code>4</code> 1-minute epochs) allowed on a <code>HeartbeatPing</code> (<code>ProofOfLife</code>), preventing a leaked pre-signed companion batch file from submitting future months early.</p>
+</article>
+<article class="ref-item" id="HEARTBEAT_PAST_WINDOW_EPOCHS">
+<h3><code>xcr_sdk::HEARTBEAT_PAST_WINDOW_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const HEARTBEAT_PAST_WINDOW_EPOCHS: u64</code></pre>
+<p>Past acceptance window (<code>7 days</code> = <code>10,080</code> 1-minute epochs past <code>target_epoch</code>) on a <code>HeartbeatPing</code> (<code>ProofOfLife</code>), allowing a watch-only companion device submitting pre-signed air-gapped monthly or quarterly heartbeats to survive multi-day power or connectivity outages.</p>
+</article>
+<article class="ref-item" id="MAX_PRESIGNED_HEARTBEAT_BATCH">
+<h3><code>xcr_sdk::MAX_PRESIGNED_HEARTBEAT_BATCH</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_PRESIGNED_HEARTBEAT_BATCH: usize</code></pre>
+<p>Maximum number of epoch-gated pre-signed heartbeats generated in one cold-storage ceremony (<code>120</code> = 10 years of monthly check-ins).</p>
 </article>
 <article class="ref-item" id="LEGACY_STATUS_QUERY_EPOCH_SLACK">
 <h3><code>xcr_sdk::inheritance::LEGACY_STATUS_QUERY_EPOCH_SLACK</code> <span class="chip">const</span></h3>

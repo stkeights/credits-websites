@@ -134,6 +134,7 @@ fn main() {
 <tr><td><a href="deeds/"><code>deeds</code></a></td><td>One-of-a-kind deeds with an on-chain content fingerprint and an encrypted local wallet journal.</td><td class="num">13</td></tr>
 <tr><td><a href="deposit_filter/"><code>deposit_filter</code></a></td><td>Per-account minimum deposit filters and optional approved-sender allowlists.</td><td class="num">4</td></tr>
 <tr><td><a href="desktop_update/"><code>desktop_update</code></a></td><td>The signed update manifest Credits Desktop checks before installing an update.</td><td class="num">8</td></tr>
+<tr><td><a href="device_pairing/"><code>device_pairing</code></a></td><td>Post-quantum ML-KEM-768 peer-to-peer device pairing (<code>xcrpair1_</code> and <code>xcrpairbundle1_</code>) with short spoken verification words.</td><td class="num">8</td></tr>
 <tr><td><a href="drops/"><code>drops</code></a></td><td>Claimable multi-recipient XCR drops (<code>xcrdrop1_</code>) and creator reclaim after expiry.</td><td class="num">15</td></tr>
 <tr><td><a href="duress_policy/"><code>duress_policy</code></a></td><td>The duress PIN: the second slot of a wallet file holds random bytes or a decoy wallet sealed under the duress PIN, and older files migrate to <code>XCRENC06</code>.</td><td class="num">6</td></tr>
 <tr><td><a href="endorsements/"><code>endorsements</code></a></td><td>Signed, revocable endorsements (<code>xcrclaim1_</code>) with only a commitment stored on chain.</td><td class="num">13</td></tr>
@@ -151,7 +152,7 @@ fn main() {
 <tr><td><a href="history/"><code>history</code></a></td><td>The wallet's encrypted activity log, and the tax CSV built from it.</td><td class="num">15</td></tr>
 <tr><td><a href="htlc/"><code>htlc</code></a></td><td>Hash-locked contracts for atomic swaps with Bitcoin, Litecoin and Lightning: secrets, preimage checks and lock signatures.</td><td class="num">4</td></tr>
 <tr><td><a href="http_client/"><code>http_client</code></a></td><td>A small plain-HTTP/1.1 client and flat JSON field helpers, for wallets talking to a shop or gateway on a local network.</td><td class="num">8</td></tr>
-<tr><td><a href="inheritance/"><code>inheritance</code></a></td><td>Multi-recipient stealth-blinded Heartbeat Legacy Splits, proof-of-life check-ins and ML-KEM-768 512-byte encrypted personal messages.</td><td class="num">16</td></tr>
+<tr><td><a href="inheritance/"><code>inheritance</code></a></td><td>Multi-recipient stealth-blinded Heartbeat Legacy Splits, proof-of-life check-ins and ML-KEM-768 512-byte encrypted personal messages.</td><td class="num">21</td></tr>
 <tr><td><a href="key_file/"><code>key_file</code></a></td><td>Versioned key-file headers: refusing a file from a newer version, and migrating an older one only after keeping a backup.</td><td class="num">12</td></tr>
 <tr><td><a href="key_rotation/"><code>key_rotation</code></a></td><td>The rule for changing an account's key. Written and tested; not yet switched on by the node.</td><td class="num">27</td></tr>
 <tr><td><a href="keystore_legacy/"><code>keystore_legacy</code></a></td><td>Wallet files written by earlier builds (<code>XCRSEED1</code>, <code>XCRENC01</code>–<code>XCRENC04</code>), kept readable so they open and move to <code>XCRENC06</code>.</td><td class="num">0</td></tr>

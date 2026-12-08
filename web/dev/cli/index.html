@@ -1220,7 +1220,7 @@
 </article>
 <article class="ref-item" id="cmd-node-release-sign">
 <h3><code>node-release-sign</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
-<p>Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. Runs <code>xcr-headless-node --release-suite</code> on each binary first, including an accept and a refuse for each internal component and every decision the kernel makes, and signs nothing if it fails. For maintainers.</p>
+<p>Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. Runs <code>xcr-console --release-suite</code> on each binary first, including an accept and a refuse for each internal component and every decision the kernel makes, and signs nothing if it fails. For maintainers.</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--bundle &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--query &lt;text&gt;</code> <code>--param &lt;text&gt;</code> <code>--value &lt;number&gt;</code> <code>--grace-days &lt;days&gt;</code> <code>--manifest &lt;file&gt;</code> <code>--target &lt;platform&gt;</code> <code>--protocol-version &lt;number&gt;</code> <code>--required-by-epoch &lt;number&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-node-release-signal">
@@ -1230,7 +1230,7 @@
 </article>
 <article class="ref-item" id="cmd-node-release-seed">
 <h3><code>node-release-seed</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
-<p>Verifies a local <code>xcr-headless-node</code> binary against a signed <code>XCR_NODE_RELEASE_V1</code> manifest (<code>--manifest</code>, <code>--bundle</code>) and seeds its <code>32 KiB</code> Merkle-proved chunks into one or more nodes so the P2P swarm distributes the update without a central server.</p>
+<p>Verifies a local <code>xcr-console</code> node binary against a signed <code>XCR_NODE_RELEASE_V1</code> manifest (<code>--manifest</code>, <code>--bundle</code>) and seeds its <code>32 KiB</code> Merkle-proved chunks into one or more nodes so the P2P swarm distributes the update without a central server.</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--nodes &lt;ip:port,…&gt;</code> <code>--bundle &lt;file&gt;</code> <code>--manifest &lt;file&gt;</code> <code>--target &lt;platform&gt;</code> <code>--admin-cookie &lt;file&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-bench">
