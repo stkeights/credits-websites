@@ -1,6 +1,13 @@
-# Builds and checks the four Credits websites whenever they change on main, verifies that
-# xcr-credits.dev matches the live Rust sources in xcr-org/xcr-protocol + xcr-org/xcr-core +
-# xcr-org/xcr-gateway, and can publish static assets to Cloudflare Workers (web/wrangler/<tld>.jsonc).
+# Builds and checks the four Credits websites, verifies that xcr-credits.dev matches the
+# sources now in the private xcr-org/xcr-console tree (immutable/ and core/) plus
+# xcr-org/xcr-gateway, and publishes static assets to Cloudflare Workers.
+#
+# Every repository in the organisation is private. Anonymous git clone and the default
+# GITHUB_TOKEN cannot read a different private repository, so sibling checkouts use
+# XCR_ORG_CHECKOUT_TOKEN (contents:read on xcr-console and xcr-gateway). Cloudflare Workers
+# Builds clones only this repository; the GitHub App cloudflare-workers-and-pages is installed
+# on the organisation with access to all repositories, including private ones. Each Worker
+# project must be connected to xcr-org/xcr-websites.
 #
 #   xcr-credits.com  web/com  Worker xcr-credits-com
 #   xcr-credits.org  web/org  Worker xcr-credits-org
@@ -56,28 +63,21 @@ jobs:
           fi
           echo "Every commit in $range has a human author."
 
-      - name: Checkout xcr-protocol (with legacy xcr-immutable fallback)
-        run: |
-          git clone --depth 1 https://github.com/xcr-org/xcr-protocol.git xcr-protocol \
-            || git clone --depth 1 https://github.com/xcr-org/xcr-immutable.git xcr-protocol
-
-      - name: Checkout xcr-core
+      - name: Checkout xcr-console (protocol and node, private)
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          repository: xcr-org/xcr-core
-          path: xcr-core
+          repository: xcr-org/xcr-console
+          path: xcr-console
           persist-credentials: false
+          token: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
 
-      - name: Checkout xcr-gateway
+      - name: Checkout xcr-gateway (private)
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: xcr-org/xcr-gateway
           path: xcr-gateway
           persist-credentials: false
-
-      - name: Checkout optional xcr-web-wallet (if split from xcr-gateway)
-        run: |
-          git clone --depth 1 https://github.com/xcr-org/xcr-web-wallet.git xcr-web-wallet || true
+          token: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
 
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-12-04
@@ -87,8 +87,8 @@ jobs:
       - name: Check dev-site generated blocks, crate counts & HTML lints
         working-directory: xcr-web
         env:
-          XCR_PROTOCOL_DIR: ../xcr-protocol
-          XCR_CORE_DIR: ../xcr-core
+          XCR_PROTOCOL_DIR: ../xcr-console/immutable
+          XCR_CORE_DIR: ../xcr-console/core
           XCR_GATEWAY_DIR: ../xcr-gateway
         run: |
           mkdir -p target
@@ -102,13 +102,13 @@ jobs:
       - name: Check xcr-credits.org pages match xcr-core's documents
         working-directory: xcr-web
         env:
-          XCR_CORE_DIR: ../xcr-core
+          XCR_CORE_DIR: ../xcr-console/core
         run: |
           rustc --edition 2021 -O web/org/tools/build.rs -o target/org-build
           ./target/org-build > /dev/null
           if ! git diff --quiet -- web/org; then
             git diff --stat -- web/org
-            echo "::error::web/org is out of date with xcr-core's documents. Regenerate: XCR_CORE_DIR=../xcr-core target/org-build (web/org/README.md), then commit."
+            echo "::error::web/org is out of date with xcr-console/core documents. Regenerate with XCR_CORE_DIR=../xcr-console/core and commit."
             exit 1
           fi
 
@@ -129,10 +129,6 @@ jobs:
         run: perl web/com/tools/well-known.pl check
 
       # The HTML check of xcr-credits.org compiles scripts/dev-site.rs.
-      - name: Checkout optional xcr-web-wallet (if split from xcr-gateway)
-        run: |
-          git clone --depth 1 https://github.com/xcr-org/xcr-web-wallet.git xcr-web-wallet || true
-
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-12-04
         with:
@@ -157,7 +153,7 @@ jobs:
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::xcr-credits.${{ matrix.site }} was built and checked but not published; add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (or connect Cloudflare Workers Builds to xcr-org/xcr-web) to publish it."
+            echo "::notice::xcr-credits.${{ matrix.site }} was built and checked but not published. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, or connect Workers Builds to the private repository xcr-org/xcr-websites."
           fi
 
       - name: Publish to Cloudflare Workers
