@@ -1,0 +1,6 @@
+# Please report a suspected vulnerability privately, not in a public issue.
+Contact: https://github.com/xcr-org/xcr-core/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://xcr-credits.org/.well-known/security.txt
+Policy: https://xcr-credits.org/security

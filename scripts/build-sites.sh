@@ -118,19 +118,15 @@ for site in "${sites[@]}"; do
   Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
 EOF
 
-  # Where to report a vulnerability (RFC 9116), on every site: the same private channel that
-  # xcr-core's docs/SECURITY.md names. "Expires" is required and must be under a year away, so it
-  # is set from the build date; every push rebuilds the sites.
-  mkdir -p "$dst/.well-known"
-  expires="$(date -u -d '+365 days' '+%Y-%m-%dT00:00:00Z' 2>/dev/null || date -u -v+365d '+%Y-%m-%dT00:00:00Z')"
-  cat > "$dst/.well-known/security.txt" <<EOF
-# Please report a suspected vulnerability privately, not in a public issue.
-Contact: https://github.com/xcr-org/xcr-core/security/advisories/new
-Policy: https://github.com/xcr-org/xcr-core/blob/main/docs/SECURITY.md#5-reporting-a-security-issue
-Expires: $expires
-Preferred-Languages: en
-Canonical: https://xcr-credits.$site/.well-known/security.txt
-EOF
+  # Where to report a vulnerability (RFC 9116). The file is web/<tld>/.well-known/security.txt
+  # and the copy above publishes it. Contact is the private channel named in xcr-core's
+  # docs/SECURITY.md; Expires and Policy are fixed in that file, so this build must not rewrite it.
+  sec="$dst/.well-known/security.txt"
+  canonical="https://xcr-credits.$site/.well-known/security.txt"
+  if [ ! -f "$sec" ] || ! grep -qxF "Canonical: $canonical" "$sec"; then
+    echo "web/$site: .well-known/security.txt must be present and contain Canonical: $canonical" >&2
+    exit 1
+  fi
 
   # xcr-credits.com's app-link files (.well-known/apple-app-site-association, assetlinks.json),
   # generated from web/com/src/well-known.conf. Each is left out, with a notice, until its input
