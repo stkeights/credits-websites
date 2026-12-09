@@ -70,7 +70,21 @@ jobs:
           fi
           echo "Every commit in $range has a human author."
 
+      # An empty token makes actions/checkout fail ("Input required and not supplied: token")
+      # instead of falling back to GITHUB_TOKEN. Skip the drift check until the secret exists.
+      - name: See whether the org checkout token is set
+        id: org
+        env:
+          TOKEN: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Drift check skipped. Add XCR_ORG_CHECKOUT_TOKEN with contents:read on xcr-console and xcr-gateway. Site publishing does not use this token."
+          fi
+
       - name: Checkout xcr-console (protocol and node, private)
+        if: steps.org.outputs.ready == 'true'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: xcr-org/xcr-console
@@ -79,6 +93,7 @@ jobs:
           token: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
 
       - name: Checkout xcr-gateway (private)
+        if: steps.org.outputs.ready == 'true'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: xcr-org/xcr-gateway
@@ -87,11 +102,13 @@ jobs:
           token: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
 
       - name: Install Rust Toolchain
+        if: steps.org.outputs.ready == 'true'
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-12-04
         with:
           toolchain: stable
 
       - name: Check dev-site generated blocks, crate counts & HTML lints
+        if: steps.org.outputs.ready == 'true'
         working-directory: xcr-web
         env:
           XCR_PROTOCOL_DIR: ../xcr-console/immutable
@@ -107,6 +124,7 @@ jobs:
       # main and fail if the committed pages differ, so the project site can't fall behind the
       # specification it publishes.
       - name: Check xcr-credits.org pages match xcr-core's documents
+        if: steps.org.outputs.ready == 'true'
         working-directory: xcr-web
         env:
           XCR_CORE_DIR: ../xcr-console/core
