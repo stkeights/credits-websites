@@ -15,10 +15,17 @@
 #   xcr-credits.net  web/net  Worker xcr-credits-net
 name: Websites
 
-# Manual-only during active development sessions to conserve GitHub Actions minutes.
-# Re-add `push` and `pull_request` triggers when ready to deploy websites.
+# Pushing web/ on main publishes the four Workers from this private repository.
+# Workers Builds can do the same once each project is connected to xcr-org/xcr-websites.
+# The drift check needs XCR_ORG_CHECKOUT_TOKEN. Publishing needs only the Cloudflare secrets.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "scripts/build-sites.sh"
+      - ".github/workflows/sites.yml"
 
 permissions:
   contents: read
