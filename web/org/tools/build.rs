@@ -57,6 +57,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 const GITHUB_BLOB: &str = "https://github.com/xcr-org/xcr-core/blob/main/";
+const GITHUB_ORG_DOCS: &str = "https://github.com/xcr-org/.github/blob/main/";
 const SITE_TITLE: &str = "Credits Project";
 
 // ---------------------------------------------------------------------------------------------
@@ -204,6 +205,28 @@ fn doc_route(repo_path: &str) -> Option<&'static str> {
 // Main
 // ---------------------------------------------------------------------------------------------
 
+/// The `xcr-org/.github` checkout, whose `docs/` is the protocol library.
+fn org_docs_root(root: &Path) -> Option<PathBuf> {
+    if let Ok(p) = std::env::var("XCR_ORG_DOCS") {
+        if !p.is_empty() {
+            let path = PathBuf::from(&p);
+            if path.join("docs/WHITEPAPER.md").is_file() {
+                return Some(path);
+            }
+            if path.join("WHITEPAPER.md").is_file() {
+                return path.parent().map(|parent| parent.to_path_buf());
+            }
+        }
+    }
+    for cand in ["../.github", "../org-docs"] {
+        let path = root.join(cand);
+        if path.join("docs/WHITEPAPER.md").is_file() {
+            return Some(path);
+        }
+    }
+    None
+}
+
 fn core_root(root: &Path) -> PathBuf {
     if let Ok(p) = std::env::var("XCR_CORE_DIR") {
         if !p.is_empty() {
@@ -212,7 +235,7 @@ fn core_root(root: &Path) -> PathBuf {
     }
     for cand in [".", "../xcr-core", "../credit"] {
         let p = root.join(cand);
-        if p.join("docs/WHITEPAPER.md").exists() {
+        if p.join("LICENSING.md").is_file() && p.join("crates").is_dir() {
             return p;
         }
     }
@@ -228,6 +251,7 @@ fn main() {
     }
     let root = PathBuf::from(".");
     let core = core_root(&root);
+    let org = org_docs_root(&root);
     if !root.join("web/org").exists() {
         eprintln!("Run this from the xcr-web repository root.");
         std::process::exit(2);
@@ -237,13 +261,21 @@ fn main() {
         serve(&root.join("web"), port);
         return;
     }
-    if !core.join("docs/WHITEPAPER.md").exists() {
-        eprintln!("Can't find xcr-core docs/WHITEPAPER.md; set XCR_CORE_DIR or clone xcr-core alongside xcr-web.");
+    let whitepaper = org
+        .as_ref()
+        .map(|p| p.join("docs/WHITEPAPER.md"))
+        .filter(|p| p.is_file())
+        .or_else(|| {
+            let legacy = core.join("docs/WHITEPAPER.md");
+            if legacy.is_file() { Some(legacy) } else { None }
+        });
+    if whitepaper.is_none() {
+        eprintln!("Can't find docs/WHITEPAPER.md. Set XCR_ORG_DOCS to the xcr-org/.github checkout, or clone it as ../.github.");
         std::process::exit(2);
     }
     let icons = load_icons(&root.join("web/org/src/icons"));
     for page in PAGES {
-        let html = render_page(&root, &core, page, &icons);
+        let html = render_page(&root, &core, org.as_deref(), page, &icons);
         let out = root.join("web/org").join(page.dir).join("index.html");
         fs::create_dir_all(out.parent().unwrap()).expect("create output folder");
         fs::write(&out, html).expect("write page");
@@ -311,14 +343,14 @@ fn root_rel(dir: &str) -> String {
 // Page shell
 // ---------------------------------------------------------------------------------------------
 
-fn render_page(root: &Path, core: &Path, page: &Page, icons: &HashMap<String, String>) -> String {
+fn render_page(root: &Path, core: &Path, org: Option<&Path>, page: &Page, icons: &HashMap<String, String>) -> String {
     let rr = root_rel(page.dir);
     let main = match &page.body {
         Body::Hand(file) => read(&root.join("web/org/src").join(file)),
         Body::Doc { sources, intro, outro } => {
             let intro = intro.map(|f| read(&root.join("web/org/src").join(f)));
             let outro = outro.map(|f| read(&root.join("web/org/src").join(f)));
-            render_doc_page(core, root, page, sources, intro.as_deref(), outro.as_deref(), &rr)
+            render_doc_page(core, org, root, page, sources, intro.as_deref(), outro.as_deref(), &rr)
         }
     };
     let full_title = if page.dir.is_empty() {
@@ -340,12 +372,35 @@ fn render_page(root: &Path, core: &Path, page: &Page, icons: &HashMap<String, St
     expand(&html, &rr, icons)
 }
 
-fn render_doc_page(core: &Path, root: &Path, page: &Page, sources: &[&str], intro: Option<&str>, outro: Option<&str>, rr: &str) -> String {
+fn source_href(src: &str) -> String {
+    if src.starts_with("docs/") {
+        format!("{GITHUB_ORG_DOCS}{src}")
+    } else {
+        format!("{GITHUB_BLOB}{src}")
+    }
+}
+
+fn locate_source(org: Option<&Path>, core: &Path, root: &Path, src: &str) -> PathBuf {
+    if src.starts_with("docs/") {
+        if let Some(org) = org {
+            let path = org.join(src);
+            if path.is_file() {
+                return path;
+            }
+        }
+    }
+    if core.join(src).is_file() {
+        return core.join(src);
+    }
+    root.join(src)
+}
+
+fn render_doc_page(core: &Path, org: Option<&Path>, root: &Path, page: &Page, sources: &[&str], intro: Option<&str>, outro: Option<&str>, rr: &str) -> String {
     let mut body = String::new();
     let mut toc: Vec<(String, String)> = Vec::new();
     let mut ids = Ids::default();
     for (i, src) in sources.iter().enumerate() {
-        let doc_file = if core.join(src).exists() { core.join(src) } else { root.join(src) };
+        let doc_file = locate_source(org, core, root, src);
         let md = read(&doc_file);
         let ctx = Ctx { src, rr: rr.to_string() };
         let mut doc = Doc { ctx: &ctx, ids: &mut ids, headings: Vec::new(), shift: usize::from(i > 0) };
@@ -375,7 +430,8 @@ fn render_doc_page(core: &Path, root: &Path, page: &Page, sources: &[&str], intr
         }
         body.push_str(&html);
         body.push_str(&format!(
-            "<p class=\"source-note\">This page is generated from <a href=\"{GITHUB_BLOB}{src}\"><code>{src}</code></a> in the Credits repository, which is the source of truth.</p>\n"
+            "<p class=\"source-note\">This page is generated from <a href=\"{}\"><code>{src}</code></a>, which is the source of truth.</p>\n",
+            source_href(src)
         ));
     }
     if let Some(outro) = outro {
@@ -875,7 +931,12 @@ fn resolve_link(url: &str, ctx: &Ctx) -> String {
         }
         return u;
     }
-    let mut u = format!("{GITHUB_BLOB}{repo_path}");
+    let blob = if repo_path.starts_with("docs/") {
+        GITHUB_ORG_DOCS
+    } else {
+        GITHUB_BLOB
+    };
+    let mut u = format!("{blob}{repo_path}");
     if let Some(f) = frag {
         u.push('#');
         u.push_str(f);

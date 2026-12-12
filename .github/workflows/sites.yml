@@ -80,7 +80,7 @@ jobs:
           if [ -n "$TOKEN" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Drift check skipped. Add XCR_ORG_CHECKOUT_TOKEN with contents:read on xcr-console and xcr-gateway. Site publishing does not use this token."
+            echo "::notice::Drift check skipped. Add XCR_ORG_CHECKOUT_TOKEN with contents:read on xcr-console, xcr-gateway and .github. Site publishing does not use this token."
           fi
 
       - name: Checkout xcr-console (protocol and node, private)
@@ -98,6 +98,15 @@ jobs:
         with:
           repository: xcr-org/xcr-gateway
           path: xcr-gateway
+          persist-credentials: false
+          token: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
+
+      - name: Checkout the document library (private)
+        if: steps.org.outputs.ready == 'true'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: xcr-org/.github
+          path: org-docs
           persist-credentials: false
           token: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
 
@@ -119,21 +128,22 @@ jobs:
           rustc --edition 2024 -O scripts/dev-site.rs -o target/dev-site
           ./target/dev-site check
 
-      # xcr-credits.org's whitepaper, how-it-works, upgrades, security and licence pages are
-      # generated from xcr-core's documents (web/org/tools/build.rs). Rebuild them from xcr-core's
-      # main and fail if the committed pages differ, so the project site can't fall behind the
-      # specification it publishes.
-      - name: Check xcr-credits.org pages match xcr-core's documents
+      # xcr-credits.org's whitepaper, how-it-works, upgrades and security pages are generated
+      # from the document library (xcr-org/.github docs/). The licence page still reads
+      # LICENSING.md and TRADEMARK.md from the core tree. Rebuild and fail if the committed
+      # pages differ.
+      - name: Check xcr-credits.org pages match the document library
         if: steps.org.outputs.ready == 'true'
         working-directory: xcr-web
         env:
           XCR_CORE_DIR: ../xcr-console/core
+          XCR_ORG_DOCS: ../org-docs
         run: |
           rustc --edition 2021 -O web/org/tools/build.rs -o target/org-build
           ./target/org-build > /dev/null
           if ! git diff --quiet -- web/org; then
             git diff --stat -- web/org
-            echo "::error::web/org is out of date with xcr-console/core documents. Regenerate with XCR_CORE_DIR=../xcr-console/core and commit."
+            echo "::error::web/org is out of date with xcr-org/.github docs. Regenerate with XCR_ORG_DOCS=../org-docs and XCR_CORE_DIR=../xcr-console/core and commit."
             exit 1
           fi
 

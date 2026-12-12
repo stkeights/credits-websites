@@ -16,7 +16,7 @@ The shared stylesheet, fonts, theme toggle and logo live in `web/shared/`. `scri
 ## Related repositories
 
 - **[`xcr-org/xcr-protocol`](https://github.com/xcr-org/xcr-protocol):** the deterministic consensus, cryptography, zero-knowledge, ledger and contract rules workspace (14 protocol crates with zero third-party Rust dependencies and zero network sockets).
-- **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the runtime, networking, storage, wallet and SDK workspace (17 crates with no third-party dependencies), the node library (`xcr-node`), the command-line wallet (`xcr-cli`), the SDK (`xcr-sdk`) and the specifications (`docs/`).
+- **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the runtime, networking, storage, wallet and SDK workspace (17 crates with no third-party dependencies), the node library (`xcr-node`), the command-line wallet (`xcr-cli`) and the SDK (`xcr-sdk`). The specifications are in [`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs).
 - **[`xcr-org/xcr-console`](https://github.com/xcr-org/xcr-console):** **Credits Console** (`xcr-console`, 6 console crates with zero third-party dependencies): the unified cross-platform terminal wallet, miner, background daemon and headless server (`peer`, `daemon`, `genesis-status`, `compact-wal`, `repair-wal`, `self-check`), with `install.sh` and `install.ps1` source installers (replacing `xcr-tui` and `xcr-headless-node`).
 - **[`xcr-org/xcr-operator-keys`](https://github.com/xcr-org/xcr-operator-keys):** the phrase-stretched operator and keyholder ceremony tool (`crates/xcr-operator-keys`).
 - **[`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway):** the self-hosted merchant gateway workspace (5 gateway crates: `xcr-http-kit`, `xcr-tx-broadcaster`, `xcr-merchant-pos`, `xcr-http402`, `xcr-gateway`), alongside [`xcr-org/xcr-web-wallet`](https://github.com/xcr-org/xcr-web-wallet), [`xcr-org/xcr-explorer`](https://github.com/xcr-org/xcr-explorer) (whose `explorer-data` snapshot `xcr-credits.net` reads), and [`xcr-org/xcr-evm-swaps`](https://github.com/xcr-org/xcr-evm-swaps).
@@ -73,11 +73,11 @@ The `Websites` workflow checks out `xcr-protocol`, `xcr-core` and `xcr-gateway` 
 - Adding a public module in `xcr-sdk` requires an entry in `SDK_MODULES` in `scripts/dev-site.rs`.
 - Adding a CLI subcommand or flag variable in `xcr-cli/src/main.rs` requires an entry in `CLI_DOCS` / `value_hint`.
 - Adding a JSON-RPC method (`crates/xcr-http-kit/src/jsonrpc.rs`) or HTTP route (`live_wallet.rs`) in `xcr-gateway` / `xcr-web-wallet` requires an entry in `JSONRPC_DOCS` / `HTTP_DOCS`.
-- When `xcr-core/docs/{WHITEPAPER,CONSENSUS_PONC,QUANTUM_READINESS,ZK_COMPLIANCE,UPGRADES,SECURITY}.md`, `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches `xcr-core`).
+- When a document in [`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs) (`WHITEPAPER`, `CONSENSUS_PONC`, `QUANTUM_READINESS`, `ZK_COMPLIANCE`, `UPGRADES`, `SECURITY`) or `xcr-core`'s `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches those sources).
 
 ## Contributing
 
-Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the project's [governance and release process](https://github.com/xcr-org/xcr-core/blob/main/docs/GOVERNANCE.md). Please report security issues privately through [GitHub Security Advisories](https://github.com/xcr-org/xcr-core/security/advisories/new).
+Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the project's [governance and release process](https://github.com/xcr-org/.github/blob/main/docs/GOVERNANCE.md). Please report security issues privately through [GitHub Security Advisories](https://github.com/xcr-org/xcr-core/security/advisories/new).
 
 ## Licence
 

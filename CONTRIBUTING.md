@@ -5,12 +5,12 @@ pull requests are welcome.
 
 **Security issues:** please don't open a public issue or pull request. Report them privately
 through [GitHub Security Advisories](https://github.com/xcr-org/xcr-core/security/advisories/new);
-the process is in [GOVERNANCE.md](https://github.com/xcr-org/xcr-core/blob/main/docs/GOVERNANCE.md) §9.
+the process is in [GOVERNANCE.md](https://github.com/xcr-org/.github/blob/main/docs/GOVERNANCE.md) §9.
 
 ## How changes are made
 
 The whole Credits project follows one process, written down in `xcr-core`:
-[docs/GOVERNANCE.md](https://github.com/xcr-org/xcr-core/blob/main/docs/GOVERNANCE.md). For this repository, in short:
+[docs/GOVERNANCE.md](https://github.com/xcr-org/.github/blob/main/docs/GOVERNANCE.md). For this repository, in short:
 
 - **Work in a fork and open a pull request against `main`.** Sign every commit
   (`git config commit.gpgsign true`, with a GPG or SSH signing key added to your GitHub account).
@@ -20,10 +20,10 @@ The whole Credits project follows one process, written down in `xcr-core`:
   GitHub yet.
 - **Run the checks CI runs** before you push. The README's build and develop sections list them.
 - **Branches.** The websites publish from `main`; there is no release branch. CI checks the developer and project sites against `xcr-protocol`, `xcr-core` and `xcr-gateway` before a change can publish.
-- **This is a Tier 1 repository** ([UPGRADES.md](https://github.com/xcr-org/xcr-core/blob/main/docs/UPGRADES.md) §10):
+- **This is a Tier 1 repository** ([UPGRADES.md](https://github.com/xcr-org/.github/blob/main/docs/UPGRADES.md) §10):
   its changes need no network coordination. A change that needs a new consensus rule or message
   format belongs in `xcr-protocol` and `xcr-core`, and starts as an improvement proposal in `xcr-core`
-  ([docs/proposals/](https://github.com/xcr-org/xcr-core/tree/main/docs/proposals)).
+  ([docs/proposals/](https://github.com/xcr-org/.github/tree/main/docs/proposals)).
 
 ## Commits made with an AI agent
 

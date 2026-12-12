@@ -47,11 +47,11 @@ Primary action: **Get Credits** (download).
 Primary action: **Read the whitepaper**.
 
 - **Home:** what Credits is trying to do and the principles behind it; the current status; links to the other three sites.
-- **Whitepaper** and **How it works** (consensus, privacy, quantum readiness), from `docs/WHITEPAPER.md`, `docs/CONSENSUS_PONC.md`, `docs/ZK_COMPLIANCE.md` and `docs/QUANTUM_READINESS.md` in `xcr-core`.
+- **Whitepaper** and **How it works** (consensus, privacy, quantum readiness), from `docs/WHITEPAPER.md`, `docs/CONSENSUS_PONC.md`, `docs/ZK_COMPLIANCE.md` and `docs/QUANTUM_READINESS.md` in [`xcr-org/.github`](https://github.com/xcr-org/.github/tree/main/docs).
 - **Privacy** and **Safety** in plain words.
-- **Upgrades and governance**, from `docs/UPGRADES.md`.
+- **Upgrades and governance**, from `docs/UPGRADES.md` in the document library.
 - **Roadmap and status.**
-- **Security:** how to report a vulnerability, from `docs/SECURITY.md`.
+- **Security:** how to report a vulnerability, from `docs/SECURITY.md` in the document library.
 - **Licence and trademark**, from `LICENSING.md` and `TRADEMARK.md`.
 - **Brand kit:** logo files, colours, usage rules.
 

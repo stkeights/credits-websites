@@ -1,5 +1,5 @@
 <!-- Thank you for contributing. See CONTRIBUTING.md and
-     https://github.com/xcr-org/xcr-core/blob/main/docs/GOVERNANCE.md
+     https://github.com/xcr-org/.github/blob/main/docs/GOVERNANCE.md
      Security issues: do not open a pull request. Report them privately:
      https://github.com/xcr-org/xcr-core/security/advisories/new -->
 

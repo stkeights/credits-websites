@@ -19,10 +19,12 @@ and [`web/shared/credits.css`](../shared/credits.css).
 | `brand/credits-*.svg`, `brand/credits-*.png`, `brand/credit-symbol.svg` | Copies of the mark and symbol from `assets/brand/`, refreshed by each build. |
 | `tools/build.rs` | The build tool. |
 
-These pages are generated from Markdown documents in `xcr-core`, which stay the source of truth.
+These pages are generated from Markdown documents in the organisation library
+([`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs)), which stays the source of truth.
+The licence page also reads `LICENSING.md` and `TRADEMARK.md` from `xcr-core`.
 Edit the document, then rebuild; don't edit the generated HTML.
 
-| Page | Source in `xcr-core` |
+| Page | Source |
 | :--- | :--- |
 | `whitepaper/` | `docs/WHITEPAPER.md` |
 | `how-it-works/consensus/` | `docs/CONSENSUS_PONC.md` |
@@ -37,12 +39,14 @@ Page titles and descriptions are in `tools/build.rs`.
 ## Build and preview
 
 The build tool is one Rust file with no dependencies beyond the standard library, and it makes no
-network requests. It reads the documents from the `xcr-core` checkout named by `XCR_CORE_DIR`.
+network requests. It reads the protocol documents from the `xcr-org/.github` checkout named by
+`XCR_ORG_DOCS` (or `../.github` beside this repository) and `LICENSING.md` and `TRADEMARK.md`
+from the `xcr-core` checkout named by `XCR_CORE_DIR`.
 From the repository root:
 
 ```sh
 rustc --edition 2021 -O web/org/tools/build.rs --out-dir target/org-build
-XCR_CORE_DIR=../xcr-core target/org-build/build   # regenerate web/org/**/index.html
+XCR_ORG_DOCS=../.github XCR_CORE_DIR=../xcr-core target/org-build/build   # regenerate web/org/**/index.html
 target/org-build/build serve      # preview web/ at http://127.0.0.1:8080/org/
 ```
 
