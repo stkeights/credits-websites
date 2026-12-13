@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Download · Credits</title>
   <meta name="description" content="At launch, build the text wallet and node from source on Linux and Windows. Credits Desktop follows, then Android, then Mac and iPhone.">
@@ -63,7 +63,7 @@
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">Download</li></ol></nav>
         <h1>Get Credits</h1>
-        <p class="lead">At launch, Credits publishes <strong>Credits Console</strong> (<code>xcr-console</code>: the unified terminal wallet, miner and server node) and <code>xcr-cli</code> for Linux and Windows, built from source. Windowed Credits Desktop follows after launch, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="lead">At launch, Credits publishes <strong>Credits Console</strong> (<code>xcr-console</code>: the unified terminal wallet, compute worker and server node) and <code>xcr-cli</code> for Linux and Windows, built from source. Windowed Credits Desktop follows after launch, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
         <div class="detect" id="detect" aria-live="polite">
           <div>
             <p class="detect-title" data-detect-title>Choose your device below</p>
@@ -77,7 +77,7 @@
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
         <h2 id="computer">For your computer</h2>
-        <p class="lead-muted">There is no prebuilt desktop executable yet. Build <strong>Credits Console</strong> (<code>xcr-console</code>: terminal wallet, miner and server node) from source with Rust and Git; Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-console">xcr-console</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/GETTING_STARTED.md">Getting started</a>. Windowed Credits Desktop (shown below) follows after launch.</p>
+        <p class="lead-muted">There is no prebuilt desktop executable yet. Build <strong>Credits Console</strong> (<code>xcr-console</code>: terminal wallet, compute worker and server node) from source with Rust and Git; Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-console">xcr-console</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting started</a>. Windowed Credits Desktop (shown below) follows after launch.</p>
         <div class="download-shot"><figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="../img/desktop-home-light.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="../img/desktop-home-dark.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure></div>
         <div class="grid grid-3 platform-grid">
           <article class="card platform-card" id="windows" data-name="Windows" data-summary="Build the Credits terminal wallet and node from source on Windows 10 and 11 (64-bit); Credits Desktop follows after launch.">
@@ -190,7 +190,7 @@ sh ./install.sh</code></pre>
           </div>
           <div>
             <h3 class="mt-0">2. Verify the signatures</h3>
-            <p>Signed release manifests carry two offline signatures: a classical Ed25519 authentication signature and a quantum-resistant signature (under a 3-of-5 custodian policy before Mainnet opens). Credits Desktop and the headless node install an update only if both signatures verify, the build is newer than their own, and the file's SHA-256 matches the manifest.</p>
+            <p>Signed release manifests carry two offline signatures: a classical Curve25519 Schnorr authentication signature and a quantum-resistant signature (under a 3-of-5 custodian policy before Mainnet opens). Credits Desktop and the headless node install an update only if both signatures verify, the build is newer than their own, and the file's SHA-256 matches the manifest.</p>
             <p class="mb-0">The classical release authentication key pinned in the codebase is:</p>
             <code class="hash cmd">595bf972 fe2a4284 ec08efe0 715245a8 d94ad008 57c6e0cb 352937ba 4508cff9</code>
             <p>To check a signed manifest and binary yourself, use <code>xcr-cli</code> (built from <code>xcr-org/xcr-core</code>, see <a href="https://xcr-credits.dev/quick-start/">xcr-credits.dev</a>):</p>

@@ -253,7 +253,7 @@ fn main() {
     let core = core_root(&root);
     let org = org_docs_root(&root);
     if !root.join("web/org").exists() {
-        eprintln!("Run this from the xcr-web repository root.");
+        eprintln!("Run this from the xcr-websites repository root.");
         std::process::exit(2);
     }
     if args.get(1).map(String::as_str) == Some("serve") {
@@ -1292,6 +1292,7 @@ fn tex_to_mathml(tex: &str, block: bool) -> String {
 fn serve(webroot: &Path, port: u16) {
     use std::io::{BufRead, BufReader, Write};
     use std::net::TcpListener;
+    let canonical_webroot = fs::canonicalize(webroot).expect("canonicalize webroot");
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("bind 127.0.0.1");
     println!("Serving {} at http://127.0.0.1:{port}/org/ (Ctrl+C to stop)", webroot.display());
     for stream in listener.incoming() {
@@ -1309,22 +1310,37 @@ fn serve(webroot: &Path, port: u16) {
         let path = request.split_whitespace().nth(1).unwrap_or("/");
         let path = path.split(['?', '#']).next().unwrap_or("/");
         let decoded = path.replace("%20", " ");
-        if decoded.contains("..") {
+        if decoded.contains("..") || decoded.contains('\\') || decoded.contains(':') || decoded.contains('\0') {
             let _ = stream.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n");
             continue;
         }
-        let mut file = webroot.join(decoded.trim_start_matches('/'));
+        let mut parts: Vec<&str> = Vec::new();
+        for seg in decoded.split('/') {
+            if seg.is_empty() || seg == "." {
+                continue;
+            }
+            parts.push(seg);
+        }
+        let mut file = canonical_webroot.clone();
+        for seg in &parts {
+            file.push(seg);
+        }
         if file.is_dir() {
             if !decoded.ends_with('/') {
-                let loc = format!("HTTP/1.1 301 Moved\r\nLocation: {decoded}/\r\nContent-Length: 0\r\n\r\n");
-                let _ = stream.write_all(loc.as_bytes());
+                if fs::canonicalize(&file).map(|c| c.starts_with(&canonical_webroot)).unwrap_or(false) {
+                    let loc = format!("HTTP/1.1 301 Moved\r\nLocation: /{}/\r\nContent-Length: 0\r\n\r\n", parts.join("/"));
+                    let _ = stream.write_all(loc.as_bytes());
+                } else {
+                    let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\nContent-Length: 9\r\n\r\nNot found");
+                }
                 continue;
             }
             file = file.join("index.html");
         }
-        match fs::read(&file) {
-            Ok(body) => {
-                let ext = file.extension().and_then(|e| e.to_str()).unwrap_or("");
+        let resolved = fs::canonicalize(&file).ok().filter(|c| c.starts_with(&canonical_webroot));
+        match resolved.and_then(|c| fs::read(&c).ok().map(|b| (c, b))) {
+            Some((c, body)) => {
+                let ext = c.extension().and_then(|e| e.to_str()).unwrap_or("");
                 let ctype = match ext {
                     "html" => "text/html; charset=utf-8",
                     "css" => "text/css; charset=utf-8",
@@ -1338,13 +1354,13 @@ fn serve(webroot: &Path, port: u16) {
                     _ => "application/octet-stream",
                 };
                 let head = format!(
-                    "HTTP/1.1 200 OK\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\r\n",
+                    "HTTP/1.1 200 OK\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\r\n",
                     body.len()
                 );
                 let _ = stream.write_all(head.as_bytes());
                 let _ = stream.write_all(&body);
             }
-            Err(_) => {
+            None => {
                 let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\nContent-Length: 9\r\n\r\nNot found");
             }
         }
@@ -1362,35 +1378,35 @@ mod release_probe {
         assert_eq!(
             doc_route("docs/UPGRADES.md"),
             Some("upgrades/"),
-            "xcr-web.org the upgrades document was not a page"
+            "xcr-websites.org the upgrades document was not a page"
         );
         assert_eq!(
             doc_route("docs/NOT-A-DOCUMENT.md"),
             None,
-            "xcr-web.org an unknown document was given a page"
+            "xcr-websites.org an unknown document was given a page"
         );
-        let core = core_root(Path::new("."));
-        let upgrades = core.join("docs/UPGRADES.md");
+        let docs = org_docs_root(Path::new(".")).unwrap_or_else(|| core_root(Path::new(".")));
+        let upgrades = docs.join("docs/UPGRADES.md");
         assert!(
             upgrades.is_file(),
-            "xcr-web.org the upgrades document was not accepted at {}",
+            "xcr-websites.org the upgrades document was not accepted at {}",
             upgrades.display()
         );
         let text = read(&upgrades);
         assert!(
             !text.is_empty(),
-            "xcr-web.org the upgrades document was empty"
+            "xcr-websites.org the upgrades document was empty"
         );
-        let missing = core.join("docs/THIS-SOURCE-IS-NOT-THERE.md");
+        let missing = docs.join("docs/THIS-SOURCE-IS-NOT-THERE.md");
         assert!(
             !missing.exists(),
-            "xcr-web.org the missing-source fixture exists at {}",
+            "xcr-websites.org the missing-source fixture exists at {}",
             missing.display()
         );
         let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| read(&missing)));
         assert!(
             refused.is_err(),
-            "xcr-web.org a missing source was read"
+            "xcr-websites.org a missing source was read"
         );
     }
 }

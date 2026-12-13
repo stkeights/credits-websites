@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/xcr-org/xcr-gateway/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/xcr-org/xcr-explorer/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Credits Network: see the network working, live</title>
   <meta name="description" content="Credits is private digital cash. See its network working live: network health, epoch progression, supply, and what stays private.">
@@ -62,7 +62,7 @@
   <section class="gradient-surface net-hero" aria-labelledby="hero-title">
     <div class="container hero-grid">
       <div>
-        <span class="chip on-gradient"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="assets/icons.svg#flag-banner"/></svg>Practice network · test money only</span>
+        <span class="chip on-gradient" data-network-chip data-mainnet-text="Mainnet · live network" data-testnet-text="Practice network · test money only"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="assets/icons.svg#flag-banner"/></svg>Practice network · test money only</span>
         <h1 id="hero-title">See the Credits network working, live</h1>
         <p class="lead">Credits is private digital cash. This site shows aggregate network health, epoch progress and supply. It never shows who paid whom, or how much.</p>
         <form class="net-search" action="explorer/" method="get" role="search">
@@ -112,7 +112,7 @@
           <svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#info"/></svg>
           <div>
             <strong>Live figures need JavaScript</strong>
-            <p>The rest of this site works without it. The same figures are in the <a href="https://raw.githubusercontent.com/xcr-org/xcr-gateway/explorer-data/explorer.json">raw network snapshot</a> (JSON, updated about every 10 minutes).</p>
+            <p>The rest of this site works without it. The same figures are in the <a href="https://raw.githubusercontent.com/xcr-org/xcr-explorer/explorer-data/explorer.json">raw network snapshot</a> (JSON, updated about every 10 minutes).</p>
           </div>
         </div>
       </div>
@@ -197,7 +197,7 @@
             <div>
               <div class="stat-label">Transactions confirmed</div>
               <div class="stat-value"><span data-live="tx-count" class="skeleton">000</span></div>
-              <div class="stat-note">On the practice network</div>
+              <div class="stat-note" data-live="tx-note">On the practice network</div>
             </div>
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#receipt"/></svg></span>
           </div>
@@ -205,7 +205,7 @@
             <div>
               <div class="stat-label">XCR in circulation</div>
               <div class="stat-value"><span data-live="supply" class="skeleton">000,000.00 XCR</span></div>
-              <div class="stat-note">Test XCR, not real money</div>
+              <div class="stat-note" data-live="supply-note">Test XCR, not real money</div>
             </div>
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#coins"/></svg></span>
           </div>

@@ -38,7 +38,7 @@
 //
 // The fragment never leaves the browser: it isn't sent with the page request, this script sends
 // nothing anywhere, and the site has no analytics. Everything in it is text a stranger may have
-// written, so it is read strictly, as the app reads it (xcr-client-shared crates/xcr-mobile/src/core/
+// written, so it is read strictly, as the app reads it (xcr-mobile crates/xcr-mobile/src/core/
 // pay_link.rs): any unknown, repeated or malformed part refuses the whole request, cash links are
 // never shown, and text only ever reaches the page through textContent.
 (function () {
@@ -131,7 +131,10 @@
     var q = body.indexOf("?");
     var to = q < 0 ? body : body.slice(0, q);
     var query = q < 0 ? null : body.slice(q + 1);
-    if (!to || /[%?&=#/\\]/.test(to)) refuse("recipient");
+    var isFullPrivate = /^address\/private:[0-9a-f]{64,}$/i.test(to);
+    if (!to || to.indexOf("..") >= 0 || /[%?&=#\\]/.test(to) || (!isFullPrivate && to.indexOf("/") >= 0)) {
+      refuse("recipient");
+    }
     var out = { to: to, kind: recipientKind(to), bits: null, invoice: null, note: null };
     if (query !== null) {
       if (!query) refuse("damaged");

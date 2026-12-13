@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" /></p>
 
-# Credits websites and brand kit (`xcr-web`)
+# Credits websites and brand kit (`xcr-websites`)
 
 The four static websites, shared design tokens, brand kit and research reports for **Credits (`XCR`)**:
 
@@ -18,12 +18,13 @@ The shared stylesheet, fonts, theme toggle and logo live in `web/shared/`. `scri
 - **[`xcr-org/xcr-protocol`](https://github.com/xcr-org/xcr-protocol):** the deterministic consensus, cryptography, zero-knowledge, ledger and contract rules workspace (14 protocol crates with zero third-party Rust dependencies and zero network sockets).
 - **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the runtime, networking, storage, wallet and SDK workspace (17 crates with no third-party dependencies), the node library (`xcr-node`), the command-line wallet (`xcr-cli`) and the SDK (`xcr-sdk`). The specifications are in [`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs).
 - **[`xcr-org/xcr-console`](https://github.com/xcr-org/xcr-console):** **Credits Console** (`xcr-console`, 6 console crates with zero third-party dependencies): the unified cross-platform terminal wallet, miner, background daemon and headless server (`peer`, `daemon`, `genesis-status`, `compact-wal`, `repair-wal`, `self-check`), with `install.sh` and `install.ps1` source installers (replacing `xcr-tui` and `xcr-headless-node`).
-- **[`xcr-org/xcr-operator-keys`](https://github.com/xcr-org/xcr-operator-keys):** the phrase-stretched operator and keyholder ceremony tool (`crates/xcr-operator-keys`).
+- **[`xcr-org/xcr-keys`](https://github.com/xcr-org/xcr-keys):** the phrase-stretched operator and keyholder ceremony tool (`crates/xcr-operator-keys`).
 - **[`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway):** the self-hosted merchant gateway workspace (5 gateway crates: `xcr-http-kit`, `xcr-tx-broadcaster`, `xcr-merchant-pos`, `xcr-http402`, `xcr-gateway`), alongside [`xcr-org/xcr-web-wallet`](https://github.com/xcr-org/xcr-web-wallet), [`xcr-org/xcr-explorer`](https://github.com/xcr-org/xcr-explorer) (whose `explorer-data` snapshot `xcr-credits.net` reads), and [`xcr-org/xcr-evm-swaps`](https://github.com/xcr-org/xcr-evm-swaps).
 - **[`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop):** the windowed wallet, published after the command-line launch, Linux first and then Windows, with a gap between them. Mac is last, with iPhone and iPad.
 - **[`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android):** Credits for Android (published after Desktop).
 - **[`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios):** Credits for iPhone and iPad (published last, with Mac).
-- **[`xcr-org/xcr-client-shared`](https://github.com/xcr-org/xcr-client-shared):** the shared design system (`xcr-ui`), the mobile app engine (`xcr-mobile`) and the optional feature-gated multi-chain wallet (`xcr-multichain`).
+- **[`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui):** the shared design system (`xcr-ui`) and the optional feature-gated multi-chain wallet (`xcr-multichain`).
+- **[`xcr-org/xcr-mobile`](https://github.com/xcr-org/xcr-mobile):** the shared mobile app engine (`xcr-mobile`).
 
 ## Build and preview
 

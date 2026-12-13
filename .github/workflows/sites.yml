@@ -1,5 +1,5 @@
 # Builds and checks the four Credits websites, verifies that xcr-credits.dev matches the
-# sources now in the private xcr-org/xcr-console tree (immutable/ and core/) plus
+# sources now in the private xcr-org/xcr-console tree (protocol/ and core/) plus
 # xcr-org/xcr-gateway, and publishes static assets to Cloudflare Workers.
 #
 # Every repository in the organisation is private. Anonymous git clone and the default
@@ -40,15 +40,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout xcr-web
+      - name: Checkout xcr-websites
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          path: xcr-web
+          path: xcr-websites
           fetch-depth: 0
           persist-credentials: false
 
       - name: No commit is authored by an AI agent identity
-        working-directory: xcr-web
+        working-directory: xcr-websites
         env:
           BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -118,9 +118,9 @@ jobs:
 
       - name: Check dev-site generated blocks, crate counts & HTML lints
         if: steps.org.outputs.ready == 'true'
-        working-directory: xcr-web
+        working-directory: xcr-websites
         env:
-          XCR_PROTOCOL_DIR: ../xcr-console/immutable
+          XCR_PROTOCOL_DIR: ../xcr-console/protocol
           XCR_CORE_DIR: ../xcr-console/core
           XCR_GATEWAY_DIR: ../xcr-gateway
         run: |
@@ -134,7 +134,7 @@ jobs:
       # pages differ.
       - name: Check xcr-credits.org pages match the document library
         if: steps.org.outputs.ready == 'true'
-        working-directory: xcr-web
+        working-directory: xcr-websites
         env:
           XCR_CORE_DIR: ../xcr-console/core
           XCR_ORG_DOCS: ../org-docs
@@ -148,6 +148,7 @@ jobs:
           fi
 
   publish:
+    needs: [verify-dev-reference]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:

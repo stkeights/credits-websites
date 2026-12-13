@@ -33,7 +33,7 @@
 // ============================================================================================== //
 
 // xcr-credits.net explorer: search results and aggregate network totals (zero device listings).
-import { classify, inspect, LOOKUPS_AVAILABLE } from "./data.js";
+import { classify, inspect, LOOKUPS_AVAILABLE, networkSubject, networkObject } from "./data.js";
 import { $, el, icon, fill, showTileWhen, fmtInt, fmtAmount, amountNodes, renderHealth, hashNode, startLive, startCountdown, statusChip, utc, ago, longDate, plainRow, privateValue } from "./ui.js";
 
 const params = new URLSearchParams(location.search);
@@ -74,12 +74,12 @@ function renderEpoch(n, s) {
   document.title = `Epoch ${fmtInt(n)} · Credits Explorer`;
   if (s.epoch === null) {
     show(resultCard(`Epoch ${fmtInt(n)}`, statusChip("down", "Offline"),
-      el("p", {}, "The practice network isn't answering right now, so the explorer can't check which epoch has been reached.")));
+      el("p", {}, `${networkSubject(s)} isn't answering right now, so the explorer can't check which epoch has been reached.`)));
     return;
   }
   if (n > s.epoch) {
     show(resultCard(`Epoch ${fmtInt(n)}`, statusChip("warn", "Not reached yet"),
-      el("p", {}, `The practice network is at epoch ${fmtInt(s.epoch)}, so epoch ${fmtInt(n)} hasn't happened yet.`),
+      el("p", {}, `${networkSubject(s)} is at epoch ${fmtInt(s.epoch)}, so epoch ${fmtInt(n)} hasn't happened yet.`),
       el("a", { href: `?q=${s.epoch}` }, `See the latest epoch, ${fmtInt(s.epoch)}`)));
     return;
   }
@@ -144,7 +144,7 @@ async function renderLookup(kind, value) {
     show(resultCard(noun, statusChip("warn", "Not available yet"),
       rows([["magnifying-glass", "You searched for", el("span", { class: "hash" }, value)]]),
       banner("warning", "info", `${noun} lookups aren't open yet`,
-        "They need a public gateway connection to the practice network. This site shows aggregate network totals for now.",
+        `They need a public gateway connection to ${networkObject(lastSnapshot)}. This site shows aggregate network totals for now.`,
         "To check a payment or balance today, open it in the Credits app.")));
     return;
   }
@@ -152,7 +152,7 @@ async function renderLookup(kind, value) {
     const d = await inspect(value);
     if (!d.found) {
       show(resultCard(noun, statusChip("warn", "Not found"),
-        el("p", {}, `Nothing on the practice network matches ${value}.`),
+        el("p", {}, `Nothing on ${networkObject(lastSnapshot)} matches ${value}.`),
         el("p", { class: "muted" }, "Check it was copied in full. A payment sent seconds ago may still be finalising; try again shortly.")));
     } else if (d.type === "account") {
       renderAccount(d);

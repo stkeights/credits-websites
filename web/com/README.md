@@ -49,7 +49,7 @@ comment at the top of `build.pl` lists them all. The footer text is in `build.pl
 an absolute path; with a relative one it reports links to page sections as broken. The deploy
 script leaves `src/` and `tools/` out.
 
-Only claim what's on `main`: check the app code (`xcr-client-shared`, `xcr-desktop`) and the documents in
+Only claim what's on `main`: check the app code (`xcr-ui`, `xcr-mobile`, `xcr-desktop`) and the documents in
 `xcr-core/docs/` before naming a feature. A feature that exists only in `xcr-cli` or the SDK is not
 an app feature.
 
@@ -69,7 +69,7 @@ bar, so they are the top 1704 rows. Review sheets are anchored to the bottom of 
 come from a phone-height render instead (`review` is `tests/snapshots/review_*.png`; `cancel` is
 the lower 1704 rows of the cancellable review rendered 1500 points tall, where the whole sheet
 shows). Render them again whenever the app's look changes; all 28 were last checked against
-`xcr-client-shared` main on 2026-12-04.
+`xcr-mobile` / `xcr-ui` main on 2026-12-04.
 
 ## App links (`/pay/` and `.well-known/`)
 

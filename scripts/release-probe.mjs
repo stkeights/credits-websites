@@ -3,7 +3,7 @@
 //
 //   node scripts/release-probe.mjs
 //
-// from the xcr-web root.
+// from the xcr-websites root.
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -30,14 +30,14 @@ function hex(chars) {
 function classifyIs(raw, kind, value) {
   const got = classify(raw);
   if (got.kind !== kind || got.value !== value) {
-    fail(`xcr-web.classify ${JSON.stringify(raw)} was ${got.kind} ${JSON.stringify(got.value)}, wanted ${kind} ${JSON.stringify(value)}`);
+    fail(`xcr-websites.classify ${JSON.stringify(raw)} was ${got.kind} ${JSON.stringify(got.value)}, wanted ${kind} ${JSON.stringify(value)}`);
   }
 }
 
 function healthIs(snapshot, level, word) {
   const got = health(snapshot);
   if (got.level !== level || got.word !== word) {
-    fail(`xcr-web.health ${JSON.stringify(snapshot)} was ${got.level} ${got.word}, wanted ${level} ${word}`);
+    fail(`xcr-websites.health ${JSON.stringify(snapshot)} was ${got.level} ${got.word}, wanted ${level} ${word}`);
   }
 }
 
@@ -46,21 +46,21 @@ function accepted(fragment, kind, bits) {
   try {
     got = pay.parse(fragment);
   } catch (e) {
-    fail(`xcr-web.pay accepted ${JSON.stringify(fragment)} was refused ${e && e.kind ? e.kind : e}`);
+    fail(`xcr-websites.pay accepted ${JSON.stringify(fragment)} was refused ${e && e.kind ? e.kind : e}`);
     return;
   }
   if (got.kind !== kind || got.bits !== bits) {
-    fail(`xcr-web.pay ${JSON.stringify(fragment)} was ${got.kind} bits=${got.bits}, wanted ${kind} bits=${bits}`);
+    fail(`xcr-websites.pay ${JSON.stringify(fragment)} was ${got.kind} bits=${got.bits}, wanted ${kind} bits=${bits}`);
   }
 }
 
 function refused(fragment, kind) {
   try {
     pay.parse(fragment);
-    fail(`xcr-web.pay refused ${JSON.stringify(fragment)} was accepted`);
+    fail(`xcr-websites.pay refused ${JSON.stringify(fragment)} was accepted`);
   } catch (e) {
     if (!e || e.kind !== kind) {
-      fail(`xcr-web.pay ${JSON.stringify(fragment)} was ${e && e.kind ? e.kind : e}, wanted ${kind}`);
+      fail(`xcr-websites.pay ${JSON.stringify(fragment)} was ${e && e.kind ? e.kind : e}, wanted ${kind}`);
     }
   }
 }
@@ -90,10 +90,14 @@ healthIs({ online: false, ageSeconds: 0, synced: true }, "down", "Offline");
 healthIs({ online: true, ageSeconds: STALE_AFTER_S, synced: true }, "ok", "Healthy");
 healthIs({ online: true, ageSeconds: STALE_AFTER_S + 1, synced: true }, "warn", "Out of date");
 healthIs({ online: true, ageSeconds: 0, synced: false }, "warn", "Syncing");
+const mainnetDown = health({ online: false, ageSeconds: 0, synced: true, network: "xcr-mainnet-2027" });
+if (!/mainnet/i.test(mainnetDown.answer) || /practice network/i.test(mainnetDown.answer)) {
+  fail(`xcr-websites.health mainnet label did not adapt: ${JSON.stringify(mainnetDown)}`);
+}
 
 const closed = await inspect("address:" + hex(6));
 if (!closed || closed.available !== false) {
-  fail(`xcr-web.inspect a closed lookup was ${JSON.stringify(closed)}`);
+  fail(`xcr-websites.inspect a closed lookup was ${JSON.stringify(closed)}`);
 }
 
 const pub = "xcr:" + addr64;
@@ -104,6 +108,9 @@ accepted(pub + "?chips=1", "Public address", 10000n);
 accepted(pub + "?amount=0.000001", "Public address", 1n);
 accepted("xcr:address:" + hex(12), "Public address", null);
 accepted("xcr:address:" + hex(72), "Public address", null);
+accepted("xcr:address/private:" + addr64, "Private address", null);
+accepted("xcr:address/private:" + addr64 + "?amount=2.5", "Private address", 2500000n);
+accepted(encodeURIComponent("xcr:address/private:" + addr64 + "?amount=1"), "Private address", 1000000n);
 accepted("xcr:xcrsid1_" + addr64, "Private address (short code)", null);
 accepted("xcr:@ab", "Handle: paid privately when possible", null);
 accepted("xcr:name.xcr", "Handle: paid privately when possible", null);
@@ -112,10 +119,15 @@ accepted("xcr:$pay.example", "Domain handle: paid privately", null);
 accepted(pub + "?note=" + "n".repeat(64), "Public address", null);
 accepted(encodeURIComponent(pub + "?amount=1"), "Public address", 1000000n);
 
-refused("xcr:address/private:" + addr64, "recipient");
 refused("xcr:address:" + hex(11), "recipient");
 refused("xcr:address:" + hex(73), "recipient");
 refused("xcr:address/private:" + hex(63), "recipient");
+refused("xcr:address/private:short", "recipient");
+refused("xcr:foo/bar", "recipient");
+refused("xcr:address/private/" + addr64, "recipient");
+refused("xcr:address/private:" + addr64 + "/extra", "recipient");
+refused("xcr:../" + addr64, "recipient");
+refused("xcr:foo\\bar", "recipient");
 refused("xcr:xcrsid1_" + hex(63), "recipient");
 refused("xcr:@", "recipient");
 refused("hello", "none");
@@ -144,7 +156,7 @@ try {
     { cwd: root, encoding: "utf8" }
   );
   if (compile.status !== 0) {
-    fail(`xcr-web.org the builder did not compile:\n${compile.stderr || compile.stdout}`);
+    fail(`xcr-websites.org the builder did not compile:\n${compile.stderr || compile.stdout}`);
   } else {
     const exe = join(out, process.platform === "win32" ? "build.exe" : "build");
     const env = { ...process.env };
@@ -156,7 +168,7 @@ try {
     });
     org = (run.stdout || "") + (run.stderr || "");
     if (run.status !== 0) {
-      fail(`xcr-web.org the builder probe failed:\n${org}`);
+      fail(`xcr-websites.org the builder probe failed:\n${org}`);
     }
   }
 } finally {
@@ -164,12 +176,12 @@ try {
 }
 
 const lines = [
-  "component xcr-web classify pay health inspect org-builder",
-  "xcr-web.classify empty_handle_address_epoch_transaction_accepted invalid_refused",
-  "xcr-web.pay request_accepted cash_long_damaged_hidden_recipient_refused",
-  "xcr-web.health offline_refused fresh_accepted stale_and_syncing_warned",
-  "xcr-web.inspect closed_lookup_refused",
-  "xcr-web.org upgrades_accepted missing_source_refused",
+  "component xcr-websites classify pay health inspect org-builder",
+  "xcr-websites.classify empty_handle_address_epoch_transaction_accepted invalid_refused",
+  "xcr-websites.pay request_accepted cash_long_damaged_hidden_recipient_refused",
+  "xcr-websites.health offline_refused fresh_accepted stale_and_syncing_warned",
+  "xcr-websites.inspect closed_lookup_refused",
+  "xcr-websites.org upgrades_accepted missing_source_refused",
 ];
 
 if (failures.length > 0) {

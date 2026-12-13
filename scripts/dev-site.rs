@@ -36,7 +36,7 @@
 //! `web/` for local previews. One file, standard library only, no network.
 //!
 //! From the repository root (with `xcr-protocol`, `xcr-core` and `xcr-gateway` checked out
-//! alongside `xcr-web`, or `XCR_PROTOCOL_DIR`, `XCR_CORE_DIR` and `XCR_GATEWAY_DIR` set; a
+//! alongside `xcr-websites`, or `XCR_PROTOCOL_DIR`, `XCR_CORE_DIR` and `XCR_GATEWAY_DIR` set; a
 //! checkout still named `xcr-immutable`, or `XCR_IMMUTABLE_DIR`, is found too). Crates and files
 //! renamed in the naming pass are looked up under their current name first and their legacy
 //! name second (`CRATE_RENAMES`), so the site builds against checkouts from either side:
@@ -604,7 +604,7 @@ const HTTP_DOCS: &[(&str, &str, &str)] = &[
     ("GET", "/embed/xcr-checkout.js", "The pay button script. Put it on a page with a <code>.xcr-pay-button</code> element."),
     ("GET", "/api/invoice-uri", "A payment request to this wallet: <code>{\"uri\",\"invoice\"}</code>. An invoice on the public address needs the shop's signed checkout intent (<code>invoice</code>, <code>amount_bits</code>, <code>expires</code>, <code>sig</code>; <a href=\"../accept-payments/#pay-buttons\">pay buttons</a>): <code>403</code> if it is missing, altered or expired, <code>409</code> if the invoice is already open at another price. The wallet address takes <code>amount</code> instead. <code>cover=1</code> offers to pay the customer's network fee."),
     ("GET", "/api/qr.svg", "A QR code (SVG) for <code>data</code>, or for this wallet's receiving code if it's left out."),
-    ("GET", "/api/checkout-status", "Whether a payment for the reference <code>inv</code> has arrived (its memo is the reference, or starts with it and <code>: </code>): <code>{\"paid\":true,\"amount\",\"memo\"}</code> or <code>{\"paid\":false}</code>. It is paid only once what arrived reaches the invoice's signed price; the page passes the same checkout intent, so an invoice is still known after the gateway restarts."),
+    ("GET", "/api/checkout-status", "Whether a payment for the reference <code>inv</code> has arrived (its memo is the reference, or starts with it and <code>: </code>): <code>{\"paid\":true,\"amount\",\"invoice\"}</code> or <code>{\"paid\":false}</code>. It is paid only once what arrived reaches the invoice's signed price; the page passes the same checkout intent, so an invoice is still known after the gateway restarts."),
     ("GET", "/api/pay-button", "A pay button (<code>xcr-pay-button-v1</code> JSON) that pays <code>amount</code> to this shop's wallet with <code>label</code> as the note, plus a 1.00 XCR tip choice. On the public <code>--http</code> address <code>?to=</code> is refused with <code>403</code> so nobody can rewrite where your pay button sends money; the loopback wallet address accepts <code>to</code>."),
     ("GET", "/.well-known/xcr-pay.json", "This wallet's receiving address, so wallets can pay <code>user@your-host</code>."),
     ("POST", "/rpc", "JSON-RPC 2.0, on the loopback wallet address (<code>--wallet-http</code>) only, authenticated with <code>Authorization: Bearer &lt;operator-token&gt;</code>. See the methods above."),
@@ -765,7 +765,7 @@ const CRATE_RENAMES: &[(&str, &str)] = &[
     ("xcr-wal-store", "xcr-storage"),
     ("xcr-ledger-executor", "xcr-node-ledger"),
     ("xcr-self-update", "xcr-node-update-daemon"),
-    // xcr-operator-keys (formerly xcr-keys)
+    // xcr-keys (crate directory xcr-operator-keys)
     ("xcr-operator-keys", "xcr-keys"),
 ];
 
@@ -786,7 +786,7 @@ const CRATE_SPLITS: &[(&str, &str)] = &[
 /// The 5 workspace crates of the xcr-gateway repository.
 const GATEWAY_CRATES: &[&str] = &["xcr-gateway", "xcr-http-kit", "xcr-http402", "xcr-merchant-pos", "xcr-tx-broadcaster"];
 
-/// The crates of the xcr-client-shared repository (formerly xcr-ui).
+/// The crates of the xcr-ui / xcr-mobile repositories (formerly xcr-client-shared).
 const CLIENT_SHARED_CRATES: &[&str] = &["xcr-ui", "xcr-mobile", "xcr-multichain"];
 
 /// The 6 workspace crates of the xcr-console repository.
@@ -849,32 +849,41 @@ fn protocol_root() -> PathBuf {
     PathBuf::from("../xcr-protocol")
 }
 
-/// The xcr-client-shared checkout (formerly xcr-ui).
+/// The xcr-ui checkout (falling back to legacy xcr-client-shared).
 fn client_shared_root() -> PathBuf {
-    if let Some(p) = env_dir("XCR_CLIENT_SHARED_DIR").or_else(|| env_dir("XCR_UI_DIR")) {
+    if let Some(p) = env_dir("XCR_UI_DIR").or_else(|| env_dir("XCR_CLIENT_SHARED_DIR")) {
         return p;
     }
-    for cand in ["../xcr-client-shared", "../xcr-ui"] {
+    for cand in ["../xcr-ui", "../xcr-client-shared"] {
         let p = PathBuf::from(cand);
         if p.join("crates/xcr-ui/Cargo.toml").exists() {
             return p;
         }
     }
-    PathBuf::from("../xcr-client-shared")
+    PathBuf::from("../xcr-ui")
 }
 
-/// The xcr-operator-keys checkout (formerly xcr-keys).
-fn operator_keys_root() -> PathBuf {
-    if let Some(p) = env_dir("XCR_OPERATOR_KEYS_DIR").or_else(|| env_dir("XCR_KEYS_DIR")) {
+/// The xcr-mobile checkout (falling back to xcr-ui / legacy xcr-client-shared).
+fn mobile_root() -> PathBuf {
+    if let Some(p) = env_dir("XCR_MOBILE_DIR") {
         return p;
     }
-    for cand in ["../xcr-operator-keys", "../xcr-keys"] {
+    let p = PathBuf::from("../xcr-mobile");
+    if p.exists() { p } else { client_shared_root() }
+}
+
+/// The xcr-keys checkout (falling back to legacy xcr-operator-keys).
+fn operator_keys_root() -> PathBuf {
+    if let Some(p) = env_dir("XCR_KEYS_DIR").or_else(|| env_dir("XCR_OPERATOR_KEYS_DIR")) {
+        return p;
+    }
+    for cand in ["../xcr-keys", "../xcr-operator-keys"] {
         let p = PathBuf::from(cand);
         if p.join("Cargo.toml").exists() {
             return p;
         }
     }
-    PathBuf::from("../xcr-operator-keys")
+    PathBuf::from("../xcr-keys")
 }
 
 /// The xcr-console checkout, falling back to xcr-tui when transitioning.
@@ -977,6 +986,11 @@ fn resolve_source_path(path: &str) -> PathBuf {
             places.push(gateway_root().join("crates/xcr-explorer").join(tail));
         } else if GATEWAY_CRATES.contains(&name) {
             places.push(gateway_root().join("crates").join(name).join(tail));
+        } else if name == "xcr-mobile" {
+            let mob = mobile_root();
+            places.push(mob.join("crates/xcr-mobile").join(tail));
+            places.push(mob.join(tail));
+            places.push(client_shared_root().join("crates/xcr-mobile").join(tail));
         } else if CLIENT_SHARED_CRATES.contains(&name) {
             places.push(client_shared_root().join("crates").join(name).join(tail));
         } else if CONSOLE_CRATES.contains(&name) {
@@ -1102,8 +1116,8 @@ fn crate_count_errors(core_n: usize) -> Vec<String> {
                 ("xcr-gateway", gw_n)
             } else if qualifier == "console" || after_repo.contains("xcr-console") {
                 ("xcr-console", console_n)
-            } else if after_repo.contains("xcr-client-shared") || after_repo.contains("xcr-ui") {
-                ("xcr-client-shared", shared_n)
+            } else if after_repo.contains("xcr-ui") || after_repo.contains("xcr-client-shared") {
+                ("xcr-ui", shared_n)
             } else if matches!(words.get(i + 1), Some(&"across")) {
                 continue;
             } else {
@@ -1829,7 +1843,7 @@ fn gen_http(search: &mut Vec<SearchEntry>) -> String {
         .collect();
     let _ = writeln!(
         html,
-        "<p>The gateway also serves its own wallet page at <code>GET /</code> and these endpoints for it. They aren't an integration API and may change: {}.</p>",
+        "<p><code>xcr-web-wallet</code> (the loopback browser wallet UI, separate from headless <code>xcr-gateway</code>) serves the wallet page at <code>GET /</code>, <code>/micropass</code>, and these internal endpoints for it. They aren't an integration API and may change: {}.</p>",
         others.into_iter().filter(|x| x != "<code>GET&nbsp;/</code>").collect::<Vec<_>>().join(", ")
     );
     html
@@ -2646,7 +2660,7 @@ fn gen_head(prefix: &str, title: &str, description: &str) -> String {
     format!(
         r#"<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>{}</title>
@@ -2860,16 +2874,16 @@ fn paragraph_after(page: &str, from: usize) -> String {
 
 fn build(check_only: bool) {
     if !Path::new("web/dev").exists() {
-        die("run this from the xcr-web repository root");
+        die("run this from the xcr-websites repository root");
     }
     if !is_protocol_root(&protocol_root()) {
-        die("can't find xcr-protocol sources; set XCR_PROTOCOL_DIR (or XCR_IMMUTABLE_DIR) or clone xcr-protocol alongside xcr-web");
+        die("can't find xcr-protocol sources; set XCR_PROTOCOL_DIR (or XCR_IMMUTABLE_DIR) or clone xcr-protocol alongside xcr-websites");
     }
     if !resolve_source_path("crates/xcr-cli/src/main.rs").exists() {
-        die("can't find xcr-core sources; set XCR_CORE_DIR or clone xcr-core alongside xcr-web");
+        die("can't find xcr-core sources; set XCR_CORE_DIR or clone xcr-core alongside xcr-websites");
     }
     if !resolve_source_path("crates/xcr-http-kit/src/jsonrpc.rs").exists() {
-        die("can't find xcr-gateway sources; set XCR_GATEWAY_DIR or clone xcr-gateway alongside xcr-web");
+        die("can't find xcr-gateway sources; set XCR_GATEWAY_DIR or clone xcr-gateway alongside xcr-websites");
     }
     let mut search: Vec<SearchEntry> = Vec::new();
     let cli = parse_cli();
@@ -3248,6 +3262,8 @@ fn serve(port: u16) {
     if !root.join("dev/index.html").exists() {
         die("run this from the repository root");
     }
+    let canonical_root = fs::canonicalize(&root)
+        .unwrap_or_else(|e| die(&format!("canonicalize {}: {e}", root.display())));
     let listener = TcpListener::bind(("127.0.0.1", port)).unwrap_or_else(|e| die(&format!("bind: {e}")));
     println!("Serving web/ at http://127.0.0.1:{port}/dev/ (Ctrl+C to stop)");
     for stream in listener.incoming().flatten() {
@@ -3257,26 +3273,47 @@ fn serve(port: u16) {
         let req = String::from_utf8_lossy(&buf[..n]);
         let target = req.split_whitespace().nth(1).unwrap_or("/");
         let path = target.split(['?', '#']).next().unwrap_or("/");
-        let mut rel = String::new();
-        for seg in path.split('/') {
-            if seg.is_empty() || seg == "." || seg == ".." {
+        let decoded = path.replace("%20", " ");
+        if decoded.contains('\\') || decoded.contains(':') || decoded.contains('\0') {
+            let _ = stream.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            continue;
+        }
+        let mut parts: Vec<&str> = Vec::new();
+        let mut bad = false;
+        for seg in decoded.split('/') {
+            if seg.is_empty() || seg == "." {
                 continue;
             }
-            rel.push('/');
-            rel.push_str(seg);
+            if seg == ".." {
+                bad = true;
+                break;
+            }
+            parts.push(seg);
         }
-        let mut file = root.join(rel.trim_start_matches('/'));
+        if bad {
+            let _ = stream.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            continue;
+        }
+        let mut file = canonical_root.clone();
+        for seg in &parts {
+            file.push(seg);
+        }
         if file.is_dir() {
             if !path.ends_with('/') {
-                let loc = format!("{path}/");
-                let _ = write!(stream, "HTTP/1.1 301 Moved Permanently\r\nLocation: {loc}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                if fs::canonicalize(&file).is_ok_and(|c| c.starts_with(&canonical_root)) {
+                    let loc = format!("/{}/", parts.join("/"));
+                    let _ = write!(stream, "HTTP/1.1 301 Moved Permanently\r\nLocation: {loc}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                } else {
+                    let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\nContent-Length: 9\r\nConnection: close\r\n\r\nNot found");
+                }
                 continue;
             }
             file = file.join("index.html");
         }
-        let (status, body, ctype) = match fs::read(&file) {
-            Ok(b) => {
-                let ext = file.extension().and_then(|e| e.to_str()).unwrap_or("");
+        let resolved = fs::canonicalize(&file).ok().filter(|c| c.starts_with(&canonical_root));
+        let (status, body, ctype) = match resolved.and_then(|c| fs::read(&c).ok().map(|b| (c, b))) {
+            Some((c, b)) => {
+                let ext = c.extension().and_then(|e| e.to_str()).unwrap_or("");
                 let ct = match ext {
                     "html" => "text/html; charset=utf-8",
                     "css" => "text/css; charset=utf-8",
@@ -3291,9 +3328,9 @@ fn serve(port: u16) {
                 };
                 ("200 OK", b, ct)
             }
-            Err(_) => ("404 Not Found", b"Not found".to_vec(), "text/plain"),
+            None => ("404 Not Found", b"Not found".to_vec(), "text/plain"),
         };
-        let csp = "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+        let csp = "default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
         let _ = write!(
             stream,
             "HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nContent-Security-Policy: {csp}\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",

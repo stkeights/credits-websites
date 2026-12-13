@@ -34,12 +34,12 @@
 
 // xcr-credits.net: the one place the site gets aggregate network data from.
 //
-// Reads the periodic network-only snapshot published by `xcr-gateway --snapshot` as explorer.json
+// Reads the periodic network-only snapshot published by `xcr-explorer --snapshot` as explorer.json
 // on the `explorer-data` branch (carrying strictly aggregate network and ledger totals, with no
 // individual device listings, regions, or private transaction amounts).
 
 const GATEWAY = null;
-const SNAPSHOT_URL = "https://raw.githubusercontent.com/xcr-org/xcr-gateway/explorer-data/explorer.json";
+const SNAPSHOT_URL = "https://raw.githubusercontent.com/xcr-org/xcr-explorer/explorer-data/explorer.json";
 
 /** Seconds after which a snapshot counts as out of date (tolerates GitHub Actions cron jitter). */
 export const STALE_AFTER_S = 2 * 60 * 60;
@@ -102,17 +102,42 @@ function normalise(d) {
   };
 }
 
+export function isMainnet(s) {
+  const id = String(s?.network ?? "").toLowerCase();
+  return id === "xcr-mainnet-2027" || id.includes("mainnet");
+}
+
+/** Human-readable network label derived from the snapshot's chain domain (`xcr-mainnet-2027` vs testnet). */
+export function networkLabel(s) {
+  const id = String(s?.network ?? "").toLowerCase();
+  if (id === "xcr-mainnet-2027" || id.includes("mainnet")) return "Credits mainnet";
+  if (id.includes("devnet")) return "local devnet";
+  return "practice network";
+}
+
+/** Sentence-subject network phrasing ("Credits mainnet" vs "The practice network"). */
+export function networkSubject(s) {
+  return isMainnet(s) ? "Credits mainnet" : `The ${networkLabel(s)}`;
+}
+
+/** Prepositional-object network phrasing ("Credits mainnet" vs "the practice network"). */
+export function networkObject(s) {
+  return isMainnet(s) ? "Credits mainnet" : `the ${networkLabel(s)}`;
+}
+
 /**
  * Overall network health, in plain words, from a normalised snapshot.
  * level: "ok" | "warn" | "down"
  */
 export function health(s) {
+  const subj = networkSubject(s);
+  const obj = networkObject(s);
   if (!s.online) {
     return {
       level: "down",
       word: "Offline",
-      answer: "No. The practice network isn't answering right now.",
-      title: "The practice network is offline",
+      answer: `No. ${subj} isn't answering right now.`,
+      title: `${subj} is offline`,
       detail: "The last network snapshot received no response from the mesh.",
     };
   }
@@ -129,16 +154,16 @@ export function health(s) {
     return {
       level: "ok",
       word: "Healthy",
-      answer: "Yes. The network is online and confirming payments.",
-      title: "The network is online and in sync",
+      answer: `Yes. ${subj} is online and confirming payments.`,
+      title: `${subj} is online and in sync`,
       detail: "Nodes agree on the latest epoch and ledger state root.",
     };
   }
   return {
     level: "warn",
     word: "Syncing",
-    answer: "Online, catching up on the latest epoch.",
-    title: "The network is online and catching up",
+    answer: `Online, catching up on the latest epoch on ${obj}.`,
+    title: `${subj} is online and catching up`,
     detail: "Nodes are synchronising the latest epoch transition.",
   };
 }

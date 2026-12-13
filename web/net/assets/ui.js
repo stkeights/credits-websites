@@ -34,7 +34,7 @@
 
 // xcr-credits.net: shared helpers for the live pages. Pages mark the places live data goes with
 // data-live="<name>"; everything here fills those in, so the markup stays in the HTML.
-import { snapshot, health, REFRESH_MS } from "./data.js";
+import { snapshot, health, isMainnet, REFRESH_MS } from "./data.js";
 
 const SPRITE = new URL("icons.svg", import.meta.url).pathname;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -135,6 +135,20 @@ export function renderHealth(s) {
     }
     box.removeAttribute("aria-busy");
   }
+  const mainnet = isMainnet(s);
+  for (const chip of $$("[data-network-chip]")) {
+    const ic = chip.dataset.networkIcon || "flag-banner";
+    const text = mainnet
+      ? (chip.dataset.mainnetText || "Mainnet")
+      : (chip.dataset.testnetText || "Practice network");
+    if (!chip.classList.contains("on-gradient")) {
+      chip.classList.remove("warning", "success");
+      chip.classList.add(mainnet ? "success" : "warning");
+    }
+    chip.replaceChildren(icon(ic, "i i-sm"), text);
+  }
+  fill("tx-note", mainnet ? "On Credits mainnet" : "On the practice network");
+  fill("supply-note", mainnet ? "Live XCR in circulation" : "Test XCR, not real money");
   fill("health-title", h.title);
   fill("health-detail", h.detail);
   fill("health-answer", h.answer);

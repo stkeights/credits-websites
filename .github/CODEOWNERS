@@ -1,4 +1,4 @@
-# Code owners for xcr-web. See xcr-core docs/GOVERNANCE.md §4 and §10.
+# Code owners for xcr-websites. See xcr-org/.github docs/GOVERNANCE.md §4 and §10.
 #
 # GitHub requests a review from these owners on every pull request. The approval becomes
 # mandatory only once "Require review from Code Owners" is switched on in the branch ruleset,
