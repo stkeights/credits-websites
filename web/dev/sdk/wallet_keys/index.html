@@ -137,6 +137,11 @@
 <pre class="sig"><code>pub fn network_seed(master_seed: &amp;[u8; 32], network: NetworkProfile) -&gt; [u8; 32]</code></pre>
 <p>The seed a wallet uses on <code>network</code>: every key it signs or receives with there comes from this, never from the master seed directly. So one recovery phrase gives different keys and addresses on mainnet, the practice network and a local devnet, and a payment signed on one network can never be replayed on another (signed messages don't name the network; the keys that sign them do).</p>
 </article>
+<article class="ref-item" id="network_seed_zeroizing">
+<h3><code>xcr_sdk::wallet_keys::network_seed_zeroizing</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn network_seed_zeroizing(master_seed: &amp;[u8; 32], network: NetworkProfile) -&gt; ZeroizingSeed</code></pre>
+<p><code>network_seed</code> kept in a <code>ZeroizingSeed</code>, so the derived seed is wiped on drop.</p>
+</article>
 <article class="ref-item" id="sign_fast_transfer">
 <h3><code>xcr_sdk::sign_fast_transfer</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_fast_transfer(chain: &amp;ChainDomain, kp: &amp;mut Keypair, kind: &amp;TransactionKind) -&gt; (Hash32, Vec&lt;u8&gt;)</code></pre>

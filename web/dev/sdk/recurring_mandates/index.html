@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::recurring_mandates · Credits for developers</title>
+<meta name="description" content="Capped recurring pull mandates with per-period ceilings, total caps, and instant payer cancellation.">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../../shared/theme.js"></script>
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">recurring_mandates</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">recurring_mandates</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::recurring_mandates</code></h1>
+<p class="lead">Capped recurring pull mandates with per-period ceilings, total caps, and instant payer cancellation.</p>
+<p class="muted">Generated from <code>crates/xcr-contracts/src/recurring_mandates.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="RecurringMandateTerms">
+<h3><code>xcr_sdk::RecurringMandateTerms</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct RecurringMandateTerms</code></pre>
+<p>Immutable terms committed to by a payer when creating a recurring mandate.</p>
+<details class="members"><summary>Public fields and methods (11)</summary><ul>
+<li><code>pub payer: Address</code></li>
+<li><code>pub payer_pubkey: PublicKey</code></li>
+<li><code>pub payee: Address</code></li>
+<li><code>pub max_amount_per_period: Amount</code></li>
+<li><code>pub period_secs: u64</code></li>
+<li><code>pub expires_unix: u64</code></li>
+<li><code>pub undo_window_secs: u64</code></li>
+<li><code>pub deposit_bond: Amount</code></li>
+<li><code>pub fee: Amount</code></li>
+<li><code>pub salt: [u8; 16]</code></li>
+<li><code>pub fn id(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code><br><span class="muted">Deterministic mandate identifier committing to every term on <code>chain</code>.</span></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="create_mandate_digest">
+<h3><code>xcr_sdk::create_mandate_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn create_mandate_digest(chain: &amp;ChainDomain, terms: &amp;RecurringMandateTerms) -&gt; Hash32</code></pre>
+<p>Computes the domain-separated creation digest (<code>mandate_id</code>) signed by <code>terms.payer</code>.</p>
+</article>
+<article class="ref-item" id="sign_create_mandate">
+<h3><code>xcr_sdk::sign_create_mandate</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_create_mandate(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], payee: &amp;Address, max_amount_per_period: Amount, period_secs: u64, expires_unix: u64, undo_window_secs: u64, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;(RecurringMandateTerms, Hash32, Vec&lt;u8&gt;), &amp;'static str&gt;</code></pre>
+<p>Builds and signs a new recurring mandate as the payer account derived from <code>master_seed</code>.</p>
+</article>
+<article class="ref-item" id="pull_mandate_digest">
+<h3><code>xcr_sdk::pull_mandate_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn pull_mandate_digest(chain: &amp;ChainDomain, mandate_id: &amp;Hash32, payee: &amp;Address, amount: Amount, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>Computes the domain-separated pull digest (<code>pull_id</code>) signed by <code>payee</code>.</p>
+</article>
+<article class="ref-item" id="sign_pull_mandate">
+<h3><code>xcr_sdk::sign_pull_mandate</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_pull_mandate(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], mandate_id: &amp;Hash32, amount: Amount, fee: Amount, salt: [u8; 16]) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>Signs a recurring mandate pull (or matured-escrow settlement when <code>amount == Amount::ZERO</code>).</p>
+</article>
+<article class="ref-item" id="undo_or_cancel_mandate_digest">
+<h3><code>xcr_sdk::undo_or_cancel_mandate_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn undo_or_cancel_mandate_digest(chain: &amp;ChainDomain, mandate_id: &amp;Hash32, is_cancel: bool, payer: &amp;Address, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>Computes the domain-separated undo (<code>is_cancel = false</code>) or cancel (<code>is_cancel = true</code>) digest signed by <code>payer</code>.</p>
+</article>
+<article class="ref-item" id="sign_undo_or_cancel_mandate">
+<h3><code>xcr_sdk::sign_undo_or_cancel_mandate</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_undo_or_cancel_mandate(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], mandate_id: &amp;Hash32, is_cancel: bool, fee: Amount, salt: [u8; 16]) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>Signs a recurring mandate undo (<code>is_cancel = false</code>) or full cancellation (<code>is_cancel = true</code>).</p>
+</article>
+<article class="ref-item" id="verify_mandate_sig">
+<h3><code>xcr_sdk::verify_mandate_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_mandate_sig(pubkey: &amp;PublicKey, actor: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Stateless signature check for a non-rotated account over <code>digest</code>.</p>
+</article>
+<article class="ref-item" id="verify_mandate_sig_in">
+<h3><code>xcr_sdk::verify_mandate_sig_in</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_mandate_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, actor: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Verifies <code>signature_bytes</code> over <code>digest</code> against <code>actor</code>'s active authorized spend key in <code>keys</code>.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="MANDATE_DEPOSIT_BOND_BITS">
+<h3><code>xcr_sdk::MANDATE_DEPOSIT_BOND_BITS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MANDATE_DEPOSIT_BOND_BITS: u64</code></pre>
+<p>Refundable storage bond locked when creating a recurring mandate (<code>0.10 XCR</code> = <code>100,000 bits</code>).</p>
+</article>
+<article class="ref-item" id="MIN_MANDATE_PERIOD_SECS">
+<h3><code>xcr_sdk::MIN_MANDATE_PERIOD_SECS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MIN_MANDATE_PERIOD_SECS: u64</code></pre>
+<p>Shortest allowed recurring billing period (<code>60 seconds</code>).</p>
+</article>
+<article class="ref-item" id="MAX_MANDATE_PERIOD_SECS">
+<h3><code>xcr_sdk::MAX_MANDATE_PERIOD_SECS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_MANDATE_PERIOD_SECS: u64</code></pre>
+<p>Longest allowed recurring billing period (<code>366 days</code>).</p>
+</article>
+<article class="ref-item" id="MAX_MANDATE_UNDO_WINDOW_SECS">
+<h3><code>xcr_sdk::MAX_MANDATE_UNDO_WINDOW_SECS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_MANDATE_UNDO_WINDOW_SECS: u64</code></pre>
+<p>Longest allowed payer undo window on pulled installments (<code>7 days</code>).</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+      </div>
+      <div>
+        <h4>Credits sites</h4>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Trust</h4>
+        <ul>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

@@ -508,6 +508,7 @@ const SDK_MODULES: &[(&str, &str)] = &[
     ("fiat_indexed_pay", "Converting a local-currency amount to XCR and signing a payment priced in a local currency."),
     ("qr", "A QR code encoder, with SVG and terminal output."),
     ("recipient", "Strict parsing of whatever someone pastes as a recipient."),
+    ("recurring_mandates", "Capped recurring pull mandates with per-period ceilings, total caps, and instant payer cancellation."),
     ("reserves", "Private proof of reserves: show you hold at least what you owe customers, without showing any customer's balance."),
     ("restricted_keys", "Consensus-enforced poll-only and price-banded trade-only keys that can never withdraw funds."),
     ("seed_version", "Telling current seeds from guessable ones made by earlier builds."),
@@ -519,6 +520,7 @@ const SDK_MODULES: &[(&str, &str)] = &[
     ("vault_ledger", "The on-device Safety Vault ledger shared by Credits Desktop and Credits Mobile."),
     ("wallet_keys", "How a wallet's keys are derived from its seed."),
     ("wallet_notebook", "The wallet's private notebook on the device: contacts, paid addresses, envelopes and alert settings."),
+    ("watch_only", "Watch-only audit descriptors (<code>xcrwatch1:</code>): balance verification and stealth memo scanning with zero spend keys on disk."),
     ("wots_leaf_store", "Crash-safe storage for one-time signature keys, so none is ever used twice."),
 ];
 

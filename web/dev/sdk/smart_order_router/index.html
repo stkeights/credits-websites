@@ -131,7 +131,12 @@
 <article class="ref-item" id="quote_best_price_swap">
 <h3><code>xcr_sdk::quote_best_price_swap</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn quote_best_price_swap(pool: Option&lt;(u64, u64)&gt;, asks: impl IntoIterator&lt;Item = BookLevel&gt;, bids: impl IntoIterator&lt;Item = BookLevel&gt;, buy_asset: bool, amount_in: u64, slippage_bps: u64) -&gt; BestPriceQuote</code></pre>
-<p>Mirrors the on-chain <code>BestPriceSwap</code> contract: quotes the liquidity pool (<code>x * y = k</code>, 0.30% fee) and the limit orderbook and picks whichever pays out more.</p>
+<p>Quotes the standard <code>30 bps</code> (<code>0.30%</code>) pool and the limit order book, and picks whichever pays more.</p>
+</article>
+<article class="ref-item" id="quote_best_price_swap_tiers">
+<h3><code>xcr_sdk::smart_order_router::quote_best_price_swap_tiers</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn quote_best_price_swap_tiers(tiers: [Option&lt;(u64, u64)&gt;; 3], asks: impl IntoIterator&lt;Item = BookLevel&gt;, bids: impl IntoIterator&lt;Item = BookLevel&gt;, buy_asset: bool, amount_in: u64, slippage_bps: u64) -&gt; BestPriceQuote</code></pre>
+<p>Quotes a split across the canonical <code>5 / 30 / 100 bps</code> pools and the limit order book, and picks whichever pays more.</p>
 </article>
 <article class="ref-item" id="reference_mid_price">
 <h3><code>xcr_sdk::reference_mid_price</code> <span class="chip">fn</span></h3>

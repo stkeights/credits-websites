@@ -153,7 +153,7 @@
 <p>The pair of keys an updated version must be signed with.</p>
 <details class="members"><summary>Public fields and methods (15)</summary><ul>
 <li><code>pub fn new(classical_pubkey: [u8; 32], quantum_safe_key: PublicKey) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>None</code> unless <code>classical_pubkey</code> is a valid curve point and <code>quantum_safe_key</code> is a hybrid key or a multisig of hybrid keys.</span></li>
-<li><code>pub fn official() -&gt; Self</code><br><span class="muted">The authority compiled into this build.</span></li>
+<li><code>pub fn official() -&gt; Self</code><br><span class="muted">The authority compiled into this build. An empty release-key field keeps the launch key and leaves the quantum-safe half absent.</span></li>
 <li><code>pub fn single_signer(master_seed: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">The authority of a single signer holding <code>master_seed</code>.</span></li>
 <li><code>pub fn threshold(classical_pubkey: [u8; 32], policy: &amp;MultisigPolicy) -&gt; Option&lt;Self&gt;</code><br><span class="muted">The authority of a <code>k</code>-of-<code>n</code> policy, with <code>classical_pubkey</code> for the classical signature. <code>None</code> if the policy asks for more than <code>MAX_RELEASE_POLICY_THRESHOLD</code> signatures.</span></li>
 <li><code>pub fn from_hex(classical_pubkey_hex: &amp;str, authority_key_hex: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses the two pinned values: 64 hex for the classical key, 66 hex for the quantum-safe key (scheme byte, then commitment).</span></li>
@@ -162,9 +162,9 @@
 <li><code>pub const fn commitment(&amp;self) -&gt; &amp;[u8; 32]</code><br><span class="muted">The 32-byte commitment of the quantum-safe key, which signed digests bind to.</span></li>
 <li><code>pub fn is_threshold(&amp;self) -&gt; bool</code><br><span class="muted"><code>true</code> when the quantum-safe key is a <code>k</code>-of-<code>n</code> policy.</span></li>
 <li><code>pub fn is_pinned(&amp;self) -&gt; bool</code><br><span class="muted"><code>true</code> once a real quantum-safe key is pinned: the all-zero commitment is the placeholder that stands in until the key ceremony (<code>docs/KEY_CEREMONY.md</code>).</span></li>
-<li><code>pub fn is_mainnet_ready(&amp;self) -&gt; bool</code><br><span class="muted"><code>true</code> when Mainnet may trust this authority: pinned, and a <code>k</code>-of-<code>n</code> policy. A Mainnet updater or installer never accepts a release from a single key or the placeholder.</span></li>
+<li><code>pub fn is_mainnet_ready(&amp;self) -&gt; bool</code><br><span class="muted"><code>true</code> when Mainnet may trust this authority.</span></li>
 <li><code>pub fn classical_pubkey_hex(&amp;self) -&gt; String</code></li>
-<li><code>pub fn authority_key_hex(&amp;self) -&gt; String</code><br><span class="muted">The quantum-safe key as pinned in <code>OFFICIAL_RELEASE_AUTHORITY_KEY_HEX</code>.</span></li>
+<li><code>pub fn authority_key_hex(&amp;self) -&gt; String</code><br><span class="muted">The quantum-safe key as pinned in <code>OFFICIAL_RELEASE_AUTHORITY_KEY_HEX</code>. Empty when that field is empty.</span></li>
 <li><code>pub fn verify_classical(&amp;self, message: &amp;[u8], sig64: &amp;[u8; 64]) -&gt; bool</code><br><span class="muted">Checks the classical signature over <code>message</code>.</span></li>
 <li><code>pub fn verify_quantum_safe(&amp;self, message: &amp;[u8], signature: &amp;[u8]) -&gt; bool</code><br><span class="muted">Checks an encoded quantum-safe signature over <code>message</code>. The signature must carry its own key material (a hybrid key bundle, or the policy and member bundles), and that material must hash to this authority's commitment.</span></li>
 </ul></details>
@@ -258,12 +258,12 @@
 <article class="ref-item" id="OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX">
 <h3><code>xcr_sdk::OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX: &amp;str</code></pre>
-<p>The pinned authentication key (64 hex). The field in code is <code>classical_pubkey</code>.</p>
+<p>The Curve25519 half of the launch key from <code>xcr-operator-keys launch-key</code> (64 hex).</p>
 </article>
 <article class="ref-item" id="OFFICIAL_RELEASE_AUTHORITY_KEY_HEX">
 <h3><code>xcr_sdk::OFFICIAL_RELEASE_AUTHORITY_KEY_HEX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const OFFICIAL_RELEASE_AUTHORITY_KEY_HEX: &amp;str</code></pre>
-<p>The release key (66 hex). The keyholders make it from their authentication keys. It starts with <code>05</code> when they made it together, or <code>04</code> when it is still a single authentication key.</p>
+<p>The quantum-safe half of the same <code>xcr-operator-keys launch-key</code> line (66 hex). Empty until that half is copied here. A later <code>k</code>-of-<code>n</code> release key starts with <code>05</code>.</p>
 </article>
 <article class="ref-item" id="MAX_RELEASE_POLICY_THRESHOLD">
 <h3><code>xcr_sdk::MAX_RELEASE_POLICY_THRESHOLD</code> <span class="chip">const</span></h3>

@@ -68,6 +68,7 @@
     <ul class="toc">
       <li><a href="#main" aria-current="page">amm_pools</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
@@ -86,10 +87,30 @@
 <p class="lead">Liquidity pools: adding and removing liquidity and constant-product swaps.</p>
 <p class="muted">Generated from <code>crates/xcr-contracts/src/amm_pools.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="is_canonical_pool_fee_tier">
+<h3><code>xcr_sdk::is_canonical_pool_fee_tier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn is_canonical_pool_fee_tier(fee_bps: u16) -&gt; bool</code></pre>
+<p>Returns <code>true</code> when <code>fee_bps</code> is one of the canonical constant-product fee tiers (<code>5</code>, <code>30</code>, <code>100 bps</code>).</p>
+</article>
+<article class="ref-item" id="pool_key_for_tier">
+<h3><code>xcr_sdk::pool_key_for_tier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn pool_key_for_tier(asset_id: &amp;Hash32, fee_tier_bps: u16) -&gt; Option&lt;Hash32&gt;</code></pre>
+<p>Derives the ledger storage key for <code>(asset_id, fee_tier_bps)</code>.</p>
+</article>
+<article class="ref-item" id="resolve_base_asset_and_tier">
+<h3><code>xcr_sdk::resolve_base_asset_and_tier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn resolve_base_asset_and_tier&lt;'a, I&gt;(pool_or_asset_id: &amp;Hash32, known_assets: I) -&gt; Option&lt;(Hash32, u16)&gt; where I: IntoIterator&lt;Item = &amp;'a Hash32&gt;,</code></pre>
+<p>Resolves a <code>pool_or_asset_id</code> back to <code>(base_asset_id, fee_tier_bps)</code> against <code>known_assets</code>.</p>
+</article>
 <article class="ref-item" id="isqrt_u128">
 <h3><code>xcr_sdk::isqrt_u128</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn isqrt_u128(n: u128) -&gt; u64</code></pre>
 <p>Exact integer floor <code>sqrt(n)</code> over <code>u128</code> (<code>#![forbid(unsafe_code)]</code>, zero floating point).</p>
+</article>
+<article class="ref-item" id="pool_swap_out_with_fee_bps">
+<h3><code>xcr_sdk::pool_swap_out_with_fee_bps</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn pool_swap_out_with_fee_bps(reserve_in: u64, reserve_out: u64, amount_in: u64, fee_bps: u16) -&gt; Option&lt;u64&gt;</code></pre>
+<p>Constant-product swap quote for a canonical fee tier <code>fee_bps</code> (<code>5</code>, <code>30</code>, or <code>100 bps</code>): <code>dy = (y * dx * (10_000 - fee_bps)) / (x * 10_000 + dx * (10_000 - fee_bps))</code>.</p>
 </article>
 <article class="ref-item" id="pool_swap_out">
 <h3><code>xcr_sdk::pool_swap_out</code> <span class="chip">fn</span></h3>
@@ -116,6 +137,27 @@
 <article class="ref-item" id="pool_matching_units">
 <h3><code>xcr_sdk::pool_matching_units</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn pool_matching_units(pool: (u64, u64), xcr_bits: u64) -&gt; Option&lt;u64&gt;</code></pre>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="POOL_FEE_TIER_STABLE_BPS">
+<h3><code>xcr_sdk::POOL_FEE_TIER_STABLE_BPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const POOL_FEE_TIER_STABLE_BPS: u16</code></pre>
+<p>Stable-pair liquidity pool fee tier: <code>0.05%</code> (<code>5 bps</code>).</p>
+</article>
+<article class="ref-item" id="POOL_FEE_TIER_STANDARD_BPS">
+<h3><code>xcr_sdk::POOL_FEE_TIER_STANDARD_BPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const POOL_FEE_TIER_STANDARD_BPS: u16</code></pre>
+<p>Standard liquidity pool fee tier: <code>0.30%</code> (<code>30 bps</code>).</p>
+</article>
+<article class="ref-item" id="POOL_FEE_TIER_VOLATILE_BPS">
+<h3><code>xcr_sdk::POOL_FEE_TIER_VOLATILE_BPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const POOL_FEE_TIER_VOLATILE_BPS: u16</code></pre>
+<p>Volatile-pair liquidity pool fee tier: <code>1.00%</code> (<code>100 bps</code>).</p>
+</article>
+<article class="ref-item" id="CANONICAL_POOL_FEE_TIERS_BPS">
+<h3><code>xcr_sdk::CANONICAL_POOL_FEE_TIERS_BPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CANONICAL_POOL_FEE_TIERS_BPS: [u16; 3]</code></pre>
+<p>Canonical constant-product fee tiers in ascending order (<code>5</code>, <code>30</code>, <code>100 bps</code>).</p>
 </article>
 </div>
 </main>

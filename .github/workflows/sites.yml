@@ -20,6 +20,11 @@ name: Websites
 # The drift check needs XCR_ORG_CHECKOUT_TOKEN. Publishing needs only the Cloudflare secrets.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "web/**"
+      - "scripts/build-sites.sh"
+      - ".github/workflows/sites.yml"
   push:
     branches: [main]
     paths:

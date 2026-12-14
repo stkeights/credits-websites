@@ -99,7 +99,7 @@
 </article>
 <article class="ref-item" id="register_local_admin_token">
 <h3><code>xcr_sdk::register_local_admin_token</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn register_local_admin_token(port: u16, token: [u8; 32]) -&gt; io::Result&lt;()&gt;</code></pre>
+<pre class="sig"><code>pub fn register_local_admin_token(port: u16, mut token: [u8; 32]) -&gt; io::Result&lt;()&gt;</code></pre>
 <p>Records <code>token</code> for <code>port</code> in this process, and in the current OS user's private runtime folder (<code>$XDG_RUNTIME_DIR/xcr-admin</code>, else <code>~/.xcr/admin</code>; on Windows <code>%LOCALAPPDATA%\Credits\admin</code>, else <code>%TEMP%\xcr-admin</code>) so that commands the same user runs find it.</p>
 </article>
 <article class="ref-item" id="set_explicit_admin_cookie_path">

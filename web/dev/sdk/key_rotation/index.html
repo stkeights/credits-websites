@@ -145,12 +145,16 @@
 <article class="ref-item" id="EscapeRootError">
 <h3><code>xcr_sdk::key_rotation::EscapeRootError</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum EscapeRootError</code></pre>
-<p>Why registering an escape root is refused.</p>
-<details class="members"><summary>Variants and methods (4)</summary><ul>
+<p>Why registering or replacing an escape root is refused.</p>
+<details class="members"><summary>Variants and methods (8)</summary><ul>
 <li><code>NotTheActiveKey</code><br><span class="muted">The key is not the account's active key.</span></li>
 <li><code>BadSignature</code><br><span class="muted">The signature is not the active key's over the registration.</span></li>
-<li><code>AlreadyRegistered</code><br><span class="muted">The account already has an escape root. It is set once.</span></li>
-<li><code>InvalidEscapeRoot</code><br><span class="muted">The escape root is all-zero or already registered to another account.</span></li>
+<li><code>AlreadyRegistered</code><br><span class="muted">The account already has an escape root; use escape-signed replacement instead.</span></li>
+<li><code>InvalidEscapeRoot</code><br><span class="muted">The escape root is all-zero, unchanged, or already registered to another account.</span></li>
+<li><code>NoEscapeRoot</code><br><span class="muted">The account has no escape root to replace.</span></li>
+<li><code>WrongEscapeKey</code><br><span class="muted">The presented escape public key does not match the stored escape root.</span></li>
+<li><code>BadEscapeSignature</code><br><span class="muted">The FORS escape signature over the replacement digest is invalid.</span></li>
+<li><code>EscapeSignaturesExhausted</code><br><span class="muted">The FORS escape-signature budget under the old root is exhausted.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="EscapeRegistration">
@@ -241,7 +245,22 @@
 <article class="ref-item" id="check_escape_root_registration">
 <h3><code>xcr_sdk::key_rotation::check_escape_root_registration</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn check_escape_root_registration(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, presented_pubkey: &amp;PublicKey, escape_root: &amp;Hash32, fee: Amount, escape_signed_only: bool, sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
-<p>The key record to store when <code>account</code> registers <code>escape_root</code>.</p>
+<p>The key record to store when <code>account</code> first registers <code>escape_root</code>.</p>
+</article>
+<article class="ref-item" id="escape_root_replace_digest">
+<h3><code>xcr_sdk::key_rotation::escape_root_replace_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_root_replace_digest(chain: &amp;ChainDomain, account: &amp;Address, old_escape_root: &amp;Hash32, new_escape_root: &amp;Hash32, fee: Amount, escape_sig_slot: u8) -&gt; Hash32</code></pre>
+<p>Digest the current escape key signs to replace the registered root with <code>new_escape_root</code>.</p>
+</article>
+<article class="ref-item" id="sign_escape_root_replace">
+<h3><code>xcr_sdk::key_rotation::sign_escape_root_replace</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_escape_root_replace(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], new_escape: &amp;ForsFewTimePublicKey, fee: Amount, escape_sig_slot: u8) -&gt; (Address, ForsFewTimePublicKey, Hash32, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>Signs replacing this wallet's escape root with <code>new_escape</code>'s root. Returns <code>(account, old_escape_pubkey, new_root, tx_id, escape_sig_bytes, slot)</code>.</p>
+</article>
+<article class="ref-item" id="check_escape_root_replacement">
+<h3><code>xcr_sdk::key_rotation::check_escape_root_replacement</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_escape_root_replacement(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: &amp;KeyRecord, current_escape_pubkey: &amp;ForsFewTimePublicKey, new_escape_root: &amp;Hash32, fee: Amount, escape_sig_slot: u8, escape_sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
+<p>The key record to store when <code>account</code> replaces its escape root, signed by the current escape key. Consumes FORS budget slot <code>escape_sig_slot</code> under the old root (caller records the matching nullifier). Ordinary account keys cannot authorize replacement.</p>
 </article>
 <article class="ref-item" id="plan_key_change">
 <h3><code>xcr_sdk::key_rotation::plan_key_change</code> <span class="chip">fn</span></h3>
@@ -268,6 +287,11 @@
 <h3><code>xcr_sdk::key_rotation::MAX_ESCAPE_SIGNATURES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_ESCAPE_SIGNATURES: u8</code></pre>
 <p>Maximum FORS escape signatures permitted per registered <code>escape_root</code> (<code>CRYPTO-03</code>).</p>
+</article>
+<article class="ref-item" id="ESCAPE_ROOT_REPLACE_TAG">
+<h3><code>xcr_sdk::key_rotation::ESCAPE_ROOT_REPLACE_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ESCAPE_ROOT_REPLACE_TAG: &amp;str</code></pre>
+<p>Domain for escape-root replacement digests (signed by the current FORS escape key).</p>
 </article>
 </div>
 </main>

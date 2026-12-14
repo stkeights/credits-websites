@@ -163,6 +163,11 @@
 <pre class="sig"><code>pub fn resolve_stealth_target(input: &amp;str, contacts: Option&lt;&amp;crate::handles::LocalHandleBook&gt;, lookup_handle: &amp;mut dyn FnMut(&amp;str) -&gt; std::io::Result&lt;HandleLookup&gt;) -&gt; Result&lt;StealthTarget, ResolveError&gt;</code></pre>
 <p>The recipient resolver for stealth payments. Every wallet (CLI, desktop, mobile, gateway) goes through this, so there is one place that decides who gets paid.</p>
 </article>
+<article class="ref-item" id="resolve_stealth_target_for_network">
+<h3><code>xcr_sdk::resolve_stealth_target_for_network</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn resolve_stealth_target_for_network(input: &amp;str, contacts: Option&lt;&amp;crate::handles::LocalHandleBook&gt;, expected_network: Option&lt;&amp;str&gt;, lookup_handle: &amp;mut dyn FnMut(&amp;str) -&gt; std::io::Result&lt;HandleLookup&gt;) -&gt; Result&lt;StealthTarget, ResolveError&gt;</code></pre>
+<p>Like <code>resolve_stealth_target</code>, verifying that any remote <code>.well-known/xcr-pay.json</code> handle advertises <code>expected_network</code> when <code>Some(chain_id)</code> is supplied.</p>
+</article>
 </div>
 </main>
 </div>

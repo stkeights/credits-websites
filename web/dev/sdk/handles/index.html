@@ -169,7 +169,12 @@
 <article class="ref-item" id="resolve_remote_handle">
 <h3><code>xcr_sdk::resolve_remote_handle</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn resolve_remote_handle(handle: &amp;str, timeout: Duration) -&gt; io::Result&lt;StealthMetaAddress&gt;</code></pre>
-<p>Resolves a domain handle (<code>user@host[:port]</code> or <code>$host[:port]</code>) over HTTP/1.1 via <code>GET /.well-known/xcr-pay.json?user=&lt;user&gt;</code>, cryptographically verifying that the returned <code>stealth_uri</code> contains a valid canonical Curve25519 <code>spend_pub</code> point.</p>
+<p>Resolves a domain handle (<code>user@host[:port]</code> or <code>$host[:port]</code>) over HTTP/1.1 (loopback only) or HTTPS (<code>curl --max-redirs 0</code>) via <code>GET /.well-known/xcr-pay.json?user=&lt;user&gt;</code>, cryptographically verifying that the returned <code>stealth_uri</code> contains a valid canonical Curve25519 <code>spend_pub</code> point.</p>
+</article>
+<article class="ref-item" id="resolve_remote_handle_for_network">
+<h3><code>xcr_sdk::resolve_remote_handle_for_network</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn resolve_remote_handle_for_network(handle: &amp;str, expected_network: Option&lt;&amp;str&gt;, timeout: Duration) -&gt; io::Result&lt;StealthMetaAddress&gt;</code></pre>
+<p>Like <code>resolve_remote_handle</code>, and when <code>expected_network</code> is <code>Some(chain_id)</code> also checks that the returned JSON <code>&quot;network&quot;</code> field matches <code>chain_id</code> (refusing cross-network handle substitution such as paying a testnet handle on mainnet).</p>
 </article>
 <article class="ref-item" id="format_well_known_pay_json">
 <h3><code>xcr_sdk::format_well_known_pay_json</code> <span class="chip">fn</span></h3>

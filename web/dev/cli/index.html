@@ -106,7 +106,7 @@
 </ul>
 <p>This reference follows the <code>main</code> branch. A release can lack the newest commands; <code>xcr-cli --version</code> tells you which build you have.</p>
 <!-- gen:cli-commands -->
-<p class="ref-count">226 commands, 133 options. Generated from <code>crates/xcr-cli/src/main.rs</code>.</p>
+<p class="ref-count">226 commands, 138 options. Generated from <code>crates/xcr-cli/src/main.rs</code>.</p>
 <h2 id="wallet">Wallet and backups</h2>
 <p>Create, protect, back up and move a wallet file.</p>
 <article class="ref-item" id="cmd-init-wallet">
@@ -607,12 +607,12 @@
 <article class="ref-item" id="cmd-liquidity-add">
 <h3><code>liquidity-add</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
 <p>Adds XCR and a token to a liquidity pool.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--amount &lt;XCR&gt;</code> <code>--chips &lt;number&gt;</code> <code>--asset-id &lt;id&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--amount &lt;XCR&gt;</code> <code>--chips &lt;number&gt;</code> <code>--asset-id &lt;id&gt;</code> <code>--fee-bps</code></p>
 </article>
 <article class="ref-item" id="cmd-liquidity-remove">
 <h3><code>liquidity-remove</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
 <p>Takes liquidity back out of a pool.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--amount &lt;XCR&gt;</code> <code>--chips &lt;number&gt;</code> <code>--asset-id &lt;id&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--amount &lt;XCR&gt;</code> <code>--chips &lt;number&gt;</code> <code>--asset-id &lt;id&gt;</code> <code>--fee-bps</code></p>
 </article>
 <article class="ref-item" id="cmd-liquidity-list">
 <h3><code>liquidity-list</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
@@ -1089,7 +1089,7 @@
 <article class="ref-item" id="cmd-htlc-lock">
 <h3><code>htlc-lock</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
 <p>Locks XCR that the other side can claim with the secret before the time limit, or that comes back to you after it.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--amount &lt;XCR&gt;</code> <code>--chips &lt;number&gt;</code> <code>--to &lt;recipient&gt;</code> <code>--hashlock &lt;hex&gt;</code> <code>--window &lt;text&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--amount &lt;XCR&gt;</code> <code>--chips &lt;number&gt;</code> <code>--to &lt;recipient&gt;</code> <code>--hashlock &lt;hex&gt;</code> <code>--window &lt;text&gt;</code> <code>--counter-lock</code> <code>--their-expiry &lt;text&gt;</code> <code>--confirmations &lt;text&gt;</code> <code>--asset &lt;text&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-htlc-claim">
 <h3><code>htlc-claim</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
@@ -1177,12 +1177,12 @@
 <article class="ref-item" id="cmd-release-sign">
 <h3><code>release-sign</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Signs a desktop update manifest. For maintainers.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--bundle &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--query &lt;text&gt;</code> <code>--policy &lt;code&gt;</code> <code>--param &lt;text&gt;</code> <code>--value &lt;number&gt;</code> <code>--artifact &lt;target&gt; &lt;url&gt; &lt;file&gt;</code> <code>--protocol-version &lt;number&gt;</code> <code>--required-by-epoch &lt;number&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--from-phrase</code> <code>--bundle &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--query &lt;text&gt;</code> <code>--policy &lt;code&gt;</code> <code>--artifact &lt;target&gt; &lt;url&gt; &lt;file&gt;</code> <code>--protocol-version &lt;number&gt;</code> <code>--required-by-epoch &lt;number&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-release-archives-sign">
 <h3><code>release-archives-sign</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Signs the archive manifest (<code>XCR_ARCHIVES_V1</code>) of a node and CLI release: each archive's name and SHA-256, the tag and the channel (<code>--tag</code>, <code>--channel</code>, one <code>--archive &lt;target&gt; &lt;file&gt;</code> per archive). The install scripts check it before they unpack anything. With <code>--policy</code> it adds only the classical signature, for <code>release-cosign</code>. For maintainers.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--out &lt;file&gt;</code> <code>--policy &lt;code&gt;</code> <code>--tag &lt;tag&gt;</code> <code>--channel &lt;channel&gt;</code> <code>--archive &lt;target&gt; &lt;file&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--from-phrase</code> <code>--out &lt;file&gt;</code> <code>--policy &lt;code&gt;</code> <code>--tag &lt;tag&gt;</code> <code>--channel &lt;channel&gt;</code> <code>--archive &lt;target&gt; &lt;file&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-release-authority">
 <h3><code>release-authority</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
@@ -1191,27 +1191,27 @@
 <article class="ref-item" id="cmd-release-policy">
 <h3><code>release-policy</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Makes the <code>xcrmsig1_…</code> policy of a <code>k</code>-of-<code>n</code> release authority (<code>--threshold</code>, <code>--members</code>) and prints the quantum-safe key to pin for it. For maintainers.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--threshold &lt;number&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--replaces &lt;text&gt;</code> <code>--members &lt;text&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--from-phrase</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--threshold &lt;number&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--replaces &lt;text&gt;</code> <code>--members &lt;text&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-release-key-create">
 <h3><code>release-key-create</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Prepares a one-seat addition (<code>--key</code>) to a release policy's custodian list (<code>--replaces</code>, <code>--members</code>) for key custodians to co-sign with <code>release-cosign</code> and <code>release-combine</code>. For maintainers.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--replaces &lt;text&gt;</code> <code>--members &lt;text&gt;</code> <code>--key &lt;key&gt;</code> <code>--new-key &lt;key&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--from-phrase</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--replaces &lt;text&gt;</code> <code>--members &lt;text&gt;</code> <code>--key &lt;key&gt;</code> <code>--new-key &lt;key&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-release-key-update">
 <h3><code>release-key-update</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Prepares a one-seat custodian key replacement (<code>--key</code> to <code>--new-key</code>) in a release policy (<code>--replaces</code>, <code>--members</code>) for key custodians to co-sign. For maintainers.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--replaces &lt;text&gt;</code> <code>--members &lt;text&gt;</code> <code>--key &lt;key&gt;</code> <code>--new-key &lt;key&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--from-phrase</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--replaces &lt;text&gt;</code> <code>--members &lt;text&gt;</code> <code>--key &lt;key&gt;</code> <code>--new-key &lt;key&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-release-key-remove">
 <h3><code>release-key-remove</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Prepares a one-seat removal (<code>--key</code>) from a release policy's custodian list (<code>--replaces</code>, <code>--members</code>) for key custodians to co-sign. For maintainers.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--replaces &lt;text&gt;</code> <code>--members &lt;text&gt;</code> <code>--key &lt;key&gt;</code> <code>--new-key &lt;key&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--from-phrase</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--replaces &lt;text&gt;</code> <code>--members &lt;text&gt;</code> <code>--key &lt;key&gt;</code> <code>--new-key &lt;key&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-release-cosign">
 <h3><code>release-cosign</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Adds one member's quantum-safe signature share to a release manifest signed under a <code>k</code>-of-<code>n</code> policy (<code>--policy</code>, <code>--manifest</code>). For maintainers.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--pubkey &lt;hex&gt;</code> <code>--policy &lt;code&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--from-phrase</code> <code>--pubkey &lt;hex&gt;</code> <code>--policy &lt;code&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-release-combine">
 <h3><code>release-combine</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
@@ -1221,7 +1221,7 @@
 <article class="ref-item" id="cmd-node-release-sign">
 <h3><code>node-release-sign</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Signs a multi-platform post-quantum <code>XCR_NODE_RELEASE_V1</code> manifest with <code>32 KiB</code> binary Merkle roots for P2P swarm self-updates. Runs <code>xcr-console --release-suite</code> on each binary first, including an accept and a refuse for each internal component and every decision the kernel makes, and signs nothing if it fails. For maintainers.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--bundle &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--query &lt;text&gt;</code> <code>--param &lt;text&gt;</code> <code>--value &lt;number&gt;</code> <code>--grace-days &lt;days&gt;</code> <code>--manifest &lt;file&gt;</code> <code>--target &lt;platform&gt;</code> <code>--protocol-version &lt;number&gt;</code> <code>--required-by-epoch &lt;number&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--from-phrase</code> <code>--bundle &lt;file&gt;</code> <code>--memo &lt;text&gt;</code> <code>--out &lt;file&gt;</code> <code>--query &lt;text&gt;</code> <code>--manifest &lt;file&gt;</code> <code>--target &lt;platform&gt;</code> <code>--protocol-version &lt;number&gt;</code> <code>--required-by-epoch &lt;number&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-node-release-signal">
 <h3><code>node-release-signal</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
@@ -1256,6 +1256,7 @@
 <tr><td><code>--node</code></td><td>text</td><td>none</td><td class="num">0</td></tr>
 <tr><td><code>--nodes</code></td><td>ip:port,…</td><td>the <code>--node</code> address, or the practice network's seed nodes with <code>--testnet</code></td><td class="num">3</td></tr>
 <tr><td><code>--wallet</code></td><td>file</td><td><code>./credit.wallet</code></td><td class="num">148</td></tr>
+<tr><td><code>--from-phrase</code></td><td>nothing (a switch)</td><td>none</td><td class="num">8</td></tr>
 <tr><td><code>--bundle</code></td><td>file</td><td><code>./cold_tx.bundle</code></td><td class="num">7</td></tr>
 <tr><td><code>--amount</code></td><td>XCR</td><td>the value of <code>--chips</code></td><td class="num">48</td></tr>
 <tr><td><code>--chips</code></td><td>number</td><td><code>100</code></td><td class="num">37</td></tr>
@@ -1310,23 +1311,27 @@
 <tr><td><code>--heir</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--window</code></td><td>text</td><td><code>3600</code></td><td class="num">20</td></tr>
 <tr><td><code>--timelock-secs</code></td><td>seconds</td><td><code>3600</code></td><td class="num">20</td></tr>
+<tr><td><code>--counter-lock</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>
+<tr><td><code>--their-expiry</code></td><td>text</td><td><code>0</code></td><td class="num">1</td></tr>
+<tr><td><code>--confirmations</code></td><td>text</td><td><code>0</code></td><td class="num">1</td></tr>
 <tr><td><code>--check</code></td><td>code</td><td>none</td><td class="num">5</td></tr>
 <tr><td><code>--reading</code></td><td>code</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--tranche</code></td><td>text</td><td>none</td><td class="num">1</td></tr>
-<tr><td><code>--asset</code></td><td>text</td><td><code>BTC-LN</code></td><td class="num">2</td></tr>
+<tr><td><code>--asset</code></td><td>text</td><td><code>BTC-LN</code></td><td class="num">3</td></tr>
 <tr><td><code>--counter-amount</code></td><td>text</td><td><code>0.00100000</code></td><td class="num">1</td></tr>
 <tr><td><code>--sell</code></td><td>nothing (a switch)</td><td>on</td><td class="num">3</td></tr>
 <tr><td><code>--buy</code></td><td>nothing (a switch)</td><td>off</td><td class="num">3</td></tr>
 <tr><td><code>--ioc</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--price-bits</code></td><td>number</td><td><code>10000</code></td><td class="num">2</td></tr>
 <tr><td><code>--fee-token-units</code></td><td>number</td><td><code>1</code></td><td class="num">1</td></tr>
+<tr><td><code>--fee-bps</code></td><td>nothing (a switch)</td><td>none</td><td class="num">2</td></tr>
 <tr><td><code>--out-asset</code></td><td>text</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--min-units</code></td><td>number</td><td><code>1</code></td><td class="num">2</td></tr>
 <tr><td><code>--lane</code></td><td>number</td><td><code>1</code></td><td class="num">4</td></tr>
 <tr><td><code>--collection</code></td><td>text</td><td><code>CREDITS-GENESIS</code></td><td class="num">1</td></tr>
 <tr><td><code>--schema</code></td><td>text</td><td><code>ISO-AUDIT-V1</code></td><td class="num">1</td></tr>
-<tr><td><code>--param</code></td><td>text</td><td><code>min_relay_fee_bits</code></td><td class="num">3</td></tr>
-<tr><td><code>--value</code></td><td>number</td><td><code>500</code></td><td class="num">4</td></tr>
+<tr><td><code>--param</code></td><td>text</td><td><code>min_relay_fee_bits</code></td><td class="num">1</td></tr>
+<tr><td><code>--value</code></td><td>number</td><td><code>500</code></td><td class="num">2</td></tr>
 <tr><td><code>--choice</code></td><td>text</td><td><code>yes</code></td><td class="num">2</td></tr>
 <tr><td><code>--strict</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--public</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>
@@ -1340,8 +1345,8 @@
 <tr><td><code>--guardian</code></td><td>nothing (a switch)</td><td>none</td><td class="num">2</td></tr>
 <tr><td><code>--inactivity-days</code></td><td>days</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--inactivity-epochs</code></td><td>number</td><td>none</td><td class="num">1</td></tr>
-<tr><td><code>--grace-days</code></td><td>days</td><td>none</td><td class="num">2</td></tr>
-<tr><td><code>--grace-epochs</code></td><td>number</td><td>none</td><td class="num">2</td></tr>
+<tr><td><code>--grace-days</code></td><td>days</td><td>none</td><td class="num">1</td></tr>
+<tr><td><code>--grace-epochs</code></td><td>number</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--deeds-index</code></td><td>number</td><td><code>0</code></td><td class="num">1</td></tr>
 <tr><td><code>--headers</code></td><td>hex</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--name</code></td><td>text</td><td>none</td><td class="num">8</td></tr>

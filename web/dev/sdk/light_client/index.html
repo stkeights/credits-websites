@@ -103,7 +103,7 @@
 <h3><code>xcr_sdk::MobileLightClient</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct MobileLightClient</code></pre>
 <p>Ultra-lightweight client verifier (~200 bytes in memory) suitable for phones, NFC cards, and WASM.</p>
-<details class="members"><summary>Public fields and methods (11)</summary><ul>
+<details class="members"><summary>Public fields and methods (12)</summary><ul>
 <li><code>pub latest_epoch: EpochId</code></li>
 <li><code>pub latest_header_hash: Hash32</code></li>
 <li><code>pub latest_state_root: Hash32</code></li>
@@ -112,6 +112,7 @@
 <li><code>pub expected_committee_root: Option&lt;Hash32&gt;</code></li>
 <li><code>pub verified_headers_bytes: usize</code></li>
 <li><code>pub fn from_genesis() -&gt; Self</code><br><span class="muted">Initializes at Constitutional Fair-Launch Genesis (<code>Epoch 0</code>, <code>Supply == 0.000000 XCR</code>).</span></li>
+<li><code>pub fn from_genesis_with_committee_root(chain: &amp;ChainDomain, genesis_committee_root: Hash32) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Initializes at Genesis for <code>chain</code>, pinning the expected Epoch-1 committee root so no untrusted RPC can bootstrap the client onto a forged validator committee.</span></li>
 <li><code>pub fn committee_root(committee: &amp;QuorumCommittee) -&gt; Hash32</code><br><span class="muted">Canonical <code>XCR.MESH.COMMITTEE.V1</code> commitment matching <code>EpochStateHeader::next_committee_root</code>.</span></li>
 <li><code>pub fn verify_and_advance(&amp;mut self, header: &amp;EpochStateHeader, proof: &amp;SuccinctEpochProof, committee: &amp;QuorumCommittee) -&gt; Result&lt;(), LightClientError&gt;</code><br><span class="muted">Verifies a <code>188-byte</code> <code>EpochStateHeader</code> + <code>SuccinctEpochProof</code> against <code>committee</code> and advances the mobile client's trusted state root without downloading epoch transactions.</span></li>
 <li><code>pub fn verify_my_account(&amp;self, leaf: &amp;StateLeaf, inclusion_proof: &amp;StateInclusionProof) -&gt; bool</code><br><span class="muted">Cryptographically verifies a wallet's <code>balance</code> and <code>nonce</code> against <code>self.latest_state_root</code>.</span></li>
