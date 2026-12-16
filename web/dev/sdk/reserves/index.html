@@ -117,16 +117,6 @@
 <li><code>pub balance: Amount</code></li>
 </ul></details>
 </article>
-<article class="ref-item" id="LiabilityLeaf">
-<h3><code>xcr_sdk::reserves::LiabilityLeaf</code> <span class="chip">struct</span></h3>
-<pre class="sig"><code>pub struct LiabilityLeaf</code></pre>
-<p>A customer's hidden balance in the report.</p>
-<details class="members"><summary>Public fields and methods (3)</summary><ul>
-<li><code>pub tag: Hash32</code><br><span class="muted">Salted tag naming the customer: only someone holding their entry can match it.</span></li>
-<li><code>pub commitment: [u8; 32]</code><br><span class="muted">Pedersen commitment to the balance.</span></li>
-<li><code>pub range_proof: Vec&lt;u8&gt;</code><br><span class="muted">Bulletproof that the committed balance is in <code>[0, 2^64)</code>.</span></li>
-</ul></details>
-</article>
 <article class="ref-item" id="AssetClaim">
 <h3><code>xcr_sdk::reserves::AssetClaim</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct AssetClaim</code></pre>
@@ -140,17 +130,18 @@
 <article class="ref-item" id="ReservesReport">
 <h3><code>xcr_sdk::reserves::ReservesReport</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ReservesReport</code></pre>
-<p>A proof-of-reserves report, safe to publish.</p>
-<details class="members"><summary>Public fields and methods (14)</summary><ul>
+<p>A pure post-quantum proof-of-reserves report, safe to publish.</p>
+<details class="members"><summary>Public fields and methods (15)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
-<li><code>pub leaves: Vec&lt;LiabilityLeaf&gt;</code></li>
+<li><code>pub entry_count: u32</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding).</span></li>
 <li><code>pub assets: Vec&lt;AssetClaim&gt;</code></li>
-<li><code>pub surplus_proof: Vec&lt;u8&gt;</code><br><span class="muted">Bulletproof that <code>assets − liabilities</code> is in <code>[0, 2^64)</code>.</span></li>
-<li><code>pub fn challenge(label: &amp;str, as_of_unix: u64, root: &amp;Hash32, asset_total: Amount) -&gt; String</code><br><span class="muted">The base challenge text naming the report, its Pedersen liability root and asset total.</span></li>
-<li><code>pub fn challenge_with_pq_root(label: &amp;str, as_of_unix: u64, root: &amp;Hash32, pq_customer_tree_root: &amp;[u8; 32], leaf_count: usize, asset_total: Amount) -&gt; String</code><br><span class="muted">Full V2 challenge signed by every asset account: binds BOTH the Pedersen liability Merkle sum root AND the post-quantum STARK <code>PqCustomerTree</code> root + leaf count + asset total, so neither half can be swapped or detached after signing.</span></li>
-<li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; Option&lt;[u8; 32]&gt;</code><br><span class="muted">Extracts the post-quantum <code>PqCustomerTree</code> root committed inside this report's solvency proof container, if well-formed.</span></li>
-<li><code>pub fn build(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side with each wallet seed and proves the surplus. <code>wallets</code> pairs a seed with its account's current balance. Fails with <code>ReservesError::Short</code> when the accounts hold less than customers are owed.</span></li>
+<li><code>pub surplus_proof: Vec&lt;u8&gt;</code><br><span class="muted">Canonical <code>PqSolvencyProof::to_bytes()</code> proving <code>0 &lt;= total_liabilities &lt;= assets &lt; 2^60</code> directly against the signed <code>PqCustomerTree</code> root.</span></li>
+<li><code>pub fn entry_count(&amp;self) -&gt; usize</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding).</span></li>
+<li><code>pub fn challenge(label: &amp;str, as_of_unix: u64, pq_customer_tree_root: &amp;[u8; 32], entry_count: u32, asset_total: Amount) -&gt; String</code><br><span class="muted">Challenge text signed by every asset account's hybrid <code>xcrown1_</code> ownership proof: binds the report label, timestamp, <code>PqCustomerTree</code> root, entry count, and claimed asset total so neither half can be swapped or detached after signing.</span></li>
+<li><code>pub fn solvency_proof(&amp;self) -&gt; Result&lt;PqSolvencyProof, ReservesError&gt;</code><br><span class="muted">Parses the post-quantum STARK solvency proof carried by this report.</span></li>
+<li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; Option&lt;[u8; 32]&gt;</code><br><span class="muted">Extracts the post-quantum <code>PqCustomerTree</code> root committed inside this report's solvency proof, if well-formed.</span></li>
+<li><code>pub fn build(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side with each wallet seed and proves solvency with a deterministic post-quantum STARK. <code>wallets</code> pairs a seed with its account's current balance. Fails with <code>ReservesError::Short</code> when the accounts hold less than customers are owed.</span></li>
 <li><code>pub fn asset_total(&amp;self) -&gt; Option&lt;Amount&gt;</code><br><span class="muted">What the report counts as held.</span></li>
 <li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
 <li><code>pub fn from_bytes(raw: &amp;[u8]) -&gt; Result&lt;Self, ReservesError&gt;</code></li>
@@ -169,23 +160,22 @@
 <li><code>pub asset_total: Amount</code><br><span class="muted">What the accounts held when the report was made.</span></li>
 <li><code>pub asset_total_now: Amount</code><br><span class="muted">What they hold now, as the node reported.</span></li>
 <li><code>pub addresses: Vec&lt;Address&gt;</code></li>
-<li><code>pub liabilities_root: Hash32</code></li>
+<li><code>pub liabilities_root: Hash32</code><br><span class="muted">The quantum-binding <code>RPO-256</code> Merkle-sum customer liability root.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ReservesEntry">
 <h3><code>xcr_sdk::reserves::ReservesEntry</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ReservesEntry</code></pre>
-<p>Opens one customer's leaf. Hand it to that customer only.</p>
-<details class="members"><summary>Public fields and methods (11)</summary><ul>
+<p>Opens one customer's leaf in the post-quantum <code>RPO-256</code> Merkle-sum tree. Hand it to that customer only.</p>
+<details class="members"><summary>Public fields and methods (10)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
 <li><code>pub index: u32</code></li>
 <li><code>pub customer_id: String</code></li>
 <li><code>pub salt: [u8; 16]</code></li>
 <li><code>pub balance: Amount</code></li>
-<li><code>pub blinding: Scalar</code></li>
+<li><code>pub siblings: Vec&lt;PqCustomerSumSibling&gt;</code></li>
 <li><code>pub fn tag(&amp;self) -&gt; Hash32</code></li>
-<li><code>pub fn commitment(&amp;self) -&gt; [u8; 32]</code></li>
 <li><code>pub fn to_code(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_code(code: &amp;str) -&gt; Result&lt;Self, ReservesError&gt;</code></li>
 </ul></details>
@@ -194,40 +184,32 @@
 <h3><code>xcr_sdk::reserves::LiabilitySet</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct LiabilitySet</code></pre>
 <p>The liability half of a report, before the accounts sign it.</p>
-<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<details class="members"><summary>Public fields and methods (8)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
-<li><code>pub leaves: Vec&lt;LiabilityLeaf&gt;</code></li>
+<li><code>pub entry_count: u32</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding).</span></li>
 <li><code>pub entries: Vec&lt;ReservesEntry&gt;</code><br><span class="muted">One per real customer, in the order the shop listed them.</span></li>
 <li><code>pub total: Amount</code></li>
-<li><code>pub fn pq_entry_for_customer(&amp;self, customer_index: usize) -&gt; Option&lt;xcr_stark_circuits::PqCustomerReserveEntry&gt;</code><br><span class="muted">Builds the post-quantum Merkle-sum customer inclusion opening for customer <code>customer_index</code> (matching <code>self.entries[customer_index]</code>), verifiable against <code>ReservesReport::pq_customer_tree_root</code>.</span></li>
+<li><code>pub fn entry_count(&amp;self) -&gt; usize</code><br><span class="muted">Total leaves committed in the Merkle-sum tree (customers plus padding).</span></li>
+<li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; [u8; 32]</code><br><span class="muted">The <code>RPO-256</code> Merkle-sum root committing all customer entries and their total balance.</span></li>
+<li><code>pub fn pq_entry_for_customer(&amp;self, customer_index: usize) -&gt; Option&lt;PqCustomerReserveEntry&gt;</code><br><span class="muted">Returns the raw post-quantum Merkle-sum opening for customer <code>customer_index</code> (matching <code>self.entries[customer_index]</code>), verifiable against <code>ReservesReport::pq_customer_tree_root</code>.</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
 <article class="ref-item" id="commit_liabilities">
 <h3><code>xcr_sdk::reserves::commit_liabilities</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn commit_liabilities(label: &amp;str, as_of_unix: u64, liabilities: &amp;[Liability], pad_to: usize, entropy: [u8; 32]) -&gt; Result&lt;LiabilitySet, ReservesError&gt;</code></pre>
-<p>Hides every customer's balance and builds the Merkle sum tree's leaves. Leaves are shuffled so their order says nothing about the customers. <code>pad_to</code> adds zero-balance leaves until there are at least that many, so the report doesn't show exactly how many customers there are.</p>
-</article>
-<article class="ref-item" id="liabilities_root">
-<h3><code>xcr_sdk::reserves::liabilities_root</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn liabilities_root(leaves: &amp;[LiabilityLeaf]) -&gt; Option&lt;(Hash32, EdwardsPoint)&gt;</code></pre>
-<p>Root of the Merkle sum tree over <code>leaves</code>: the hash the accounts sign, and the commitment to the total owed. <code>None</code> if a commitment isn't the canonical encoding of a prime-order-subgroup point (XCR-20: a torsion pair <code>C1 + T</code>, <code>C2 - T</code> would otherwise cancel in the sum).</p>
+<p>Hides every customer's balance and builds the quantum-binding <code>RPO-256</code> Merkle-sum tree. Leaves are shuffled so their order says nothing about the customers. <code>pad_to</code> adds zero-balance leaves until there are at least that many, so the report doesn't show exactly how many customers there are.</p>
 </article>
 <article class="ref-item" id="verify_reserves">
 <h3><code>xcr_sdk::reserves::verify_reserves</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn verify_reserves(chain: &amp;ChainDomain, report: &amp;ReservesReport, balance_now: &amp;mut dyn FnMut(&amp;Address) -&gt; Result&lt;Amount, String&gt;) -&gt; Result&lt;ReservesSummary, ReservesError&gt;</code></pre>
-<p>Checks a whole report: every customer balance is a valid non-negative amount, the tree adds up, each account's owner signed this report, each account still holds at least what was counted (read through <code>balance_now</code>), and the accounts cover the hidden total owed.</p>
+<p>Checks a whole report: the report is well-formed, no account is counted twice, each account's owner signed this report's <code>PqCustomerTree</code> root and asset total, the post-quantum STARK proves the accounts cover the hidden total owed, and each account still holds at least what was counted (read through <code>balance_now</code>).</p>
 </article>
 <article class="ref-item" id="check_entry">
 <h3><code>xcr_sdk::reserves::check_entry</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn check_entry(report: &amp;ReservesReport, entry: &amp;ReservesEntry, expected_customer_id: &amp;str, expected_min_balance: Amount) -&gt; Result&lt;(), ReservesError&gt;</code></pre>
-<p>Checks that this customer's own balance is in the report.</p>
-</article>
-<article class="ref-item" id="check_pq_entry">
-<h3><code>xcr_sdk::reserves::check_pq_entry</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn check_pq_entry(report: &amp;ReservesReport, entry: &amp;ReservesEntry, pq_entry: &amp;xcr_stark_circuits::PqCustomerReserveEntry, expected_customer_id: &amp;str, expected_min_balance: Amount) -&gt; Result&lt;(), ReservesError&gt;</code></pre>
-<p>Checks both the classical Pedersen leaf opening (<code>check_entry</code>) AND the post-quantum <code>RPO-256</code> Merkle-sum opening against the signed <code>pq_customer_tree_root</code> inside <code>report</code>.</p>
+<p>Checks that this customer's own balance is in the report's post-quantum <code>RPO-256</code> Merkle-sum tree.</p>
 </article>
 <article class="ref-item" id="parse_liabilities_csv">
 <h3><code>xcr_sdk::reserves::parse_liabilities_csv</code> <span class="chip">fn</span></h3>
