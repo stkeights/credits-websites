@@ -32,22 +32,52 @@
 //                            :::::::::::                                                         //
 // ============================================================================================== //
 
-// Credits sites: deep-blue default theme + light/dark toggle + ambient vertical ∀ & crypto/math glyph rain.
+// Credits sites: Smoked Gunmetal default dark theme + cross-site light/dark sync + ambient ∀ & crypto/math glyph rain.
 // - Smooth sub-pixel continuous downward ∀ head movement (60/120 Hz).
 // - Grid-conformed stationary trails where new symbols gradually fade in as ∀ passes each grid row.
 // - Rapid cryptographic/mathematical trail symbol cycling and wide slow-to-fast scroll parallax.
+// - Zero-cookie cross-site theme handoff across xcr-credits.{com,org,dev,net} via URL fragment (#xcr-theme=...).
 (function () {
   var KEY = "xcr-theme";
+  var SITES = {
+    "xcr-credits.com": 1,
+    "xcr-credits.org": 1,
+    "xcr-credits.dev": 1,
+    "xcr-credits.net": 1
+  };
   var root = document.documentElement;
+  var pendingAnchor = "";
+
+  // Read optional incoming cross-site theme handoff from location.hash synchronously before first paint.
+  var incoming = "";
   try {
-    var saved = localStorage.getItem(KEY);
-    if (saved === "light" || saved === "dark") {
-      root.setAttribute("data-theme", saved);
+    var rawHash = window.location && window.location.hash ? window.location.hash : "";
+    var match = rawHash.match(/^(#(?:.*&)?|#)xcr-theme=(light|dark)$/i);
+    if (match) {
+      incoming = match[2].toLowerCase();
+      var prefix = match[1];
+      var cleanHash = prefix.length > 1 ? prefix.slice(0, -1) : "";
+      if (cleanHash.length > 1) pendingAnchor = cleanHash.slice(1);
+      if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + cleanHash);
+      }
+    }
+  } catch (e) {}
+
+  try {
+    if (incoming === "light" || incoming === "dark") {
+      root.setAttribute("data-theme", incoming);
+      localStorage.setItem(KEY, incoming);
     } else {
-      root.setAttribute("data-theme", "dark");
+      var saved = localStorage.getItem(KEY);
+      if (saved === "light" || saved === "dark") {
+        root.setAttribute("data-theme", saved);
+      } else {
+        root.setAttribute("data-theme", "dark");
+      }
     }
   } catch (e) {
-    root.setAttribute("data-theme", "dark");
+    root.setAttribute("data-theme", incoming === "light" || incoming === "dark" ? incoming : "dark");
   }
 
   function current() {
@@ -64,15 +94,71 @@
     }
   }
 
-  document.addEventListener("click", function (ev) {
-    var btn = ev.target.closest && ev.target.closest("[data-theme-toggle]");
-    if (!btn) return;
-    var next = current() === "dark" ? "light" : "dark";
+  function applyTheme(next, persist) {
+    if (next !== "light" && next !== "dark") return;
     root.setAttribute("data-theme", next);
     syncToggleButtons();
-    try { localStorage.setItem(KEY, next); } catch (e) {}
+    if (persist) {
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    }
     if (typeof window.__xcrRainRedraw === "function") window.__xcrRainRedraw();
+  }
+
+  function attachThemeToHref(rawHref, theme) {
+    if (!rawHref) return null;
+    var url;
+    try {
+      url = new URL(rawHref, window.location.href);
+    } catch (e) {
+      return null;
+    }
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || !SITES[url.hostname]) return null;
+    if (url.origin === window.location.origin) return null;
+    var baseHash = url.hash.replace(/(?:^#|&)xcr-theme=(?:light|dark)$/i, "");
+    url.hash = baseHash ? baseHash + "&xcr-theme=" + theme : "#xcr-theme=" + theme;
+    return url.href;
+  }
+
+  function decorateCrossSiteLink(ev) {
+    if (ev.defaultPrevented) return;
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var orig = a.getAttribute("href");
+    var nextHref = attachThemeToHref(orig, current());
+    if (!nextHref || nextHref === orig) return;
+    a.setAttribute("href", nextHref);
+    setTimeout(function () {
+      if (a.getAttribute("href") === nextHref) a.setAttribute("href", orig);
+    }, 0);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("[data-theme-toggle]") : null;
+    if (btn) {
+      applyTheme(current() === "dark" ? "light" : "dark", true);
+      return;
+    }
+    decorateCrossSiteLink(ev);
   });
+
+  document.addEventListener("auxclick", function (ev) {
+    if (ev.button === 1) decorateCrossSiteLink(ev);
+  });
+
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === KEY && (ev.newValue === "light" || ev.newValue === "dark")) {
+      applyTheme(ev.newValue, false);
+    }
+  });
+
+  if (pendingAnchor) {
+    document.addEventListener("DOMContentLoaded", function () {
+      var id = pendingAnchor;
+      try { id = decodeURIComponent(pendingAnchor); } catch (e) {}
+      var target = document.getElementById(id);
+      if (target && typeof target.scrollIntoView === "function") target.scrollIntoView();
+    });
+  }
 
   function initRain() {
     syncToggleButtons();
