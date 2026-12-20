@@ -3,8 +3,8 @@
   <h1>Where Credits stands</h1>
   <p class="lead">What exists today, what remains before mainnet, and what comes after. Everything here is taken from the project's documents and code. Where they give no date, neither does this page.</p>
   <div class="hero-meta">
-    <span class="chip info">{{icon:calendar}}Mainnet opens 1 January 2027</span>
-    <span class="chip">{{icon:clock}}Checked against the code and documents of 6 December 2026</span>
+    <span class="chip info">{{icon:calendar}}Mainnet opens 1 January 2027 (2027-01-01T00:00:00Z)</span>
+    <span class="chip">{{icon:clock}}Checked against the code and documents of 20 December 2026</span>
   </div>
 </div>
 
@@ -24,7 +24,7 @@
               <li>Adaptive batched node votes with real signature checks.</li>
               <li>A post-quantum network handshake, hybrid stealth addresses, and k-of-n hybrid multisig in place of FROST.</li>
               <li>Secret keys from the operating system's random number generator instead of the clock. The release key and the mainnet node wallets were replaced on 30 November 2026.</li>
-              <li>A quantum-safe STARK shielded pool with viewing keys, live on the practice network.</li>
+              <li>A quantum-safe Suite <code>0x02</code> SHA3-384 STARK shielded pool with viewing keys, 60-bit range checks, turnstile conservation, and <code>CleanSet</code> (<code>XCS3</code>) Proofs of Innocence, shipping enabled from Mainnet genesis (<code>shielded_pool_deposits: true</code>).</li>
               <li>The original RingCT shielded pool, which wasn't quantum-safe, removed before launch (1 December 2026).</li>
               <li>Fresh guardian keys for wallets restored from their recovery words (1 December 2026).</li>
             </ul>
@@ -59,7 +59,7 @@
           <div class="when">1 January 2027, 00:00 UTC</div>
           <h3>Mainnet genesis</h3>
           <div class="card">
-            <p>Epoch 0 of <code>xcr-mainnet-2027</code>. Mainnet opens on 1 January 2027 at 00:00 UTC, or earlier if the network is ready. Until then, mainnet nodes wait in standby so no work can be done ahead of time. At launch, the first Bitcoin block mined at or after the launch time seeds the first epoch, with circulating supply at exactly zero. Until that moment, anything live is the practice network.</p>
+            <p>Epoch 0 of <code>xcr-mainnet-2027</code>. Mainnet opens on <strong>1 January 2027 at 00:00 UTC</strong> (<code>2027-01-01T00:00:00Z</code>, Unix <code>1_798_761_600</code>). Until then, mainnet nodes wait in standby so no work can be done ahead of time. At launch, the first Bitcoin block mined at or after the launch time seeds the first epoch, with circulating supply at exactly zero. Until that moment, anything live is the practice network.</p>
             <p>At launch, Credits publishes <strong>Credits Console</strong> (<code>xcr-console</code>, the unified terminal wallet, miner and server node, built from source on Linux and Windows) and the command-line tool (<code>xcr-cli</code>): make or restore a wallet, see the balance, send, receive, mine, and run a standalone validator. The windowed desktop follows, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it.</p>
           </div>
         </div>
@@ -81,7 +81,7 @@
           <h3>Newer features in the apps <span class="chip">{{icon:clock}}Private balance still to come</span></h3>
           <div class="card">
             <p>Metered cheques, pledges paid in stages, cash links with a PIN, group tabs for splitting costs, estate cards, the new-recipient shield and co-pilot, Silent SOS, and Bitcoin and Litecoin wallets and swaps (<code>Other assets</code> and <code>BTC &amp; LTC</code>) now have screens in both Credits Desktop and Credits Mobile (coming after launch). The private balance is still used from the command-line wallet and the SDK; the apps don't have a screen for it yet. The gateway's paid streams and micropass are available to developers.</p>
-            <p class="muted">Key rotation is written and wired into consensus behind an epoch gate, disabled on every network until a signalled upgrade activates it. <a href="https://xcr-credits.dev/sdk/">SDK reference</a></p>
+            <p class="muted">Key rotation ships active from Mainnet genesis under <code>KeyRotationRules::DEPLOYMENT</code>, together with durable FORS escape keys, <code>ReplaceEscapeKey</code>, and stateless <code>SLH-DSA-256s</code> guardians. <a href="https://xcr-credits.dev/sdk/">SDK reference</a></p>
           </div>
         </div>
       </li>
@@ -99,18 +99,13 @@
         </div>
       </li>
       <li>
-        <span class="icon-tile">{{icon:coins}}</span>
+        <span class="icon-tile success">{{icon:coins}}</span>
         <div>
-          <div class="when">When the network is ready</div>
-          <h3>Phase 2: basket stability <span class="chip">{{icon:lock}}Locked until thresholds</span></h3>
+          <div class="when">From Mainnet genesis</div>
+          <h3>One monetary schedule &amp; sealed work rate <span class="chip success">{{icon:check-circle}}Active at genesis</span></h3>
           <div class="card">
-            <p>Over-collateralised Reserve Vaults that track a basket of nine everyday price categories. They unlock only once the network passes objective thresholds:</p>
-            <ul>
-              <li>at least 10,000 independent compute nodes,</li>
-              <li>500 autonomous systems, and</li>
-              <li>43,200 epochs of deep liquidity.</li>
-            </ul>
-            <p class="muted">A basket-referencing token may count as an asset-referenced token under EU rules, so Phase 2 also needs a legal opinion before it unlocks. <a href="{{root}}whitepaper/#53-phase-1-and-phase-2">Phase 1 and Phase 2</a></p>
+            <p>There is one monetary phase from Epoch 0: 100 XCR per epoch halving above a 5 XCR perpetual tail, 70/15/15 fee split with the network-set supply line, and a sealed compute-per-credit rate (<code>WorkPerCreditEma</code>) stepping by at most 1% per epoch. The earlier nine-pillar price basket and Reserve Vault design was withdrawn in December 2026 so Credits never acts as a regulated asset-referenced token.</p>
+            <p class="muted"><a href="{{root}}whitepaper/#53-issuance-and-the-work-rate">Issuance and the work rate</a></p>
           </div>
         </div>
       </li>
@@ -129,7 +124,7 @@
         <thead><tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
         <tbody>
           <tr><td><a href="{{root}}how-it-works/quantum/#2-current-inventory">Post-quantum accounts, votes, multisig, handshake and stealth addresses</a></td><td><span class="chip success">{{icon:check-circle}}Done</span></td><td>Hybrid classical and post-quantum; not yet externally audited.</td></tr>
-          <tr><td><a href="{{root}}how-it-works/quantum/#9-work-order-and-status">Quantum-safe STARK shielded pool and clean-origin proofs</a></td><td><span class="chip success">{{icon:check-circle}}Done</span></td><td>Live on the practice network, from the command-line wallet. Not yet externally audited.</td></tr>
+          <tr><td><a href="{{root}}how-it-works/quantum/#9-work-order-and-status">Quantum-safe STARK shielded pool and clean-origin proofs</a></td><td><span class="chip success">{{icon:check-circle}}Done</span></td><td>Enabled from Mainnet genesis (<code>shielded_pool_deposits: true</code>, Suite <code>0x02</code> SHA3-384 STARKs, turnstile, <code>CleanSet</code> <code>XCS3</code>). Not yet externally audited.</td></tr>
           <tr><td><a href="{{root}}upgrades/#9-status">Upgrade machinery, and paid APIs and agent payments in the gateway</a></td><td><span class="chip success">{{icon:check-circle}}Done</span></td><td>Epoch rule schedule and fixed-epoch activations in the node; HTTP 402 challenges, metered streams, the micropass and a scoped MCP endpoint in <code>xcr-gateway</code>.</td></tr>
           <tr><td><a href="{{root}}upgrades/#9-status">85% / 30-day / 30-day tally</a></td><td><span class="chip success">{{icon:check-circle}}Done</span></td><td>Built into the node and tallied at every epoch seal. No signalled upgrade has been proposed.</td></tr>
           <tr><td><a href="{{root}}upgrades/#6-what-mainnet-doesnt-have-coin-weighted-parameter-voting">Advisory polls</a></td><td><span class="chip">{{icon:info}}Practice network only</span></td><td>Results are never applied on any network. Mainnet refuses them.</td></tr>

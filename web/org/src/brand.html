@@ -4,7 +4,8 @@
   <p class="lead">Everything you need to show Credits accurately: the mark, the colour tokens shared by the apps and the websites, the type, and the rules for using the name. The code belongs to everyone; the name and mark identify one network.</p>
   <nav class="row" aria-label="On this page">
     <a class="chip info" href="#mark">The mark</a>
-    <a class="chip info" href="#colour">Colour</a>
+    <a class="chip info" href="#wordmarks">Wordmarks</a>
+    <a class="chip info" href="#colour">Colour &amp; tokens</a>
     <a class="chip info" href="#type">Type</a>
     <a class="chip info" href="#rules">Using colour and words</a>
     <a class="chip info" href="#name">Using the name</a>
@@ -19,19 +20,38 @@
     </div>
     <div class="logo-tiles">
       <figure class="logo-tile-wrap"><div class="logo-tile light"><img src="credits-mark.svg" alt="The Credits mark on a light surface" width="96" height="96"></div><figcaption>On Mist Pewter, <code>#f1f3f6</code></figcaption></figure>
-      <figure class="logo-tile-wrap"><div class="logo-tile dark"><img src="credits-mark.svg" alt="The Credits mark on the dark canvas" width="96" height="96"></div><figcaption>On Smoked Gunmetal, <code>#0c0e11</code></figcaption></figure>
-      <figure class="logo-tile-wrap"><div class="logo-tile light"><img src="credits-mark-small.svg" alt="The small Credits mark at 32 pixels" class="small" width="32" height="32"></div><figcaption>The small version at 32 px. Not on the brand gradient, where the shield disappears.</figcaption></figure>
+      <figure class="logo-tile-wrap"><div class="logo-tile dark"><img src="credits-mark.svg" alt="The Credits mark on the dark canvas with dark-surface rim keyline" width="96" height="96"></div><figcaption>On Smoked Gunmetal, <code>#0c0e11</code> — uses a subtle translucent rim keyline so the lower <code>#094d8e</code> contour keeps ≥ 3:1 edge contrast.</figcaption></figure>
+      <figure class="logo-tile-wrap"><div class="logo-tile light"><img src="credits-mark-small.svg" alt="The thickened optical small Credits mark at 32 pixels" class="small" width="32" height="32"></div><figcaption>Optical small cut (<code>&lt; 48 px</code>) at 32 px — thickened strokes and wider shield silhouette for favicons and tickers. Not on the brand gradient, where the shield disappears.</figcaption></figure>
     </div>
+
+    <div class="wordmarks-block" id="wordmarks">
+      <h3 class="swatch-group">Official wordmarks</h3>
+      <p class="muted">Use the horizontal lockup for headers, banners and partner listings, and the stacked lockup for square badges, slides and splash screens. The default SVGs use <code>currentColor</code> for inline theme adaptation; standalone <code>-dark.svg</code> cuts carry <code>#edf0f5</code> text for dark-surface <code>&lt;img&gt;</code> tags.</p>
+      <div class="wordmark-tiles">
+        <figure class="logo-tile-wrap">
+          <div class="wordmark-tile light"><img src="credits-wordmark-horizontal.svg" alt="Credits horizontal wordmark lockup on Mist Pewter" width="280" height="80"></div>
+          <figcaption>Horizontal lockup · <a href="credits-wordmark-horizontal.svg" download>Light / inline SVG</a> · <a href="credits-wordmark-horizontal-dark.svg" download>Dark-surface SVG</a></figcaption>
+        </figure>
+        <figure class="logo-tile-wrap">
+          <div class="wordmark-tile dark"><img src="credits-wordmark-stacked-dark.svg" alt="Credits stacked wordmark lockup on Smoked Gunmetal" width="140" height="140"></div>
+          <figcaption>Stacked lockup · <a href="credits-wordmark-stacked.svg" download>Light / inline SVG</a> · <a href="credits-wordmark-stacked-dark.svg" download>Dark-surface SVG</a></figcaption>
+        </figure>
+      </div>
+    </div>
+
     <div class="grid grid-3 brand-facts">
       <div class="card">
         <div class="card-head"><h3>Download</h3></div>
-        <p class="muted">Use the mark as it is: don't recolour, stretch, outline or crop it, and leave clear space of at least a quarter of its width around it. Below 48 px use the small version, whose shield fills more of the image. The symbol keeps the same proportions at every size.</p>
+        <p class="muted">Use the mark as it is: don't recolour, stretch, add heavy outlines or crop it, and leave clear space of at least a quarter of its width around it. Below 48 px use the optical small cut (<code>credits-mark-small.svg</code>), drawn with thicker bars and a fuller shield silhouette.</p>
         <ul class="list">
-          <li><a href="credits-mark.svg" download>credits-mark.svg</a> <span class="muted">· the mark, vector</span></li>
-          <li><a href="credits-mark-small.svg" download>credits-mark-small.svg</a> <span class="muted">· for 48 px and below</span></li>
+          <li><a href="credits-mark.svg" download>credits-mark.svg</a> <span class="muted">· primary shield mark, vector</span></li>
+          <li><a href="credits-mark-small.svg" download>credits-mark-small.svg</a> <span class="muted">· thickened optical cut for &lt; 48 px</span></li>
+          <li><a href="credits-wordmark-horizontal.svg" download>credits-wordmark-horizontal.svg</a> · <a href="credits-wordmark-horizontal-dark.svg" download>dark</a> <span class="muted">· official horizontal SVG wordmark</span></li>
+          <li><a href="credits-wordmark-stacked.svg" download>credits-wordmark-stacked.svg</a> · <a href="credits-wordmark-stacked-dark.svg" download>dark</a> <span class="muted">· official stacked SVG wordmark</span></li>
+          <li><a href="tokens.json" download>tokens.json</a> <span class="muted">· W3C Design Tokens (colour, type, radius, spacing)</span></li>
           <li><a href="credits-200.png" download>credits-200.png</a> · <a href="credits-256.png" download>256</a> · <a href="credits-512.png" download>512</a> · <a href="credits-1024.png" download>1024</a> <span class="muted">· transparent PNG for exchanges, wallets and listings</span></li>
           <li><a href="credits-32.png" download>credits-32.png</a> <span class="muted">· ticker and favicon size</span></li>
-          <li><a href="credit-symbol.svg" download>credit-symbol.svg</a> <span class="muted">· the symbol alone, for text and one-colour uses</span></li>
+          <li><a href="credit-symbol.svg" download>credit-symbol.svg</a> <span class="muted">· the Double-Bar V symbol alone, for text and one-colour uses</span></li>
         </ul>
       </div>
       <div class="card">
@@ -51,8 +71,8 @@
 <section class="section-tight" aria-labelledby="colour">
   <div class="container">
     <div class="section-head">
-      <h2 id="colour">Colour</h2>
-      <p>The same token names and values are used by the apps and all four websites. Where a token differs between themes, the left half shows light and the right half dark.</p>
+      <h2 id="colour">Colour &amp; design tokens</h2>
+      <p>The same token names and values are used by the apps and all four websites. Where a token differs between themes, the left half shows light and the right half dark. <a href="tokens.json" download>Download W3C <code>tokens.json</code></a> to import the full token set into Figma, Style Dictionary or native themes.</p>
     </div>
 
     <h3 class="swatch-group">Brand</h3>
@@ -123,6 +143,7 @@
           <li><strong>White is for the one call to action on a gradient</strong>, with <code>#0b5eaa</code> text.</li>
           <li><strong>Status pairs colour with an icon and a word</strong>, never colour alone.</li>
           <li><strong>The colours come from the logo.</strong> Gradients use its outer shield, <code>#1888b8</code> to <code>#094d8e</code>; buttons and links use its inner shield, <code>#0b5eaa</code> (6.6:1 against white). The earlier turquoise <code>#1bb6c3</code> and action blue <code>#0c83ff</code> are retired: white text on them fell below WCAG AA.</li>
+          <li><strong>Dark-surface shield keyline rule.</strong> Because the lower half of the outer shield gradient (<code>#094d8e</code>) sits near Smoked Gunmetal (<code>#0c0e11</code> / <code>#13161b</code>), the mark carries a subtle translucent outer rim keyline (<code>#ffffff</code> at 24% opacity transitioning to <code>#4aa8de</code> at 78% opacity) so the shield silhouette keeps at least 3:1 edge contrast on dark backgrounds.</li>
           <li><strong>Dark is not an inverted light theme.</strong> Surfaces get lighter as they rise, and shadows are replaced by borders.</li>
         </ul>
       </div>

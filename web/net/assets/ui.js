@@ -42,6 +42,22 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+// Close the narrow-screen navigation menu on Escape or click outside, returning focus to summary.
+(function initNetMenu() {
+  const menu = $("details.net-menu");
+  if (!menu) return;
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && menu.open) {
+      menu.open = false;
+      const summary = $("summary", menu);
+      if (summary) summary.focus();
+    }
+  });
+  document.addEventListener("click", (ev) => {
+    if (menu.open && !menu.contains(ev.target)) menu.open = false;
+  });
+})();
+
 export function icon(name, cls = "i") {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", cls);
@@ -67,7 +83,25 @@ export function el(tag, attrs = {}, ...children) {
 }
 function vUndefined(v) { return v === undefined; }
 
-export const fmtInt = (n) => (n === null || n === undefined ? "–" : Number(n).toLocaleString("en-US"));
+export function fmtInt(n) {
+  if (n === null || n === undefined) return "–";
+  if (typeof n === "bigint") {
+    const neg = n < 0n;
+    const digits = (neg ? -n : n).toString();
+    return (neg ? "-" : "") + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  if (typeof n === "string") {
+    const s = n.trim();
+    if (/^-?[0-9]+$/.test(s)) {
+      const neg = s.startsWith("-");
+      const digits = (neg ? s.slice(1) : s).replace(/^0+(?=\d)/, "");
+      return (neg && digits !== "0" ? "-" : "") + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+  }
+  const num = Number(n);
+  if (!Number.isFinite(num)) return "–";
+  return num.toLocaleString("en-US");
+}
 
 export function splitAmount(s) {
   const [i = "0", f = ""] = String(s).split(".");
@@ -164,8 +198,8 @@ export function startCountdown(getGenesis) {
   const tick = () => {
     let s = Math.max(0, Math.floor((getGenesis().getTime() - Date.now()) / 1000));
     if (s === 0) {
-      // The official time has passed with this page still up: no date, no negative count.
-      box.replaceChildren(el("p", {}, "Mainnet opens when the network is ready."));
+      // The official genesis timestamp has passed while this page is still up: no negative count.
+      box.replaceChildren(el("p", {}, "Mainnet genesis time (1 January 2027 00:00 UTC) has been reached."));
       fill("genesis-line");
       return;
     }

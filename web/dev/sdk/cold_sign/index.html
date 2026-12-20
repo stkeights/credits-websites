@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -69,22 +69,12 @@
       <li><a href="#main" aria-current="page">cold_sign</a></li>
       <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../maps/">Codebase maps</a>
-    <h4>Rustdoc</h4>
     <a href="../../rustdoc/">Rustdoc API</a>
-    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
-    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
-    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
-    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
-    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
-    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
-    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
-    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
-    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
-    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -158,6 +148,36 @@
 <li><code>pub fn attach_verified_signature(&amp;self, chain: &amp;ChainDomain, signed: &amp;SignedColdTransfer, account_key: &amp;PublicKey) -&gt; Result&lt;Transaction, ColdSignError&gt;</code><br><span class="muted">Turns this transfer and the air-gapped device's reply into the transaction to broadcast.</span></li>
 </ul></details>
 </article>
+<article class="ref-item" id="ColdTransferRequest">
+<h3><code>xcr_sdk::ColdTransferRequest</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ColdTransferRequest</code></pre>
+<p>Checked cold transfer request wire payload (<code>xcrunsigned2_&lt;base64url&gt;</code>).</p>
+<details class="members"><summary>Public fields and methods (23)</summary><ul>
+<li><code>pub transfer: UnsignedColdTransfer</code></li>
+<li><code>pub recipient: StealthMetaAddress</code></li>
+<li><code>pub entropy: [u8; 32]</code></li>
+<li><code>pub memo: String</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub const RECIPIENT_PRIVATE: u8</code></li>
+<li><code>pub const MIN_RAW_LEN: usize</code></li>
+<li><code>pub const MAX_RAW_LEN: usize</code></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
+<li><code>pub fn from_bytes(raw: &amp;[u8]) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
+<li><code>pub fn to_qr_parts(&amp;self) -&gt; Vec&lt;String&gt;</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub const RECIPIENT_PRIVATE: u8</code><br><span class="muted">Recipient kind byte for a private (<code>address/private:</code>) address, the only kind a <code>FastTransfer</code> pays. Other values are reserved and refused.</span></li>
+<li><code>pub const MIN_RAW_LEN: usize</code><br><span class="muted">Shortest body: no note.</span></li>
+<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Longest body: a 64-byte note.</span></li>
+<li><code>pub fn prepare(from: Address, nonce: u64, recipient: StealthMetaAddress, amount: Amount, fee: Amount, memo: &amp;str, entropy: [u8; 32]) -&gt; Result&lt;(Self, ColdPaymentOutput), ColdSignError&gt;</code><br><span class="muted">The online device's side: builds the request for a transfer of <code>amount</code> (plus <code>fee</code>) from <code>from</code> at <code>nonce</code> to <code>recipient</code>, and the output it pays, which the online device needs for the range proof and the announcement.</span></li>
+<li><code>pub fn check(&amp;self) -&gt; Result&lt;ColdPaymentOutput, ColdSignError&gt;</code><br><span class="muted">Works the output out again from the recipient, entropy, amount and nonce, and refuses the request unless it is the output the transfer names: the same one-time address and view tag (<code>ColdSignError::RecipientMismatch</code>) and the same value commitment (<code>ColdSignError::AmountMismatch</code>).</span></li>
+<li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;SignedColdTransfer, ColdSignError&gt;</code><br><span class="muted">Checks the request (<code>Self::check</code>) and signs its transfer (<code>UnsignedColdTransfer::sign_offline</code>).</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted"><code>xcrunsigned2_&lt;url-safe base64 body&gt;</code>.</span></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">Reads a whole <code>xcrunsigned2_</code> request. Only its form is checked here; what it pays is checked by <code>Self::check</code>.</span></li>
+<li><code>pub fn to_qr_parts(&amp;self) -&gt; Vec&lt;String&gt;</code><br><span class="muted">The request as numbered <code>xcrpart1_</code> parts to show as QR codes one after another (three). The offline device reads them in any order with a <code>super::ColdRequestCollector</code>.</span></li>
+</ul></details>
+</article>
 <article class="ref-item" id="SignedColdTransfer">
 <h3><code>xcr_sdk::SignedColdTransfer</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct SignedColdTransfer</code></pre>
@@ -214,11 +234,174 @@
 <li><code>pub fn add(&amp;mut self, scanned: &amp;str) -&gt; Result&lt;ColdReplyProgress, ColdSignError&gt;</code><br><span class="muted">Adds one scanned QR code, or pasted text holding several parts or the whole reply.</span></li>
 </ul></details>
 </article>
+<article class="ref-item" id="ColdClaimRequest">
+<h3><code>xcr_sdk::ColdClaimRequest</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ColdClaimRequest</code></pre>
+<p>Request to claim up to <code>MAX_COLD_CLAIMS</code> private payments (<code>xcrclaimreq1_&lt;base64url&gt;</code>).</p>
+<details class="members"><summary>Public fields and methods (22)</summary><ul>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub fn new(claimant: Address, claims: Vec&lt;ColdClaim&gt;) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
+<li><code>pub const fn claimant(&amp;self) -&gt; Address</code></li>
+<li><code>pub fn claims(&amp;self) -&gt; &amp;[ColdClaim]</code></li>
+<li><code>pub fn total(&amp;self) -&gt; Option&lt;Amount&gt;</code></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
+<li><code>pub fn from_bytes(raw: &amp;[u8]) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
+<li><code>pub fn id(&amp;self) -&gt; Hash32</code></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
+<li><code>pub fn to_qr_parts(&amp;self) -&gt; Vec&lt;String&gt;</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub fn new(claimant: Address, claims: Vec&lt;ColdClaim&gt;) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">A request to claim <code>claims</code> (one to <code>MAX_COLD_CLAIMS</code>, no address twice) into <code>claimant</code>.</span></li>
+<li><code>pub const fn claimant(&amp;self) -&gt; Address</code><br><span class="muted">The Account the payments go to.</span></li>
+<li><code>pub fn claims(&amp;self) -&gt; &amp;[ColdClaim]</code><br><span class="muted">The payments to claim.</span></li>
+<li><code>pub fn total(&amp;self) -&gt; Option&lt;Amount&gt;</code><br><span class="muted">What the payments hold together, as the online device reports it. <code>None</code> on overflow.</span></li>
+<li><code>pub fn id(&amp;self) -&gt; Hash32</code><br><span class="muted">The id a reply names: a hash of the whole request.</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
+<li><code>pub fn to_qr_parts(&amp;self) -&gt; Vec&lt;String&gt;</code><br><span class="muted">The request as <code>xcrpart1_</code> QR parts (a single code when it fits one).</span></li>
+<li><code>pub fn check(&amp;self, master_seed: &amp;[u8; 32]) -&gt; Result&lt;(), ColdSignError&gt;</code><br><span class="muted">The offline device's check: the payments go into this wallet's own Account (<code>ColdSignError::ClaimToAnotherAccount</code>), and each one-time address is this wallet's, made from its own spend key and the witness given (<code>ColdSignError::NotYourPayment</code>).</span></li>
+<li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;SignedColdClaims, ColdSignError&gt;</code><br><span class="muted">Checks the request (<code>Self::check</code>) and signs each claim, for the network <code>chain</code>, with the wallet's stealth spend key (zero network I/O).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdPaymentOutput">
+<h3><code>xcr_sdk::ColdPaymentOutput</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ColdPaymentOutput</code></pre>
+<p>Everything a cold transfer's output is made from, worked out the same way by the online device that prepares it and the offline device that checks it.</p>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub stealth_output: StealthOutput</code><br><span class="muted">The on-chain output header: one-time address, view tag, and what the recipient opens it with (the ephemeral key and the ML-KEM ciphertext, announced after the payment).</span></li>
+<li><code>pub stealth_tweak: [u8; 32]</code><br><span class="muted">The output's claim witness.</span></li>
+<li><code>pub memo_key: [u8; 32]</code><br><span class="muted">The key the note to the recipient is sealed with, separate from <code>stealth_tweak</code> so claiming the payment never reveals the note.</span></li>
+<li><code>pub gamma: Scalar</code><br><span class="muted">Blinding of the amount's value commitment.</span></li>
+<li><code>pub value_commitment: [u8; 32]</code><br><span class="muted"><code>amount·B + gamma·H</code>: the commitment the range proof is for.</span></li>
+<li><code>pub bulletproof_seed: [u8; 32]</code><br><span class="muted">Seed of the range proof's own randomness (online device only).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdSignRequest">
+<h3><code>xcr_sdk::ColdSignRequest</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ColdSignRequest</code></pre>
+<p>Any request an offline device can be shown.</p>
+<details class="members"><summary>Variants and methods (9)</summary><ul>
+<li><code>Transfer</code><br><span class="muted"><code>xcrunsigned2_</code>: a transfer whose recipient the device checks.</span></li>
+<li><code>UncheckedTransfer</code><br><span class="muted"><code>xcrunsigned1_</code>: a transfer naming only a one-time address. Still signed, with <code>RECIPIENT_NOT_CHECKED</code> on the review screen.</span></li>
+<li><code>Claim</code><br><span class="muted"><code>xcrclaimreq1_</code>: private payments to claim into this wallet's Account.</span></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">Reads one whole request of any kind.</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">The request as text, the way it was read.</span></li>
+<li><code>pub fn transfer(&amp;self) -&gt; Option&lt;&amp;UnsignedColdTransfer&gt;</code><br><span class="muted">The transfer a transfer request signs (<code>None</code> for a claim).</span></li>
+<li><code>pub fn review(&amp;self, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;ColdReview, ColdSignError&gt;</code><br><span class="muted">Checks the request as far as this device can and describes it for the owner's review.</span></li>
+<li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, ColdSignature), ColdSignError&gt;</code><br><span class="muted">Reviews (<code>Self::review</code>) and signs the request with this wallet's keys: a checked <code>xcrunsigned2_</code> transfer with its hybrid account key, or an <code>xcrclaimreq1_</code> claim with its stealth spend key.</span></li>
+<li><code>pub fn sign_offline_allow_unchecked(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, ColdSignature), ColdSignError&gt;</code><br><span class="muted">Explicit opt-in cold signing that ALSO signs legacy unchecked <code>xcrunsigned1_</code> transfer requests after the caller has surfaced <code>RECIPIENT_NOT_CHECKED</code> and obtained explicit user confirmation (<code>16 H-03</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdSignature">
+<h3><code>xcr_sdk::ColdSignature</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ColdSignature</code></pre>
+<p>What the offline device signed: a reply for the online device.</p>
+<details class="members"><summary>Variants and methods (4)</summary><ul>
+<li><code>Transfer</code><br><span class="muted"><code>xcrsigned2_</code>.</span></li>
+<li><code>Claims</code><br><span class="muted"><code>xcrclaimsig1_</code>.</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">The whole reply as one piece of text.</span></li>
+<li><code>pub fn to_qr_parts(&amp;self) -&gt; Vec&lt;String&gt;</code><br><span class="muted">The reply as <code>xcrpart1_</code> QR parts to show one after another.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdReviewRecipient">
+<h3><code>xcr_sdk::ColdReviewRecipient</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ColdReviewRecipient</code></pre>
+<p>Who a reviewed request pays.</p>
+<details class="members"><summary>Variants and methods (3)</summary><ul>
+<li><code>Private</code><br><span class="muted">A private address, checked: the payment's one-time address is made from it.</span></li>
+<li><code>Unchecked</code><br><span class="muted">Only a one-time address: who it belongs to was not checked.</span></li>
+<li><code>OwnAccount</code><br><span class="muted">This wallet's own Account (claims).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdReview">
+<h3><code>xcr_sdk::ColdReview</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ColdReview</code></pre>
+<p>A plain-language summary of a request for the offline device's review screen, built only from what the device checked itself (and the amounts a claim request reports).</p>
+<details class="members"><summary>Public fields and methods (12)</summary><ul>
+<li><code>pub from: Option&lt;Address&gt;</code><br><span class="muted">The account a transfer spends from (<code>None</code> for a claim).</span></li>
+<li><code>pub recipient: ColdReviewRecipient</code></li>
+<li><code>pub amount: Amount</code><br><span class="muted">What the recipient gets (for a claim: what the payments hold, as reported).</span></li>
+<li><code>pub fee: Amount</code><br><span class="muted">The network fee on top.</span></li>
+<li><code>pub total: Amount</code><br><span class="muted">What leaves the account: <code>amount + fee</code> (for a claim, what arrives).</span></li>
+<li><code>pub memo: Option&lt;String&gt;</code><br><span class="muted">The note to the recipient, if any. It is sealed and sent by the online device alongside the payment, not signed.</span></li>
+<li><code>pub nonce: Option&lt;u64&gt;</code><br><span class="muted">The transfer's account nonce (<code>None</code> for a claim).</span></li>
+<li><code>pub claims: usize</code><br><span class="muted">Payments a claim request claims (<code>0</code> for a transfer).</span></li>
+<li><code>pub fn recipient_checked(&amp;self) -&gt; bool</code><br><span class="muted"><code>true</code> when the device checked who the request pays (every request but an <code>xcrunsigned1_</code> one).</span></li>
+<li><code>pub fn warning(&amp;self) -&gt; Option&lt;&amp;'static str&gt;</code><br><span class="muted">The warning to show above everything else, if any.</span></li>
+<li><code>pub fn recipient_line(&amp;self) -&gt; String</code><br><span class="muted">The recipient as the owner would recognise them, sanitized against terminal escape and bidirectional text-spoofing controls (<code>16 H-03</code>).</span></li>
+<li><code>pub fn lines(&amp;self) -&gt; Vec&lt;String&gt;</code><br><span class="muted">The review screen, one line each. All untrusted/unsigned fields (including <code>memo</code> and saved contact labels) are stripped of ANSI CSI/OSC/DCS, C0/C1, and BiDi override controls.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdRequestProgress">
+<h3><code>xcr_sdk::ColdRequestProgress</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ColdRequestProgress</code></pre>
+<p>Where reading a request stands after one more scan.</p>
+<details class="members"><summary>Variants and methods (2)</summary><ul>
+<li><code>Partial</code><br><span class="muted">Still collecting: <code>have</code> of <code>count</code> parts so far.</span></li>
+<li><code>Complete</code><br><span class="muted">The whole request.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdRequestCollector">
+<h3><code>xcr_sdk::ColdRequestCollector</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ColdRequestCollector</code></pre>
+<p>The offline device's camera: collects the QR parts of one request (an <code>xcrunsigned2_</code> request is three codes), in any order and with repeats, or takes a whole request pasted or scanned as one code.</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub fn new() -&gt; Self</code></li>
+<li><code>pub fn progress(&amp;self) -&gt; (usize, usize)</code><br><span class="muted">Parts collected so far and how many the request has (<code>(0, 0)</code> before the first).</span></li>
+<li><code>pub fn reset(&amp;mut self)</code><br><span class="muted">Forgets the parts collected so far.</span></li>
+<li><code>pub fn add(&amp;mut self, scanned: &amp;str) -&gt; Result&lt;ColdRequestProgress, ColdSignError&gt;</code><br><span class="muted">Adds one scanned code, or pasted text holding several parts (separated by white space or commas) or a whole request. On an error the parts collected so far are dropped.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="VerifiedColdClaim">
+<h3><code>xcr_sdk::VerifiedColdClaim</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct VerifiedColdClaim</code></pre>
+<p>One claim, signed and checked: ready to send to a node.</p>
+<details class="members"><summary>Public fields and methods (2)</summary><ul>
+<li><code>pub claim: ColdClaim</code></li>
+<li><code>pub signature: Vec&lt;u8&gt;</code><br><span class="muted">The hybrid claim signature by the wallet's stealth spend key.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdClaimReplyProgress">
+<h3><code>xcr_sdk::ColdClaimReplyProgress</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ColdClaimReplyProgress</code></pre>
+<p>Where collecting a claim reply stands after one more scan.</p>
+<details class="members"><summary>Variants and methods (2)</summary><ul>
+<li><code>Partial</code><br><span class="muted">Still collecting: <code>have</code> of <code>count</code> parts so far.</span></li>
+<li><code>Complete</code><br><span class="muted">The whole reply, every signature checked.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ColdClaimReplyCollector">
+<h3><code>xcr_sdk::ColdClaimReplyCollector</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ColdClaimReplyCollector</code></pre>
+<p>The online device's side: collects the QR parts of the reply to one claim request and checks every signature as a node would.</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub fn new(chain: ChainDomain, request: ColdClaimRequest, spend_schnorr_pk: [u8; 32]) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">Starts collecting the reply to <code>request</code>, whose payments belong to <code>spend_schnorr_pk</code> (<code>StealthViewKey::meta_address().spend_schnorr_pk</code>) on the network <code>chain</code>. Refuses a request with a payment that key can't claim.</span></li>
+<li><code>pub fn progress(&amp;self) -&gt; (usize, usize)</code><br><span class="muted">Parts collected so far and how many the reply has.</span></li>
+<li><code>pub fn add(&amp;mut self, scanned: &amp;str) -&gt; Result&lt;ColdClaimReplyProgress, ColdSignError&gt;</code><br><span class="muted">Adds one scanned QR code, or pasted text holding several parts or the whole reply. On any error the parts collected so far are dropped.</span></li>
+<li><code>pub fn verify(&amp;self, signed: &amp;SignedColdClaims) -&gt; Result&lt;Vec&lt;VerifiedColdClaim&gt;, ColdSignError&gt;</code><br><span class="muted">Checks a whole reply against the request: it names this request, holds one signature per payment, and each signature is a valid claim of that payment into the request's Account by the wallet's spend key.</span></li>
+</ul></details>
+</article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="fast_transfer_commit_tag">
+<h3><code>xcr_sdk::fast_transfer_commit_tag</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn fast_transfer_commit_tag(value_commitment: &amp;[u8; 32]) -&gt; Hash32</code></pre>
+<p>Computes the signed <code>FastTransfer::commitment</code> binding a 32-byte Pedersen <code>value_commitment</code>.</p>
+</article>
 <article class="ref-item" id="require_quantum_safe_account">
 <h3><code>xcr_sdk::require_quantum_safe_account</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn require_quantum_safe_account(account_key: &amp;PublicKey) -&gt; Result&lt;(), ColdSignError&gt;</code></pre>
 <p>Requires a quantum-safe (<code>Hybrid</code> or <code>HybridMultisig</code>) account key for cold signing.</p>
+</article>
+<article class="ref-item" id="derive_cold_payment_output">
+<h3><code>xcr_sdk::derive_cold_payment_output</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn derive_cold_payment_output(recipient: &amp;StealthMetaAddress, entropy: &amp;[u8; 32], amount: Amount, nonce: u64) -&gt; Option&lt;ColdPaymentOutput&gt;</code></pre>
+<p>Works out the output of a cold transfer of <code>amount</code> to <code>recipient</code> from the transfer's <code>entropy</code> and the account's <code>nonce</code>. <code>None</code> if the recipient's keys are invalid.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="RECIPIENT_NOT_CHECKED">
+<h3><code>xcr_sdk::RECIPIENT_NOT_CHECKED</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const RECIPIENT_NOT_CHECKED: &amp;str</code></pre>
+<p>What the review screen says about a request whose recipient the offline device couldn't check (an <code>xcrunsigned1_</code> request).</p>
 </article>
 </div>
 </main>
@@ -230,10 +413,10 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
-        <h4>Credits sites</h4>
+        <h2 class="footer-title">Credits sites</h2>
         <ul>
           <li><a href="https://xcr-credits.com/">Product</a></li>
           <li><a href="https://xcr-credits.org/">Project</a></li>
@@ -242,18 +425,20 @@
         </ul>
       </div>
       <div>
-        <h4>Trust</h4>
+        <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
           <li><a href="https://xcr-credits.org/security/">Security</a></li>
           <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
           <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
         </ul>
       </div>
       <div>
-        <h4>Help</h4>
+        <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="../../rustdoc/">Rustdoc API</a></li>
           <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

@@ -78,8 +78,16 @@
 }
 .menu-panel a:hover, .menu-panel a[aria-current] { background: var(--surface-sunken); }
 .menu-panel a svg { width: 20px; height: 20px; color: var(--text-muted); }
+.menu-panel a.menu-cta {
+  justify-content: center;
+  margin-top: var(--space-2);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.menu-panel a.menu-cta:hover { background: var(--primary-hover); color: var(--on-primary); }
+.menu-panel a.menu-cta svg { color: currentColor; }
 @media (min-width: 900px) { .menu { display: none; } }
-.icon-btn { width: 44px; height: 44px; }
 
 /* The footer's headings are h2 for a clean outline; they look like the shared footer titles. */
 .site-footer h2 {
@@ -162,10 +170,8 @@
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
 .crumbs li { display: inline-flex; align-items: center; gap: var(--space-2); color: rgba(255, 255, 255, 0.84); }
 .crumbs li + li::before { content: "/"; color: rgba(255, 255, 255, 0.45); }
-.crumbs a { color: #ffffff; text-decoration: none; }
+.crumbs a { color: #ffffff; text-decoration: none; display: inline-block; padding-block: 2px; }
 .crumbs a:hover { text-decoration: underline; }
-.crumbs a { color: var(--text-muted); }
-.crumbs a:hover { color: var(--primary); }
 
 /* ---------- Cards ---------- */
 .feature-card { display: flex; flex-direction: column; gap: var(--space-3); height: 100%; }
@@ -255,9 +261,21 @@ ol.plain-steps > li + li { margin-top: var(--space-3); }
   padding: var(--space-5);
   border-radius: var(--radius-card);
   background: var(--primary-soft);
+  color: var(--text);
 }
 .detect p { margin: 0; }
-.detect .detect-title { font-weight: 650; font-size: 1.0625rem; }
+.detect .detect-title { font-weight: 650; font-size: 1.0625rem; color: var(--text); }
+.detect .muted { color: var(--text-muted); }
+.detect a:not(.btn) { color: var(--primary-on-soft); }
+.detect .btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-button);
+}
+.detect .btn-primary:hover {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
 .platform-card { display: flex; flex-direction: column; gap: var(--space-4); scroll-margin-top: 96px; }
 .platform-card h3 { margin: 0; }
 .platform-card p { margin: 0; }
@@ -389,23 +407,8 @@ figcaption.caption { display: block; }
 .prose .checks { padding-left: 0; }
 .prose .checks li + li { margin-top: 0; }
 
-/* ---------- Contrast fixes on top of the shared tokens ----------
- * primary (#0b5eaa) on primary-soft is 4.46:1 and success (#0f8a57) on success-soft 3.87:1 in light
- * mode, just under WCAG AA for small text. Text on the soft tints uses the darker shade instead;
- * in dark mode primary-hover is the lighter shade, which also passes (6.4:1).
- */
-.btn-secondary, .btn-secondary:hover, .chip.info, .banner a,
-.docs-nav a[aria-current="page"] { color: var(--primary-hover); }
-:root { --success-on-soft: #0b7a4c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --success-on-soft: var(--success); } }
-:root[data-theme="dark"] { --success-on-soft: var(--success); }
-.chip.success { color: var(--success-on-soft); }
-/* White on the shared translucent-white button over the gradient is 3.6:1; darken instead. */
-.gradient-surface .btn-on-gradient { background: rgba(6, 18, 31, 0.24); border-color: rgba(255, 255, 255, 0.6); }
-.gradient-surface .btn-on-gradient:hover { background: rgba(6, 18, 31, 0.36); }
-/* Bigger hit areas for the small links in the site switcher and breadcrumbs (WCAG 2.5.8). */
+/* Bigger hit areas for the small links in the site switcher (WCAG 2.5.8). */
 .site-switcher a { display: inline-block; padding-block: 6px; }
-.crumbs a { display: inline-block; padding-block: 2px; }
 /* Keep focused elements and #fragments clear of the sticky header (WCAG 2.4.11). */
 html { scroll-padding-top: 92px; }
 

@@ -1,0 +1,47 @@
+# Credits (XCR) — Developer Documentation
+
+> Credits (`XCR`) is open-source, private, post-quantum digital cash with sub-second (~0.2 s) finality, zero third-party Rust dependencies across its shipping workspaces (`xcr-protocol`, `xcr-core`, `xcr-console`), and a fair launch with no premine or admin keys.
+
+## Key Protocol & Launch Facts
+
+- **Mainnet Genesis:** `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1_798_761_600`, chain ID `xcr-mainnet-2027`). Until then, live networks are the practice network (`xcr-testnet-beta-2027`).
+- **Fixed-Point Monetary Unit:** `1 XCR = 100 Chips = 1,000,000,000,000 bits` (`Amount(u128)`, 12 decimal places, exact checked integer math).
+- **Consensus:** Two-speed Proof of Network Compute (PoNC) + rotating BFT committee (up to 21 nodes, no operator > 1/3 weight) certifying fast-path payments in one round trip (~0.2 s) and sealing epochs every 60 seconds.
+- **Cryptography:** Hybrid classical + post-quantum (`Schnorr + ML-DSA-65`, `X25519 + ML-KEM-768`, hash-based `WOTS+`/`FORS` escape keys, curve-free STARK shielded pool & Proof of Innocence).
+- **Zero Third-Party Dependencies:** `xcr-protocol` (14 `#![no_std]` crates), `xcr-core` (18 crates), and `xcr-console` (6 crates — 40-FPS terminal wallet, node TUI, and headless server) compile with zero external `crates.io` crates.
+- **All Genesis Features Ship Enabled:** Shielded pool deposits, fast pool spends, key rotation, edge relay rewards, elastic fee rooms, certified BFT DAG ordering, recursive ZK folding, and supply-line accounting all ship enabled from Epoch 0.
+
+## Core Developer Guides
+
+- [Build with Credits (Home)](https://xcr-credits.dev/): Overview of the three integration paths (accept payments via `xcr-gateway`, build wallets/apps with `xcr-sdk`, or run a node with `xcr-console`).
+- [How it works](https://xcr-credits.dev/how-it-works/): Architecture diagrams of accounts, addresses, sub-second finality, contracts, gateway/RPC, and signalled upgrades.
+- [Quick start](https://xcr-credits.dev/quick-start/): Install `xcr-cli`, create two practice wallets on `--testnet`, generate an `xcr:` invoice, pay, and claim stealth outputs in ~10 minutes.
+- [Building safely](https://xcr-credits.dev/building-safely/): Key custody, keystore versions (`XCRENC06`), quantum-safe accounts, Safety Vaults, testing on the practice network, and vulnerability reporting.
+- [Accept payments](https://xcr-credits.dev/accept-payments/): `xcr:` payment URIs, QR codes, fiat-indexed invoices, `xcr-gateway` HTTP/JSON-RPC, HMAC-SHA256 webhooks, HTTP 402 challenges, and merchant records.
+- [Run a node](https://xcr-credits.dev/run-a-node/): Hardware requirements, building and running `xcr-console` / `xcr-node`, networking (UDP 9500 / RPC 9400), WAL durability, and P2P self-update safeguards.
+
+## API & Codebase References
+
+- [SDK reference (`xcr-sdk`)](https://xcr-credits.dev/sdk/): Complete module, type, function, and constant reference generated directly from `crates/xcr-sdk` source.
+- [RPC reference](https://xcr-credits.dev/rpc/): `xcr-gateway` JSON-RPC 2.0 and HTTP endpoints, plus `xcr-p2p` UDP `NodeRpcRequest` / `NodeRpcResponse` wire tags and fields.
+- [CLI reference (`xcr-cli`)](https://xcr-credits.dev/cli/): Every `xcr-cli` command and option grouped by workflow, generated directly from source.
+- [Rustdoc API](https://xcr-credits.dev/rustdoc/): Full `cargo doc --no-deps` API documentation across all 10 Credits Rust repositories (50 crates).
+- [Codebase maps](https://xcr-credits.dev/maps/): Interactive dependency and post-launch boundary maps (`CONSENSUS-FROZEN`, `P2P-WIRE-FROZEN`, `UPGRADE-ABI-FROZEN`, `CUSTODY-STORAGE-FROZEN`, `INTEROP-FROZEN`, `SAFE-LOCAL`) across `xcr-protocol`, `xcr-core`, and `xcr-console`, with JSON IR exports under `/maps/data/`.
+
+## Protocol Specification & Verification
+
+- [Technical whitepaper](https://xcr-credits.org/whitepaper/): Complete Credits (XCR) protocol specification.
+- [Proof of claims (`CLAIMS.md`)](https://xcr-credits.org/claims/): Searchable ledger mapping every protocol, security, and operational guarantee to its automated test in `crates/xcr-claims`.
+- [Consensus specification](https://xcr-credits.org/how-it-works/consensus/): Proof of Network Compute, Share-DAG, committees, and emission schedule.
+- [Privacy specification](https://xcr-credits.org/how-it-works/privacy/): Stealth addresses, shielded pool turnstile, viewing keys, and STARK Proofs of Innocence.
+- [Quantum readiness](https://xcr-credits.org/how-it-works/quantum/): Post-quantum threat model, hybrid cryptography, and hash-based escape keys.
+- [Upgrades and governance](https://xcr-credits.org/upgrades/): Immutable monetary constitution, 85% signalling threshold, 30-day notice period, and P2P canary safeguards.
+- [Security](https://xcr-credits.org/security/): Threat model, security invariants, and private vulnerability disclosure.
+- [Brand kit & design tokens](https://xcr-credits.org/brand/): Official SVG marks, wordmarks, and W3C `tokens.json`.
+
+## Network & Source Code
+
+- [Live network status & explorer](https://xcr-credits.net/): Practice network epoch, validator counts, supply snapshot, and verified release checksums.
+- [Core repository (`xcr-core`)](https://github.com/xcr-org/xcr-core): Node, wallet, SDK, CLI, and verification suites (Apache-2.0).
+- [Protocol repository (`xcr-protocol`)](https://github.com/xcr-org/xcr-protocol): Deterministic `#![no_std]` consensus, crypto, proofs, wire codecs, and Sans-I/O drivers (Apache-2.0).
+- [Console repository (`xcr-console`)](https://github.com/xcr-org/xcr-console): 40-FPS terminal wallet, compute/node TUI, and headless server (Apache-2.0).

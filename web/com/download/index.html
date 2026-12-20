@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Download · Credits</title>
-  <meta name="description" content="At launch, build the text wallet and node from source on Linux and Windows. Credits Desktop follows, then Android, then Mac and iPhone.">
+  <meta name="description" content="Build Credits Console (xcr-console) from source on Linux and Windows for Launch Day 0. Windowed Credits Desktop, Android, Mac and iPhone previews follow after launch.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#094d8e">
   <link rel="icon" href="../../shared/logo.svg" type="image/svg+xml">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="../site.css">
   <script src="../site.js" defer></script>
 </head>
-<body>
+<body data-ambient="off">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <nav class="site-switcher" aria-label="Credits sites">
@@ -41,7 +41,7 @@
         <a href="../help/">Help</a>
       </nav>
       <div class="header-actions">
-        <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Dark theme" title="Dark theme">
+        <button class="icon-btn" type="button" data-theme-toggle aria-pressed="true" aria-label="Switch light or dark theme" title="Switch light or dark theme">
           <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
         </button>
         <a class="btn btn-primary btn-sm btn-get" href="../download/">Get Credits</a>
@@ -52,6 +52,7 @@
             <a href="../download/" aria-current="page"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>Download</a>
             <a href="../safety/"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg>Safety</a>
             <a href="../help/"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm39.1,131.79a47.84,47.84,0,0,0,0-55.58l28.5-28.49a87.83,87.83,0,0,1,0,112.56ZM96,128a32,32,0,1,1,32,32A32,32,0,0,1,96,128Zm88.28-67.6L155.79,88.9a47.84,47.84,0,0,0-55.58,0L71.72,60.4a87.83,87.83,0,0,1,112.56,0ZM60.4,71.72l28.5,28.49a47.84,47.84,0,0,0,0,55.58L60.4,184.28a87.83,87.83,0,0,1,0-112.56ZM71.72,195.6l28.49-28.5a47.84,47.84,0,0,0,55.58,0l28.49,28.5a87.83,87.83,0,0,1-112.56,0Z"/></svg>Help</a>
+            <a class="menu-cta" href="../download/"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>Get Credits</a>
           </nav>
         </details>
       </div>
@@ -63,22 +64,25 @@
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">Download</li></ol></nav>
         <h1>Get Credits</h1>
-        <p class="lead">At launch, Credits publishes <strong>Credits Console</strong> (<code>xcr-console</code>: the unified terminal wallet, compute worker and server node) and <code>xcr-cli</code> for Linux and Windows, built from source. Windowed Credits Desktop follows after launch, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="lead">Ready for Launch Day 0: build <strong>Credits Console</strong> (<code>xcr-console</code>: the unified 40-FPS terminal wallet, compute worker and server node) and <code>xcr-cli</code> from source on Linux and Windows. Windowed Credits Desktop, Android, and Mac/iPhone/iPad apps are post-launch previews that follow in stages after launch. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
         <div class="detect" id="detect" aria-live="polite">
           <div>
             <p class="detect-title" data-detect-title>Choose your device below</p>
-            <p class="muted" data-detect-text>Each download says what it runs on and how to check it.</p>
+            <p class="muted" data-detect-text>Credits Console (xcr-console) builds from source on Linux and Windows today; desktop GUI and mobile apps follow after launch.</p>
           </div>
-          <a class="btn btn-primary" data-detect-link href="#computer">See all downloads</a>
+          <a class="btn btn-primary" data-detect-link href="#computer">See all options</a>
         </div>
       </div>
     </div>
 
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
-        <h2 id="computer">For your computer</h2>
-        <p class="lead-muted">There is no prebuilt desktop executable yet. Build <strong>Credits Console</strong> (<code>xcr-console</code>: terminal wallet, compute worker and server node) from source with Rust and Git; Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-console">xcr-console</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting started</a>. Windowed Credits Desktop (shown below) follows after launch.</p>
-        <div class="download-shot"><figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="../img/desktop-home-light.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="../img/desktop-home-dark.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure></div>
+        <h2 id="computer">Launch Day 0: Credits Console (<code>xcr-console</code>)</h2>
+        <p class="lead-muted"><strong>Credits Console</strong> (<code>xcr-console</code>) is the Launch Day 0 ready app: a single 40-FPS terminal wallet, compute worker and server node for Linux and Windows, built directly from source with Rust and Git. Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-console">xcr-console</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting started</a>. There is no prebuilt desktop GUI installer yet; the windowed Credits Desktop interface previewed below follows after launch.</p>
+        <div class="download-shot">
+          <figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="../img/desktop-home-light.webp" width="1200" height="750" alt="Post-launch preview of Credits Desktop's home screen: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="../img/desktop-home-dark.webp" width="1200" height="750" alt="Post-launch preview of Credits Desktop's home screen: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure>
+          <p class="pic-caption">Post-launch preview: windowed Credits Desktop (Linux first, then Windows). On Launch Day 0, install <code>xcr-console</code> below.</p>
+        </div>
         <div class="grid grid-3 platform-grid">
           <article class="card platform-card" id="windows" data-name="Windows" data-summary="Build the Credits terminal wallet and node from source on Windows 10 and 11 (64-bit); Credits Desktop follows after launch.">
             <div class="card-top">
@@ -137,8 +141,8 @@ sh ./install.sh</code></pre>
       </section>
 
       <section class="section tight" aria-labelledby="phone">
-        <h2 id="phone">For your phone</h2>
-        <p class="lead-muted">Android follows the desktop apps, after they have been out long enough to see how people use them. iPhone and iPad are last, with Mac. The phone app is a light wallet: it does not run a node, and it uses the same 24 recovery words.</p>
+        <h2 id="phone">Post-launch preview: for your phone</h2>
+        <p class="lead-muted">Mobile apps are post-launch previews. Android follows the windowed desktop apps, after they have been out long enough to see how people use them. iPhone and iPad are last, with Mac. The phone app is a light wallet: it does not run a node, and it uses the same 24 recovery words.</p>
         <div class="grid grid-2">
           <article class="card platform-card" id="android" data-name="Android" data-summary="Credits for Android follows the desktop apps, with a gap after Windows.">
             <div class="card-top">
@@ -146,14 +150,14 @@ sh ./install.sh</code></pre>
               <span class="chip success for-you"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>For this device</span>
             </div>
             <h3>Android</h3>
-            <p>For Android 8.0 and later. Your wallet key is protected by the Android Keystore. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-android"><code>xcr-org/xcr-android</code></a>.</p>
+            <p>For Android 8.0 and later. Your wallet key is protected by the Android Keystore. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-mobile"><code>xcr-org/xcr-mobile</code></a> (under <code>android/</code>).</p>
             <ul class="facts">
               <li>Google Play: coming soon</li>
-              <li>Source: <a href="https://github.com/xcr-org/xcr-android">github.com/xcr-org/xcr-android</a></li>
+              <li>Source: <a href="https://github.com/xcr-org/xcr-mobile">github.com/xcr-org/xcr-mobile</a></li>
             </ul>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-android">View the Android source</a>
+              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-mobile">View the Android source</a>
             </div>
           </article>
 
@@ -163,14 +167,14 @@ sh ./install.sh</code></pre>
               <span class="chip success for-you"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>For this device</span>
             </div>
             <h3>iPhone and iPad</h3>
-            <p>Your wallet key is protected by the device's Keychain, and you can unlock with Face ID or Touch ID. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-ios"><code>xcr-org/xcr-ios</code></a>.</p>
+            <p>Your wallet key is protected by the device's Keychain, and you can unlock with Face ID or Touch ID. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-mobile"><code>xcr-org/xcr-mobile</code></a> (under <code>ios/</code>).</p>
             <ul class="facts">
               <li>App Store: coming soon</li>
-              <li>Source: <a href="https://github.com/xcr-org/xcr-ios">github.com/xcr-org/xcr-ios</a></li>
+              <li>Source: <a href="https://github.com/xcr-org/xcr-mobile">github.com/xcr-org/xcr-mobile</a></li>
             </ul>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-ios">View the iPhone source</a>
+              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-mobile">View the iPhone source</a>
             </div>
           </article>
         </div>
@@ -234,7 +238,7 @@ sh ./install.sh</code></pre>
       <div class="footer-grid">
         <div>
           <a class="brand" href="../"><img src="../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-          <p class="muted brand-blurb">Private, instant digital cash. Today the apps run on the practice network. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+          <p class="muted brand-blurb">Private, instant digital cash. Today the apps run on the practice network. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
         </div>
         <div>
           <h2>This site</h2>

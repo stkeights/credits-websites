@@ -41,6 +41,7 @@
 /* ---------- Header additions ---------- */
 .site-header .container { gap: var(--space-3); }
 @media (min-width: 900px) { .site-header .container { gap: var(--space-6); } }
+.site-header .icon-btn { width: 44px; height: 44px; }
 .header-actions .btn { white-space: nowrap; }
 .icon-btn[data-theme-toggle] svg { width: 20px; height: 20px; }
 
@@ -175,8 +176,9 @@
   min-height: 36px;
   padding: var(--space-2) 96px var(--space-2) var(--space-4);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
-  background: #18223a;
-  color: #b7c2d6;
+  background: #1b1f26;
+  border-bottom: 1px solid #262b33;
+  color: #b5bcc8;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -191,21 +193,21 @@
   gap: 6px;
   min-height: 28px;
   padding: 0 var(--space-3);
-  border: 1px solid rgba(231, 236, 245, 0.35);
+  border: 1px solid #262b33;
   border-radius: var(--radius-control);
-  background: #121a2b;
-  color: #e7ecf5;
+  background: #13161b;
+  color: #edf0f5;
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 }
-.code-block .copy:hover { background: #26324a; }
+.code-block .copy:hover { background: #262b33; }
 .code-block .copy:focus-visible { outline: 2px solid #73bce6; outline-offset: 2px; }
 .code-block .copy svg { width: 16px; height: 16px; }
 pre code { font-size: inherit; }
-pre .c { color: #9ba7bd; }
-pre .out { color: #b7c2d6; }
+pre .c { color: #9da5b4; }
+pre .out { color: #c5ccd8; }
 pre.sig { padding: var(--space-3) var(--space-4); font-size: 0.8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---------- Reference entries ---------- */
@@ -342,10 +344,48 @@ svg .d-mid { text-anchor: middle; }
 svg .d-icon { color: var(--primary); }
 svg .d-icon-on { color: var(--on-primary); }
 
-/* `primary` text on `primary-soft` is 4.46:1 in light mode, just under WCAG AA. Use the hover
-   shade for text on soft fills (about 5.9:1 light; lighter, and so higher, in dark). Proposed for
-   the shared stylesheet. */
-.docs-nav a[aria-current="page"], .chip.info, .mobile-nav-panel a[aria-current="page"] { color: var(--primary-hover); }
+/* Site-specific contrast accents (shared .chip / .btn-secondary contrast lives in /shared/credits.css). */
+.docs-nav a[aria-current="page"], .mobile-nav-panel a[aria-current="page"] { color: var(--primary-hover); }
+
+/* Footer heading styling (matches .com, .org, .net using semantic <h2>). */
+.site-footer .footer-title {
+  margin: 0 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+/* Article action bar (Copy page as Markdown). */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+}
+.copy-md-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.copy-md-btn:hover {
+  background: var(--surface-sunken);
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+.copy-md-btn svg { width: 15px; height: 15px; flex: none; }
 
 /* Code on the dark page background needs an edge (shadow-card is a 1px border in dark mode). */
 pre { box-shadow: var(--shadow-card); }
@@ -363,9 +403,9 @@ pre { box-shadow: var(--shadow-card); }
 .docs-nav .docs-menu[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 .docs-nav .docs-menu > summary::-webkit-details-marker { display: none; }
 
-/* Six header links fit on one line from 1100 px; below that, the menu button holds them. */
+/* Six concise header links fit comfortably from 1160 px; below that, the menu button holds them. */
 .site-nav a { white-space: nowrap; }
-@media (min-width: 900px) and (max-width: 1099px) {
+@media (min-width: 900px) and (max-width: 1159px) {
   .site-nav { display: none; }
   .mobile-nav { display: block; }
   .header-actions { margin-left: auto; }

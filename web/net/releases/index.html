@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="../../shared/credits.css">
   <link rel="stylesheet" href="../assets/net.css">
   <noscript><link rel="stylesheet" href="../assets/noscript.css"></noscript>
+  <script type="module" src="../assets/ui.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -57,7 +58,7 @@
   </div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <div class="container">
     <div class="page-head">
       <span class="chip warning"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Practice network</span>
@@ -170,7 +171,8 @@
           <h3>Linux</h3>
           <pre><code>sha256sum -c xcr-node-linux-x86_64.tar.gz.sha256</code></pre>
           <h3>macOS</h3>
-          <pre><code>shasum -a 256 -c credits-v0.4.1-testnet-macos-arm64.tar.gz.sha256</code></pre>
+          <p class="muted">macOS release archives are coming soon; use <code>shasum</code> to check any downloaded <code>v0.5.2-testnet</code> archive and its <code>.sha256</code> file:</p>
+          <pre><code>shasum -a 256 -c credits-v0.5.2-testnet-linux-x86_64.tar.gz.sha256</code></pre>
           <h3>Windows (PowerShell)</h3>
           <p class="muted">Prints the checksum; compare it with the one on this page.</p>
           <pre><code>(Get-FileHash .\credits-v0.5.2-testnet-windows-x86_64.tar.gz -Algorithm SHA256).Hash.ToLower()</code></pre>
@@ -226,7 +228,7 @@ xcr-cli node-release-verify node-release.manifest xcr-console</code></pre>
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
         <h2>Credits sites</h2>

@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,19 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../maps/">Codebase maps</a>
-    <h4>Rustdoc</h4>
     <a href="../../rustdoc/">Rustdoc API</a>
-    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
-    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
-    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
-    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
-    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
-    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
-    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
-    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
-    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
-    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -210,18 +199,23 @@
 <h3><code>xcr_sdk::reserves::ReservesReport</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ReservesReport</code></pre>
 <p>A pure post-quantum proof-of-reserves report, safe to publish.</p>
-<details class="members"><summary>Public fields and methods (16)</summary><ul>
+<details class="members"><summary>Public fields and methods (21)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
 <li><code>pub entry_count: u64</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding; <code>u64</code> supporting <code>1,000,000,000+</code> accounts up to <code>MAX_RESERVES_LEAVES</code>, <code>[H-01]</code>).</span></li>
 <li><code>pub assets: Vec&lt;AssetClaim&gt;</code></li>
-<li><code>pub surplus_proof: Vec&lt;u8&gt;</code><br><span class="muted">Canonical <code>PqSolvencyProof::to_bytes()</code> proving <code>0 &lt;= total_liabilities &lt;= assets &lt; 2^60</code> directly against the signed <code>PqCustomerTree</code> root.</span></li>
+<li><code>pub surplus_proof: Vec&lt;u8&gt;</code><br><span class="muted">Canonical <code>PqSolvencyProofV3::to_bytes()</code> (defaulting to PQ-128 suite <code>0x02</code>) proving <code>0 &lt;= total_liabilities &lt;= assets &lt; 2^120</code> directly against the signed <code>PqCustomerTreeV3</code> root and report epoch. Legacy 60-bit <code>PqSolvencyProof</code> bytes remain accepted on verify.</span></li>
 <li><code>pub fn entry_count(&amp;self) -&gt; usize</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding).</span></li>
 <li><code>pub const fn entry_count_u64(&amp;self) -&gt; u64</code><br><span class="muted">Exact 64-bit count of leaves committed in the <code>RPO-256</code> Merkle-sum tree (<code>[H-01]</code>).</span></li>
 <li><code>pub fn challenge(label: &amp;str, as_of_unix: u64, pq_customer_tree_root: &amp;[u8; 32], entry_count: u64, asset_total: Amount) -&gt; String</code><br><span class="muted">Challenge text signed by every asset account's hybrid <code>xcrown1_</code> ownership proof: binds the report label, timestamp, <code>PqCustomerTree</code> root, entry count, and claimed asset total so neither half can be swapped or detached after signing.</span></li>
-<li><code>pub fn solvency_proof(&amp;self) -&gt; Result&lt;PqSolvencyProof, ReservesError&gt;</code><br><span class="muted">Parses the post-quantum STARK solvency proof carried by this report.</span></li>
-<li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; Option&lt;[u8; 32]&gt;</code><br><span class="muted">Extracts the post-quantum <code>PqCustomerTree</code> root committed inside this report's solvency proof, if well-formed.</span></li>
-<li><code>pub fn build(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side with each wallet seed and proves solvency with a deterministic post-quantum STARK. <code>wallets</code> pairs a seed with its account's current balance. Fails with <code>ReservesError::Short</code> when the accounts hold less than customers are owed.</span></li>
+<li><code>pub fn solvency_proof(&amp;self) -&gt; Result&lt;PqSolvencyProofV3, ReservesError&gt;</code><br><span class="muted">Parses the 120-bit V3 post-quantum STARK solvency proof carried by this report.</span></li>
+<li><code>pub fn parsed_solvency_proof(&amp;self) -&gt; Result&lt;ParsedSolvencyProof, ReservesError&gt;</code><br><span class="muted">Parses either a current 120-bit V3 solvency proof or a legacy 60-bit V2 solvency proof.</span></li>
+<li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; Option&lt;[u8; 32]&gt;</code><br><span class="muted">Extracts the post-quantum <code>PqCustomerTree</code> root committed inside this report's solvency proof (V3 or legacy V2), if well-formed.</span></li>
+<li><code>pub fn solvency_epoch(&amp;self) -&gt; Option&lt;u64&gt;</code><br><span class="muted">Returns the chain epoch committed inside this report's solvency proof, if well-formed.</span></li>
+<li><code>pub fn proof_suite_id(&amp;self) -&gt; Option&lt;u8&gt;</code><br><span class="muted">Returns the STARK proof suite identifier (<code>0x01</code> SHA-256 or <code>0x02</code> PQ-128 SHA3-384), if well-formed.</span></li>
+<li><code>pub fn build_at_epoch(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], epoch: u64, entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side with each wallet seed and proves 120-bit solvency at an explicit chain <code>epoch</code> using PQ-128 (suite <code>0x02</code>, SHA3-384) <code>PqSolvencyProofV3</code>.</span></li>
+<li><code>pub fn build_v3_suite01_at_epoch(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], epoch: u64, entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side and proves 120-bit solvency at an explicit <code>epoch</code> using V3 suite <code>0x01</code> (SHA-256). Prefer <code>Self::build_at_epoch</code> (PQ-128 suite <code>0x02</code>) for new reports.</span></li>
+<li><code>pub fn build(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side with each wallet seed and proves 120-bit solvency with a deterministic PQ-128 (suite <code>0x02</code>) V3 STARK at <code>default_reserves_epoch</code><code>(set.as_of_unix)</code>. <code>wallets</code> pairs a seed with its account's current balance. Fails with <code>ReservesError::Short</code> when the accounts hold less than customers are owed.</span></li>
 <li><code>pub fn asset_total(&amp;self) -&gt; Option&lt;Amount&gt;</code><br><span class="muted">What the report counts as held.</span></li>
 <li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
 <li><code>pub fn from_bytes(raw: &amp;[u8]) -&gt; Result&lt;Self, ReservesError&gt;</code></li>
@@ -229,11 +223,24 @@
 <li><code>pub fn from_text(text: &amp;str) -&gt; Result&lt;Self, ReservesError&gt;</code></li>
 </ul></details>
 </article>
+<article class="ref-item" id="ParsedSolvencyProof">
+<h3><code>xcr_sdk::reserves::ParsedSolvencyProof</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ParsedSolvencyProof</code></pre>
+<p>Decoded post-quantum solvency STARK payload inside a <code>ReservesReport</code>.</p>
+<details class="members"><summary>Variants and methods (6)</summary><ul>
+<li><code>V3</code><br><span class="muted">Current 120-bit V3 solvency proof (<code>PqSolvencyAirV3</code>, suite <code>0x01</code> or PQ-128 suite <code>0x02</code>).</span></li>
+<li><code>LegacyV2</code><br><span class="muted">Legacy 60-bit V2 solvency proof (<code>PqSolvencyAir</code>), retained for backwards-compatible verification of previously issued reports.</span></li>
+<li><code>pub fn customer_tree_root(&amp;self) -&gt; Digest</code></li>
+<li><code>pub fn epoch(&amp;self) -&gt; u64</code></li>
+<li><code>pub fn suite_id(&amp;self) -&gt; u8</code></li>
+<li><code>pub fn is_legacy_v2(&amp;self) -&gt; bool</code></li>
+</ul></details>
+</article>
 <article class="ref-item" id="ReservesSummary">
 <h3><code>xcr_sdk::reserves::ReservesSummary</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ReservesSummary</code></pre>
 <p>What a valid report shows.</p>
-<details class="members"><summary>Public fields and methods (7)</summary><ul>
+<details class="members"><summary>Public fields and methods (10)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
 <li><code>pub entries: usize</code><br><span class="muted">Leaves in the report: customers plus any padding the shop added to hide the count.</span></li>
@@ -241,6 +248,9 @@
 <li><code>pub asset_total_now: Amount</code><br><span class="muted">What they hold now, as the node reported.</span></li>
 <li><code>pub addresses: Vec&lt;Address&gt;</code></li>
 <li><code>pub liabilities_root: Hash32</code><br><span class="muted">The quantum-binding <code>RPO-256</code> Merkle-sum customer liability root.</span></li>
+<li><code>pub epoch: u64</code><br><span class="muted">Chain epoch committed inside the verified STARK solvency statement.</span></li>
+<li><code>pub proof_suite_id: u8</code><br><span class="muted">Active STARK proof suite (<code>0x01</code> SHA-256 or <code>0x02</code> PQ-128 SHA3-384).</span></li>
+<li><code>pub is_legacy_v2: bool</code><br><span class="muted"><code>true</code> if verified via the legacy 60-bit V2 solvency circuit rather than 120-bit V3.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ReservesEntry">
@@ -254,7 +264,7 @@
 <li><code>pub customer_id: String</code></li>
 <li><code>pub salt: [u8; 16]</code></li>
 <li><code>pub balance: Amount</code></li>
-<li><code>pub siblings: Vec&lt;PqCustomerSumSibling&gt;</code></li>
+<li><code>pub siblings: Vec&lt;PqCustomerSumSiblingV3&gt;</code></li>
 <li><code>pub fn tag(&amp;self) -&gt; Hash32</code></li>
 <li><code>pub fn to_code(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_code(code: &amp;str) -&gt; Result&lt;Self, ReservesError&gt;</code></li>
@@ -272,25 +282,35 @@
 <li><code>pub total: Amount</code></li>
 <li><code>pub fn entry_count(&amp;self) -&gt; usize</code><br><span class="muted">Total leaves committed in the Merkle-sum tree (customers plus padding).</span></li>
 <li><code>pub const fn entry_count_u64(&amp;self) -&gt; u64</code><br><span class="muted">Exact 64-bit count of leaves committed in the Merkle-sum tree (<code>[H-01]</code>).</span></li>
-<li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; [u8; 32]</code><br><span class="muted">The <code>RPO-256</code> Merkle-sum root committing all customer entries and their total balance.</span></li>
-<li><code>pub fn pq_entry_for_customer(&amp;self, customer_index: usize) -&gt; Option&lt;PqCustomerReserveEntry&gt;</code><br><span class="muted">Returns the raw post-quantum Merkle-sum opening for customer <code>customer_index</code> (matching <code>self.entries[customer_index]</code>), verifiable against <code>ReservesReport::pq_customer_tree_root</code>.</span></li>
+<li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; [u8; 32]</code><br><span class="muted">The V3 <code>RPO-256</code> Merkle-sum root committing all customer entries and their 120-bit total balance.</span></li>
+<li><code>pub fn pq_entry_for_customer(&amp;self, customer_index: usize) -&gt; Option&lt;PqCustomerReserveEntryV3&gt;</code><br><span class="muted">Returns the raw V3 post-quantum Merkle-sum opening for customer <code>customer_index</code> (matching <code>self.entries[customer_index]</code>), verifiable against <code>ReservesReport::pq_customer_tree_root</code>.</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="default_reserves_epoch">
+<h3><code>xcr_sdk::reserves::default_reserves_epoch</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn default_reserves_epoch(as_of_unix: u64) -&gt; u64</code></pre>
+<p>Derives a deterministic chain epoch from a report timestamp when the caller uses the 4-argument <code>ReservesReport::build</code> convenience wrapper instead of passing an explicit live finalized epoch to <code>ReservesReport::build_at_epoch</code>.</p>
+</article>
 <article class="ref-item" id="commit_liabilities">
 <h3><code>xcr_sdk::reserves::commit_liabilities</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn commit_liabilities(label: &amp;str, as_of_unix: u64, liabilities: &amp;[Liability], pad_to: usize, entropy: [u8; 32]) -&gt; Result&lt;LiabilitySet, ReservesError&gt;</code></pre>
-<p>Hides every customer's balance and builds the quantum-binding <code>RPO-256</code> Merkle-sum tree. Leaves are shuffled so their order says nothing about the customers. <code>pad_to</code> adds zero-balance leaves until there are at least that many, so the report doesn't show exactly how many customers there are.</p>
+<p>Hides every customer's balance and builds the 120-bit quantum-binding <code>RPO-256</code> Merkle-sum tree (<code>PqCustomerTreeV3</code>). Leaves are shuffled so their order says nothing about the customers. <code>pad_to</code> adds zero-balance leaves until there are at least that many, so the report doesn't show exactly how many customers there are.</p>
 </article>
 <article class="ref-item" id="verify_reserves">
 <h3><code>xcr_sdk::reserves::verify_reserves</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn verify_reserves(chain: &amp;ChainDomain, report: &amp;ReservesReport, balance_now: &amp;mut dyn FnMut(&amp;Address) -&gt; Result&lt;Amount, String&gt;) -&gt; Result&lt;ReservesSummary, ReservesError&gt;</code></pre>
-<p>Checks a whole report: the report is well-formed, no account is counted twice, each account's owner signed this report's <code>PqCustomerTree</code> root and asset total, the post-quantum STARK proves the accounts cover the hidden total owed, and each account still holds at least what was counted (read through <code>balance_now</code>).</p>
+<p>Checks a whole report: the report is well-formed, no account is counted twice, each account's owner signed this report's <code>PqCustomerTree</code> root and asset total, the post-quantum STARK proves the accounts cover the hidden total owed (supporting 120-bit V3 PQ-128/suite <code>0x01</code> as well as legacy 60-bit V2 reports at any real epoch), and each account still holds at least what was counted (read through <code>balance_now</code>).</p>
+</article>
+<article class="ref-item" id="verify_reserves_at_epoch">
+<h3><code>xcr_sdk::reserves::verify_reserves_at_epoch</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_reserves_at_epoch(chain: &amp;ChainDomain, report: &amp;ReservesReport, expected_epoch: Option&lt;u64&gt;, require_pq128: bool, balance_now: &amp;mut dyn FnMut(&amp;Address) -&gt; Result&lt;Amount, String&gt;) -&gt; Result&lt;ReservesSummary, ReservesError&gt;</code></pre>
+<p>Checks a whole report with optional pinning of the STARK statement <code>expected_epoch</code> and optional PQ-128 suite <code>0x02</code> enforcement (<code>require_pq128 = true</code> rejects suite <code>0x01</code> downgrades).</p>
 </article>
 <article class="ref-item" id="check_entry">
 <h3><code>xcr_sdk::reserves::check_entry</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn check_entry(report: &amp;ReservesReport, entry: &amp;ReservesEntry, expected_customer_id: &amp;str, expected_min_balance: Amount) -&gt; Result&lt;(), ReservesError&gt;</code></pre>
-<p>Checks that this customer's own balance is in the report's post-quantum <code>RPO-256</code> Merkle-sum tree.</p>
+<p>Checks that this customer's own balance is in the report's post-quantum <code>RPO-256</code> Merkle-sum tree (dispatching 120-bit V3 or legacy 60-bit V2 inclusion automatically).</p>
 </article>
 <article class="ref-item" id="parse_liabilities_csv">
 <h3><code>xcr_sdk::reserves::parse_liabilities_csv</code> <span class="chip">fn</span></h3>
@@ -302,6 +322,16 @@
 <h3><code>xcr_sdk::reserves::MAX_CUSTOMER_TREE_DEPTH</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_CUSTOMER_TREE_DEPTH: usize</code></pre>
 <p>Maximum Merkle-sum tree height (<code>2^60</code> leaves, matching <code>leaf_index: u64</code> — eliminates the <code>2^32</code> 4.29B-account cliff <code>[H-01]</code>).</p>
+</article>
+<article class="ref-item" id="MAX_SOLVENCY_VALUE">
+<h3><code>xcr_sdk::reserves::MAX_SOLVENCY_VALUE</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_SOLVENCY_VALUE: u128</code></pre>
+<p>Maximum balance, subtree liability sum, or public asset total supported by V3 (<code>2^120 - 1</code>, split into two 60-bit limbs). At 12 decimal places this exceeds <code>1.32 * 10^24</code> XCR.</p>
+</article>
+<article class="ref-item" id="PQ_CUSTOMER_SUM_SIBLING_V3_BYTES">
+<h3><code>xcr_sdk::reserves::PQ_CUSTOMER_SUM_SIBLING_V3_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PQ_CUSTOMER_SUM_SIBLING_V3_BYTES: usize</code></pre>
+<p>Encoded byte length of <code>PqCustomerSumSiblingV3</code>: <code>hash (32) || sum_bits (16, u128 LE)</code>.</p>
 </article>
 <article class="ref-item" id="RESERVES_REPORT_PREFIX">
 <h3><code>xcr_sdk::reserves::RESERVES_REPORT_PREFIX</code> <span class="chip">const</span></h3>
@@ -348,10 +378,10 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
-        <h4>Credits sites</h4>
+        <h2 class="footer-title">Credits sites</h2>
         <ul>
           <li><a href="https://xcr-credits.com/">Product</a></li>
           <li><a href="https://xcr-credits.org/">Project</a></li>
@@ -360,18 +390,20 @@
         </ul>
       </div>
       <div>
-        <h4>Trust</h4>
+        <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
           <li><a href="https://xcr-credits.org/security/">Security</a></li>
           <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
           <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
         </ul>
       </div>
       <div>
-        <h4>Help</h4>
+        <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="../../rustdoc/">Rustdoc API</a></li>
           <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

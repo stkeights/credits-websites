@@ -44,7 +44,14 @@
       <a class="btn btn-primary btn-sm header-cta" href="../whitepaper/">Read the whitepaper</a>
       <details class="nav-menu">
         <summary class="icon-btn" title="Menu"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg><span class="visually-hidden">Menu</span></summary>
-        <nav class="nav-menu-panel" aria-label="Main">
+        <nav class="nav-menu-panel" aria-label="Mobile navigation">
+<a href="../how-it-works/">How it works</a>
+<a href="../safety/">Safety</a>
+<a href="../privacy/">Privacy</a>
+<a href="../upgrades/">Governance</a>
+<a href="../roadmap/" aria-current="page">Roadmap</a>
+          <span class="nav-menu-sep" aria-hidden="true"></span>
+          <a href="../claims/">Proof of claims</a>
           <a href="../security/">Security</a>
           <a href="../licence/">Licence and trademark</a>
           <a href="../brand/">Brand kit</a>
@@ -61,8 +68,8 @@
   <h1>Where Credits stands</h1>
   <p class="lead">What exists today, what remains before mainnet, and what comes after. Everything here is taken from the project's documents and code. Where they give no date, neither does this page.</p>
   <div class="hero-meta">
-    <span class="chip info"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>Mainnet opens 1 January 2027</span>
-    <span class="chip"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg>Checked against the code and documents of 6 December 2026</span>
+    <span class="chip info"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>Mainnet opens 1 January 2027 (2027-01-01T00:00:00Z)</span>
+    <span class="chip"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg>Checked against the code and documents of 20 December 2026</span>
   </div>
 </div>
 
@@ -82,7 +89,7 @@
               <li>Adaptive batched node votes with real signature checks.</li>
               <li>A post-quantum network handshake, hybrid stealth addresses, and k-of-n hybrid multisig in place of FROST.</li>
               <li>Secret keys from the operating system's random number generator instead of the clock. The release key and the mainnet node wallets were replaced on 30 November 2026.</li>
-              <li>A quantum-safe STARK shielded pool with viewing keys, live on the practice network.</li>
+              <li>A quantum-safe Suite <code>0x02</code> SHA3-384 STARK shielded pool with viewing keys, 60-bit range checks, turnstile conservation, and <code>CleanSet</code> (<code>XCS3</code>) Proofs of Innocence, shipping enabled from Mainnet genesis (<code>shielded_pool_deposits: true</code>).</li>
               <li>The original RingCT shielded pool, which wasn't quantum-safe, removed before launch (1 December 2026).</li>
               <li>Fresh guardian keys for wallets restored from their recovery words (1 December 2026).</li>
             </ul>
@@ -117,7 +124,7 @@
           <div class="when">1 January 2027, 00:00 UTC</div>
           <h3>Mainnet genesis</h3>
           <div class="card">
-            <p>Epoch 0 of <code>xcr-mainnet-2027</code>. Mainnet opens on 1 January 2027 at 00:00 UTC, or earlier if the network is ready. Until then, mainnet nodes wait in standby so no work can be done ahead of time. At launch, the first Bitcoin block mined at or after the launch time seeds the first epoch, with circulating supply at exactly zero. Until that moment, anything live is the practice network.</p>
+            <p>Epoch 0 of <code>xcr-mainnet-2027</code>. Mainnet opens on <strong>1 January 2027 at 00:00 UTC</strong> (<code>2027-01-01T00:00:00Z</code>, Unix <code>1_798_761_600</code>). Until then, mainnet nodes wait in standby so no work can be done ahead of time. At launch, the first Bitcoin block mined at or after the launch time seeds the first epoch, with circulating supply at exactly zero. Until that moment, anything live is the practice network.</p>
             <p>At launch, Credits publishes <strong>Credits Console</strong> (<code>xcr-console</code>, the unified terminal wallet, miner and server node, built from source on Linux and Windows) and the command-line tool (<code>xcr-cli</code>): make or restore a wallet, see the balance, send, receive, mine, and run a standalone validator. The windowed desktop follows, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it.</p>
           </div>
         </div>
@@ -139,7 +146,7 @@
           <h3>Newer features in the apps <span class="chip"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg>Private balance still to come</span></h3>
           <div class="card">
             <p>Metered cheques, pledges paid in stages, cash links with a PIN, group tabs for splitting costs, estate cards, the new-recipient shield and co-pilot, Silent SOS, and Bitcoin and Litecoin wallets and swaps (<code>Other assets</code> and <code>BTC &amp; LTC</code>) now have screens in both Credits Desktop and Credits Mobile (coming after launch). The private balance is still used from the command-line wallet and the SDK; the apps don't have a screen for it yet. The gateway's paid streams and micropass are available to developers.</p>
-            <p class="muted">Key rotation is written and wired into consensus behind an epoch gate, disabled on every network until a signalled upgrade activates it. <a href="https://xcr-credits.dev/sdk/">SDK reference</a></p>
+            <p class="muted">Key rotation ships active from Mainnet genesis under <code>KeyRotationRules::DEPLOYMENT</code>, together with durable FORS escape keys, <code>ReplaceEscapeKey</code>, and stateless <code>SLH-DSA-256s</code> guardians. <a href="https://xcr-credits.dev/sdk/">SDK reference</a></p>
           </div>
         </div>
       </li>
@@ -157,18 +164,13 @@
         </div>
       </li>
       <li>
-        <span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57ZM232,132c0,13.22-30.79,28-72,28-3.73,0-7.43-.13-11.08-.37C170.49,151.77,184,139,184,124V105.74C213.87,110.19,232,122.27,232,132ZM72,150.25V126.46A183.74,183.74,0,0,0,96,128a183.74,183.74,0,0,0,24-1.54v23.79A163,163,0,0,1,96,152,163,163,0,0,1,72,150.25Zm96-40.32V124c0,8.39-12.41,17.4-32,22.87V123.5C148.91,120.37,159.84,115.71,168,109.93ZM96,56c41.21,0,72,14.78,72,28s-30.79,28-72,28S24,97.22,24,84,54.79,56,96,56ZM24,124V109.93c8.16,5.78,19.09,10.44,32,13.57v23.37C36.41,141.4,24,132.39,24,124Zm64,48v-4.17c2.63.1,5.29.17,8,.17,3.88,0,7.67-.13,11.39-.35A121.92,121.92,0,0,0,120,171.41v23.46C100.41,189.4,88,180.39,88,172Zm48,26.25V174.4a179.48,179.48,0,0,0,24,1.6,183.74,183.74,0,0,0,24-1.54v23.79a165.45,165.45,0,0,1-48,0Zm64-3.38V171.5c12.91-3.13,23.84-7.79,32-13.57V172C232,180.39,219.59,189.4,200,194.87Z"/></svg></span>
+        <span class="icon-tile success"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57ZM232,132c0,13.22-30.79,28-72,28-3.73,0-7.43-.13-11.08-.37C170.49,151.77,184,139,184,124V105.74C213.87,110.19,232,122.27,232,132ZM72,150.25V126.46A183.74,183.74,0,0,0,96,128a183.74,183.74,0,0,0,24-1.54v23.79A163,163,0,0,1,96,152,163,163,0,0,1,72,150.25Zm96-40.32V124c0,8.39-12.41,17.4-32,22.87V123.5C148.91,120.37,159.84,115.71,168,109.93ZM96,56c41.21,0,72,14.78,72,28s-30.79,28-72,28S24,97.22,24,84,54.79,56,96,56ZM24,124V109.93c8.16,5.78,19.09,10.44,32,13.57v23.37C36.41,141.4,24,132.39,24,124Zm64,48v-4.17c2.63.1,5.29.17,8,.17,3.88,0,7.67-.13,11.39-.35A121.92,121.92,0,0,0,120,171.41v23.46C100.41,189.4,88,180.39,88,172Zm48,26.25V174.4a179.48,179.48,0,0,0,24,1.6,183.74,183.74,0,0,0,24-1.54v23.79a165.45,165.45,0,0,1-48,0Zm64-3.38V171.5c12.91-3.13,23.84-7.79,32-13.57V172C232,180.39,219.59,189.4,200,194.87Z"/></svg></span>
         <div>
-          <div class="when">When the network is ready</div>
-          <h3>Phase 2: basket stability <span class="chip"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg>Locked until thresholds</span></h3>
+          <div class="when">From Mainnet genesis</div>
+          <h3>One monetary schedule &amp; sealed work rate <span class="chip success"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Active at genesis</span></h3>
           <div class="card">
-            <p>Over-collateralised Reserve Vaults that track a basket of nine everyday price categories. They unlock only once the network passes objective thresholds:</p>
-            <ul>
-              <li>at least 10,000 independent compute nodes,</li>
-              <li>500 autonomous systems, and</li>
-              <li>43,200 epochs of deep liquidity.</li>
-            </ul>
-            <p class="muted">A basket-referencing token may count as an asset-referenced token under EU rules, so Phase 2 also needs a legal opinion before it unlocks. <a href="../whitepaper/#53-phase-1-and-phase-2">Phase 1 and Phase 2</a></p>
+            <p>There is one monetary phase from Epoch 0: 100 XCR per epoch halving above a 5 XCR perpetual tail, 70/15/15 fee split with the network-set supply line, and a sealed compute-per-credit rate (<code>WorkPerCreditEma</code>) stepping by at most 1% per epoch. The earlier nine-pillar price basket and Reserve Vault design was withdrawn in December 2026 so Credits never acts as a regulated asset-referenced token.</p>
+            <p class="muted"><a href="../whitepaper/#53-issuance-and-the-work-rate">Issuance and the work rate</a></p>
           </div>
         </div>
       </li>
@@ -187,7 +189,7 @@
         <thead><tr><th scope="col">Part</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
         <tbody>
           <tr><td><a href="../how-it-works/quantum/#2-current-inventory">Post-quantum accounts, votes, multisig, handshake and stealth addresses</a></td><td><span class="chip success"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Done</span></td><td>Hybrid classical and post-quantum; not yet externally audited.</td></tr>
-          <tr><td><a href="../how-it-works/quantum/#9-work-order-and-status">Quantum-safe STARK shielded pool and clean-origin proofs</a></td><td><span class="chip success"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Done</span></td><td>Live on the practice network, from the command-line wallet. Not yet externally audited.</td></tr>
+          <tr><td><a href="../how-it-works/quantum/#9-work-order-and-status">Quantum-safe STARK shielded pool and clean-origin proofs</a></td><td><span class="chip success"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Done</span></td><td>Enabled from Mainnet genesis (<code>shielded_pool_deposits: true</code>, Suite <code>0x02</code> SHA3-384 STARKs, turnstile, <code>CleanSet</code> <code>XCS3</code>). Not yet externally audited.</td></tr>
           <tr><td><a href="../upgrades/#9-status">Upgrade machinery, and paid APIs and agent payments in the gateway</a></td><td><span class="chip success"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Done</span></td><td>Epoch rule schedule and fixed-epoch activations in the node; HTTP 402 challenges, metered streams, the micropass and a scoped MCP endpoint in <code>xcr-gateway</code>.</td></tr>
           <tr><td><a href="../upgrades/#9-status">85% / 30-day / 30-day tally</a></td><td><span class="chip success"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Done</span></td><td>Built into the node and tallied at every epoch seal. No signalled upgrade has been proposed.</td></tr>
           <tr><td><a href="../upgrades/#6-what-mainnet-doesnt-have-coin-weighted-parameter-voting">Advisory polls</a></td><td><span class="chip"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>Practice network only</span></td><td>Results are never applied on any network. Mainnet refuses them.</td></tr>
@@ -209,7 +211,7 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="../"><img src="/shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready. Until then, anything live is the practice network.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z). Until then, anything live is the practice network.</p>
       </div>
       <div>
         <h2 class="footer-title">Credits sites</h2>
@@ -223,6 +225,7 @@
       <div>
         <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="../claims/">Proof of claims</a></li>
           <li><a href="../safety/">Safety</a></li>
           <li><a href="../privacy/">Privacy</a></li>
           <li><a href="../security/">Security</a></li>

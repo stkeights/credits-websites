@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,19 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../maps/">Codebase maps</a>
-    <h4>Rustdoc</h4>
     <a href="../../rustdoc/">Rustdoc API</a>
-    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
-    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
-    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
-    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
-    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
-    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
-    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
-    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
-    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
-    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -185,13 +174,13 @@
 <h2 id="functions">Functions</h2>
 <article class="ref-item" id="normalize_cash_link_pin">
 <h3><code>xcr_sdk::normalize_cash_link_pin</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn normalize_cash_link_pin(pin: &amp;str) -&gt; Result&lt;&amp;str, CashLinkError&gt;</code></pre>
-<p>The PIN as it enters the derivation: surrounding whitespace removed, then <code>CASH_LINK_MIN_PIN_CHARS</code> to <code>CASH_LINK_MAX_PIN_BYTES</code> printable ASCII characters, compared exactly (upper and lower case differ).</p>
+<pre class="sig"><code>pub fn normalize_cash_link_pin(pin: &amp;str) -&gt; Result&lt;&amp;str, CashLinkCodecError&gt;</code></pre>
+<p>Validates and trims a cash-link PIN (<code>4..=128</code> printable ASCII bytes).</p>
 </article>
 <article class="ref-item" id="derive_cash_link_seed">
 <h3><code>xcr_sdk::derive_cash_link_seed</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn derive_cash_link_seed(secret: &amp;[u8; 32], pin: Option&lt;&amp;str&gt;, kdf_rounds: u8) -&gt; Result&lt;ZeroizingSeed, CashLinkError&gt;</code></pre>
-<p>Derives a cash link's one-time claim seed from its secret and optional PIN.</p>
+<pre class="sig"><code>pub fn derive_cash_link_seed(secret: &amp;[u8; 32], pin: Option&lt;&amp;str&gt;, kdf_rounds: u8) -&gt; Result&lt;ZeroizingSeed, CashLinkCodecError&gt;</code></pre>
+<p>Derives a cash-link claim seed using RFC 9106 Argon2id (<code>64 MiB</code>, <code>kdf_rounds</code> passes, <code>1</code> lane).</p>
 </article>
 <article class="ref-item" id="cash_link_address">
 <h3><code>xcr_sdk::cash_link_address</code> <span class="chip">fn</span></h3>
@@ -222,17 +211,30 @@
 <article class="ref-item" id="CASH_LINK_PREFIX">
 <h3><code>xcr_sdk::CASH_LINK_PREFIX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const CASH_LINK_PREFIX: &amp;str</code></pre>
-<p>Prefix of a cash link's text form. Not to be confused with <code>xcrclaim1_</code>, an endorsement proof (<code>crate::ENDORSEMENT_PROOF_PREFIX</code>): neither parser accepts the other's prefix.</p>
 </article>
 <article class="ref-item" id="CASH_LINK_VERSION">
 <h3><code>xcr_sdk::CASH_LINK_VERSION</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const CASH_LINK_VERSION: u8</code></pre>
-<p>Version of the link code and of the seed derivation it names. A link with any other version is refused rather than guessed at. Version 1 (a chain of the old home-made keystore KDF) is retired: its links are refused with <code>CashLinkError::RetiredVersion</code> and go back to their senders at expiry.</p>
 </article>
 <article class="ref-item" id="CASH_LINK_KDF_MEMORY_KIB">
 <h3><code>xcr_sdk::CASH_LINK_KDF_MEMORY_KIB</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const CASH_LINK_KDF_MEMORY_KIB: u32</code></pre>
-<p>Memory of each cash-link Argon2id run, in KiB (64 MiB), fixed by <code>CASH_LINK_VERSION</code>.</p>
+</article>
+<article class="ref-item" id="CASH_LINK_DEFAULT_KDF_ROUNDS">
+<h3><code>xcr_sdk::CASH_LINK_DEFAULT_KDF_ROUNDS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CASH_LINK_DEFAULT_KDF_ROUNDS: u8</code></pre>
+</article>
+<article class="ref-item" id="CASH_LINK_MAX_KDF_ROUNDS">
+<h3><code>xcr_sdk::CASH_LINK_MAX_KDF_ROUNDS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CASH_LINK_MAX_KDF_ROUNDS: u8</code></pre>
+</article>
+<article class="ref-item" id="CASH_LINK_MIN_PIN_CHARS">
+<h3><code>xcr_sdk::CASH_LINK_MIN_PIN_CHARS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CASH_LINK_MIN_PIN_CHARS: usize</code></pre>
+</article>
+<article class="ref-item" id="CASH_LINK_MAX_PIN_BYTES">
+<h3><code>xcr_sdk::CASH_LINK_MAX_PIN_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CASH_LINK_MAX_PIN_BYTES: usize</code></pre>
 </article>
 <article class="ref-item" id="CASH_LINK_DEFAULT_HOST">
 <h3><code>xcr_sdk::CASH_LINK_DEFAULT_HOST</code> <span class="chip">const</span></h3>
@@ -248,26 +250,6 @@
 <h3><code>xcr_sdk::CASH_LINK_DEFAULT_EXPIRY_SECS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const CASH_LINK_DEFAULT_EXPIRY_SECS: u64</code></pre>
 <p>How long a cash link can be claimed before the sender may take it back: 7 days.</p>
-</article>
-<article class="ref-item" id="CASH_LINK_DEFAULT_KDF_ROUNDS">
-<h3><code>xcr_sdk::CASH_LINK_DEFAULT_KDF_ROUNDS</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const CASH_LINK_DEFAULT_KDF_ROUNDS: u8</code></pre>
-<p>Default number of Argon2id passes (<code>t</code>) per derivation: about 0.4 s on a desktop core.</p>
-</article>
-<article class="ref-item" id="CASH_LINK_MAX_KDF_ROUNDS">
-<h3><code>xcr_sdk::CASH_LINK_MAX_KDF_ROUNDS</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const CASH_LINK_MAX_KDF_ROUNDS: u8</code></pre>
-<p>Most passes a link may ask for. A link is untrusted input: without a cap, a hostile link could make a wallet work for a long time before it finds out the link is worthless.</p>
-</article>
-<article class="ref-item" id="CASH_LINK_MIN_PIN_CHARS">
-<h3><code>xcr_sdk::CASH_LINK_MIN_PIN_CHARS</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const CASH_LINK_MIN_PIN_CHARS: usize</code></pre>
-<p>Shortest PIN, in characters.</p>
-</article>
-<article class="ref-item" id="CASH_LINK_MAX_PIN_BYTES">
-<h3><code>xcr_sdk::CASH_LINK_MAX_PIN_BYTES</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const CASH_LINK_MAX_PIN_BYTES: usize</code></pre>
-<p>Longest PIN or passphrase, in bytes.</p>
 </article>
 <article class="ref-item" id="CASH_LINK_SWEEP_EXPIRY">
 <h3><code>xcr_sdk::CASH_LINK_SWEEP_EXPIRY</code> <span class="chip">const</span></h3>
@@ -289,10 +271,10 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
-        <h4>Credits sites</h4>
+        <h2 class="footer-title">Credits sites</h2>
         <ul>
           <li><a href="https://xcr-credits.com/">Product</a></li>
           <li><a href="https://xcr-credits.org/">Project</a></li>
@@ -301,18 +283,20 @@
         </ul>
       </div>
       <div>
-        <h4>Trust</h4>
+        <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
           <li><a href="https://xcr-credits.org/security/">Security</a></li>
           <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
           <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
         </ul>
       </div>
       <div>
-        <h4>Help</h4>
+        <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="../../rustdoc/">Rustdoc API</a></li>
           <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

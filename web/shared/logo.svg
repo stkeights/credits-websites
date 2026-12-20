@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="65 45 190 190" width="256" height="256">
   <title>Credits (XCR)</title>
-  <!-- The mark for 48 px and below. The same as credits-mark.svg for now; this file is where a
-       hand-fitted small-size cut will go. -->
+  <!-- Optical small-size cut for 48 px and below (favicons, headers, tray and ticker icons).
+       Wider shield shoulders, roomier inner shield, thicker Double-Bar V strokes (+24%), and a
+       translucent outer keyline rim so the lower #094d8e edge holds >= 3:1 contrast on Smoked
+       Gunmetal (#0c0e11). -->
   <defs>
     <linearGradient id="xcr-s-outer" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#1888b8"/>
@@ -11,13 +13,16 @@
       <stop offset="0" stop-color="#2090c1"/>
       <stop offset="1" stop-color="#0b5eaa"/>
     </linearGradient>
+    <linearGradient id="xcr-s-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#4aa8de" stop-opacity="0.82"/>
+    </linearGradient>
   </defs>
-  <!-- Stretched 1.2025x sideways (190 / 158) so the shield is as wide as it is tall and fills
-       the same square as a circular coin icon. -->
   <g transform="translate(160 0) scale(1.20253 1) translate(-160 0)">
-    <path d="M160 46l78 30v56c0 52-34 88-78 102-44-14-78-50-78-102V76z" fill="url(#xcr-s-outer)"/>
-    <path d="M160 70l56 22v40c0 37-24 63-56 74-32-11-56-37-56-74V92z" fill="url(#xcr-s-inner)"/>
-    <path d="M127.5 101.39 L160 178.89 L192.5 101.39" fill="none" stroke="#ffffff" stroke-width="12.5" stroke-linecap="square" stroke-linejoin="miter"/>
-    <path d="M117.34 120.14H202.66L197.42 132.64H122.58Z M126.77 142.64H193.23L187.99 155.14H132.01Z" fill="#ffffff"/>
+    <path d="M160 46l78.5 29v58c0 53-34.5 88-78.5 101-44-13-78.5-48-78.5-101V75z" fill="url(#xcr-s-outer)"/>
+    <path d="M160 47.8l76.6 28.3v56.9c0 51.4-33.5 85.4-76.6 98.1-43.1-12.7-76.6-46.7-76.6-98.1V76.1z" fill="none" stroke="url(#xcr-s-rim)" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M160 64l62 23v46c0 41-27 69-62 80-35-11-62-39-62-80V87z" fill="url(#xcr-s-inner)"/>
+    <path d="M124 98 L160 183 L196 98" fill="none" stroke="#ffffff" stroke-width="15.5" stroke-linecap="square" stroke-linejoin="miter"/>
+    <path d="M112.5 117.5H207.5L201.1 132.5H118.9Z M123.5 144.5H196.5L190.1 159.5H129.9Z" fill="#ffffff"/>
   </g>
 </svg>

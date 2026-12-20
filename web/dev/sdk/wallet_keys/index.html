@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,19 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../maps/">Codebase maps</a>
-    <h4>Rustdoc</h4>
     <a href="../../rustdoc/">Rustdoc API</a>
-    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
-    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
-    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
-    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
-    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
-    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
-    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
-    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
-    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
-    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -127,6 +116,51 @@
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="network_seed_zeroizing">
+<h3><code>xcr_sdk::wallet_keys::network_seed_zeroizing</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn network_seed_zeroizing(master_seed: &amp;[u8; 32], chain_id: &amp;str) -&gt; ZeroizingSeed</code></pre>
+<p>Derives the 32-byte per-network seed for <code>chain_id</code> (e.g. <code>&quot;xcr-mainnet-2027&quot;</code>) from <code>master_seed</code>, returning a <code>ZeroizingSeed</code> wiped on drop.</p>
+</article>
+<article class="ref-item" id="network_seed">
+<h3><code>xcr_sdk::network_seed</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn network_seed(master_seed: &amp;[u8; 32], chain_id: &amp;str) -&gt; [u8; 32]</code></pre>
+<p>Derives the 32-byte per-network seed for <code>chain_id</code> from <code>master_seed</code>.</p>
+</article>
+<article class="ref-item" id="slh_dsa_256s_account_secret">
+<h3><code>xcr_sdk::slh_dsa_256s_account_secret</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn slh_dsa_256s_account_secret(wallet_seed: &amp;[u8; 32]) -&gt; ZeroizingSeed</code></pre>
+<p>Derives the 32-byte post-lattice <code>SLH-DSA-256s</code> (<code>0x07</code>) account secret seed via SHAKE256 (<code>XCR.WALLET.SLH_DSA_256S_KEY.V1</code>), wrapped in a <code>ZeroizingSeed</code> wiped on drop.</p>
+</article>
+<article class="ref-item" id="slh_dsa_256s_account_keypair">
+<h3><code>xcr_sdk::slh_dsa_256s_account_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn slh_dsa_256s_account_keypair(wallet_seed: &amp;[u8; 32]) -&gt; Keypair</code></pre>
+<p>Derives the wallet's NIST Level-5 post-lattice <code>SLH-DSA-256s</code> (<code>0x07</code>) account keypair.</p>
+</article>
+<article class="ref-item" id="hybrid87_account_secret">
+<h3><code>xcr_sdk::hybrid87_account_secret</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn hybrid87_account_secret(wallet_seed: &amp;[u8; 32]) -&gt; ZeroizingSeed</code></pre>
+<p>Derives the 32-byte <code>HybridMlDsa87</code> (<code>0x02</code>) account secret seed via SHAKE256 (<code>XCR.WALLET.HYBRID87_KEY.V1</code>), wrapped in a <code>ZeroizingSeed</code> wiped on drop.</p>
+</article>
+<article class="ref-item" id="hybrid87_account_keypair">
+<h3><code>xcr_sdk::hybrid87_account_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn hybrid87_account_keypair(wallet_seed: &amp;[u8; 32]) -&gt; Keypair</code></pre>
+<p>Derives the wallet's NIST Level-5 <code>HybridMlDsa87</code> (<code>0x02</code>) account keypair.</p>
+</article>
+<article class="ref-item" id="slh_dsa_account_secret">
+<h3><code>xcr_sdk::slh_dsa_account_secret</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn slh_dsa_account_secret(wallet_seed: &amp;[u8; 32]) -&gt; ZeroizingSeed</code></pre>
+<p>Derives the 32-byte <code>SLH-DSA-128s</code> (<code>0x03</code>) account secret seed via SHAKE256 (<code>XCR.WALLET.SLH_DSA_128S_KEY.V1</code>), wrapped in a <code>ZeroizingSeed</code> wiped on drop.</p>
+</article>
+<article class="ref-item" id="slh_dsa_account_keypair">
+<h3><code>xcr_sdk::slh_dsa_account_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn slh_dsa_account_keypair(wallet_seed: &amp;[u8; 32]) -&gt; Keypair</code></pre>
+<p>Derives the wallet's <code>SLH-DSA-128s</code> (<code>0x03</code>) account keypair.</p>
+</article>
+<article class="ref-item" id="account_keypair_for_scheme">
+<h3><code>xcr_sdk::account_keypair_for_scheme</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn account_keypair_for_scheme(wallet_seed: &amp;[u8; 32], scheme: SignatureScheme) -&gt; Option&lt;Keypair&gt;</code></pre>
+<p>Derives the wallet's stateless post-quantum account <code>Keypair</code> for <code>scheme</code> (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code> <code>0x07</code>).</p>
+</article>
 <article class="ref-item" id="stealth_keypair">
 <h3><code>xcr_sdk::stealth_keypair</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn stealth_keypair(wallet_seed: &amp;[u8; 32]) -&gt; StealthKeypair</code></pre>
@@ -137,6 +171,26 @@
 <pre class="sig"><code>pub fn stealth_view_key(wallet_seed: &amp;[u8; 32]) -&gt; StealthViewKey</code></pre>
 <p>Derives the watch-only stealth view key from <code>wallet_seed</code>.</p>
 </article>
+<article class="ref-item" id="stealth_v4_seed">
+<h3><code>xcr_sdk::stealth_v4_seed</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn stealth_v4_seed(wallet_seed: &amp;[u8; 32]) -&gt; ZeroizingSeed</code></pre>
+<p>Derives the 32-byte Year-80 / Year-150 hardened V4 stealth seed (<code>XCR.WALLET.STEALTH_V4_KEY.V1</code>) wiped on drop.</p>
+</article>
+<article class="ref-item" id="stealth_keypair_v4">
+<h3><code>xcr_sdk::stealth_keypair_v4</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn stealth_keypair_v4(wallet_seed: &amp;[u8; 32]) -&gt; StealthKeypairV4</code></pre>
+<p>Derives the wallet's Year-80 / Year-150 hardened <code>StealthKeypairV4</code> defaulting to <code>ML-KEM-1024 + SHAKE256</code> with a long-term <code>SLH-DSA-256s</code> spend root.</p>
+</article>
+<article class="ref-item" id="stealth_keypair_v4_with_kem">
+<h3><code>xcr_sdk::stealth_keypair_v4_with_kem</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn stealth_keypair_v4_with_kem(wallet_seed: &amp;[u8; 32], kem_suite: KemSuiteId) -&gt; Option&lt;StealthKeypairV4&gt;</code></pre>
+<p>Derives the wallet's <code>StealthKeypairV4</code> advertising an explicit active <code>KemSuiteId</code> (<code>0x01</code> ML-KEM-768 or <code>0x03</code> ML-KEM-1024).</p>
+</article>
+<article class="ref-item" id="stealth_view_key_v4">
+<h3><code>xcr_sdk::stealth_view_key_v4</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn stealth_view_key_v4(wallet_seed: &amp;[u8; 32]) -&gt; StealthViewKeyV4</code></pre>
+<p>Derives the watch-only <code>StealthViewKeyV4</code> (zero spend secrets) matching <code>stealth_keypair_v4</code>.</p>
+</article>
 <article class="ref-item" id="sign_fast_transfer">
 <h3><code>xcr_sdk::sign_fast_transfer</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_fast_transfer(chain: &amp;ChainDomain, kp: &amp;mut Keypair, kind: &amp;TransactionKind) -&gt; (Hash32, Vec&lt;u8&gt;)</code></pre>
@@ -146,21 +200,6 @@
 <h3><code>xcr_sdk::random_salt16</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn random_salt16(tag: &amp;str) -&gt; [u8; 16]</code></pre>
 <p>Sixteen fresh random bytes for a transaction salt, domain-separated by <code>tag</code>. Salts only need to be unique, so this mixes OS randomness with the process id; nothing comes from the seed.</p>
-</article>
-<article class="ref-item" id="slh_dsa_256s_account_secret">
-<h3><code>xcr_sdk::slh_dsa_256s_account_secret</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn slh_dsa_256s_account_secret(master_seed: &amp;[u8; 32]) -&gt; crate::ZeroizingSeed</code></pre>
-<p>Derives the 32-byte post-lattice <code>SLH-DSA-256s</code> (<code>0x07</code>) account secret seed via SHAKE256, wrapped in a <code>crate::ZeroizingSeed</code> wiped on drop (<code>[S5-E5]</code>).</p>
-</article>
-<article class="ref-item" id="slh_dsa_256s_account_keypair">
-<h3><code>xcr_sdk::slh_dsa_256s_account_keypair</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn slh_dsa_256s_account_keypair(master_seed: &amp;[u8; 32]) -&gt; Keypair</code></pre>
-<p>Derives the wallet's NIST Level-5 post-lattice <code>SLH-DSA-256s</code> (<code>0x07</code>) account keypair (<code>[S5-E5]</code>, <code>[S1-E04]</code>).</p>
-</article>
-<article class="ref-item" id="account_keypair_for_scheme">
-<h3><code>xcr_sdk::account_keypair_for_scheme</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn account_keypair_for_scheme(master_seed: &amp;[u8; 32], scheme: SignatureScheme) -&gt; Option&lt;Keypair&gt;</code></pre>
-<p>Derives the wallet's stateless post-quantum account <code>Keypair</code> for <code>scheme</code> (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code> <code>0x07</code>).</p>
 </article>
 <article class="ref-item" id="sign_agile_account_message">
 <h3><code>xcr_sdk::sign_agile_account_message</code> <span class="chip">fn</span></h3>
@@ -177,46 +216,16 @@
 <pre class="sig"><code>pub fn sign_fast_transfer_agile(chain: &amp;ChainDomain, kp: &amp;mut Keypair, kind: &amp;TransactionKind) -&gt; Result&lt;(Hash32, Vec&lt;u8&gt;), AgileSigError&gt;</code></pre>
 <p>Signs a <code>FastTransfer</code> or <code>BatchFastTransfer</code> using any stateless post-quantum account <code>Keypair</code> (including accounts rotated to <code>SLH-DSA-256s</code> <code>0x07</code> or <code>HybridMlDsa87</code>, <code>[S5-E5]</code>).</p>
 </article>
-<article class="ref-item" id="stealth_v4_seed">
-<h3><code>xcr_sdk::stealth_v4_seed</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn stealth_v4_seed(wallet_seed: &amp;[u8; 32]) -&gt; crate::ZeroizingSeed</code></pre>
-<p>Derives the 32-byte Year-80 / Year-150 hardened V4 stealth seed (<code>XCR.WALLET.STEALTH_V4_KEY.V1</code>) wiped on drop (<code>[S5-E5]</code>, <code>[S1-E04]</code>).</p>
-</article>
-<article class="ref-item" id="stealth_keypair_v4">
-<h3><code>xcr_sdk::stealth_keypair_v4</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn stealth_keypair_v4(wallet_seed: &amp;[u8; 32]) -&gt; StealthKeypairV4</code></pre>
-<p>Derives the wallet's Year-80 / Year-150 hardened <code>StealthKeypairV4</code> defaulting to <code>ML-KEM-1024 + SHAKE256</code> with a long-term <code>SLH-DSA-256s</code> spend root (<code>[S5-E5]</code>).</p>
-</article>
-<article class="ref-item" id="stealth_keypair_v4_with_kem">
-<h3><code>xcr_sdk::stealth_keypair_v4_with_kem</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn stealth_keypair_v4_with_kem(wallet_seed: &amp;[u8; 32], kem_suite: KemSuiteId) -&gt; Option&lt;StealthKeypairV4&gt;</code></pre>
-<p>Derives the wallet's <code>StealthKeypairV4</code> advertising an explicit active <code>KemSuiteId</code> (<code>0x01</code> ML-KEM-768 or <code>0x03</code> ML-KEM-1024).</p>
-</article>
-<article class="ref-item" id="stealth_view_key_v4">
-<h3><code>xcr_sdk::stealth_view_key_v4</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn stealth_view_key_v4(wallet_seed: &amp;[u8; 32]) -&gt; StealthViewKeyV4</code></pre>
-<p>Derives the watch-only <code>StealthViewKeyV4</code> (zero spend secrets) matching <code>stealth_keypair_v4</code>.</p>
-</article>
 <article class="ref-item" id="derive_stealth_payment_v4">
 <h3><code>xcr_sdk::derive_stealth_payment_v4</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn derive_stealth_payment_v4(recipient: &amp;StealthMetaAddressV4, ovk_receipt: Option&lt;(&amp;[u8; 32], &amp;[u8])&gt;) -&gt; Option&lt;(StealthOutputV4, crate::ZeroizingSeed, crate::ZeroizingSeed)&gt;</code></pre>
 <p>Sender helper: derives a Year-80 / Year-150 hardened <code>StealthOutputV4</code> for <code>recipient</code> using fresh OS CSPRNG entropy, returning <code>(output, kem_shared_secret, memo_key)</code> wrapped in <code>crate::ZeroizingSeed</code>s.</p>
 </article>
 <h2 id="constants">Constants</h2>
-<article class="ref-item" id="STEALTH_KEY_TAG">
-<h3><code>xcr_sdk::STEALTH_KEY_TAG</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const STEALTH_KEY_TAG: &amp;str</code></pre>
-<p>Domain tag for the private (stealth) receiving key.</p>
-</article>
-<article class="ref-item" id="PQ_GUARDIAN_TAG">
-<h3><code>xcr_sdk::PQ_GUARDIAN_TAG</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const PQ_GUARDIAN_TAG: &amp;str</code></pre>
-<p>Domain tag for the Safety Vault's hash-based (WOTS+) guardian key.</p>
-</article>
-<article class="ref-item" id="POST_LATTICE_ACCOUNT_SCHEME">
-<h3><code>xcr_sdk::POST_LATTICE_ACCOUNT_SCHEME</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const POST_LATTICE_ACCOUNT_SCHEME: SignatureScheme</code></pre>
-<p>Post-lattice NIST Level-5 stateless hash-based account signature scheme (<code>0x07</code>, <code>[S5-E5]</code>).</p>
+<article class="ref-item" id="NETWORK_SEED_TAG">
+<h3><code>xcr_sdk::NETWORK_SEED_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const NETWORK_SEED_TAG: &amp;str</code></pre>
+<p>Domain tag for a wallet's per-network seed (<code>chain_id || master_seed</code>).</p>
 </article>
 <article class="ref-item" id="SLH_DSA_256S_ACCOUNT_KEY_TAG">
 <h3><code>xcr_sdk::SLH_DSA_256S_ACCOUNT_KEY_TAG</code> <span class="chip">const</span></h3>
@@ -233,10 +242,25 @@
 <pre class="sig"><code>pub const SLH_DSA_ACCOUNT_KEY_TAG: &amp;str</code></pre>
 <p>Domain tag for deriving a wallet's <code>SLH-DSA-128s</code> (<code>0x03</code>) account signing key seed.</p>
 </article>
+<article class="ref-item" id="STEALTH_KEY_TAG">
+<h3><code>xcr_sdk::STEALTH_KEY_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const STEALTH_KEY_TAG: &amp;str</code></pre>
+<p>Domain tag for the private (stealth V3) receiving key.</p>
+</article>
 <article class="ref-item" id="STEALTH_V4_KEY_TAG">
 <h3><code>xcr_sdk::STEALTH_V4_KEY_TAG</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const STEALTH_V4_KEY_TAG: &amp;str</code></pre>
 <p>Domain tag for deriving a wallet's Year-80 / Year-150 hardened V4 stealth seed.</p>
+</article>
+<article class="ref-item" id="PQ_GUARDIAN_TAG">
+<h3><code>xcr_sdk::PQ_GUARDIAN_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PQ_GUARDIAN_TAG: &amp;str</code></pre>
+<p>Domain tag for the Safety Vault's hash-based (WOTS+) guardian key.</p>
+</article>
+<article class="ref-item" id="POST_LATTICE_ACCOUNT_SCHEME">
+<h3><code>xcr_sdk::POST_LATTICE_ACCOUNT_SCHEME</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const POST_LATTICE_ACCOUNT_SCHEME: SignatureScheme</code></pre>
+<p>Post-lattice NIST Level-5 stateless hash-based account signature scheme (<code>0x07</code>, <code>[S5-E5]</code>).</p>
 </article>
 </div>
 </main>
@@ -248,10 +272,10 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
-        <h4>Credits sites</h4>
+        <h2 class="footer-title">Credits sites</h2>
         <ul>
           <li><a href="https://xcr-credits.com/">Product</a></li>
           <li><a href="https://xcr-credits.org/">Project</a></li>
@@ -260,18 +284,20 @@
         </ul>
       </div>
       <div>
-        <h4>Trust</h4>
+        <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
           <li><a href="https://xcr-credits.org/security/">Security</a></li>
           <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
           <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
         </ul>
       </div>
       <div>
-        <h4>Help</h4>
+        <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="../../rustdoc/">Rustdoc API</a></li>
           <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

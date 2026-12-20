@@ -74,4 +74,92 @@
       if (menu.open && !menu.contains(ev.target)) menu.open = false;
     });
   }
+
+  // Proof of claims: filter by category, proof tier and free-text query.
+  var claimsRoot = document.querySelector("[data-claims-filter]");
+  if (claimsRoot) {
+    var searchInput = claimsRoot.querySelector("[data-claims-search]");
+    var statusEl = claimsRoot.querySelector("[data-claims-status]");
+    var resetBtn = claimsRoot.querySelector("[data-claims-reset]");
+    var catBtns = claimsRoot.querySelectorAll("[data-claims-cat]");
+    var proofBtns = claimsRoot.querySelectorAll("[data-claims-proof]");
+    var cards = document.querySelectorAll("[data-claims-list] .claim-card");
+    var emptyEl = document.querySelector("[data-claims-empty]");
+    var activeCat = "all";
+    var activeProof = "all";
+    var total = cards.length;
+
+    function applyClaimsFilter() {
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+      var terms = q ? q.split(/\s+/) : [];
+      var shown = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var okCat = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
+        var okProof = activeProof === "all" || card.getAttribute("data-proof") === activeProof;
+        var okText = true;
+        if (terms.length > 0) {
+          var hay = card.getAttribute("data-search") || "";
+          for (var j = 0; j < terms.length; j++) {
+            if (hay.indexOf(terms[j]) === -1) {
+              okText = false;
+              break;
+            }
+          }
+        }
+        var visible = okCat && okProof && okText;
+        card.hidden = !visible;
+        if (visible) shown++;
+      }
+      if (statusEl) statusEl.textContent = "Showing " + shown + " of " + total + " claims";
+      if (emptyEl) emptyEl.hidden = shown > 0;
+      if (resetBtn) resetBtn.hidden = activeCat === "all" && activeProof === "all" && !q;
+    }
+
+    function setActive(btns, attr, val) {
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute(attr) === val;
+        btns[i].setAttribute("aria-pressed", String(on));
+        btns[i].classList.toggle("is-active", on);
+      }
+    }
+
+    for (var c = 0; c < catBtns.length; c++) {
+      catBtns[c].addEventListener("click", function () {
+        activeCat = this.getAttribute("data-claims-cat") || "all";
+        setActive(catBtns, "data-claims-cat", activeCat);
+        applyClaimsFilter();
+      });
+    }
+    for (var p = 0; p < proofBtns.length; p++) {
+      proofBtns[p].addEventListener("click", function () {
+        activeProof = this.getAttribute("data-claims-proof") || "all";
+        setActive(proofBtns, "data-claims-proof", activeProof);
+        applyClaimsFilter();
+      });
+    }
+    if (searchInput) {
+      var timer = null;
+      searchInput.addEventListener("input", function () {
+        clearTimeout(timer);
+        timer = setTimeout(applyClaimsFilter, 60);
+      });
+      searchInput.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && searchInput.value) {
+          searchInput.value = "";
+          applyClaimsFilter();
+        }
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        activeCat = "all";
+        activeProof = "all";
+        if (searchInput) searchInput.value = "";
+        setActive(catBtns, "data-claims-cat", "all");
+        setActive(proofBtns, "data-claims-proof", "all");
+        applyClaimsFilter();
+      });
+    }
+  }
 })();

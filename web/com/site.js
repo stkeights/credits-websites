@@ -37,10 +37,8 @@
   "use strict";
   var root = document.documentElement;
 
-  // The theme button says whether dark is on (theme.js only updates it on click).
-  var dark = root.getAttribute("data-theme")
-    ? root.getAttribute("data-theme") === "dark"
-    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  // The theme button says whether dark is on (defaults to Smoked Gunmetal dark).
+  var dark = root.getAttribute("data-theme") !== "light";
   document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
     b.setAttribute("aria-pressed", String(dark));
   });

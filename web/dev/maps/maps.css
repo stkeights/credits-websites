@@ -133,33 +133,35 @@
   background: var(--brand-hero-gradient);
   color: #ffffff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  padding-block: var(--space-5) var(--space-4);
+  padding-block: var(--space-3);
 }
 
 .maps-title-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
 }
 
-.maps-title-copy .eyebrow {
-  margin-bottom: var(--space-1);
-  color: rgba(255, 255, 255, 0.86);
+.maps-title-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
 }
 
 .maps-title-copy h1 {
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
-  margin-bottom: var(--space-1);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.5rem);
+  margin-bottom: 0;
   color: #ffffff;
 }
 
 .maps-subtitle {
   margin: 0;
-  color: rgba(255, 255, 255, 0.90);
-  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.8125rem;
   max-width: 78ch;
 }
 
@@ -172,14 +174,14 @@
 .maps-stats-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
 .maps-stat-pill {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
-  padding: 6px var(--space-3);
+  gap: 5px;
+  padding: 3px var(--space-2);
   border-radius: var(--radius-control);
   background: rgba(6, 20, 38, 0.34);
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -187,12 +189,12 @@
 
 .maps-stat-val {
   font-weight: 700;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   color: #ffffff;
 }
 
 .maps-stat-lbl {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.82);
   text-transform: uppercase;
@@ -202,8 +204,8 @@
 /* ---------- Toolbar ---------- */
 .maps-toolbar {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   color: var(--text);
@@ -215,7 +217,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .maps-view-tabs {
@@ -224,10 +226,11 @@
 }
 
 .maps-view-tabs button {
+  min-height: 30px;
   border-radius: 6px;
-  padding: 0 var(--space-3);
-  gap: 6px;
-  font-size: 0.875rem;
+  padding: 0 10px;
+  gap: 5px;
+  font-size: 0.8125rem;
 }
 
 .tab-count {
@@ -244,25 +247,25 @@
 }
 
 .maps-search-wrap {
-  flex: 1 1 240px;
-  min-width: 200px;
-  max-width: 360px;
+  flex: 1 1 220px;
+  min-width: 180px;
+  max-width: 340px;
 }
 
 .maps-search-box {
-  min-height: 38px;
+  min-height: 34px;
   border: 1px solid var(--border);
   background: var(--bg);
 }
 
 .maps-search-box svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex: none;
 }
 
 .maps-search-box input {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
 .maps-search-count {
@@ -285,10 +288,10 @@
 }
 
 .maps-trace-toggle button {
-  min-height: 30px;
-  padding: 0 var(--space-3);
+  min-height: 28px;
+  padding: 0 10px;
   border-radius: 6px;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 .maps-trace-toggle button[aria-pressed="true"] {
@@ -308,15 +311,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  min-width: 34px;
-  padding: 0 10px;
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0 9px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -334,9 +337,9 @@
 }
 
 .maps-zoom-readout {
-  min-width: 46px;
+  min-width: 42px;
   text-align: center;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -346,21 +349,21 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .filter-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 30px;
-  padding: 0 11px;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 9px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--bg);
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -403,8 +406,8 @@
 .maps-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 390px;
-  height: calc(100vh - 220px);
-  min-height: 620px;
+  height: calc(100vh - 196px);
+  min-height: 540px;
   max-height: 1120px;
 }
 

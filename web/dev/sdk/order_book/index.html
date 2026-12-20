@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,19 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../maps/">Codebase maps</a>
-    <h4>Rustdoc</h4>
     <a href="../../rustdoc/">Rustdoc API</a>
-    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
-    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
-    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
-    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
-    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
-    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
-    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
-    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
-    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
-    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -101,6 +90,16 @@
 <p class="lead">The order book, converting payments and fees paid in tokens.</p>
 <p class="muted">Generated from <code>crates/xcr-contracts/src/order_book.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/order_book/index.html">Open in Rustdoc</a>.</p>
 <h2 id="types">Types</h2>
+<article class="ref-item" id="SignedBatchAuctionOrder">
+<h3><code>xcr_sdk::order_book::SignedBatchAuctionOrder</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct SignedBatchAuctionOrder</code></pre>
+<p>A cryptographically authenticated <code>BatchAuctionOrder</code> paired with the owner's public key and agile signature (<code>S7</code>).</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub order: BatchAuctionOrder</code></li>
+<li><code>pub owner_pubkey: PublicKey</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
+</ul></details>
+</article>
 <article class="ref-item" id="BatchAuctionOrder">
 <h3><code>xcr_sdk::order_book::BatchAuctionOrder</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct BatchAuctionOrder</code></pre>
@@ -164,6 +163,36 @@
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="batch_auction_commit_id">
+<h3><code>xcr_sdk::order_book::batch_auction_commit_id</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn batch_auction_commit_id(chain: &amp;ChainDomain, owner: &amp;Address, asset_id: &amp;Hash32, commit_wave: u64, ciphertext_hash: &amp;Hash32, bond_fee: Amount) -&gt; Hash32</code></pre>
+<p>Computes the canonical chain-bound commit identifier for <code>SubmitBatchAuctionCommit</code> (<code>tag 105</code>), domain-separated under <code>&quot;XCR.DEX.AUCTION_COMMIT.V1&quot;</code> over <code>(chain, owner, asset_id, commit_wave, ciphertext_hash, bond_fee)</code> (<code>S7</code>).</p>
+</article>
+<article class="ref-item" id="batch_auction_reveal_nullifier">
+<h3><code>xcr_sdk::order_book::batch_auction_reveal_nullifier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn batch_auction_reveal_nullifier(chain: &amp;ChainDomain, commit_id: &amp;Hash32) -&gt; Hash32</code></pre>
+<p>Canonical domain-separated reveal nullifier recorded when <code>RevealBatchAuctionOrder</code> (<code>tag 106</code>) reveals <code>commit_id</code> and releases its locked state bond (<code>S7</code>).</p>
+</article>
+<article class="ref-item" id="encode_batch_auction_order_wire">
+<h3><code>xcr_sdk::order_book::encode_batch_auction_order_wire</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn encode_batch_auction_order_wire(order: &amp;BatchAuctionOrder) -&gt; [u8; BATCH_AUCTION_ORDER_WIRE_BYTES]</code></pre>
+<p>Encodes a <code>BatchAuctionOrder</code> canonically into <code>BATCH_AUCTION_ORDER_WIRE_BYTES</code> (<code>113</code>) bytes: <code>order_id(32) || owner(32) || is_bid(1) || limit_price(16) || units(16) || fee(16)</code>.</p>
+</article>
+<article class="ref-item" id="decode_batch_auction_order_wire">
+<h3><code>xcr_sdk::order_book::decode_batch_auction_order_wire</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn decode_batch_auction_order_wire(bytes: &amp;[u8]) -&gt; Option&lt;BatchAuctionOrder&gt;</code></pre>
+<p>Decodes a canonical 113-byte <code>BatchAuctionOrder</code> produced by <code>encode_batch_auction_order_wire</code>. Never panics on untrusted input.</p>
+</article>
+<article class="ref-item" id="encode_signed_batch_auction_order">
+<h3><code>xcr_sdk::order_book::encode_signed_batch_auction_order</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn encode_signed_batch_auction_order(signed: &amp;SignedBatchAuctionOrder) -&gt; Option&lt;Vec&lt;u8&gt;&gt;</code></pre>
+<p>Encodes a cryptographically signed <code>SignedBatchAuctionOrder</code> for <code>ClearBatchAuction</code> (<code>tag 107</code>, <code>S7</code>): <code>order_bytes (113 B) || owner_pubkey.scheme (u8) || owner_pubkey.merkle_root (32 B) || sig_len (u32 LE, 1..=65536) || signature_bytes</code>.</p>
+</article>
+<article class="ref-item" id="decode_signed_batch_auction_order">
+<h3><code>xcr_sdk::order_book::decode_signed_batch_auction_order</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn decode_signed_batch_auction_order(bytes: &amp;[u8]) -&gt; Option&lt;SignedBatchAuctionOrder&gt;</code></pre>
+<p>Decodes a canonical <code>SignedBatchAuctionOrder</code> produced by <code>encode_signed_batch_auction_order</code>, strictly rejecting raw unsigned 113-byte orders, empty signatures, unknown signature schemes, oversized signatures, and trailing bytes (<code>S7</code>).</p>
+</article>
 <article class="ref-item" id="clear_uniform_price_batch_auction">
 <h3><code>xcr_sdk::order_book::clear_uniform_price_batch_auction</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn clear_uniform_price_batch_auction(orders: &amp;[BatchAuctionOrder]) -&gt; Result&lt;BatchAuctionClearResult, &amp;'static str&gt;</code></pre>
@@ -183,6 +212,16 @@
 <pre class="sig"><code>pub const MAX_BATCH_AUCTION_ORDERS_PER_POOL_EPOCH: usize</code></pre>
 <p>Maximum number of batch-auction orders admitted per pool per epoch.</p>
 </article>
+<article class="ref-item" id="BATCH_AUCTION_ORDER_WIRE_BYTES">
+<h3><code>xcr_sdk::order_book::BATCH_AUCTION_ORDER_WIRE_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const BATCH_AUCTION_ORDER_WIRE_BYTES: usize</code></pre>
+<p>Canonical fixed byte length of an encoded <code>BatchAuctionOrder</code> (<code>32 + 32 + 1 + 16 + 16 + 16</code>).</p>
+</article>
+<article class="ref-item" id="MAX_SIGNED_BATCH_ORDER_SIG_BYTES">
+<h3><code>xcr_sdk::order_book::MAX_SIGNED_BATCH_ORDER_SIG_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_SIGNED_BATCH_ORDER_SIG_BYTES: usize</code></pre>
+<p>Maximum agile signature byte length inside an encoded <code>SignedBatchAuctionOrder</code> (<code>64 KiB</code>, accommodating post-quantum schemes including <code>SLH-DSA-256s</code>).</p>
+</article>
 </div>
 </main>
 </div>
@@ -193,10 +232,10 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
-        <h4>Credits sites</h4>
+        <h2 class="footer-title">Credits sites</h2>
         <ul>
           <li><a href="https://xcr-credits.com/">Product</a></li>
           <li><a href="https://xcr-credits.org/">Project</a></li>
@@ -205,18 +244,20 @@
         </ul>
       </div>
       <div>
-        <h4>Trust</h4>
+        <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
           <li><a href="https://xcr-credits.org/security/">Security</a></li>
           <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
           <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
         </ul>
       </div>
       <div>
-        <h4>Help</h4>
+        <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="../../rustdoc/">Rustdoc API</a></li>
           <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

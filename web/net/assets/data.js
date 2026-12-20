@@ -47,6 +47,9 @@ export const STALE_AFTER_S = 2 * 60 * 60;
 export const REFRESH_MS = 60 * 1000;
 export const RAW_SNAPSHOT_URL = SNAPSHOT_URL;
 export const LOOKUPS_AVAILABLE = GATEWAY !== null;
+export const SEARCH_PLACEHOLDER = LOOKUPS_AVAILABLE
+  ? "Payment, address, @handle or epoch"
+  : "Epoch number (e.g. 1200)";
 
 /**
  * A snapshot file on this site itself, named by `?data=/path` (used to preview a snapshot before
@@ -77,12 +80,42 @@ function amount(s) {
   const m = /([0-9]+(?:\.[0-9]+)?)/.exec(String(s ?? ""));
   return m ? m[1] : "0";
 }
+const U64_MAX = 18446744073709551615n;
 const count = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : null);
+
+/**
+ * Parses a non-negative `u64` counter without IEEE-754 precision loss above `2^53 - 1`.
+ * Preserves canonical decimal digit strings for string/BigInt inputs (and large JSON integer
+ * literals quoted before `JSON.parse`), while keeping safe JS integers working cleanly.
+ */
+export function countU64(n) {
+  if (typeof n === "bigint") {
+    return n >= 0n && n <= U64_MAX ? n.toString() : null;
+  }
+  if (typeof n === "string") {
+    const s = n.trim();
+    if (!/^[0-9]{1,20}$/.test(s)) return null;
+    const v = BigInt(s);
+    return v <= U64_MAX ? v.toString() : null;
+  }
+  if (Number.isSafeInteger(n) && n >= 0) return n;
+  return null;
+}
+
+/**
+ * Quotes unquoted 16..20-digit unsigned integer literals for known `u64` counter fields before
+ * `JSON.parse` so values above `Number.MAX_SAFE_INTEGER` (`9007199254740991`) never lose precision.
+ */
+export function parseJsonPreservingU64(rawText, fields) {
+  const pattern = new RegExp(`([,{]\\s*"(?:${fields.join("|")})"\\s*:\\s*)([0-9]{16,20})(?=[\\s,}\\]])`, "g");
+  return JSON.parse(String(rawText).replace(pattern, '$1"$2"'));
+}
+
 /** Latest time a snapshot can claim: the largest a Date holds is far beyond any real one. */
 const MAX_UNIX_S = 4102444800; // 2100-01-01
 const isHex64 = (s) => typeof s === "string" && /^[0-9a-f]{64}$/i.test(s);
 
-function normalise(d) {
+export function normalise(d) {
   const online = d.network_online === true;
   const stateRoot = isHex64(d.canonical_state_root) ? d.canonical_state_root.toLowerCase() : null;
   const generatedAt = new Date(d.generated_unix * 1000);
@@ -97,7 +130,7 @@ function normalise(d) {
     epoch: online ? count(d.epoch) : null,
     supply: online ? amount(d.circulating_supply) : null,
     burned: online ? amount(d.total_burned) : null,
-    finalizedTx: online ? count(d.finalized_tx_count) : null,
+    finalizedTx: online ? (countU64(d.finalized_tx_count_str) ?? countU64(d.finalized_tx_count)) : null,
     stateRoot,
   };
 }
@@ -172,7 +205,7 @@ export function health(s) {
 export async function snapshot() {
   const r = await fetch(snapshotUrl(), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const d = await r.json();
+  const d = parseJsonPreservingU64(await r.text(), ["finalized_tx_count"]);
   if (!d || typeof d !== "object" || !Number.isFinite(d.generated_unix) || d.generated_unix < 0 || d.generated_unix > MAX_UNIX_S) throw new Error("Unexpected snapshot format");
   return normalise(d);
 }
@@ -193,7 +226,10 @@ export async function inspect(query) {
   if (!GATEWAY) return { available: false };
   const r = await fetch(`${GATEWAY}/api/inspect?q=${encodeURIComponent(query)}`, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const d = await r.json();
-  if (d && d.found && d.type === "account") d.balance = amount(d.balance);
+  const d = parseJsonPreservingU64(await r.text(), ["nonce"]);
+  if (d && d.found && d.type === "account") {
+    d.balance = amount(d.balance);
+    d.nonce = countU64(d.nonce_str) ?? countU64(d.nonce);
+  }
   return { available: true, ...d };
 }

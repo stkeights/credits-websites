@@ -81,6 +81,8 @@ enum Body {
     /// sidebar. `intro` is an optional hand-written block (in `web/org/src/`) shown first.
     /// `outro` is one shown last; its <h2> ids join the contents list.
     Doc { sources: &'static [&'static str], intro: Option<&'static str>, outro: Option<&'static str> },
+    /// Structured Proof-of-Claims hub generated directly from `docs/CLAIMS.md`.
+    Claims(&'static str),
 }
 
 const PAGES: &[Page] = &[
@@ -169,6 +171,13 @@ const PAGES: &[Page] = &[
         body: Body::Doc { sources: &["LICENSING.md", "TRADEMARK.md"], intro: None, outro: Some("licence-notices.html") },
     },
     Page {
+        dir: "claims/",
+        title: "Proof of claims",
+        description: "Every protocol, security and operational guarantee made across Credits documentation, mapped to its implementation status and automated tests in xcr-claims.",
+        nav: "claims",
+        body: Body::Claims("docs/CLAIMS.md"),
+    },
+    Page {
         dir: "brand/",
         title: "Brand kit",
         description: "The Credits mark, colours, type and usage rules.",
@@ -190,6 +199,7 @@ const NAV: &[(&str, &str, &str)] = &[
 fn doc_route(repo_path: &str) -> Option<&'static str> {
     Some(match repo_path {
         "docs/WHITEPAPER.md" => "whitepaper/",
+        "docs/CLAIMS.md" => "claims/",
         "docs/CONSENSUS_PONC.md" => "how-it-works/consensus/",
         "docs/QUANTUM_READINESS.md" => "how-it-works/quantum/",
         "docs/ZK_COMPLIANCE.md" => "how-it-works/privacy/",
@@ -281,10 +291,16 @@ fn main() {
         fs::write(&out, html).expect("write page");
         println!("wrote {}", out.display());
     }
-    // The brand kit offers the mark as downloads; keep the copies in step with assets/brand.
+    // The brand kit offers the mark, wordmarks and design tokens as downloads; keep the copies
+    // in step with assets/brand.
     for file in [
         "credits-mark.svg",
         "credits-mark-small.svg",
+        "credits-wordmark-horizontal.svg",
+        "credits-wordmark-horizontal-dark.svg",
+        "credits-wordmark-stacked.svg",
+        "credits-wordmark-stacked-dark.svg",
+        "tokens.json",
         "credit-symbol.svg",
         "png/credits-32.png",
         "png/credits-200.png",
@@ -352,6 +368,7 @@ fn render_page(root: &Path, core: &Path, org: Option<&Path>, page: &Page, icons:
             let outro = outro.map(|f| read(&root.join("web/org/src").join(f)));
             render_doc_page(core, org, root, page, sources, intro.as_deref(), outro.as_deref(), &rr)
         }
+        Body::Claims(src) => render_claims_page(core, org, root, src, &rr),
     };
     let full_title = if page.dir.is_empty() {
         format!("{SITE_TITLE}: private, instant digital cash")
@@ -448,6 +465,7 @@ fn render_doc_page(core: &Path, org: Option<&Path>, root: &Path, page: &Page, so
     nav.push_str("<h2 class=\"nav-title\">Documents</h2>\n");
     let docs_list: &[(&str, &str)] = &[
         ("whitepaper/", "Whitepaper"),
+        ("claims/", "Proof of claims"),
         ("how-it-works/", "How it works"),
         ("how-it-works/consensus/", "Consensus specification"),
         ("how-it-works/quantum/", "Quantum readiness"),
@@ -473,6 +491,312 @@ fn render_doc_page(core: &Path, org: Option<&Path>, root: &Path, page: &Page, so
     format!(
         "<div class=\"container docs-layout\">\n{nav}<article class=\"prose doc\">\n{body}</article>\n</div>\n"
     )
+}
+
+// ---------------------------------------------------------------------------------------------
+// Proof of Claims hub (parsed directly from docs/CLAIMS.md)
+// ---------------------------------------------------------------------------------------------
+
+struct ClaimEntry {
+    id: String,
+    category: String,
+    statement: String,
+    status: String,
+    launch: String,
+    proof: String,
+    docs: Vec<String>,
+    tests: Vec<String>,
+    note: String,
+}
+
+fn clean_claim_tag(raw: &str) -> String {
+    let trimmed = raw.trim();
+    // Strip leading emoji/variation-selector prefixes (`🟢 active` -> `active`).
+    let ascii_start = trimmed
+        .find(|c: char| c.is_ascii_alphanumeric())
+        .unwrap_or(0);
+    trimmed[ascii_start..].trim().to_ascii_lowercase()
+}
+
+fn parse_claims_ledger(md: &str) -> (Vec<String>, Vec<ClaimEntry>) {
+    let mut categories: Vec<String> = Vec::new();
+    let mut entries: Vec<ClaimEntry> = Vec::new();
+    let mut cur_cat = String::new();
+    let mut cur: Option<ClaimEntry> = None;
+
+    for raw_line in md.lines() {
+        let line = raw_line.trim();
+        if let Some(h1) = line.strip_prefix("# ") {
+            if h1.contains("Claims Ledger") {
+                continue;
+            }
+            if let Some(entry) = cur.take() {
+                entries.push(entry);
+            }
+            cur_cat = h1.trim().to_string();
+            if !categories.contains(&cur_cat) {
+                categories.push(cur_cat.clone());
+            }
+            continue;
+        }
+        if let Some(h2) = line.strip_prefix("## ") {
+            if let Some((id_part, stmt_part)) = h2.split_once(':') {
+                let id = id_part.trim();
+                if id.starts_with("CLAIM-") {
+                    if let Some(entry) = cur.take() {
+                        entries.push(entry);
+                    }
+                    cur = Some(ClaimEntry {
+                        id: id.to_string(),
+                        category: cur_cat.clone(),
+                        statement: stmt_part.trim().to_string(),
+                        status: String::new(),
+                        launch: String::new(),
+                        proof: String::new(),
+                        docs: Vec::new(),
+                        tests: Vec::new(),
+                        note: String::new(),
+                    });
+                    continue;
+                }
+            }
+        }
+        if let Some(entry) = cur.as_mut() {
+            if let Some(v) = line.strip_prefix("- status:") {
+                entry.status = clean_claim_tag(v);
+            } else if let Some(v) = line.strip_prefix("- launch:") {
+                entry.launch = clean_claim_tag(v);
+            } else if let Some(v) = line.strip_prefix("- proof:") {
+                entry.proof = clean_claim_tag(v);
+            } else if let Some(v) = line.strip_prefix("- doc:") {
+                entry.docs.push(v.trim().to_string());
+            } else if let Some(v) = line.strip_prefix("- test:") {
+                entry.tests.push(v.trim().to_string());
+            } else if let Some(v) = line.strip_prefix("- note:") {
+                entry.note = v.trim().to_string();
+            }
+        }
+    }
+    if let Some(entry) = cur.take() {
+        entries.push(entry);
+    }
+    (categories, entries)
+}
+
+fn render_claims_page(core: &Path, org: Option<&Path>, root: &Path, src: &str, rr: &str) -> String {
+    let doc_file = locate_source(org, core, root, src);
+    let md = read(&doc_file);
+    let (categories, entries) = parse_claims_ledger(&md);
+    let ctx = Ctx { src, rr: rr.to_string() };
+
+    let total = entries.len();
+    let active_count = entries.iter().filter(|e| e.status == "active").count();
+    let required_count = entries.iter().filter(|e| e.launch == "required").count();
+    let total_tests: usize = entries.iter().map(|e| e.tests.len()).sum();
+
+    let mut out = String::new();
+    out.push_str("<div class=\"container page-head\">\n");
+    out.push_str("  <span class=\"eyebrow\">Proof of claims · xcr-claims</span>\n");
+    out.push_str("  <h1>Every guarantee, tied to a test</h1>\n");
+    out.push_str("  <p class=\"lead\">Credits refuses to publish documentation that the test suite does not prove. Every protocol, security and operational guarantee below is checked on every <code>cargo test --workspace</code> run by <code>crates/xcr-claims</code> against <code>CLAIMS.md</code>.</p>\n");
+    out.push_str("  <div class=\"row claims-hero-chips\">\n");
+    out.push_str(&format!("    <span class=\"chip info\">{{{{icon:shield-check}}}}{total} tracked claims</span>\n"));
+    out.push_str(&format!("    <span class=\"chip success\">{{{{icon:check-circle}}}}{active_count} active &amp; proven</span>\n"));
+    out.push_str(&format!("    <span class=\"chip info\">{{{{icon:seal}}}}{required_count} Mainnet launch gates</span>\n"));
+    out.push_str(&format!("    <span class=\"chip info\">{{{{icon:code}}}}{total_tests} linked test proofs</span>\n"));
+    out.push_str("  </div>\n");
+    out.push_str("</div>\n\n");
+
+    out.push_str("<section class=\"section-tight\" aria-labelledby=\"claims-ledger-heading\">\n");
+    out.push_str("<div class=\"container\">\n");
+    out.push_str("  <h2 id=\"claims-ledger-heading\" class=\"visually-hidden\">Filterable claims ledger</h2>\n");
+
+    // Controls: search input + category pills + proof-tier pills (progressive enhancement; works without JS).
+    out.push_str("  <div class=\"claims-controls card\" data-claims-filter role=\"search\" aria-label=\"Filter claims\">\n");
+    out.push_str("    <div class=\"claims-search-row\">\n");
+    out.push_str("      <div class=\"claims-search-wrap\">\n");
+    out.push_str("        <label for=\"claims-search\" class=\"visually-hidden\">Search claims by ID, guarantee, crate or test</label>\n");
+    out.push_str("        <div class=\"search\">{{icon:magnifying-glass}}<input id=\"claims-search\" type=\"search\" placeholder=\"Search by ID (e.g. CLAIM-PRIV-01), topic, crate or test…\" autocomplete=\"off\" spellcheck=\"false\" data-claims-search></div>\n");
+    out.push_str("      </div>\n");
+    out.push_str("      <div class=\"claims-tier-group\" role=\"group\" aria-label=\"Filter by proof tier\">\n");
+    out.push_str("        <button type=\"button\" class=\"claims-pill is-active\" data-claims-proof=\"all\" aria-pressed=\"true\">All tiers</button>\n");
+    for (tier, label) in [
+        ("unit", "Unit"),
+        ("wiring", "Wiring"),
+        ("network", "Network"),
+        ("attack", "Attack"),
+        ("simulation", "Simulation"),
+    ] {
+        out.push_str(&format!(
+            "        <button type=\"button\" class=\"claims-pill\" data-claims-proof=\"{tier}\" aria-pressed=\"false\">{label}</button>\n"
+        ));
+    }
+    out.push_str("      </div>\n");
+    out.push_str("    </div>\n");
+
+    out.push_str("    <div class=\"claims-cat-row\" role=\"group\" aria-label=\"Filter by category\">\n");
+    out.push_str(&format!(
+        "      <button type=\"button\" class=\"claims-pill is-active\" data-claims-cat=\"all\" aria-pressed=\"true\">All <span class=\"num\">{total}</span></button>\n"
+    ));
+    for cat in &categories {
+        let count = entries.iter().filter(|e| e.category == *cat).count();
+        let cat_slug = slug(cat);
+        out.push_str(&format!(
+            "      <button type=\"button\" class=\"claims-pill\" data-claims-cat=\"{cat_slug}\" aria-pressed=\"false\">{} <span class=\"num\">{count}</span></button>\n",
+            escape(cat)
+        ));
+    }
+    out.push_str("    </div>\n");
+    out.push_str("    <div class=\"claims-meta-row\">\n");
+    out.push_str(&format!(
+        "      <p class=\"claims-status muted\" data-claims-status role=\"status\" aria-live=\"polite\">Showing {total} of {total} claims</p>\n"
+    ));
+    out.push_str("      <button type=\"button\" class=\"btn btn-ghost btn-sm\" data-claims-reset hidden>Reset filters</button>\n");
+    out.push_str("    </div>\n");
+    out.push_str("  </div>\n\n");
+
+    // Claim cards.
+    out.push_str("  <div class=\"claims-list\" data-claims-list>\n");
+    for e in &entries {
+        let cat_slug = slug(&e.category);
+        let status_class = match e.status.as_str() {
+            "active" => "success",
+            "planned" => "warning",
+            "open" => "danger",
+            _ => "info",
+        };
+        let status_label = match e.status.as_str() {
+            "active" => "Active",
+            "planned" => "Planned",
+            "reserved" => "Reserved",
+            "open" => "Open",
+            other => other,
+        };
+        let launch_label = if e.launch == "required" {
+            "Mainnet required"
+        } else {
+            "Post-launch"
+        };
+        let proof_label = match e.proof.as_str() {
+            "unit" => "Unit",
+            "wiring" => "Wiring",
+            "network" => "Network",
+            "attack" => "Attack",
+            "simulation" => "Simulation",
+            other => other,
+        };
+        let search_blob = format!(
+            "{} {} {} {} {} {} {} {}",
+            e.id,
+            e.category,
+            e.statement,
+            e.status,
+            e.proof,
+            e.tests.join(" "),
+            e.docs.join(" "),
+            e.note
+        )
+        .to_ascii_lowercase();
+
+        out.push_str(&format!(
+            "    <article class=\"claim-card card\" id=\"{}\" data-cat=\"{cat_slug}\" data-status=\"{}\" data-proof=\"{}\" data-search=\"{}\">\n",
+            escape(&e.id),
+            escape(&e.status),
+            escape(&e.proof),
+            escape(&search_blob)
+        ));
+        out.push_str("      <div class=\"claim-head\">\n");
+        out.push_str(&format!(
+            "        <h3 class=\"claim-id\"><a href=\"#{}\"><code>{}</code></a></h3>\n",
+            escape(&e.id),
+            escape(&e.id)
+        ));
+        out.push_str("        <div class=\"claim-badges\">\n");
+        out.push_str(&format!("          <span class=\"chip\">{0}</span>\n", escape(&e.category)));
+        out.push_str(&format!("          <span class=\"chip {status_class}\">{status_label}</span>\n"));
+        out.push_str(&format!("          <span class=\"chip info\">{proof_label}</span>\n"));
+        out.push_str(&format!("          <span class=\"chip\">{launch_label}</span>\n"));
+        out.push_str("        </div>\n");
+        out.push_str("      </div>\n");
+        out.push_str(&format!("      <p class=\"claim-statement\">{}</p>\n", inline(&e.statement, &ctx)));
+
+        let test_count = e.tests.len();
+        let summary_label = if test_count == 1 {
+            "1 automated test &amp; source references".to_string()
+        } else if test_count > 1 {
+            format!("{test_count} automated tests &amp; source references")
+        } else {
+            "Documentation references &amp; design notes".to_string()
+        };
+        out.push_str("      <details class=\"claim-evidence\">\n");
+        out.push_str(&format!("        <summary>{summary_label}</summary>\n"));
+        out.push_str("        <div class=\"claim-evidence-body\">\n");
+        if !e.tests.is_empty() {
+            out.push_str("          <div class=\"claim-ev-group\">\n");
+            out.push_str("            <h4 class=\"claim-ev-title\">Automated tests</h4>\n");
+            out.push_str("            <ul class=\"claim-ev-list\">\n");
+            for t in &e.tests {
+                let file_path = t.split("::").next().unwrap_or(t.as_str());
+                let href = format!("{GITHUB_BLOB}{file_path}");
+                out.push_str(&format!(
+                    "              <li><a href=\"{}\"><code>{}</code></a></li>\n",
+                    escape(&href),
+                    escape(t)
+                ));
+            }
+            out.push_str("            </ul>\n");
+            out.push_str("          </div>\n");
+        }
+        if !e.docs.is_empty() {
+            out.push_str("          <div class=\"claim-ev-group\">\n");
+            out.push_str("            <h4 class=\"claim-ev-title\">Documentation anchors</h4>\n");
+            out.push_str("            <ul class=\"claim-ev-list\">\n");
+            for d in &e.docs {
+                let parts: Vec<&str> = d.split('|').map(str::trim).collect();
+                let doc_path = parts.first().copied().unwrap_or("");
+                let anchor = parts.get(1).copied().unwrap_or("");
+                let href = if let Some(route) = doc_route(doc_path) {
+                    format!("{rr}{route}")
+                } else {
+                    source_href(doc_path)
+                };
+                if anchor.is_empty() {
+                    out.push_str(&format!(
+                        "              <li><a href=\"{}\"><code>{}</code></a></li>\n",
+                        escape(&href),
+                        escape(doc_path)
+                    ));
+                } else {
+                    out.push_str(&format!(
+                        "              <li><a href=\"{}\"><code>{}</code></a> <span class=\"muted\">— {}</span></li>\n",
+                        escape(&href),
+                        escape(doc_path),
+                        escape(anchor.trim_matches('"'))
+                    ));
+                }
+            }
+            out.push_str("            </ul>\n");
+            out.push_str("          </div>\n");
+        }
+        if !e.note.is_empty() {
+            out.push_str(&format!(
+                "          <p class=\"claim-note muted\"><strong>Note:</strong> {}</p>\n",
+                inline(&e.note, &ctx)
+            ));
+        }
+        out.push_str("        </div>\n");
+        out.push_str("      </details>\n");
+        out.push_str("    </article>\n");
+    }
+    out.push_str("  </div>\n\n");
+
+    out.push_str("  <p class=\"claims-empty card\" data-claims-empty hidden>No claims match your current filter. Clear the search box or select <strong>All</strong> to view the full ledger.</p>\n");
+    out.push_str(&format!(
+        "  <p class=\"source-note\">Generated directly from <a href=\"{}\"><code>{src}</code></a> and enforced in CI by <code>cargo test -p xcr-claims</code>. Run <code>cargo run -p xcr-claims -- report</code> locally to inspect launch-readiness status.</p>\n",
+        source_href(src)
+    ));
+    out.push_str("</div>\n</section>\n");
+    out
 }
 
 // ---------------------------------------------------------------------------------------------

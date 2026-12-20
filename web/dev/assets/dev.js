@@ -134,6 +134,191 @@
     block.appendChild(btn);
   });
 
+  // ---- Copy page as Markdown (docs pages).
+  var docsArticle = document.querySelector("main.docs-main > .prose");
+  var docsH1 = docsArticle ? docsArticle.querySelector("h1") : null;
+  if (docsArticle && docsH1) {
+    function inlineMd(node) {
+      if (node.nodeType === 3) return node.nodeValue.replace(/\s+/g, " ");
+      if (node.nodeType !== 1) return "";
+      var tag = node.tagName.toLowerCase();
+      if (
+        tag === "svg" ||
+        tag === "button" ||
+        node.classList.contains("visually-hidden") ||
+        node.classList.contains("page-actions")
+      ) {
+        return "";
+      }
+      if (tag === "br") return "\n";
+      if (tag === "code") {
+        var raw = node.textContent || "";
+        return raw.indexOf("`") !== -1 ? "`` " + raw + " ``" : "`" + raw + "`";
+      }
+      var inner = "";
+      for (var i = 0; i < node.childNodes.length; i++) inner += inlineMd(node.childNodes[i]);
+      if (tag === "strong" || tag === "b") return inner.trim() ? "**" + inner.trim() + "**" : "";
+      if (tag === "em" || tag === "i") return inner.trim() ? "*" + inner.trim() + "*" : "";
+      if (tag === "a") {
+        var href = node.getAttribute("href");
+        var label = inner.trim();
+        if (!label) return "";
+        return href ? "[" + label + "](" + node.href + ")" : label;
+      }
+      return inner;
+    }
+
+    function tableMd(tbl) {
+      var rows = [];
+      tbl.querySelectorAll("tr").forEach(function (tr) {
+        var cells = [];
+        tr.querySelectorAll("th, td").forEach(function (cell) {
+          cells.push(inlineMd(cell).trim().replace(/\|/g, "\\|").replace(/\n+/g, " "));
+        });
+        if (cells.length) rows.push(cells);
+      });
+      if (!rows.length) return "";
+      var cols = rows[0].length;
+      var lines = [];
+      lines.push("| " + rows[0].join(" | ") + " |");
+      lines.push("| " + new Array(cols + 1).join("--- | ").trim());
+      for (var r = 1; r < rows.length; r++) {
+        while (rows[r].length < cols) rows[r].push("");
+        lines.push("| " + rows[r].slice(0, cols).join(" | ") + " |");
+      }
+      return lines.join("\n") + "\n\n";
+    }
+
+    function listMd(el, indent, ordered) {
+      var out = "";
+      var idx = 1;
+      for (var i = 0; i < el.children.length; i++) {
+        var li = el.children[i];
+        if (li.tagName.toLowerCase() !== "li") continue;
+        var prefix = indent + (ordered ? idx++ + ". " : "- ");
+        var parts = [];
+        var nested = "";
+        for (var j = 0; j < li.childNodes.length; j++) {
+          var ch = li.childNodes[j];
+          if (ch.nodeType === 1 && (ch.tagName.toLowerCase() === "ul" || ch.tagName.toLowerCase() === "ol")) {
+            nested += listMd(ch, indent + "  ", ch.tagName.toLowerCase() === "ol");
+          } else if (ch.nodeType === 1 && ch.classList.contains("code-block")) {
+            nested += "\n" + blockMd(ch, indent + "  ");
+          } else {
+            parts.push(inlineMd(ch));
+          }
+        }
+        var line = parts.join("").trim().replace(/\s+\n/g, "\n");
+        if (line) out += prefix + line + "\n";
+        if (nested) out += nested;
+      }
+      return out + (indent ? "" : "\n");
+    }
+
+    function blockMd(node, indent) {
+      indent = indent || "";
+      if (node.nodeType !== 1) return "";
+      var tag = node.tagName.toLowerCase();
+      if (
+        tag === "nav" ||
+        tag === "button" ||
+        node.classList.contains("page-actions") ||
+        node.classList.contains("visually-hidden")
+      ) {
+        return "";
+      }
+      if (/^h[1-6]$/.test(tag)) {
+        var level = parseInt(tag.charAt(1), 10);
+        var text = inlineMd(node).trim();
+        return text ? new Array(level + 1).join("#") + " " + text + "\n\n" : "";
+      }
+      if (tag === "p") {
+        var p = inlineMd(node).trim();
+        return p ? indent + p + "\n\n" : "";
+      }
+      if (tag === "hr") return "---\n\n";
+      if (node.classList.contains("code-block")) {
+        var pre = node.querySelector("pre");
+        if (!pre) return "";
+        var title = node.querySelector(".code-title");
+        var info = title ? title.textContent.trim().replace(/\s+/g, "-") : "";
+        var code = pre.innerText.replace(/\n+$/, "");
+        return indent + "```" + info + "\n" + code + "\n" + indent + "```\n\n";
+      }
+      if (tag === "pre") {
+        return indent + "```\n" + node.innerText.replace(/\n+$/, "") + "\n" + indent + "```\n\n";
+      }
+      if (tag === "ul" || tag === "ol") return listMd(node, indent, tag === "ol");
+      if (tag === "table") return tableMd(node);
+      if (node.classList.contains("table-scroll")) {
+        var t = node.querySelector("table");
+        return t ? tableMd(t) : "";
+      }
+      if (node.classList.contains("banner")) {
+        var bText = "";
+        for (var bi = 0; bi < node.children.length; bi++) {
+          bText += blockMd(node.children[bi], "");
+        }
+        return bText.trim() ? bText.trim().split("\n").map(function (l) { return "> " + l; }).join("\n") + "\n\n" : "";
+      }
+      if (tag === "figure") {
+        var figTitle = node.querySelector(".xd-figure-title, svg > title");
+        var figDesc = node.querySelector("figcaption, svg > desc");
+        var out = "";
+        if (figTitle && figTitle.textContent.trim()) out += "**" + figTitle.textContent.trim() + "**\n\n";
+        if (figDesc && figDesc.textContent.trim()) out += "> " + figDesc.textContent.trim().replace(/\s+/g, " ") + "\n\n";
+        return out;
+      }
+      if (tag === "details") {
+        var sum = node.querySelector("summary");
+        var dOut = sum ? "**" + inlineMd(sum).trim() + "**\n\n" : "";
+        for (var di = 0; di < node.children.length; di++) {
+          if (node.children[di] !== sum) dOut += blockMd(node.children[di], indent);
+        }
+        return dOut;
+      }
+      var res = "";
+      for (var ci = 0; ci < node.children.length; ci++) res += blockMd(node.children[ci], indent);
+      return res;
+    }
+
+    function articleToMarkdown() {
+      var header = "<!-- Source: " + window.location.href + " -->\n\n";
+      var body = "";
+      for (var i = 0; i < docsArticle.children.length; i++) {
+        body += blockMd(docsArticle.children[i], "");
+      }
+      return (header + body).replace(/\n{3,}/g, "\n\n").trim() + "\n";
+    }
+
+    var actions = document.createElement("div");
+    actions.className = "page-actions";
+    var mdBtn = document.createElement("button");
+    mdBtn.type = "button";
+    mdBtn.className = "copy-md-btn";
+    mdBtn.setAttribute("aria-label", "Copy this page as Markdown");
+    mdBtn.textContent = "Copy page as Markdown";
+    mdBtn.addEventListener("click", function () {
+      copyText(articleToMarkdown()).then(function () {
+        mdBtn.textContent = "Copied Markdown";
+        live.textContent = "Copied page as Markdown to the clipboard";
+        setTimeout(function () {
+          mdBtn.textContent = "Copy page as Markdown";
+          live.textContent = "";
+        }, 2200);
+      }, function () {
+        mdBtn.textContent = "Copy failed";
+        live.textContent = "Could not copy Markdown to the clipboard";
+        setTimeout(function () {
+          mdBtn.textContent = "Copy page as Markdown";
+          live.textContent = "";
+        }, 2500);
+      });
+    });
+    actions.appendChild(mdBtn);
+    docsH1.insertAdjacentElement("afterend", actions);
+  }
+
   // ---- Wide code and tables scroll sideways; let keyboard users reach them.
   document.querySelectorAll("pre, .table-scroll").forEach(function (el) {
     if (el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute("tabindex")) {

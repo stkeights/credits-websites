@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>xcr_sdk::device_pairing · Credits for developers</title>
-<meta name="description" content="Post-quantum ML-KEM-768 peer-to-peer device pairing (xcrpair1_ and xcrpairbundle1_) with short spoken verification words.">
+<meta name="description" content="Post-quantum ML-KEM-768 peer-to-peer device pairing (mutually-authenticated V2 xcrpair2: / xcrpaired2: and legacy V1 xcrpair1_ / xcrpairbundle1_) with short spoken verification words.">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <script src="../../../shared/theme.js"></script>
 <link rel="stylesheet" href="../../../shared/credits.css">
@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,19 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../maps/">Codebase maps</a>
-    <h4>Rustdoc</h4>
     <a href="../../rustdoc/">Rustdoc API</a>
-    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
-    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
-    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
-    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
-    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
-    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
-    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
-    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
-    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
-    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -98,58 +87,192 @@
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">device_pairing</span></nav>
 <div class="prose wide">
 <h1><code>xcr_sdk::device_pairing</code></h1>
-<p class="lead">Post-quantum ML-KEM-768 peer-to-peer device pairing (<code>xcrpair1_</code> and <code>xcrpairbundle1_</code>) with short spoken verification words.</p>
+<p class="lead">Post-quantum ML-KEM-768 peer-to-peer device pairing (mutually-authenticated V2 <code>xcrpair2:</code> / <code>xcrpaired2:</code> and legacy V1 <code>xcrpair1_</code> / <code>xcrpairbundle1_</code>) with short spoken verification words.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/device_pairing.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/device_pairing/index.html">Open in Rustdoc</a>.</p>
 <h2 id="types">Types</h2>
+<article class="ref-item" id="PairingPayload">
+<h3><code>xcr_sdk::PairingPayload</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum PairingPayload</code></pre>
+<p>Secret payload transferred by a mutually-authenticated V2 device pairing (<code>C-29a</code>).</p>
+<details class="members"><summary>Variants and methods (2)</summary><ul>
+<li><code>ScopedDeviceGrant</code><br><span class="muted">Recommended default (<code>C-29a</code>): transfers a fresh scoped device sub-key seed plus an optional serialized <code>LimitedKeyGrant</code> (spending cap / expiry / opcode allow-list), so compromising the companion device NEVER exposes the wallet's root <code>master_seed</code>.</span></li>
+<li><code>FullMasterSeed</code><br><span class="muted">Full-authority wallet migration transferring the root <code>master_seed</code>. Must only be used after explicit user confirmation for full device replacement.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CompletedPairingV2">
+<h3><code>xcr_sdk::CompletedPairingV2</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct CompletedPairingV2</code></pre>
+<p>Result of completing a mutually-authenticated V2 pairing on the new device.</p>
+<details class="members"><summary>Public fields and methods (5)</summary><ul>
+<li><code>pub sender_address: Address</code><br><span class="muted">Cryptographically verified account address of the approving sender device.</span></li>
+<li><code>pub sender_pubkey: PublicKey</code><br><span class="muted">Verified PQ public key of the approving sender device.</span></li>
+<li><code>pub payload: PairingPayload</code><br><span class="muted">Decrypted secret payload (scoped device grant or full master seed).</span></li>
+<li><code>pub handle_hint: Option&lt;String&gt;</code><br><span class="muted">Optional <code>@handle.xcr</code> hint.</span></li>
+<li><code>pub confirmation_sas: [u16; PAIRING_WORD_COUNT]</code><br><span class="muted">PAKE/KEM-derived 6-word mutual confirmation SAS indices verified by both devices.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ApprovedPairingBundleV2">
+<h3><code>xcr_sdk::ApprovedPairingBundleV2</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ApprovedPairingBundleV2</code></pre>
+<p>Result produced on the approving device by <code>super::approve_device_pairing_v2</code>.</p>
+<details class="members"><summary>Public fields and methods (2)</summary><ul>
+<li><code>pub bundle_uri: String</code><br><span class="muted">Encoded <code>xcrpaired2:&lt;hex&gt;</code> URI to deliver to the new device.</span></li>
+<li><code>pub confirmation_sas: [u16; PAIRING_WORD_COUNT]</code><br><span class="muted">6-word PAKE/KEM-derived mutual confirmation SAS (<code>66 bits</code>) that the approving device MUST display so the user confirms it on the new device before importing (<code>C-29a</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="DevicePairingError">
+<h3><code>xcr_sdk::DevicePairingError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum DevicePairingError</code></pre>
+<p>Errors returned by mutually-authenticated V2 device pairing.</p>
+<details class="members"><summary>Variants and methods (15)</summary><ul>
+<li><code>InvalidRequestPrefix</code></li>
+<li><code>InvalidBundlePrefix</code></li>
+<li><code>MalformedHex</code></li>
+<li><code>InvalidEncapsulationKey</code></li>
+<li><code>RequestWordsMismatch</code></li>
+<li><code>UnsupportedSenderScheme</code></li>
+<li><code>HandleHintTooLong</code></li>
+<li><code>GrantTooLong</code></li>
+<li><code>InvalidBundleLength</code></li>
+<li><code>DecapsulationFailed</code></li>
+<li><code>AuthenticationFailed</code></li>
+<li><code>ConfirmationSasMismatch</code></li>
+<li><code>UnexpectedSender</code></li>
+<li><code>SenderSignatureInvalid</code></li>
+<li><code>MalformedPayload</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="DevicePairingSessionV2">
+<h3><code>xcr_sdk::DevicePairingSessionV2</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct DevicePairingSessionV2</code></pre>
+<p>Single-use, <code>#![no_std]</code> ephemeral <code>ML-KEM-768</code> pairing session held on the new device (<code>C-29a</code>).</p>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub fn new() -&gt; Self</code><br><span class="muted">Generates a fresh ephemeral <code>ML-KEM-768</code> pairing session from OS CSPRNG.</span></li>
+<li><code>pub fn from_keygen_seeds(d: &amp;[u8; 32], z: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">Deterministic constructor from explicit <code>(d, z)</code> <code>ML-KEM-768</code> keygen seeds.</span></li>
+<li><code>pub fn encapsulation_key_bytes(&amp;self) -&gt; &amp;[u8]</code></li>
+<li><code>pub const fn request_word_indices(&amp;self) -&gt; &amp;[u16; PAIRING_WORD_COUNT]</code></li>
+<li><code>pub fn request_uri(&amp;self) -&gt; String</code><br><span class="muted">Serializes the pairing request URI (<code>xcrpair2:&lt;hex&gt;</code>).</span></li>
+<li><code>pub fn complete(self, bundle_uri: &amp;str, expected_confirmation_sas: &amp;[u16; PAIRING_WORD_COUNT], expected_sender_address: Option&lt;&amp;Address&gt;) -&gt; Result&lt;CompletedPairingV2, DevicePairingError&gt;</code><br><span class="muted">Completes mutually-authenticated V2 pairing on the new device (<code>C-29a</code>), consuming <code>self</code> so the ephemeral <code>ML-KEM-768</code> secret key is immediately zeroized on return.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ApprovedPairingResult">
+<h3><code>xcr_sdk::ApprovedPairingResult</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ApprovedPairingResult</code></pre>
+<p>Result returned on the approving device after sealing a mutually-authenticated V2 bundle.</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub bundle_uri: String</code><br><span class="muted">Encoded <code>xcrpaired2:&lt;hex&gt;</code> URI to transfer to the new device.</span></li>
+<li><code>pub confirmation_words: String</code><br><span class="muted">Space-separated 6-word (<code>66-bit</code>) mutual confirmation SAS that MUST be displayed on the approving device and entered/confirmed on the receiving device before importing (<code>C-29a</code>).</span></li>
+<li><code>pub confirmation_sas: [u16; PAIRING_WORD_COUNT]</code><br><span class="muted">Raw 11-bit indices corresponding to <code>Self::confirmation_words</code>.</span></li>
+</ul></details>
+</article>
 <article class="ref-item" id="DevicePairingReceiver">
 <h3><code>xcr_sdk::DevicePairingReceiver</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct DevicePairingReceiver</code></pre>
-<p>Ephemeral post-quantum <code>ML-KEM-768</code> pairing receiver held in memory on the new device.</p>
-<details class="members"><summary>Public fields and methods (6)</summary><ul>
-<li><code>pub fn new() -&gt; Self</code><br><span class="muted">Generates a fresh ephemeral <code>ML-KEM-768</code> keypair from operating-system randomness and derives its 6-word human verification code.</span></li>
+<p>Single-use ephemeral post-quantum <code>ML-KEM-768</code> pairing receiver held on the new device.</p>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
+<li><code>pub fn new() -&gt; Self</code><br><span class="muted">Generates a fresh ephemeral <code>ML-KEM-768</code> V2 pairing session from OS CSPRNG.</span></li>
 <li><code>pub fn from_keygen_seeds(d: &amp;[u8; 32], z: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">Deterministic constructor from explicit 32-byte <code>(d, z)</code> <code>ML-KEM-768</code> keygen seeds.</span></li>
 <li><code>pub fn encapsulation_key_bytes(&amp;self) -&gt; &amp;[u8]</code><br><span class="muted">Raw 1,184-byte <code>ML-KEM-768</code> encapsulation public key.</span></li>
+<li><code>pub const fn verification_word_indices(&amp;self) -&gt; &amp;[u16; PAIRING_WORD_COUNT]</code><br><span class="muted">Raw 11-bit indices of the 6-word request verification code.</span></li>
 <li><code>pub fn verification_words(&amp;self) -&gt; &amp;str</code><br><span class="muted">Space-separated 6-word human verification code shown on the new device's screen.</span></li>
-<li><code>pub fn request_uri(&amp;self) -&gt; String</code><br><span class="muted">Serializes the compact pairing request URI (<code>xcrpair1:&lt;hex&gt;</code>).</span></li>
-<li><code>pub fn complete(&amp;self, bundle_uri: &amp;str) -&gt; Result&lt;([u8; 32], Option&lt;String&gt;), &amp;'static str&gt;</code><br><span class="muted">Decapsulates and opens an <code>xcrpaired1:...</code> bundle from the existing device, zeroizing all ephemeral secrets (including this receiver's <code>ML-KEM-768</code> decapsulation key on success).</span></li>
+<li><code>pub fn request_uri(&amp;self) -&gt; String</code><br><span class="muted">Serializes the V2 pairing request URI (<code>xcrpair2:&lt;hex&gt;</code>).</span></li>
+<li><code>pub fn complete(self, bundle_uri: &amp;str, expected_confirmation_words: &amp;str, expected_sender_address: Option&lt;&amp;Address&gt;) -&gt; Result&lt;CompletedPairingV2, DevicePairingError&gt;</code><br><span class="muted">Completes mutually-authenticated V2 pairing on the new device, consuming <code>self</code> so the ephemeral <code>ML-KEM-768</code> secret key is immediately zeroized on return.</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="approve_device_pairing_v2">
+<h3><code>xcr_sdk::approve_device_pairing_v2</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn approve_device_pairing_v2(request_uri: &amp;str, expected_request_words: &amp;[u16; PAIRING_WORD_COUNT], sender_keypair: &amp;mut Keypair, payload: &amp;PairingPayload, handle_hint: Option&lt;&amp;str&gt;) -&gt; Result&lt;ApprovedPairingBundleV2, DevicePairingError&gt;</code></pre>
+<p>Approves a V2 <code>xcrpair2:...</code> request on the existing logged-in device (<code>C-29a</code>):</p>
+</article>
+<article class="ref-item" id="derive_pairing_word_indices_v2">
+<h3><code>xcr_sdk::device_pairing::derive_pairing_word_indices_v2</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn derive_pairing_word_indices_v2(encaps_key_bytes: &amp;[u8]) -&gt; [u16; PAIRING_WORD_COUNT]</code></pre>
+<p>Derives the 6 11-bit word indices for a V2 <code>xcrpair2:</code> request key (<code>XCR.PAIRING.WORDS.V2</code>).</p>
+</article>
+<article class="ref-item" id="ct_eq_pairing_indices">
+<h3><code>xcr_sdk::device_pairing::ct_eq_pairing_indices</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn ct_eq_pairing_indices(lhs: &amp;[u16; PAIRING_WORD_COUNT], rhs: &amp;[u16; PAIRING_WORD_COUNT]) -&gt; bool</code></pre>
+<p>Constant-time comparison of two 6-word pairing codes (request code or confirmation SAS).</p>
+</article>
+<article class="ref-item" id="format_pairing_words">
+<h3><code>xcr_sdk::format_pairing_words</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn format_pairing_words(indices: &amp;[u16; PAIRING_WORD_COUNT]) -&gt; String</code></pre>
+<p>Formats six 11-bit BIP-39 wordlist indices as a space-separated 6-word pairing code.</p>
+</article>
+<article class="ref-item" id="parse_pairing_words">
+<h3><code>xcr_sdk::parse_pairing_words</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn parse_pairing_words(words: &amp;str) -&gt; Option&lt;[u16; PAIRING_WORD_COUNT]&gt;</code></pre>
+<p>Parses a space-, comma-, or hyphen-separated 6-word BIP-39 pairing code into its 11-bit wordlist indices (constant-work scan across all tokens).</p>
+</article>
 <article class="ref-item" id="derive_pairing_verification_words">
 <h3><code>xcr_sdk::derive_pairing_verification_words</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn derive_pairing_verification_words(encaps_key_bytes: &amp;[u8]) -&gt; String</code></pre>
-<p>Derives the deterministic 6-word human verification code from an <code>ML-KEM-768</code> encapsulation key.</p>
+<p>Derives the deterministic V2 6-word human verification code from an <code>ML-KEM-768</code> encapsulation key (<code>XCR.PAIRING.WORDS.V2</code>).</p>
 </article>
 <article class="ref-item" id="verify_pairing_words_ct">
 <h3><code>xcr_sdk::verify_pairing_words_ct</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn verify_pairing_words_ct(encaps_key_bytes: &amp;[u8], expected_six_words: &amp;str) -&gt; bool</code></pre>
-<p>Parses <code>expected_six_words</code> and compares its 6 word indices in constant time against <code>domain_hash(&quot;XCR.PAIRING.WORDS.V1&quot;, &amp;[encaps_key_bytes])</code>.</p>
+<p>Parses <code>expected_six_words</code> and compares its 6 word indices in constant time against <code>XCR.PAIRING.WORDS.V2</code>.</p>
 </article>
 <article class="ref-item" id="approve_device_pairing">
 <h3><code>xcr_sdk::approve_device_pairing</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn approve_device_pairing(request_uri: &amp;str, expected_six_words: &amp;str, master_seed: &amp;[u8; 32], handle_hint: Option&lt;&amp;str&gt;) -&gt; Result&lt;String, &amp;'static str&gt;</code></pre>
-<p>Run on the existing logged-in device: parses <code>request_uri</code> (<code>xcrpair1:...</code>), recomputes and verifies <code>expected_six_words</code> in constant time to prevent MITM key substitution, encapsulates a post-quantum shared secret via <code>ML-KEM-768</code>, and AEAD-seals <code>(master_seed, handle_hint)</code> bound to the pairing transcript (<code>xcrpaired1:...</code>).</p>
+<pre class="sig"><code>pub fn approve_device_pairing(request_uri: &amp;str, expected_six_words: &amp;str, sender_keypair: &amp;mut Keypair, device_subkey_seed: ZeroizingSeed, grant_bytes: Vec&lt;u8&gt;, handle_hint: Option&lt;&amp;str&gt;) -&gt; Result&lt;ApprovedPairingResult, DevicePairingError&gt;</code></pre>
+<p>Recommended default (<code>C-29a</code>): approves a V2 <code>xcrpair2:</code> request by issuing a revocable scoped device sub-key payload (<code>PairingPayload::ScopedDeviceGrant</code>), never exposing the root <code>master_seed</code>.</p>
+</article>
+<article class="ref-item" id="approve_device_pairing_with_grant">
+<h3><code>xcr_sdk::approve_device_pairing_with_grant</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn approve_device_pairing_with_grant(request_uri: &amp;str, expected_six_words: &amp;str, sender_keypair: &amp;mut Keypair, device_subkey_seed: ZeroizingSeed, grant: &amp;LimitedKeyGrant, handle_hint: Option&lt;&amp;str&gt;) -&gt; Result&lt;ApprovedPairingResult, DevicePairingError&gt;</code></pre>
+<p>Convenience wrapper over <code>approve_device_pairing</code> that serializes an owner-signed <code>LimitedKeyGrant</code> (<code>xcrlimitkey1_...</code>) as the scoped device-grant payload.</p>
+</article>
+<article class="ref-item" id="approve_device_pairing_full_seed">
+<h3><code>xcr_sdk::approve_device_pairing_full_seed</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn approve_device_pairing_full_seed(request_uri: &amp;str, expected_six_words: &amp;str, sender_keypair: &amp;mut Keypair, master_seed: &amp;[u8; 32], handle_hint: Option&lt;&amp;str&gt;) -&gt; Result&lt;ApprovedPairingResult, DevicePairingError&gt;</code></pre>
+<p>Explicit full-authority migration: approves a V2 <code>xcrpair2:</code> request transferring the root <code>master_seed</code> (<code>PairingPayload::FullMasterSeed</code>). Must only be invoked after explicit user confirmation for full wallet replacement rather than companion-device pairing.</p>
 </article>
 <h2 id="constants">Constants</h2>
-<article class="ref-item" id="PAIRING_REQUEST_PREFIX">
-<h3><code>xcr_sdk::PAIRING_REQUEST_PREFIX</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const PAIRING_REQUEST_PREFIX: &amp;str</code></pre>
-<p>URI prefix for a new device's ephemeral <code>ML-KEM-768</code> pairing request.</p>
+<article class="ref-item" id="PAIRING_REQUEST_PREFIX_V1">
+<h3><code>xcr_sdk::device_pairing::PAIRING_REQUEST_PREFIX_V1</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAIRING_REQUEST_PREFIX_V1: &amp;str</code></pre>
+<p>Legacy V1 pairing URI prefixes (<code>xcrpair1:</code> / <code>xcrpaired1:</code>).</p>
 </article>
-<article class="ref-item" id="PAIRING_BUNDLE_PREFIX">
-<h3><code>xcr_sdk::PAIRING_BUNDLE_PREFIX</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const PAIRING_BUNDLE_PREFIX: &amp;str</code></pre>
-<p>URI prefix for an approved, transcript-bound <code>ML-KEM-768</code> + <code>ChaCha20-Poly1305</code> pairing bundle.</p>
+<article class="ref-item" id="PAIRING_BUNDLE_PREFIX_V1">
+<h3><code>xcr_sdk::device_pairing::PAIRING_BUNDLE_PREFIX_V1</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAIRING_BUNDLE_PREFIX_V1: &amp;str</code></pre>
+</article>
+<article class="ref-item" id="PAIRING_REQUEST_PREFIX_V2">
+<h3><code>xcr_sdk::PAIRING_REQUEST_PREFIX_V2</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAIRING_REQUEST_PREFIX_V2: &amp;str</code></pre>
+<p>Hardened V2 mutually-authenticated PQ device pairing URI prefixes (<code>C-29a</code>).</p>
+</article>
+<article class="ref-item" id="PAIRING_BUNDLE_PREFIX_V2">
+<h3><code>xcr_sdk::PAIRING_BUNDLE_PREFIX_V2</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAIRING_BUNDLE_PREFIX_V2: &amp;str</code></pre>
 </article>
 <article class="ref-item" id="PAIRING_WORD_COUNT">
 <h3><code>xcr_sdk::PAIRING_WORD_COUNT</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const PAIRING_WORD_COUNT: usize</code></pre>
-<p>Number of 11-bit words in the human MITM-verification code (<code>6 * 11 = 66 bits</code>).</p>
+<p>Number of 11-bit words in both the request verification code and the mutual confirmation SAS (<code>6 * 11 = 66 bits</code>).</p>
 </article>
 <article class="ref-item" id="MAX_PAIRING_HANDLE_HINT_BYTES">
 <h3><code>xcr_sdk::MAX_PAIRING_HANDLE_HINT_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_PAIRING_HANDLE_HINT_BYTES: usize</code></pre>
-<p>Maximum UTF-8 byte length of an optional <code>@handle.xcr</code> hint carried in a pairing bundle.</p>
+<p>Maximum UTF-8 byte length of an optional <code>@handle.xcr</code> hint in a pairing bundle.</p>
+</article>
+<article class="ref-item" id="MAX_PAIRING_GRANT_BYTES">
+<h3><code>xcr_sdk::MAX_PAIRING_GRANT_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_PAIRING_GRANT_BYTES: usize</code></pre>
+<p>Maximum serialized scoped-grant payload bytes carried inside <code>PairingPayload::ScopedDeviceGrant</code>.</p>
+</article>
+<article class="ref-item" id="PAIRING_REQUEST_PREFIX">
+<h3><code>xcr_sdk::PAIRING_REQUEST_PREFIX</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAIRING_REQUEST_PREFIX: &amp;str</code></pre>
+<p>Canonical V2 URI prefix for a new device's ephemeral <code>ML-KEM-768</code> pairing request (<code>xcrpair2:</code>).</p>
+</article>
+<article class="ref-item" id="PAIRING_BUNDLE_PREFIX">
+<h3><code>xcr_sdk::PAIRING_BUNDLE_PREFIX</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAIRING_BUNDLE_PREFIX: &amp;str</code></pre>
+<p>Canonical V2 URI prefix for a mutually-authenticated pairing bundle (<code>xcrpaired2:</code>).</p>
 </article>
 </div>
 </main>
@@ -161,10 +284,10 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
-        <h4>Credits sites</h4>
+        <h2 class="footer-title">Credits sites</h2>
         <ul>
           <li><a href="https://xcr-credits.com/">Product</a></li>
           <li><a href="https://xcr-credits.org/">Project</a></li>
@@ -173,18 +296,20 @@
         </ul>
       </div>
       <div>
-        <h4>Trust</h4>
+        <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
           <li><a href="https://xcr-credits.org/security/">Security</a></li>
           <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
           <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
         </ul>
       </div>
       <div>
-        <h4>Help</h4>
+        <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="../../rustdoc/">Rustdoc API</a></li>
           <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

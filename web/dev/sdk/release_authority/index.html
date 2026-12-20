@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -67,22 +67,14 @@
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
       <li><a href="#main" aria-current="page">release_authority</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../maps/">Codebase maps</a>
-    <h4>Rustdoc</h4>
     <a href="../../rustdoc/">Rustdoc API</a>
-    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
-    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
-    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
-    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
-    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
-    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
-    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
-    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
-    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
-    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -97,6 +89,328 @@
 <h1><code>xcr_sdk::release_authority</code></h1>
 <p class="lead">The pinned keys every app, node and installer accepts a signed release from: the classical signature and a quantum-safe signature (one key, or a <code>k</code>-of-<code>n</code> policy) must both verify.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/lib.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/release_authority/index.html">Open in Rustdoc</a>.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="ReleaseArchive">
+<h3><code>xcr_sdk::ReleaseArchive</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ReleaseArchive</code></pre>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub target: String</code></li>
+<li><code>pub file_name: String</code></li>
+<li><code>pub sha256: [u8; 32]</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ArchiveCheckError">
+<h3><code>xcr_sdk::ArchiveCheckError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ArchiveCheckError</code></pre>
+<details class="members"><summary>Variants and methods (6)</summary><ul>
+<li><code>BadSignature</code></li>
+<li><code>WrongChannel</code></li>
+<li><code>WrongTag</code></li>
+<li><code>TagTooOld</code></li>
+<li><code>NoSuchTarget</code></li>
+<li><code>DigestMismatch</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ReleaseArchiveManifest">
+<h3><code>xcr_sdk::ReleaseArchiveManifest</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ReleaseArchiveManifest</code></pre>
+<details class="members"><summary>Public fields and methods (19)</summary><ul>
+<li><code>pub classical_sig: Option&lt;[u8; 64]&gt;</code></li>
+<li><code>pub authority_commitment: Option&lt;[u8; 32]&gt;</code></li>
+<li><code>pub authority_sig: Option&lt;Vec&lt;u8&gt;&gt;</code></li>
+<li><code>pub fn new(tag: impl Into&lt;String&gt;, channel: impl Into&lt;String&gt;, mut archives: Vec&lt;ReleaseArchive&gt;) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub fn tag(&amp;self) -&gt; &amp;str</code></li>
+<li><code>pub fn channel(&amp;self) -&gt; &amp;str</code></li>
+<li><code>pub fn archives(&amp;self) -&gt; &amp;[ReleaseArchive]</code></li>
+<li><code>pub fn archive(&amp;self, target: &amp;str) -&gt; Option&lt;&amp;ReleaseArchive&gt;</code></li>
+<li><code>pub fn classical_signing_digest(&amp;self) -&gt; Hash32</code></li>
+<li><code>pub fn authority_signing_digest(&amp;self, authority: &amp;ReleaseAuthority) -&gt; Hash32</code></li>
+<li><code>pub fn sign_classical(&amp;mut self, master_seed: &amp;[u8; 32])</code></li>
+<li><code>pub fn sign_single(&amp;mut self, master_seed: &amp;[u8; 32]) -&gt; ReleaseAuthority</code></li>
+<li><code>pub fn sign_single_slh_dsa_256s(&amp;mut self, master_seed: &amp;[u8; 32]) -&gt; ReleaseAuthority</code><br><span class="muted">Signs the archive manifest with a post-lattice <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) single-signer authority derived from <code>master_seed</code> (<code>[E-04]</code>).</span></li>
+<li><code>pub fn attach_authority_signature(&amp;mut self, authority: &amp;ReleaseAuthority, signature: &amp;Signature) -&gt; bool</code></li>
+<li><code>pub fn verify(&amp;self, authority: &amp;ReleaseAuthority) -&gt; bool</code></li>
+<li><code>pub fn check_archive(&amp;self, authority: &amp;ReleaseAuthority, expect: &amp;ArchiveExpectation&lt;'_&gt;, archive_bytes: &amp;[u8]) -&gt; Result&lt;&amp;ReleaseArchive, ArchiveCheckError&gt;</code></li>
+<li><code>pub fn check_listing(&amp;self, authority: &amp;ReleaseAuthority, expect: &amp;ArchiveExpectation&lt;'_&gt;) -&gt; Result&lt;&amp;ReleaseArchive, ArchiveCheckError&gt;</code></li>
+<li><code>pub fn to_manifest_text(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_manifest_text(text: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ArchiveExpectation">
+<h3><code>xcr_sdk::ArchiveExpectation</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ArchiveExpectation&lt;'a&gt;</code></pre>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub target: &amp;'a str</code></li>
+<li><code>pub channel: Option&lt;&amp;'a str&gt;</code></li>
+<li><code>pub tag: Option&lt;&amp;'a str&gt;</code></li>
+<li><code>pub min_tag: Option&lt;&amp;'a str&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ReleaseAuthority">
+<h3><code>xcr_sdk::ReleaseAuthority</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ReleaseAuthority</code></pre>
+<p>The pair of keys an updated version must be signed with.</p>
+<details class="members"><summary>Public fields and methods (18)</summary><ul>
+<li><code>pub fn new(classical_pubkey: [u8; 32], quantum_safe_key: PublicKey) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>None</code> unless <code>classical_pubkey</code> is a valid curve point and <code>quantum_safe_key</code> is a hybrid key or a multisig of hybrid keys.</span></li>
+<li><code>pub fn official() -&gt; Self</code><br><span class="muted">The authority compiled into this build.</span></li>
+<li><code>pub fn single_signer(master_seed: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">The authority of a single signer holding <code>master_seed</code> (<code>HybridSchnorr25519MlDsa65</code>).</span></li>
+<li><code>pub fn single_signer_slh_dsa_256s(master_seed: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">The authority of a single post-lattice <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) signer derived from <code>master_seed</code> (<code>[E-04]</code>).</span></li>
+<li><code>pub fn single_signer_with_scheme(master_seed: &amp;[u8; 32], scheme: SignatureScheme) -&gt; Option&lt;Self&gt;</code><br><span class="muted">The authority of a single agile post-quantum signer (<code>HybridMlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code>) derived from <code>master_seed</code>.</span></li>
+<li><code>pub fn threshold(classical_pubkey: [u8; 32], policy: &amp;MultisigPolicy) -&gt; Option&lt;Self&gt;</code><br><span class="muted">The authority of a <code>k</code>-of-<code>n</code> policy, with <code>classical_pubkey</code> for the classical signature.</span></li>
+<li><code>pub fn from_hex(classical_pubkey_hex: &amp;str, authority_key_hex: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses the two pinned values: 64 hex for the classical key, 66 hex for the quantum-safe key (scheme byte, then commitment).</span></li>
+<li><code>pub const fn classical_pubkey(&amp;self) -&gt; &amp;[u8; 32]</code></li>
+<li><code>pub const fn quantum_safe_key(&amp;self) -&gt; &amp;PublicKey</code></li>
+<li><code>pub const fn commitment(&amp;self) -&gt; &amp;[u8; 32]</code></li>
+<li><code>pub fn is_threshold(&amp;self) -&gt; bool</code></li>
+<li><code>pub fn is_pinned(&amp;self) -&gt; bool</code></li>
+<li><code>pub fn is_mainnet_ready(&amp;self) -&gt; bool</code></li>
+<li><code>pub fn classical_pubkey_hex(&amp;self) -&gt; String</code></li>
+<li><code>pub fn authority_key_hex(&amp;self) -&gt; String</code></li>
+<li><code>pub fn verify_classical(&amp;self, message: &amp;[u8], sig64: &amp;[u8; 64]) -&gt; bool</code></li>
+<li><code>pub fn verify_quantum_safe(&amp;self, message: &amp;[u8], signature: &amp;[u8]) -&gt; bool</code></li>
+<li><code>pub fn verify_quantum_safe_at(&amp;self, message: &amp;[u8], signature: &amp;[u8], required_shares: u8) -&gt; bool</code><br><span class="muted">Like <code>Self::verify_quantum_safe</code>, but for threshold policies requires exact <code>required_shares</code> sorted, distinct valid member shares.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ReleasePolicyRotation">
+<h3><code>xcr_sdk::ReleasePolicyRotation</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ReleasePolicyRotation</code></pre>
+<details class="members"><summary>Public fields and methods (18)</summary><ul>
+<li><code>pub previous: ReleaseAuthority</code></li>
+<li><code>pub next_classical_pubkey: [u8; 32]</code></li>
+<li><code>pub next_policy: MultisigPolicy</code></li>
+<li><code>pub reason: String</code></li>
+<li><code>pub rotation_epoch: Option&lt;u64&gt;</code><br><span class="muted">Optional cryptographically signed epoch at which this rotation was enacted (<code>[S3-03]</code>). When <code>Some(ep)</code>, <code>FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code> is checked against <code>ep</code> (with strict monotonicity <code>prev_epoch &lt; ep &lt;= current_epoch</code>), never against <code>current_epoch</code>, so historical <code>founder -&gt; M1</code> rotations survive restarts at Year 10, 100, and 1,000.</span></li>
+<li><code>pub authority_sig: Vec&lt;u8&gt;</code></li>
+<li><code>pub fn draft(previous: ReleaseAuthority, next_classical_pubkey: [u8; 32], next_policy: MultisigPolicy, reason: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub fn draft_at_epoch(previous: ReleaseAuthority, next_classical_pubkey: [u8; 32], next_policy: MultisigPolicy, reason: &amp;str, rotation_epoch: u64) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Drafts a policy rotation whose <code>rotation_epoch</code> is cryptographically bound into the signed digest (<code>RELEASE_POLICY_ROTATION_EPOCH_DOMAIN</code>), allowing restarts at Year 10, 100, and 1,000 to verify historical <code>founder -&gt; M1</code> rotations against their signed epoch (<code>[S3-03]</code>).</span></li>
+<li><code>pub fn next_authority(&amp;self) -&gt; Option&lt;ReleaseAuthority&gt;</code></li>
+<li><code>pub fn signing_digest(&amp;self) -&gt; Hash32</code></li>
+<li><code>pub fn verify(&amp;self) -&gt; bool</code></li>
+<li><code>pub fn attach_authority_signature(&amp;mut self, signature: &amp;Signature) -&gt; bool</code></li>
+<li><code>pub fn attach_authority_signature_bytes(&amp;mut self, sig_bytes: Vec&lt;u8&gt;) -&gt; bool</code><br><span class="muted">Attaches raw agile signature bytes (e.g. from <code>sign_agile_envelope</code>) and verifies the rotation before mutating <code>self</code>.</span></li>
+<li><code>pub fn sign_as_single_signer(&amp;mut self, master_seed: &amp;[u8; 32]) -&gt; bool</code></li>
+<li><code>pub fn sign_as_single_signer_slh_dsa_256s(&amp;mut self, master_seed: &amp;[u8; 32]) -&gt; bool</code><br><span class="muted">Signs a single-signer rotation using a post-lattice <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) founder authority derived from <code>master_seed</code> (<code>[E-04]</code>).</span></li>
+<li><code>pub fn sign_as_single_signer_with_keypair(&amp;mut self, keypair: &amp;mut Keypair) -&gt; bool</code><br><span class="muted">Signs a single-signer rotation using any agile PQ keypair matching <code>self.previous</code>.</span></li>
+<li><code>pub fn to_text(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_text(text: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="RotationRefused">
+<h3><code>xcr_sdk::release_authority::RotationRefused</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum RotationRefused</code></pre>
+<details class="members"><summary>Variants and methods (10)</summary><ul>
+<li><code>Invalid</code></li>
+<li><code>DoesNotExtend</code></li>
+<li><code>Conflict</code></li>
+<li><code>Reused</code></li>
+<li><code>FounderKeySunset</code></li>
+<li><code>FutureRotationEpoch</code><br><span class="muted">Signed <code>rotation_epoch</code> is strictly greater than <code>current_epoch</code>.</span></li>
+<li><code>NonMonotonicEpoch</code><br><span class="muted">Signed <code>rotation_epoch</code> is not strictly greater than the previous rotation's <code>rotation_epoch</code>.</span></li>
+<li><code>ChainFull</code></li>
+<li><code>KeysRetired</code></li>
+<li><code>UnverifiedCheckpoint</code><br><span class="muted">A <code>ReleaseAuthorityCheckpoint</code> failed cryptographic verification against its <code>root</code> (missing/invalid <code>proof_rotations</code>, tampered <code>seen_authority_hashes</code>, or unverified on-chain seal commitment, <code>P-C05</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="PreSunsetAnchor">
+<h3><code>xcr_sdk::release_authority::PreSunsetAnchor</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PreSunsetAnchor</code></pre>
+<p>Finalized on-chain pre-sunset seal proof anchoring a single-signer founder <code>ReleasePolicyRotation</code> before <code>FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code> (<code>P-C05</code>).</p>
+<details class="members"><summary>Public fields and methods (9)</summary><ul>
+<li><code>pub header: SealHeader</code></li>
+<li><code>pub certificate: SealCertificate</code></li>
+<li><code>pub fn extension_commitment(rotation_digest: &amp;Hash32) -&gt; [u8; 36]</code><br><span class="muted">Canonical 36-byte <code>SealHeader::extensions</code> record committing a seal to <code>rotation_digest</code>.</span></li>
+<li><code>pub fn append_to_seal_header(header: &amp;mut SealHeader, rotation: &amp;ReleasePolicyRotation) -&gt; bool</code><br><span class="muted">Appends the canonical pre-sunset rotation commitment for <code>rotation</code> to <code>header.extensions</code> if room remains within <code>MAX_SEAL_HEADER_EXTENSIONS_BYTES</code>.</span></li>
+<li><code>pub fn header_commits_rotation(header: &amp;SealHeader, rotation_digest: &amp;Hash32) -&gt; bool</code><br><span class="muted">Returns <code>true</code> iff <code>header.extensions</code> carries a canonical <code>XCRP || rotation_digest</code> record.</span></li>
+<li><code>pub fn seal_header_id(chain: &amp;ChainDomain, header: &amp;SealHeader) -&gt; Hash32</code><br><span class="muted">Computes the canonical V6 seal header id (<code>&quot;XCR.MESH.SEAL.V6&quot;</code>) matching <code>xcr_epoch_kernel::seal::seal_header_id</code>.</span></li>
+<li><code>pub fn seal_id(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code><br><span class="muted">Computes this anchor's canonical V6 seal id on <code>chain</code>.</span></li>
+<li><code>pub fn verify_for_rotation(&amp;self, chain: &amp;ChainDomain, committee: &amp;QuorumCommittee, rotation: &amp;ReleasePolicyRotation) -&gt; bool</code><br><span class="muted">Verifies that this anchor's <code>header</code> was sealed strictly before <code>FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code>, is at or after <code>rotation.rotation_epoch</code>, commits to <code>rotation.signing_digest()</code>, and carries a valid BFT <code>SealCertificate</code> under <code>committee</code>.</span></li>
+<li><code>pub fn verify_against_trusted_seal(&amp;self, chain: &amp;ChainDomain, trusted_seal_id: &amp;Hash32, rotation: &amp;ReleasePolicyRotation) -&gt; bool</code><br><span class="muted">Verifies that this anchor's pre-sunset <code>header</code> commits to <code>rotation</code> and matches an already-verified finalized on-chain <code>trusted_seal_id</code>.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ReleaseAuthorityCheckpoint">
+<h3><code>xcr_sdk::release_authority::ReleaseAuthorityCheckpoint</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ReleaseAuthorityCheckpoint</code></pre>
+<p>Compacted checkpoint summarizing an arbitrarily long prefix of verified <code>ReleasePolicyRotation</code>s (<code>[S3-03]</code>, <code>P-C05</code>, <code>S2-4.3</code>, <code>S4-07</code>).</p>
+<details class="members"><summary>Public fields and methods (21)</summary><ul>
+<li><code>pub root: ReleaseAuthority</code></li>
+<li><code>pub checkpoint_authority: ReleaseAuthority</code></li>
+<li><code>pub compacted_rotations: u64</code></li>
+<li><code>pub last_compacted_epoch: Option&lt;u64&gt;</code></li>
+<li><code>pub policy_chain_hash: Hash32</code></li>
+<li><code>pub anchor_seal_hash: Option&lt;Hash32&gt;</code></li>
+<li><code>pub seal_anchor_epoch: Option&lt;u64&gt;</code><br><span class="muted">Optional finalized on-chain seal epoch anchoring this checkpoint (<code>S4-07</code>).</span></li>
+<li><code>pub retired_authorities_root: Hash32</code><br><span class="muted">Rolling SHAKE256 accumulator committing to all retired authorities evicted beyond the bounded <code>seen_authority_hashes</code> window (<code>Hash32::ZERO</code> while <code>&lt;= 4,096</code> rotations have been compacted, <code>S2-4.3</code> / <code>S4-07</code>).</span></li>
+<li><code>pub seen_authority_hashes: Vec&lt;Hash32&gt;</code><br><span class="muted">Bounded canonical recent window of retired authority fingerprints (including <code>root</code> and <code>checkpoint_authority</code>), preventing revoked-key reuse after compaction (<code>P-C05</code>).</span></li>
+<li><code>pub proof_rotations: Vec&lt;ReleasePolicyRotation&gt;</code><br><span class="muted">Compacted rotation chain proving <code>root -&gt; ... -&gt; checkpoint_authority</code>. Empty when <code>compacted_rotations == 0</code> or when pruned for external on-chain seal verification (<code>P-C05</code>).</span></li>
+<li><code>pub fn checkpoint_digest(&amp;self) -&gt; Hash32</code><br><span class="muted">Deterministic domain-separated digest committing to every security-relevant checkpoint field — <code>root</code>, <code>checkpoint_authority</code>, <code>compacted_rotations</code>, <code>last_compacted_epoch</code>, <code>policy_chain_hash</code>, <code>retired_authorities_root</code> (when non-zero), and the canonical sorted <code>seen_authority_hashes</code> set (<code>P-C05</code>, <code>S2-4.3</code>).</span></li>
+<li><code>pub fn seal_extension_commitment(&amp;self) -&gt; [u8; 36]</code><br><span class="muted">Canonical 36-byte <code>SealHeader::extensions</code> record committing a finalized seal to this checkpoint's <code>Self::checkpoint_digest</code>.</span></li>
+<li><code>pub fn append_to_seal_header(&amp;self, header: &amp;mut SealHeader) -&gt; bool</code><br><span class="muted">Appends this checkpoint's <code>XCRC || checkpoint_digest</code> commitment to <code>header.extensions</code> if room remains within <code>MAX_SEAL_HEADER_EXTENSIONS_BYTES</code>.</span></li>
+<li><code>pub fn header_commits_checkpoint(header: &amp;SealHeader, checkpoint_digest: &amp;Hash32) -&gt; bool</code><br><span class="muted">Returns <code>true</code> iff <code>header.extensions</code> carries <code>XCRC || checkpoint_digest</code>.</span></li>
+<li><code>pub fn pruned_for_seal_anchor(&amp;self, anchor_seal_id: Hash32) -&gt; Self</code><br><span class="muted">Returns a compact copy with <code>proof_rotations</code> cleared (while retaining <code>seen_authority_hashes</code>, <code>retired_authorities_root</code>, and <code>checkpoint_digest()</code>), suitable for persistence and gossip once an on-chain finalized seal commits to <code>Self::checkpoint_digest</code>.</span></li>
+<li><code>pub fn pruned_for_seal_anchor_at_epoch(&amp;self, anchor_seal_id: Hash32, seal_anchor_epoch: EpochId) -&gt; Self</code><br><span class="muted">Like <code>Self::pruned_for_seal_anchor</code>, also recording the finalized <code>seal_anchor_epoch</code> verified against <code>SealHeader::epoch</code> (<code>S4-07</code>).</span></li>
+<li><code>pub fn verify_checkpoint_against_root(&amp;self, expected_root: &amp;ReleaseAuthority, current_epoch: Option&lt;EpochId&gt;, pre_sunset_anchor: Option&lt;(&amp;PreSunsetAnchor, &amp;ChainDomain, &amp;QuorumCommittee)&gt;) -&gt; Result&lt;(), RotationRefused&gt;</code><br><span class="muted">Cryptographically verifies that this checkpoint derives validly from <code>expected_root</code> via its embedded <code>Self::proof_rotations</code> chain, that every retired authority in <code>Self::seen_authority_hashes</code> matches the exact replayed set, and that any founder rotation satisfies <code>FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code> (requiring a verified <code>PreSunsetAnchor</code> whenever <code>current_epoch</code> or the checkpoint reaches Year 10, <code>P-C05</code>).</span></li>
+<li><code>pub fn verify_checkpoint_with_seal_anchor(&amp;self, expected_root: &amp;ReleaseAuthority, seal_header: &amp;SealHeader, seal_cert: &amp;SealCertificate, chain: &amp;ChainDomain, committee: &amp;QuorumCommittee) -&gt; Result&lt;(), RotationRefused&gt;</code><br><span class="muted">Verifies a (possibly pruned) checkpoint against a finalized on-chain <code>SealHeader</code> and BFT <code>SealCertificate</code> committing to <code>Self::checkpoint_digest</code> (<code>P-C05</code>, <code>S2-4.3</code>, <code>S4-07</code>).</span></li>
+<li><code>pub fn verify_checkpoint_with_trusted_digest(&amp;self, expected_root: &amp;ReleaseAuthority, trusted_checkpoint_digest: &amp;Hash32) -&gt; Result&lt;(), RotationRefused&gt;</code><br><span class="muted">Verifies a (possibly pruned) checkpoint against an already-verified on-chain <code>trusted_checkpoint_digest</code> (<code>P-C05</code>).</span></li>
+<li><code>pub fn to_text(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_text(text: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ReleaseAuthorityChain">
+<h3><code>xcr_sdk::ReleaseAuthorityChain</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ReleaseAuthorityChain</code></pre>
+<details class="members"><summary>Public fields and methods (27)</summary><ul>
+<li><code>pub fn new(root: ReleaseAuthority) -&gt; Self</code></li>
+<li><code>pub fn try_from_verified_checkpoint(checkpoint: ReleaseAuthorityCheckpoint, expected_root: &amp;ReleaseAuthority, current_epoch: Option&lt;EpochId&gt;, pre_sunset_anchor: Option&lt;(&amp;PreSunsetAnchor, &amp;ChainDomain, &amp;QuorumCommittee)&gt;) -&gt; Result&lt;Self, RotationRefused&gt;</code><br><span class="muted">Verifies <code>checkpoint</code> against <code>expected_root</code> (enforcing <code>P-C05</code> founder-sunset anchoring when <code>current_epoch</code> or the checkpoint reaches Year 10) and restores all retired <code>seen_authority_hashes</code>.</span></li>
+<li><code>pub fn try_from_sealed_checkpoint(checkpoint: ReleaseAuthorityCheckpoint, expected_root: &amp;ReleaseAuthority, seal_header: &amp;SealHeader, seal_cert: &amp;SealCertificate, chain: &amp;ChainDomain, committee: &amp;QuorumCommittee) -&gt; Result&lt;Self, RotationRefused&gt;</code><br><span class="muted">Verifies a (possibly pruned) checkpoint against a finalized on-chain <code>SealHeader</code> and BFT <code>SealCertificate</code> committing to <code>checkpoint.checkpoint_digest()</code>, restoring all retired <code>seen_authority_hashes</code> (<code>P-C05</code>).</span></li>
+<li><code>pub fn try_from_trusted_checkpoint_digest(checkpoint: ReleaseAuthorityCheckpoint, expected_root: &amp;ReleaseAuthority, trusted_checkpoint_digest: &amp;Hash32) -&gt; Result&lt;Self, RotationRefused&gt;</code><br><span class="muted">Verifies a (possibly pruned) checkpoint against an already-verified on-chain <code>trusted_checkpoint_digest</code>, restoring all retired <code>seen_authority_hashes</code> (<code>P-C05</code>).</span></li>
+<li><code>pub const fn root(&amp;self) -&gt; &amp;ReleaseAuthority</code></li>
+<li><code>pub fn head(&amp;self) -&gt; &amp;ReleaseAuthority</code></li>
+<li><code>pub fn rotations(&amp;self) -&gt; &amp;[ReleasePolicyRotation]</code></li>
+<li><code>pub const fn compacted_rotations(&amp;self) -&gt; u64</code><br><span class="muted">Number of rotations compacted out of the active rolling window into the checkpoint prefix.</span></li>
+<li><code>pub fn total_rotations(&amp;self) -&gt; u64</code><br><span class="muted">Total verified rotations applied across the full lifetime of this chain (compacted + active).</span></li>
+<li><code>pub const fn last_rotation_epoch(&amp;self) -&gt; Option&lt;u64&gt;</code><br><span class="muted">Most recent signed <code>rotation_epoch</code> observed on this chain, if any.</span></li>
+<li><code>pub const fn policy_chain_hash(&amp;self) -&gt; Hash32</code><br><span class="muted">Cumulative SHAKE256 hash committing to the root authority and every verified rotation.</span></li>
+<li><code>pub const fn retired_authorities_root(&amp;self) -&gt; Hash32</code><br><span class="muted">Rolling SHAKE256 accumulator committing to all retired authorities evicted beyond the bounded recent <code>seen_authority_hashes</code> window (<code>Hash32::ZERO</code> while <code>&lt;= 4,096</code> rotations have been compacted, <code>S2-4.3</code>).</span></li>
+<li><code>pub const fn seal_anchor_epoch(&amp;self) -&gt; Option&lt;u64&gt;</code><br><span class="muted">Finalized on-chain seal epoch anchoring this chain's checkpoint, if anchored (<code>S4-07</code>).</span></li>
+<li><code>pub fn has_seen_authority(&amp;self, authority: &amp;ReleaseAuthority) -&gt; bool</code><br><span class="muted">Returns <code>true</code> iff <code>authority</code> has already appeared in this chain (root, compacted recent window, or active window), preventing revoked-key reuse (<code>P-C05</code>).</span></li>
+<li><code>pub fn checkpoint(&amp;self) -&gt; ReleaseAuthorityCheckpoint</code><br><span class="muted">Returns a verified <code>ReleaseAuthorityCheckpoint</code> representing the compacted prefix of this chain, including the bounded <code>seen_authority_hashes</code> window, <code>retired_authorities_root</code>, <code>seal_anchor_epoch</code>, and any retained <code>proof_rotations</code>.</span></li>
+<li><code>pub fn compact_and_anchor(&amp;mut self, seal_header_hash: Hash32) -&gt; ReleaseAuthorityCheckpoint</code><br><span class="muted">Compacts all active rotations into a finalized checkpoint anchored to <code>seal_header_hash</code>, resetting the active rolling window to zero while preserving <code>head()</code>, <code>total_rotations()</code>, <code>last_rotation_epoch()</code>, <code>policy_chain_hash()</code>, bounded <code>seen_authority_hashes</code>, <code>retired_authorities_root</code>, and <code>proof_rotations</code>.</span></li>
+<li><code>pub fn compact_and_anchor_pruned(&amp;mut self, seal_header_hash: Hash32, seal_anchor_epoch: EpochId) -&gt; ReleaseAuthorityCheckpoint</code><br><span class="muted">Compacts all active rotations into a seal-anchored checkpoint at <code>seal_anchor_epoch</code> and prunes <code>compacted_proof_rotations</code> to empty (<code>S2-4.3</code> / <code>S4-07</code>), keeping serialized text compact well below <code>MAX_RELEASE_AUTHORITY_CHECKPOINT_TEXT_BYTES</code> even after 10,000+ <code>SLH-DSA-256s</code> rotations.</span></li>
+<li><code>pub fn extend(&amp;mut self, rotation: ReleasePolicyRotation, current_epoch: u64) -&gt; Result&lt;bool, RotationRefused&gt;</code></li>
+<li><code>pub fn extend_with_anchor(&amp;mut self, rotation: ReleasePolicyRotation, current_epoch: u64, pre_sunset_anchor: Option&lt;(&amp;PreSunsetAnchor, &amp;ChainDomain, &amp;QuorumCommittee)&gt;) -&gt; Result&lt;bool, RotationRefused&gt;</code><br><span class="muted">Extends the chain with an optional finalized pre-sunset <code>PreSunsetAnchor</code> (required when verifying a single-signer founder rotation at or after <code>FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code>, <code>P-C05</code>).</span></li>
+<li><code>pub fn extend_with_trusted_anchor(&amp;mut self, rotation: ReleasePolicyRotation, current_epoch: u64, trusted_pre_sunset_anchor: Option&lt;(&amp;PreSunsetAnchor, &amp;ChainDomain, &amp;Hash32)&gt;) -&gt; Result&lt;bool, RotationRefused&gt;</code><br><span class="muted">Extends the chain with a pre-sunset anchor verified against an already-trusted finalized on-chain seal id (<code>P-C05</code>).</span></li>
+<li><code>pub fn rebuild_at_epoch(root: ReleaseAuthority, stored: Vec&lt;ReleasePolicyRotation&gt;, current_epoch: EpochId) -&gt; Self</code><br><span class="muted">Rebuilds a verified release-authority succession chain from <code>root</code> and <code>stored</code> rotations at <code>current_epoch</code>, failing closed on any unanchored founder rotation once <code>current_epoch &gt;= FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code> (<code>P-C05</code>).</span></li>
+<li><code>pub fn rebuild_at_epoch_with_anchor(root: ReleaseAuthority, stored: Vec&lt;ReleasePolicyRotation&gt;, current_epoch: EpochId, pre_sunset_anchor: Option&lt;(&amp;PreSunsetAnchor, &amp;ChainDomain, &amp;QuorumCommittee)&gt;) -&gt; Self</code><br><span class="muted">Rebuilds a verified release-authority succession chain from <code>root</code> and <code>stored</code> rotations at <code>current_epoch</code>, accepting a pre-sunset founder rotation after Year 10 iff <code>pre_sunset_anchor</code> proves that exact rotation was committed to a finalized pre-sunset seal (<code>P-C05</code>).</span></li>
+<li><code>pub fn to_text(&amp;self) -&gt; String</code></li>
+<li><code>pub fn to_checkpointed_text(&amp;self) -&gt; String</code><br><span class="muted">Serializes this chain including its <code>ReleaseAuthorityCheckpoint</code> header when compacted or anchored, so restarts preserve the compacted prefix across 1,000+ years (<code>[S3-03]</code>).</span></li>
+<li><code>pub fn from_stored_text_at_epoch(root: ReleaseAuthority, text: &amp;str, current_epoch: EpochId) -&gt; Self</code><br><span class="muted">Rebuilds a chain from either a legacy flat rotation text or a checkpointed text produced by <code>Self::to_checkpointed_text</code>, cryptographically verifying any checkpoint against <code>root</code> and failing closed on tampered, unverified, or backdated inputs (<code>P-C05</code>).</span></li>
+<li><code>pub fn from_stored_text_with_anchor(root: ReleaseAuthority, text: &amp;str, current_epoch: EpochId, pre_sunset_anchor: Option&lt;(&amp;PreSunsetAnchor, &amp;ChainDomain, &amp;QuorumCommittee)&gt;) -&gt; Self</code><br><span class="muted">Like <code>Self::from_stored_text_at_epoch</code>, supplying an optional finalized <code>PreSunsetAnchor</code> for post-Year-10 verification of historical founder rotations (<code>P-C05</code>).</span></li>
+<li><code>pub fn parse_stored(text: &amp;str) -&gt; Vec&lt;ReleasePolicyRotation&gt;</code></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="is_valid_version_tag">
+<h3><code>xcr_sdk::release_authority::is_valid_version_tag</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_valid_version_tag(tag: &amp;str) -&gt; bool</code></pre>
+</article>
+<article class="ref-item" id="release_tag_at_least">
+<h3><code>xcr_sdk::release_authority::release_tag_at_least</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn release_tag_at_least(tag: &amp;str, min_tag: &amp;str) -&gt; bool</code></pre>
+</article>
+<article class="ref-item" id="derive_slh_dsa_256s_release_keypair">
+<h3><code>xcr_sdk::release_authority::derive_slh_dsa_256s_release_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn derive_slh_dsa_256s_release_keypair(master_seed: &amp;[u8; 32]) -&gt; (Keypair, [u8; 32])</code></pre>
+<p>Derives a deterministic post-lattice <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) release-signing keypair and 32-byte public-key commitment from a 32-byte seed (<code>[E-04]</code>).</p>
+</article>
+<article class="ref-item" id="derive_agile_release_keypair">
+<h3><code>xcr_sdk::release_authority::derive_agile_release_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn derive_agile_release_keypair(master_seed: &amp;[u8; 32], scheme: SignatureScheme) -&gt; Option&lt;(Keypair, [u8; 32])&gt;</code></pre>
+<p>Derives a deterministic single-signer agile post-quantum release keypair for <code>scheme</code> (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code>).</p>
+</article>
+<article class="ref-item" id="release_approval_threshold">
+<h3><code>xcr_sdk::release_approval_threshold</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn release_approval_threshold(members: usize) -&gt; Option&lt;u8&gt;</code></pre>
+<p>How many of <code>members</code> approve an updated version: strictly more than half.</p>
+</article>
+<article class="ref-item" id="release_group_change_threshold">
+<h3><code>xcr_sdk::release_group_change_threshold</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn release_group_change_threshold(members: usize) -&gt; Option&lt;u8&gt;</code></pre>
+<p>How many of <code>members</code> must approve a change to the group: one more than approval threshold.</p>
+</article>
+<article class="ref-item" id="verify_authority_chain_at_epoch">
+<h3><code>xcr_sdk::release_authority::verify_authority_chain_at_epoch</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_authority_chain_at_epoch(root: ReleaseAuthority, rotations: &amp;[ReleasePolicyRotation], current_epoch: Option&lt;EpochId&gt;, pre_sunset_anchor: Option&lt;(&amp;PreSunsetAnchor, &amp;ChainDomain, &amp;QuorumCommittee)&gt;) -&gt; Result&lt;ReleaseAuthorityChain, RotationRefused&gt;</code></pre>
+<p>Verifies an entire release-authority rotation chain starting from <code>root</code> at <code>current_epoch</code>, enforcing strict <code>P-C05</code> founder-sunset anchoring: if <code>current_epoch &gt;= Some(EpochId(FOUNDER_RELEASE_KEY_SUNSET_EPOCHS))</code>, any single-signer founder rotation MUST carry a verified pre-sunset on-chain <code>PreSunsetAnchor</code> committing to its signing digest.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="ARCHIVE_MANIFEST_FORMAT">
+<h3><code>xcr_sdk::ARCHIVE_MANIFEST_FORMAT</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ARCHIVE_MANIFEST_FORMAT: &amp;str</code></pre>
+</article>
+<article class="ref-item" id="MAX_RELEASE_ARCHIVES">
+<h3><code>xcr_sdk::MAX_RELEASE_ARCHIVES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_ARCHIVES: usize</code></pre>
+</article>
+<article class="ref-item" id="MAX_ARCHIVE_NAME_BYTES">
+<h3><code>xcr_sdk::release_authority::MAX_ARCHIVE_NAME_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_ARCHIVE_NAME_BYTES: usize</code></pre>
+</article>
+<article class="ref-item" id="OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX">
+<h3><code>xcr_sdk::OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX: &amp;str</code></pre>
+<p>The Curve25519 half of the launch key from <code>xcr-operator-keys launch-key</code> (64 hex).</p>
+</article>
+<article class="ref-item" id="OFFICIAL_RELEASE_AUTHORITY_KEY_HEX">
+<h3><code>xcr_sdk::OFFICIAL_RELEASE_AUTHORITY_KEY_HEX</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const OFFICIAL_RELEASE_AUTHORITY_KEY_HEX: &amp;str</code></pre>
+<p>The quantum-safe half of the same <code>xcr-operator-keys launch-key</code> line (66 hex). Empty until that half is copied here. A later <code>k</code>-of-<code>n</code> release key starts with <code>05</code>.</p>
+</article>
+<article class="ref-item" id="MAX_RELEASE_POLICY_THRESHOLD">
+<h3><code>xcr_sdk::MAX_RELEASE_POLICY_THRESHOLD</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_POLICY_THRESHOLD: usize</code></pre>
+<p>Most signatures a <code>k</code>-of-<code>n</code> release policy may require.</p>
+</article>
+<article class="ref-item" id="MAX_RELEASE_POLICY_SIGNERS">
+<h3><code>xcr_sdk::release_authority::MAX_RELEASE_POLICY_SIGNERS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_POLICY_SIGNERS: usize</code></pre>
+<p>Most member signers a <code>k</code>-of-<code>n</code> release policy may name.</p>
+</article>
+<article class="ref-item" id="MAX_RELEASE_SINGLE_SIG_BYTES">
+<h3><code>xcr_sdk::release_authority::MAX_RELEASE_SINGLE_SIG_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_SINGLE_SIG_BYTES: usize</code></pre>
+<p>Maximum wire length of a single-signer post-quantum release signature (<code>36,864</code> bytes, accommodating <code>SLH-DSA-SHAKE-256s</code> <code>29,857 B</code>, <code>SLH-DSA-128f</code>, <code>SLH-DSA-128s</code>, <code>HybridMlDsa87</code>, and <code>HybridMlDsa65</code>, <code>[E-04]</code>).</p>
+</article>
+<article class="ref-item" id="MAX_RELEASE_MULTISIG_SIG_BYTES">
+<h3><code>xcr_sdk::release_authority::MAX_RELEASE_MULTISIG_SIG_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_MULTISIG_SIG_BYTES: usize</code></pre>
+<p>Maximum wire length of a threshold <code>k</code>-of-<code>n</code> agile release multisig signature (<code>295,204</code> bytes, accommodating up to 8-of-8 <code>SLH-DSA-SHAKE-256s</code> unanimous emergency patches, <code>[E-04]</code>).</p>
+</article>
+<article class="ref-item" id="RELEASE_SLH_DSA_256S_KEY_DOMAIN">
+<h3><code>xcr_sdk::release_authority::RELEASE_SLH_DSA_256S_KEY_DOMAIN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const RELEASE_SLH_DSA_256S_KEY_DOMAIN: &amp;str</code></pre>
+<p>Domain tag for deriving a post-lattice NIST Level-5 <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) release keypair sub-seed (<code>[E-04]</code>).</p>
+</article>
+<article class="ref-item" id="RELEASE_POLICY_ROTATION_FORMAT">
+<h3><code>xcr_sdk::RELEASE_POLICY_ROTATION_FORMAT</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const RELEASE_POLICY_ROTATION_FORMAT: &amp;str</code></pre>
+</article>
+<article class="ref-item" id="RELEASE_AUTHORITY_CHECKPOINT_FORMAT">
+<h3><code>xcr_sdk::release_authority::RELEASE_AUTHORITY_CHECKPOINT_FORMAT</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const RELEASE_AUTHORITY_CHECKPOINT_FORMAT: &amp;str</code></pre>
+</article>
+<article class="ref-item" id="MIN_RELEASE_POLICY_THRESHOLD">
+<h3><code>xcr_sdk::release_authority::MIN_RELEASE_POLICY_THRESHOLD</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MIN_RELEASE_POLICY_THRESHOLD: u8</code></pre>
+</article>
+<article class="ref-item" id="MAX_RELEASE_POLICY_ROTATION_BYTES">
+<h3><code>xcr_sdk::release_authority::MAX_RELEASE_POLICY_ROTATION_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_POLICY_ROTATION_BYTES: usize</code></pre>
+<p>Hard byte cap on a parsed <code>ReleasePolicyRotation</code> text document (<code>640 KiB</code>, sized for hex-encoded <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) threshold rotation multisigs, <code>[E-04]</code>).</p>
+</article>
+<article class="ref-item" id="MAX_RELEASE_POLICY_CHAIN">
+<h3><code>xcr_sdk::release_authority::MAX_RELEASE_POLICY_CHAIN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_POLICY_CHAIN: usize</code></pre>
+<p>Active rolling window size retained verbatim in a <code>ReleaseAuthorityChain</code>. Older rotations compact automatically into <code>ReleaseAuthorityCheckpoint</code> so 1,000+ years of rotations never hit <code>ChainFull</code> (<code>[S3-03]</code>).</p>
+</article>
+<article class="ref-item" id="MAX_RELEASE_POLICY_REPLAY_ROTATIONS">
+<h3><code>xcr_sdk::release_authority::MAX_RELEASE_POLICY_REPLAY_ROTATIONS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_POLICY_REPLAY_ROTATIONS: usize</code></pre>
+<p>Maximum historical rotations replayed in a single <code>ReleaseAuthorityChain::rebuild_at_epoch</code> call (<code>4,096</code> rotations covers <code>1,000+</code> years of quarterly key rotations without <code>ChainFull</code>).</p>
+</article>
+<article class="ref-item" id="MAX_RELEASE_POLICY_ROTATION_REASON">
+<h3><code>xcr_sdk::release_authority::MAX_RELEASE_POLICY_ROTATION_REASON</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RELEASE_POLICY_ROTATION_REASON: usize</code></pre>
+</article>
+<article class="ref-item" id="PRE_SUNSET_ROTATION_EXT_MAGIC">
+<h3><code>xcr_sdk::release_authority::PRE_SUNSET_ROTATION_EXT_MAGIC</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PRE_SUNSET_ROTATION_EXT_MAGIC: [u8; 4]</code></pre>
+<p>4-byte record tag inside <code>SealHeader::extensions</code> committing a finalized pre-sunset seal to a single-signer founder <code>ReleasePolicyRotation::signing_digest</code> (<code>P-C05</code>).</p>
+</article>
+<article class="ref-item" id="CHECKPOINT_SEAL_EXT_MAGIC">
+<h3><code>xcr_sdk::release_authority::CHECKPOINT_SEAL_EXT_MAGIC</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CHECKPOINT_SEAL_EXT_MAGIC: [u8; 4]</code></pre>
+<p>4-byte record tag inside <code>SealHeader::extensions</code> committing a finalized seal to a <code>ReleaseAuthorityCheckpoint::checkpoint_digest</code> (<code>P-C05</code>).</p>
+</article>
 </div>
 </main>
 </div>
@@ -107,10 +421,10 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
-        <h4>Credits sites</h4>
+        <h2 class="footer-title">Credits sites</h2>
         <ul>
           <li><a href="https://xcr-credits.com/">Product</a></li>
           <li><a href="https://xcr-credits.org/">Project</a></li>
@@ -119,18 +433,20 @@
         </ul>
       </div>
       <div>
-        <h4>Trust</h4>
+        <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
           <li><a href="https://xcr-credits.org/security/">Security</a></li>
           <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
           <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
         </ul>
       </div>
       <div>
-        <h4>Help</h4>
+        <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="../../rustdoc/">Rustdoc API</a></li>
           <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

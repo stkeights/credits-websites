@@ -38,7 +38,7 @@ Tokens live in `crates/xcr-ui/src/tokens.rs` (apps) and `web/shared/credits.css`
 
 ### The mark
 
-The Credits logo is the shield mark: a two-layer shield with the Credits symbol, the Double-Bar V, in white, and nothing behind it. The outer shield runs from `#1888b8` at the top to `#094d8e` at the bottom; the inner shield runs the other way, from `#0b5eaa` at the top to `#2090c1` at the bottom (`xcr_ui::MARK_OUTER` and `MARK_INNER`). The symbol's bars cross its arms by the same short amount, so the upper bar is longer. The mark is drawn full height and stretched 1.2025× sideways (`xcr_ui::MARK_STRETCH`), so it fills the same square as the circular coin icons beside it; the white symbol keeps at least 3.6:1 contrast everywhere on the inner shield. The same artwork is the app icon, the favicon and the ticker icon exchanges and wallets show for XCR. Sources and exports live in `assets/brand/` in `xcr-websites` (see its README); the apps draw it with `xcr_ui::paint_mark` / `xcr_ui::mark`. Below 48 px use `credits-mark-small.svg`, whose shield fills more of its canvas. The symbol has one geometry everywhere (line width 10 units against a 62-unit-tall V, bars at 20 and 38 units below its top), so its lines and the gap above the V's point scale in proportion at every size. In the mark the symbol is drawn at 1.25× that geometry and centred vertically: the gap from its arms to the inner shield's top edge equals the gap from its point to the inner shield's point. Never recolour, outline or crop it, and don't put it on the brand gradient, where the shield disappears (use the white symbol there); the symbol alone (`credit-symbol.svg`) is for text and one-colour uses.
+The Credits logo is the shield mark: a two-layer shield with the Credits symbol, the Double-Bar V, in white, and nothing behind it. The outer shield runs from `#1888b8` at the top to `#094d8e` at the bottom and carries a subtle built-in inset rim keyline (`#ffffff` 24% → `#4aa8de` 78%) so its lower edge keeps ≥ 3:1 edge definition on dark Smoked Gunmetal (`#0c0e11`) surfaces; the inner shield runs the other way, from `#0b5eaa` at the top to `#2090c1` at the bottom (`xcr_ui::MARK_OUTER` and `MARK_INNER`). The symbol's bars cross its arms by the same short amount, so the upper bar is longer. The mark is drawn full height and stretched 1.2025× sideways (`xcr_ui::MARK_STRETCH`), so it fills the same square as the circular coin icons beside it; the white symbol keeps at least 3.6:1 contrast everywhere on the inner shield. The same artwork is the app icon, the favicon and the ticker icon exchanges and wallets show for XCR. Sources and exports live in `assets/brand/` in `xcr-websites` (see its README); the apps draw it with `xcr_ui::paint_mark` / `xcr_ui::mark`. Below 48 px use `credits-mark-small.svg`, a dedicated optical cut with fuller shield shoulders, a roomier inner shield, +24% thicker Double-Bar V strokes, and a heavier rim keyline so it stays sharp at 16–32 px. Official wordmark lockups live in `credits-wordmark-horizontal.svg` and `credits-wordmark-stacked.svg` (plus `-dark.svg` variants for dark-surface `<img>` embeds), and machine-readable design tokens live in `assets/brand/tokens.json` (W3C Design Tokens format). The symbol has one geometry everywhere (line width 10 units against a 62-unit-tall V, bars at 20 and 38 units below its top), so its lines and the gap above the V's point scale in proportion at every size. In the full mark the symbol is drawn at 1.25× that geometry and centred vertically: the gap from its arms to the inner shield's top edge equals the gap from its point to the inner shield's point. Never recolour, add drop-shadows or extra outlines to, or crop it, and don't put it on the brand gradient, where the shield disappears (use the white symbol there); the symbol alone (`credit-symbol.svg`) is for text and one-colour uses.
 
 ### Action blue
 
@@ -84,7 +84,7 @@ Every pair promised here (text tones and status colours on every surface and on 
 
 ### Appearance
 
-Follows the device by default; Light and Dark are explicit choices in Settings. Dark is not an inverted light theme: surfaces get lighter as they rise, and shadows are replaced by borders.
+On the four Credits websites, **Smoked Gunmetal** (dark) is the canonical first-visit default, paired with a persistent **Mist Pewter** (light) toggle synchronized across all four domains without cookies (via `localStorage` and URL-fragment handoff). In the native apps, appearance follows the device by default with explicit Light and Dark choices in Settings. Dark is not an inverted light theme: surfaces get lighter as they rise, reading cards stay opaque (`--surface`), and shadows are replaced by borders.
 
 ## 3. Type
 
@@ -111,7 +111,7 @@ The apps embed three static weights (400, 500 and 600), because egui draws one w
 - **Spacing:** 4-point grid: 4, 8, 12, 16, 20, 24, 32, 40, 56. Phone screen margin 16 (20 on larger phones); card padding 16; 12 between cards; 24 between sections. Desktop content gutter 24–32.
 - **Corner radius:** 8 for controls and chips, 14 for cards, 20 for sheets and the balance card, full pill for segmented controls and tags.
 - **Depth:** light mode uses two soft shadows (`0 1px 2px rgba(15,23,42,.06)` for cards, `0 8px 24px rgba(15,23,42,.12)` for sheets and menus). Dark mode gives cards a 1 px `border` and no shadow; sheets and menus keep a border and a deeper black shadow (`0 12px 32px rgba(0,0,0,.45)`) so they still separate from the scrim.
-- **Motion:** 150–250 ms, ease-out in and ease-in out; sheets slide, lists don't bounce. Balances count to new values once, never loop. Everything honours the system "reduce motion" setting.
+- **Motion:** 150–250 ms, ease-out in and ease-in out; sheets slide, lists don't bounce. Balances count to new values once, never loop. Everything honours live `prefers-reduced-motion` changes. On the websites, any page that renders ambient background motion (`xcr-credits.org`, `.dev`, `.net`) provides a persistent 44 × 44 **Pause / Play ambient motion** toggle (WCAG 2.2.2) synced across sites; consumer-facing `xcr-credits.com` keeps ambient motion off by default (`data-ambient="off"`).
 - **Touch targets:** at least 48 × 48 pt on phones with 8 pt between targets (meets iOS 44 pt, Android 48 dp and WCAG 2.5.8). Pointer targets on desktop at least 32 px tall.
 
 ## 5. Icons and imagery
@@ -196,7 +196,7 @@ Four sites with one look, defined in [`docs/WEBSITES.md` in `xcr-websites`](http
 - No dragging-only actions (2.5.7): sliders have a text field or steppers.
 - Accessible authentication (3.3.8): phrase verification can be done by choosing words, not only by recall, and paste is allowed into password and phrase fields.
 - Consistent help (3.2.6): Help sits in the same place on every screen and every site.
-- Text scales to 200%; reduce-motion honoured.
+- Text scales to 200%; live `prefers-reduced-motion` honoured; persistent Pause/Play ambient motion control (WCAG 2.2.2) wherever ambient background motion runs.
 
 ## 12. Sources
 

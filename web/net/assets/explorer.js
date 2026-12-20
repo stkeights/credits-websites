@@ -33,7 +33,7 @@
 // ============================================================================================== //
 
 // xcr-credits.net explorer: search results and aggregate network totals (zero device listings).
-import { classify, inspect, LOOKUPS_AVAILABLE, networkSubject, networkObject } from "./data.js";
+import { classify, inspect, LOOKUPS_AVAILABLE, SEARCH_PLACEHOLDER, networkSubject, networkObject } from "./data.js";
 import { $, el, icon, fill, showTileWhen, fmtInt, fmtAmount, amountNodes, renderHealth, hashNode, startLive, startCountdown, statusChip, utc, ago, longDate, plainRow, privateValue } from "./ui.js";
 
 const params = new URLSearchParams(location.search);
@@ -42,7 +42,9 @@ const result = $("#result");
 let genesis = new Date("2027-01-01T00:00:00Z");
 let lastSnapshot = null;
 
-if (query.kind !== "empty") $("#q").value = params.get("q").trim();
+const qInput = $("#q");
+if (qInput) qInput.placeholder = SEARCH_PLACEHOLDER;
+if (query.kind !== "empty" && qInput) qInput.value = params.get("q").trim();
 
 function banner(tone, iconName, title, ...body) {
   return el("div", { class: `banner ${tone}`, role: tone === "danger" ? "alert" : "note" },
@@ -183,7 +185,9 @@ function renderQuery(s) {
     case "invalid":
       document.title = "No match · Credits Explorer";
       show(banner("danger", "warning", "That doesn't look like something the explorer can find",
-        el("p", {}, "Try an epoch number (", el("span", { class: "mono" }, "1200"), "), an address starting ", el("span", { class: "mono" }, "address:"), ", a transaction id in hexadecimal, or a handle starting ", el("span", { class: "mono" }, "@"), ".")));
+        LOOKUPS_AVAILABLE
+          ? el("p", {}, "Try an epoch number (", el("span", { class: "mono" }, "1200"), "), an address starting ", el("span", { class: "mono" }, "address:"), ", a transaction id in hexadecimal, or a handle starting ", el("span", { class: "mono" }, "@"), ".")
+          : el("p", {}, "Try an epoch number such as ", el("span", { class: "mono" }, "1200"), ". Full address, ", el("span", { class: "mono" }, "@handle"), " and payment lookups activate with public gateway launch.")));
       break;
     default:
       break;

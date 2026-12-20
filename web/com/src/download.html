@@ -1,28 +1,31 @@
 path: download/index.html
 title: Download
-description: At launch, build the text wallet and node from source on Linux and Windows. Credits Desktop follows, then Android, then Mac and iPhone.
+description: Build Credits Console (xcr-console) from source on Linux and Windows for Launch Day 0. Windowed Credits Desktop, Android, Mac and iPhone previews follow after launch.
 nav: download
 ---
     <div class="page-head">
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">Download</li></ol></nav>
         <h1>Get Credits</h1>
-        <p class="lead">At launch, Credits publishes <strong>Credits Console</strong> (<code>xcr-console</code>: the unified terminal wallet, compute worker and server node) and <code>xcr-cli</code> for Linux and Windows, built from source. Windowed Credits Desktop follows after launch, Linux first and then Windows. Android follows those. Mac, iPhone and iPad are last. Each step waits until the one before it has been out long enough to see how people use it. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="lead">Ready for Launch Day 0: build <strong>Credits Console</strong> (<code>xcr-console</code>: the unified 40-FPS terminal wallet, compute worker and server node) and <code>xcr-cli</code> from source on Linux and Windows. Windowed Credits Desktop, Android, and Mac/iPhone/iPad apps are post-launch previews that follow in stages after launch. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
         <div class="detect" id="detect" aria-live="polite">
           <div>
             <p class="detect-title" data-detect-title>Choose your device below</p>
-            <p class="muted" data-detect-text>Each download says what it runs on and how to check it.</p>
+            <p class="muted" data-detect-text>Credits Console (xcr-console) builds from source on Linux and Windows today; desktop GUI and mobile apps follow after launch.</p>
           </div>
-          <a class="btn btn-primary" data-detect-link href="#computer">See all downloads</a>
+          <a class="btn btn-primary" data-detect-link href="#computer">See all options</a>
         </div>
       </div>
     </div>
 
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
-        <h2 id="computer">For your computer</h2>
-        <p class="lead-muted">There is no prebuilt desktop executable yet. Build <strong>Credits Console</strong> (<code>xcr-console</code>: terminal wallet, compute worker and server node) from source with Rust and Git; Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-console">xcr-console</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting started</a>. Windowed Credits Desktop (shown below) follows after launch.</p>
-        <div class="download-shot"><figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="{{root}}img/desktop-home-light.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="{{root}}img/desktop-home-dark.webp" width="1200" height="750" alt="Credits Desktop's home: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure></div>
+        <h2 id="computer">Launch Day 0: Credits Console (<code>xcr-console</code>)</h2>
+        <p class="lead-muted"><strong>Credits Console</strong> (<code>xcr-console</code>) is the Launch Day 0 ready app: a single 40-FPS terminal wallet, compute worker and server node for Linux and Windows, built directly from source with Rust and Git. Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-console">xcr-console</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting started</a>. There is no prebuilt desktop GUI installer yet; the windowed Credits Desktop interface previewed below follows after launch.</p>
+        <div class="download-shot">
+          <figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="{{root}}img/desktop-home-light.webp" width="1200" height="750" alt="Post-launch preview of Credits Desktop's home screen: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="{{root}}img/desktop-home-dark.webp" width="1200" height="750" alt="Post-launch preview of Credits Desktop's home screen: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure>
+          <p class="pic-caption">Post-launch preview: windowed Credits Desktop (Linux first, then Windows). On Launch Day 0, install <code>xcr-console</code> below.</p>
+        </div>
         <div class="grid grid-3 platform-grid">
           <article class="card platform-card" id="windows" data-name="Windows" data-summary="Build the Credits terminal wallet and node from source on Windows 10 and 11 (64-bit); Credits Desktop follows after launch.">
             <div class="card-top">
@@ -81,8 +84,8 @@ sh ./install.sh</code></pre>
       </section>
 
       <section class="section tight" aria-labelledby="phone">
-        <h2 id="phone">For your phone</h2>
-        <p class="lead-muted">Android follows the desktop apps, after they have been out long enough to see how people use them. iPhone and iPad are last, with Mac. The phone app is a light wallet: it does not run a node, and it uses the same 24 recovery words.</p>
+        <h2 id="phone">Post-launch preview: for your phone</h2>
+        <p class="lead-muted">Mobile apps are post-launch previews. Android follows the windowed desktop apps, after they have been out long enough to see how people use them. iPhone and iPad are last, with Mac. The phone app is a light wallet: it does not run a node, and it uses the same 24 recovery words.</p>
         <div class="grid grid-2">
           <article class="card platform-card" id="android" data-name="Android" data-summary="Credits for Android follows the desktop apps, with a gap after Windows.">
             <div class="card-top">
@@ -90,14 +93,14 @@ sh ./install.sh</code></pre>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Android</h3>
-            <p>For Android 8.0 and later. Your wallet key is protected by the Android Keystore. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-android"><code>xcr-org/xcr-android</code></a>.</p>
+            <p>For Android 8.0 and later. Your wallet key is protected by the Android Keystore. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-mobile"><code>xcr-org/xcr-mobile</code></a> (under <code>android/</code>).</p>
             <ul class="facts">
               <li>Google Play: coming soon</li>
-              <li>Source: <a href="https://github.com/xcr-org/xcr-android">github.com/xcr-org/xcr-android</a></li>
+              <li>Source: <a href="https://github.com/xcr-org/xcr-mobile">github.com/xcr-org/xcr-mobile</a></li>
             </ul>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-android">View the Android source</a>
+              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-mobile">View the Android source</a>
             </div>
           </article>
 
@@ -107,14 +110,14 @@ sh ./install.sh</code></pre>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>iPhone and iPad</h3>
-            <p>Your wallet key is protected by the device's Keychain, and you can unlock with Face ID or Touch ID. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-ios"><code>xcr-org/xcr-ios</code></a>.</p>
+            <p>Your wallet key is protected by the device's Keychain, and you can unlock with Face ID or Touch ID. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-mobile"><code>xcr-org/xcr-mobile</code></a> (under <code>ios/</code>).</p>
             <ul class="facts">
               <li>App Store: coming soon</li>
-              <li>Source: <a href="https://github.com/xcr-org/xcr-ios">github.com/xcr-org/xcr-ios</a></li>
+              <li>Source: <a href="https://github.com/xcr-org/xcr-mobile">github.com/xcr-org/xcr-mobile</a></li>
             </ul>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-ios">View the iPhone source</a>
+              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-mobile">View the iPhone source</a>
             </div>
           </article>
         </div>

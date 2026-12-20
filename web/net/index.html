@@ -58,7 +58,7 @@
   </div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="gradient-surface net-hero" aria-labelledby="hero-title">
     <div class="container hero-grid">
       <div>
@@ -66,15 +66,15 @@
         <h1 id="hero-title">See the Credits network working, live</h1>
         <p class="lead">Credits is private digital cash. This site shows aggregate network health, epoch progress and supply. It never shows who paid whom, or how much.</p>
         <form class="net-search" action="explorer/" method="get" role="search">
-          <label for="q">Look something up</label>
+          <label for="q">Look up an epoch</label>
           <div class="controls">
             <div class="search">
               <svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#magnifying-glass"/></svg>
-              <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Payment, address, @handle or epoch" aria-describedby="q-hint">
+              <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Epoch number (e.g. 1200)" aria-describedby="q-hint">
             </div>
             <button class="btn btn-cta" type="submit">Search</button>
           </div>
-          <p class="hint" id="q-hint">For example an epoch number such as <span class="mono">1200</span>.</p>
+          <p class="hint" id="q-hint">Inspect the latest epoch from the live snapshot (for example <span class="mono">1200</span>). Full address, <span class="mono">@handle</span> and payment lookups activate with public gateway launch.</p>
         </form>
       </div>
 
@@ -96,7 +96,7 @@
           <li class="flow-step flow-done">
             <span class="flow-icon"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#check-circle"/></svg></span>
             <span class="flow-label">Confirmed</span>
-            <span class="flow-sub">in under a second</span>
+            <span class="flow-sub">in ~0.2 seconds</span>
           </li>
         </ol>
         <p class="flow-note"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="assets/icons.svg#lock"/></svg>A payment to a private address can't be linked to the person you paid.</p>
@@ -260,7 +260,7 @@
               <div><dt>minutes</dt><dd data-live="cd-minutes">–</dd></div>
               <div><dt>seconds</dt><dd data-live="cd-seconds">–</dd></div>
             </dl>
-            <p class="data-note mt-4" id="genesis-note"><span data-live="genesis-line">Mainnet opens on <span data-live="genesis">1 January 2027 at 00:00 UTC</span>, or earlier if the network is ready.</span> Credits Desktop can move to mainnet by itself when it opens, if you chose that during setup. On a phone you switch in Settings. Practice balances don't carry over.</p>
+            <p class="data-note mt-4" id="genesis-note"><span data-live="genesis-line">Mainnet opens on <span data-live="genesis">1 January 2027 at 00:00 UTC</span> (<code>2027-01-01T00:00:00Z</code>).</span> Credits Desktop can move to mainnet by itself when it opens, if you chose that during setup. On a phone you switch in Settings. Practice balances don't carry over.</p>
           </section>
         </div>
       </div>
@@ -272,7 +272,7 @@
         <a class="card card-link" href="explorer/">
           <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#magnifying-glass"/></svg></span>
           <h3 class="mt-4">Explorer</h3>
-          <p class="muted">Look up an epoch, payment, address or <span class="mono">@handle</span>.</p>
+          <p class="muted">Inspect the latest epoch and network totals (address, <span class="mono">@handle</span> and payment lookups arrive with the public gateway).</p>
         </a>
         <a class="card card-link" href="status/">
           <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#pulse"/></svg></span>
@@ -300,7 +300,7 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
         <h2>Credits sites</h2>

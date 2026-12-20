@@ -146,11 +146,11 @@ sub shot {
     $class //= 'device';
     $h ||= 1171;
     my $eager = $class =~ s/\s*\beager\b//;
-    my $light = $eager ? '' : ' loading="lazy"';
+    my $lazy = $eager ? '' : ' loading="lazy"';
     $alt =~ s/"/&quot;/g;
     return qq{<figure class="$class">}
-      . qq{<img class="only-light" src="${root}img/$name-light.webp" width="540" height="$h" alt="$alt"$light decoding="async">}
-      . qq{<img class="only-dark" src="${root}img/$name-dark.webp" width="540" height="$h" alt="$alt" loading="lazy" decoding="async">}
+      . qq{<img class="only-light" src="${root}img/$name-light.webp" width="540" height="$h" alt="$alt"$lazy decoding="async">}
+      . qq{<img class="only-dark" src="${root}img/$name-dark.webp" width="540" height="$h" alt="$alt"$lazy decoding="async">}
       . qq{</figure>};
 }
 
@@ -202,6 +202,7 @@ for my $file (@files) {
         $menulinks .= qq{            <a href="${root}$slug/"$cur>} . icon($ic) . qq{$name</a>\n};
     }
     my $homecur = $path eq 'index.html' ? ' aria-current="page"' : '';
+    my $menu_cta = qq{            <a class="menu-cta" href="${root}download/">} . icon('download-simple') . qq{Get Credits</a>\n};
 
     my $page = <<"HTML";
 <!doctype html>
@@ -222,7 +223,7 @@ for my $file (@files) {
   <link rel="stylesheet" href="${root}site.css">
   <script src="${root}site.js" defer></script>
 </head>
-<body>
+<body data-ambient="off">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <nav class="site-switcher" aria-label="Credits sites">
@@ -243,14 +244,14 @@ for my $file (@files) {
       <nav class="site-nav" aria-label="Main">
 $navlinks      </nav>
       <div class="header-actions">
-        <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Dark theme" title="Dark theme">
+        <button class="icon-btn" type="button" data-theme-toggle aria-pressed="true" aria-label="Switch light or dark theme" title="Switch light or dark theme">
           @{[icon('circle-half')]}
         </button>
         <a class="btn btn-primary btn-sm btn-get" href="${root}download/">Get Credits</a>
         <details class="menu">
           <summary aria-label="Menu" title="Menu">@{[icon('list')]}</summary>
           <nav class="menu-panel" aria-label="Main (menu)">
-$menulinks          </nav>
+$menulinks$menu_cta          </nav>
         </details>
       </div>
     </div>
@@ -265,7 +266,7 @@ $menulinks          </nav>
       <div class="footer-grid">
         <div>
           <a class="brand" href="${root}"><img src="${shared}logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-          <p class="muted brand-blurb">Private, instant digital cash. Today the apps run on the practice network. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+          <p class="muted brand-blurb">Private, instant digital cash. Today the apps run on the practice network. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
         </div>
         <div>
           <h2>This site</h2>

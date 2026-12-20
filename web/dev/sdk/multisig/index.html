@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,19 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../maps/">Codebase maps</a>
-    <h4>Rustdoc</h4>
     <a href="../../rustdoc/">Rustdoc API</a>
-    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
-    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
-    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
-    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
-    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
-    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
-    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
-    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
-    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
-    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -104,14 +93,15 @@
 <article class="ref-item" id="MultisigShare">
 <h3><code>xcr_sdk::MultisigShare</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct MultisigShare</code></pre>
-<p>One member's signature over one cold transfer.</p>
-<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<p>One multisig member's signature share over a transaction digest (<code>tx_id</code>), encoded under the disambiguated <code>MULTISIG_SHARE_PREFIX</code> (<code>xcrmsigshare1_&lt;hex: tx_id(32) || idx(1) || sig&gt;</code>).</p>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
 <li><code>pub tx_id: Hash32</code></li>
 <li><code>pub member_index: u8</code></li>
 <li><code>pub signature: Signature</code></li>
-<li><code>pub const PREFIX: &amp;'static str</code></li>
-<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted"><code>xcrshare1_&lt;hex: tx_id (32) ‖ member index (1) ‖ hybrid signature&gt;</code>.</span></li>
-<li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code><br><span class="muted">Canonical URI prefix (<code>&quot;xcrmsigshare1_&quot;</code>), guaranteed distinct from <code>&quot;xcrshare1_&quot;</code>.</span></li>
+<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Maximum canonical raw byte length (<code>tx_id(32) + member_index(1) + MAX_ACCOUNT_SIG_BYTES</code>).</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">Encodes as <code>xcrmsigshare1_&lt;hex: tx_id(32) || member_index(1) || agile PQ signature&gt;</code>.</span></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses an <code>xcrmsigshare1_</code> URI, checking length bounds before hex decoding and accepting only stateless post-quantum single-signer member signatures (<code>Hybrid</code>, <code>Hybrid87</code>, or <code>SlhDsa</code> including <code>SLH-DSA-256s</code>).</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
@@ -135,12 +125,22 @@
 <pre class="sig"><code>pub fn multisig_sign_cold_request(chain: &amp;ChainDomain, policy: &amp;MultisigPolicy, member_master_seed: &amp;[u8; 32], request: &amp;ColdSignRequest, contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, MultisigShare), &amp;'static str&gt;</code></pre>
 <p>Checks a cold request the way a single-key cold wallet does (<code>ColdSignRequest::review</code>: an <code>xcrunsigned2_</code> request must pay the recipient it names) and signs its transfer as one member of <code>policy</code>. Returns the review for the member's screen with the share.</p>
 </article>
+<article class="ref-item" id="multisig_sign_cold_request_allow_unchecked">
+<h3><code>xcr_sdk::multisig_sign_cold_request_allow_unchecked</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn multisig_sign_cold_request_allow_unchecked(chain: &amp;ChainDomain, policy: &amp;MultisigPolicy, member_master_seed: &amp;[u8; 32], request: &amp;ColdSignRequest, contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, MultisigShare), &amp;'static str&gt;</code></pre>
+<p>Explicit opt-in variant of <code>multisig_sign_cold_request</code> that also allows signing legacy unchecked <code>xcrunsigned1_</code> transfer requests after explicit user confirmation (<code>16 H-03</code>).</p>
+</article>
 <article class="ref-item" id="multisig_combine_cold_transfer">
 <h3><code>xcr_sdk::multisig_combine_cold_transfer</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn multisig_combine_cold_transfer(chain: &amp;ChainDomain, policy: &amp;MultisigPolicy, unsigned: &amp;UnsignedColdTransfer, shares: &amp;[MultisigShare]) -&gt; Result&lt;SignedColdTransfer, &amp;'static str&gt;</code></pre>
 <p>Combines at least <code>threshold</code> members' shares into the <code>xcrsigned2_</code> reply for <code>unsigned</code>. Shares for other transfers, from non-members, invalid or duplicated, are ignored.</p>
 </article>
 <h2 id="constants">Constants</h2>
+<article class="ref-item" id="MULTISIG_SHARE_PREFIX">
+<h3><code>xcr_sdk::MULTISIG_SHARE_PREFIX</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MULTISIG_SHARE_PREFIX: &amp;str</code></pre>
+<p>Canonical disambiguated URI prefix for <code>k</code>-of-<code>n</code> multisig signature shares (<code>xcrmsigshare1_</code>), distinct from Shamir Guardian Share backup URIs (<code>crate::shamir_codec::SHAMIR_URI_PREFIX</code>, <code>&quot;xcrshare1_&quot;</code>).</p>
+</article>
 <article class="ref-item" id="POLICY_PREFIX">
 <h3><code>xcr_sdk::multisig::POLICY_PREFIX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const POLICY_PREFIX: &amp;str</code></pre>
@@ -156,10 +156,10 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
-        <h4>Credits sites</h4>
+        <h2 class="footer-title">Credits sites</h2>
         <ul>
           <li><a href="https://xcr-credits.com/">Product</a></li>
           <li><a href="https://xcr-credits.org/">Project</a></li>
@@ -168,18 +168,20 @@
         </ul>
       </div>
       <div>
-        <h4>Trust</h4>
+        <h2 class="footer-title">Trust</h2>
         <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
           <li><a href="https://xcr-credits.org/security/">Security</a></li>
           <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
           <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
         </ul>
       </div>
       <div>
-        <h4>Help</h4>
+        <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="../../rustdoc/">Rustdoc API</a></li>
           <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>
