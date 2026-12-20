@@ -277,8 +277,8 @@
         ctx.fillRect(0, 0, w, h);
       } else {
         var lgrad = ctx.createLinearGradient(0, 0, 0, h);
-        lgrad.addColorStop(0, "#e9f2fc");
-        lgrad.addColorStop(1, "#f4f8fd");
+        lgrad.addColorStop(0, "#dfe4ec");
+        lgrad.addColorStop(1, "#e6e9ef");
         ctx.fillStyle = lgrad;
         ctx.fillRect(0, 0, w, h);
       }
@@ -369,7 +369,7 @@
               ctx.fillStyle = "rgba(38, 126, 168, " + calmAlpha.toFixed(3) + ")";
             }
           } else {
-            ctx.fillStyle = "rgba(11, 94, 170, " + (alpha * 0.42).toFixed(3) + ")";
+            ctx.fillStyle = "rgba(11, 94, 170, " + (alpha * 0.32).toFixed(3) + ")";
           }
           ctx.fillText(colRing[ringIdx], x, drawY);
         }
