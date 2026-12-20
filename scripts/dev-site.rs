@@ -2701,9 +2701,9 @@ fn gen_head(prefix: &str, title: &str, description: &str) -> String {
 <title>{}</title>
 <meta name="description" content="{}">
 <link rel="icon" href="{prefix}../shared/logo.svg" type="image/svg+xml">
+<script src="{prefix}../shared/theme.js"></script>
 <link rel="stylesheet" href="{prefix}../shared/credits.css">
 <link rel="stylesheet" href="{prefix}assets/dev.css">
-<script src="{prefix}../shared/theme.js"></script>
 <script src="{prefix}assets/dev.js" defer></script>
 "#,
         esc(&full),

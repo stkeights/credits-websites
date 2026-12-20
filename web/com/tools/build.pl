@@ -217,9 +217,9 @@ for my $file (@files) {
   <meta name="theme-color" content="#094d8e">
   <link rel="icon" href="${shared}logo.svg" type="image/svg+xml">
   <link rel="preload" href="${shared}fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="${shared}theme.js"></script>
   <link rel="stylesheet" href="${shared}credits.css">
   <link rel="stylesheet" href="${root}site.css">
-  <script src="${shared}theme.js"></script>
   <script src="${root}site.js" defer></script>
 </head>
 <body>

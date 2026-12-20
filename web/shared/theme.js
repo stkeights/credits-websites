@@ -64,20 +64,28 @@
     }
   } catch (e) {}
 
+  function syncColorSchemeMeta(theme) {
+    try {
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (e) {}
+  }
+
   try {
+    var resolved = "dark";
     if (incoming === "light" || incoming === "dark") {
-      root.setAttribute("data-theme", incoming);
+      resolved = incoming;
       localStorage.setItem(KEY, incoming);
     } else {
       var saved = localStorage.getItem(KEY);
-      if (saved === "light" || saved === "dark") {
-        root.setAttribute("data-theme", saved);
-      } else {
-        root.setAttribute("data-theme", "dark");
-      }
+      if (saved === "light" || saved === "dark") resolved = saved;
     }
+    root.setAttribute("data-theme", resolved);
+    syncColorSchemeMeta(resolved);
   } catch (e) {
-    root.setAttribute("data-theme", incoming === "light" || incoming === "dark" ? incoming : "dark");
+    var fallback = incoming === "light" || incoming === "dark" ? incoming : "dark";
+    root.setAttribute("data-theme", fallback);
+    syncColorSchemeMeta(fallback);
   }
 
   function current() {
@@ -97,6 +105,7 @@
   function applyTheme(next, persist) {
     if (next !== "light" && next !== "dark") return;
     root.setAttribute("data-theme", next);
+    syncColorSchemeMeta(next);
     syncToggleButtons();
     if (persist) {
       try { localStorage.setItem(KEY, next); } catch (e) {}
