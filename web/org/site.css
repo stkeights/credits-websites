@@ -101,9 +101,26 @@ main:focus { outline: none; }
 .site-footer li a { display: inline-block; padding-block: 2px; }
 
 /* ---------- Shared page bits ---------- */
-.page-head { padding-block: var(--space-10) var(--space-6); }
-.page-head h1 { max-width: 22ch; }
-.page-head .lead { font-size: 1.125rem; color: var(--text-muted); max-width: 60ch; }
+.page-head {
+  margin-block: var(--space-6);
+  padding: var(--space-8);
+  border-radius: var(--radius-sheet);
+  background: var(--brand-hero-gradient);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.page-head .eyebrow { color: rgba(255, 255, 255, 0.86); }
+.page-head h1 { max-width: 22ch; color: #ffffff; }
+.page-head .lead { font-size: 1.125rem; color: rgba(255, 255, 255, 0.90); max-width: 60ch; }
+.page-head .chip,
+.page-head .chip.info,
+.page-head .chip.warning,
+.page-head .chip.success {
+  background: rgba(6, 20, 38, 0.34);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+.page-head .chip:hover { background: rgba(6, 20, 38, 0.48); }
 .lead { font-size: 1.125rem; }
 .section-tight { padding-block: var(--space-10); }
 .section-head h2 { margin-bottom: var(--space-2); }
@@ -380,8 +397,8 @@ math[display="block"] { font-size: 1.15em; }
 .logo-tile { margin: 0; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .logo-tile img { width: 96px; height: 96px; }
 .logo-tile img.small { width: 32px; height: 32px; }
-.logo-tile.light { background: #ffffff; }
-.logo-tile.dark { background: #0b1220; }
+.logo-tile.light { background: #f1f3f6; }
+.logo-tile.dark { background: #0c0e11; }
 .logo-tile.gradient { background: var(--brand-gradient); }
 .logo-tile-wrap figcaption { margin-top: var(--space-2); font-size: 0.875rem; color: var(--text-muted); }
 .swatches { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
@@ -396,16 +413,16 @@ math[display="block"] { font-size: 1.15em; }
 .c-teal { background: #1888b8; } .c-blue { background: #094d8e; } .c-gradient { background: linear-gradient(180deg, #1888b8, #094d8e); } .c-cta { background: #ffffff; box-shadow: inset 0 0 0 1px var(--border); }
 .c-primary-l { background: #0b5eaa; } .c-primary-d { background: #4aa8de; }
 .c-hover-l { background: #094d8e; } .c-hover-d { background: #73bce6; }
-.c-soft-l { background: #e8f0f9; } .c-soft-d { background: #12304d; }
-.c-bg-l { background: #f4f6fa; } .c-bg-d { background: #0b1220; }
-.c-surface-l { background: #ffffff; } .c-surface-d { background: #121a2b; }
-.c-sunken-l { background: #eef2f8; } .c-sunken-d { background: #0e1626; }
-.c-border-l { background: #e3e8f0; } .c-border-d { background: #26324a; }
-.c-text-l { background: #0f172a; } .c-text-d { background: #e7ecf5; }
-.c-muted-l { background: #5b6678; } .c-muted-d { background: #9ba7bd; }
-.c-success-l { background: #0f8a57; } .c-success-d { background: #34d399; }
-.c-warning-l { background: #a95500; } .c-warning-d { background: #fbbf24; }
-.c-danger-l { background: #c8261b; } .c-danger-d { background: #f87171; }
+.c-soft-l { background: #dce8f5; } .c-soft-d { background: #132738; }
+.c-bg-l { background: #e6e9ef; } .c-bg-d { background: #0c0e11; }
+.c-surface-l { background: #f1f3f6; } .c-surface-d { background: #13161b; }
+.c-sunken-l { background: #dce0e8; } .c-sunken-d { background: #090b0e; }
+.c-border-l { background: #cfd5df; } .c-border-d { background: #262b33; }
+.c-text-l { background: #181d26; } .c-text-d { background: #edf0f5; }
+.c-muted-l { background: #4a5363; } .c-muted-d { background: #9da5b4; }
+.c-success-l { background: #0c7046; } .c-success-d { background: #34d399; }
+.c-warning-l { background: #994c00; } .c-warning-d { background: #fbbf24; }
+.c-danger-l { background: #bd2319; } .c-danger-d { background: #f87171; }
 .type-specimen { display: grid; gap: var(--space-4); }
 @media (min-width: 760px) { .type-specimen { grid-template-columns: 1fr 1fr; } }
 .type-specimen .big { font-size: 2.5rem; line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; margin: var(--space-3) 0; }

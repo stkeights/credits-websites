@@ -125,16 +125,45 @@
 .stat-note { font-size: 0.8125rem; color: var(--text-muted); margin-top: var(--space-1); }
 
 /* ---------- Generic page head (non-home pages) ---------- */
-.page-head { padding-block: var(--space-10) var(--space-8); border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 80%, transparent); }
-.page-head h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); margin-bottom: var(--space-3); }
-.page-head .lead { font-size: 1.125rem; color: var(--text-muted); margin: 0; max-width: 64ch; }
+.page-head {
+  padding-block: var(--space-10) var(--space-8);
+  background: var(--brand-hero-gradient);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.page-head h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); margin-bottom: var(--space-3); color: #ffffff; }
+.page-head .lead { font-size: 1.125rem; color: rgba(255, 255, 255, 0.90); margin: 0; max-width: 64ch; }
 .page-head .head-row { display: flex; gap: var(--space-4); align-items: flex-start; }
-.page-head .icon-tile { width: 56px; height: 56px; border-radius: 16px; }
+.page-head .icon-tile {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(6, 20, 38, 0.30);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
 .page-head .icon-tile svg { width: 28px; height: 28px; }
+.page-head .chip,
+.page-head .chip.info,
+.page-head .chip.warning,
+.page-head .chip.success {
+  background: rgba(6, 20, 38, 0.34);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.page-head .btn-primary {
+  background: var(--accent-cta);
+  color: var(--accent-cta-text);
+  box-shadow: 0 2px 12px rgba(4, 14, 28, 0.24);
+}
+.page-head .btn-primary:hover { background: #eef5fc; color: var(--brand-blue); }
+.page-head a:not(.btn) { color: #ffffff; }
 .crumbs { margin-bottom: var(--space-4); font-size: 0.875rem; }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
-.crumbs li { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); }
-.crumbs li + li::before { content: "/"; color: var(--text-faint); }
+.crumbs li { display: inline-flex; align-items: center; gap: var(--space-2); color: rgba(255, 255, 255, 0.84); }
+.crumbs li + li::before { content: "/"; color: rgba(255, 255, 255, 0.45); }
+.crumbs a { color: #ffffff; text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
 .crumbs a { color: var(--text-muted); }
 .crumbs a:hover { color: var(--primary); }
 
@@ -411,7 +440,13 @@ html { scroll-padding-top: 92px; }
   .page-head.has-shot .crumbs { grid-column: 1; }
   .page-head.has-shot .head-shot { grid-column: 2; grid-row: 1 / span 2; }
 }
-.page-head .head-shot { width: min(100%, 200px); }
+.page-head .head-shot {
+  width: min(100%, 200px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 22px 44px rgba(4, 14, 28, 0.42);
+}
+.page-head .head-shot::before {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), transparent);
+}
 /* The glow behind phone frames may reach past the screen edge; clip it without making a scroller. */
 main { overflow-x: clip; }
 

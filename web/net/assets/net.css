@@ -78,10 +78,27 @@
 .brand .site-name { white-space: nowrap; }
 
 /* ---------- Page heads ---------- */
-.page-head { padding-block: var(--space-10) var(--space-6); }
-.page-head h1 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem); margin-bottom: var(--space-2); }
-.page-head .lead { color: var(--text-muted); font-size: 1.0625rem; margin: 0; }
-.page-head .chip { margin-bottom: var(--space-3); }
+.page-head {
+  margin-block: var(--space-6);
+  padding: var(--space-8);
+  border-radius: var(--radius-sheet);
+  background: var(--brand-hero-gradient);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.page-head h1 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem); margin-bottom: var(--space-2); color: #ffffff; }
+.page-head .lead { color: rgba(255, 255, 255, 0.90); font-size: 1.0625rem; margin: 0; }
+.page-head .chip,
+.page-head .chip.info,
+.page-head .chip.warning,
+.page-head .chip.success {
+  margin-bottom: var(--space-3);
+  background: rgba(6, 20, 38, 0.34);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.page-head .chip.warning svg { color: #fcd34d; }
+.page-head .chip.success svg { color: #7ef0c4; }
 
 /* White text on the teal end of the brand gradient is only about 2.4:1, so the hero lays a
    navy veil over the gradient: white text then has at least 5:1 everywhere on it. */
