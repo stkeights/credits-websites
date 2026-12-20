@@ -103,8 +103,8 @@
 .breadcrumb a { color: var(--text-muted); }
 
 /* ---------- Search ---------- */
-.docs-search { margin-bottom: var(--space-2); }
-.docs-search .search { background: var(--surface); box-shadow: var(--shadow-card); }
+.docs-search { margin-bottom: var(--space-3); }
+.docs-search .search { background: var(--surface-sunken); box-shadow: 0 0 0 1px var(--border); }
 .docs-search .search svg { width: 18px; height: 18px; flex: none; }
 .docs-search input::-webkit-search-cancel-button { cursor: pointer; }
 .search-status { margin: var(--space-2) 0 0; font-size: 0.8125rem; color: var(--text-muted); }

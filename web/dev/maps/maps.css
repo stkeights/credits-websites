@@ -62,18 +62,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --map-grid-dot: rgba(158, 180, 207, 0.12);
-    --map-canvas-bg: #081529;
-    --map-lane-bg: rgba(13, 29, 54, 0.78);
-    --map-lane-stroke: #1e385c;
+    --map-grid-dot: rgba(157, 165, 180, 0.12);
+    --map-canvas-bg: #0a0c0f;
+    --map-lane-bg: rgba(19, 22, 27, 0.84);
+    --map-lane-stroke: #262b33;
     --map-repo-protocol: #4aa8de;
     --map-repo-core: #34d399;
     --map-repo-console: #fbbf24;
     --map-repo-protocol-soft: rgba(74, 168, 222, 0.08);
     --map-repo-core-soft: rgba(52, 211, 153, 0.08);
     --map-repo-console-soft: rgba(251, 191, 36, 0.08);
-    --map-edge: #466387;
-    --map-edge-cross: #3c5678;
+    --map-edge: #4d5666;
+    --map-edge-cross: #404856;
     --map-upstream: #54bdf4;
     --map-downstream: #fbbf24;
     --tag-consensus: #f87171;
@@ -86,18 +86,18 @@
 }
 
 :root[data-theme="dark"] {
-  --map-grid-dot: rgba(158, 180, 207, 0.12);
-  --map-canvas-bg: #081529;
-  --map-lane-bg: rgba(13, 29, 54, 0.78);
-  --map-lane-stroke: #1e385c;
+  --map-grid-dot: rgba(157, 165, 180, 0.12);
+  --map-canvas-bg: #0a0c0f;
+  --map-lane-bg: rgba(19, 22, 27, 0.84);
+  --map-lane-stroke: #262b33;
   --map-repo-protocol: #4aa8de;
   --map-repo-core: #34d399;
   --map-repo-console: #fbbf24;
   --map-repo-protocol-soft: rgba(74, 168, 222, 0.08);
   --map-repo-core-soft: rgba(52, 211, 153, 0.08);
   --map-repo-console-soft: rgba(251, 191, 36, 0.08);
-  --map-edge: #466387;
-  --map-edge-cross: #3c5678;
+  --map-edge: #4d5666;
+  --map-edge-cross: #404856;
   --map-upstream: #54bdf4;
   --map-downstream: #fbbf24;
   --tag-consensus: #f87171;
