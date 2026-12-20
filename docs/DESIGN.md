@@ -4,7 +4,7 @@
 
 How Credits Mobile (Android and iPhone), Credits Desktop and the four Credits websites look and behave, and why. This is the specification for the 2026-12 redesign: the apps and sites should feel modern, crisp and calm, and every feature a person can use should have an obvious home.
 
-This file is kept identical in [`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui), [`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop) and [`xcr-org/xcr-websites`](https://github.com/xcr-org/xcr-websites). Edit it in `xcr-ui` and copy it to the other two. Paths that begin with `crates/xcr-ui/` are in `xcr-ui`, `crates/xcr-mobile/` is in `xcr-mobile`, and paths that begin with `web/` or `assets/brand/` are in `xcr-websites`. Where this document and the code differ on a value, the tokens in `crates/xcr-ui/src/tokens.rs` are what the apps draw.
+This file is kept identical in [`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui), [`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop) and [`xcr-org/xcr-websites`](https://github.com/xcr-org/xcr-websites). Edit it in `xcr-ui` and copy it to the other two. Paths that begin with `crates/` are in `xcr-ui` unless another repository is named; paths that begin with `web/` or `assets/brand/` are in `xcr-websites`. Where this document and the code differ on a value, the tokens in `crates/xcr-ui/src/tokens.rs` are what the apps draw.
 
 The brand stays recognisable: the teal-to-blue banner gradient, the Credits mark and the action blue. Everything else (neutrals, type, icons, spacing, components, navigation) is redrawn here.
 
@@ -46,24 +46,26 @@ The brand colours come from the logo: gradients use its outer shield, buttons an
 
 | Token | Light | Dark | Contrast |
 |---|---|---|---|
-| `primary` (fills, links) | `#0b5eaa` | `#4aa8de` | 6.6:1 with white text; 6.6:1 on the dark surface |
+| `primary` (fills, links) | `#0b5eaa` | `#4aa8de` | 6.6:1 with white text; 6.9:1 on the dark surface |
 | `primary-hover` | `#094d8e` | `#73bce6` | |
-| `primary-soft` (tinted chip / icon tile) | `#e8f0f9` | `#12304d` | |
-| `on-primary` (text and icons on a primary fill) | `#ffffff` | `#06121f` | dark mode's brighter blue needs dark text to pass AA |
+| `primary-soft` (tinted chip / icon tile) | `#dce8f5` | `#132738` | |
+| `on-primary` (text and icons on a primary fill) | `#ffffff` | `#06111c` | dark mode's brighter blue needs dark text to pass AA |
 
 ### Neutrals
 
+Light mode uses the low-glare **Mist Pewter** palette; dark mode uses **Smoked Gunmetal**.
+
 | Token | Light | Dark |
 |---|---|---|
-| `bg` (app canvas) | `#f4f6fa` | `#0b1220` |
-| `surface` (cards, sheets) | `#ffffff` | `#121a2b` |
-| `surface-raised` (menus, popovers) | `#ffffff` | `#18223a` |
-| `surface-sunken` (inputs, wells) | `#eef2f8` | `#0e1626` |
-| `border` | `#e3e8f0` | `#26324a` |
-| `border-strong` (control outlines, 3:1) | `#808b9e` | `#616e89` |
-| `text` | `#0f172a` | `#e7ecf5` |
-| `text-muted` | `#5b6678` (5.8:1) | `#9ba7bd` (7.2:1) |
-| `text-faint` (captions only, ≥ 4.5:1) | `#636d7f` | `#8794ab` |
+| `bg` (app canvas) | `#e6e9ef` | `#0c0e11` |
+| `surface` (cards, sheets) | `#f1f3f6` | `#13161b` |
+| `surface-raised` (menus, popovers) | `#f7f8fa` | `#1b1f26` |
+| `surface-sunken` (inputs, wells) | `#dce0e8` | `#090b0e` |
+| `border` | `#cfd5df` | `#262b33` |
+| `border-strong` (control outlines, 3:1) | `#646f80` | `#67707e` |
+| `text` | `#181d26` | `#edf0f5` |
+| `text-muted` | `#4a5363` (7.0:1) | `#9da5b4` (7.3:1) |
+| `text-faint` (captions only, ≥ 4.5:1) | `#586274` | `#848d9d` |
 
 ### Status
 
@@ -71,9 +73,9 @@ Status always pairs colour with an icon and a word.
 
 | Token | Light | Dark | Word and icon |
 |---|---|---|---|
-| `success` | `#0e7c4e` | `#34d399` | "Received", check |
-| `warning` | `#a95500` | `#fbbf24` | "Pending", clock; "Check this", alert |
-| `danger` | `#c8261b` | `#f87171` | "Failed", "Cancelled", x-circle |
+| `success` | `#0c7046` | `#34d399` | "Received", check |
+| `warning` | `#994c00` | `#fbbf24` | "Pending", clock; "Check this", alert |
+| `danger` | `#bd2319` | `#f87171` | "Failed", "Cancelled", x-circle |
 | `info` | = `primary` | = `primary` | info |
 
 Each also has a `-soft` background for chips (about 10% tint in light, 18% in dark).
@@ -160,7 +162,7 @@ Every feature must be reachable in at most three taps or clicks from launch, and
 
 ## 8. Phones (Android and iPhone)
 
-One Rust codebase (`crates/xcr-mobile`), two platform feels.
+One Rust codebase (`xcr-org/xcr-mobile`), two platform feels.
 
 - **Navigation:** a bottom bar with five labelled destinations: Home, Pay, Trade, Grow, You. Selected item: filled icon, accent colour and an indicator pill. Always visible on top-level screens; hidden in flows and sheets. A Scan button sits in the Home header.
 - **Edge to edge:** content scrolls behind translucent system bars; nothing interactive sits under the status bar, notch, home indicator or gesture bar.
