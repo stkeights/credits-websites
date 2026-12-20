@@ -63,6 +63,7 @@
   --brand-teal: #1888b8;
   --brand-blue: #094d8e;
   --brand-gradient: linear-gradient(180deg, var(--brand-teal) 0%, var(--brand-blue) 100%);
+  --brand-hero-gradient: linear-gradient(180deg, rgba(6, 22, 42, 0.18) 0%, rgba(6, 22, 42, 0.04) 52%, rgba(6, 22, 42, 0.14) 100%), var(--brand-gradient);
   --accent-cta: #ffffff;
   --accent-cta-text: #0b5eaa;
 
@@ -748,15 +749,42 @@ pre {
 .pic-caption { margin-top: var(--space-3); font-size: 0.8125rem; color: var(--text-muted); text-align: center; }
 
 /* ---------- Hero: one sentence, one picture, one action ---------- */
-.hero-calm { padding-block: var(--space-10) var(--space-14); background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%); border-bottom: 1px solid var(--border); overflow: hidden; }
+.hero-calm {
+  padding-block: var(--space-10) var(--space-14);
+  background: var(--brand-hero-gradient);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
 .hero-calm .hero-grid { display: grid; gap: var(--space-10); align-items: center; }
 @media (min-width: 900px) { .hero-calm .hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); } }
-.hero-calm h1 { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem); line-height: 1.05; letter-spacing: -0.03em; max-width: 14ch; margin-bottom: var(--space-5); }
-.hero-calm .lead { font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem); line-height: 1.55; color: var(--text-muted); max-width: 46ch; }
+.hero-calm h1 { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem); line-height: 1.05; letter-spacing: -0.03em; max-width: 14ch; margin-bottom: var(--space-5); color: #ffffff; }
+.hero-calm .lead { font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem); line-height: 1.55; color: rgba(255, 255, 255, 0.90); max-width: 46ch; }
+.hero-calm .chip,
+.hero-calm .chip.info {
+  background: rgba(6, 20, 38, 0.34);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
 .hero-calm .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: var(--space-6); }
-.hero-calm .reassure { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 0.9375rem; color: var(--text-muted); }
+.hero-calm .btn-primary {
+  background: var(--accent-cta);
+  color: var(--accent-cta-text);
+  box-shadow: 0 2px 12px rgba(4, 14, 28, 0.24);
+}
+.hero-calm .btn-primary:hover { background: #eef5fc; color: var(--brand-blue); }
+.hero-calm .text-link,
+.hero-calm a:not(.btn) { color: #ffffff; }
+.hero-calm .text-link:hover { opacity: 0.86; }
+.hero-calm .reassure { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 0.9375rem; color: rgba(255, 255, 255, 0.92); }
 .hero-calm .reassure li { display: inline-flex; align-items: center; gap: var(--space-2); }
-.hero-calm .reassure svg { width: 18px; height: 18px; color: var(--success); flex: none; }
+.hero-calm .reassure svg { width: 18px; height: 18px; color: #7ef0c4; flex: none; }
+.hero-calm .device {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 28px 56px rgba(4, 14, 28, 0.46);
+}
+.hero-calm .device::before {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), transparent);
+}
 
 /* ---------- Trust cards: an icon, a short title, one line ----------
  *   <ul class="trust-grid"><li class="trust-card"><span class="icon-tile">…</span>
@@ -866,13 +894,6 @@ main,
   background: color-mix(in srgb, var(--surface) 84%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-}
-:root[data-theme="dark"] .hero-calm {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--surface) 74%, transparent) 0%,
-    color-mix(in srgb, var(--bg) 56%, transparent) 100%
-  );
 }
 :root[data-theme="dark"] .card,
 :root[data-theme="dark"] .trust-card,

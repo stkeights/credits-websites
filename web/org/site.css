@@ -484,13 +484,42 @@ math[display="block"] { font-size: 1.15em; }
 .section-head h2 + p { font-size: 1.0625rem; }
 .kicker { display: block; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--primary-hover); margin-bottom: var(--space-2); }
 
-/* Hero: one sentence, one picture */
-.lede-hero { padding-block: var(--space-10) var(--space-10); }
+/* Hero: one sentence, one picture, on the Credits brand gradient */
+.lede-hero {
+  padding-block: var(--space-10) var(--space-10);
+  background: var(--brand-hero-gradient);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.lede-hero .kicker { color: rgba(255, 255, 255, 0.86); }
 .lede-hero .hero-grid { display: grid; gap: var(--space-8); align-items: center; }
 @media (min-width: 900px) { .lede-hero .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-14); } }
-.lede-hero h1 { font-size: clamp(2rem, 1.5rem + 2.4vw, 3rem); max-width: 18ch; margin-bottom: var(--space-4); }
+.lede-hero h1 { font-size: clamp(2rem, 1.5rem + 2.4vw, 3rem); max-width: 18ch; margin-bottom: var(--space-4); color: #ffffff; }
+.lede-hero .lede { color: rgba(255, 255, 255, 0.90); }
 .lede-hero .row { margin-top: var(--space-6); }
-.hero-picture { margin: 0; padding: var(--space-4); border-radius: var(--radius-sheet); background: var(--surface); box-shadow: var(--shadow-card); }
+.lede-hero .btn-primary {
+  background: var(--accent-cta);
+  color: var(--accent-cta-text);
+  box-shadow: 0 2px 12px rgba(4, 14, 28, 0.24);
+}
+.lede-hero .btn-primary:hover { background: #eef5fc; color: var(--brand-blue); }
+.lede-hero .btn-outline {
+  background: rgba(6, 20, 38, 0.24);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.52);
+}
+.lede-hero .btn-outline:hover { background: rgba(6, 20, 38, 0.38); border-color: rgba(255, 255, 255, 0.72); }
+.lede-hero .chip,
+.lede-hero .chip.info,
+.lede-hero .chip.warning,
+.lede-hero .chip.success {
+  background: rgba(6, 20, 38, 0.34);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.lede-hero .chip.warning svg { color: #fcd34d; }
+.lede-hero .chip.success svg { color: #7ef0c4; }
+.hero-picture { margin: 0; padding: var(--space-4); border-radius: var(--radius-sheet); background: var(--surface); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 20px 44px rgba(4, 14, 28, 0.34); }
 .hero-picture svg { width: 100%; height: auto; }
 .hero-picture figcaption { padding: var(--space-2) var(--space-2) 0; font-size: 0.875rem; color: var(--text-muted); }
 

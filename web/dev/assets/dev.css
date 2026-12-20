@@ -228,18 +228,42 @@ pre.sig { padding: var(--space-3) var(--space-4); font-size: 0.8125rem; white-sp
 .ref-item:target { border-radius: var(--radius-control); padding-inline: var(--space-3); margin-inline: calc(-1 * var(--space-3)); }
 
 /* ---------- Home ---------- */
-/* A calm hero on the page surface: one sentence, one picture, one first step. */
+/* Brand-gradient hero: one sentence, one picture, one white CTA button. */
 .home-hero {
   padding-block: var(--space-10) var(--space-14);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--brand-hero-gradient);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
-.home-hero h1 { max-width: 16ch; }
-.home-hero .lead { font-size: 1.1875rem; color: var(--text-muted); max-width: 46ch; }
+.home-hero .eyebrow { color: rgba(255, 255, 255, 0.86); }
+.home-hero h1 { max-width: 16ch; color: #ffffff; }
+.home-hero .lead { font-size: 1.1875rem; color: rgba(255, 255, 255, 0.90); max-width: 46ch; }
 .home-hero .row { margin-top: var(--space-6); }
+.home-hero .btn-primary {
+  background: var(--accent-cta);
+  color: var(--accent-cta-text);
+  box-shadow: 0 2px 12px rgba(4, 14, 28, 0.24);
+}
+.home-hero .btn-primary:hover { background: #eef5fc; color: var(--brand-blue); }
+.home-hero .btn-outline {
+  background: rgba(6, 20, 38, 0.24);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.52);
+}
+.home-hero .btn-outline:hover { background: rgba(6, 20, 38, 0.38); border-color: rgba(255, 255, 255, 0.72); }
+.home-hero .chip,
+.home-hero .chip.info,
+.home-hero .chip.warning,
+.home-hero .chip.success {
+  background: rgba(6, 20, 38, 0.34);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.home-hero .chip.warning svg { color: #fcd34d; }
+.home-hero .chip.success svg { color: #7ef0c4; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-items: center; }
 @media (min-width: 1000px) { .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--space-14); } }
-.hero-figure { margin: 0; padding: var(--space-5); background: var(--bg); border-radius: var(--radius-sheet); box-shadow: var(--shadow-card); }
+.hero-figure { margin: 0; padding: var(--space-5); background: var(--surface); border-radius: var(--radius-sheet); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 20px 44px rgba(4, 14, 28, 0.34); }
 .hero-figure svg { width: 100%; height: auto; display: block; }
 
 .section-head .eyebrow { margin-bottom: var(--space-2); }
