@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_BATCH_AUCTION_ORDERS_PER_POOL_EPOCH"],"fn":["clear_uniform_price_batch_auction","converting_payment_digest","order_cancel_digest","sign_converting_payment","sign_order_cancel","sign_token_fee_transfer","token_fee_transfer_digest"],"struct":["BatchAuctionClearResult","BatchAuctionFill","BatchAuctionOrder","LimitOrder"]};

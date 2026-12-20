@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_VAULT_OR_LEGACY_SIG_BYTES","MAX_VAULT_PENDING_WIRE"],"struct":["VaultCancelWire","VaultDepositWire","VaultInfoWire","VaultQueueWire"]};

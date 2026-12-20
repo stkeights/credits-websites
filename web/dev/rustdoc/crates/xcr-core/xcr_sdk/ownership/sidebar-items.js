@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_CHALLENGE_BYTES","OWNERSHIP_PROOF_PREFIX","OWNERSHIP_TAG"],"enum":["OwnershipError"],"fn":["prove_account_ownership","prove_ownership","read_ownership_proof","verify_ownership"],"struct":["VerifiedOwnership"]};

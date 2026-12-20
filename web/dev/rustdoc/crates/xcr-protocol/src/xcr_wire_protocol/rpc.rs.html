@@ -1,0 +1,1686 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates\messages\xcr-wire-protocol\src\rpc.rs`."><title>rpc.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="xcr_wire_protocol" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">xcr_wire_protocol/</div>rpc.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// ============================================================================================== //
+<a href=#2 id=2 data-nosnippet>2</a>//                          ..::-----::..                                                         //
+<a href=#3 id=3 data-nosnippet>3</a>//                    ..::--=============--::..                     CREDITS (XCR)                 //
+<a href=#4 id=4 data-nosnippet>4</a>//              ..::--=========================--::..               ----------------------------- //
+<a href=#5 id=5 data-nosnippet>5</a>//        ..::--=====================================--::..         PEOPLE * PROGRESS * SECURITY  //
+<a href=#6 id=6 data-nosnippet>6</a>//  ..::--==================-------------==================--::..                                 //
+<a href=#7 id=7 data-nosnippet>7</a>// :==================-------------------------==================:  INTEGRITY                     //
+<a href=#8 id=8 data-nosnippet>8</a>// :==============---------------------------------==============:  INNOVATION                    //
+<a href=#9 id=9 data-nosnippet>9</a>// :==========-----------------------------------------==========:  OPPORTUNITY FOR ALL           //
+<a href=#10 id=10 data-nosnippet>10</a>// :=========--------###---------------------###--------=========:                                //
+<a href=#11 id=11 data-nosnippet>11</a>// :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      //
+<a href=#12 id=12 data-nosnippet>12</a>// :=========--------#####-----------------#####--------=========:  Apache-2.0                    //
+<a href=#13 id=13 data-nosnippet>13</a>// :=================#####=================#####=================:  Copyright (c) 2026 Credits    //
+<a href=#14 id=14 data-nosnippet>14</a>// :---------======###############################======---------:                                //
+<a href=#15 id=15 data-nosnippet>15</a>// :---------======###############################======---------:  ----------------------------- //
+<a href=#16 id=16 data-nosnippet>16</a>// :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci //
+<a href=#17 id=17 data-nosnippet>17</a>// :---------=============#####=======#####=============---------:  rbcv sxal cupc inxn zczz wjjy //
+<a href=#18 id=18 data-nosnippet>18</a>//  :---------========#########################========---------:   zlpn jdzq tmkj ggpe rxjt bwoe //
+<a href=#19 id=19 data-nosnippet>19</a>//  :---------=========#######################=========---------:   lnlk qsyw sbyw jrpd verh sjhs //
+<a href=#20 id=20 data-nosnippet>20</a>//  :----------=============######+######=============----------:   xgdo xgfu                     //
+<a href=#21 id=21 data-nosnippet>21</a>//   :----------=============###########=============----------:    ----------------------------- //
+<a href=#22 id=22 data-nosnippet>22</a>//    :----------=============#########=============----------:                                   //
+<a href=#23 id=23 data-nosnippet>23</a>//     :-----------============#######============-----------:       VALORES * CONNEXIO * AUCTIO  //
+<a href=#24 id=24 data-nosnippet>24</a>//      :-----------============#####============-----------:                                     //
+<a href=#25 id=25 data-nosnippet>25</a>//        :-----------===========###===========-----------:                                       //
+<a href=#26 id=26 data-nosnippet>26</a>//         :------------==========#==========------------:                                        //
+<a href=#27 id=27 data-nosnippet>27</a>//           :-------------===============-------------:                                          //
+<a href=#28 id=28 data-nosnippet>28</a>//             ::---------------=====---------------::                                            //
+<a href=#29 id=29 data-nosnippet>29</a>//                ::-------------------------------::                                             //
+<a href=#30 id=30 data-nosnippet>30</a>//                   ::-------------------------::                                                //
+<a href=#31 id=31 data-nosnippet>31</a>//                       :::---------------:::                                                    //
+<a href=#32 id=32 data-nosnippet>32</a>//                            :::::::::::                                                         //
+<a href=#33 id=33 data-nosnippet>33</a>// ============================================================================================== //
+<a href=#34 id=34 data-nosnippet>34</a>
+<a href=#35 id=35 data-nosnippet>35</a></span><span class="doccomment">//! Binary Client &lt;-&gt; Daemon RPC codec: every request and reply a node and a wallet exchange.
+<a href=#36 id=36 data-nosnippet>36</a>//! The client that sends them over UDP is `xcr_net_link::rpc`.
+<a href=#37 id=37 data-nosnippet>37</a>//!
+<a href=#38 id=38 data-nosnippet>38</a>//! Post-launch change impact (see `docs/POST_LAUNCH_CHANGE_BOUNDARIES.md`):
+<a href=#39 id=39 data-nosnippet>39</a>//! - `[CONSENSUS-FROZEN]`: Mutating `NodeRpcRequest` tags and encoded wire sizes are consensus-critical
+<a href=#40 id=40 data-nosnippet>40</a>//!   (`consensus_dispatch.rs`, `contract_op_id`, and `weight_min_fee` via `encoded_size_hint()`).
+<a href=#41 id=41 data-nosnippet>41</a>//! - `[INTEROP-FROZEN]`: Read-only and local-admin tags (`Get*`, `InspectQuery`, `ShutdownDaemon`);
+<a href=#42 id=42 data-nosnippet>42</a>//!   safe to add new tags, never mutate existing ones.
+<a href=#43 id=43 data-nosnippet>43</a>
+<a href=#44 id=44 data-nosnippet>44</a></span><span class="kw">use </span>alloc::boxed::Box;
+<a href=#45 id=45 data-nosnippet>45</a><span class="kw">use </span>alloc::string::String;
+<a href=#46 id=46 data-nosnippet>46</a><span class="kw">use </span>alloc::vec::Vec;
+<a href=#47 id=47 data-nosnippet>47</a><span class="kw">use </span>core::net::SocketAddr;
+<a href=#48 id=48 data-nosnippet>48</a>
+<a href=#49 id=49 data-nosnippet>49</a><span class="kw">use </span>xcr_crypto::PublicKey;
+<a href=#50 id=50 data-nosnippet>50</a><span class="kw">use </span>xcr_primitives::{Address, Amount, ChainDomain, EpochId, Hash32, Transaction};
+<a href=#51 id=51 data-nosnippet>51</a>
+<a href=#52 id=52 data-nosnippet>52</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">mod </span>fields;
+<a href=#53 id=53 data-nosnippet>53</a><span class="kw">mod </span>offline_wire;
+<a href=#54 id=54 data-nosnippet>54</a><span class="kw">mod </span>request_special;
+<a href=#55 id=55 data-nosnippet>55</a><span class="kw">mod </span>request_table;
+<a href=#56 id=56 data-nosnippet>56</a><span class="kw">mod </span>response_special;
+<a href=#57 id=57 data-nosnippet>57</a><span class="kw">mod </span>response_table;
+<a href=#58 id=58 data-nosnippet>58</a><span class="attr">#[cfg(test)]
+<a href=#59 id=59 data-nosnippet>59</a></span><span class="kw">mod </span>tests;
+<a href=#60 id=60 data-nosnippet>60</a><span class="kw">mod </span>wire;
+<a href=#61 id=61 data-nosnippet>61</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
+<a href=#62 id=62 data-nosnippet>62</a></span><span class="kw">mod </span>wire_tests;
+<a href=#63 id=63 data-nosnippet>63</a>
+<a href=#64 id=64 data-nosnippet>64</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
+<a href=#65 id=65 data-nosnippet>65</a>#[allow(dead_code)]
+<a href=#66 id=66 data-nosnippet>66</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>check_pinned_vectors() -&gt; <span class="prelude-ty">Result</span>&lt;usize, String&gt; {
+<a href=#67 id=67 data-nosnippet>67</a>    wire_tests::check_pinned_vectors()
+<a href=#68 id=68 data-nosnippet>68</a>}
+<a href=#69 id=69 data-nosnippet>69</a>
+<a href=#70 id=70 data-nosnippet>70</a><span class="kw">pub use </span>offline_wire::{MAX_OFFLINE_ALLOWANCE_QUERY, OfflineAllowanceWire, OfflineClaimWire};
+<a href=#71 id=71 data-nosnippet>71</a><span class="kw">pub use </span>wire::<span class="kw-2">*</span>;
+<a href=#72 id=72 data-nosnippet>72</a>
+<a href=#73 id=73 data-nosnippet>73</a><span class="doccomment">/// Unclaimed stealth outputs a node lists per page.
+<a href=#74 id=74 data-nosnippet>74</a></span><span class="kw">pub const </span>STEALTH_OUTPUTS_PER_PAGE: usize = <span class="number">64</span>;
+<a href=#75 id=75 data-nosnippet>75</a>
+<a href=#76 id=76 data-nosnippet>76</a><span class="doccomment">/// Deprecated: the legacy id of a contract operation hashed from raw `NodeRpcRequest` bytes.
+<a href=#77 id=77 data-nosnippet>77</a>/// Use [`consensus_tx_op_id`] over canonical `ConsensusTx` bytes instead.
+<a href=#78 id=78 data-nosnippet>78</a></span><span class="attr">#[deprecated(
+<a href=#79 id=79 data-nosnippet>79</a>    since = <span class="string">"0.5.7"</span>,
+<a href=#80 id=80 data-nosnippet>80</a>    note = <span class="string">"use `consensus_tx_op_id` over canonical `ConsensusTx` bytes"
+<a href=#81 id=81 data-nosnippet>81</a></span>)]
+<a href=#82 id=82 data-nosnippet>82</a></span><span class="kw">pub fn </span>contract_op_id(encoded_rpc: <span class="kw-2">&amp;</span>[u8]) -&gt; Hash32 {
+<a href=#83 id=83 data-nosnippet>83</a>    xcr_crypto::domain_hash(<span class="string">"XCR.CONTRACT.OP.V1"</span>, <span class="kw-2">&amp;</span>[encoded_rpc])
+<a href=#84 id=84 data-nosnippet>84</a>}
+<a href=#85 id=85 data-nosnippet>85</a>
+<a href=#86 id=86 data-nosnippet>86</a><span class="doccomment">/// Canonical id of a consensus transaction carried in `P2pMessage::ConsensusTxOp`, delegating to
+<a href=#87 id=87 data-nosnippet>87</a>/// `xcr_contracts::consensus_tx::ConsensusTx::try_tx_id` (`XCR.CONSENSUS_TX.V1`).
+<a href=#88 id=88 data-nosnippet>88</a>///
+<a href=#89 id=89 data-nosnippet>89</a>/// Returns `None` if `tx_bytes` is not a canonically encoded `ConsensusTx`.
+<a href=#90 id=90 data-nosnippet>90</a></span><span class="kw">pub fn </span>consensus_tx_op_id(chain: <span class="kw-2">&amp;</span>ChainDomain, tx_bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;Hash32&gt; {
+<a href=#91 id=91 data-nosnippet>91</a>    <span class="kw">let </span>tx = xcr_contracts::consensus_tx::ConsensusTx::decode(tx_bytes)<span class="question-mark">?</span>;
+<a href=#92 id=92 data-nosnippet>92</a>    tx.try_tx_id(chain).ok()
+<a href=#93 id=93 data-nosnippet>93</a>}
+<a href=#94 id=94 data-nosnippet>94</a>
+<a href=#95 id=95 data-nosnippet>95</a><span class="doccomment">/// Requests sent from `xcr-cli` (or wallet SDKs) to a running `xcr-headless-node daemon`.
+<a href=#96 id=96 data-nosnippet>96</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#97 id=97 data-nosnippet>97</a></span><span class="kw">pub enum </span>NodeRpcRequest {
+<a href=#98 id=98 data-nosnippet>98</a>    GetStatus,
+<a href=#99 id=99 data-nosnippet>99</a>    <span class="doccomment">/// Opens the Account of `public_key`, signed by that key over the address, the daily limit,
+<a href=#100 id=100 data-nosnippet>100</a>    /// the starting grant and the network (`xcr_contracts::account_registration`).
+<a href=#101 id=101 data-nosnippet>101</a>    </span>RegisterAccount {
+<a href=#102 id=102 data-nosnippet>102</a>        address: Address,
+<a href=#103 id=103 data-nosnippet>103</a>        public_key: PublicKey,
+<a href=#104 id=104 data-nosnippet>104</a>        grant_from_miner: Amount,
+<a href=#105 id=105 data-nosnippet>105</a>        daily_limit: Amount,
+<a href=#106 id=106 data-nosnippet>106</a>        signature: Vec&lt;u8&gt;,
+<a href=#107 id=107 data-nosnippet>107</a>    },
+<a href=#108 id=108 data-nosnippet>108</a>    GetAccount {
+<a href=#109 id=109 data-nosnippet>109</a>        address: Address,
+<a href=#110 id=110 data-nosnippet>110</a>    },
+<a href=#111 id=111 data-nosnippet>111</a>    SubmitBulletproofFastPay {
+<a href=#112 id=112 data-nosnippet>112</a>        tx: Transaction,
+<a href=#113 id=113 data-nosnippet>113</a>        value_commitment: [u8; <span class="number">32</span>],
+<a href=#114 id=114 data-nosnippet>114</a>        bulletproof_672: Vec&lt;u8&gt;,
+<a href=#115 id=115 data-nosnippet>115</a>    },
+<a href=#116 id=116 data-nosnippet>116</a>    GetLightAccountProof {
+<a href=#117 id=117 data-nosnippet>117</a>        address: Address,
+<a href=#118 id=118 data-nosnippet>118</a>    },
+<a href=#119 id=119 data-nosnippet>119</a>    ShutdownDaemon,
+<a href=#120 id=120 data-nosnippet>120</a>    AnnounceStealthOutput {
+<a href=#121 id=121 data-nosnippet>121</a>        one_time_address: Address,
+<a href=#122 id=122 data-nosnippet>122</a>        ephemeral_pub: [u8; <span class="number">32</span>],
+<a href=#123 id=123 data-nosnippet>123</a>        view_tag: u8,
+<a href=#124 id=124 data-nosnippet>124</a>        <span class="doccomment">/// ML-KEM-768 ciphertext of the hybrid stealth output (`docs/QUANTUM_READINESS.md` item 9).
+<a href=#125 id=125 data-nosnippet>125</a>        </span>kem_ciphertext: Vec&lt;u8&gt;,
+<a href=#126 id=126 data-nosnippet>126</a>    },
+<a href=#127 id=127 data-nosnippet>127</a>    GetStealthOutputs,
+<a href=#128 id=128 data-nosnippet>128</a>    ClaimStealthUtxo {
+<a href=#129 id=129 data-nosnippet>129</a>        one_time_address: Address,
+<a href=#130 id=130 data-nosnippet>130</a>        claimant_account: Address,
+<a href=#131 id=131 data-nosnippet>131</a>        claimant_pubkey: PublicKey,
+<a href=#132 id=132 data-nosnippet>132</a>        spend_pub: [u8; <span class="number">32</span>],
+<a href=#133 id=133 data-nosnippet>133</a>        stealth_tweak: [u8; <span class="number">32</span>],
+<a href=#134 id=134 data-nosnippet>134</a>        <span class="doccomment">/// Hybrid spend-key signature with its key bundle (5,359 bytes).
+<a href=#135 id=135 data-nosnippet>135</a>        </span>claim_signature: Vec&lt;u8&gt;,
+<a href=#136 id=136 data-nosnippet>136</a>    },
+<a href=#137 id=137 data-nosnippet>137</a>    GetNetworkTelemetry,
+<a href=#138 id=138 data-nosnippet>138</a>    AnnounceStealthOutputV2 {
+<a href=#139 id=139 data-nosnippet>139</a>        one_time_address: Address,
+<a href=#140 id=140 data-nosnippet>140</a>        ephemeral_pub: [u8; <span class="number">32</span>],
+<a href=#141 id=141 data-nosnippet>141</a>        view_tag: u8,
+<a href=#142 id=142 data-nosnippet>142</a>        encrypted_memo: Vec&lt;u8&gt;,
+<a href=#143 id=143 data-nosnippet>143</a>        kem_ciphertext: Vec&lt;u8&gt;,
+<a href=#144 id=144 data-nosnippet>144</a>    },
+<a href=#145 id=145 data-nosnippet>145</a>    GetStealthOutputsV2,
+<a href=#146 id=146 data-nosnippet>146</a>    <span class="doccomment">/// The next page of unclaimed stealth outputs: those after `after`, in address order.
+<a href=#147 id=147 data-nosnippet>147</a>    /// `GetStealthOutputsV2` returns the first page.
+<a href=#148 id=148 data-nosnippet>148</a>    </span>GetStealthOutputsAfter {
+<a href=#149 id=149 data-nosnippet>149</a>        after: Address,
+<a href=#150 id=150 data-nosnippet>150</a>    },
+<a href=#151 id=151 data-nosnippet>151</a>    <span class="doccomment">/// Publishes a hybrid stealth address to the node's content-addressed directory, so payers
+<a href=#152 id=152 data-nosnippet>152</a>    /// can fetch it from its short code (`xcrsid1_`). Needs no signature: the id is its hash.
+<a href=#153 id=153 data-nosnippet>153</a>    </span>PublishStealthAddress {
+<a href=#154 id=154 data-nosnippet>154</a>        meta_bytes: Vec&lt;u8&gt;,
+<a href=#155 id=155 data-nosnippet>155</a>    },
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="doccomment">/// Fetches a published stealth address by its short-code id.
+<a href=#157 id=157 data-nosnippet>157</a>    </span>LookupStealthAddress {
+<a href=#158 id=158 data-nosnippet>158</a>        id: Hash32,
+<a href=#159 id=159 data-nosnippet>159</a>    },
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="doccomment">/// Submits a quantum-safe shielded pool transaction (an encoded `xcr_stark_circuits::pool_tx::PoolTx`).
+<a href=#161 id=161 data-nosnippet>161</a>    </span>PqPoolTransact {
+<a href=#162 id=162 data-nosnippet>162</a>        tx_bytes: Vec&lt;u8&gt;,
+<a href=#163 id=163 data-nosnippet>163</a>    },
+<a href=#164 id=164 data-nosnippet>164</a>    <span class="doccomment">/// Lists the quantum-safe pool's encrypted notes from `start_index` (one page).
+<a href=#165 id=165 data-nosnippet>165</a>    </span>GetPqPoolNotes {
+<a href=#166 id=166 data-nosnippet>166</a>        start_index: u64,
+<a href=#167 id=167 data-nosnippet>167</a>    },
+<a href=#168 id=168 data-nosnippet>168</a>    <span class="doccomment">/// Asks which of these pool nullifiers are already spent.
+<a href=#169 id=169 data-nosnippet>169</a>    </span>CheckPqNullifiers {
+<a href=#170 id=170 data-nosnippet>170</a>        nullifiers: Vec&lt;[u8; <span class="number">32</span>]&gt;,
+<a href=#171 id=171 data-nosnippet>171</a>    },
+<a href=#172 id=172 data-nosnippet>172</a>    <span class="doccomment">/// Asks where a pool spend stands (`docs/CONSENSUS_PONC.md` §4.3.1). Answered with
+<a href=#173 id=173 data-nosnippet>173</a>    /// [`NodeRpcResponse::PoolSpendStatus`].
+<a href=#174 id=174 data-nosnippet>174</a>    </span>GetPoolSpendStatus {
+<a href=#175 id=175 data-nosnippet>175</a>        tx_id: Hash32,
+<a href=#176 id=176 data-nosnippet>176</a>    },
+<a href=#177 id=177 data-nosnippet>177</a>    InspectQuery {
+<a href=#178 id=178 data-nosnippet>178</a>        query: String,
+<a href=#179 id=179 data-nosnippet>179</a>    },
+<a href=#180 id=180 data-nosnippet>180</a>    LockHtlc {
+<a href=#181 id=181 data-nosnippet>181</a>        escrow_id: Hash32,
+<a href=#182 id=182 data-nosnippet>182</a>        sender: Address,
+<a href=#183 id=183 data-nosnippet>183</a>        sender_pubkey: PublicKey,
+<a href=#184 id=184 data-nosnippet>184</a>        recipient: Address,
+<a href=#185 id=185 data-nosnippet>185</a>        amount: Amount,
+<a href=#186 id=186 data-nosnippet>186</a>        fee: Amount,
+<a href=#187 id=187 data-nosnippet>187</a>        hashlock: Hash32,
+<a href=#188 id=188 data-nosnippet>188</a>        expiry_unix: u64,
+<a href=#189 id=189 data-nosnippet>189</a>        salt: [u8; <span class="number">16</span>],
+<a href=#190 id=190 data-nosnippet>190</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#191 id=191 data-nosnippet>191</a>    },
+<a href=#192 id=192 data-nosnippet>192</a>    ClaimHtlc {
+<a href=#193 id=193 data-nosnippet>193</a>        escrow_id: Hash32,
+<a href=#194 id=194 data-nosnippet>194</a>        preimage: [u8; <span class="number">32</span>],
+<a href=#195 id=195 data-nosnippet>195</a>    },
+<a href=#196 id=196 data-nosnippet>196</a>    RefundHtlc {
+<a href=#197 id=197 data-nosnippet>197</a>        escrow_id: Hash32,
+<a href=#198 id=198 data-nosnippet>198</a>    },
+<a href=#199 id=199 data-nosnippet>199</a>    GetHtlcs,
+<a href=#200 id=200 data-nosnippet>200</a>    <span class="doccomment">/// Looks up a single HTLC escrow by `escrow_id` in `O(1)` (read-only). Answered with
+<a href=#201 id=201 data-nosnippet>201</a>    /// [`NodeRpcResponse::HtlcList`] holding at most one record.
+<a href=#202 id=202 data-nosnippet>202</a>    </span>GetHtlcById {
+<a href=#203 id=203 data-nosnippet>203</a>        escrow_id: Hash32,
+<a href=#204 id=204 data-nosnippet>204</a>    },
+<a href=#205 id=205 data-nosnippet>205</a>    OpenPayChannel {
+<a href=#206 id=206 data-nosnippet>206</a>        channel_id: Hash32,
+<a href=#207 id=207 data-nosnippet>207</a>        payer: Address,
+<a href=#208 id=208 data-nosnippet>208</a>        payer_pubkey: PublicKey,
+<a href=#209 id=209 data-nosnippet>209</a>        payee: Address,
+<a href=#210 id=210 data-nosnippet>210</a>        deposit: Amount,
+<a href=#211 id=211 data-nosnippet>211</a>        fee: Amount,
+<a href=#212 id=212 data-nosnippet>212</a>        expiry_unix: u64,
+<a href=#213 id=213 data-nosnippet>213</a>        salt: [u8; <span class="number">16</span>],
+<a href=#214 id=214 data-nosnippet>214</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#215 id=215 data-nosnippet>215</a>    },
+<a href=#216 id=216 data-nosnippet>216</a>    ClosePayChannel {
+<a href=#217 id=217 data-nosnippet>217</a>        channel_id: Hash32,
+<a href=#218 id=218 data-nosnippet>218</a>        cumulative_amount: Amount,
+<a href=#219 id=219 data-nosnippet>219</a>        voucher_signature_bytes: Vec&lt;u8&gt;,
+<a href=#220 id=220 data-nosnippet>220</a>    },
+<a href=#221 id=221 data-nosnippet>221</a>    GetPayChannels,
+<a href=#222 id=222 data-nosnippet>222</a>    CashOrCancelCheck {
+<a href=#223 id=223 data-nosnippet>223</a>        is_cancel: bool,
+<a href=#224 id=224 data-nosnippet>224</a>        check_bytes: Vec&lt;u8&gt;,
+<a href=#225 id=225 data-nosnippet>225</a>        check_id: Hash32,
+<a href=#226 id=226 data-nosnippet>226</a>        actor_pubkey: PublicKey,
+<a href=#227 id=227 data-nosnippet>227</a>        actual_amount: Amount,
+<a href=#228 id=228 data-nosnippet>228</a>        actor_signature_bytes: Vec&lt;u8&gt;,
+<a href=#229 id=229 data-nosnippet>229</a>    },
+<a href=#230 id=230 data-nosnippet>230</a>    PostSwapOffer {
+<a href=#231 id=231 data-nosnippet>231</a>        offer_bytes: Vec&lt;u8&gt;,
+<a href=#232 id=232 data-nosnippet>232</a>    },
+<a href=#233 id=233 data-nosnippet>233</a>    GetSwapOffers,
+<a href=#234 id=234 data-nosnippet>234</a>    LockScriptVault {
+<a href=#235 id=235 data-nosnippet>235</a>        vault_id: Hash32,
+<a href=#236 id=236 data-nosnippet>236</a>        depositor: Address,
+<a href=#237 id=237 data-nosnippet>237</a>        depositor_pubkey: PublicKey,
+<a href=#238 id=238 data-nosnippet>238</a>        script_hash: Hash32,
+<a href=#239 id=239 data-nosnippet>239</a>        amount: Amount,
+<a href=#240 id=240 data-nosnippet>240</a>        fee: Amount,
+<a href=#241 id=241 data-nosnippet>241</a>        salt: [u8; <span class="number">16</span>],
+<a href=#242 id=242 data-nosnippet>242</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#243 id=243 data-nosnippet>243</a>    },
+<a href=#244 id=244 data-nosnippet>244</a>    SpendScriptVault {
+<a href=#245 id=245 data-nosnippet>245</a>        vault_id: Hash32,
+<a href=#246 id=246 data-nosnippet>246</a>        script_bytes: Vec&lt;u8&gt;,
+<a href=#247 id=247 data-nosnippet>247</a>        witness_bytes: Vec&lt;u8&gt;,
+<a href=#248 id=248 data-nosnippet>248</a>        payouts: Vec&lt;(Address, Amount)&gt;,
+<a href=#249 id=249 data-nosnippet>249</a>    },
+<a href=#250 id=250 data-nosnippet>250</a>    ExecuteLimitedKey {
+<a href=#251 id=251 data-nosnippet>251</a>        is_revoke: bool,
+<a href=#252 id=252 data-nosnippet>252</a>        grant_bytes: Vec&lt;u8&gt;,
+<a href=#253 id=253 data-nosnippet>253</a>        session_id: Hash32,
+<a href=#254 id=254 data-nosnippet>254</a>        spend_id: Hash32,
+<a href=#255 id=255 data-nosnippet>255</a>        recipient: Address,
+<a href=#256 id=256 data-nosnippet>256</a>        amount: Amount,
+<a href=#257 id=257 data-nosnippet>257</a>        fee: Amount,
+<a href=#258 id=258 data-nosnippet>258</a>        spend_salt: [u8; <span class="number">16</span>],
+<a href=#259 id=259 data-nosnippet>259</a>        actor_pubkey: PublicKey,
+<a href=#260 id=260 data-nosnippet>260</a>        actor_signature_bytes: Vec&lt;u8&gt;,
+<a href=#261 id=261 data-nosnippet>261</a>        sponsor: <span class="prelude-ty">Option</span>&lt;(Address, PublicKey, Vec&lt;u8&gt;)&gt;,
+<a href=#262 id=262 data-nosnippet>262</a>    },
+<a href=#263 id=263 data-nosnippet>263</a>    IssueToken {
+<a href=#264 id=264 data-nosnippet>264</a>        asset_id: Hash32,
+<a href=#265 id=265 data-nosnippet>265</a>        issuer: Address,
+<a href=#266 id=266 data-nosnippet>266</a>        issuer_pubkey: PublicKey,
+<a href=#267 id=267 data-nosnippet>267</a>        ticker: String,
+<a href=#268 id=268 data-nosnippet>268</a>        total_supply: u64,
+<a href=#269 id=269 data-nosnippet>269</a>        decimals: u8,
+<a href=#270 id=270 data-nosnippet>270</a>        fee: Amount,
+<a href=#271 id=271 data-nosnippet>271</a>        salt: [u8; <span class="number">16</span>],
+<a href=#272 id=272 data-nosnippet>272</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#273 id=273 data-nosnippet>273</a>    },
+<a href=#274 id=274 data-nosnippet>274</a>    SendToken {
+<a href=#275 id=275 data-nosnippet>275</a>        xfer_id: Hash32,
+<a href=#276 id=276 data-nosnippet>276</a>        asset_id: Hash32,
+<a href=#277 id=277 data-nosnippet>277</a>        sender: Address,
+<a href=#278 id=278 data-nosnippet>278</a>        sender_pubkey: PublicKey,
+<a href=#279 id=279 data-nosnippet>279</a>        recipient: Address,
+<a href=#280 id=280 data-nosnippet>280</a>        units: u64,
+<a href=#281 id=281 data-nosnippet>281</a>        fee: Amount,
+<a href=#282 id=282 data-nosnippet>282</a>        salt: [u8; <span class="number">16</span>],
+<a href=#283 id=283 data-nosnippet>283</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#284 id=284 data-nosnippet>284</a>    },
+<a href=#285 id=285 data-nosnippet>285</a>    GetTokenBalances {
+<a href=#286 id=286 data-nosnippet>286</a>        owner: <span class="prelude-ty">Option</span>&lt;Address&gt;,
+<a href=#287 id=287 data-nosnippet>287</a>    },
+<a href=#288 id=288 data-nosnippet>288</a>    CreateGroupPledge {
+<a href=#289 id=289 data-nosnippet>289</a>        group_pledge_id: Hash32,
+<a href=#290 id=290 data-nosnippet>290</a>        creator: Address,
+<a href=#291 id=291 data-nosnippet>291</a>        creator_pubkey: PublicKey,
+<a href=#292 id=292 data-nosnippet>292</a>        beneficiary: Address,
+<a href=#293 id=293 data-nosnippet>293</a>        title: String,
+<a href=#294 id=294 data-nosnippet>294</a>        goal_amount: Amount,
+<a href=#295 id=295 data-nosnippet>295</a>        deadline_unix: u64,
+<a href=#296 id=296 data-nosnippet>296</a>        <span class="doccomment">/// Paid by the creator, at least the network's minimum.
+<a href=#297 id=297 data-nosnippet>297</a>        </span>fee: Amount,
+<a href=#298 id=298 data-nosnippet>298</a>        salt: [u8; <span class="number">16</span>],
+<a href=#299 id=299 data-nosnippet>299</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#300 id=300 data-nosnippet>300</a>    },
+<a href=#301 id=301 data-nosnippet>301</a>    JoinGroupPledge {
+<a href=#302 id=302 data-nosnippet>302</a>        pledge_id: Hash32,
+<a href=#303 id=303 data-nosnippet>303</a>        group_pledge_id: Hash32,
+<a href=#304 id=304 data-nosnippet>304</a>        backer: Address,
+<a href=#305 id=305 data-nosnippet>305</a>        backer_pubkey: PublicKey,
+<a href=#306 id=306 data-nosnippet>306</a>        amount: Amount,
+<a href=#307 id=307 data-nosnippet>307</a>        fee: Amount,
+<a href=#308 id=308 data-nosnippet>308</a>        salt: [u8; <span class="number">16</span>],
+<a href=#309 id=309 data-nosnippet>309</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#310 id=310 data-nosnippet>310</a>    },
+<a href=#311 id=311 data-nosnippet>311</a>    FinalizeGroupPledge {
+<a href=#312 id=312 data-nosnippet>312</a>        group_pledge_id: Hash32,
+<a href=#313 id=313 data-nosnippet>313</a>    },
+<a href=#314 id=314 data-nosnippet>314</a>    GetSupplyAndContractsSummary,
+<a href=#315 id=315 data-nosnippet>315</a>    PlaceOrder {
+<a href=#316 id=316 data-nosnippet>316</a>        order_id: Hash32,
+<a href=#317 id=317 data-nosnippet>317</a>        maker: Address,
+<a href=#318 id=318 data-nosnippet>318</a>        maker_pubkey: PublicKey,
+<a href=#319 id=319 data-nosnippet>319</a>        asset_id: Hash32,
+<a href=#320 id=320 data-nosnippet>320</a>        is_sell_asset: bool,
+<a href=#321 id=321 data-nosnippet>321</a>        asset_units: u64,
+<a href=#322 id=322 data-nosnippet>322</a>        price_bits_per_unit: u128,
+<a href=#323 id=323 data-nosnippet>323</a>        immediate_or_cancel: bool,
+<a href=#324 id=324 data-nosnippet>324</a>        fee: Amount,
+<a href=#325 id=325 data-nosnippet>325</a>        salt: [u8; <span class="number">16</span>],
+<a href=#326 id=326 data-nosnippet>326</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#327 id=327 data-nosnippet>327</a>    },
+<a href=#328 id=328 data-nosnippet>328</a>    CancelOrder {
+<a href=#329 id=329 data-nosnippet>329</a>        order_id: Hash32,
+<a href=#330 id=330 data-nosnippet>330</a>        maker: Address,
+<a href=#331 id=331 data-nosnippet>331</a>        maker_pubkey: PublicKey,
+<a href=#332 id=332 data-nosnippet>332</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#333 id=333 data-nosnippet>333</a>    },
+<a href=#334 id=334 data-nosnippet>334</a>    ConvertingPayment {
+<a href=#335 id=335 data-nosnippet>335</a>        tx_id: Hash32,
+<a href=#336 id=336 data-nosnippet>336</a>        payer: Address,
+<a href=#337 id=337 data-nosnippet>337</a>        payer_pubkey: PublicKey,
+<a href=#338 id=338 data-nosnippet>338</a>        recipient: Address,
+<a href=#339 id=339 data-nosnippet>339</a>        in_asset_id: Hash32,
+<a href=#340 id=340 data-nosnippet>340</a>        max_in_units: u64,
+<a href=#341 id=341 data-nosnippet>341</a>        out_asset_id: <span class="prelude-ty">Option</span>&lt;Hash32&gt;,
+<a href=#342 id=342 data-nosnippet>342</a>        min_out_amount_or_units: u128,
+<a href=#343 id=343 data-nosnippet>343</a>        fee: Amount,
+<a href=#344 id=344 data-nosnippet>344</a>        salt: [u8; <span class="number">16</span>],
+<a href=#345 id=345 data-nosnippet>345</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#346 id=346 data-nosnippet>346</a>    },
+<a href=#347 id=347 data-nosnippet>347</a>    TokenFeeTransfer {
+<a href=#348 id=348 data-nosnippet>348</a>        xfer_id: Hash32,
+<a href=#349 id=349 data-nosnippet>349</a>        asset_id: Hash32,
+<a href=#350 id=350 data-nosnippet>350</a>        sender: Address,
+<a href=#351 id=351 data-nosnippet>351</a>        sender_pubkey: PublicKey,
+<a href=#352 id=352 data-nosnippet>352</a>        recipient: Address,
+<a href=#353 id=353 data-nosnippet>353</a>        units: u64,
+<a href=#354 id=354 data-nosnippet>354</a>        fee_token_units: u64,
+<a href=#355 id=355 data-nosnippet>355</a>        salt: [u8; <span class="number">16</span>],
+<a href=#356 id=356 data-nosnippet>356</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#357 id=357 data-nosnippet>357</a>    },
+<a href=#358 id=358 data-nosnippet>358</a>    GetOrderBook {
+<a href=#359 id=359 data-nosnippet>359</a>        asset_id: <span class="prelude-ty">Option</span>&lt;Hash32&gt;,
+<a href=#360 id=360 data-nosnippet>360</a>    },
+<a href=#361 id=361 data-nosnippet>361</a>    RegisterOrTransferHandle {
+<a href=#362 id=362 data-nosnippet>362</a>        is_transfer: bool,
+<a href=#363 id=363 data-nosnippet>363</a>        tx_id: Hash32,
+<a href=#364 id=364 data-nosnippet>364</a>        normalized_name: String,
+<a href=#365 id=365 data-nosnippet>365</a>        actor: Address,
+<a href=#366 id=366 data-nosnippet>366</a>        actor_pubkey: PublicKey,
+<a href=#367 id=367 data-nosnippet>367</a>        target_owner: Address,
+<a href=#368 id=368 data-nosnippet>368</a>        stealth_uri: String,
+<a href=#369 id=369 data-nosnippet>369</a>        fee: Amount,
+<a href=#370 id=370 data-nosnippet>370</a>        salt: [u8; <span class="number">16</span>],
+<a href=#371 id=371 data-nosnippet>371</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#372 id=372 data-nosnippet>372</a>    },
+<a href=#373 id=373 data-nosnippet>373</a>    ResolveHandle {
+<a href=#374 id=374 data-nosnippet>374</a>        name: String,
+<a href=#375 id=375 data-nosnippet>375</a>    },
+<a href=#376 id=376 data-nosnippet>376</a>    <span class="doccomment">/// The owner gives `@name.xcr` back to the open namespace
+<a href=#377 id=377 data-nosnippet>377</a>    /// (`xcr_contracts::handles::handle_release_digest`).
+<a href=#378 id=378 data-nosnippet>378</a>    </span>ReleaseHandle {
+<a href=#379 id=379 data-nosnippet>379</a>        tx_id: Hash32,
+<a href=#380 id=380 data-nosnippet>380</a>        normalized_name: String,
+<a href=#381 id=381 data-nosnippet>381</a>        owner: Address,
+<a href=#382 id=382 data-nosnippet>382</a>        owner_pubkey: PublicKey,
+<a href=#383 id=383 data-nosnippet>383</a>        fee: Amount,
+<a href=#384 id=384 data-nosnippet>384</a>        salt: [u8; <span class="number">16</span>],
+<a href=#385 id=385 data-nosnippet>385</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#386 id=386 data-nosnippet>386</a>    },
+<a href=#387 id=387 data-nosnippet>387</a>    ParallelLanePay {
+<a href=#388 id=388 data-nosnippet>388</a>        tx_id: Hash32,
+<a href=#389 id=389 data-nosnippet>389</a>        sender: Address,
+<a href=#390 id=390 data-nosnippet>390</a>        sender_pubkey: PublicKey,
+<a href=#391 id=391 data-nosnippet>391</a>        recipient: Address,
+<a href=#392 id=392 data-nosnippet>392</a>        lane_id: u32,
+<a href=#393 id=393 data-nosnippet>393</a>        lane_seq: u64,
+<a href=#394 id=394 data-nosnippet>394</a>        amount: Amount,
+<a href=#395 id=395 data-nosnippet>395</a>        fee: Amount,
+<a href=#396 id=396 data-nosnippet>396</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#397 id=397 data-nosnippet>397</a>    },
+<a href=#398 id=398 data-nosnippet>398</a>    GetDeedsAndEndorsements {
+<a href=#399 id=399 data-nosnippet>399</a>        owner_or_subject: <span class="prelude-ty">Option</span>&lt;Address&gt;,
+<a href=#400 id=400 data-nosnippet>400</a>        lane_id: u32,
+<a href=#401 id=401 data-nosnippet>401</a>    },
+<a href=#402 id=402 data-nosnippet>402</a>    ExecuteBundle {
+<a href=#403 id=403 data-nosnippet>403</a>        batch_id: Hash32,
+<a href=#404 id=404 data-nosnippet>404</a>        sender: Address,
+<a href=#405 id=405 data-nosnippet>405</a>        sender_pubkey: PublicKey,
+<a href=#406 id=406 data-nosnippet>406</a>        ops_bytes: Vec&lt;u8&gt;,
+<a href=#407 id=407 data-nosnippet>407</a>        max_xcr_debit: Amount,
+<a href=#408 id=408 data-nosnippet>408</a>        fee: Amount,
+<a href=#409 id=409 data-nosnippet>409</a>        salt: [u8; <span class="number">16</span>],
+<a href=#410 id=410 data-nosnippet>410</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#411 id=411 data-nosnippet>411</a>    },
+<a href=#412 id=412 data-nosnippet>412</a>    IssueOrTransferDeed {
+<a href=#413 id=413 data-nosnippet>413</a>        is_transfer: bool,
+<a href=#414 id=414 data-nosnippet>414</a>        tx_id: Hash32,
+<a href=#415 id=415 data-nosnippet>415</a>        deed_id: Hash32,
+<a href=#416 id=416 data-nosnippet>416</a>        actor: Address,
+<a href=#417 id=417 data-nosnippet>417</a>        actor_pubkey: PublicKey,
+<a href=#418 id=418 data-nosnippet>418</a>        recipient: Address,
+<a href=#419 id=419 data-nosnippet>419</a>        collection: String,
+<a href=#420 id=420 data-nosnippet>420</a>        title: String,
+<a href=#421 id=421 data-nosnippet>421</a>        content_hash: Hash32,
+<a href=#422 id=422 data-nosnippet>422</a>        fee: Amount,
+<a href=#423 id=423 data-nosnippet>423</a>        salt: [u8; <span class="number">16</span>],
+<a href=#424 id=424 data-nosnippet>424</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#425 id=425 data-nosnippet>425</a>    },
+<a href=#426 id=426 data-nosnippet>426</a>    IssueOrRevokeEndorsement {
+<a href=#427 id=427 data-nosnippet>427</a>        is_revoke: bool,
+<a href=#428 id=428 data-nosnippet>428</a>        tx_id: Hash32,
+<a href=#429 id=429 data-nosnippet>429</a>        endorsement_id: Hash32,
+<a href=#430 id=430 data-nosnippet>430</a>        endorser: Address,
+<a href=#431 id=431 data-nosnippet>431</a>        endorser_pubkey: PublicKey,
+<a href=#432 id=432 data-nosnippet>432</a>        subject: Address,
+<a href=#433 id=433 data-nosnippet>433</a>        schema: String,
+<a href=#434 id=434 data-nosnippet>434</a>        claim_commitment: Hash32,
+<a href=#435 id=435 data-nosnippet>435</a>        expiry_unix: u64,
+<a href=#436 id=436 data-nosnippet>436</a>        fee: Amount,
+<a href=#437 id=437 data-nosnippet>437</a>        salt: [u8; <span class="number">16</span>],
+<a href=#438 id=438 data-nosnippet>438</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#439 id=439 data-nosnippet>439</a>    },
+<a href=#440 id=440 data-nosnippet>440</a>    PollAction {
+<a href=#441 id=441 data-nosnippet>441</a>        <span class="doccomment">/// `0 = CreateProposal`, `1 = DelegateVote`, `2 = CastVote`.
+<a href=#442 id=442 data-nosnippet>442</a>        </span>kind: u8,
+<a href=#443 id=443 data-nosnippet>443</a>        tx_id: Hash32,
+<a href=#444 id=444 data-nosnippet>444</a>        actor: Address,
+<a href=#445 id=445 data-nosnippet>445</a>        actor_pubkey: PublicKey,
+<a href=#446 id=446 data-nosnippet>446</a>        target_id: Hash32,
+<a href=#447 id=447 data-nosnippet>447</a>        title: String,
+<a href=#448 id=448 data-nosnippet>448</a>        param_key: String,
+<a href=#449 id=449 data-nosnippet>449</a>        param_value: u64,
+<a href=#450 id=450 data-nosnippet>450</a>        deadline_unix: u64,
+<a href=#451 id=451 data-nosnippet>451</a>        choice: u8,
+<a href=#452 id=452 data-nosnippet>452</a>        salt: [u8; <span class="number">16</span>],
+<a href=#453 id=453 data-nosnippet>453</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#454 id=454 data-nosnippet>454</a>    },
+<a href=#455 id=455 data-nosnippet>455</a>    SetDepositFilter {
+<a href=#456 id=456 data-nosnippet>456</a>        tx_id: Hash32,
+<a href=#457 id=457 data-nosnippet>457</a>        owner: Address,
+<a href=#458 id=458 data-nosnippet>458</a>        owner_pubkey: PublicKey,
+<a href=#459 id=459 data-nosnippet>459</a>        min_deposit: Amount,
+<a href=#460 id=460 data-nosnippet>460</a>        strict_allowlist_only: bool,
+<a href=#461 id=461 data-nosnippet>461</a>        allowlist: Vec&lt;Address&gt;,
+<a href=#462 id=462 data-nosnippet>462</a>        salt: [u8; <span class="number">16</span>],
+<a href=#463 id=463 data-nosnippet>463</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#464 id=464 data-nosnippet>464</a>    },
+<a href=#465 id=465 data-nosnippet>465</a>    GetPollSummary,
+<a href=#466 id=466 data-nosnippet>466</a>    <span class="doccomment">/// Looks up one deed or one endorsement by its id (read-only). Answered with
+<a href=#467 id=467 data-nosnippet>467</a>    /// [`NodeRpcResponse::LaneAndDeedSnapshot`] holding at most one of each.
+<a href=#468 id=468 data-nosnippet>468</a>    </span>LookupDeedOrEndorsement {
+<a href=#469 id=469 data-nosnippet>469</a>        id: Hash32,
+<a href=#470 id=470 data-nosnippet>470</a>    },
+<a href=#471 id=471 data-nosnippet>471</a>    <span class="doccomment">/// Reads an account's deposit filter (read-only). Answered with
+<a href=#472 id=472 data-nosnippet>472</a>    /// [`NodeRpcResponse::DepositFilterRecord`].
+<a href=#473 id=473 data-nosnippet>473</a>    </span>GetDepositFilter {
+<a href=#474 id=474 data-nosnippet>474</a>        owner: Address,
+<a href=#475 id=475 data-nosnippet>475</a>    },
+<a href=#476 id=476 data-nosnippet>476</a>    PoolLiquidity {
+<a href=#477 id=477 data-nosnippet>477</a>        is_remove: bool,
+<a href=#478 id=478 data-nosnippet>478</a>        tx_id: Hash32,
+<a href=#479 id=479 data-nosnippet>479</a>        provider: Address,
+<a href=#480 id=480 data-nosnippet>480</a>        provider_pubkey: PublicKey,
+<a href=#481 id=481 data-nosnippet>481</a>        asset_id: Hash32,
+<a href=#482 id=482 data-nosnippet>482</a>        xcr_amount: Amount,
+<a href=#483 id=483 data-nosnippet>483</a>        asset_units_or_lp_shares: u64,
+<a href=#484 id=484 data-nosnippet>484</a>        fee: Amount,
+<a href=#485 id=485 data-nosnippet>485</a>        salt: [u8; <span class="number">16</span>],
+<a href=#486 id=486 data-nosnippet>486</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#487 id=487 data-nosnippet>487</a>    },
+<a href=#488 id=488 data-nosnippet>488</a>    BestPriceSwap {
+<a href=#489 id=489 data-nosnippet>489</a>        tx_id: Hash32,
+<a href=#490 id=490 data-nosnippet>490</a>        trader: Address,
+<a href=#491 id=491 data-nosnippet>491</a>        trader_pubkey: PublicKey,
+<a href=#492 id=492 data-nosnippet>492</a>        asset_id: Hash32,
+<a href=#493 id=493 data-nosnippet>493</a>        is_buy_asset: bool,
+<a href=#494 id=494 data-nosnippet>494</a>        amount_in_bits_or_units: u128,
+<a href=#495 id=495 data-nosnippet>495</a>        min_out_units_or_bits: u128,
+<a href=#496 id=496 data-nosnippet>496</a>        fee: Amount,
+<a href=#497 id=497 data-nosnippet>497</a>        salt: [u8; <span class="number">16</span>],
+<a href=#498 id=498 data-nosnippet>498</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#499 id=499 data-nosnippet>499</a>    },
+<a href=#500 id=500 data-nosnippet>500</a>    GetPoolsAndPrices,
+<a href=#501 id=501 data-nosnippet>501</a>    SubmitPriceReport {
+<a href=#502 id=502 data-nosnippet>502</a>        tx_id: Hash32,
+<a href=#503 id=503 data-nosnippet>503</a>        reporter: Address,
+<a href=#504 id=504 data-nosnippet>504</a>        reporter_pubkey: PublicKey,
+<a href=#505 id=505 data-nosnippet>505</a>        feed_id: String,
+<a href=#506 id=506 data-nosnippet>506</a>        price_micros: u64,
+<a href=#507 id=507 data-nosnippet>507</a>        timestamp_unix: u64,
+<a href=#508 id=508 data-nosnippet>508</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#509 id=509 data-nosnippet>509</a>    },
+<a href=#510 id=510 data-nosnippet>510</a>    LocalCurrencyPayment {
+<a href=#511 id=511 data-nosnippet>511</a>        tx_id: Hash32,
+<a href=#512 id=512 data-nosnippet>512</a>        payer: Address,
+<a href=#513 id=513 data-nosnippet>513</a>        payer_pubkey: PublicKey,
+<a href=#514 id=514 data-nosnippet>514</a>        recipient: Address,
+<a href=#515 id=515 data-nosnippet>515</a>        feed_id: String,
+<a href=#516 id=516 data-nosnippet>516</a>        fiat_cents: u64,
+<a href=#517 id=517 data-nosnippet>517</a>        max_xcr_spend: Amount,
+<a href=#518 id=518 data-nosnippet>518</a>        fee: Amount,
+<a href=#519 id=519 data-nosnippet>519</a>        salt: [u8; <span class="number">16</span>],
+<a href=#520 id=520 data-nosnippet>520</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#521 id=521 data-nosnippet>521</a>    },
+<a href=#522 id=522 data-nosnippet>522</a>    FreeDailyTransfer {
+<a href=#523 id=523 data-nosnippet>523</a>        tx_id: Hash32,
+<a href=#524 id=524 data-nosnippet>524</a>        sender: Address,
+<a href=#525 id=525 data-nosnippet>525</a>        sender_pubkey: PublicKey,
+<a href=#526 id=526 data-nosnippet>526</a>        recipient: Address,
+<a href=#527 id=527 data-nosnippet>527</a>        utc_day: u64,
+<a href=#528 id=528 data-nosnippet>528</a>        slot_index: u8,
+<a href=#529 id=529 data-nosnippet>529</a>        amount: Amount,
+<a href=#530 id=530 data-nosnippet>530</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#531 id=531 data-nosnippet>531</a>    },
+<a href=#532 id=532 data-nosnippet>532</a>    CreateHeldPayment {
+<a href=#533 id=533 data-nosnippet>533</a>        claim_id: Hash32,
+<a href=#534 id=534 data-nosnippet>534</a>        sender: Address,
+<a href=#535 id=535 data-nosnippet>535</a>        sender_pubkey: PublicKey,
+<a href=#536 id=536 data-nosnippet>536</a>        recipient: Address,
+<a href=#537 id=537 data-nosnippet>537</a>        amount: Amount,
+<a href=#538 id=538 data-nosnippet>538</a>        expiry_unix: u64,
+<a href=#539 id=539 data-nosnippet>539</a>        fee: Amount,
+<a href=#540 id=540 data-nosnippet>540</a>        salt: [u8; <span class="number">16</span>],
+<a href=#541 id=541 data-nosnippet>541</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#542 id=542 data-nosnippet>542</a>    },
+<a href=#543 id=543 data-nosnippet>543</a>    ClaimOrReclaimHeldPayment {
+<a href=#544 id=544 data-nosnippet>544</a>        claim_id: Hash32,
+<a href=#545 id=545 data-nosnippet>545</a>        actor: Address,
+<a href=#546 id=546 data-nosnippet>546</a>        actor_pubkey: PublicKey,
+<a href=#547 id=547 data-nosnippet>547</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#548 id=548 data-nosnippet>548</a>    },
+<a href=#549 id=549 data-nosnippet>549</a>    CreateDrop {
+<a href=#550 id=550 data-nosnippet>550</a>        drop_id: Hash32,
+<a href=#551 id=551 data-nosnippet>551</a>        creator: Address,
+<a href=#552 id=552 data-nosnippet>552</a>        creator_pubkey: PublicKey,
+<a href=#553 id=553 data-nosnippet>553</a>        each_amount: Amount,
+<a href=#554 id=554 data-nosnippet>554</a>        max_claims: u16,
+<a href=#555 id=555 data-nosnippet>555</a>        <span class="doccomment">/// Hash of the claim public key the drop secret derives
+<a href=#556 id=556 data-nosnippet>556</a>        /// (`held_payments_and_drops::drop_claim_key_root`).
+<a href=#557 id=557 data-nosnippet>557</a>        </span>claim_key_root: Hash32,
+<a href=#558 id=558 data-nosnippet>558</a>        expiry_unix: u64,
+<a href=#559 id=559 data-nosnippet>559</a>        fee: Amount,
+<a href=#560 id=560 data-nosnippet>560</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#561 id=561 data-nosnippet>561</a>    },
+<a href=#562 id=562 data-nosnippet>562</a>    <span class="doccomment">/// One share of a drop for `claimant`, signed over (drop, claimant, chain) by the claim key
+<a href=#563 id=563 data-nosnippet>563</a>    /// the link's secret derives and by the claimant. The secret never leaves the claimant's
+<a href=#564 id=564 data-nosnippet>564</a>    /// device.
+<a href=#565 id=565 data-nosnippet>565</a>    </span>ClaimDrop {
+<a href=#566 id=566 data-nosnippet>566</a>        drop_id: Hash32,
+<a href=#567 id=567 data-nosnippet>567</a>        claimant: Address,
+<a href=#568 id=568 data-nosnippet>568</a>        claimant_pubkey: PublicKey,
+<a href=#569 id=569 data-nosnippet>569</a>        claimant_sig: Vec&lt;u8&gt;,
+<a href=#570 id=570 data-nosnippet>570</a>        claim_pubkey: PublicKey,
+<a href=#571 id=571 data-nosnippet>571</a>        claim_sig: Vec&lt;u8&gt;,
+<a href=#572 id=572 data-nosnippet>572</a>    },
+<a href=#573 id=573 data-nosnippet>573</a>    <span class="doccomment">/// The creator takes back an expired drop's unclaimed shares, signed by the creator.
+<a href=#574 id=574 data-nosnippet>574</a>    </span>ReclaimDrop {
+<a href=#575 id=575 data-nosnippet>575</a>        drop_id: Hash32,
+<a href=#576 id=576 data-nosnippet>576</a>        creator: Address,
+<a href=#577 id=577 data-nosnippet>577</a>        creator_pubkey: PublicKey,
+<a href=#578 id=578 data-nosnippet>578</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#579 id=579 data-nosnippet>579</a>    },
+<a href=#580 id=580 data-nosnippet>580</a>    BurnWithReceipt {
+<a href=#581 id=581 data-nosnippet>581</a>        burn_id: Hash32,
+<a href=#582 id=582 data-nosnippet>582</a>        burner: Address,
+<a href=#583 id=583 data-nosnippet>583</a>        burner_pubkey: PublicKey,
+<a href=#584 id=584 data-nosnippet>584</a>        asset_id: <span class="prelude-ty">Option</span>&lt;Hash32&gt;,
+<a href=#585 id=585 data-nosnippet>585</a>        amount_bits_or_units: u128,
+<a href=#586 id=586 data-nosnippet>586</a>        memo: String,
+<a href=#587 id=587 data-nosnippet>587</a>        fee: Amount,
+<a href=#588 id=588 data-nosnippet>588</a>        salt: [u8; <span class="number">16</span>],
+<a href=#589 id=589 data-nosnippet>589</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#590 id=590 data-nosnippet>590</a>    },
+<a href=#591 id=591 data-nosnippet>591</a>    BindOrUseRestrictedKey {
+<a href=#592 id=592 data-nosnippet>592</a>        is_execute: bool,
+<a href=#593 id=593 data-nosnippet>593</a>        tx_id: Hash32,
+<a href=#594 id=594 data-nosnippet>594</a>        owner: Address,
+<a href=#595 id=595 data-nosnippet>595</a>        actor_pubkey: PublicKey,
+<a href=#596 id=596 data-nosnippet>596</a>        proxy_pubkey: PublicKey,
+<a href=#597 id=597 data-nosnippet>597</a>        role: u8,
+<a href=#598 id=598 data-nosnippet>598</a>        target_id: Hash32,
+<a href=#599 id=599 data-nosnippet>599</a>        vote_choice_or_side: u8,
+<a href=#600 id=600 data-nosnippet>600</a>        units: u64,
+<a href=#601 id=601 data-nosnippet>601</a>        price_bits: u128,
+<a href=#602 id=602 data-nosnippet>602</a>        fee: Amount,
+<a href=#603 id=603 data-nosnippet>603</a>        salt: [u8; <span class="number">16</span>],
+<a href=#604 id=604 data-nosnippet>604</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#605 id=605 data-nosnippet>605</a>    },
+<a href=#606 id=606 data-nosnippet>606</a>    <span class="doccomment">/// A lane payment that no seal runs before `not_before_unix` (`tag 194`). `tx_id` is
+<a href=#607 id=607 data-nosnippet>607</a>    /// `xcr_contracts::lanes_and_bundles::parallel_lane_pay_v2_digest`, which commits to that
+<a href=#608 id=608 data-nosnippet>608</a>    /// time. A payment sent too early is refused and can be sent again later.
+<a href=#609 id=609 data-nosnippet>609</a>    </span>ParallelLanePayV2 {
+<a href=#610 id=610 data-nosnippet>610</a>        tx_id: Hash32,
+<a href=#611 id=611 data-nosnippet>611</a>        sender: Address,
+<a href=#612 id=612 data-nosnippet>612</a>        sender_pubkey: PublicKey,
+<a href=#613 id=613 data-nosnippet>613</a>        recipient: Address,
+<a href=#614 id=614 data-nosnippet>614</a>        lane_id: u32,
+<a href=#615 id=615 data-nosnippet>615</a>        lane_seq: u64,
+<a href=#616 id=616 data-nosnippet>616</a>        amount: Amount,
+<a href=#617 id=617 data-nosnippet>617</a>        fee: Amount,
+<a href=#618 id=618 data-nosnippet>618</a>        not_before_unix: u64,
+<a href=#619 id=619 data-nosnippet>619</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#620 id=620 data-nosnippet>620</a>    },
+<a href=#621 id=621 data-nosnippet>621</a>    <span class="doccomment">/// The owner moves payment lane `lane_id` forward to `new_seq` without paying anyone
+<a href=#622 id=622 data-nosnippet>622</a>    /// (`tag 195`): every payment signed on that lane with a lower sequence number can then
+<a href=#623 id=623 data-nosnippet>623</a>    /// never be made. `tx_id` is `xcr_contracts::lanes::lane_advance_digest`.
+<a href=#624 id=624 data-nosnippet>624</a>    </span>LaneAdvance {
+<a href=#625 id=625 data-nosnippet>625</a>        tx_id: Hash32,
+<a href=#626 id=626 data-nosnippet>626</a>        sender: Address,
+<a href=#627 id=627 data-nosnippet>627</a>        sender_pubkey: PublicKey,
+<a href=#628 id=628 data-nosnippet>628</a>        lane_id: u32,
+<a href=#629 id=629 data-nosnippet>629</a>        new_seq: u64,
+<a href=#630 id=630 data-nosnippet>630</a>        fee: Amount,
+<a href=#631 id=631 data-nosnippet>631</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#632 id=632 data-nosnippet>632</a>    },
+<a href=#633 id=633 data-nosnippet>633</a>    <span class="doccomment">/// The owner binds `proxy_pubkey` as a trade-only restricted key with its limits
+<a href=#634 id=634 data-nosnippet>634</a>    /// (`tag 196`). `band_bytes` is an encoded `xcr_contracts::restricted_keys::TradeKeyBand`
+<a href=#635 id=635 data-nosnippet>635</a>    /// and `tx_id` is `trade_key_bind_digest`, which commits to it.
+<a href=#636 id=636 data-nosnippet>636</a>    </span>BindTradeKey {
+<a href=#637 id=637 data-nosnippet>637</a>        tx_id: Hash32,
+<a href=#638 id=638 data-nosnippet>638</a>        owner: Address,
+<a href=#639 id=639 data-nosnippet>639</a>        owner_pubkey: PublicKey,
+<a href=#640 id=640 data-nosnippet>640</a>        proxy_pubkey: PublicKey,
+<a href=#641 id=641 data-nosnippet>641</a>        band_bytes: Vec&lt;u8&gt;,
+<a href=#642 id=642 data-nosnippet>642</a>        fee: Amount,
+<a href=#643 id=643 data-nosnippet>643</a>        salt: [u8; <span class="number">16</span>],
+<a href=#644 id=644 data-nosnippet>644</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#645 id=645 data-nosnippet>645</a>    },
+<a href=#646 id=646 data-nosnippet>646</a>    <span class="doccomment">/// How much of each limited key has been spent and whether it was revoked (read-only).
+<a href=#647 id=647 data-nosnippet>647</a>    </span>GetLimitedKeyStates {
+<a href=#648 id=648 data-nosnippet>648</a>        session_ids: Vec&lt;Hash32&gt;,
+<a href=#649 id=649 data-nosnippet>649</a>    },
+<a href=#650 id=650 data-nosnippet>650</a>    <span class="doccomment">/// Sets aside an offline allowance (`docs/OFFLINE.md`). The owner signs `allowance_id`, which
+<a href=#651 id=651 data-nosnippet>651</a>    /// commits to every term.
+<a href=#652 id=652 data-nosnippet>652</a>    </span>OpenOfflineAllowance {
+<a href=#653 id=653 data-nosnippet>653</a>        allowance_id: Hash32,
+<a href=#654 id=654 data-nosnippet>654</a>        owner: Address,
+<a href=#655 id=655 data-nosnippet>655</a>        owner_pubkey: PublicKey,
+<a href=#656 id=656 data-nosnippet>656</a>        amount: Amount,
+<a href=#657 id=657 data-nosnippet>657</a>        pay_until_unix: u64,
+<a href=#658 id=658 data-nosnippet>658</a>        fee: Amount,
+<a href=#659 id=659 data-nosnippet>659</a>        salt: [u8; <span class="number">16</span>],
+<a href=#660 id=660 data-nosnippet>660</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#661 id=661 data-nosnippet>661</a>    },
+<a href=#662 id=662 data-nosnippet>662</a>    <span class="doccomment">/// Hands in a payment signed offline against an allowance (an encoded
+<a href=#663 id=663 data-nosnippet>663</a>    /// `xcr_sdk::offline_allowance::OfflinePayment`). Anyone may hand it in: it can only pay its
+<a href=#664 id=664 data-nosnippet>664</a>    /// recipient. `recipient_pubkey` lets the network open an account for a recipient who has
+<a href=#665 id=665 data-nosnippet>665</a>    /// none yet.
+<a href=#666 id=666 data-nosnippet>666</a>    </span>ClaimOfflinePayment {
+<a href=#667 id=667 data-nosnippet>667</a>        payment_bytes: Vec&lt;u8&gt;,
+<a href=#668 id=668 data-nosnippet>668</a>        recipient_pubkey: <span class="prelude-ty">Option</span>&lt;PublicKey&gt;,
+<a href=#669 id=669 data-nosnippet>669</a>    },
+<a href=#670 id=670 data-nosnippet>670</a>    <span class="doccomment">/// Closes an allowance after its claim window: pays what it still owes and returns the rest
+<a href=#671 id=671 data-nosnippet>671</a>    /// to its owner. Anyone may ask.
+<a href=#672 id=672 data-nosnippet>672</a>    </span>CloseOfflineAllowance {
+<a href=#673 id=673 data-nosnippet>673</a>        allowance_id: Hash32,
+<a href=#674 id=674 data-nosnippet>674</a>    },
+<a href=#675 id=675 data-nosnippet>675</a>    <span class="doccomment">/// Where these allowances and their payments stand (read-only).
+<a href=#676 id=676 data-nosnippet>676</a>    </span>GetOfflineAllowances {
+<a href=#677 id=677 data-nosnippet>677</a>        allowance_ids: Vec&lt;Hash32&gt;,
+<a href=#678 id=678 data-nosnippet>678</a>    },
+<a href=#679 id=679 data-nosnippet>679</a>    <span class="doccomment">/// The allowances `owner` has open, and any that closed recently (read-only, at most
+<a href=#680 id=680 data-nosnippet>680</a>    /// `MAX_OFFLINE_ALLOWANCE_QUERY`, newest last-day first). A wallet restored from its backup
+<a href=#681 id=681 data-nosnippet>681</a>    /// words finds its allowances this way.
+<a href=#682 id=682 data-nosnippet>682</a>    </span>ListOfflineAllowances {
+<a href=#683 id=683 data-nosnippet>683</a>        owner: Address,
+<a href=#684 id=684 data-nosnippet>684</a>    },
+<a href=#685 id=685 data-nosnippet>685</a>    <span class="doccomment">/// Registers a fresh vault guardian key, signed by the account's hybrid key (tag 120,
+<a href=#686 id=686 data-nosnippet>686</a>    /// `docs/QUANTUM_READINESS.md` item 12).
+<a href=#687 id=687 data-nosnippet>687</a>    </span>RegisterGuardianKey(<span class="kw">crate</span>::rpc_guardian::GuardianRegistrationWire),
+<a href=#688 id=688 data-nosnippet>688</a>    <span class="doccomment">/// Reads an account's guardian key record (read-only, tag 121). Answered with
+<a href=#689 id=689 data-nosnippet>689</a>    /// [`NodeRpcResponse::GuardianKeyRecord`].
+<a href=#690 id=690 data-nosnippet>690</a>    </span>GetGuardianKey {
+<a href=#691 id=691 data-nosnippet>691</a>        owner: Address,
+<a href=#692 id=692 data-nosnippet>692</a>    },
+<a href=#693 id=693 data-nosnippet>693</a>    <span class="doccomment">/// Changes a limited key's spending cap and end date, signed by its owner (tag 122). Family
+<a href=#694 id=694 data-nosnippet>694</a>    /// Accounts use it to raise or lower a child's cap without a new key.
+<a href=#695 id=695 data-nosnippet>695</a>    </span>AdjustLimitedKey(<span class="kw">crate</span>::rpc_family::LimitedKeyAdjustWire),
+<a href=#696 id=696 data-nosnippet>696</a>    <span class="doccomment">/// What the network knows about one limited key, with its latest payments (read-only, tag
+<a href=#697 id=697 data-nosnippet>697</a>    /// 123). Answered with [`NodeRpcResponse::FamilyAccountRecord`].
+<a href=#698 id=698 data-nosnippet>698</a>    </span>GetFamilyAccount {
+<a href=#699 id=699 data-nosnippet>699</a>        session_id: Hash32,
+<a href=#700 id=700 data-nosnippet>700</a>    },
+<a href=#701 id=701 data-nosnippet>701</a>    <span class="doccomment">/// Up to `limit` peers this node knows on its network and run, for a wallet's introductions
+<a href=#702 id=702 data-nosnippet>702</a>    /// (read-only). The answer is a varied sample: a few peers per network range, shuffled, and only
+<a href=#703 id=703 data-nosnippet>703</a>    /// public addresses when the asker is on the public internet. Answered with
+<a href=#704 id=704 data-nosnippet>704</a>    /// [`NodeRpcResponse::Peers`].
+<a href=#705 id=705 data-nosnippet>705</a>    </span>GetPeers {
+<a href=#706 id=706 data-nosnippet>706</a>        limit: u16,
+<a href=#707 id=707 data-nosnippet>707</a>    },
+<a href=#708 id=708 data-nosnippet>708</a>    <span class="doccomment">/// Sends `amount` to `recipient` with a cancel window: the sender may cancel until
+<a href=#709 id=709 data-nosnippet>709</a>    /// `cancel_until_unix`, and the payment settles by itself a grace period later
+<a href=#710 id=710 data-nosnippet>710</a>    /// (`xcr_sdk::cancellable_sends`). `send_id` is the signed id.
+<a href=#711 id=711 data-nosnippet>711</a>    </span>CreateCancellableSend {
+<a href=#712 id=712 data-nosnippet>712</a>        send_id: Hash32,
+<a href=#713 id=713 data-nosnippet>713</a>        sender: Address,
+<a href=#714 id=714 data-nosnippet>714</a>        sender_pubkey: PublicKey,
+<a href=#715 id=715 data-nosnippet>715</a>        recipient: Address,
+<a href=#716 id=716 data-nosnippet>716</a>        amount: Amount,
+<a href=#717 id=717 data-nosnippet>717</a>        cancel_until_unix: u64,
+<a href=#718 id=718 data-nosnippet>718</a>        fee: Amount,
+<a href=#719 id=719 data-nosnippet>719</a>        salt: [u8; <span class="number">16</span>],
+<a href=#720 id=720 data-nosnippet>720</a>        sig: Vec&lt;u8&gt;,
+<a href=#721 id=721 data-nosnippet>721</a>    },
+<a href=#722 id=722 data-nosnippet>722</a>    <span class="doccomment">/// The sender cancels a cancellable send inside its window. Only the sender's signature
+<a href=#723 id=723 data-nosnippet>723</a>    /// over the cancel id counts.
+<a href=#724 id=724 data-nosnippet>724</a>    </span>CancelCancellableSend {
+<a href=#725 id=725 data-nosnippet>725</a>        send_id: Hash32,
+<a href=#726 id=726 data-nosnippet>726</a>        sender: Address,
+<a href=#727 id=727 data-nosnippet>727</a>        sender_pubkey: PublicKey,
+<a href=#728 id=728 data-nosnippet>728</a>        sig: Vec&lt;u8&gt;,
+<a href=#729 id=729 data-nosnippet>729</a>    },
+<a href=#730 id=730 data-nosnippet>730</a>    <span class="doccomment">/// Pending cancellable sends from or to `address` (read-only), answered with
+<a href=#731 id=731 data-nosnippet>731</a>    /// [`NodeRpcResponse::CancellableSends`].
+<a href=#732 id=732 data-nosnippet>732</a>    </span>GetCancellableSends {
+<a href=#733 id=733 data-nosnippet>733</a>        address: Address,
+<a href=#734 id=734 data-nosnippet>734</a>    },
+<a href=#735 id=735 data-nosnippet>735</a>    <span class="doccomment">/// Asks for the result of a contract operation this client sent and was told is pending
+<a href=#736 id=736 data-nosnippet>736</a>    /// ([`NodeRpcResponse::ContractPending`]). Answered with the operation's own answer once
+<a href=#737 id=737 data-nosnippet>737</a>    /// the seal that lists it has been applied, and with `ContractPending` until then
+<a href=#738 id=738 data-nosnippet>738</a>    /// (`tag 153`).
+<a href=#739 id=739 data-nosnippet>739</a>    </span>GetContractReceipt {
+<a href=#740 id=740 data-nosnippet>740</a>        op_id: Hash32,
+<a href=#741 id=741 data-nosnippet>741</a>    },
+<a href=#742 id=742 data-nosnippet>742</a>    <span class="doccomment">/// Wraps an inner request with an 8-byte stateless return-routability cookie (`tag 175`).
+<a href=#743 id=743 data-nosnippet>743</a>    </span>WithCookie {
+<a href=#744 id=744 data-nosnippet>744</a>        cookie: [u8; <span class="number">8</span>],
+<a href=#745 id=745 data-nosnippet>745</a>        inner: Box&lt;NodeRpcRequest&gt;,
+<a href=#746 id=746 data-nosnippet>746</a>    },
+<a href=#747 id=747 data-nosnippet>747</a>    <span class="doccomment">/// Deposits XCR from `Account` into on-chain 24-hour `Savings Vault` (`tag 180`).
+<a href=#748 id=748 data-nosnippet>748</a>    </span>VaultDeposit(<span class="kw">crate</span>::rpc_vault::VaultDepositWire),
+<a href=#749 id=749 data-nosnippet>749</a>    <span class="doccomment">/// Queues a time-locked withdrawal from on-chain `Savings Vault` (`tag 181`).
+<a href=#750 id=750 data-nosnippet>750</a>    </span>VaultQueueWithdrawal(<span class="kw">crate</span>::rpc_vault::VaultQueueWire),
+<a href=#751 id=751 data-nosnippet>751</a>    <span class="doccomment">/// Immediately cancels a queued Vault withdrawal using hybrid key or WOTS+ Guardian (`tag 182`).
+<a href=#752 id=752 data-nosnippet>752</a>    </span>VaultEmergencyCancel(<span class="kw">crate</span>::rpc_vault::VaultCancelWire),
+<a href=#753 id=753 data-nosnippet>753</a>    <span class="doccomment">/// Reads an account's on-chain `VaultState` and queued withdrawals (`tag 183`).
+<a href=#754 id=754 data-nosnippet>754</a>    </span>GetVaultState {
+<a href=#755 id=755 data-nosnippet>755</a>        owner: Address,
+<a href=#756 id=756 data-nosnippet>756</a>    },
+<a href=#757 id=757 data-nosnippet>757</a>    <span class="doccomment">/// Sets, updates, or clears an account's multi-recipient `LegacySplitPolicy` (`tag 184`).
+<a href=#758 id=758 data-nosnippet>758</a>    </span>SetLegacySplitPolicy(<span class="kw">crate</span>::rpc_inheritance::LegacySetPolicyWire),
+<a href=#759 id=759 data-nosnippet>759</a>    <span class="doccomment">/// Zero-fee signed check-in resetting `last_active_epoch` (`tag 185`).
+<a href=#760 id=760 data-nosnippet>760</a>    </span>ProofOfLife(<span class="kw">crate</span>::rpc_inheritance::ProofOfLifeWire),
+<a href=#761 id=761 data-nosnippet>761</a>    <span class="doccomment">/// Owner or WOTS+ Guardian 1-tap veto cancelling an active legacy claim (`tag 187`).
+<a href=#762 id=762 data-nosnippet>762</a>    /// (Beginning a claim and finalizing a distribution, tags 186 and 188, are retired: every
+<a href=#763 id=763 data-nosnippet>763</a>    /// node does both at the epoch seal.)
+<a href=#764 id=764 data-nosnippet>764</a>    </span>CancelLegacyClaim(<span class="kw">crate</span>::rpc_inheritance::LegacyCancelClaimWire),
+<a href=#765 id=765 data-nosnippet>765</a>    <span class="doccomment">/// A page of **strictly finalized** legacy distributions from `start_index`, so wallets
+<a href=#766 id=766 data-nosnippet>766</a>    /// never scan living plans (`tag 209`, widened to `u64` `[H-01]`).
+<a href=#767 id=767 data-nosnippet>767</a>    </span>GetFinalizedLegacies {
+<a href=#768 id=768 data-nosnippet>768</a>        start_index: u64,
+<a href=#769 id=769 data-nosnippet>769</a>    },
+<a href=#770 id=770 data-nosnippet>770</a>    <span class="doccomment">/// The status of the sender's own Legacy Split plan, signed by the owner over
+<a href=#771 id=771 data-nosnippet>771</a>    /// `(network, epoch, owner)` (`tag 210`). It replaces tag 189, which answered anyone who
+<a href=#772 id=772 data-nosnippet>772</a>    /// named an address.
+<a href=#773 id=773 data-nosnippet>773</a>    </span>GetOwnLegacyStatus(<span class="kw">crate</span>::rpc_inheritance::LegacyStatusQueryWire),
+<a href=#774 id=774 data-nosnippet>774</a>    <span class="doccomment">/// Unlocks Mainnet Epoch 0 with a Bitcoin header chain (`tag 190`): the consecutive 80-byte
+<a href=#775 id=775 data-nosnippet>775</a>    /// headers from the block after the release's pinned checkpoint up to at least the sixth
+<a href=#776 id=776 data-nosnippet>776</a>    /// confirmation of the first block of 2027 (`xcr_consensus::btc_genesis`). On the wire: a
+<a href=#777 id=777 data-nosnippet>777</a>    /// `u16` header count (`7..=576`) and the headers. The earlier 160-byte header pair is gone.
+<a href=#778 id=778 data-nosnippet>778</a>    </span>UnlockGenesisWithHeaders {
+<a href=#779 id=779 data-nosnippet>779</a>        headers: Vec&lt;[u8; <span class="number">80</span>]&gt;,
+<a href=#780 id=780 data-nosnippet>780</a>    },
+<a href=#781 id=781 data-nosnippet>781</a>    <span class="doccomment">/// Streams a `32 KiB` Merkle-verified `xcr-headless-node` binary chunk into the node's P2P release
+<a href=#782 id=782 data-nosnippet>782</a>    /// swarm store and broadcasts `AnnounceNodeRelease` (`tag 191`).
+<a href=#783 id=783 data-nosnippet>783</a>    </span>SeedNodeReleaseChunk(<span class="kw">crate</span>::rpc_node_update::SeedNodeReleaseChunkWire),
+<a href=#784 id=784 data-nosnippet>784</a>    <span class="doccomment">/// Queries live P2P self-update, canary wave, and Phase B signalling status (`tag 192`).
+<a href=#785 id=785 data-nosnippet>785</a>    </span>GetNodeUpdateStatus,
+<a href=#786 id=786 data-nosnippet>786</a>    <span class="doccomment">/// Authenticates a loopback operator command with `&lt;data_dir&gt;/admin.cookie` (`tag 193`).
+<a href=#787 id=787 data-nosnippet>787</a>    </span>WithAdminToken {
+<a href=#788 id=788 data-nosnippet>788</a>        token: [u8; <span class="number">32</span>],
+<a href=#789 id=789 data-nosnippet>789</a>        inner: Box&lt;NodeRpcRequest&gt;,
+<a href=#790 id=790 data-nosnippet>790</a>    },
+<a href=#791 id=791 data-nosnippet>791</a>    <span class="doccomment">/// Closes a payment channel with the payer's latest sub-bit voucher
+<a href=#792 id=792 data-nosnippet>792</a>    /// (`xcr_sdk::SubBitPayChanVoucher`, `tag 201`). `cumulative_pico_xcr_le` is the voucher's
+<a href=#793 id=793 data-nosnippet>793</a>    /// running total in pico-XCR as 16 little-endian bytes. The payee is paid the total rounded
+<a href=#794 id=794 data-nosnippet>794</a>    /// down to whole bits and never more than the channel holds
+<a href=#795 id=795 data-nosnippet>795</a>    /// (`ChannelCloseProof::settle_amount_bits`). [`Self::ClosePayChannel`] is the same close
+<a href=#796 id=796 data-nosnippet>796</a>    /// with a whole-bit voucher.
+<a href=#797 id=797 data-nosnippet>797</a>    </span>ClosePayChannelSubBit {
+<a href=#798 id=798 data-nosnippet>798</a>        channel_id: Hash32,
+<a href=#799 id=799 data-nosnippet>799</a>        cumulative_pico_xcr_le: [u8; <span class="number">16</span>],
+<a href=#800 id=800 data-nosnippet>800</a>        voucher_sig: Vec&lt;u8&gt;,
+<a href=#801 id=801 data-nosnippet>801</a>    },
+<a href=#802 id=802 data-nosnippet>802</a>    <span class="doccomment">/// The restricted key `delegate` bound to `owner` (`tag 74`), answered with
+<a href=#803 id=803 data-nosnippet>803</a>    /// [`NodeRpcResponse::RestrictedKeyInfo`]: its role, its band, what it used today and the
+<a href=#804 id=804 data-nosnippet>804</a>    /// id of its bind, which every use of the key signs.
+<a href=#805 id=805 data-nosnippet>805</a>    </span>GetRestrictedKey {
+<a href=#806 id=806 data-nosnippet>806</a>        owner: Address,
+<a href=#807 id=807 data-nosnippet>807</a>        delegate: Address,
+<a href=#808 id=808 data-nosnippet>808</a>    },
+<a href=#809 id=809 data-nosnippet>809</a>    <span class="doccomment">/// The milestone pledges the node holds that `address` created, receives or backs
+<a href=#810 id=810 data-nosnippet>810</a>    /// (`tag 75`), answered with [`NodeRpcResponse::MilestonePledgeList`].
+<a href=#811 id=811 data-nosnippet>811</a>    </span>ListMilestonePledges {
+<a href=#812 id=812 data-nosnippet>812</a>        address: Address,
+<a href=#813 id=813 data-nosnippet>813</a>    },
+<a href=#814 id=814 data-nosnippet>814</a>    <span class="doccomment">/// What happened to a plain or metered cheque on chain (`tag 73`): answered with
+<a href=#815 id=815 data-nosnippet>815</a>    /// [`NodeRpcResponse::CheckStatus`].
+<a href=#816 id=816 data-nosnippet>816</a>    </span>GetCheckStatus {
+<a href=#817 id=817 data-nosnippet>817</a>        check_id: Hash32,
+<a href=#818 id=818 data-nosnippet>818</a>    },
+<a href=#819 id=819 data-nosnippet>819</a>    <span class="doccomment">/// The payer takes back what a channel still holds, signed over
+<a href=#820 id=820 data-nosnippet>820</a>    /// `paychan_reclaim_digest` (`tag 72`), only `PAYCHAN_RECLAIM_GRACE_SECS` after its expiry.
+<a href=#821 id=821 data-nosnippet>821</a>    </span>ReclaimPayChannel {
+<a href=#822 id=822 data-nosnippet>822</a>        channel_id: Hash32,
+<a href=#823 id=823 data-nosnippet>823</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#824 id=824 data-nosnippet>824</a>    },
+<a href=#825 id=825 data-nosnippet>825</a>    <span class="doccomment">/// The owner registers, replaces or removes (`copilot: None`) the co-pilot of their
+<a href=#826 id=826 data-nosnippet>826</a>    /// cancellable sends (`xcr_sdk::cancel_copilot`, `tag 202`). `tx_id` is the signed id.
+<a href=#827 id=827 data-nosnippet>827</a>    /// Removing or replacing a co-pilot in force takes effect only after the network's longest
+<a href=#828 id=828 data-nosnippet>828</a>    /// cancel window.
+<a href=#829 id=829 data-nosnippet>829</a>    </span>RegisterCopilot {
+<a href=#830 id=830 data-nosnippet>830</a>        tx_id: Hash32,
+<a href=#831 id=831 data-nosnippet>831</a>        owner: Address,
+<a href=#832 id=832 data-nosnippet>832</a>        owner_pubkey: PublicKey,
+<a href=#833 id=833 data-nosnippet>833</a>        copilot: <span class="prelude-ty">Option</span>&lt;PublicKey&gt;,
+<a href=#834 id=834 data-nosnippet>834</a>        effective_from_unix: u64,
+<a href=#835 id=835 data-nosnippet>835</a>        fee: Amount,
+<a href=#836 id=836 data-nosnippet>836</a>        salt: [u8; <span class="number">16</span>],
+<a href=#837 id=837 data-nosnippet>837</a>        sig: Vec&lt;u8&gt;,
+<a href=#838 id=838 data-nosnippet>838</a>    },
+<a href=#839 id=839 data-nosnippet>839</a>    <span class="doccomment">/// The sender's co-pilot cancels a cancellable send inside its window (`tag 203`). Only the
+<a href=#840 id=840 data-nosnippet>840</a>    /// key stored on the send as the sender's co-pilot when it was made counts, and the money
+<a href=#841 id=841 data-nosnippet>841</a>    /// goes back to the sender and nowhere else.
+<a href=#842 id=842 data-nosnippet>842</a>    </span>CopilotCancelSend {
+<a href=#843 id=843 data-nosnippet>843</a>        send_id: Hash32,
+<a href=#844 id=844 data-nosnippet>844</a>        sender: Address,
+<a href=#845 id=845 data-nosnippet>845</a>        copilot_pubkey: PublicKey,
+<a href=#846 id=846 data-nosnippet>846</a>        sig: Vec&lt;u8&gt;,
+<a href=#847 id=847 data-nosnippet>847</a>    },
+<a href=#848 id=848 data-nosnippet>848</a>    <span class="doccomment">/// An owner's registered co-pilot (read-only, `tag 204`), answered with
+<a href=#849 id=849 data-nosnippet>849</a>    /// [`NodeRpcResponse::CopilotStatus`].
+<a href=#850 id=850 data-nosnippet>850</a>    </span>GetCopilot {
+<a href=#851 id=851 data-nosnippet>851</a>        owner: Address,
+<a href=#852 id=852 data-nosnippet>852</a>    },
+<a href=#853 id=853 data-nosnippet>853</a>    <span class="doccomment">/// Cashes or cancels a metered cheque (`xcr_sdk::metered_checks`, `tag 205`).
+<a href=#854 id=854 data-nosnippet>854</a>    ///
+<a href=#855 id=855 data-nosnippet>855</a>    /// To cash, the payee sends the cheque, the amount to take, the running total of the latest
+<a href=#856 id=856 data-nosnippet>856</a>    /// reading the payer's meter key signed (`reading_amount`, `reading_sig`) and their own
+<a href=#857 id=857 data-nosnippet>857</a>    /// signature over the cheque, the amount and that total. The amount may not be above the
+<a href=#858 id=858 data-nosnippet>858</a>    /// reading nor above the cheque's ceiling. To cancel, the drawer signs the cancel digest;
+<a href=#859 id=859 data-nosnippet>859</a>    /// the amounts are zero and `reading_sig` is empty. A cheque is cashed or cancelled once.
+<a href=#860 id=860 data-nosnippet>860</a>    /// The plain cheque's request, [`Self::CashOrCancelCheck`], refuses a metered cheque.
+<a href=#861 id=861 data-nosnippet>861</a>    </span>CashOrCancelMeteredCheck {
+<a href=#862 id=862 data-nosnippet>862</a>        is_cancel: bool,
+<a href=#863 id=863 data-nosnippet>863</a>        check_bytes: Vec&lt;u8&gt;,
+<a href=#864 id=864 data-nosnippet>864</a>        check_id: Hash32,
+<a href=#865 id=865 data-nosnippet>865</a>        actor_pubkey: PublicKey,
+<a href=#866 id=866 data-nosnippet>866</a>        actual_amount: Amount,
+<a href=#867 id=867 data-nosnippet>867</a>        reading_amount: Amount,
+<a href=#868 id=868 data-nosnippet>868</a>        reading_sig: Vec&lt;u8&gt;,
+<a href=#869 id=869 data-nosnippet>869</a>        actor_sig: Vec&lt;u8&gt;,
+<a href=#870 id=870 data-nosnippet>870</a>    },
+<a href=#871 id=871 data-nosnippet>871</a>    <span class="doccomment">/// Opens a milestone pledge (`xcr_sdk::milestone_pledges`, `tag 206`): a group pledge whose
+<a href=#872 id=872 data-nosnippet>872</a>    /// pot is released to the beneficiary in the 2 to 4 `tranches` the creator signs, each a
+<a href=#873 id=873 data-nosnippet>873</a>    /// `(share in basis points, unlock time)`. The shares sum to 10,000; the first tranche has
+<a href=#874 id=874 data-nosnippet>874</a>    /// unlock time 0 and is released when the pledge is funded. Backers join it with
+<a href=#875 id=875 data-nosnippet>875</a>    /// [`Self::JoinGroupPledge`]. It settles by itself at each seal: tranches are paid as they
+<a href=#876 id=876 data-nosnippet>876</a>    /// fall due, and a pledge that misses its goal by the deadline is refunded.
+<a href=#877 id=877 data-nosnippet>877</a>    </span>CreateMilestonePledge {
+<a href=#878 id=878 data-nosnippet>878</a>        group_pledge_id: Hash32,
+<a href=#879 id=879 data-nosnippet>879</a>        creator: Address,
+<a href=#880 id=880 data-nosnippet>880</a>        creator_pubkey: PublicKey,
+<a href=#881 id=881 data-nosnippet>881</a>        beneficiary: Address,
+<a href=#882 id=882 data-nosnippet>882</a>        title: String,
+<a href=#883 id=883 data-nosnippet>883</a>        goal_amount: Amount,
+<a href=#884 id=884 data-nosnippet>884</a>        deadline_unix: u64,
+<a href=#885 id=885 data-nosnippet>885</a>        tranches: Vec&lt;(u16, u64)&gt;,
+<a href=#886 id=886 data-nosnippet>886</a>        <span class="doccomment">/// Paid by the creator, at least the network's minimum.
+<a href=#887 id=887 data-nosnippet>887</a>        </span>fee: Amount,
+<a href=#888 id=888 data-nosnippet>888</a>        salt: [u8; <span class="number">16</span>],
+<a href=#889 id=889 data-nosnippet>889</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#890 id=890 data-nosnippet>890</a>    },
+<a href=#891 id=891 data-nosnippet>891</a>    <span class="doccomment">/// A backer vetoes the unreleased tranches of a funded milestone pledge, or withdraws
+<a href=#892 id=892 data-nosnippet>892</a>    /// their veto (`withdraw`, `tag 207`). `veto_id` is the signed id. Once the backers who
+<a href=#893 id=893 data-nosnippet>893</a>    /// vetoed have pledged strictly more than half of the pot, every tranche not yet released
+<a href=#894 id=894 data-nosnippet>894</a>    /// is cancelled and the unreleased money is refunded to all backers pro rata. The backer
+<a href=#895 id=895 data-nosnippet>895</a>    /// pays `fee`.
+<a href=#896 id=896 data-nosnippet>896</a>    </span>VetoGroupPledge {
+<a href=#897 id=897 data-nosnippet>897</a>        veto_id: Hash32,
+<a href=#898 id=898 data-nosnippet>898</a>        group_pledge_id: Hash32,
+<a href=#899 id=899 data-nosnippet>899</a>        backer: Address,
+<a href=#900 id=900 data-nosnippet>900</a>        backer_pubkey: PublicKey,
+<a href=#901 id=901 data-nosnippet>901</a>        withdraw: bool,
+<a href=#902 id=902 data-nosnippet>902</a>        fee: Amount,
+<a href=#903 id=903 data-nosnippet>903</a>        salt: [u8; <span class="number">16</span>],
+<a href=#904 id=904 data-nosnippet>904</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#905 id=905 data-nosnippet>905</a>    },
+<a href=#906 id=906 data-nosnippet>906</a>    <span class="doccomment">/// A milestone pledge with its schedule and vetoes (read-only, `tag 208`), answered with
+<a href=#907 id=907 data-nosnippet>907</a>    /// [`NodeRpcResponse::MilestonePledgeStatus`]. With `backer`, the answer also says what
+<a href=#908 id=908 data-nosnippet>908</a>    /// that backer pledged and what a veto would refund them.
+<a href=#909 id=909 data-nosnippet>909</a>    </span>GetMilestonePledge {
+<a href=#910 id=910 data-nosnippet>910</a>        group_pledge_id: Hash32,
+<a href=#911 id=911 data-nosnippet>911</a>        backer: <span class="prelude-ty">Option</span>&lt;Address&gt;,
+<a href=#912 id=912 data-nosnippet>912</a>    },
+<a href=#913 id=913 data-nosnippet>913</a>    <span class="doccomment">/// Changes an account's key without changing its address (tag 213,
+<a href=#914 id=914 data-nosnippet>914</a>    /// `docs/KEY_ROTATION_PLAN.md`). Refused until a signalled upgrade switches key rotation
+<a href=#915 id=915 data-nosnippet>915</a>    /// on.
+<a href=#916 id=916 data-nosnippet>916</a>    </span>RotateAccountKey(<span class="kw">crate</span>::rpc_key_rotation::KeyRotationWire),
+<a href=#917 id=917 data-nosnippet>917</a>    <span class="doccomment">/// Registers an account's hash-only escape key, once (tag 214). Refused until a signalled
+<a href=#918 id=918 data-nosnippet>918</a>    /// upgrade switches key rotation on.
+<a href=#919 id=919 data-nosnippet>919</a>    </span>RegisterEscapeKey(<span class="kw">crate</span>::rpc_key_rotation::EscapeKeyRegistrationWire),
+<a href=#920 id=920 data-nosnippet>920</a>    <span class="doccomment">/// Reads an account's key record (read-only, tag 215). Answered with
+<a href=#921 id=921 data-nosnippet>921</a>    /// [`NodeRpcResponse::KeyRecordInfo`].
+<a href=#922 id=922 data-nosnippet>922</a>    </span>GetKeyRecord {
+<a href=#923 id=923 data-nosnippet>923</a>        account: Address,
+<a href=#924 id=924 data-nosnippet>924</a>    },
+<a href=#925 id=925 data-nosnippet>925</a>    <span class="doccomment">/// Replaces an account's escape root, signed by the current escape key (tag 216). Refused
+<a href=#926 id=926 data-nosnippet>926</a>    /// until a signalled upgrade switches key rotation on.
+<a href=#927 id=927 data-nosnippet>927</a>    </span>ReplaceEscapeKey(<span class="kw">crate</span>::rpc_key_rotation::EscapeKeyReplacementWire),
+<a href=#928 id=928 data-nosnippet>928</a>    <span class="doccomment">/// Opens a bounded recurring pull subscription mandate (`IFR-18`, `tag 231`).
+<a href=#929 id=929 data-nosnippet>929</a>    </span>CreateRecurringMandate {
+<a href=#930 id=930 data-nosnippet>930</a>        mandate_id: Hash32,
+<a href=#931 id=931 data-nosnippet>931</a>        payer: Address,
+<a href=#932 id=932 data-nosnippet>932</a>        payer_pubkey: PublicKey,
+<a href=#933 id=933 data-nosnippet>933</a>        payee: Address,
+<a href=#934 id=934 data-nosnippet>934</a>        max_amount_per_period: Amount,
+<a href=#935 id=935 data-nosnippet>935</a>        period_secs: u64,
+<a href=#936 id=936 data-nosnippet>936</a>        expires_unix: u64,
+<a href=#937 id=937 data-nosnippet>937</a>        undo_window_secs: u64,
+<a href=#938 id=938 data-nosnippet>938</a>        fee: Amount,
+<a href=#939 id=939 data-nosnippet>939</a>        salt: [u8; <span class="number">16</span>],
+<a href=#940 id=940 data-nosnippet>940</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#941 id=941 data-nosnippet>941</a>    },
+<a href=#942 id=942 data-nosnippet>942</a>    <span class="doccomment">/// Payee pulls up to `max_amount_per_period` for the current billing period, or settles a
+<a href=#943 id=943 data-nosnippet>943</a>    /// matured escrowed pull when `amount` is zero (`IFR-18`, `tag 232`).
+<a href=#944 id=944 data-nosnippet>944</a>    </span>PullRecurringMandate {
+<a href=#945 id=945 data-nosnippet>945</a>        pull_id: Hash32,
+<a href=#946 id=946 data-nosnippet>946</a>        mandate_id: Hash32,
+<a href=#947 id=947 data-nosnippet>947</a>        payee: Address,
+<a href=#948 id=948 data-nosnippet>948</a>        payee_pubkey: PublicKey,
+<a href=#949 id=949 data-nosnippet>949</a>        amount: Amount,
+<a href=#950 id=950 data-nosnippet>950</a>        fee: Amount,
+<a href=#951 id=951 data-nosnippet>951</a>        salt: [u8; <span class="number">16</span>],
+<a href=#952 id=952 data-nosnippet>952</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#953 id=953 data-nosnippet>953</a>    },
+<a href=#954 id=954 data-nosnippet>954</a>    <span class="doccomment">/// Payer undoes an escrowed pull within `undo_window_secs` (`is_cancel = false`) or cancels
+<a href=#955 id=955 data-nosnippet>955</a>    /// the mandate outright and reclaims 100% of `deposit_bond` (`is_cancel = true`, `IFR-18`,
+<a href=#956 id=956 data-nosnippet>956</a>    /// `tag 233`).
+<a href=#957 id=957 data-nosnippet>957</a>    </span>UndoOrCancelRecurringMandate {
+<a href=#958 id=958 data-nosnippet>958</a>        tx_id: Hash32,
+<a href=#959 id=959 data-nosnippet>959</a>        mandate_id: Hash32,
+<a href=#960 id=960 data-nosnippet>960</a>        is_cancel: bool,
+<a href=#961 id=961 data-nosnippet>961</a>        payer: Address,
+<a href=#962 id=962 data-nosnippet>962</a>        payer_pubkey: PublicKey,
+<a href=#963 id=963 data-nosnippet>963</a>        fee: Amount,
+<a href=#964 id=964 data-nosnippet>964</a>        salt: [u8; <span class="number">16</span>],
+<a href=#965 id=965 data-nosnippet>965</a>        signature_bytes: Vec&lt;u8&gt;,
+<a href=#966 id=966 data-nosnippet>966</a>    },
+<a href=#967 id=967 data-nosnippet>967</a>    <span class="doccomment">/// Lists recurring mandates where `address` is the payer or payee (read-only, `IFR-18`,
+<a href=#968 id=968 data-nosnippet>968</a>    /// `tag 234`), answered with [`NodeRpcResponse::RecurringMandateList`].
+<a href=#969 id=969 data-nosnippet>969</a>    </span>GetRecurringMandates {
+<a href=#970 id=970 data-nosnippet>970</a>        address: Address,
+<a href=#971 id=971 data-nosnippet>971</a>    },
+<a href=#972 id=972 data-nosnippet>972</a>    <span class="doccomment">/// Reads the sealed work-per-credit EMA rate and latest epoch totals (read-only,
+<a href=#973 id=973 data-nosnippet>973</a>    /// `CLAIM-SAFE-06`, `tag 235`), answered with [`NodeRpcResponse::WorkCreditRate`].
+<a href=#974 id=974 data-nosnippet>974</a>    </span>GetWorkCreditRate,
+<a href=#975 id=975 data-nosnippet>975</a>    <span class="doccomment">/// Reads the active epoch's versioned state commitment envelope (read-only, `CLAIM-SAFE-14`,
+<a href=#976 id=976 data-nosnippet>976</a>    /// `tag 236`), answered with [`NodeRpcResponse::StateCommitmentInfo`].
+<a href=#977 id=977 data-nosnippet>977</a>    </span>GetStateCommitment,
+<a href=#978 id=978 data-nosnippet>978</a>    <span class="doccomment">/// Reads the active epoch's elastic fee market lane floors (read-only, `CLAIM-SAFE-05`,
+<a href=#979 id=979 data-nosnippet>979</a>    /// `tag 237`), answered with [`NodeRpcResponse::FeeMarketInfo`].
+<a href=#980 id=980 data-nosnippet>980</a>    </span>GetFeeMarket,
+<a href=#981 id=981 data-nosnippet>981</a>    <span class="doccomment">/// Reads published signed transport locator records for `node` or all known peers (read-only,
+<a href=#982 id=982 data-nosnippet>982</a>    /// `CLAIM-SAFE-07b`, `tag 238`), answered with [`NodeRpcResponse::TransportLocators`].
+<a href=#983 id=983 data-nosnippet>983</a>    </span>GetTransportLocators {
+<a href=#984 id=984 data-nosnippet>984</a>        node: <span class="prelude-ty">Option</span>&lt;Address&gt;,
+<a href=#985 id=985 data-nosnippet>985</a>    },
+<a href=#986 id=986 data-nosnippet>986</a>    <span class="doccomment">/// Submits a cross-zone locality bridge burn/claim commitment (mutation/admin,
+<a href=#987 id=987 data-nosnippet>987</a>    /// `CLAIM-SAFE-07b`, `tag 239`), answered with [`NodeRpcResponse::LocalityBridgeStatus`].
+<a href=#988 id=988 data-nosnippet>988</a>    </span>SubmitLocalityBridgeCommit {
+<a href=#989 id=989 data-nosnippet>989</a>        source_zone_id: u32,
+<a href=#990 id=990 data-nosnippet>990</a>        target_zone_id: u32,
+<a href=#991 id=991 data-nosnippet>991</a>        source_epoch: EpochId,
+<a href=#992 id=992 data-nosnippet>992</a>        burned_on_source: Amount,
+<a href=#993 id=993 data-nosnippet>993</a>        claimable_on_target: Amount,
+<a href=#994 id=994 data-nosnippet>994</a>        stark_state_root: Hash32,
+<a href=#995 id=995 data-nosnippet>995</a>        target_locator_bytes: Vec&lt;u8&gt;,
+<a href=#996 id=996 data-nosnippet>996</a>    },
+<a href=#997 id=997 data-nosnippet>997</a>    <span class="doccomment">/// Queries delivery status of a locality bridge commitment by its nullifier (read-only,
+<a href=#998 id=998 data-nosnippet>998</a>    /// `CLAIM-SAFE-07b`, `tag 240`), answered with [`NodeRpcResponse::LocalityBridgeStatus`].
+<a href=#999 id=999 data-nosnippet>999</a>    </span>GetLocalityBridgeStatus {
+<a href=#1000 id=1000 data-nosnippet>1000</a>        nullifier: Hash32,
+<a href=#1001 id=1001 data-nosnippet>1001</a>    },
+<a href=#1002 id=1002 data-nosnippet>1002</a>    <span class="doccomment">/// Announces a canonical V3 unlinkable [`xcr_crypto::StealthOutput`] (with PQ view tag, PQ
+<a href=#1003 id=1003 data-nosnippet>1003</a>    /// Carrot Janus tag, and optional OVK receipt) plus optional sealed memo (`tag 241`), answered
+<a href=#1004 id=1004 data-nosnippet>1004</a>    /// with [`NodeRpcResponse::AckStealthAnnounce`].
+<a href=#1005 id=1005 data-nosnippet>1005</a>    </span>AnnounceStealthOutputV3 {
+<a href=#1006 id=1006 data-nosnippet>1006</a>        <span class="doccomment">/// Canonical V3 `StealthOutput::to_bytes()` payload (`STEALTH_OUTPUT_MIN_BYTES..=MAX_STEALTH_OUTPUT_V3_BYTES`).
+<a href=#1007 id=1007 data-nosnippet>1007</a>        </span>output_bytes: Vec&lt;u8&gt;,
+<a href=#1008 id=1008 data-nosnippet>1008</a>        <span class="doccomment">/// Optional AEAD-sealed memo (`0..=MAX_STEALTH_MEMO_V3_BYTES`).
+<a href=#1009 id=1009 data-nosnippet>1009</a>        </span>encrypted_memo: Vec&lt;u8&gt;,
+<a href=#1010 id=1010 data-nosnippet>1010</a>    },
+<a href=#1011 id=1011 data-nosnippet>1011</a>    <span class="doccomment">/// Sweeps a V3 unlinkable stealth output into `claimant_account` using a canonical
+<a href=#1012 id=1012 data-nosnippet>1012</a>    /// [`xcr_crypto::StealthClaim`] witness without revealing any static `spend_pub` or
+<a href=#1013 id=1013 data-nosnippet>1013</a>    /// `stealth_tweak` (`tag 242`), answered with [`NodeRpcResponse::StealthClaimReceipt`].
+<a href=#1014 id=1014 data-nosnippet>1014</a>    </span>ClaimStealthUtxoV3 {
+<a href=#1015 id=1015 data-nosnippet>1015</a>        one_time_address: Address,
+<a href=#1016 id=1016 data-nosnippet>1016</a>        claimant_account: Address,
+<a href=#1017 id=1017 data-nosnippet>1017</a>        claimant_pubkey: PublicKey,
+<a href=#1018 id=1018 data-nosnippet>1018</a>        <span class="doccomment">/// Canonical V3 `StealthClaim::to_bytes()` payload (unlinkable `2,305` B or explicit hybrid).
+<a href=#1019 id=1019 data-nosnippet>1019</a>        </span>claim_bytes: Vec&lt;u8&gt;,
+<a href=#1020 id=1020 data-nosnippet>1020</a>    },
+<a href=#1021 id=1021 data-nosnippet>1021</a>    <span class="doccomment">/// Lists the first page of unclaimed V3 stealth outputs (`tag 243`), answered with
+<a href=#1022 id=1022 data-nosnippet>1022</a>    /// [`NodeRpcResponse::StealthOutputsV3`].
+<a href=#1023 id=1023 data-nosnippet>1023</a>    </span>GetStealthOutputsV3,
+<a href=#1024 id=1024 data-nosnippet>1024</a>    <span class="doccomment">/// Lists the next page of unclaimed V3 stealth outputs strictly after `after` in address
+<a href=#1025 id=1025 data-nosnippet>1025</a>    /// order (`tag 244`), answered with [`NodeRpcResponse::StealthOutputsV3`].
+<a href=#1026 id=1026 data-nosnippet>1026</a>    </span>GetStealthOutputsV3After {
+<a href=#1027 id=1027 data-nosnippet>1027</a>        after: Address,
+<a href=#1028 id=1028 data-nosnippet>1028</a>    },
+<a href=#1029 id=1029 data-nosnippet>1029</a>    <span class="doccomment">/// Lists up to `limit` compact 35-byte shielded scan headers starting at `start_index`,
+<a href=#1030 id=1030 data-nosnippet>1030</a>    /// optionally filtered by `shard_hint` (`tag 245`), answered with
+<a href=#1031 id=1031 data-nosnippet>1031</a>    /// [`NodeRpcResponse::PqPoolCompactHeaders`].
+<a href=#1032 id=1032 data-nosnippet>1032</a>    </span>GetPqPoolCompactHeaders {
+<a href=#1033 id=1033 data-nosnippet>1033</a>        start_index: u64,
+<a href=#1034 id=1034 data-nosnippet>1034</a>        shard_hint: <span class="prelude-ty">Option</span>&lt;u16&gt;,
+<a href=#1035 id=1035 data-nosnippet>1035</a>        limit: u16,
+<a href=#1036 id=1036 data-nosnippet>1036</a>    },
+<a href=#1037 id=1037 data-nosnippet>1037</a>    <span class="doccomment">/// Lists up to `max_items` (clamped to [`MAX_STEALTH_OUTPUTS_SINCE_PER_PAGE`]) unclaimed
+<a href=#1038 id=1038 data-nosnippet>1038</a>    /// stealth outputs in chronological sequence order starting at `from_seq`, optionally filtered
+<a href=#1039 id=1039 data-nosnippet>1039</a>    /// by `view_tag_filter` (`tag 246`), answered with [`NodeRpcResponse::StealthOutputsSince`].
+<a href=#1040 id=1040 data-nosnippet>1040</a>    </span>GetStealthOutputsSince {
+<a href=#1041 id=1041 data-nosnippet>1041</a>        from_seq: u64,
+<a href=#1042 id=1042 data-nosnippet>1042</a>        view_tag_filter: <span class="prelude-ty">Option</span>&lt;u8&gt;,
+<a href=#1043 id=1043 data-nosnippet>1043</a>        max_items: u16,
+<a href=#1044 id=1044 data-nosnippet>1044</a>    },
+<a href=#1045 id=1045 data-nosnippet>1045</a>    <span class="doccomment">/// Requests O(log N) Merkle authentication paths for up to [`MAX_POOL_WITNESS_POSITIONS`]
+<a href=#1046 id=1046 data-nosnippet>1046</a>    /// (`64`) global shielded note positions (`tag 247`, `[S5-E2]`), answered with
+<a href=#1047 id=1047 data-nosnippet>1047</a>    /// [`NodeRpcResponse::PoolWitnesses`]. Eliminates the 173.3 TB first-spend recovery cliff.
+<a href=#1048 id=1048 data-nosnippet>1048</a>    </span>GetPoolWitnesses {
+<a href=#1049 id=1049 data-nosnippet>1049</a>        positions: Vec&lt;u64&gt;,
+<a href=#1050 id=1050 data-nosnippet>1050</a>        era: <span class="prelude-ty">Option</span>&lt;u32&gt;,
+<a href=#1051 id=1051 data-nosnippet>1051</a>    },
+<a href=#1052 id=1052 data-nosnippet>1052</a>    <span class="doccomment">/// Lists up to `limit` compact **16-byte** stealth scan headers starting at `since_seq` with
+<a href=#1053 id=1053 data-nosnippet>1053</a>    /// optional wallet `birthday_epoch` skip hint (`tag 248`, `[S5-E3]`), answered with
+<a href=#1054 id=1054 data-nosnippet>1054</a>    /// [`NodeRpcResponse::StealthHeadersSince`]. Eliminates the 125–200 TB stealth recovery cliff.
+<a href=#1055 id=1055 data-nosnippet>1055</a>    </span>GetStealthHeadersSince {
+<a href=#1056 id=1056 data-nosnippet>1056</a>        since_seq: u64,
+<a href=#1057 id=1057 data-nosnippet>1057</a>        limit: u32,
+<a href=#1058 id=1058 data-nosnippet>1058</a>        birthday_epoch: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#1059 id=1059 data-nosnippet>1059</a>    },
+<a href=#1060 id=1060 data-nosnippet>1060</a>    <span class="doccomment">/// Fetches full [`StealthOutputWire`] announcements ONLY for up to
+<a href=#1061 id=1061 data-nosnippet>1061</a>    /// [`MAX_STEALTH_ANNOUNCEMENTS_BY_SEQ`] (`64`) matching sequence numbers (`tag 249`, `[S5-E3]`),
+<a href=#1062 id=1062 data-nosnippet>1062</a>    /// answered with [`NodeRpcResponse::StealthAnnouncementsBySeq`].
+<a href=#1063 id=1063 data-nosnippet>1063</a>    </span>GetStealthAnnouncementsBySeq {
+<a href=#1064 id=1064 data-nosnippet>1064</a>        seqs: Vec&lt;u64&gt;,
+<a href=#1065 id=1065 data-nosnippet>1065</a>    },
+<a href=#1066 id=1066 data-nosnippet>1066</a>    <span class="doccomment">/// Queries finalized legacy estates indexed directly by `owner` with `u64` pagination
+<a href=#1067 id=1067 data-nosnippet>1067</a>    /// (`tag 250`, `[S5-E4]`), answered with [`NodeRpcResponse::FinalizedLegacyByOwner`].
+<a href=#1068 id=1068 data-nosnippet>1068</a>    /// Eliminates the global 4,096 finalized-estate scan brick.
+<a href=#1069 id=1069 data-nosnippet>1069</a>    </span>GetFinalizedLegacyByOwner {
+<a href=#1070 id=1070 data-nosnippet>1070</a>        owner: Address,
+<a href=#1071 id=1071 data-nosnippet>1071</a>        cursor: u64,
+<a href=#1072 id=1072 data-nosnippet>1072</a>        limit: u32,
+<a href=#1073 id=1073 data-nosnippet>1073</a>    },
+<a href=#1074 id=1074 data-nosnippet>1074</a>    <span class="doccomment">/// Registers an Oblivious Message Retrieval (OMR) detection clue key for encrypted shielded
+<a href=#1075 id=1075 data-nosnippet>1075</a>    /// note detection (`tag 251`, `[S5-E2]`, `[E-07]`), answered with [`NodeRpcResponse::OmrHintAck`].
+<a href=#1076 id=1076 data-nosnippet>1076</a>    </span>SubmitOmrHint {
+<a href=#1077 id=1077 data-nosnippet>1077</a>        hint_id: Hash32,
+<a href=#1078 id=1078 data-nosnippet>1078</a>        clue_key_bytes: Vec&lt;u8&gt;,
+<a href=#1079 id=1079 data-nosnippet>1079</a>        from_epoch: u64,
+<a href=#1080 id=1080 data-nosnippet>1080</a>        max_matches: u16,
+<a href=#1081 id=1081 data-nosnippet>1081</a>        fee: Amount,
+<a href=#1082 id=1082 data-nosnippet>1082</a>    },
+<a href=#1083 id=1083 data-nosnippet>1083</a>    <span class="doccomment">/// Fetches the server-compressed Oblivious Message Retrieval digest for `hint_id` over
+<a href=#1084 id=1084 data-nosnippet>1084</a>    /// `[from_epoch, to_epoch]` (`tag 252`, `[S5-E2]`, `[E-07]`), answered with
+<a href=#1085 id=1085 data-nosnippet>1085</a>    /// [`NodeRpcResponse::OmrDigestResponse`].
+<a href=#1086 id=1086 data-nosnippet>1086</a>    </span>FetchOmrDigest {
+<a href=#1087 id=1087 data-nosnippet>1087</a>        hint_id: Hash32,
+<a href=#1088 id=1088 data-nosnippet>1088</a>        from_epoch: u64,
+<a href=#1089 id=1089 data-nosnippet>1089</a>        to_epoch: u64,
+<a href=#1090 id=1090 data-nosnippet>1090</a>    },
+<a href=#1091 id=1091 data-nosnippet>1091</a>    <span class="doccomment">/// Requests a verified Suite `0x04` recursive `VerifiedEpochCheckpoint` chain proof bridging
+<a href=#1092 id=1092 data-nosnippet>1092</a>    /// `from_epoch` to `to_epoch` (or latest tip when `None`, `tag 253`, `[S5-E6]`), answered with
+<a href=#1093 id=1093 data-nosnippet>1093</a>    /// [`NodeRpcResponse::RecursiveCheckpoint`]. Eliminates the 26–105 TB 1,000-year mobile sync cliff.
+<a href=#1094 id=1094 data-nosnippet>1094</a>    </span>GetRecursiveCheckpoint {
+<a href=#1095 id=1095 data-nosnippet>1095</a>        from_epoch: u64,
+<a href=#1096 id=1096 data-nosnippet>1096</a>        to_epoch: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#1097 id=1097 data-nosnippet>1097</a>    },
+<a href=#1098 id=1098 data-nosnippet>1098</a>    <span class="doccomment">/// Revives an unspent shielded note from a retired archival era into the active shielded pool
+<a href=#1099 id=1099 data-nosnippet>1099</a>    /// (`tag 254`, `[E-05]`), answered with [`NodeRpcResponse::ContractReceipt`] or `ContractPending`.
+<a href=#1100 id=1100 data-nosnippet>1100</a>    </span>SubmitEraMigrationRevival {
+<a href=#1101 id=1101 data-nosnippet>1101</a>        tx_id: Hash32,
+<a href=#1102 id=1102 data-nosnippet>1102</a>        source_era: u32,
+<a href=#1103 id=1103 data-nosnippet>1103</a>        note_position: u64,
+<a href=#1104 id=1104 data-nosnippet>1104</a>        nullifier: Hash32,
+<a href=#1105 id=1105 data-nosnippet>1105</a>        archive_root: Hash32,
+<a href=#1106 id=1106 data-nosnippet>1106</a>        revival_proof_bytes: Vec&lt;u8&gt;,
+<a href=#1107 id=1107 data-nosnippet>1107</a>        new_encrypted_note: Vec&lt;u8&gt;,
+<a href=#1108 id=1108 data-nosnippet>1108</a>        fee: Amount,
+<a href=#1109 id=1109 data-nosnippet>1109</a>    },
+<a href=#1110 id=1110 data-nosnippet>1110</a>    <span class="doccomment">/// Submits a Year-200 Suite `0x03` emergency shielded-pool exit proof (`tag 228`, `[E-06]`),
+<a href=#1111 id=1111 data-nosnippet>1111</a>    /// answered with [`NodeRpcResponse::ContractReceipt`] or `ContractPending`.
+<a href=#1112 id=1112 data-nosnippet>1112</a>    </span>SubmitEmergencyPoolExit {
+<a href=#1113 id=1113 data-nosnippet>1113</a>        tx_id: Hash32,
+<a href=#1114 id=1114 data-nosnippet>1114</a>        proof_suite_id: u8,
+<a href=#1115 id=1115 data-nosnippet>1115</a>        era: u32,
+<a href=#1116 id=1116 data-nosnippet>1116</a>        note_position: u64,
+<a href=#1117 id=1117 data-nosnippet>1117</a>        nullifier: Hash32,
+<a href=#1118 id=1118 data-nosnippet>1118</a>        recipient: Address,
+<a href=#1119 id=1119 data-nosnippet>1119</a>        amount: Amount,
+<a href=#1120 id=1120 data-nosnippet>1120</a>        fee: Amount,
+<a href=#1121 id=1121 data-nosnippet>1121</a>        exit_proof_bytes: Vec&lt;u8&gt;,
+<a href=#1122 id=1122 data-nosnippet>1122</a>    },
+<a href=#1123 id=1123 data-nosnippet>1123</a>}
+<a href=#1124 id=1124 data-nosnippet>1124</a>
+<a href=#1125 id=1125 data-nosnippet>1125</a><span class="doccomment">/// `(mandate_id, payer, payee, max_amount_per_period, period_secs, expires_unix, undo_window_secs, deposit_bond, last_pulled_period, escrowed_pull: (pull_id, amount, pulled_at_unix), closed)`.
+<a href=#1126 id=1126 data-nosnippet>1126</a></span><span class="kw">pub type </span>RecurringMandateWireRecord = (
+<a href=#1127 id=1127 data-nosnippet>1127</a>    Hash32,
+<a href=#1128 id=1128 data-nosnippet>1128</a>    Address,
+<a href=#1129 id=1129 data-nosnippet>1129</a>    Address,
+<a href=#1130 id=1130 data-nosnippet>1130</a>    Amount,
+<a href=#1131 id=1131 data-nosnippet>1131</a>    u64,
+<a href=#1132 id=1132 data-nosnippet>1132</a>    u64,
+<a href=#1133 id=1133 data-nosnippet>1133</a>    u64,
+<a href=#1134 id=1134 data-nosnippet>1134</a>    Amount,
+<a href=#1135 id=1135 data-nosnippet>1135</a>    <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#1136 id=1136 data-nosnippet>1136</a>    <span class="prelude-ty">Option</span>&lt;(Hash32, Amount, u64)&gt;,
+<a href=#1137 id=1137 data-nosnippet>1137</a>    bool,
+<a href=#1138 id=1138 data-nosnippet>1138</a>);
+<a href=#1139 id=1139 data-nosnippet>1139</a>
+<a href=#1140 id=1140 data-nosnippet>1140</a><span class="doccomment">/// `(send_id, sender, recipient, amount, cancel_until_unix)` of a pending cancellable send.
+<a href=#1141 id=1141 data-nosnippet>1141</a></span><span class="kw">pub type </span>CancellableSendWireRecord = (Hash32, Address, Address, Amount, u64);
+<a href=#1142 id=1142 data-nosnippet>1142</a>
+<a href=#1143 id=1143 data-nosnippet>1143</a><span class="doccomment">/// Request tags that are retired and never reused (`docs/UPGRADES.md` §8), so any old client's
+<a href=#1144 id=1144 data-nosnippet>1144</a>/// request is refused on decode:
+<a href=#1145 id=1145 data-nosnippet>1145</a>/// - `7` `UnlockMainnetGenesis` (replaced by `190` `UnlockGenesisWithHeaders`)
+<a href=#1146 id=1146 data-nosnippet>1146</a>/// - `50` `ShieldDeposit`, `51` `ShieldRingTransfer`, `52` `GetShieldedNotes` (original RingCT pool)
+<a href=#1147 id=1147 data-nosnippet>1147</a>/// - `160` `GetMiningJob`, `161` `SubmitEarnOnlyShare` (retired phone mining)
+<a href=#1148 id=1148 data-nosnippet>1148</a>/// - `186` `BeginLegacyClaim`, `188` `FinalizeLegacyDistribution`, `189` `GetLegacyStatus` (XCR-12)
+<a href=#1149 id=1149 data-nosnippet>1149</a></span><span class="kw">pub const </span>RETIRED_REQUEST_TAGS: [u8; <span class="number">9</span>] = [<span class="number">7</span>, <span class="number">50</span>, <span class="number">51</span>, <span class="number">52</span>, <span class="number">160</span>, <span class="number">161</span>, <span class="number">186</span>, <span class="number">188</span>, <span class="number">189</span>];
+<a href=#1150 id=1150 data-nosnippet>1150</a><span class="doccomment">/// Response tags that are retired and never reused: `24` `ShieldedPoolSnapshot`, `95` `MiningJob`.
+<a href=#1151 id=1151 data-nosnippet>1151</a></span><span class="kw">pub const </span>RETIRED_RESPONSE_TAGS: [u8; <span class="number">2</span>] = [<span class="number">24</span>, <span class="number">95</span>];
+<a href=#1152 id=1152 data-nosnippet>1152</a>
+<a href=#1153 id=1153 data-nosnippet>1153</a><span class="doccomment">/// `(asset_id, ticker, reserve_xcr, reserve_asset, total_lp_shares)`.
+<a href=#1154 id=1154 data-nosnippet>1154</a></span><span class="kw">pub type </span>LiquidityPoolWireRecord = (Hash32, String, Amount, u64, u64);
+<a href=#1155 id=1155 data-nosnippet>1155</a>
+<a href=#1156 id=1156 data-nosnippet>1156</a><span class="doccomment">/// `(feed_id, median_micros, reporter_count, latest_timestamp_unix)`.
+<a href=#1157 id=1157 data-nosnippet>1157</a></span><span class="kw">pub type </span>PriceFeedWireRecord = (String, u64, u32, u64);
+<a href=#1158 id=1158 data-nosnippet>1158</a>
+<a href=#1159 id=1159 data-nosnippet>1159</a><span class="doccomment">/// `(order_id, maker, asset_id, is_sell_asset, remaining_units, price_bits_per_unit, escrowed_xcr)`.
+<a href=#1160 id=1160 data-nosnippet>1160</a></span><span class="kw">pub type </span>OrderWireRecord = (Hash32, Address, Hash32, bool, u64, u128, Amount);
+<a href=#1161 id=1161 data-nosnippet>1161</a>
+<a href=#1162 id=1162 data-nosnippet>1162</a><span class="doccomment">/// `(deed_id, issuer, owner, collection, title, content_hash)`.
+<a href=#1163 id=1163 data-nosnippet>1163</a></span><span class="kw">pub type </span>DeedWireRecord = (Hash32, Address, Address, String, String, Hash32);
+<a href=#1164 id=1164 data-nosnippet>1164</a>
+<a href=#1165 id=1165 data-nosnippet>1165</a><span class="doccomment">/// `(endorsement_id, endorser, subject, schema, claim_commitment, expiry_unix, revoked)`.
+<a href=#1166 id=1166 data-nosnippet>1166</a></span><span class="kw">pub type </span>EndorsementWireRecord = (Hash32, Address, Address, String, Hash32, u64, bool);
+<a href=#1167 id=1167 data-nosnippet>1167</a>
+<a href=#1168 id=1168 data-nosnippet>1168</a><span class="doccomment">/// `(poll_id, title, param_key, param_value, yes_bits, no_bits, abstain_bits, deadline_unix)`.
+<a href=#1169 id=1169 data-nosnippet>1169</a></span><span class="kw">pub type </span>PollWireRecord = (Hash32, String, String, u64, u128, u128, u128, u64);
+<a href=#1170 id=1170 data-nosnippet>1170</a>
+<a href=#1171 id=1171 data-nosnippet>1171</a><span class="doccomment">/// `(asset_id, ticker, total_supply, decimals, owner_balance)`.
+<a href=#1172 id=1172 data-nosnippet>1172</a></span><span class="kw">pub type </span>AssetWireRecord = (Hash32, String, u64, u8, u64);
+<a href=#1173 id=1173 data-nosnippet>1173</a>
+<a href=#1174 id=1174 data-nosnippet>1174</a><span class="doccomment">/// `(group_pledge_id, title, total_pledged, goal_amount, deadline_unix, status)`.
+<a href=#1175 id=1175 data-nosnippet>1175</a></span><span class="kw">pub type </span>GroupPledgeWireRecord = (Hash32, String, Amount, Amount, u64, u8);
+<a href=#1176 id=1176 data-nosnippet>1176</a>
+<a href=#1177 id=1177 data-nosnippet>1177</a><span class="doccomment">/// Wire tuple for an HTLC record: `(escrow_id, sender, recipient, amount, hashlock, expiry_unix, status, revealed_preimage)`.
+<a href=#1178 id=1178 data-nosnippet>1178</a></span><span class="kw">pub type </span>HtlcWireRecord = (
+<a href=#1179 id=1179 data-nosnippet>1179</a>    Hash32,
+<a href=#1180 id=1180 data-nosnippet>1180</a>    Address,
+<a href=#1181 id=1181 data-nosnippet>1181</a>    Address,
+<a href=#1182 id=1182 data-nosnippet>1182</a>    Amount,
+<a href=#1183 id=1183 data-nosnippet>1183</a>    Hash32,
+<a href=#1184 id=1184 data-nosnippet>1184</a>    u64,
+<a href=#1185 id=1185 data-nosnippet>1185</a>    u8,
+<a href=#1186 id=1186 data-nosnippet>1186</a>    <span class="prelude-ty">Option</span>&lt;[u8; <span class="number">32</span>]&gt;,
+<a href=#1187 id=1187 data-nosnippet>1187</a>);
+<a href=#1188 id=1188 data-nosnippet>1188</a>
+<a href=#1189 id=1189 data-nosnippet>1189</a><span class="doccomment">/// Wire tuple for a PayChan record: `(channel_id, payer, payer_pubkey, payee, deposit, expiry_unix, closed, settled_amount)`.
+<a href=#1190 id=1190 data-nosnippet>1190</a></span><span class="kw">pub type </span>PayChanWireRecord = (
+<a href=#1191 id=1191 data-nosnippet>1191</a>    Hash32,
+<a href=#1192 id=1192 data-nosnippet>1192</a>    Address,
+<a href=#1193 id=1193 data-nosnippet>1193</a>    PublicKey,
+<a href=#1194 id=1194 data-nosnippet>1194</a>    Address,
+<a href=#1195 id=1195 data-nosnippet>1195</a>    Amount,
+<a href=#1196 id=1196 data-nosnippet>1196</a>    u64,
+<a href=#1197 id=1197 data-nosnippet>1197</a>    bool,
+<a href=#1198 id=1198 data-nosnippet>1198</a>    Amount,
+<a href=#1199 id=1199 data-nosnippet>1199</a>);
+<a href=#1200 id=1200 data-nosnippet>1200</a>
+<a href=#1201 id=1201 data-nosnippet>1201</a><span class="doccomment">/// V2 stealth output record carrying `(one_time_address, amount, ephemeral_pub, view_tag, encrypted_memo, kem_ciphertext)`.
+<a href=#1202 id=1202 data-nosnippet>1202</a>/// Stealth output record `(one_time_address, amount, ephemeral_pub, view_tag, kem_ciphertext)`.
+<a href=#1203 id=1203 data-nosnippet>1203</a></span><span class="kw">pub type </span>StealthOutputRecord = (Address, Amount, [u8; <span class="number">32</span>], u8, Vec&lt;u8&gt;);
+<a href=#1204 id=1204 data-nosnippet>1204</a>
+<a href=#1205 id=1205 data-nosnippet>1205</a><span class="kw">pub type </span>StealthOutputRecordV2 = (Address, Amount, [u8; <span class="number">32</span>], u8, Vec&lt;u8&gt;, Vec&lt;u8&gt;);
+<a href=#1206 id=1206 data-nosnippet>1206</a>
+<a href=#1207 id=1207 data-nosnippet>1207</a><span class="doccomment">/// V3 stealth output record carrying
+<a href=#1208 id=1208 data-nosnippet>1208</a>/// `(one_time_address, amount, ephemeral_pub, view_tag, encrypted_memo, kem_ciphertext, janus_tag, out_ciphertext)`.
+<a href=#1209 id=1209 data-nosnippet>1209</a></span><span class="kw">pub type </span>StealthOutputRecordV3 = (
+<a href=#1210 id=1210 data-nosnippet>1210</a>    Address,
+<a href=#1211 id=1211 data-nosnippet>1211</a>    Amount,
+<a href=#1212 id=1212 data-nosnippet>1212</a>    [u8; <span class="number">32</span>],
+<a href=#1213 id=1213 data-nosnippet>1213</a>    u8,
+<a href=#1214 id=1214 data-nosnippet>1214</a>    Vec&lt;u8&gt;,
+<a href=#1215 id=1215 data-nosnippet>1215</a>    Vec&lt;u8&gt;,
+<a href=#1216 id=1216 data-nosnippet>1216</a>    [u8; <span class="number">16</span>],
+<a href=#1217 id=1217 data-nosnippet>1217</a>    Vec&lt;u8&gt;,
+<a href=#1218 id=1218 data-nosnippet>1218</a>);
+<a href=#1219 id=1219 data-nosnippet>1219</a>
+<a href=#1220 id=1220 data-nosnippet>1220</a><span class="doccomment">/// Canonical stealth output wire item used by chronological sequence-indexed pagination
+<a href=#1221 id=1221 data-nosnippet>1221</a>/// ([`NodeRpcResponse::StealthOutputsSince`]): identical to [`StealthOutputRecordV3`].
+<a href=#1222 id=1222 data-nosnippet>1222</a></span><span class="kw">pub type </span>StealthOutputWire = StealthOutputRecordV3;
+<a href=#1223 id=1223 data-nosnippet>1223</a>
+<a href=#1224 id=1224 data-nosnippet>1224</a><span class="doccomment">/// One O(log N) Merkle authentication path `(position, leaf_commitment, siblings)` returned in
+<a href=#1225 id=1225 data-nosnippet>1225</a>/// [`NodeRpcResponse::PoolWitnesses`] (`[S5-E2]`).
+<a href=#1226 id=1226 data-nosnippet>1226</a></span><span class="kw">pub type </span>PoolWitnessWire = (u64, Hash32, Vec&lt;Hash32&gt;);
+<a href=#1227 id=1227 data-nosnippet>1227</a>
+<a href=#1228 id=1228 data-nosnippet>1228</a><span class="doccomment">/// Compact **16-byte** stealth scan header (`seq || view_tag || pq_view_tag || epoch_hint ||
+<a href=#1229 id=1229 data-nosnippet>1229</a>/// short_digest`) returned in [`NodeRpcResponse::StealthHeadersSince`] (`[S5-E3]`).
+<a href=#1230 id=1230 data-nosnippet>1230</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+<a href=#1231 id=1231 data-nosnippet>1231</a></span><span class="kw">pub struct </span>CompactStealthHeaderWire {
+<a href=#1232 id=1232 data-nosnippet>1232</a>    <span class="kw">pub </span>seq: u64,
+<a href=#1233 id=1233 data-nosnippet>1233</a>    <span class="kw">pub </span>view_tag: u8,
+<a href=#1234 id=1234 data-nosnippet>1234</a>    <span class="kw">pub </span>pq_view_tag: u8,
+<a href=#1235 id=1235 data-nosnippet>1235</a>    <span class="kw">pub </span>epoch_hint: u32,
+<a href=#1236 id=1236 data-nosnippet>1236</a>    <span class="kw">pub </span>short_digest: [u8; <span class="number">2</span>],
+<a href=#1237 id=1237 data-nosnippet>1237</a>}
+<a href=#1238 id=1238 data-nosnippet>1238</a>
+<a href=#1239 id=1239 data-nosnippet>1239</a><span class="kw">impl </span>CompactStealthHeaderWire {
+<a href=#1240 id=1240 data-nosnippet>1240</a>    <span class="doccomment">/// Exact canonical wire byte length (`16` bytes).
+<a href=#1241 id=1241 data-nosnippet>1241</a>    </span><span class="kw">pub const </span>ENCODED_LEN: usize = COMPACT_STEALTH_HEADER_BYTES;
+<a href=#1242 id=1242 data-nosnippet>1242</a>}
+<a href=#1243 id=1243 data-nosnippet>1243</a>
+<a href=#1244 id=1244 data-nosnippet>1244</a><span class="doccomment">/// Responses returned by `xcr-headless-node daemon` in 1 UDP round-trip.
+<a href=#1245 id=1245 data-nosnippet>1245</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#1246 id=1246 data-nosnippet>1246</a></span><span class="kw">pub enum </span>NodeRpcResponse {
+<a href=#1247 id=1247 data-nosnippet>1247</a>    Status {
+<a href=#1248 id=1248 data-nosnippet>1248</a>        epoch: EpochId,
+<a href=#1249 id=1249 data-nosnippet>1249</a>        circulating_supply: Amount,
+<a href=#1250 id=1250 data-nosnippet>1250</a>        total_burned: Amount,
+<a href=#1251 id=1251 data-nosnippet>1251</a>        finalized_tx_count: u64,
+<a href=#1252 id=1252 data-nosnippet>1252</a>        state_root: Hash32,
+<a href=#1253 id=1253 data-nosnippet>1253</a>        validator_address: Address,
+<a href=#1254 id=1254 data-nosnippet>1254</a>    },
+<a href=#1255 id=1255 data-nosnippet>1255</a>    AccountInfo {
+<a href=#1256 id=1256 data-nosnippet>1256</a>        found: bool,
+<a href=#1257 id=1257 data-nosnippet>1257</a>        balance: Amount,
+<a href=#1258 id=1258 data-nosnippet>1258</a>        nonce: u64,
+<a href=#1259 id=1259 data-nosnippet>1259</a>        daily_limit: Amount,
+<a href=#1260 id=1260 data-nosnippet>1260</a>    },
+<a href=#1261 id=1261 data-nosnippet>1261</a>    FastPayReceipt {
+<a href=#1262 id=1262 data-nosnippet>1262</a>        accepted: bool,
+<a href=#1263 id=1263 data-nosnippet>1263</a>        tx_id: Hash32,
+<a href=#1264 id=1264 data-nosnippet>1264</a>        finality_latency_ms: u16,
+<a href=#1265 id=1265 data-nosnippet>1265</a>        fee_worker: Amount,
+<a href=#1266 id=1266 data-nosnippet>1266</a>        fee_burned: Amount,
+<a href=#1267 id=1267 data-nosnippet>1267</a>        new_state_root: Hash32,
+<a href=#1268 id=1268 data-nosnippet>1268</a>        message: String,
+<a href=#1269 id=1269 data-nosnippet>1269</a>    },
+<a href=#1270 id=1270 data-nosnippet>1270</a>    <span class="doccomment">/// An Account's leaf in the node's light-client state tree, with its proof. The leaf holds the
+<a href=#1271 id=1271 data-nosnippet>1271</a>    /// Account's daily limit, what it has spent and the day it was spent on, so a wallet checks
+<a href=#1272 id=1272 data-nosnippet>1272</a>    /// those too (`xcr_state::StateLeaf`).
+<a href=#1273 id=1273 data-nosnippet>1273</a>    </span>LightAccountProof {
+<a href=#1274 id=1274 data-nosnippet>1274</a>        found: bool,
+<a href=#1275 id=1275 data-nosnippet>1275</a>        authenticated_root: Hash32,
+<a href=#1276 id=1276 data-nosnippet>1276</a>        balance: Amount,
+<a href=#1277 id=1277 data-nosnippet>1277</a>        nonce: u64,
+<a href=#1278 id=1278 data-nosnippet>1278</a>        daily_limit: Amount,
+<a href=#1279 id=1279 data-nosnippet>1279</a>        daily_spent: Amount,
+<a href=#1280 id=1280 data-nosnippet>1280</a>        current_day: u64,
+<a href=#1281 id=1281 data-nosnippet>1281</a>        <span class="doccomment">/// Account `aux_commitment` / key-record commitment (`Hash32::ZERO` if none).
+<a href=#1282 id=1282 data-nosnippet>1282</a>        </span>key_record_commitment: Hash32,
+<a href=#1283 id=1283 data-nosnippet>1283</a>        <span class="doccomment">/// Account's active signing public key (committed inside `xcr_state::StateLeaf`).
+<a href=#1284 id=1284 data-nosnippet>1284</a>        </span>public_key: PublicKey,
+<a href=#1285 id=1285 data-nosnippet>1285</a>        <span class="doccomment">/// Epoch the account was last touched (committed inside `xcr_state::StateLeaf`).
+<a href=#1286 id=1286 data-nosnippet>1286</a>        </span>last_touched_epoch: EpochId,
+<a href=#1287 id=1287 data-nosnippet>1287</a>        inclusion_proof_bytes: Vec&lt;u8&gt;,
+<a href=#1288 id=1288 data-nosnippet>1288</a>    },
+<a href=#1289 id=1289 data-nosnippet>1289</a>    AckShutdown,
+<a href=#1290 id=1290 data-nosnippet>1290</a>    Error(String),
+<a href=#1291 id=1291 data-nosnippet>1291</a>    GenesisUnlocked {
+<a href=#1292 id=1292 data-nosnippet>1292</a>        unlocked: bool,
+<a href=#1293 id=1293 data-nosnippet>1293</a>        active_epoch: EpochId,
+<a href=#1294 id=1294 data-nosnippet>1294</a>        epoch0_seed: Hash32,
+<a href=#1295 id=1295 data-nosnippet>1295</a>        message: String,
+<a href=#1296 id=1296 data-nosnippet>1296</a>    },
+<a href=#1297 id=1297 data-nosnippet>1297</a>    AckStealthAnnounce,
+<a href=#1298 id=1298 data-nosnippet>1298</a>    StealthOutputs {
+<a href=#1299 id=1299 data-nosnippet>1299</a>        outputs: Vec&lt;StealthOutputRecord&gt;,
+<a href=#1300 id=1300 data-nosnippet>1300</a>    },
+<a href=#1301 id=1301 data-nosnippet>1301</a>    StealthClaimReceipt {
+<a href=#1302 id=1302 data-nosnippet>1302</a>        accepted: bool,
+<a href=#1303 id=1303 data-nosnippet>1303</a>        claimed_amount: Amount,
+<a href=#1304 id=1304 data-nosnippet>1304</a>        fee_burned: Amount,
+<a href=#1305 id=1305 data-nosnippet>1305</a>        new_account_balance: Amount,
+<a href=#1306 id=1306 data-nosnippet>1306</a>        new_state_root: Hash32,
+<a href=#1307 id=1307 data-nosnippet>1307</a>        message: String,
+<a href=#1308 id=1308 data-nosnippet>1308</a>    },
+<a href=#1309 id=1309 data-nosnippet>1309</a>    NetworkTelemetry {
+<a href=#1310 id=1310 data-nosnippet>1310</a>        epoch: EpochId,
+<a href=#1311 id=1311 data-nosnippet>1311</a>        circulating_supply: Amount,
+<a href=#1312 id=1312 data-nosnippet>1312</a>        total_burned: Amount,
+<a href=#1313 id=1313 data-nosnippet>1313</a>        finalized_tx_count: u64,
+<a href=#1314 id=1314 data-nosnippet>1314</a>        state_root: Hash32,
+<a href=#1315 id=1315 data-nosnippet>1315</a>        validator_address: Address,
+<a href=#1316 id=1316 data-nosnippet>1316</a>        <span class="doccomment">/// Distinct peers heard from in the last few minutes.
+<a href=#1317 id=1317 data-nosnippet>1317</a>        </span>connected_peers: u32,
+<a href=#1318 id=1318 data-nosnippet>1318</a>        active_miners: u32,
+<a href=#1319 id=1319 data-nosnippet>1319</a>        <span class="doccomment">/// Distinct peers heard from in the last 24 hours. Older nodes don't send it; it then
+<a href=#1320 id=1320 data-nosnippet>1320</a>        /// decodes as `connected_peers`.
+<a href=#1321 id=1321 data-nosnippet>1321</a>        </span>peers_seen_24h: u32,
+<a href=#1322 id=1322 data-nosnippet>1322</a>    },
+<a href=#1323 id=1323 data-nosnippet>1323</a>    StealthOutputsV2 {
+<a href=#1324 id=1324 data-nosnippet>1324</a>        outputs: Vec&lt;StealthOutputRecordV2&gt;,
+<a href=#1325 id=1325 data-nosnippet>1325</a>    },
+<a href=#1326 id=1326 data-nosnippet>1326</a>    <span class="doccomment">/// The short-code id a stealth address was published under.
+<a href=#1327 id=1327 data-nosnippet>1327</a>    </span>StealthAddressPublished {
+<a href=#1328 id=1328 data-nosnippet>1328</a>        id: Hash32,
+<a href=#1329 id=1329 data-nosnippet>1329</a>    },
+<a href=#1330 id=1330 data-nosnippet>1330</a>    <span class="doccomment">/// A stealth address lookup: the full address, or empty if this node doesn't have it (yet).
+<a href=#1331 id=1331 data-nosnippet>1331</a>    </span>StealthAddressLookup {
+<a href=#1332 id=1332 data-nosnippet>1332</a>        id: Hash32,
+<a href=#1333 id=1333 data-nosnippet>1333</a>        meta_bytes: Vec&lt;u8&gt;,
+<a href=#1334 id=1334 data-nosnippet>1334</a>    },
+<a href=#1335 id=1335 data-nosnippet>1335</a>    <span class="doccomment">/// One page of the quantum-safe pool's encrypted notes, with the pool's current state.
+<a href=#1336 id=1336 data-nosnippet>1336</a>    </span>PqPoolNotes {
+<a href=#1337 id=1337 data-nosnippet>1337</a>        total_notes: u64,
+<a href=#1338 id=1338 data-nosnippet>1338</a>        start_index: u64,
+<a href=#1339 id=1339 data-nosnippet>1339</a>        pool_balance: Amount,
+<a href=#1340 id=1340 data-nosnippet>1340</a>        root: [u8; <span class="number">32</span>],
+<a href=#1341 id=1341 data-nosnippet>1341</a>        notes: Vec&lt;Vec&lt;u8&gt;&gt;,
+<a href=#1342 id=1342 data-nosnippet>1342</a>    },
+<a href=#1343 id=1343 data-nosnippet>1343</a>    <span class="doccomment">/// For each queried nullifier, whether it is spent.
+<a href=#1344 id=1344 data-nosnippet>1344</a>    </span>PqNullifierStatus {
+<a href=#1345 id=1345 data-nosnippet>1345</a>        spent: Vec&lt;bool&gt;,
+<a href=#1346 id=1346 data-nosnippet>1346</a>    },
+<a href=#1347 id=1347 data-nosnippet>1347</a>    <span class="doccomment">/// Where a pool spend stands: `state` is one of the `POOL_SPEND_*` values. For a final or
+<a href=#1348 id=1348 data-nosnippet>1348</a>    /// settled spend, `epoch` is the epoch its certificate (or the seal that applied it) belongs
+<a href=#1349 id=1349 data-nosnippet>1349</a>    /// to and `notes` are its encrypted outputs, which the recipient decrypts with its incoming
+<a href=#1350 id=1350 data-nosnippet>1350</a>    /// viewing key.
+<a href=#1351 id=1351 data-nosnippet>1351</a>    </span>PoolSpendStatus {
+<a href=#1352 id=1352 data-nosnippet>1352</a>        tx_id: Hash32,
+<a href=#1353 id=1353 data-nosnippet>1353</a>        state: u8,
+<a href=#1354 id=1354 data-nosnippet>1354</a>        epoch: u64,
+<a href=#1355 id=1355 data-nosnippet>1355</a>        notes: Vec&lt;Vec&lt;u8&gt;&gt;,
+<a href=#1356 id=1356 data-nosnippet>1356</a>    },
+<a href=#1357 id=1357 data-nosnippet>1357</a>    InspectResult {
+<a href=#1358 id=1358 data-nosnippet>1358</a>        kind: u8,
+<a href=#1359 id=1359 data-nosnippet>1359</a>        target_hex: String,
+<a href=#1360 id=1360 data-nosnippet>1360</a>        address: Address,
+<a href=#1361 id=1361 data-nosnippet>1361</a>        balance: Amount,
+<a href=#1362 id=1362 data-nosnippet>1362</a>        nonce: u64,
+<a href=#1363 id=1363 data-nosnippet>1363</a>        daily_limit: Amount,
+<a href=#1364 id=1364 data-nosnippet>1364</a>        daily_spent: Amount,
+<a href=#1365 id=1365 data-nosnippet>1365</a>        current_day: u64,
+<a href=#1366 id=1366 data-nosnippet>1366</a>        key_record_commitment: Hash32,
+<a href=#1367 id=1367 data-nosnippet>1367</a>        public_key: PublicKey,
+<a href=#1368 id=1368 data-nosnippet>1368</a>        last_touched_epoch: EpochId,
+<a href=#1369 id=1369 data-nosnippet>1369</a>        epoch: EpochId,
+<a href=#1370 id=1370 data-nosnippet>1370</a>        authenticated_root: Hash32,
+<a href=#1371 id=1371 data-nosnippet>1371</a>        inclusion_proof_bytes: Vec&lt;u8&gt;,
+<a href=#1372 id=1372 data-nosnippet>1372</a>    },
+<a href=#1373 id=1373 data-nosnippet>1373</a>    ContractReceipt {
+<a href=#1374 id=1374 data-nosnippet>1374</a>        accepted: bool,
+<a href=#1375 id=1375 data-nosnippet>1375</a>        contract_id: Hash32,
+<a href=#1376 id=1376 data-nosnippet>1376</a>        amount: Amount,
+<a href=#1377 id=1377 data-nosnippet>1377</a>        new_state_root: Hash32,
+<a href=#1378 id=1378 data-nosnippet>1378</a>        message: String,
+<a href=#1379 id=1379 data-nosnippet>1379</a>    },
+<a href=#1380 id=1380 data-nosnippet>1380</a>    HtlcList {
+<a href=#1381 id=1381 data-nosnippet>1381</a>        escrows: Vec&lt;HtlcWireRecord&gt;,
+<a href=#1382 id=1382 data-nosnippet>1382</a>    },
+<a href=#1383 id=1383 data-nosnippet>1383</a>    PayChannelList {
+<a href=#1384 id=1384 data-nosnippet>1384</a>        channels: Vec&lt;PayChanWireRecord&gt;,
+<a href=#1385 id=1385 data-nosnippet>1385</a>    },
+<a href=#1386 id=1386 data-nosnippet>1386</a>    SwapOfferList {
+<a href=#1387 id=1387 data-nosnippet>1387</a>        offers: Vec&lt;Vec&lt;u8&gt;&gt;,
+<a href=#1388 id=1388 data-nosnippet>1388</a>    },
+<a href=#1389 id=1389 data-nosnippet>1389</a>    AssetPortfolio {
+<a href=#1390 id=1390 data-nosnippet>1390</a>        assets: Vec&lt;AssetWireRecord&gt;,
+<a href=#1391 id=1391 data-nosnippet>1391</a>    },
+<a href=#1392 id=1392 data-nosnippet>1392</a>    SupplyAndContractsSummary {
+<a href=#1393 id=1393 data-nosnippet>1393</a>        accounts_total: Amount,
+<a href=#1394 id=1394 data-nosnippet>1394</a>        stealth_utxos_total: Amount,
+<a href=#1395 id=1395 data-nosnippet>1395</a>        locked_contracts_total: Amount,
+<a href=#1396 id=1396 data-nosnippet>1396</a>        circulating_supply: Amount,
+<a href=#1397 id=1397 data-nosnippet>1397</a>        total_burned: Amount,
+<a href=#1398 id=1398 data-nosnippet>1398</a>        delta_conserved: bool,
+<a href=#1399 id=1399 data-nosnippet>1399</a>        open_script_vaults: u64,
+<a href=#1400 id=1400 data-nosnippet>1400</a>        group_pledges: Vec&lt;GroupPledgeWireRecord&gt;,
+<a href=#1401 id=1401 data-nosnippet>1401</a>    },
+<a href=#1402 id=1402 data-nosnippet>1402</a>    OrderBookSnapshot {
+<a href=#1403 id=1403 data-nosnippet>1403</a>        orders: Vec&lt;OrderWireRecord&gt;,
+<a href=#1404 id=1404 data-nosnippet>1404</a>    },
+<a href=#1405 id=1405 data-nosnippet>1405</a>    HandleResolution {
+<a href=#1406 id=1406 data-nosnippet>1406</a>        found: bool,
+<a href=#1407 id=1407 data-nosnippet>1407</a>        normalized_name: String,
+<a href=#1408 id=1408 data-nosnippet>1408</a>        owner: Address,
+<a href=#1409 id=1409 data-nosnippet>1409</a>        stealth_uri: String,
+<a href=#1410 id=1410 data-nosnippet>1410</a>        owner_since_epoch: u64,
+<a href=#1411 id=1411 data-nosnippet>1411</a>    },
+<a href=#1412 id=1412 data-nosnippet>1412</a>    LaneAndDeedSnapshot {
+<a href=#1413 id=1413 data-nosnippet>1413</a>        next_lane_seq: u64,
+<a href=#1414 id=1414 data-nosnippet>1414</a>        deeds: Vec&lt;DeedWireRecord&gt;,
+<a href=#1415 id=1415 data-nosnippet>1415</a>        endorsements: Vec&lt;EndorsementWireRecord&gt;,
+<a href=#1416 id=1416 data-nosnippet>1416</a>    },
+<a href=#1417 id=1417 data-nosnippet>1417</a>    PollSnapshot {
+<a href=#1418 id=1418 data-nosnippet>1418</a>        polls: Vec&lt;PollWireRecord&gt;,
+<a href=#1419 id=1419 data-nosnippet>1419</a>        total_delegates: u64,
+<a href=#1420 id=1420 data-nosnippet>1420</a>    },
+<a href=#1421 id=1421 data-nosnippet>1421</a>    PoolsAndPricesSnapshot {
+<a href=#1422 id=1422 data-nosnippet>1422</a>        pools: Vec&lt;LiquidityPoolWireRecord&gt;,
+<a href=#1423 id=1423 data-nosnippet>1423</a>        feeds: Vec&lt;PriceFeedWireRecord&gt;,
+<a href=#1424 id=1424 data-nosnippet>1424</a>    },
+<a href=#1425 id=1425 data-nosnippet>1425</a>    <span class="doccomment">/// One `(session_id, spent so far, revoked)` row per queried limited key, in query order.
+<a href=#1426 id=1426 data-nosnippet>1426</a>    /// A key the network has never seen reports nothing spent and not revoked.
+<a href=#1427 id=1427 data-nosnippet>1427</a>    </span>LimitedKeyStates {
+<a href=#1428 id=1428 data-nosnippet>1428</a>        states: Vec&lt;(Hash32, Amount, bool)&gt;,
+<a href=#1429 id=1429 data-nosnippet>1429</a>    },
+<a href=#1430 id=1430 data-nosnippet>1430</a>    <span class="doccomment">/// Peers for a wallet's introductions (`GetPeers`): addresses where nodes answer both the
+<a href=#1431 id=1431 data-nosnippet>1431</a>    /// peer protocol and wallet requests.
+<a href=#1432 id=1432 data-nosnippet>1432</a>    </span>Peers {
+<a href=#1433 id=1433 data-nosnippet>1433</a>        peers: Vec&lt;SocketAddr&gt;,
+<a href=#1434 id=1434 data-nosnippet>1434</a>    },
+<a href=#1435 id=1435 data-nosnippet>1435</a>    <span class="doccomment">/// An account's deposit filter. `active` is false when it has none, or has cleared it.
+<a href=#1436 id=1436 data-nosnippet>1436</a>    </span>DepositFilterRecord {
+<a href=#1437 id=1437 data-nosnippet>1437</a>        owner: Address,
+<a href=#1438 id=1438 data-nosnippet>1438</a>        active: bool,
+<a href=#1439 id=1439 data-nosnippet>1439</a>        min_deposit: Amount,
+<a href=#1440 id=1440 data-nosnippet>1440</a>        strict_allowlist_only: bool,
+<a href=#1441 id=1441 data-nosnippet>1441</a>        allowlist: Vec&lt;Address&gt;,
+<a href=#1442 id=1442 data-nosnippet>1442</a>    },
+<a href=#1443 id=1443 data-nosnippet>1443</a>    <span class="doccomment">/// One record per queried offline allowance, in query order.
+<a href=#1444 id=1444 data-nosnippet>1444</a>    </span>OfflineAllowanceStates {
+<a href=#1445 id=1445 data-nosnippet>1445</a>        states: Vec&lt;OfflineAllowanceWire&gt;,
+<a href=#1446 id=1446 data-nosnippet>1446</a>    },
+<a href=#1447 id=1447 data-nosnippet>1447</a>    <span class="doccomment">/// An account's guardian key record (tag 75).
+<a href=#1448 id=1448 data-nosnippet>1448</a>    </span>GuardianKeyRecord(<span class="kw">crate</span>::rpc_guardian::GuardianKeyWire),
+<a href=#1449 id=1449 data-nosnippet>1449</a>    <span class="doccomment">/// One limited key's state, owner changes and latest payments (tag 76).
+<a href=#1450 id=1450 data-nosnippet>1450</a>    </span>FamilyAccountRecord(<span class="kw">crate</span>::rpc_family::FamilyAccountWire),
+<a href=#1451 id=1451 data-nosnippet>1451</a>    <span class="doccomment">/// Pending cancellable sends from or to the queried address, at most
+<a href=#1452 id=1452 data-nosnippet>1452</a>    /// [`MAX_CANCELLABLE_SENDS_REPLY`], with the node's clock and the grace after each deadline
+<a href=#1453 id=1453 data-nosnippet>1453</a>    /// before the send settles, so a wallet can show "cancellable for 12 min".
+<a href=#1454 id=1454 data-nosnippet>1454</a>    </span>CancellableSends {
+<a href=#1455 id=1455 data-nosnippet>1455</a>        now_unix: u64,
+<a href=#1456 id=1456 data-nosnippet>1456</a>        settle_grace_secs: u64,
+<a href=#1457 id=1457 data-nosnippet>1457</a>        sends: Vec&lt;CancellableSendWireRecord&gt;,
+<a href=#1458 id=1458 data-nosnippet>1458</a>    },
+<a href=#1459 id=1459 data-nosnippet>1459</a>    <span class="doccomment">/// 9-byte stateless anti-amplification challenge (`tag 105`); `rpc_call` echoes it automatically.
+<a href=#1460 id=1460 data-nosnippet>1460</a>    </span>RetryWithCookie {
+<a href=#1461 id=1461 data-nosnippet>1461</a>        cookie: [u8; <span class="number">8</span>],
+<a href=#1462 id=1462 data-nosnippet>1462</a>    },
+<a href=#1463 id=1463 data-nosnippet>1463</a>    <span class="doccomment">/// The node holds this contract operation and has passed it on, but no seal has run it yet
+<a href=#1464 id=1464 data-nosnippet>1464</a>    /// (`tag 106`). Contract operations run only where a certified epoch seal lists them, in
+<a href=#1465 id=1465 data-nosnippet>1465</a>    /// the seal's order and at the seal's time, so every node gets the same result. Sending the
+<a href=#1466 id=1466 data-nosnippet>1466</a>    /// same request again returns this until the operation has run, and its receipt after
+<a href=#1467 id=1467 data-nosnippet>1467</a>    /// that. [`rpc_call`] and [`PersistentRpcChannel::call`] do that by themselves.
+<a href=#1468 id=1468 data-nosnippet>1468</a>    </span>ContractPending {
+<a href=#1469 id=1469 data-nosnippet>1469</a>        <span class="doccomment">/// The operation's id: `contract_op_id` of the encoded request.
+<a href=#1470 id=1470 data-nosnippet>1470</a>        </span>op_id: Hash32,
+<a href=#1471 id=1471 data-nosnippet>1471</a>        <span class="doccomment">/// When it is worth asking again.
+<a href=#1472 id=1472 data-nosnippet>1472</a>        </span>retry_after_ms: u32,
+<a href=#1473 id=1473 data-nosnippet>1473</a>    },
+<a href=#1474 id=1474 data-nosnippet>1474</a>    <span class="doccomment">/// On-chain `VaultState` snapshot (`tag 110`).
+<a href=#1475 id=1475 data-nosnippet>1475</a>    </span>VaultInfo(<span class="kw">crate</span>::rpc_vault::VaultInfoWire),
+<a href=#1476 id=1476 data-nosnippet>1476</a>    <span class="doccomment">/// Metadata-only Heartbeat Legacy Split status for the account owner (`tag 111`).
+<a href=#1477 id=1477 data-nosnippet>1477</a>    </span>LegacyOwnerStatus(<span class="kw">crate</span>::rpc_inheritance::LegacyOwnerStatusWire),
+<a href=#1478 id=1478 data-nosnippet>1478</a>    <span class="doccomment">/// Page of **strictly finalized** legacy distributions (`tag 112`, widened to `u64` `[H-01]`).
+<a href=#1479 id=1479 data-nosnippet>1479</a>    </span>FinalizedLegacyPage {
+<a href=#1480 id=1480 data-nosnippet>1480</a>        total_finalized: u64,
+<a href=#1481 id=1481 data-nosnippet>1481</a>        start_index: u64,
+<a href=#1482 id=1482 data-nosnippet>1482</a>        entries: Vec&lt;<span class="kw">crate</span>::rpc_inheritance::FinalizedLegacyEntryWire&gt;,
+<a href=#1483 id=1483 data-nosnippet>1483</a>    },
+<a href=#1484 id=1484 data-nosnippet>1484</a>    <span class="doccomment">/// Live P2P self-update, canary wave, and Phase B signalling status (`tag 113`).
+<a href=#1485 id=1485 data-nosnippet>1485</a>    </span>NodeUpdateStatus(<span class="kw">crate</span>::rpc_node_update::NodeUpdateStatusWire),
+<a href=#1486 id=1486 data-nosnippet>1486</a>    <span class="doccomment">/// An owner's co-pilot for cancellable sends (`tag 121`): the key in force by the node's
+<a href=#1487 id=1487 data-nosnippet>1487</a>    /// clock (`in_force`), the stored key (`current`), and a change in waiting with the time
+<a href=#1488 id=1488 data-nosnippet>1488</a>    /// it takes effect (`pending`; an inner `None` means the co-pilot is being removed).
+<a href=#1489 id=1489 data-nosnippet>1489</a>    /// `change_delay_secs` is how long removing or replacing a co-pilot waits.
+<a href=#1490 id=1490 data-nosnippet>1490</a>    </span>CopilotStatus {
+<a href=#1491 id=1491 data-nosnippet>1491</a>        now_unix: u64,
+<a href=#1492 id=1492 data-nosnippet>1492</a>        change_delay_secs: u64,
+<a href=#1493 id=1493 data-nosnippet>1493</a>        in_force: <span class="prelude-ty">Option</span>&lt;PublicKey&gt;,
+<a href=#1494 id=1494 data-nosnippet>1494</a>        current: <span class="prelude-ty">Option</span>&lt;PublicKey&gt;,
+<a href=#1495 id=1495 data-nosnippet>1495</a>        pending: <span class="prelude-ty">Option</span>&lt;(<span class="prelude-ty">Option</span>&lt;PublicKey&gt;, u64)&gt;,
+<a href=#1496 id=1496 data-nosnippet>1496</a>    },
+<a href=#1497 id=1497 data-nosnippet>1497</a>    <span class="doccomment">/// A restricted key (`tag 124`). `found` is false, and the rest empty, when no key is in
+<a href=#1498 id=1498 data-nosnippet>1498</a>    /// force for that owner and delegate. `role` is 1 poll-only or 2 trade-only. `bind_id` is
+<a href=#1499 id=1499 data-nosnippet>1499</a>    /// the id of the bind in force (the key's bind generation): every vote or order the key
+<a href=#1500 id=1500 data-nosnippet>1500</a>    /// signs commits to it. A trade-only key bound with limits has `band_bytes` (an encoded
+<a href=#1501 id=1501 data-nosnippet>1501</a>    /// `TradeKeyBand`, empty otherwise) and its use on day `day` (seal time / 86,400):
+<a href=#1502 id=1502 data-nosnippet>1502</a>    /// `units_today` units and `fee_bits_today` bits of fees in orders placed that day.
+<a href=#1503 id=1503 data-nosnippet>1503</a>    </span>RestrictedKeyInfo {
+<a href=#1504 id=1504 data-nosnippet>1504</a>        found: bool,
+<a href=#1505 id=1505 data-nosnippet>1505</a>        role: u8,
+<a href=#1506 id=1506 data-nosnippet>1506</a>        proxy_pubkey: <span class="prelude-ty">Option</span>&lt;PublicKey&gt;,
+<a href=#1507 id=1507 data-nosnippet>1507</a>        bind_id: Hash32,
+<a href=#1508 id=1508 data-nosnippet>1508</a>        band_bytes: Vec&lt;u8&gt;,
+<a href=#1509 id=1509 data-nosnippet>1509</a>        day: u64,
+<a href=#1510 id=1510 data-nosnippet>1510</a>        units_today: u64,
+<a href=#1511 id=1511 data-nosnippet>1511</a>        fee_bits_today: u128,
+<a href=#1512 id=1512 data-nosnippet>1512</a>    },
+<a href=#1513 id=1513 data-nosnippet>1513</a>    <span class="doccomment">/// The milestone pledges an address takes part in (`tag 125`): `(id, title, status,
+<a href=#1514 id=1514 data-nosnippet>1514</a>    /// relation)`, where `status` is as in [`NodeRpcResponse::MilestonePledgeStatus`] and
+<a href=#1515 id=1515 data-nosnippet>1515</a>    /// `relation` has bit 1 set if the address created the pledge, bit 2 if it is the
+<a href=#1516 id=1516 data-nosnippet>1516</a>    /// beneficiary and bit 4 if it backs it. At most [`MAX_MILESTONE_PLEDGE_LIST`], open and
+<a href=#1517 id=1517 data-nosnippet>1517</a>    /// funded pledges first; `truncated` says more were left out.
+<a href=#1518 id=1518 data-nosnippet>1518</a>    </span>MilestonePledgeList {
+<a href=#1519 id=1519 data-nosnippet>1519</a>        pledges: Vec&lt;(Hash32, String, u8, u8)&gt;,
+<a href=#1520 id=1520 data-nosnippet>1520</a>        truncated: bool,
+<a href=#1521 id=1521 data-nosnippet>1521</a>    },
+<a href=#1522 id=1522 data-nosnippet>1522</a>    <span class="doccomment">/// What happened to a cheque (`tag 123`): `status` is 0 neither cashed nor cancelled,
+<a href=#1523 id=1523 data-nosnippet>1523</a>    /// 1 cashed, 2 cancelled by its drawer (`xcr_contracts::cheques::CHECK_STATUS_*`).
+<a href=#1524 id=1524 data-nosnippet>1524</a>    </span>CheckStatus {
+<a href=#1525 id=1525 data-nosnippet>1525</a>        check_id: Hash32,
+<a href=#1526 id=1526 data-nosnippet>1526</a>        status: u8,
+<a href=#1527 id=1527 data-nosnippet>1527</a>    },
+<a href=#1528 id=1528 data-nosnippet>1528</a>    <span class="doccomment">/// A milestone pledge (`tag 122`). `found` is false, and the rest empty, when the node
+<a href=#1529 id=1529 data-nosnippet>1529</a>    /// holds no such pledge. `status` is 0 open, 1 funded, 2 refunded below its goal,
+<a href=#1530 id=1530 data-nosnippet>1530</a>    /// 3 vetoed, 4 completed. `tranches` are `(share in basis points, unlock time, amount)`,
+<a href=#1531 id=1531 data-nosnippet>1531</a>    /// the amounts worked out on what is pledged so far; the first `released_tranches` of them
+<a href=#1532 id=1532 data-nosnippet>1532</a>    /// have been paid, `released_amount` in total. `held_amount` is what the protocol still
+<a href=#1533 id=1533 data-nosnippet>1533</a>    /// holds. `veto_weight` is what the backers who vetoed pledged; a veto passes once twice
+<a href=#1534 id=1534 data-nosnippet>1534</a>    /// that is more than `total_pledged`. `veto_refund` is what a veto passing now would send
+<a href=#1535 id=1535 data-nosnippet>1535</a>    /// back to the backers in total. The `backer_*` fields answer for the backer the request
+<a href=#1536 id=1536 data-nosnippet>1536</a>    /// named: what they pledged, whether their veto stands, their share of `veto_refund`, and
+<a href=#1537 id=1537 data-nosnippet>1537</a>    /// a refund decided for them that is still held because their Account could not take it.
+<a href=#1538 id=1538 data-nosnippet>1538</a>    </span>MilestonePledgeStatus {
+<a href=#1539 id=1539 data-nosnippet>1539</a>        found: bool,
+<a href=#1540 id=1540 data-nosnippet>1540</a>        title: String,
+<a href=#1541 id=1541 data-nosnippet>1541</a>        creator: Address,
+<a href=#1542 id=1542 data-nosnippet>1542</a>        beneficiary: Address,
+<a href=#1543 id=1543 data-nosnippet>1543</a>        goal_amount: Amount,
+<a href=#1544 id=1544 data-nosnippet>1544</a>        deadline_unix: u64,
+<a href=#1545 id=1545 data-nosnippet>1545</a>        status: u8,
+<a href=#1546 id=1546 data-nosnippet>1546</a>        tranches: Vec&lt;(u16, u64, Amount)&gt;,
+<a href=#1547 id=1547 data-nosnippet>1547</a>        released_tranches: u8,
+<a href=#1548 id=1548 data-nosnippet>1548</a>        total_pledged: Amount,
+<a href=#1549 id=1549 data-nosnippet>1549</a>        released_amount: Amount,
+<a href=#1550 id=1550 data-nosnippet>1550</a>        held_amount: Amount,
+<a href=#1551 id=1551 data-nosnippet>1551</a>        backer_count: u16,
+<a href=#1552 id=1552 data-nosnippet>1552</a>        veto_count: u16,
+<a href=#1553 id=1553 data-nosnippet>1553</a>        veto_weight: Amount,
+<a href=#1554 id=1554 data-nosnippet>1554</a>        veto_refund: Amount,
+<a href=#1555 id=1555 data-nosnippet>1555</a>        backer_pledged: Amount,
+<a href=#1556 id=1556 data-nosnippet>1556</a>        backer_vetoed: bool,
+<a href=#1557 id=1557 data-nosnippet>1557</a>        backer_refund: Amount,
+<a href=#1558 id=1558 data-nosnippet>1558</a>        backer_owed: Amount,
+<a href=#1559 id=1559 data-nosnippet>1559</a>    },
+<a href=#1560 id=1560 data-nosnippet>1560</a>    <span class="doccomment">/// An account's key record (tag 126): `None` for an account that has never changed its key
+<a href=#1561 id=1561 data-nosnippet>1561</a>    /// nor registered an escape key, whose key is the one that hashes to its address.
+<a href=#1562 id=1562 data-nosnippet>1562</a>    </span>KeyRecordInfo {
+<a href=#1563 id=1563 data-nosnippet>1563</a>        account: Address,
+<a href=#1564 id=1564 data-nosnippet>1564</a>        record: <span class="prelude-ty">Option</span>&lt;xcr_contracts::key_rotation::KeyRecord&gt;,
+<a href=#1565 id=1565 data-nosnippet>1565</a>    },
+<a href=#1566 id=1566 data-nosnippet>1566</a>    <span class="doccomment">/// Recurring mandates where the queried address is payer or payee (`IFR-18`, `tag 141`).
+<a href=#1567 id=1567 data-nosnippet>1567</a>    </span>RecurringMandateList {
+<a href=#1568 id=1568 data-nosnippet>1568</a>        now_unix: u64,
+<a href=#1569 id=1569 data-nosnippet>1569</a>        mandates: Vec&lt;RecurringMandateWireRecord&gt;,
+<a href=#1570 id=1570 data-nosnippet>1570</a>    },
+<a href=#1571 id=1571 data-nosnippet>1571</a>    <span class="doccomment">/// Sealed work-per-credit EMA rate and latest epoch totals (`CLAIM-SAFE-06`, `tag 142`).
+<a href=#1572 id=1572 data-nosnippet>1572</a>    </span>WorkCreditRate {
+<a href=#1573 id=1573 data-nosnippet>1573</a>        epoch: EpochId,
+<a href=#1574 id=1574 data-nosnippet>1574</a>        work_per_credit_micros_ema: u64,
+<a href=#1575 id=1575 data-nosnippet>1575</a>        last_verified_work: u64,
+<a href=#1576 id=1576 data-nosnippet>1576</a>        last_distributed_bits: u128,
+<a href=#1577 id=1577 data-nosnippet>1577</a>    },
+<a href=#1578 id=1578 data-nosnippet>1578</a>    <span class="doccomment">/// Versioned cryptographic state commitment envelope (`CLAIM-SAFE-14`, `tag 143`).
+<a href=#1579 id=1579 data-nosnippet>1579</a>    </span>StateCommitmentInfo {
+<a href=#1580 id=1580 data-nosnippet>1580</a>        epoch: EpochId,
+<a href=#1581 id=1581 data-nosnippet>1581</a>        commitment_bytes: Vec&lt;u8&gt;,
+<a href=#1582 id=1582 data-nosnippet>1582</a>    },
+<a href=#1583 id=1583 data-nosnippet>1583</a>    <span class="doccomment">/// Elastic fee market lane floors for the active epoch (`CLAIM-SAFE-05`, `tag 144`).
+<a href=#1584 id=1584 data-nosnippet>1584</a>    </span>FeeMarketInfo {
+<a href=#1585 id=1585 data-nosnippet>1585</a>        epoch: EpochId,
+<a href=#1586 id=1586 data-nosnippet>1586</a>        elastic_active: bool,
+<a href=#1587 id=1587 data-nosnippet>1587</a>        fast_pay_min_fee_bits: u128,
+<a href=#1588 id=1588 data-nosnippet>1588</a>        contract_min_fee_bits: u128,
+<a href=#1589 id=1589 data-nosnippet>1589</a>        pool_min_fee_bits: u128,
+<a href=#1590 id=1590 data-nosnippet>1590</a>    },
+<a href=#1591 id=1591 data-nosnippet>1591</a>    <span class="doccomment">/// Signed transport locator records published by mesh peers (`CLAIM-SAFE-07b`, `tag 145`).
+<a href=#1592 id=1592 data-nosnippet>1592</a>    </span>TransportLocators {
+<a href=#1593 id=1593 data-nosnippet>1593</a>        records: Vec&lt;Vec&lt;u8&gt;&gt;,
+<a href=#1594 id=1594 data-nosnippet>1594</a>    },
+<a href=#1595 id=1595 data-nosnippet>1595</a>    <span class="doccomment">/// Locality bridge commitment submission / delivery status (`CLAIM-SAFE-07b`, `tag 146`,
+<a href=#1596 id=1596 data-nosnippet>1596</a>    /// widened to `u64` `[H-01]`).
+<a href=#1597 id=1597 data-nosnippet>1597</a>    </span>LocalityBridgeStatus {
+<a href=#1598 id=1598 data-nosnippet>1598</a>        accepted: bool,
+<a href=#1599 id=1599 data-nosnippet>1599</a>        nullifier: Hash32,
+<a href=#1600 id=1600 data-nosnippet>1600</a>        pending_outbox: u64,
+<a href=#1601 id=1601 data-nosnippet>1601</a>        delivered_count: u64,
+<a href=#1602 id=1602 data-nosnippet>1602</a>        message: String,
+<a href=#1603 id=1603 data-nosnippet>1603</a>    },
+<a href=#1604 id=1604 data-nosnippet>1604</a>    <span class="doccomment">/// Page of unclaimed V3 stealth outputs carrying `janus_tag` and optional `out_ciphertext`
+<a href=#1605 id=1605 data-nosnippet>1605</a>    /// (`tag 147`), answering [`NodeRpcRequest::GetStealthOutputsV3`] and
+<a href=#1606 id=1606 data-nosnippet>1606</a>    /// [`NodeRpcRequest::GetStealthOutputsV3After`].
+<a href=#1607 id=1607 data-nosnippet>1607</a>    </span>StealthOutputsV3 {
+<a href=#1608 id=1608 data-nosnippet>1608</a>        outputs: Vec&lt;StealthOutputRecordV3&gt;,
+<a href=#1609 id=1609 data-nosnippet>1609</a>    },
+<a href=#1610 id=1610 data-nosnippet>1610</a>    <span class="doccomment">/// Page of compact 35-byte shielded scan headers `(view_tag, eph_pk, shard_hint)` bounded by
+<a href=#1611 id=1611 data-nosnippet>1611</a>    /// [`MAX_COMPACT_HEADERS_PER_REPLY`] (`tag 148`), answering
+<a href=#1612 id=1612 data-nosnippet>1612</a>    /// [`NodeRpcRequest::GetPqPoolCompactHeaders`].
+<a href=#1613 id=1613 data-nosnippet>1613</a>    </span>PqPoolCompactHeaders {
+<a href=#1614 id=1614 data-nosnippet>1614</a>        total_notes: u64,
+<a href=#1615 id=1615 data-nosnippet>1615</a>        start_index: u64,
+<a href=#1616 id=1616 data-nosnippet>1616</a>        headers: Vec&lt;(u8, [u8; <span class="number">32</span>], u16)&gt;,
+<a href=#1617 id=1617 data-nosnippet>1617</a>    },
+<a href=#1618 id=1618 data-nosnippet>1618</a>    <span class="doccomment">/// Chronologically paginated page of unclaimed stealth outputs bounded by
+<a href=#1619 id=1619 data-nosnippet>1619</a>    /// [`MAX_STEALTH_OUTPUTS_SINCE_PER_PAGE`] (`tag 149`), answering
+<a href=#1620 id=1620 data-nosnippet>1620</a>    /// [`NodeRpcRequest::GetStealthOutputsSince`].
+<a href=#1621 id=1621 data-nosnippet>1621</a>    </span>StealthOutputsSince {
+<a href=#1622 id=1622 data-nosnippet>1622</a>        outputs: Vec&lt;StealthOutputWire&gt;,
+<a href=#1623 id=1623 data-nosnippet>1623</a>        next_seq: u64,
+<a href=#1624 id=1624 data-nosnippet>1624</a>        total_seq: u64,
+<a href=#1625 id=1625 data-nosnippet>1625</a>        has_more: bool,
+<a href=#1626 id=1626 data-nosnippet>1626</a>    },
+<a href=#1627 id=1627 data-nosnippet>1627</a>    <span class="doccomment">/// O(log N) Merkle authentication paths + current commitment root for requested shielded note
+<a href=#1628 id=1628 data-nosnippet>1628</a>    /// positions (`tag 150`, `[S5-E2]`), answering [`NodeRpcRequest::GetPoolWitnesses`].
+<a href=#1629 id=1629 data-nosnippet>1629</a>    </span>PoolWitnesses {
+<a href=#1630 id=1630 data-nosnippet>1630</a>        era: u32,
+<a href=#1631 id=1631 data-nosnippet>1631</a>        root: [u8; <span class="number">32</span>],
+<a href=#1632 id=1632 data-nosnippet>1632</a>        total_notes: u64,
+<a href=#1633 id=1633 data-nosnippet>1633</a>        witnesses: Vec&lt;PoolWitnessWire&gt;,
+<a href=#1634 id=1634 data-nosnippet>1634</a>    },
+<a href=#1635 id=1635 data-nosnippet>1635</a>    <span class="doccomment">/// Page of compact 16-byte stealth scan headers bounded by [`MAX_STEALTH_HEADERS_PER_PAGE`]
+<a href=#1636 id=1636 data-nosnippet>1636</a>    /// (`tag 151`, `[S5-E3]`), answering [`NodeRpcRequest::GetStealthHeadersSince`].
+<a href=#1637 id=1637 data-nosnippet>1637</a>    </span>StealthHeadersSince {
+<a href=#1638 id=1638 data-nosnippet>1638</a>        headers: Vec&lt;CompactStealthHeaderWire&gt;,
+<a href=#1639 id=1639 data-nosnippet>1639</a>        next_seq: u64,
+<a href=#1640 id=1640 data-nosnippet>1640</a>        total_seq: u64,
+<a href=#1641 id=1641 data-nosnippet>1641</a>        has_more: bool,
+<a href=#1642 id=1642 data-nosnippet>1642</a>    },
+<a href=#1643 id=1643 data-nosnippet>1643</a>    <span class="doccomment">/// Full [`StealthOutputWire`] announcements for requested matching sequence numbers (`tag 152`,
+<a href=#1644 id=1644 data-nosnippet>1644</a>    /// `[S5-E3]`), answering [`NodeRpcRequest::GetStealthAnnouncementsBySeq`].
+<a href=#1645 id=1645 data-nosnippet>1645</a>    </span>StealthAnnouncementsBySeq {
+<a href=#1646 id=1646 data-nosnippet>1646</a>        records: Vec&lt;(u64, StealthOutputWire)&gt;,
+<a href=#1647 id=1647 data-nosnippet>1647</a>    },
+<a href=#1648 id=1648 data-nosnippet>1648</a>    <span class="doccomment">/// O(1) owner-indexed finalized legacy estates (`tag 153`, `[S5-E4]`), answering
+<a href=#1649 id=1649 data-nosnippet>1649</a>    /// [`NodeRpcRequest::GetFinalizedLegacyByOwner`].
+<a href=#1650 id=1650 data-nosnippet>1650</a>    </span>FinalizedLegacyByOwner {
+<a href=#1651 id=1651 data-nosnippet>1651</a>        owner: Address,
+<a href=#1652 id=1652 data-nosnippet>1652</a>        total_matching: u64,
+<a href=#1653 id=1653 data-nosnippet>1653</a>        next_cursor: u64,
+<a href=#1654 id=1654 data-nosnippet>1654</a>        has_more: bool,
+<a href=#1655 id=1655 data-nosnippet>1655</a>        entries: Vec&lt;<span class="kw">crate</span>::rpc_inheritance::FinalizedLegacyEntryWire&gt;,
+<a href=#1656 id=1656 data-nosnippet>1656</a>    },
+<a href=#1657 id=1657 data-nosnippet>1657</a>    <span class="doccomment">/// Acknowledgement for an OMR detection hint submission (`tag 154`, `[S5-E2]`, `[E-07]`),
+<a href=#1658 id=1658 data-nosnippet>1658</a>    /// answering [`NodeRpcRequest::SubmitOmrHint`].
+<a href=#1659 id=1659 data-nosnippet>1659</a>    </span>OmrHintAck {
+<a href=#1660 id=1660 data-nosnippet>1660</a>        accepted: bool,
+<a href=#1661 id=1661 data-nosnippet>1661</a>        hint_id: Hash32,
+<a href=#1662 id=1662 data-nosnippet>1662</a>        ready_at_epoch: u64,
+<a href=#1663 id=1663 data-nosnippet>1663</a>        message: String,
+<a href=#1664 id=1664 data-nosnippet>1664</a>    },
+<a href=#1665 id=1665 data-nosnippet>1665</a>    <span class="doccomment">/// Server-compressed OMR digest response (`tag 155`, `[S5-E2]`, `[E-07]`), answering
+<a href=#1666 id=1666 data-nosnippet>1666</a>    /// [`NodeRpcRequest::FetchOmrDigest`].
+<a href=#1667 id=1667 data-nosnippet>1667</a>    </span>OmrDigestResponse {
+<a href=#1668 id=1668 data-nosnippet>1668</a>        found: bool,
+<a href=#1669 id=1669 data-nosnippet>1669</a>        hint_id: Hash32,
+<a href=#1670 id=1670 data-nosnippet>1670</a>        covered_from_epoch: u64,
+<a href=#1671 id=1671 data-nosnippet>1671</a>        covered_to_epoch: u64,
+<a href=#1672 id=1672 data-nosnippet>1672</a>        digest_bytes: Vec&lt;u8&gt;,
+<a href=#1673 id=1673 data-nosnippet>1673</a>    },
+<a href=#1674 id=1674 data-nosnippet>1674</a>    <span class="doccomment">/// Verified Suite `0x04` recursive `VerifiedEpochCheckpoint` chain bytes (`tag 156`,
+<a href=#1675 id=1675 data-nosnippet>1675</a>    /// `[S5-E6]`), answering [`NodeRpcRequest::GetRecursiveCheckpoint`].
+<a href=#1676 id=1676 data-nosnippet>1676</a>    </span>RecursiveCheckpoint {
+<a href=#1677 id=1677 data-nosnippet>1677</a>        found: bool,
+<a href=#1678 id=1678 data-nosnippet>1678</a>        proof_suite_id: u8,
+<a href=#1679 id=1679 data-nosnippet>1679</a>        from_epoch: u64,
+<a href=#1680 id=1680 data-nosnippet>1680</a>        to_epoch: u64,
+<a href=#1681 id=1681 data-nosnippet>1681</a>        state_root: Hash32,
+<a href=#1682 id=1682 data-nosnippet>1682</a>        committee_root: Hash32,
+<a href=#1683 id=1683 data-nosnippet>1683</a>        checkpoint_bytes: Vec&lt;u8&gt;,
+<a href=#1684 id=1684 data-nosnippet>1684</a>    },
+<a href=#1685 id=1685 data-nosnippet>1685</a>}
+</code></pre></div></section></main></body></html>

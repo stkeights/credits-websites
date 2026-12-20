@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_EXTENSION_BATCH_WITHDRAWALS","PROOF_SUITE_GOLDILOCKS_SHA3_384_V1","PROOF_SUITE_RECURSIVE_STARK"],"fn":["execute_register_extension","execute_submit_extension_batch","extension_batch_weight_min_fee","is_supported_proof_suite","register_extension_digest","verify_extension_stark_proof"]};

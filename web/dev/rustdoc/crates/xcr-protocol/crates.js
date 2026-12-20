@@ -1,0 +1,2 @@
+window.ALL_CRATES = ["xcr_bulletproofs","xcr_codec","xcr_consensus","xcr_contracts","xcr_crypto","xcr_csprng","xcr_epoch_kernel","xcr_ponc","xcr_primitives","xcr_stark","xcr_stark_circuits","xcr_state","xcr_state_transition","xcr_wire_protocol"];
+//{"start":21,"fragment_lengths":[18,12,16,16,13,13,19,11,17,12,21,12,23,20]}

@@ -1,0 +1,668 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates\xcr-mobile\src\core\outbox.rs`."><title>outbox.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="xcr_mobile" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">xcr_mobile\core/</div>outbox.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// ============================================================================================== //
+<a href=#2 id=2 data-nosnippet>2</a>//                          ..::-----::..                                                         //
+<a href=#3 id=3 data-nosnippet>3</a>//                    ..::--=============--::..                     CREDITS (XCR)                 //
+<a href=#4 id=4 data-nosnippet>4</a>//              ..::--=========================--::..               ----------------------------- //
+<a href=#5 id=5 data-nosnippet>5</a>//        ..::--=====================================--::..         PEOPLE * PROGRESS * SECURITY  //
+<a href=#6 id=6 data-nosnippet>6</a>//  ..::--==================-------------==================--::..                                 //
+<a href=#7 id=7 data-nosnippet>7</a>// :==================-------------------------==================:  INTEGRITY                     //
+<a href=#8 id=8 data-nosnippet>8</a>// :==============---------------------------------==============:  INNOVATION                    //
+<a href=#9 id=9 data-nosnippet>9</a>// :==========-----------------------------------------==========:  OPPORTUNITY FOR ALL           //
+<a href=#10 id=10 data-nosnippet>10</a>// :=========--------###---------------------###--------=========:                                //
+<a href=#11 id=11 data-nosnippet>11</a>// :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      //
+<a href=#12 id=12 data-nosnippet>12</a>// :=========--------#####-----------------#####--------=========:  Apache-2.0                    //
+<a href=#13 id=13 data-nosnippet>13</a>// :=================#####=================#####=================:  Copyright (c) 2026 Credits    //
+<a href=#14 id=14 data-nosnippet>14</a>// :---------======###############################======---------:                                //
+<a href=#15 id=15 data-nosnippet>15</a>// :---------======###############################======---------:  ----------------------------- //
+<a href=#16 id=16 data-nosnippet>16</a>// :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci //
+<a href=#17 id=17 data-nosnippet>17</a>// :---------=============#####=======#####=============---------:  rbcv sxal cupc inxn zczz wjjy //
+<a href=#18 id=18 data-nosnippet>18</a>//  :---------========#########################========---------:   zlpn jdzq tmkj ggpe rxjt bwoe //
+<a href=#19 id=19 data-nosnippet>19</a>//  :---------=========#######################=========---------:   lnlk qsyw sbyw jrpd verh sjhs //
+<a href=#20 id=20 data-nosnippet>20</a>//  :----------=============######+######=============----------:   xgdo xgfu                     //
+<a href=#21 id=21 data-nosnippet>21</a>//   :----------=============###########=============----------:    ----------------------------- //
+<a href=#22 id=22 data-nosnippet>22</a>//    :----------=============#########=============----------:                                   //
+<a href=#23 id=23 data-nosnippet>23</a>//     :-----------============#######============-----------:       VALORES * CONNEXIO * AUCTIO  //
+<a href=#24 id=24 data-nosnippet>24</a>//      :-----------============#####============-----------:                                     //
+<a href=#25 id=25 data-nosnippet>25</a>//        :-----------===========###===========-----------:                                       //
+<a href=#26 id=26 data-nosnippet>26</a>//         :------------==========#==========------------:                                        //
+<a href=#27 id=27 data-nosnippet>27</a>//           :-------------===============-------------:                                          //
+<a href=#28 id=28 data-nosnippet>28</a>//             ::---------------=====---------------::                                            //
+<a href=#29 id=29 data-nosnippet>29</a>//                ::-------------------------------::                                             //
+<a href=#30 id=30 data-nosnippet>30</a>//                   ::-------------------------::                                                //
+<a href=#31 id=31 data-nosnippet>31</a>//                       :::---------------:::                                                    //
+<a href=#32 id=32 data-nosnippet>32</a>//                            :::::::::::                                                         //
+<a href=#33 id=33 data-nosnippet>33</a>// ============================================================================================== //
+<a href=#34 id=34 data-nosnippet>34</a>
+<a href=#35 id=35 data-nosnippet>35</a></span><span class="doccomment">//! The outbox: signed payments waiting for a connection, sent by the phone itself once it
+<a href=#36 id=36 data-nosnippet>36</a>//! reaches the network.
+<a href=#37 id=37 data-nosnippet>37</a>//!
+<a href=#38 id=38 data-nosnippet>38</a>//! Two kinds of item:
+<a href=#39 id=39 data-nosnippet>39</a>//!
+<a href=#40 id=40 data-nosnippet>40</a>//! - **This wallet's own** payments signed to send later (core's relayed payments,
+<a href=#41 id=41 data-nosnippet>41</a>//!   `xcr_wallet::offline`). Core keeps their codes in the wallet's offline record, sends them
+<a href=#42 id=42 data-nosnippet>42</a>//!   from it by itself (`OfflineAction::Refresh`, with its own tries and waits) and says where
+<a href=#43 id=43 data-nosnippet>43</a>//!   each stands; the outbox shows that ([`track_own`]) and never sends them on its own.
+<a href=#44 id=44 data-nosnippet>44</a>//! - **Someone else's** signed code (`xcrrelay1_…` or `xcroffline1_…`) this phone was given to
+<a href=#45 id=45 data-nosnippet>45</a>//!   pass on. The code is kept here, in full, until the network has it.
+<a href=#46 id=46 data-nosnippet>46</a>//!
+<a href=#47 id=47 data-nosnippet>47</a>//! The file is per wallet and network, in the folder the open wallet's data goes to
+<a href=#48 id=48 data-nosnippet>48</a>//! (`Paths::data`), so the wallet the duress PIN opens has its own outbox in its throwaway
+<a href=#49 id=49 data-nosnippet>49</a>//! folder. It is encrypted for the wallet's seed and written atomically.
+<a href=#50 id=50 data-nosnippet>50</a>//!
+<a href=#51 id=51 data-nosnippet>51</a>//! Sending is done once per item each time the phone sees a working node, then with longer
+<a href=#52 id=52 data-nosnippet>52</a>//! and longer waits, and never more than [`MAX_TRIES`] times by itself: after that the item
+<a href=#53 id=53 data-nosnippet>53</a>//! says so and waits for the person ("Try again" or "Remove"). An item the network already has
+<a href=#54 id=54 data-nosnippet>54</a>//! is marked done, never sent twice.
+<a href=#55 id=55 data-nosnippet>55</a>
+<a href=#56 id=56 data-nosnippet>56</a></span><span class="kw">use </span>std::fs;
+<a href=#57 id=57 data-nosnippet>57</a><span class="kw">use </span>std::io;
+<a href=#58 id=58 data-nosnippet>58</a><span class="kw">use </span>std::path::{Path, PathBuf};
+<a href=#59 id=59 data-nosnippet>59</a>
+<a href=#60 id=60 data-nosnippet>60</a><span class="kw">use </span>xcr_p2p::NodeRpcRequest;
+<a href=#61 id=61 data-nosnippet>61</a><span class="kw">use </span>xcr_primitives::{Address, Amount, Hash32};
+<a href=#62 id=62 data-nosnippet>62</a><span class="kw">use </span>xcr_sdk::payment_receipts::{open_for_wallet, seal_for_wallet};
+<a href=#63 id=63 data-nosnippet>63</a><span class="kw">use </span>xcr_sdk::{hex_decode_array, hex_encode};
+<a href=#64 id=64 data-nosnippet>64</a><span class="kw">use </span>xcr_wallet::offline::{RelayOutcome, RelayStatus, RelayView, read_relay_code};
+<a href=#65 id=65 data-nosnippet>65</a>
+<a href=#66 id=66 data-nosnippet>66</a><span class="kw">use </span><span class="kw">super</span>::untrusted;
+<a href=#67 id=67 data-nosnippet>67</a>
+<a href=#68 id=68 data-nosnippet>68</a><span class="doccomment">/// Tries the phone makes by itself before it stops and asks the person.
+<a href=#69 id=69 data-nosnippet>69</a></span><span class="kw">pub const </span>MAX_TRIES: u32 = <span class="number">4</span>;
+<a href=#70 id=70 data-nosnippet>70</a>
+<a href=#71 id=71 data-nosnippet>71</a><span class="doccomment">/// How long to wait after the 1st, 2nd and 3rd failed try. Longer each time, so a phone on a
+<a href=#72 id=72 data-nosnippet>72</a>/// poor connection doesn't spend its battery and data on a node it can't reach.
+<a href=#73 id=73 data-nosnippet>73</a></span><span class="kw">const </span>BACKOFF_SECS: [u64; <span class="number">3</span>] = [<span class="number">120</span>, <span class="number">600</span>, <span class="number">3_600</span>];
+<a href=#74 id=74 data-nosnippet>74</a>
+<a href=#75 id=75 data-nosnippet>75</a><span class="doccomment">/// What the file's key is for, so it can't be read as any other wallet file.
+<a href=#76 id=76 data-nosnippet>76</a></span><span class="kw">const </span>PURPOSE: <span class="kw-2">&amp;</span>str = <span class="string">"xcr-mobile outbox v1"</span>;
+<a href=#77 id=77 data-nosnippet>77</a>
+<a href=#78 id=78 data-nosnippet>78</a><span class="doccomment">/// The first line of the file's plain text.
+<a href=#79 id=79 data-nosnippet>79</a></span><span class="kw">const </span>HEADER: <span class="kw-2">&amp;</span>str = <span class="string">"outbox1"</span>;
+<a href=#80 id=80 data-nosnippet>80</a>
+<a href=#81 id=81 data-nosnippet>81</a><span class="doccomment">/// The longest reason from the network the app keeps and shows.
+<a href=#82 id=82 data-nosnippet>82</a></span><span class="kw">const </span>REASON_CHARS: usize = <span class="number">140</span>;
+<a href=#83 id=83 data-nosnippet>83</a>
+<a href=#84 id=84 data-nosnippet>84</a><span class="doccomment">/// Whose payment an item is.
+<a href=#85 id=85 data-nosnippet>85</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+<a href=#86 id=86 data-nosnippet>86</a></span><span class="kw">pub enum </span>Whose {
+<a href=#87 id=87 data-nosnippet>87</a>    <span class="doccomment">/// Signed by this wallet.
+<a href=#88 id=88 data-nosnippet>88</a>    </span>Mine,
+<a href=#89 id=89 data-nosnippet>89</a>    <span class="doccomment">/// Signed by someone else: this phone only passes it on.
+<a href=#90 id=90 data-nosnippet>90</a>    </span>Theirs,
+<a href=#91 id=91 data-nosnippet>91</a>}
+<a href=#92 id=92 data-nosnippet>92</a>
+<a href=#93 id=93 data-nosnippet>93</a><span class="doccomment">/// Where an item stands.
+<a href=#94 id=94 data-nosnippet>94</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#95 id=95 data-nosnippet>95</a></span><span class="kw">pub enum </span>ItemState {
+<a href=#96 id=96 data-nosnippet>96</a>    <span class="doccomment">/// Waiting to be sent: for a connection, or for its next try after a failed one.
+<a href=#97 id=97 data-nosnippet>97</a>    </span>Waiting,
+<a href=#98 id=98 data-nosnippet>98</a>    <span class="doccomment">/// The network has it. `already`: it was there before this phone sent it (someone else
+<a href=#99 id=99 data-nosnippet>99</a>    /// passed it on first), so nothing was sent twice.
+<a href=#100 id=100 data-nosnippet>100</a>    </span>Accepted { already: bool },
+<a href=#101 id=101 data-nosnippet>101</a>    <span class="doccomment">/// An offline payment the network recorded but holds until the payer's allowance closes,
+<a href=#102 id=102 data-nosnippet>102</a>    /// because the payer signed the same money twice. Nothing more to send.
+<a href=#103 id=103 data-nosnippet>103</a>    </span>Held,
+<a href=#104 id=104 data-nosnippet>104</a>    <span class="doccomment">/// The network refused it, with its reason in the app's words.
+<a href=#105 id=105 data-nosnippet>105</a>    </span>Refused(String),
+<a href=#106 id=106 data-nosnippet>106</a>    <span class="doccomment">/// This phone tried [`MAX_TRIES`] times without reaching the network and stopped.
+<a href=#107 id=107 data-nosnippet>107</a>    </span>GaveUp,
+<a href=#108 id=108 data-nosnippet>108</a>    <span class="doccomment">/// This wallet cancelled it (its own payments only).
+<a href=#109 id=109 data-nosnippet>109</a>    </span>Cancelled,
+<a href=#110 id=110 data-nosnippet>110</a>    <span class="doccomment">/// The person removed this wallet's own payment from the outbox. Kept so it isn't listed
+<a href=#111 id=111 data-nosnippet>111</a>    /// again from core's record; never shown.
+<a href=#112 id=112 data-nosnippet>112</a>    </span>Removed,
+<a href=#113 id=113 data-nosnippet>113</a>}
+<a href=#114 id=114 data-nosnippet>114</a>
+<a href=#115 id=115 data-nosnippet>115</a><span class="kw">impl </span>ItemState {
+<a href=#116 id=116 data-nosnippet>116</a>    <span class="kw">fn </span>tag(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; String {
+<a href=#117 id=117 data-nosnippet>117</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#118 id=118 data-nosnippet>118</a>            <span class="self">Self</span>::Waiting =&gt; <span class="string">"waiting"</span>.into(),
+<a href=#119 id=119 data-nosnippet>119</a>            <span class="self">Self</span>::Accepted { already: <span class="bool-val">false </span>} =&gt; <span class="string">"accepted"</span>.into(),
+<a href=#120 id=120 data-nosnippet>120</a>            <span class="self">Self</span>::Accepted { already: <span class="bool-val">true </span>} =&gt; <span class="string">"already"</span>.into(),
+<a href=#121 id=121 data-nosnippet>121</a>            <span class="self">Self</span>::Held =&gt; <span class="string">"held"</span>.into(),
+<a href=#122 id=122 data-nosnippet>122</a>            <span class="self">Self</span>::Refused(<span class="kw">_</span>) =&gt; <span class="string">"refused"</span>.into(),
+<a href=#123 id=123 data-nosnippet>123</a>            <span class="self">Self</span>::GaveUp =&gt; <span class="string">"gaveup"</span>.into(),
+<a href=#124 id=124 data-nosnippet>124</a>            <span class="self">Self</span>::Cancelled =&gt; <span class="string">"cancelled"</span>.into(),
+<a href=#125 id=125 data-nosnippet>125</a>            <span class="self">Self</span>::Removed =&gt; <span class="string">"removed"</span>.into(),
+<a href=#126 id=126 data-nosnippet>126</a>        }
+<a href=#127 id=127 data-nosnippet>127</a>    }
+<a href=#128 id=128 data-nosnippet>128</a>
+<a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">fn </span>from_tag(tag: <span class="kw-2">&amp;</span>str, reason: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#130 id=130 data-nosnippet>130</a>        <span class="prelude-val">Some</span>(<span class="kw">match </span>tag {
+<a href=#131 id=131 data-nosnippet>131</a>            <span class="string">"waiting" </span>=&gt; <span class="self">Self</span>::Waiting,
+<a href=#132 id=132 data-nosnippet>132</a>            <span class="string">"accepted" </span>=&gt; <span class="self">Self</span>::Accepted { already: <span class="bool-val">false </span>},
+<a href=#133 id=133 data-nosnippet>133</a>            <span class="string">"already" </span>=&gt; <span class="self">Self</span>::Accepted { already: <span class="bool-val">true </span>},
+<a href=#134 id=134 data-nosnippet>134</a>            <span class="string">"held" </span>=&gt; <span class="self">Self</span>::Held,
+<a href=#135 id=135 data-nosnippet>135</a>            <span class="string">"refused" </span>=&gt; <span class="self">Self</span>::Refused(reason.to_owned()),
+<a href=#136 id=136 data-nosnippet>136</a>            <span class="string">"gaveup" </span>=&gt; <span class="self">Self</span>::GaveUp,
+<a href=#137 id=137 data-nosnippet>137</a>            <span class="string">"cancelled" </span>=&gt; <span class="self">Self</span>::Cancelled,
+<a href=#138 id=138 data-nosnippet>138</a>            <span class="string">"removed" </span>=&gt; <span class="self">Self</span>::Removed,
+<a href=#139 id=139 data-nosnippet>139</a>            <span class="kw">_ </span>=&gt; <span class="kw">return </span><span class="prelude-val">None</span>,
+<a href=#140 id=140 data-nosnippet>140</a>        })
+<a href=#141 id=141 data-nosnippet>141</a>    }
+<a href=#142 id=142 data-nosnippet>142</a>
+<a href=#143 id=143 data-nosnippet>143</a>    <span class="doccomment">/// Nothing more will happen to it.
+<a href=#144 id=144 data-nosnippet>144</a>    </span><span class="kw">pub fn </span>is_done(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#145 id=145 data-nosnippet>145</a>        <span class="macro">matches!</span>(
+<a href=#146 id=146 data-nosnippet>146</a>            <span class="self">self</span>,
+<a href=#147 id=147 data-nosnippet>147</a>            <span class="self">Self</span>::Accepted { .. } | <span class="self">Self</span>::Held | <span class="self">Self</span>::Refused(<span class="kw">_</span>) | <span class="self">Self</span>::Cancelled | <span class="self">Self</span>::Removed
+<a href=#148 id=148 data-nosnippet>148</a>        )
+<a href=#149 id=149 data-nosnippet>149</a>    }
+<a href=#150 id=150 data-nosnippet>150</a>}
+<a href=#151 id=151 data-nosnippet>151</a>
+<a href=#152 id=152 data-nosnippet>152</a><span class="doccomment">/// One payment in the outbox.
+<a href=#153 id=153 data-nosnippet>153</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#154 id=154 data-nosnippet>154</a></span><span class="kw">pub struct </span>OutboxItem {
+<a href=#155 id=155 data-nosnippet>155</a>    <span class="kw">pub </span>whose: Whose,
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">pub </span>tx_id: Hash32,
+<a href=#157 id=157 data-nosnippet>157</a>    <span class="kw">pub </span>from: Address,
+<a href=#158 id=158 data-nosnippet>158</a>    <span class="kw">pub </span>to: Address,
+<a href=#159 id=159 data-nosnippet>159</a>    <span class="kw">pub </span>amount: Amount,
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="doccomment">/// A payment made from an offline allowance (`xcroffline1_`), handed in rather than sent.
+<a href=#161 id=161 data-nosnippet>161</a>    </span><span class="kw">pub </span>offline_payment: bool,
+<a href=#162 id=162 data-nosnippet>162</a>    <span class="doccomment">/// When it was put in the outbox.
+<a href=#163 id=163 data-nosnippet>163</a>    </span><span class="kw">pub </span>kept_unix: u64,
+<a href=#164 id=164 data-nosnippet>164</a>    <span class="doccomment">/// Failed tries to reach the network since it was kept, or since "Try again".
+<a href=#165 id=165 data-nosnippet>165</a>    </span><span class="kw">pub </span>tries: u32,
+<a href=#166 id=166 data-nosnippet>166</a>    <span class="doccomment">/// Not sent again before this time.
+<a href=#167 id=167 data-nosnippet>167</a>    </span><span class="kw">pub </span>next_try_unix: u64,
+<a href=#168 id=168 data-nosnippet>168</a>    <span class="kw">pub </span>state: ItemState,
+<a href=#169 id=169 data-nosnippet>169</a>    <span class="doccomment">/// How it was also handed over by hand ("text message", "a nearby phone"), if the person
+<a href=#170 id=170 data-nosnippet>170</a>    /// said so (this wallet's own payments).
+<a href=#171 id=171 data-nosnippet>171</a>    </span><span class="kw">pub </span>via: String,
+<a href=#172 id=172 data-nosnippet>172</a>    <span class="doccomment">/// The signed code. Empty for this wallet's own relayed payments, whose code core keeps.
+<a href=#173 id=173 data-nosnippet>173</a>    </span><span class="kw">pub </span>code: String,
+<a href=#174 id=174 data-nosnippet>174</a>}
+<a href=#175 id=175 data-nosnippet>175</a>
+<a href=#176 id=176 data-nosnippet>176</a><span class="kw">impl </span>OutboxItem {
+<a href=#177 id=177 data-nosnippet>177</a>    <span class="doccomment">/// A payment in core's offline record, which core sends and tracks ([`track_own`]): this
+<a href=#178 id=178 data-nosnippet>178</a>    /// phone's outbox only shows it.
+<a href=#179 id=179 data-nosnippet>179</a>    </span><span class="kw">pub fn </span>in_core_record(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#180 id=180 data-nosnippet>180</a>        <span class="self">self</span>.code.is_empty()
+<a href=#181 id=181 data-nosnippet>181</a>    }
+<a href=#182 id=182 data-nosnippet>182</a>}
+<a href=#183 id=183 data-nosnippet>183</a>
+<a href=#184 id=184 data-nosnippet>184</a><span class="kw">impl </span>OutboxItem {
+<a href=#185 id=185 data-nosnippet>185</a>    <span class="doccomment">/// Due to be sent at `now`.
+<a href=#186 id=186 data-nosnippet>186</a>    </span><span class="kw">pub fn </span>is_due(<span class="kw-2">&amp;</span><span class="self">self</span>, now: u64) -&gt; bool {
+<a href=#187 id=187 data-nosnippet>187</a>        <span class="self">self</span>.state == ItemState::Waiting &amp;&amp; <span class="self">self</span>.next_try_unix &lt;= now
+<a href=#188 id=188 data-nosnippet>188</a>    }
+<a href=#189 id=189 data-nosnippet>189</a>
+<a href=#190 id=190 data-nosnippet>190</a>    <span class="doccomment">/// Listed for the person (removed ones are not).
+<a href=#191 id=191 data-nosnippet>191</a>    </span><span class="kw">pub fn </span>is_shown(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#192 id=192 data-nosnippet>192</a>        <span class="self">self</span>.state != ItemState::Removed
+<a href=#193 id=193 data-nosnippet>193</a>    }
+<a href=#194 id=194 data-nosnippet>194</a>}
+<a href=#195 id=195 data-nosnippet>195</a>
+<a href=#196 id=196 data-nosnippet>196</a><span class="doccomment">/// What the outbox screens show. Plain data, cloned into each snapshot.
+<a href=#197 id=197 data-nosnippet>197</a></span><span class="attr">#[derive(Clone, Debug, Default, PartialEq, Eq)]
+<a href=#198 id=198 data-nosnippet>198</a></span><span class="kw">pub struct </span>OutboxView {
+<a href=#199 id=199 data-nosnippet>199</a>    <span class="doccomment">/// Newest first.
+<a href=#200 id=200 data-nosnippet>200</a>    </span><span class="kw">pub </span>items: Vec&lt;OutboxItem&gt;,
+<a href=#201 id=201 data-nosnippet>201</a>    <span class="doccomment">/// The outbox file exists but can't be read with this wallet's key: nothing new is kept
+<a href=#202 id=202 data-nosnippet>202</a>    /// in it, so nothing in it is overwritten.
+<a href=#203 id=203 data-nosnippet>203</a>    </span><span class="kw">pub </span>unreadable: bool,
+<a href=#204 id=204 data-nosnippet>204</a>}
+<a href=#205 id=205 data-nosnippet>205</a>
+<a href=#206 id=206 data-nosnippet>206</a><span class="kw">impl </span>OutboxView {
+<a href=#207 id=207 data-nosnippet>207</a>    <span class="doccomment">/// The soonest time something is due, if anything is waiting.
+<a href=#208 id=208 data-nosnippet>208</a>    </span><span class="kw">pub fn </span>next_due(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;u64&gt; {
+<a href=#209 id=209 data-nosnippet>209</a>        <span class="self">self</span>.items
+<a href=#210 id=210 data-nosnippet>210</a>            .iter()
+<a href=#211 id=211 data-nosnippet>211</a>            .filter(|i| i.state == ItemState::Waiting)
+<a href=#212 id=212 data-nosnippet>212</a>            .map(|i| i.next_try_unix)
+<a href=#213 id=213 data-nosnippet>213</a>            .min()
+<a href=#214 id=214 data-nosnippet>214</a>    }
+<a href=#215 id=215 data-nosnippet>215</a>
+<a href=#216 id=216 data-nosnippet>216</a>    <span class="kw">pub fn </span>shown(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw">impl </span>Iterator&lt;Item = <span class="kw-2">&amp;</span>OutboxItem&gt; {
+<a href=#217 id=217 data-nosnippet>217</a>        <span class="self">self</span>.items.iter().filter(|i| i.is_shown())
+<a href=#218 id=218 data-nosnippet>218</a>    }
+<a href=#219 id=219 data-nosnippet>219</a>
+<a href=#220 id=220 data-nosnippet>220</a>    <span class="doccomment">/// Items waiting to be sent.
+<a href=#221 id=221 data-nosnippet>221</a>    </span><span class="kw">pub fn </span>waiting(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+<a href=#222 id=222 data-nosnippet>222</a>        <span class="self">self</span>.shown()
+<a href=#223 id=223 data-nosnippet>223</a>            .filter(|i| i.state == ItemState::Waiting)
+<a href=#224 id=224 data-nosnippet>224</a>            .count()
+<a href=#225 id=225 data-nosnippet>225</a>    }
+<a href=#226 id=226 data-nosnippet>226</a>
+<a href=#227 id=227 data-nosnippet>227</a>    <span class="doccomment">/// Items this phone stopped trying to send by itself.
+<a href=#228 id=228 data-nosnippet>228</a>    </span><span class="kw">pub fn </span>gave_up(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+<a href=#229 id=229 data-nosnippet>229</a>        <span class="self">self</span>.shown()
+<a href=#230 id=230 data-nosnippet>230</a>            .filter(|i| i.state == ItemState::GaveUp)
+<a href=#231 id=231 data-nosnippet>231</a>            .count()
+<a href=#232 id=232 data-nosnippet>232</a>    }
+<a href=#233 id=233 data-nosnippet>233</a>}
+<a href=#234 id=234 data-nosnippet>234</a>
+<a href=#235 id=235 data-nosnippet>235</a><span class="doccomment">/// The outbox file of one wallet on one network, under `dir` (the open wallet's data folder).
+<a href=#236 id=236 data-nosnippet>236</a></span><span class="kw">pub fn </span>outbox_path(dir: <span class="kw-2">&amp;</span>Path, wallet: <span class="kw-2">&amp;</span>Address, network: <span class="kw-2">&amp;</span>str) -&gt; PathBuf {
+<a href=#237 id=237 data-nosnippet>237</a>    dir.join(<span class="macro">format!</span>(<span class="string">"outbox-{}-{network}.dat"</span>, wallet.short_hex()))
+<a href=#238 id=238 data-nosnippet>238</a>}
+<a href=#239 id=239 data-nosnippet>239</a>
+<a href=#240 id=240 data-nosnippet>240</a><span class="doccomment">/// The outbox file exists but isn't this wallet's, or was damaged.
+<a href=#241 id=241 data-nosnippet>241</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+<a href=#242 id=242 data-nosnippet>242</a></span><span class="kw">pub struct </span>Unreadable;
+<a href=#243 id=243 data-nosnippet>243</a>
+<a href=#244 id=244 data-nosnippet>244</a><span class="doccomment">/// Reads the outbox. A missing or empty file is an empty outbox.
+<a href=#245 id=245 data-nosnippet>245</a></span><span class="kw">pub fn </span>load(path: <span class="kw-2">&amp;</span>Path, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;OutboxItem&gt;, Unreadable&gt; {
+<a href=#246 id=246 data-nosnippet>246</a>    <span class="kw">let </span>raw = <span class="kw">match </span>fs::read(path) {
+<a href=#247 id=247 data-nosnippet>247</a>        <span class="prelude-val">Ok</span>(r) <span class="kw">if </span>r.is_empty() =&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(Vec::new()),
+<a href=#248 id=248 data-nosnippet>248</a>        <span class="prelude-val">Ok</span>(r) =&gt; r,
+<a href=#249 id=249 data-nosnippet>249</a>        <span class="prelude-val">Err</span>(e) <span class="kw">if </span>e.kind() == io::ErrorKind::NotFound =&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(Vec::new()),
+<a href=#250 id=250 data-nosnippet>250</a>        <span class="prelude-val">Err</span>(<span class="kw">_</span>) =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(Unreadable),
+<a href=#251 id=251 data-nosnippet>251</a>    };
+<a href=#252 id=252 data-nosnippet>252</a>    <span class="kw">let </span>plain = open_for_wallet(seed, PURPOSE, <span class="kw-2">&amp;</span>raw).ok_or(Unreadable)<span class="question-mark">?</span>;
+<a href=#253 id=253 data-nosnippet>253</a>    decode(<span class="kw-2">&amp;</span>String::from_utf8(plain).map_err(|<span class="kw">_</span>| Unreadable)<span class="question-mark">?</span>).ok_or(Unreadable)
+<a href=#254 id=254 data-nosnippet>254</a>}
+<a href=#255 id=255 data-nosnippet>255</a>
+<a href=#256 id=256 data-nosnippet>256</a><span class="doccomment">/// Writes the outbox to a temporary file and renames it over the old one, so a crash never
+<a href=#257 id=257 data-nosnippet>257</a>/// leaves half a file.
+<a href=#258 id=258 data-nosnippet>258</a></span><span class="kw">pub fn </span>save(path: <span class="kw-2">&amp;</span>Path, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], items: <span class="kw-2">&amp;</span>[OutboxItem]) -&gt; io::Result&lt;()&gt; {
+<a href=#259 id=259 data-nosnippet>259</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(parent) = path.parent()
+<a href=#260 id=260 data-nosnippet>260</a>        &amp;&amp; !parent.as_os_str().is_empty()
+<a href=#261 id=261 data-nosnippet>261</a>    {
+<a href=#262 id=262 data-nosnippet>262</a>        fs::create_dir_all(parent)<span class="question-mark">?</span>;
+<a href=#263 id=263 data-nosnippet>263</a>    }
+<a href=#264 id=264 data-nosnippet>264</a>    <span class="kw">let </span>sealed = seal_for_wallet(
+<a href=#265 id=265 data-nosnippet>265</a>        seed,
+<a href=#266 id=266 data-nosnippet>266</a>        PURPOSE,
+<a href=#267 id=267 data-nosnippet>267</a>        encode(items).as_bytes(),
+<a href=#268 id=268 data-nosnippet>268</a>        xcr_crypto::os_random_32(),
+<a href=#269 id=269 data-nosnippet>269</a>    );
+<a href=#270 id=270 data-nosnippet>270</a>    <span class="kw">let </span>tmp = path.with_extension(<span class="string">"dat.tmp"</span>);
+<a href=#271 id=271 data-nosnippet>271</a>    fs::write(<span class="kw-2">&amp;</span>tmp, sealed)<span class="question-mark">?</span>;
+<a href=#272 id=272 data-nosnippet>272</a>    fs::rename(<span class="kw-2">&amp;</span>tmp, path)
+<a href=#273 id=273 data-nosnippet>273</a>}
+<a href=#274 id=274 data-nosnippet>274</a>
+<a href=#275 id=275 data-nosnippet>275</a><span class="doccomment">/// One line per item, fields separated by tabs. Reasons are one plain line without tabs, and
+<a href=#276 id=276 data-nosnippet>276</a>/// codes are url-safe base64, so neither can break a line.
+<a href=#277 id=277 data-nosnippet>277</a></span><span class="kw">pub fn </span>encode(items: <span class="kw-2">&amp;</span>[OutboxItem]) -&gt; String {
+<a href=#278 id=278 data-nosnippet>278</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = String::from(HEADER);
+<a href=#279 id=279 data-nosnippet>279</a>    <span class="kw">for </span>i <span class="kw">in </span>items {
+<a href=#280 id=280 data-nosnippet>280</a>        <span class="kw">let </span>reason = <span class="kw">match </span><span class="kw-2">&amp;</span>i.state {
+<a href=#281 id=281 data-nosnippet>281</a>            ItemState::Refused(r) =&gt; r.replace([<span class="string">'\t'</span>, <span class="string">'\n'</span>, <span class="string">'\r'</span>], <span class="string">" "</span>),
+<a href=#282 id=282 data-nosnippet>282</a>            <span class="kw">_ </span>=&gt; String::new(),
+<a href=#283 id=283 data-nosnippet>283</a>        };
+<a href=#284 id=284 data-nosnippet>284</a>        out.push(<span class="string">'\n'</span>);
+<a href=#285 id=285 data-nosnippet>285</a>        out.push_str(
+<a href=#286 id=286 data-nosnippet>286</a>            <span class="kw-2">&amp;</span>[
+<a href=#287 id=287 data-nosnippet>287</a>                <span class="kw">match </span>i.whose {
+<a href=#288 id=288 data-nosnippet>288</a>                    Whose::Mine =&gt; <span class="string">"mine"</span>.to_owned(),
+<a href=#289 id=289 data-nosnippet>289</a>                    Whose::Theirs =&gt; <span class="string">"theirs"</span>.to_owned(),
+<a href=#290 id=290 data-nosnippet>290</a>                },
+<a href=#291 id=291 data-nosnippet>291</a>                i.tx_id.to_hex(),
+<a href=#292 id=292 data-nosnippet>292</a>                hex_encode(i.from.as_bytes()),
+<a href=#293 id=293 data-nosnippet>293</a>                hex_encode(i.to.as_bytes()),
+<a href=#294 id=294 data-nosnippet>294</a>                i.amount.bits().to_string(),
+<a href=#295 id=295 data-nosnippet>295</a>                u8::from(i.offline_payment).to_string(),
+<a href=#296 id=296 data-nosnippet>296</a>                i.kept_unix.to_string(),
+<a href=#297 id=297 data-nosnippet>297</a>                i.tries.to_string(),
+<a href=#298 id=298 data-nosnippet>298</a>                i.next_try_unix.to_string(),
+<a href=#299 id=299 data-nosnippet>299</a>                i.state.tag(),
+<a href=#300 id=300 data-nosnippet>300</a>                reason,
+<a href=#301 id=301 data-nosnippet>301</a>                i.via.replace([<span class="string">'\t'</span>, <span class="string">'\n'</span>, <span class="string">'\r'</span>], <span class="string">" "</span>),
+<a href=#302 id=302 data-nosnippet>302</a>                i.code.clone(),
+<a href=#303 id=303 data-nosnippet>303</a>            ]
+<a href=#304 id=304 data-nosnippet>304</a>            .join(<span class="string">"\t"</span>),
+<a href=#305 id=305 data-nosnippet>305</a>        );
+<a href=#306 id=306 data-nosnippet>306</a>    }
+<a href=#307 id=307 data-nosnippet>307</a>    out
+<a href=#308 id=308 data-nosnippet>308</a>}
+<a href=#309 id=309 data-nosnippet>309</a>
+<a href=#310 id=310 data-nosnippet>310</a><span class="doccomment">/// Reads what [`encode`] wrote. `None` if any line is damaged.
+<a href=#311 id=311 data-nosnippet>311</a></span><span class="kw">pub fn </span>decode(text: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;Vec&lt;OutboxItem&gt;&gt; {
+<a href=#312 id=312 data-nosnippet>312</a>    <span class="kw">let </span><span class="kw-2">mut </span>lines = text.lines();
+<a href=#313 id=313 data-nosnippet>313</a>    <span class="kw">if </span>lines.next()<span class="question-mark">? </span>!= HEADER {
+<a href=#314 id=314 data-nosnippet>314</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#315 id=315 data-nosnippet>315</a>    }
+<a href=#316 id=316 data-nosnippet>316</a>    <span class="kw">let </span><span class="kw-2">mut </span>items = Vec::new();
+<a href=#317 id=317 data-nosnippet>317</a>    <span class="kw">for </span>line <span class="kw">in </span>lines {
+<a href=#318 id=318 data-nosnippet>318</a>        <span class="kw">let </span>f: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = line.split(<span class="string">'\t'</span>).collect();
+<a href=#319 id=319 data-nosnippet>319</a>        <span class="kw">if </span>f.len() != <span class="number">13 </span>{
+<a href=#320 id=320 data-nosnippet>320</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#321 id=321 data-nosnippet>321</a>        }
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw">let </span>whose = <span class="kw">match </span>f[<span class="number">0</span>] {
+<a href=#323 id=323 data-nosnippet>323</a>            <span class="string">"mine" </span>=&gt; Whose::Mine,
+<a href=#324 id=324 data-nosnippet>324</a>            <span class="string">"theirs" </span>=&gt; Whose::Theirs,
+<a href=#325 id=325 data-nosnippet>325</a>            <span class="kw">_ </span>=&gt; <span class="kw">return </span><span class="prelude-val">None</span>,
+<a href=#326 id=326 data-nosnippet>326</a>        };
+<a href=#327 id=327 data-nosnippet>327</a>        items.push(OutboxItem {
+<a href=#328 id=328 data-nosnippet>328</a>            whose,
+<a href=#329 id=329 data-nosnippet>329</a>            tx_id: Hash32::from_bytes(hex_decode_array::&lt;<span class="number">32</span>&gt;(f[<span class="number">1</span>])<span class="question-mark">?</span>),
+<a href=#330 id=330 data-nosnippet>330</a>            from: Address::from_bytes(hex_decode_array::&lt;<span class="number">32</span>&gt;(f[<span class="number">2</span>])<span class="question-mark">?</span>),
+<a href=#331 id=331 data-nosnippet>331</a>            to: Address::from_bytes(hex_decode_array::&lt;<span class="number">32</span>&gt;(f[<span class="number">3</span>])<span class="question-mark">?</span>),
+<a href=#332 id=332 data-nosnippet>332</a>            amount: Amount::from_bits(f[<span class="number">4</span>].parse().ok()<span class="question-mark">?</span>),
+<a href=#333 id=333 data-nosnippet>333</a>            offline_payment: f[<span class="number">5</span>] == <span class="string">"1"</span>,
+<a href=#334 id=334 data-nosnippet>334</a>            kept_unix: f[<span class="number">6</span>].parse().ok()<span class="question-mark">?</span>,
+<a href=#335 id=335 data-nosnippet>335</a>            tries: f[<span class="number">7</span>].parse().ok()<span class="question-mark">?</span>,
+<a href=#336 id=336 data-nosnippet>336</a>            next_try_unix: f[<span class="number">8</span>].parse().ok()<span class="question-mark">?</span>,
+<a href=#337 id=337 data-nosnippet>337</a>            state: ItemState::from_tag(f[<span class="number">9</span>], f[<span class="number">10</span>])<span class="question-mark">?</span>,
+<a href=#338 id=338 data-nosnippet>338</a>            via: f[<span class="number">11</span>].to_owned(),
+<a href=#339 id=339 data-nosnippet>339</a>            code: f[<span class="number">12</span>].to_owned(),
+<a href=#340 id=340 data-nosnippet>340</a>        });
+<a href=#341 id=341 data-nosnippet>341</a>    }
+<a href=#342 id=342 data-nosnippet>342</a>    <span class="prelude-val">Some</span>(items)
+<a href=#343 id=343 data-nosnippet>343</a>}
+<a href=#344 id=344 data-nosnippet>344</a>
+<a href=#345 id=345 data-nosnippet>345</a><span class="doccomment">/// What keeping a code did.
+<a href=#346 id=346 data-nosnippet>346</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#347 id=347 data-nosnippet>347</a></span><span class="kw">pub enum </span>Kept {
+<a href=#348 id=348 data-nosnippet>348</a>    <span class="doccomment">/// Added: the index of the new item.
+<a href=#349 id=349 data-nosnippet>349</a>    </span>New(usize),
+<a href=#350 id=350 data-nosnippet>350</a>    <span class="doccomment">/// The same payment is in the outbox already (by its transaction id).
+<a href=#351 id=351 data-nosnippet>351</a>    </span>AlreadyHere(usize),
+<a href=#352 id=352 data-nosnippet>352</a>}
+<a href=#353 id=353 data-nosnippet>353</a>
+<a href=#354 id=354 data-nosnippet>354</a><span class="doccomment">/// Keeps a signed code someone gave this phone to pass on. `me` is the open wallet. Checks the
+<a href=#355 id=355 data-nosnippet>355</a>/// code in full first (core's [`read_relay_code`]), so only complete, correctly signed payments
+<a href=#356 id=356 data-nosnippet>356</a>/// are kept, and one already here by its transaction id is not kept twice.
+<a href=#357 id=357 data-nosnippet>357</a></span><span class="kw">pub fn </span>keep(
+<a href=#358 id=358 data-nosnippet>358</a>    items: <span class="kw-2">&amp;mut </span>Vec&lt;OutboxItem&gt;,
+<a href=#359 id=359 data-nosnippet>359</a>    code: <span class="kw-2">&amp;</span>str,
+<a href=#360 id=360 data-nosnippet>360</a>    me: <span class="kw-2">&amp;</span>Address,
+<a href=#361 id=361 data-nosnippet>361</a>    now: u64,
+<a href=#362 id=362 data-nosnippet>362</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Kept, String&gt; {
+<a href=#363 id=363 data-nosnippet>363</a>    <span class="kw">let </span>code = code.trim();
+<a href=#364 id=364 data-nosnippet>364</a>    <span class="kw">let </span>r = read_relay_code(code)<span class="question-mark">?</span>;
+<a href=#365 id=365 data-nosnippet>365</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(i) = items.iter().position(|i| i.tx_id == r.tx_id) {
+<a href=#366 id=366 data-nosnippet>366</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(Kept::AlreadyHere(i));
+<a href=#367 id=367 data-nosnippet>367</a>    }
+<a href=#368 id=368 data-nosnippet>368</a>    items.insert(
+<a href=#369 id=369 data-nosnippet>369</a>        <span class="number">0</span>,
+<a href=#370 id=370 data-nosnippet>370</a>        OutboxItem {
+<a href=#371 id=371 data-nosnippet>371</a>            whose: <span class="kw">if </span>r.from == <span class="kw-2">*</span>me {
+<a href=#372 id=372 data-nosnippet>372</a>                Whose::Mine
+<a href=#373 id=373 data-nosnippet>373</a>            } <span class="kw">else </span>{
+<a href=#374 id=374 data-nosnippet>374</a>                Whose::Theirs
+<a href=#375 id=375 data-nosnippet>375</a>            },
+<a href=#376 id=376 data-nosnippet>376</a>            tx_id: r.tx_id,
+<a href=#377 id=377 data-nosnippet>377</a>            from: r.from,
+<a href=#378 id=378 data-nosnippet>378</a>            to: r.to,
+<a href=#379 id=379 data-nosnippet>379</a>            amount: r.amount,
+<a href=#380 id=380 data-nosnippet>380</a>            offline_payment: <span class="macro">matches!</span>(r.request, NodeRpcRequest::ClaimOfflinePayment { .. }),
+<a href=#381 id=381 data-nosnippet>381</a>            kept_unix: now,
+<a href=#382 id=382 data-nosnippet>382</a>            tries: <span class="number">0</span>,
+<a href=#383 id=383 data-nosnippet>383</a>            next_try_unix: now,
+<a href=#384 id=384 data-nosnippet>384</a>            state: ItemState::Waiting,
+<a href=#385 id=385 data-nosnippet>385</a>            via: String::new(),
+<a href=#386 id=386 data-nosnippet>386</a>            code: code.to_owned(),
+<a href=#387 id=387 data-nosnippet>387</a>        },
+<a href=#388 id=388 data-nosnippet>388</a>    );
+<a href=#389 id=389 data-nosnippet>389</a>    <span class="prelude-val">Ok</span>(Kept::New(<span class="number">0</span>))
+<a href=#390 id=390 data-nosnippet>390</a>}
+<a href=#391 id=391 data-nosnippet>391</a>
+<a href=#392 id=392 data-nosnippet>392</a><span class="doccomment">/// Brings the payments in core's offline record (`xcr_wallet::offline`: this wallet's relayed
+<a href=#393 id=393 data-nosnippet>393</a>/// payments) into the outbox: new ones are listed, and where core says each stands (waiting
+<a href=#394 id=394 data-nosnippet>394</a>/// with its tries and next try, settled, held, refused, cancelled, or given up) is copied
+<a href=#395 id=395 data-nosnippet>395</a>/// over, because core sends them and counts their tries. Returns whether anything changed.
+<a href=#396 id=396 data-nosnippet>396</a></span><span class="kw">pub fn </span>track_own(items: <span class="kw-2">&amp;mut </span>Vec&lt;OutboxItem&gt;, own: <span class="kw-2">&amp;</span>[RelayView], me: <span class="kw-2">&amp;</span>Address) -&gt; bool {
+<a href=#397 id=397 data-nosnippet>397</a>    <span class="kw">let </span><span class="kw-2">mut </span>changed = <span class="bool-val">false</span>;
+<a href=#398 id=398 data-nosnippet>398</a>    <span class="comment">// Core lists newest first; insert oldest first so the newest ends up on top.
+<a href=#399 id=399 data-nosnippet>399</a>    </span><span class="kw">for </span>r <span class="kw">in </span>own.iter().rev() {
+<a href=#400 id=400 data-nosnippet>400</a>        <span class="kw">let </span>from_core = <span class="kw">match </span><span class="kw-2">&amp;</span>r.status {
+<a href=#401 id=401 data-nosnippet>401</a>            RelayStatus::Waiting =&gt; ItemState::Waiting,
+<a href=#402 id=402 data-nosnippet>402</a>            RelayStatus::Settled =&gt; ItemState::Accepted { already: <span class="bool-val">false </span>},
+<a href=#403 id=403 data-nosnippet>403</a>            RelayStatus::Held =&gt; ItemState::Held,
+<a href=#404 id=404 data-nosnippet>404</a>            RelayStatus::Refused(m) =&gt; ItemState::Refused(plain_reason(m)),
+<a href=#405 id=405 data-nosnippet>405</a>            RelayStatus::Cancelled =&gt; ItemState::Cancelled,
+<a href=#406 id=406 data-nosnippet>406</a>            RelayStatus::GaveUp =&gt; ItemState::GaveUp,
+<a href=#407 id=407 data-nosnippet>407</a>        };
+<a href=#408 id=408 data-nosnippet>408</a>        <span class="kw">let </span>whose = <span class="kw">if </span>r.mine || r.from == <span class="kw-2">*</span>me {
+<a href=#409 id=409 data-nosnippet>409</a>            Whose::Mine
+<a href=#410 id=410 data-nosnippet>410</a>        } <span class="kw">else </span>{
+<a href=#411 id=411 data-nosnippet>411</a>            Whose::Theirs
+<a href=#412 id=412 data-nosnippet>412</a>        };
+<a href=#413 id=413 data-nosnippet>413</a>        <span class="kw">match </span>items.iter_mut().find(|i| i.tx_id == r.tx_id) {
+<a href=#414 id=414 data-nosnippet>414</a>            <span class="comment">// The same payment kept here from its code (pasted before core had it): this
+<a href=#415 id=415 data-nosnippet>415</a>            // phone sends that one itself.
+<a href=#416 id=416 data-nosnippet>416</a>            </span><span class="prelude-val">Some</span>(i) <span class="kw">if </span>!i.in_core_record() =&gt; {}
+<a href=#417 id=417 data-nosnippet>417</a>            <span class="prelude-val">Some</span>(i) =&gt; {
+<a href=#418 id=418 data-nosnippet>418</a>                <span class="kw">if </span>i.via != r.via {
+<a href=#419 id=419 data-nosnippet>419</a>                    i.via = r.via.clone();
+<a href=#420 id=420 data-nosnippet>420</a>                    changed = <span class="bool-val">true</span>;
+<a href=#421 id=421 data-nosnippet>421</a>                }
+<a href=#422 id=422 data-nosnippet>422</a>                <span class="comment">// What the person removed stays removed; "already on the network", an answer
+<a href=#423 id=423 data-nosnippet>423</a>                // this phone may have had, is kept over core's plainer "settled".
+<a href=#424 id=424 data-nosnippet>424</a>                </span><span class="kw">let </span>keep_ours = i.state == ItemState::Removed
+<a href=#425 id=425 data-nosnippet>425</a>                    || (<span class="macro">matches!</span>(i.state, ItemState::Accepted { .. })
+<a href=#426 id=426 data-nosnippet>426</a>                        &amp;&amp; <span class="macro">matches!</span>(from_core, ItemState::Accepted { .. }));
+<a href=#427 id=427 data-nosnippet>427</a>                <span class="kw">if </span>!keep_ours &amp;&amp; i.state != from_core {
+<a href=#428 id=428 data-nosnippet>428</a>                    i.state = from_core;
+<a href=#429 id=429 data-nosnippet>429</a>                    changed = <span class="bool-val">true</span>;
+<a href=#430 id=430 data-nosnippet>430</a>                }
+<a href=#431 id=431 data-nosnippet>431</a>                <span class="kw">if </span>(i.tries, i.next_try_unix) != (r.tries, r.next_try_unix) {
+<a href=#432 id=432 data-nosnippet>432</a>                    i.tries = r.tries;
+<a href=#433 id=433 data-nosnippet>433</a>                    i.next_try_unix = r.next_try_unix;
+<a href=#434 id=434 data-nosnippet>434</a>                    changed = <span class="bool-val">true</span>;
+<a href=#435 id=435 data-nosnippet>435</a>                }
+<a href=#436 id=436 data-nosnippet>436</a>            }
+<a href=#437 id=437 data-nosnippet>437</a>            <span class="prelude-val">None </span>=&gt; {
+<a href=#438 id=438 data-nosnippet>438</a>                items.insert(
+<a href=#439 id=439 data-nosnippet>439</a>                    <span class="number">0</span>,
+<a href=#440 id=440 data-nosnippet>440</a>                    OutboxItem {
+<a href=#441 id=441 data-nosnippet>441</a>                        whose,
+<a href=#442 id=442 data-nosnippet>442</a>                        tx_id: r.tx_id,
+<a href=#443 id=443 data-nosnippet>443</a>                        from: r.from,
+<a href=#444 id=444 data-nosnippet>444</a>                        to: r.to,
+<a href=#445 id=445 data-nosnippet>445</a>                        amount: r.amount,
+<a href=#446 id=446 data-nosnippet>446</a>                        offline_payment: r.offline_payment,
+<a href=#447 id=447 data-nosnippet>447</a>                        kept_unix: r.made_unix,
+<a href=#448 id=448 data-nosnippet>448</a>                        tries: r.tries,
+<a href=#449 id=449 data-nosnippet>449</a>                        next_try_unix: r.next_try_unix,
+<a href=#450 id=450 data-nosnippet>450</a>                        state: from_core,
+<a href=#451 id=451 data-nosnippet>451</a>                        via: r.via.clone(),
+<a href=#452 id=452 data-nosnippet>452</a>                        code: String::new(),
+<a href=#453 id=453 data-nosnippet>453</a>                    },
+<a href=#454 id=454 data-nosnippet>454</a>                );
+<a href=#455 id=455 data-nosnippet>455</a>                changed = <span class="bool-val">true</span>;
+<a href=#456 id=456 data-nosnippet>456</a>            }
+<a href=#457 id=457 data-nosnippet>457</a>        }
+<a href=#458 id=458 data-nosnippet>458</a>    }
+<a href=#459 id=459 data-nosnippet>459</a>    changed
+<a href=#460 id=460 data-nosnippet>460</a>}
+<a href=#461 id=461 data-nosnippet>461</a>
+<a href=#462 id=462 data-nosnippet>462</a><span class="doccomment">/// What one try to send an item found.
+<a href=#463 id=463 data-nosnippet>463</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#464 id=464 data-nosnippet>464</a></span><span class="kw">pub enum </span>Outcome {
+<a href=#465 id=465 data-nosnippet>465</a>    <span class="doccomment">/// The network had it before this try: nothing was sent.
+<a href=#466 id=466 data-nosnippet>466</a>    </span>AlreadyThere,
+<a href=#467 id=467 data-nosnippet>467</a>    Accepted,
+<a href=#468 id=468 data-nosnippet>468</a>    <span class="doccomment">/// The network recorded the offline payment but holds it until the payer's allowance
+<a href=#469 id=469 data-nosnippet>469</a>    /// closes: the payer signed the same money twice.
+<a href=#470 id=470 data-nosnippet>470</a>    </span>Held,
+<a href=#471 id=471 data-nosnippet>471</a>    <span class="doccomment">/// The network holds it and runs it at its next seal: not settled yet, and not refused.
+<a href=#472 id=472 data-nosnippet>472</a>    /// Looked at again after a short wait, without counting a failed try.
+<a href=#473 id=473 data-nosnippet>473</a>    </span>Pending,
+<a href=#474 id=474 data-nosnippet>474</a>    <span class="doccomment">/// Refused, with the network's words.
+<a href=#475 id=475 data-nosnippet>475</a>    </span>Refused(String),
+<a href=#476 id=476 data-nosnippet>476</a>    <span class="doccomment">/// The network couldn't be reached.
+<a href=#477 id=477 data-nosnippet>477</a>    </span>Unreachable,
+<a href=#478 id=478 data-nosnippet>478</a>    <span class="doccomment">/// The network was reached but said nothing about the payment (a reply this phone can't
+<a href=#479 id=479 data-nosnippet>479</a>    /// read, or a node that couldn't handle it). Counts as a failed try, but the network is
+<a href=#480 id=480 data-nosnippet>480</a>    /// there, so the round goes on.
+<a href=#481 id=481 data-nosnippet>481</a>    </span>NoAnswer,
+<a href=#482 id=482 data-nosnippet>482</a>}
+<a href=#483 id=483 data-nosnippet>483</a>
+<a href=#484 id=484 data-nosnippet>484</a><span class="kw">impl </span>From&lt;RelayOutcome&gt; <span class="kw">for </span>Outcome {
+<a href=#485 id=485 data-nosnippet>485</a>    <span class="doccomment">/// Core's answer to a code passed on. Core works it out from the kind of reply and from
+<a href=#486 id=486 data-nosnippet>486</a>    /// where the payment stands on the network, never from the words of the reply.
+<a href=#487 id=487 data-nosnippet>487</a>    </span><span class="kw">fn </span>from(o: RelayOutcome) -&gt; <span class="self">Self </span>{
+<a href=#488 id=488 data-nosnippet>488</a>        <span class="kw">match </span>o {
+<a href=#489 id=489 data-nosnippet>489</a>            RelayOutcome::Accepted { .. } =&gt; <span class="self">Self</span>::Accepted,
+<a href=#490 id=490 data-nosnippet>490</a>            RelayOutcome::Held { .. } =&gt; <span class="self">Self</span>::Held,
+<a href=#491 id=491 data-nosnippet>491</a>            RelayOutcome::AlreadySettled { .. } =&gt; <span class="self">Self</span>::AlreadyThere,
+<a href=#492 id=492 data-nosnippet>492</a>            RelayOutcome::Pending { .. } =&gt; <span class="self">Self</span>::Pending,
+<a href=#493 id=493 data-nosnippet>493</a>            RelayOutcome::Refused { message, .. } =&gt; <span class="self">Self</span>::Refused(message),
+<a href=#494 id=494 data-nosnippet>494</a>            RelayOutcome::Unreachable { .. } =&gt; <span class="self">Self</span>::Unreachable,
+<a href=#495 id=495 data-nosnippet>495</a>            RelayOutcome::NoAnswer { .. } =&gt; <span class="self">Self</span>::NoAnswer,
+<a href=#496 id=496 data-nosnippet>496</a>        }
+<a href=#497 id=497 data-nosnippet>497</a>    }
+<a href=#498 id=498 data-nosnippet>498</a>}
+<a href=#499 id=499 data-nosnippet>499</a>
+<a href=#500 id=500 data-nosnippet>500</a><span class="doccomment">/// What a round of sending did, for one short message afterwards.
+<a href=#501 id=501 data-nosnippet>501</a></span><span class="attr">#[derive(Clone, Debug, Default, PartialEq, Eq)]
+<a href=#502 id=502 data-nosnippet>502</a></span><span class="kw">pub struct </span>Round {
+<a href=#503 id=503 data-nosnippet>503</a>    <span class="doccomment">/// Items the network now has (including those it had already).
+<a href=#504 id=504 data-nosnippet>504</a>    </span><span class="kw">pub </span>accepted: Vec&lt;usize&gt;,
+<a href=#505 id=505 data-nosnippet>505</a>    <span class="doccomment">/// Items the network has but holds until the payer's allowance closes.
+<a href=#506 id=506 data-nosnippet>506</a>    </span><span class="kw">pub </span>held: Vec&lt;usize&gt;,
+<a href=#507 id=507 data-nosnippet>507</a>    <span class="doccomment">/// Items the network runs at its next seal.
+<a href=#508 id=508 data-nosnippet>508</a>    </span><span class="kw">pub </span>pending: Vec&lt;usize&gt;,
+<a href=#509 id=509 data-nosnippet>509</a>    <span class="kw">pub </span>refused: Vec&lt;usize&gt;,
+<a href=#510 id=510 data-nosnippet>510</a>    <span class="doccomment">/// Items this phone just stopped trying.
+<a href=#511 id=511 data-nosnippet>511</a>    </span><span class="kw">pub </span>gave_up: Vec&lt;usize&gt;,
+<a href=#512 id=512 data-nosnippet>512</a>    <span class="doccomment">/// The network couldn't be reached; the rest waits for the next try.
+<a href=#513 id=513 data-nosnippet>513</a>    </span><span class="kw">pub </span>unreachable: bool,
+<a href=#514 id=514 data-nosnippet>514</a>    <span class="doccomment">/// The network was reached but said nothing about an item; it is tried again later.
+<a href=#515 id=515 data-nosnippet>515</a>    </span><span class="kw">pub </span>no_answer: bool,
+<a href=#516 id=516 data-nosnippet>516</a>}
+<a href=#517 id=517 data-nosnippet>517</a>
+<a href=#518 id=518 data-nosnippet>518</a><span class="doccomment">/// Records the outcome of one try on item `i`.
+<a href=#519 id=519 data-nosnippet>519</a></span><span class="kw">pub fn </span>record(items: <span class="kw-2">&amp;mut </span>[OutboxItem], i: usize, outcome: Outcome, now: u64, round: <span class="kw-2">&amp;mut </span>Round) {
+<a href=#520 id=520 data-nosnippet>520</a>    <span class="kw">let </span>it = <span class="kw-2">&amp;mut </span>items[i];
+<a href=#521 id=521 data-nosnippet>521</a>    <span class="kw">match </span>outcome {
+<a href=#522 id=522 data-nosnippet>522</a>        Outcome::AlreadyThere =&gt; {
+<a href=#523 id=523 data-nosnippet>523</a>            it.state = ItemState::Accepted { already: <span class="bool-val">true </span>};
+<a href=#524 id=524 data-nosnippet>524</a>            round.accepted.push(i);
+<a href=#525 id=525 data-nosnippet>525</a>        }
+<a href=#526 id=526 data-nosnippet>526</a>        Outcome::Accepted =&gt; {
+<a href=#527 id=527 data-nosnippet>527</a>            it.state = ItemState::Accepted { already: <span class="bool-val">false </span>};
+<a href=#528 id=528 data-nosnippet>528</a>            round.accepted.push(i);
+<a href=#529 id=529 data-nosnippet>529</a>        }
+<a href=#530 id=530 data-nosnippet>530</a>        Outcome::Held =&gt; {
+<a href=#531 id=531 data-nosnippet>531</a>            it.state = ItemState::Held;
+<a href=#532 id=532 data-nosnippet>532</a>            round.held.push(i);
+<a href=#533 id=533 data-nosnippet>533</a>        }
+<a href=#534 id=534 data-nosnippet>534</a>        Outcome::Pending =&gt; {
+<a href=#535 id=535 data-nosnippet>535</a>            <span class="comment">// Not a failure: look again (and send again only if the network forgot it) soon.
+<a href=#536 id=536 data-nosnippet>536</a>            </span>it.state = ItemState::Waiting;
+<a href=#537 id=537 data-nosnippet>537</a>            it.next_try_unix = now + BACKOFF_SECS[<span class="number">0</span>];
+<a href=#538 id=538 data-nosnippet>538</a>            round.pending.push(i);
+<a href=#539 id=539 data-nosnippet>539</a>        }
+<a href=#540 id=540 data-nosnippet>540</a>        Outcome::Refused(m) =&gt; {
+<a href=#541 id=541 data-nosnippet>541</a>            it.state = ItemState::Refused(plain_reason(<span class="kw-2">&amp;</span>m));
+<a href=#542 id=542 data-nosnippet>542</a>            round.refused.push(i);
+<a href=#543 id=543 data-nosnippet>543</a>        }
+<a href=#544 id=544 data-nosnippet>544</a>        Outcome::Unreachable | Outcome::NoAnswer =&gt; {
+<a href=#545 id=545 data-nosnippet>545</a>            <span class="kw">if </span>outcome == Outcome::Unreachable {
+<a href=#546 id=546 data-nosnippet>546</a>                round.unreachable = <span class="bool-val">true</span>;
+<a href=#547 id=547 data-nosnippet>547</a>            } <span class="kw">else </span>{
+<a href=#548 id=548 data-nosnippet>548</a>                round.no_answer = <span class="bool-val">true</span>;
+<a href=#549 id=549 data-nosnippet>549</a>            }
+<a href=#550 id=550 data-nosnippet>550</a>            it.tries += <span class="number">1</span>;
+<a href=#551 id=551 data-nosnippet>551</a>            <span class="kw">if </span>it.tries &gt;= MAX_TRIES {
+<a href=#552 id=552 data-nosnippet>552</a>                it.state = ItemState::GaveUp;
+<a href=#553 id=553 data-nosnippet>553</a>                round.gave_up.push(i);
+<a href=#554 id=554 data-nosnippet>554</a>            } <span class="kw">else </span>{
+<a href=#555 id=555 data-nosnippet>555</a>                <span class="kw">let </span>wait = BACKOFF_SECS[(it.tries <span class="kw">as </span>usize - <span class="number">1</span>).min(BACKOFF_SECS.len() - <span class="number">1</span>)];
+<a href=#556 id=556 data-nosnippet>556</a>                it.next_try_unix = now + wait;
+<a href=#557 id=557 data-nosnippet>557</a>            }
+<a href=#558 id=558 data-nosnippet>558</a>        }
+<a href=#559 id=559 data-nosnippet>559</a>    }
+<a href=#560 id=560 data-nosnippet>560</a>}
+<a href=#561 id=561 data-nosnippet>561</a>
+<a href=#562 id=562 data-nosnippet>562</a><span class="doccomment">/// Sends every item due at `now`, once each, through `send`. Stops at the first try that
+<a href=#563 id=563 data-nosnippet>563</a>/// can't reach the network: the others weren't tried, so they don't count a failure. Payments
+<a href=#564 id=564 data-nosnippet>564</a>/// in core's offline record are left to core, which sends them by itself ([`track_own`]).
+<a href=#565 id=565 data-nosnippet>565</a></span><span class="kw">pub fn </span>forward(
+<a href=#566 id=566 data-nosnippet>566</a>    items: <span class="kw-2">&amp;mut </span>[OutboxItem],
+<a href=#567 id=567 data-nosnippet>567</a>    now: u64,
+<a href=#568 id=568 data-nosnippet>568</a>    <span class="kw-2">mut </span>send: <span class="kw">impl </span>FnMut(<span class="kw-2">&amp;</span>OutboxItem) -&gt; Outcome,
+<a href=#569 id=569 data-nosnippet>569</a>) -&gt; Round {
+<a href=#570 id=570 data-nosnippet>570</a>    <span class="kw">let </span><span class="kw-2">mut </span>round = Round::default();
+<a href=#571 id=571 data-nosnippet>571</a>    <span class="kw">for </span>i <span class="kw">in </span><span class="number">0</span>..items.len() {
+<a href=#572 id=572 data-nosnippet>572</a>        <span class="kw">if </span>items[i].in_core_record() || !items[i].is_due(now) {
+<a href=#573 id=573 data-nosnippet>573</a>            <span class="kw">continue</span>;
+<a href=#574 id=574 data-nosnippet>574</a>        }
+<a href=#575 id=575 data-nosnippet>575</a>        <span class="kw">let </span>outcome = send(<span class="kw-2">&amp;</span>items[i]);
+<a href=#576 id=576 data-nosnippet>576</a>        <span class="kw">let </span>stop = outcome == Outcome::Unreachable;
+<a href=#577 id=577 data-nosnippet>577</a>        record(items, i, outcome, now, <span class="kw-2">&amp;mut </span>round);
+<a href=#578 id=578 data-nosnippet>578</a>        <span class="kw">if </span>stop {
+<a href=#579 id=579 data-nosnippet>579</a>            <span class="kw">break</span>;
+<a href=#580 id=580 data-nosnippet>580</a>        }
+<a href=#581 id=581 data-nosnippet>581</a>    }
+<a href=#582 id=582 data-nosnippet>582</a>    round
+<a href=#583 id=583 data-nosnippet>583</a>}
+<a href=#584 id=584 data-nosnippet>584</a>
+<a href=#585 id=585 data-nosnippet>585</a><span class="doccomment">/// Adds to `round` what core's own refresh did to the payments in its record (`after`, as
+<a href=#586 id=586 data-nosnippet>586</a>/// [`track_own`] copied them; `before`, as they were before the refresh): those that settled,
+<a href=#587 id=587 data-nosnippet>587</a>/// are held, were refused or that core stopped trying, and whether a try failed to reach the
+<a href=#588 id=588 data-nosnippet>588</a>/// network. Core sends them, so this is how the person hears about it.
+<a href=#589 id=589 data-nosnippet>589</a></span><span class="kw">pub fn </span>note_core_round(before: <span class="kw-2">&amp;</span>[OutboxItem], after: <span class="kw-2">&amp;</span>[OutboxItem], round: <span class="kw-2">&amp;mut </span>Round) {
+<a href=#590 id=590 data-nosnippet>590</a>    <span class="kw">for </span>(i, it) <span class="kw">in </span>after.iter().enumerate() {
+<a href=#591 id=591 data-nosnippet>591</a>        <span class="kw">if </span>!it.in_core_record() || !it.is_shown() {
+<a href=#592 id=592 data-nosnippet>592</a>            <span class="kw">continue</span>;
+<a href=#593 id=593 data-nosnippet>593</a>        }
+<a href=#594 id=594 data-nosnippet>594</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(was) = before.iter().find(|b| b.tx_id == it.tx_id) <span class="kw">else </span>{
+<a href=#595 id=595 data-nosnippet>595</a>            <span class="kw">continue</span>;
+<a href=#596 id=596 data-nosnippet>596</a>        };
+<a href=#597 id=597 data-nosnippet>597</a>        <span class="kw">if </span>was.state != ItemState::Waiting {
+<a href=#598 id=598 data-nosnippet>598</a>            <span class="kw">continue</span>;
+<a href=#599 id=599 data-nosnippet>599</a>        }
+<a href=#600 id=600 data-nosnippet>600</a>        <span class="kw">match </span><span class="kw-2">&amp;</span>it.state {
+<a href=#601 id=601 data-nosnippet>601</a>            ItemState::Accepted { .. } =&gt; round.accepted.push(i),
+<a href=#602 id=602 data-nosnippet>602</a>            ItemState::Held =&gt; round.held.push(i),
+<a href=#603 id=603 data-nosnippet>603</a>            ItemState::Refused(<span class="kw">_</span>) =&gt; round.refused.push(i),
+<a href=#604 id=604 data-nosnippet>604</a>            ItemState::GaveUp =&gt; round.gave_up.push(i),
+<a href=#605 id=605 data-nosnippet>605</a>            ItemState::Waiting <span class="kw">if </span>it.tries &gt; was.tries =&gt; round.unreachable = <span class="bool-val">true</span>,
+<a href=#606 id=606 data-nosnippet>606</a>            <span class="kw">_ </span>=&gt; {}
+<a href=#607 id=607 data-nosnippet>607</a>        }
+<a href=#608 id=608 data-nosnippet>608</a>    }
+<a href=#609 id=609 data-nosnippet>609</a>}
+<a href=#610 id=610 data-nosnippet>610</a>
+<a href=#611 id=611 data-nosnippet>611</a><span class="doccomment">/// "Try again": the item waits to be sent at once, with a fresh count of tries.
+<a href=#612 id=612 data-nosnippet>612</a></span><span class="kw">pub fn </span>try_again(items: <span class="kw-2">&amp;mut </span>[OutboxItem], tx_id: <span class="kw-2">&amp;</span>Hash32, now: u64) -&gt; bool {
+<a href=#613 id=613 data-nosnippet>613</a>    <span class="kw">match </span>items.iter_mut().find(|i| i.tx_id == <span class="kw-2">*</span>tx_id) {
+<a href=#614 id=614 data-nosnippet>614</a>        <span class="prelude-val">Some</span>(i) =&gt; {
+<a href=#615 id=615 data-nosnippet>615</a>            i.state = ItemState::Waiting;
+<a href=#616 id=616 data-nosnippet>616</a>            i.tries = <span class="number">0</span>;
+<a href=#617 id=617 data-nosnippet>617</a>            i.next_try_unix = now;
+<a href=#618 id=618 data-nosnippet>618</a>            <span class="bool-val">true
+<a href=#619 id=619 data-nosnippet>619</a>        </span>}
+<a href=#620 id=620 data-nosnippet>620</a>        <span class="prelude-val">None </span>=&gt; <span class="bool-val">false</span>,
+<a href=#621 id=621 data-nosnippet>621</a>    }
+<a href=#622 id=622 data-nosnippet>622</a>}
+<a href=#623 id=623 data-nosnippet>623</a>
+<a href=#624 id=624 data-nosnippet>624</a><span class="doccomment">/// "Remove": someone else's code is forgotten; a payment in core's record (taken out of it by
+<a href=#625 id=625 data-nosnippet>625</a>/// core's `RemoveRelayed`) is only marked removed here, so it is never listed again.
+<a href=#626 id=626 data-nosnippet>626</a></span><span class="kw">pub fn </span>remove(items: <span class="kw-2">&amp;mut </span>Vec&lt;OutboxItem&gt;, tx_id: <span class="kw-2">&amp;</span>Hash32) -&gt; bool {
+<a href=#627 id=627 data-nosnippet>627</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(i) = items.iter().position(|i| i.tx_id == <span class="kw-2">*</span>tx_id) <span class="kw">else </span>{
+<a href=#628 id=628 data-nosnippet>628</a>        <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#629 id=629 data-nosnippet>629</a>    };
+<a href=#630 id=630 data-nosnippet>630</a>    <span class="kw">if </span>items[i].in_core_record() {
+<a href=#631 id=631 data-nosnippet>631</a>        items[i].state = ItemState::Removed;
+<a href=#632 id=632 data-nosnippet>632</a>    } <span class="kw">else </span>{
+<a href=#633 id=633 data-nosnippet>633</a>        items.remove(i);
+<a href=#634 id=634 data-nosnippet>634</a>    }
+<a href=#635 id=635 data-nosnippet>635</a>    <span class="bool-val">true
+<a href=#636 id=636 data-nosnippet>636</a></span>}
+<a href=#637 id=637 data-nosnippet>637</a>
+<a href=#638 id=638 data-nosnippet>638</a><span class="doccomment">/// The network's reason for a refusal, in the app's words where it is a known one, otherwise
+<a href=#639 id=639 data-nosnippet>639</a>/// as one plain sentence (it comes from the network, so it is made safe to show first).
+<a href=#640 id=640 data-nosnippet>640</a></span><span class="kw">pub fn </span>plain_reason(msg: <span class="kw-2">&amp;</span>str) -&gt; String {
+<a href=#641 id=641 data-nosnippet>641</a>    <span class="kw">let </span>m = msg.trim();
+<a href=#642 id=642 data-nosnippet>642</a>    <span class="kw">let </span>m = m.strip_prefix(<span class="string">"rejected:"</span>).unwrap_or(m).trim();
+<a href=#643 id=643 data-nosnippet>643</a>    <span class="kw">let </span>low = m.to_ascii_lowercase();
+<a href=#644 id=644 data-nosnippet>644</a>    <span class="kw">if </span>low.contains(<span class="string">"claim window has ended"</span>) {
+<a href=#645 id=645 data-nosnippet>645</a>        <span class="kw">return </span><span class="string">"Too late: the time to hand in this offline payment has ended."</span>.into();
+<a href=#646 id=646 data-nosnippet>646</a>    }
+<a href=#647 id=647 data-nosnippet>647</a>    <span class="kw">if </span>low.contains(<span class="string">"lane"</span>) &amp;&amp; (low.contains(<span class="string">"used"</span>) || low.contains(<span class="string">"sequence"</span>)) {
+<a href=#648 id=648 data-nosnippet>648</a>        <span class="kw">return </span><span class="string">"It can never settle: another payment from the same wallet used its place."</span>.into();
+<a href=#649 id=649 data-nosnippet>649</a>    }
+<a href=#650 id=650 data-nosnippet>650</a>    <span class="kw">if </span>low.contains(<span class="string">"insufficient"</span>) || low.contains(<span class="string">"not enough"</span>) {
+<a href=#651 id=651 data-nosnippet>651</a>        <span class="kw">return </span><span class="string">"The payer's wallet doesn't hold enough for it."</span>.into();
+<a href=#652 id=652 data-nosnippet>652</a>    }
+<a href=#653 id=653 data-nosnippet>653</a>    <span class="kw">if </span>low.contains(<span class="string">"has no account yet"</span>) {
+<a href=#654 id=654 data-nosnippet>654</a>        <span class="kw">return </span><span class="string">"The person paid has no account yet, so it must be handed in from their wallet."
+<a href=#655 id=655 data-nosnippet>655</a>            </span>.into();
+<a href=#656 id=656 data-nosnippet>656</a>    }
+<a href=#657 id=657 data-nosnippet>657</a>    <span class="kw">let </span>shown = untrusted::shown(m, REASON_CHARS);
+<a href=#658 id=658 data-nosnippet>658</a>    <span class="kw">let </span><span class="kw-2">mut </span>c = shown.chars();
+<a href=#659 id=659 data-nosnippet>659</a>    <span class="kw">let </span><span class="kw-2">mut </span>s: String = <span class="kw">match </span>c.next() {
+<a href=#660 id=660 data-nosnippet>660</a>        <span class="prelude-val">Some</span>(first) =&gt; first.to_uppercase().chain(c).collect(),
+<a href=#661 id=661 data-nosnippet>661</a>        <span class="prelude-val">None </span>=&gt; <span class="kw">return </span><span class="string">"No reason given."</span>.into(),
+<a href=#662 id=662 data-nosnippet>662</a>    };
+<a href=#663 id=663 data-nosnippet>663</a>    <span class="kw">if </span>!s.ends_with([<span class="string">'.'</span>, <span class="string">'!'</span>, <span class="string">'?'</span>, <span class="string">'…'</span>]) {
+<a href=#664 id=664 data-nosnippet>664</a>        s.push(<span class="string">'.'</span>);
+<a href=#665 id=665 data-nosnippet>665</a>    }
+<a href=#666 id=666 data-nosnippet>666</a>    s
+<a href=#667 id=667 data-nosnippet>667</a>}
+</code></pre></div></section></main></body></html>

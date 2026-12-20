@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_PROFILE"],"fn":["active_handle_badge","active_handle_badge_for_role","active_profile_name","active_wallet_path","has_active_wallet","list_wallet_profiles","switch_wallet_profile"]};

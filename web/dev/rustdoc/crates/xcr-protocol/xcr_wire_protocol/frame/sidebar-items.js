@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_WIRE_VERSION","MIN_WIRE_VERSION","WIRE_MAGIC","WIRE_VERSION"],"enum":["ChannelTag"],"struct":["RelayReceipt","WireFrame"]};

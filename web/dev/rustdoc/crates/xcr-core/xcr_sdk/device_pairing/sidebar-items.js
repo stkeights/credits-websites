@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PAIRING_HANDLE_HINT_BYTES","PAIRING_BUNDLE_PREFIX","PAIRING_REQUEST_PREFIX","PAIRING_WORD_COUNT"],"fn":["approve_device_pairing","derive_pairing_verification_words","verify_pairing_words_ct"],"struct":["DevicePairingReceiver"]};

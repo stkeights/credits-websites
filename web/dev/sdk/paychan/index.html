@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,6 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -97,8 +99,8 @@
 <li><code>pub cumulative_amount: Amount</code></li>
 <li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
-<li><code>pub const BODY_LEN: usize</code><br><span class="muted">Length of the body before the payer signature.</span></li>
-<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Largest encoded voucher (hybrid signature with embedded key bundle).</span></li>
+<li><code>pub const BODY_LEN: usize</code><br><span class="muted">Length of the body before the payer signature (<code>channel_id</code> 32B + <code>cumulative_amount</code> 16B).</span></li>
+<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Largest encoded voucher (suite-agile PQ signature up to <code>MAX_ACCOUNT_SIG_BYTES</code>, including <code>SLH-DSA-256s</code> <code>0x07</code>).</span></li>
 <li><code>pub fn sign_tick(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], channel_id: Hash32, cumulative_amount: Amount) -&gt; Self</code><br><span class="muted">Signs a new cumulative off-chain tick voucher in <code>~35 µs</code> with zero network I/O.</span></li>
 <li><code>pub fn verify_offchain(&amp;self, chain: &amp;ChainDomain, expected_channel: &amp;Hash32, payer_pubkey: &amp;PublicKey, channel_deposit: Amount, previous_cumulative: Amount) -&gt; bool</code><br><span class="muted">Instant off-chain merchant/API verification (<code>~45 µs</code>): checks signature, cap, and monotonicity.</span></li>
 <li><code>pub fn verify_signature(&amp;self, chain: &amp;ChainDomain, payer_pubkey: &amp;PublicKey) -&gt; bool</code><br><span class="muted">Verifies the payer's signature against <code>payer_pubkey</code>.</span></li>
@@ -109,14 +111,14 @@
 <article class="ref-item" id="SubBitPayChanVoucher">
 <h3><code>xcr_sdk::SubBitPayChanVoucher</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct SubBitPayChanVoucher</code></pre>
-<p>High-precision (<code>10^-12 XCR</code>) off-chain streaming voucher (<code>xcrchanp1_&lt;hex&gt;</code>) allowing AI inference, per-packet mesh routing, and joule-scale energy metering even if <code>1 bit</code> (<code>10^-6 XCR</code>) appreciates above <code>$0.01</code> over centuries. Rounds down to whole <code>bits</code> at L1 channel close.</p>
+<p>High-precision (<code>10^-18 XCR</code>) off-chain streaming voucher (<code>xcrchanp1_&lt;hex&gt;</code>) allowing AI inference, per-packet mesh routing, and joule-scale energy metering even if <code>1 bit</code> (<code>10^-12 XCR</code>) appreciates above <code>$0.01</code> over centuries. Rounds down to whole <code>bits</code> at L1 channel close.</p>
 <details class="members"><summary>Public fields and methods (12)</summary><ul>
 <li><code>pub channel_id: Hash32</code></li>
 <li><code>pub cumulative_pico_xcr: u128</code></li>
 <li><code>pub signature: Vec&lt;u8&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub const BODY_LEN: usize</code></li>
-<li><code>pub const MAX_RAW_LEN: usize</code></li>
+<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Largest encoded sub-bit voucher (suite-agile PQ signature up to <code>MAX_ACCOUNT_SIG_BYTES</code>, including <code>SLH-DSA-256s</code> <code>0x07</code>).</span></li>
 <li><code>pub fn sign_subbit_tick(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], channel_id: Hash32, cumulative_pico_xcr: u128) -&gt; Self</code></li>
 <li><code>pub fn settleable_l1_amount(&amp;self, channel_deposit: Amount) -&gt; Amount</code><br><span class="muted">Whole-bit Layer-1 settlement amount (<code>floor(cumulative_pico_xcr / 1_000_000)</code>), clamped to <code>channel_deposit</code>.</span></li>
 <li><code>pub fn verify_offchain(&amp;self, chain: &amp;ChainDomain, expected_channel: &amp;Hash32, payer_pubkey: &amp;PublicKey, channel_deposit: Amount, previous_pico_xcr: u128) -&gt; bool</code></li>
@@ -151,6 +153,40 @@
 <li><code>Stale</code><br><span class="muted">The voucher is worth no more than the channel has already paid.</span></li>
 </ul></details>
 </article>
+<article class="ref-item" id="WatchtowerBlob">
+<h3><code>xcr_sdk::paychan::WatchtowerBlob</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct WatchtowerBlob</code></pre>
+<p>Encrypted state backup and bounty held by an outsourcing watchtower (<code>E-05</code>).</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub encrypted_state: Vec&lt;u8&gt;</code></li>
+<li><code>pub bounty: Amount</code></li>
+<li><code>pub channel_id: Hash32</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="StreamingMicroVoucher">
+<h3><code>xcr_sdk::paychan::StreamingMicroVoucher</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct StreamingMicroVoucher</code></pre>
+<p>Single off-chain streaming micropayment voucher compressed into one L1 settlement delta (<code>Stage-2 #17</code>).</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub seq: u64</code></li>
+<li><code>pub cumulative_paid: Amount</code></li>
+<li><code>pub hash_chain_preimage: Option&lt;[u8; 32]&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CompressedChannelSettlement">
+<h3><code>xcr_sdk::paychan::CompressedChannelSettlement</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct CompressedChannelSettlement</code></pre>
+<p>Collapsed L1 settlement delta produced by <code>verify_and_compress_voucher_batch</code>.</p>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
+<li><code>pub channel_id: Hash32</code></li>
+<li><code>pub voucher_count: u16</code></li>
+<li><code>pub first_seq: u64</code></li>
+<li><code>pub final_seq: u64</code></li>
+<li><code>pub final_cumulative_paid: Amount</code></li>
+<li><code>pub settlement_delta: Amount</code></li>
+<li><code>pub new_hash_chain_anchor: Option&lt;Hash32&gt;</code></li>
+</ul></details>
+</article>
 <h2 id="functions">Functions</h2>
 <article class="ref-item" id="paychan_open_signing_digest">
 <h3><code>xcr_sdk::paychan_open_signing_digest</code> <span class="chip">fn</span></h3>
@@ -170,7 +206,12 @@
 <article class="ref-item" id="paychan_subbit_tick_digest">
 <h3><code>xcr_sdk::paychan_subbit_tick_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn paychan_subbit_tick_digest(chain: &amp;ChainDomain, channel_id: &amp;Hash32, cumulative_pico_xcr: u128) -&gt; Hash32</code></pre>
-<p>Canonical digest signed by each sub-bit (<code>10^-12 XCR</code>) streaming voucher.</p>
+<p>Canonical digest signed by each sub-bit (<code>10^-18 XCR</code>) streaming voucher.</p>
+</article>
+<article class="ref-item" id="is_valid_eltoo_replacement">
+<h3><code>xcr_sdk::paychan::is_valid_eltoo_replacement</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn is_valid_eltoo_replacement(old_seq: u64, new_seq: u64) -&gt; bool</code></pre>
+<p>Returns <code>true</code> when an Eltoo channel update strictly advances <code>state_seq</code> (<code>new_seq &gt; old_seq</code>).</p>
 </article>
 <article class="ref-item" id="paychan_reclaim_opens_at">
 <h3><code>xcr_sdk::paychan_reclaim_opens_at</code> <span class="chip">fn</span></h3>
@@ -192,16 +233,46 @@
 <pre class="sig"><code>pub fn verify_paychan_reclaim(chain: &amp;ChainDomain, channel_id: &amp;Hash32, payer_pubkey: &amp;PublicKey, sig: &amp;[u8]) -&gt; bool</code></pre>
 <p>Checks a reclaim against the payer key the channel stores.</p>
 </article>
+<article class="ref-item" id="paychan_hash_chain_step">
+<h3><code>xcr_sdk::paychan::paychan_hash_chain_step</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paychan_hash_chain_step(channel_id: &amp;Hash32, value: &amp;[u8; 32]) -&gt; Hash32</code></pre>
+<p>Single domain-separated PayWord hash-chain step bound to <code>channel_id</code>.</p>
+</article>
+<article class="ref-item" id="paychan_hash_chain_advance">
+<h3><code>xcr_sdk::paychan::paychan_hash_chain_advance</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paychan_hash_chain_advance(channel_id: &amp;Hash32, preimage: &amp;[u8; 32], steps: u64) -&gt; Option&lt;Hash32&gt;</code></pre>
+<p>Advances a PayWord hash-chain value <code>steps</code> times (<code>steps &lt;= MAX_CHANNEL_BATCH_VOUCHERS</code>).</p>
+</article>
+<article class="ref-item" id="verify_and_compress_voucher_batch">
+<h3><code>xcr_sdk::paychan::verify_and_compress_voucher_batch</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_and_compress_voucher_batch(channel_id: &amp;Hash32, hash_chain_anchor: Option&lt;&amp;Hash32&gt;, vouchers: &amp;[StreamingMicroVoucher]) -&gt; Result&lt;CompressedChannelSettlement, &amp;'static str&gt;</code></pre>
+<p>Verifies and compresses up to <code>MAX_CHANNEL_BATCH_VOUCHERS</code> (<code>1,024</code>) off-chain streaming micropayments starting from <code>seq = 0</code> / <code>already_settled = 0</code> into a single L1 settlement delta.</p>
+</article>
+<article class="ref-item" id="verify_and_compress_voucher_batch_from">
+<h3><code>xcr_sdk::paychan::verify_and_compress_voucher_batch_from</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_and_compress_voucher_batch_from(channel_id: &amp;Hash32, base_seq: u64, already_settled: Amount, hash_chain_anchor: Option&lt;&amp;Hash32&gt;, vouchers: &amp;[StreamingMicroVoucher]) -&gt; Result&lt;CompressedChannelSettlement, &amp;'static str&gt;</code></pre>
+<p>Like <code>verify_and_compress_voucher_batch</code>, resuming from an existing on-chain checkpoint <code>(base_seq, already_settled, hash_chain_anchor)</code> and computing <code>settlement_delta = final_cumulative_paid - already_settled</code>.</p>
+</article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="PICO_PER_BIT">
 <h3><code>xcr_sdk::PICO_PER_BIT</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const PICO_PER_BIT: u128</code></pre>
-<p>Sub-bit resolution inside <code>PayChan</code> streaming vouchers (<code>1 bit = 1,000,000 pico_xcr</code>, so <code>1 pico_xcr = 10^-12 XCR</code> — 12 decimal places, <code>docs/LONG_TERM_SUSTAINABILITY.md</code> #13).</p>
+<p>Sub-bit resolution inside <code>PayChan</code> streaming vouchers (<code>1 bit = 1,000,000 pico_xcr</code>, so <code>1 pico_xcr = 10^-18 XCR</code> — 18 decimal places, <code>docs/LONG_TERM_SUSTAINABILITY.md</code> #13).</p>
+</article>
+<article class="ref-item" id="PAYCHAN_DISPUTE_QUOTA_BPS">
+<h3><code>xcr_sdk::paychan::PAYCHAN_DISPUTE_QUOTA_BPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAYCHAN_DISPUTE_QUOTA_BPS: u16</code></pre>
+<p>Reserved blockspace quota for payment-channel dispute transactions (<code>2,000 bps = 20%</code>, <code>E-05</code>).</p>
 </article>
 <article class="ref-item" id="PAYCHAN_RECLAIM_GRACE_SECS">
 <h3><code>xcr_sdk::PAYCHAN_RECLAIM_GRACE_SECS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const PAYCHAN_RECLAIM_GRACE_SECS: u64</code></pre>
 <p>How long after a channel's expiry the payee alone may still close it with a voucher. Only after this may the payer take the rest back (<code>paychan_reclaim_digest</code>), so a payee who is briefly offline at expiry still collects what the payer signed.</p>
+</article>
+<article class="ref-item" id="MAX_CHANNEL_BATCH_VOUCHERS">
+<h3><code>xcr_sdk::paychan::MAX_CHANNEL_BATCH_VOUCHERS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_CHANNEL_BATCH_VOUCHERS: usize</code></pre>
+<p>Maximum number of off-chain streaming micro-vouchers collapsed in one batch (<code>Stage-2 #17</code>).</p>
 </article>
 </div>
 </main>

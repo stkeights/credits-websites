@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -67,10 +67,14 @@
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
       <li><a href="#main" aria-current="page">oracle_feeds</a></li>
+      <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -85,7 +89,63 @@
 <h1><code>xcr_sdk::oracle_feeds</code></h1>
 <p class="lead">Reference prices: signed price reports and their trimmed median.</p>
 <p class="muted">Generated from <code>crates/xcr-contracts/src/oracle_feeds.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="OracleReporterSig">
+<h3><code>xcr_sdk::oracle_feeds::OracleReporterSig</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct OracleReporterSig</code></pre>
+<p>One reporter's signature inside an <code>AggregatedOracleReport</code> or <code>OracleCurse</code>.</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub reporter: Address</code></li>
+<li><code>pub pubkey: PublicKey</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="AggregatedOracleReport">
+<h3><code>xcr_sdk::oracle_feeds::AggregatedOracleReport</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct AggregatedOracleReport</code></pre>
+<p>Quorum-signed median oracle report (<code>E-04</code>).</p>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
+<li><code>pub feed_id: String</code></li>
+<li><code>pub median_price_micros: u64</code></li>
+<li><code>pub timestamp_unix: u64</code></li>
+<li><code>pub epoch: EpochId</code></li>
+<li><code>pub reporter_count: u16</code></li>
+<li><code>pub reporter_sigs: Vec&lt;OracleReporterSig&gt;</code></li>
+<li><code>pub fn digest(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code><br><span class="muted">Canonical domain-separated digest signed by <code>reporter_sigs</code> (excluding <code>reporter_sigs</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="OracleCurse">
+<h3><code>xcr_sdk::oracle_feeds::OracleCurse</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct OracleCurse</code></pre>
+<p>Risk-management-network (RMN) emergency curse / circuit-breaker pausing a compromised feed (<code>E-04</code>).</p>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub feed_id: String</code></li>
+<li><code>pub reason_code: u16</code></li>
+<li><code>pub pause_epochs: u64</code></li>
+<li><code>pub epoch: EpochId</code></li>
+<li><code>pub rmn_sigs: Vec&lt;OracleReporterSig&gt;</code></li>
+<li><code>pub fn digest(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code><br><span class="muted">Canonical domain-separated digest signed by <code>rmn_sigs</code> (excluding <code>rmn_sigs</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="OracleAttestation">
+<h3><code>xcr_sdk::oracle_feeds::OracleAttestation</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct OracleAttestation</code></pre>
+<p>Compact attested oracle snapshot consumed by downstream contracts (<code>E-04</code>).</p>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub feed_id: String</code></li>
+<li><code>pub price_micros: u64</code></li>
+<li><code>pub epoch: EpochId</code></li>
+<li><code>pub expiry_epoch: EpochId</code></li>
+<li><code>pub attestation_digest: Hash32</code></li>
+<li><code>pub fn digest(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code><br><span class="muted">Canonical domain-separated digest committing to the attestation payload (excluding <code>attestation_digest</code>).</span></li>
+</ul></details>
+</article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="oracle_deviation_within_bounds">
+<h3><code>xcr_sdk::oracle_feeds::oracle_deviation_within_bounds</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn oracle_deviation_within_bounds(prev_price_micros: u64, new_price_micros: u64, max_deviation_bps: u16) -&gt; bool</code></pre>
+<p>Returns <code>true</code> when <code>new_price_micros</code> deviates from <code>prev_price_micros</code> by at most <code>max_deviation_bps</code> basis points (using exact <code>u128</code> arithmetic).</p>
+</article>
 <article class="ref-item" id="is_valid_feed_id">
 <h3><code>xcr_sdk::is_valid_feed_id</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn is_valid_feed_id(feed_id: &amp;str) -&gt; bool</code></pre>
@@ -99,7 +159,7 @@
 <article class="ref-item" id="fiat_cents_to_xcr">
 <h3><code>xcr_sdk::fiat_cents_to_xcr</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn fiat_cents_to_xcr(fiat_cents: u64, fiat_micros_per_xcr: u64) -&gt; Option&lt;Amount&gt;</code></pre>
-<p>Converts <code>fiat_cents</code> (e.g. <code>1500</code> = <code>\$15.00</code>) into exact <code>XCR</code> given <code>fiat_micros_per_xcr</code> (e.g. <code>2_500_000</code> = <code>\$2.50</code> per <code>1.000000 XCR</code> -&gt; returns <code>6.000000 XCR</code>).</p>
+<p>Converts <code>fiat_cents</code> (e.g. <code>1500</code> = <code>\$15.00</code>) into exact <code>XCR</code> given <code>fiat_micros_per_xcr</code> (e.g. <code>2_500_000</code> = <code>\$2.50</code> per <code>1.000000000000 XCR</code> -&gt; returns <code>6.000000000000 XCR</code>).</p>
 </article>
 <article class="ref-item" id="price_report_digest">
 <h3><code>xcr_sdk::price_report_digest</code> <span class="chip">fn</span></h3>
@@ -117,6 +177,32 @@
 <h3><code>xcr_sdk::oracle_feeds::verify_price_sig_in</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn verify_price_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, actor: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
 <p><code>verify_price_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>actor</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="MIN_ORACLE_QUORUM">
+<h3><code>xcr_sdk::oracle_feeds::MIN_ORACLE_QUORUM</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MIN_ORACLE_QUORUM: usize</code></pre>
+<p>Minimum distinct reporter signatures required for an <code>AggregatedOracleReport</code> (<code>E-04</code>).</p>
+</article>
+<article class="ref-item" id="DEFAULT_OSM_DELAY_EPOCHS">
+<h3><code>xcr_sdk::oracle_feeds::DEFAULT_OSM_DELAY_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const DEFAULT_OSM_DELAY_EPOCHS: u64</code></pre>
+<p>Default Oracle Security Module (OSM) delay in epochs before a newly accepted price takes effect.</p>
+</article>
+<article class="ref-item" id="MAX_ORACLE_DEVIATION_BPS">
+<h3><code>xcr_sdk::oracle_feeds::MAX_ORACLE_DEVIATION_BPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_ORACLE_DEVIATION_BPS: u16</code></pre>
+<p>Maximum single-update price deviation in basis points (<code>1,500 bps = 15%</code>).</p>
+</article>
+<article class="ref-item" id="ORACLE_REPORTER_BOND_XCR">
+<h3><code>xcr_sdk::oracle_feeds::ORACLE_REPORTER_BOND_XCR</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ORACLE_REPORTER_BOND_XCR: u128</code></pre>
+<p>Minimum reporter bond denominated in whole <code>XCR</code>.</p>
+</article>
+<article class="ref-item" id="ORACLE_REPORTER_BOND_BITS">
+<h3><code>xcr_sdk::oracle_feeds::ORACLE_REPORTER_BOND_BITS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ORACLE_REPORTER_BOND_BITS: u128</code></pre>
+<p>Minimum reporter bond denominated in base <code>bits</code> (<code>100 * 10^12</code>).</p>
 </article>
 </div>
 </main>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_CLEAN_SET_BYTES","MAX_POI_BYTES","MAX_POI_INPUTS"],"enum":["CarryError","InnocenceError"],"fn":["prove_pool_innocence","verify_pool_innocence","verify_pool_innocence_with_policy"],"struct":["CleanLeaf","CleanSet","PoolInnocence"]};

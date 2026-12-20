@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_POLL_TITLE_BYTES"],"fn":["check_poll_parameter","poll_create_digest","poll_create_digest_with_fee","poll_delegate_digest","poll_delegate_digest_with_fee","poll_vote_digest","poll_vote_digest_with_fee","sign_poll_create","sign_poll_delegate","sign_poll_vote","verify_gov_sig","verify_gov_sig_in"]};

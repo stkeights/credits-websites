@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BFT_DAG_ORDER_DOMAIN","MAX_DAG_ROUNDS_PER_EPOCH","MAX_DAG_WAVES_PER_EPOCH"],"enum":["DagOrderRefCheck"],"fn":["check_seal_dag_order_ref","compute_dag_order_ref","flatten_certified_ops","is_valid_dag_order_ref_bounds","judge_seal_dag_order_pure","verify_certified_op_order","verify_certified_wave"]};

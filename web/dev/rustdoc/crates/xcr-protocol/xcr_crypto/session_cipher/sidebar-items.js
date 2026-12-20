@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_SESSION_PACKET_BYTES","REKEY_INTERVAL","REPLAY_WINDOW_PACKETS"],"struct":["SessionCipher"]};

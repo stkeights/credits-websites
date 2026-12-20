@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["held_payment_claim_digest","held_payment_create_digest","sign_held_payment_claim","sign_held_payment_create","verify_gift_or_burn_sig","verify_gift_or_burn_sig_in"]};

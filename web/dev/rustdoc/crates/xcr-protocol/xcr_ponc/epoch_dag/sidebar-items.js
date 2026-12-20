@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["EDGE_RELAY_DAG_QUOTA_BPS","MAX_DAG_SHARES","MAX_ZK_DAG_QUOTA_BPS","MIN_CPU_DAG_RESERVE_BPS"],"struct":["EpochSettlement","EpochShareDag","ForwardingSettlement"]};

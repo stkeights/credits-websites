@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BIP32_HMAC_KEY","HARDENED","VERSION_VPRV","VERSION_XPRV","VERSION_ZPRV"],"enum":["HdError"],"fn":["h"],"struct":["ExtendedKey"]};

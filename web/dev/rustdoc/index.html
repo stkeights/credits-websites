@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Rustdoc API · Credits for developers</title>
+<meta name="description" content="Generated cargo doc API reference for every Rust crate across all ten Credits repositories.">
+<link rel="icon" href="../../shared/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../shared/credits.css">
+<link rel="stylesheet" href="../assets/dev.css">
+<script src="../../shared/theme.js"></script>
+<script src="../assets/dev.js" defer></script>
+<!-- /gen:head -->
+<link rel="stylesheet" href="rustdoc-index.css">
+</head>
+<body data-root="../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../">
+      <img src="../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../how-it-works/">How it works</a><a href="../quick-start/">Quick start</a><a href="../building-safely/">Safety</a><a href="../accept-payments/">Payments</a><a href="../sdk/" aria-current="true">Reference</a><a href="../maps/">Maps</a><a href="../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../how-it-works/">How it works</a><a href="../quick-start/">Quick start</a><a href="../building-safely/">Building safely</a><a href="../accept-payments/">Accept payments</a><a href="../sdk/">SDK reference</a><a href="../rpc/">RPC reference</a><a href="../cli/">CLI reference</a><a href="../rustdoc/" aria-current="page">Rustdoc API</a><a href="../maps/">Codebase maps</a><a href="../run-a-node/">Run a node</a><a class="menu-cta" href="../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../how-it-works/">How it works</a>
+    <a href="../quick-start/">Quick start</a>
+    <a href="../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../sdk/">SDK reference</a>
+    <a href="../rpc/">RPC reference</a>
+    <a href="../cli/">CLI reference</a>
+    <a href="../rustdoc/" aria-current="page">Rustdoc API</a>
+    <ul class="toc">
+      <li><a href="#repo-xcr-protocol">xcr-protocol 14 crates</a></li>
+      <li><a href="#repo-xcr-core">xcr-core 18 crates</a></li>
+      <li><a href="#repo-xcr-console">xcr-console 6 crates</a></li>
+      <li><a href="#repo-xcr-keys">xcr-keys 1 crate</a></li>
+      <li><a href="#repo-xcr-ui">xcr-ui 2 crates</a></li>
+      <li><a href="#repo-xcr-desktop">xcr-desktop 1 crate</a></li>
+      <li><a href="#repo-xcr-mobile">xcr-mobile 1 crate</a></li>
+      <li><a href="#repo-xcr-gateway">xcr-gateway 5 crates</a></li>
+      <li><a href="#repo-xcr-web-wallet">xcr-web-wallet 1 crate</a></li>
+      <li><a href="#repo-xcr-explorer">xcr-explorer 1 crate</a></li>
+    </ul>
+    <a href="../maps/">Codebase maps</a>
+    <h4>Operate</h4>
+    <a href="../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<div class="prose wide">
+<h1>Rust API documentation</h1>
+<p class="lead">Complete <code>cargo doc --no-deps</code> API reference across all 10 Credits (<code>XCR</code>) Rust repositories, ordered from the deterministic <code>#![no_std]</code> protocol rules up through the runtime, terminal, wallets, merchant gateway, and explorer.</p>
+
+<div class="rustdoc-stats">
+  <div class="rustdoc-stat"><span class="rustdoc-stat-label">Repositories</span><span class="rustdoc-stat-value">10</span></div>
+  <div class="rustdoc-stat"><span class="rustdoc-stat-label">Documented crates</span><span class="rustdoc-stat-value">50</span></div>
+  <div class="rustdoc-stat"><span class="rustdoc-stat-label">Rust compiler</span><span class="rustdoc-stat-value">1.100.0</span></div>
+  <div class="rustdoc-stat"><span class="rustdoc-stat-label">Licence</span><span class="rustdoc-stat-value">Apache-2.0</span></div>
+</div>
+
+<nav class="repo-jump" aria-label="Jump to repository">
+  <a href="#repo-xcr-protocol">xcr-protocol <span class="repo-jump-count">14</span></a>
+  <a href="#repo-xcr-core">xcr-core <span class="repo-jump-count">18</span></a>
+  <a href="#repo-xcr-console">xcr-console <span class="repo-jump-count">6</span></a>
+  <a href="#repo-xcr-keys">xcr-keys <span class="repo-jump-count">1</span></a>
+  <a href="#repo-xcr-ui">xcr-ui <span class="repo-jump-count">2</span></a>
+  <a href="#repo-xcr-desktop">xcr-desktop <span class="repo-jump-count">1</span></a>
+  <a href="#repo-xcr-mobile">xcr-mobile <span class="repo-jump-count">1</span></a>
+  <a href="#repo-xcr-gateway">xcr-gateway <span class="repo-jump-count">5</span></a>
+  <a href="#repo-xcr-web-wallet">xcr-web-wallet <span class="repo-jump-count">1</span></a>
+  <a href="#repo-xcr-explorer">xcr-explorer <span class="repo-jump-count">1</span></a>
+</nav>
+
+<section class="repo-section" aria-labelledby="repo-xcr-protocol">
+  <div class="repo-head">
+    <h2 id="repo-xcr-protocol"><code>xcr-protocol</code> <span class="chip info">14 crates</span></h2>
+    <div class="repo-actions"><a class="repo-map-link" href="../maps/">Architecture map</a><a class="chip" href="https://github.com/xcr-org/xcr-protocol">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Deterministic #![no_std] protocol rules, cryptography, STARK &amp; Bulletproof proofs, consensus, ledger state, wire codecs, and contracts.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-protocol/xcr_primitives/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-primitives</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Core fixed-point XCR denominations, Pocket &amp; Vault state machines, fee splits, and transactions.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_primitives</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_codec/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-codec</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Dependency-free text and byte codecs shared by every Credits (XCR) crate.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_codec</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_wire_protocol/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-wire-protocol</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The network protocol: the byte layout of every message nodes and wallets exchange.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_wire_protocol</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_consensus/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-consensus</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Compute-elected quorum, 1-RTT Single-Owner Fast Path (~150-250 ms), and 3-round BFT DAG.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_consensus</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_crypto/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-crypto</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Safe Rust cryptography for Credits (XCR): SHA-256, SHA-3/SHAKE, BLAKE2b, Argon2id, ChaCha20-Poly1305, X25519, Edwards25519/Schnorr, FIPS 203 ML-KEM, FIPS 204 ML-DSA, hybrid PQ handshakes, stealth addresses, FORS, and WOTS+.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_crypto</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_csprng/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-csprng</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Zero-dependency operating-system CSPRNG and volatile memory zeroization</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_csprng</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_ponc/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-ponc</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Fair-launch Proof of Network Compute (PoNC) CPU VM and pool-free Epoch Share-DAG.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_ponc</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_contracts/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-contracts</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Layer-1 contract rules for Credits (XCR): types, signing digests and signature checks, with no access to the operating system.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_contracts</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_bulletproofs/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-bulletproofs</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Pedersen commitments, Borromean and logarithmic Inner-Product Bulletproof range proofs, confidential transfer balance proofs, and ISO-20022 encrypted receipts.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_bulletproofs</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_stark/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-stark</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Hash-based zero-knowledge STARK proofs (Goldilocks field, FRI, SHA-256 commitments) for the quantum-safe shielded pool.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_stark</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_stark_circuits/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-stark-circuits</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Application STARK circuits for Credits (XCR): quantum-safe shielded pool, association-set proofs of innocence, holder signals, and proof of reserves.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_stark_circuits</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_epoch_kernel/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-epoch-kernel</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The network's rate regulator: epoch difficulty, seal judgment, the emission schedule, and the check that a new binary still follows it.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_epoch_kernel</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_state/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-state</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The Credits (XCR) ledger state and the records that change it: every account and contract, how a record applies, and the state root.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_state</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-protocol/xcr_state_transition/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-state-transition</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The Credits (XCR) request handlers: what each contract request does to the ledger, as the records a node writes.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_state_transition</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-core">
+  <div class="repo-head">
+    <h2 id="repo-xcr-core"><code>xcr-core</code> <span class="chip info">18 crates</span></h2>
+    <div class="repo-actions"><a class="repo-map-link" href="../maps/">Architecture map</a><a class="chip" href="https://github.com/xcr-org/xcr-core">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Thin OS, socket, and durable-storage runtime: node daemon, ledger executor, P2P transport, WAL, self-update, wallet SDK, CLI, and verification suites.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-core/xcr_net_socket/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-net-socket</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Zero-dependency dual-stack IPv6/IPv4 UDP socket binding (Winsock2 &amp; BSD sockets).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_net_socket</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_p2p/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-p2p</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The link a node opens and keeps: the UDP session, peer discovery, Bitcoin genesis header fetch, and the wallet's request caller.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_p2p</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_durable_fs/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-durable-fs</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Crash-safe file replacement for Credits (XCR) nodes and wallets: write, fsync, rename, fsync the folder.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_durable_fs</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_secrets/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-secrets</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Local secrets of a Credits (XCR) node or wallet: the master seed, its per-network seed and the node's admin token.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_secrets</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_wal_store/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-wal-store</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Crash-safe append-only Write-Ahead Log (WAL), torn-write recovery, and state Merkle store.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_wal_store</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_release/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-release</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Release manifests for Credits (XCR) nodes and apps: who may sign a release, and how a download is checked.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_release</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_sdk/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-sdk</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Cross-platform Pocket &amp; Vault self-custody wallet SDK with stealth scanning and ZK Proofs of Innocence.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_sdk</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_gpu_sys/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-gpu-sys</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Zero-dependency headless Linux OpenCL dynamic FFI bridge for Credits RecursiveZkState proving</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_gpu_sys</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_crypto_simd/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-crypto-simd</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Zero-dependency core::arch SIMD-accelerated CryptoBackend (Q-05) for Credits (XCR) with automatic scalar fallback.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_crypto_simd</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_node/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-node</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The node: peers, the epoch loop, payments, epoch seals, and the node's own wallet. Credits Desktop and Credits Console (xcr-console) embed this library.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_node</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_ledger_executor/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-ledger-executor</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The node's ledger: accounts, contracts, pools, vaults, and the other requests a seal applies.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_ledger_executor</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_self_update/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-self-update</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The node's update daemon: the release swarm, the executable swap, and the rollback.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_self_update</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_wallet/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-wallet</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Wallet library for Credits (XCR): holds a wallet file and talks to a node over UDP. Shared by the apps, the gateway and xcr-cli.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_wallet</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_cli/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-cli</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Command-line Pocket &amp; Vault wallet client for Credits (XCR) over UDP/QUIC.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_cli</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_bench_fuzz/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-bench-fuzz</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Stage-3 adversarial wire/crypto fuzzers, 33% Byzantine attacker simulations, and TPS benchmarks.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_bench_fuzz</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_claims/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-claims</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">The claims ledger check: every promise in the Credits documents is tied to the tests that prove it (docs/TESTING.md).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_claims</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_sim/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-sim</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Deterministic long-horizon simulations of the Credits (XCR) economic and permanent rules over 1,000 years and more (docs/TESTING.md §5).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_sim</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-core/xcr_testnet/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-testnet</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Network tests for Credits (XCR): a private network of real node processes on one machine, with a relay that adds latency, loss and partitions (docs/TESTING.md §3 and §4).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_testnet</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-console">
+  <div class="repo-head">
+    <h2 id="repo-xcr-console"><code>xcr-console</code> <span class="chip info">6 crates</span></h2>
+    <div class="repo-actions"><a class="repo-map-link" href="../maps/">Architecture map</a><a class="chip" href="https://github.com/xcr-org/xcr-console">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Unified terminal wallet, compute/node TUI dashboard, and headless server node.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-console/xcr_console_sys/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-console-sys</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Zero-dependency native Win32 &amp; POSIX terminal raw-mode, secret input, and process FFI for Credits Console.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_console_sys</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-console/xcr_console_render/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-console-render</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">60-FPS double-buffered differential terminal renderer, website theme palette, and ∀ rain backdrop for Credits Console.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_console_render</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-console/xcr_console_node/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-console-node</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Node directory layout, background lifecycle, live telemetry polling, headless server daemon, P2P Canary self-update hooks, and WAL maintenance for Credits Console.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_console_node</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-console/xcr_console_wallet/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-console-wallet</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Encrypted wallet.xcr creation, 24-word recovery, stealth &amp; payable addresses, and payment submission for Credits Console.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_console_wallet</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-console/xcr_console_ui/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-console-ui</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Zero-I/O responsive Wallet &amp; Miner/Node tabbed dashboard views and floating modal overlays for Credits Console.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_console_ui</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-console/xcr_console/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-console</span><span class="crate-ver">v0.5.7</span></div>
+      <p class="crate-desc">Unified 60-FPS live Rust TUI, Wallet, Miner, and Headless Server Node for Credits (XCR).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_console</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-keys">
+  <div class="repo-head">
+    <h2 id="repo-xcr-keys"><code>xcr-keys</code> <span class="chip info">1 crate</span></h2>
+    <div class="repo-actions"><a class="chip" href="https://github.com/xcr-org/xcr-keys">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Offline Credits operator key derivation library and CLI (launch, enrollment, and authentication keys).</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-keys/xcr_operator_keys/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-operator-keys</span><span class="crate-ver">v0.1.0</span></div>
+      <p class="crate-desc">Derive Credits operator keys from one remembered phrase.</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_operator_keys</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-ui">
+  <div class="repo-head">
+    <h2 id="repo-xcr-ui"><code>xcr-ui</code> <span class="chip info">2 crates</span></h2>
+    <div class="repo-actions"><a class="chip" href="https://github.com/xcr-org/xcr-ui">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Shared Credits design system for egui (tokens, icons, components) and self-custody Bitcoin/Litecoin multichain helpers.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-ui/xcr_ui/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-ui</span><span class="crate-ver">v0.5.6</span></div>
+      <p class="crate-desc">The Credits design system for egui: tokens, fonts, icons and components shared by Credits Desktop and Credits Mobile</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_ui</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-ui/xcr_multichain/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-multichain</span><span class="crate-ver">v0.5.6</span></div>
+      <p class="crate-desc">Self-custody keys, addresses and transaction signing for Bitcoin and Litecoin, derived from a Credits wallet seed</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_multichain</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-desktop">
+  <div class="repo-head">
+    <h2 id="repo-xcr-desktop"><code>xcr-desktop</code> <span class="chip info">1 crate</span></h2>
+    <div class="repo-actions"><a class="chip" href="https://github.com/xcr-org/xcr-desktop">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Native cross-platform egui desktop wallet with an embedded 1-click background node.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-desktop/xcr_desktop/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-desktop</span><span class="crate-ver">v0.5.3</span></div>
+      <p class="crate-desc">Native egui Desktop Wallet &amp; 1-Click Automatic Background Node for Credits (XCR)</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_desktop</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-mobile">
+  <div class="repo-head">
+    <h2 id="repo-xcr-mobile"><code>xcr-mobile</code> <span class="chip info">1 crate</span></h2>
+    <div class="repo-actions"><a class="chip" href="https://github.com/xcr-org/xcr-mobile">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Platform-independent mobile wallet core, egui touch screens, and winit + wgpu runner for iOS and Android.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-mobile/xcr_mobile/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-mobile</span><span class="crate-ver">v0.5.6</span></div>
+      <p class="crate-desc">Shared platform-independent wallet core, egui touch screens, and winit + wgpu runner for Credits on iOS and Android</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_mobile</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+  <p class="repo-note">Documents the shared platform-independent xcr-mobile workspace crate. Platform wrapper workspaces under android/ and ios/ require the Android NDK or Apple SDK toolchains.</p>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-gateway">
+  <div class="repo-head">
+    <h2 id="repo-xcr-gateway"><code>xcr-gateway</code> <span class="chip info">5 crates</span></h2>
+    <div class="repo-actions"><a class="chip" href="https://github.com/xcr-org/xcr-gateway">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Headless zero-dependency HTTP/JSON-RPC merchant POS, HTTP 402 payment challenges, MCP AI-agent guardrails, and offline transaction broadcaster.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-gateway/xcr_http_kit/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-http-kit</span><span class="crate-ver">v0.5.3</span></div>
+      <p class="crate-desc">Zero-dependency HTTP/1.1 framing, dual-surface listeners, origin/CSRF guards, operator login, and JSON-RPC 2.0 handler for Credits (XCR).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_http_kit</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-gateway/xcr_tx_broadcaster/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-tx-broadcaster</span><span class="crate-ver">v0.5.3</span></div>
+      <p class="crate-desc">Keyless public store-and-forward transaction broadcaster and SMS multi-part collector for Credits (XCR).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_tx_broadcaster</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-gateway/xcr_merchant_pos/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-merchant-pos</span><span class="crate-ver">v0.5.3</span></div>
+      <p class="crate-desc">HMAC-SHA256 merchant webhooks, durable 3-day retry outbox, signed checkout intents, embeddable pay widget, receipts, refunds, and proof-of-reserves for Credits (XCR).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_merchant_pos</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-gateway/xcr_http402/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-http402</span><span class="crate-ver">v0.5.3</span></div>
+      <p class="crate-desc">HTTP 402 Payment Required challenges, MCP JSON-RPC 2.0 AI-agent spending guardrails, metered payment-channel streaming, and &lt;xcr-micropass&gt; capability for Credits (XCR).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_http402</span><span>Open rustdoc</span></div>
+    </a>
+    <a class="crate-card" href="crates/xcr-gateway/xcr_gateway/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-gateway</span><span class="crate-ver">v0.5.3</span></div>
+      <p class="crate-desc">Headless zero-dependency HTTP/JSON-RPC Merchant POS, HTTP 402, MCP AI-agent allowance, and offline payment relay gateway for Credits (XCR).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_gateway</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-web-wallet">
+  <div class="repo-head">
+    <h2 id="repo-xcr-web-wallet"><code>xcr-web-wallet</code> <span class="chip info">1 crate</span></h2>
+    <div class="repo-actions"><a class="chip" href="https://github.com/xcr-org/xcr-web-wallet">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Loopback-only browser wallet UI, &lt;xcr-micropass&gt; visitor wallet, and standalone practice-chain sandbox.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-web-wallet/xcr_web_wallet/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-web-wallet</span><span class="crate-ver">v0.5.3</span></div>
+      <p class="crate-desc">Loopback-only browser wallet UI, &lt;xcr-micropass&gt; visitor wallet, and standalone practice-chain sandbox for Credits (XCR).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_web_wallet</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+<section class="repo-section" aria-labelledby="repo-xcr-explorer">
+  <div class="repo-head">
+    <h2 id="repo-xcr-explorer"><code>xcr-explorer</code> <span class="chip info">1 crate</span></h2>
+    <div class="repo-actions"><a class="chip" href="https://github.com/xcr-org/xcr-explorer">Source on GitHub</a></div>
+  </div>
+  <p class="repo-summary">Keyless read-only public network explorer and validator state snapshot generator.</p>
+  <div class="crate-grid">
+    <a class="crate-card" href="crates/xcr-explorer/xcr_explorer/index.html">
+      <div class="crate-card-head"><span class="crate-name">xcr-explorer</span><span class="crate-ver">v0.5.3</span></div>
+      <p class="crate-desc">Keyless read-only public network explorer and validator state snapshotter for Credits (XCR).</p>
+      <div class="crate-meta"><span class="crate-ident">xcr_explorer</span><span>Open rustdoc</span></div>
+    </a>
+  </div>
+</section>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027, or earlier if the network is ready.</p>
+      </div>
+      <div>
+        <h4>Credits sites</h4>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Trust</h4>
+        <ul>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

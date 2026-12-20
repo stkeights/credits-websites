@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Haptic"],"fn":["insets_from_inner_rect","run"],"struct":["Backends","Insets","Wake"],"trait":["Platform"]};

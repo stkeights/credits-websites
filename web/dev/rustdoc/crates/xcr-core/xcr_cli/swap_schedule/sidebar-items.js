@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["SwapChain"],"fn":["refuse_unsafe_counter_lock"],"struct":["CounterLock"]};

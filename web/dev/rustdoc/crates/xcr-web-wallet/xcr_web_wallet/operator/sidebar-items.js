@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["AGENT_TOKEN_FILE_NAME","LOGIN_LAUNCHER_TTL","TOKEN_FILE_NAME"],"enum":["Admission"],"fn":["admit_operator","agent_token_path_for_wallet","gate_for","operator_request","sidecar_path_for_network","token_path_for_data_dir","token_path_for_wallet"],"struct":["OperatorGate","OperatorToken"]};

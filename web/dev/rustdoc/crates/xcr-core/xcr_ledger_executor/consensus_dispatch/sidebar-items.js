@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ACCESS_LIST_DISCOUNT_BPS"],"fn":["execute_consensus_tx","execute_consensus_tx_on_shard","required_consensus_fee"]};

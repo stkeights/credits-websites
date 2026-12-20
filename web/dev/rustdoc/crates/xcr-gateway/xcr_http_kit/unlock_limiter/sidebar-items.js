@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_UNLOCK_FAILURES_PER_WINDOW","UNLOCK_FAILURE_WINDOW","UNLOCK_LOCKOUT_DURATION"],"struct":["UnlockRateLimiter"]};

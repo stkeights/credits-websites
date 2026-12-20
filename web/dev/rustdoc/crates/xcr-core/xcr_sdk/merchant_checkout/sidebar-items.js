@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_FEE_COVER_CAP_BITS","FEE_COVER_WINDOW_SECS","MAX_FEE_COVER_INVOICE_BYTES","PAY_BUTTON_SCHEMA"],"fn":["fee_cover_url","link_param","parse_cents","pay_button_embed_html","with_fee_cover"],"struct":["FeeCoverRequest","LocalCurrencyInvoice","PayButton","PayButtonAction"]};

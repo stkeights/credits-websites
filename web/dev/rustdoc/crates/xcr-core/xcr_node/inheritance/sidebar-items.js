@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["advance_legacy_policies_at_epoch","close_due_estate_windows","distribute_amount_to_legacy_allocations","estates_due_at","execute_legacy_rpc","heir_escrow_claim_id","is_legacy_read_rpc","pay_estate"],"type":["VaultLegacyRpcOutcome"]};

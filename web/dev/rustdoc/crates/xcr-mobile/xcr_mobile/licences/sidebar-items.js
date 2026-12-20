@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["APP_STORE_LICENCE","SOURCE_URL"],"fn":["bundled","install_platform_notices","parse","source_url"],"struct":["Component","Notices"]};

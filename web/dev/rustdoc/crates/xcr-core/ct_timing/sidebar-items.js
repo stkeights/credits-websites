@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CROPS","TARGETS"],"fn":["analyse","main","measure","pick","usage","valid_or_random_ciphertext","welch_t"],"struct":["Outcome","Rng","Target"],"type":["Sample"]};

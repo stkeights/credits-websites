@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr-protocol · Rust API docs · Credits for developers</title>
+<link rel="icon" href="../../../../shared/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../shared/credits.css">
+<link rel="stylesheet" href="../../../assets/dev.css">
+<link rel="stylesheet" href="../../rustdoc-index.css">
+<script src="../../../../shared/theme.js"></script>
+</head>
+<body>
+<main class="repo-index-page">
+  <a class="repo-index-back" href="../../index.html">&larr; All Credits Rust API docs</a>
+  <h1><code>xcr-protocol</code></h1>
+  <p class="muted">Generated with <code>cargo doc --no-deps</code> (14 documented crates).</p>
+  <div class="crate-grid">
+      <a class="crate-card" href="xcr_primitives/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-primitives</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Core fixed-point XCR denominations, Pocket &amp; Vault state machines, fee splits, and transactions.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_primitives</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_codec/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-codec</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Dependency-free text and byte codecs shared by every Credits (XCR) crate.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_codec</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_wire_protocol/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-wire-protocol</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">The network protocol: the byte layout of every message nodes and wallets exchange.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_wire_protocol</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_consensus/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-consensus</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Compute-elected quorum, 1-RTT Single-Owner Fast Path (~150-250 ms), and 3-round BFT DAG.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_consensus</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_crypto/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-crypto</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Safe Rust cryptography for Credits (XCR): SHA-256, SHA-3/SHAKE, BLAKE2b, Argon2id, ChaCha20-Poly1305, X25519, Edwards25519/Schnorr, FIPS 203 ML-KEM, FIPS 204 ML-DSA, hybrid PQ handshakes, stealth addresses, FORS, and WOTS+.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_crypto</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_csprng/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-csprng</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Zero-dependency operating-system CSPRNG and volatile memory zeroization</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_csprng</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_ponc/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-ponc</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Fair-launch Proof of Network Compute (PoNC) CPU VM and pool-free Epoch Share-DAG.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_ponc</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_contracts/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-contracts</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Layer-1 contract rules for Credits (XCR): types, signing digests and signature checks, with no access to the operating system.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_contracts</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_bulletproofs/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-bulletproofs</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Pedersen commitments, Borromean and logarithmic Inner-Product Bulletproof range proofs, confidential transfer balance proofs, and ISO-20022 encrypted receipts.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_bulletproofs</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_stark/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-stark</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Hash-based zero-knowledge STARK proofs (Goldilocks field, FRI, SHA-256 commitments) for the quantum-safe shielded pool.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_stark</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_stark_circuits/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-stark-circuits</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">Application STARK circuits for Credits (XCR): quantum-safe shielded pool, association-set proofs of innocence, holder signals, and proof of reserves.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_stark_circuits</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_epoch_kernel/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-epoch-kernel</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">The network's rate regulator: epoch difficulty, seal judgment, the emission schedule, and the check that a new binary still follows it.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_epoch_kernel</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_state/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-state</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">The Credits (XCR) ledger state and the records that change it: every account and contract, how a record applies, and the state root.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_state</span><span>API docs</span></div>
+      </a>
+      <a class="crate-card" href="xcr_state_transition/index.html">
+        <div class="crate-card-head"><span class="crate-name">xcr-state-transition</span><span class="crate-ver">v0.5.7</span></div>
+        <p class="crate-desc">The Credits (XCR) request handlers: what each contract request does to the ledger, as the records a node writes.</p>
+        <div class="crate-meta"><span class="crate-ident">xcr_state_transition</span><span>API docs</span></div>
+      </a>
+  </div>
+</main>
+</body>
+</html>

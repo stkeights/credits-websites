@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CONVERTING_LIMITS_NOTE"],"fn":["ask_cost","ask_fill_for_budget","bid_fill","bid_proceeds","quote_converting_payment","ratio_text","units_to_raise"],"struct":["ConvertingQuote"]};

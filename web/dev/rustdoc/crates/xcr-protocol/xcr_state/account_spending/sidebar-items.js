@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MIN_DAILY_LIMIT_EXEMPT_VAULT_TIMELOCK_MS"],"fn":["contract_debits"],"struct":["DailyLimitExceeded","FreeTransferOffSealDay","SealClock"]};

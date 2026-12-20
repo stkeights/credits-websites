@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SHAMIR_COEFF_DOMAIN","SHAMIR_SECRET_MAC_DOMAIN","SHAMIR_SET_ID_DOMAIN","SHAMIR_SHARE_CHK_DOMAIN","SHAMIR_URI_PREFIX"],"enum":["ShamirError"],"fn":["combine","combine_secret_shamir","split_secret_shamir","split_with_entropy"],"struct":["ShamirShare"]};

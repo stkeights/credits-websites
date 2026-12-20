@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_CONTACTS","MAX_ENVELOPES","MAX_PAID_TO","MAX_SPENDS","NEAR_LIMIT_PERCENT"],"enum":["LimitStatus"],"fn":["month_of"],"struct":["AlertSettings","Contact","Envelope","PaidTo","Spend","WalletNotebook"]};

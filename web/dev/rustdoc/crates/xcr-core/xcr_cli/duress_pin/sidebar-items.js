@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["forget_migration_backups","migrate_wallet_file","read_wallet_file","remove_duress_pin","set_duress_pin","unlock_and_pair","write_wallet_file"],"struct":["DecoyScratch"]};

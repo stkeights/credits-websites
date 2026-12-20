@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_DAMAGE_SCAN_BYTES"],"fn":["cut_wal_at_damage"],"struct":["WalDamage","WalDamageCut"]};

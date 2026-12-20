@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["RotationAuth","StoredKeyBundle"],"struct":["KeyRotationCert"]};

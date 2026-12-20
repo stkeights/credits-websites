@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -67,10 +67,14 @@
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
       <li><a href="#main" aria-current="page">fee_sponsorship</a></li>
+      <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -85,7 +89,35 @@
 <h1><code>xcr_sdk::fee_sponsorship</code></h1>
 <p class="lead">Covered fees: someone else, such as a shop, pays a payment's network fee.</p>
 <p class="muted">Generated from <code>crates/xcr-contracts/src/fee_sponsorship.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="PaymasterVoucher">
+<h3><code>xcr_sdk::fee_sponsorship::PaymasterVoucher</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PaymasterVoucher</code></pre>
+<p>Pre-signed paymaster fee-sponsorship voucher (<code>F-03</code>).</p>
+<details class="members"><summary>Public fields and methods (15)</summary><ul>
+<li><code>pub sponsor: Address</code></li>
+<li><code>pub payer: Address</code></li>
+<li><code>pub nonce: u64</code></li>
+<li><code>pub tx_id: Hash32</code></li>
+<li><code>pub token_id: Hash32</code></li>
+<li><code>pub max_token_fee: Amount</code></li>
+<li><code>pub max_xcr_fee: Amount</code></li>
+<li><code>pub expiry_epoch: EpochId</code></li>
+<li><code>pub sponsor_sig: Vec&lt;u8&gt;</code></li>
+<li><code>pub fn encode_into(&amp;self, out: &amp;mut Vec&lt;u8&gt;) -&gt; Result&lt;(), WireError&gt;</code><br><span class="muted">Canonical wire encoding using <code>VarU128</code> for amounts, <code>VarU64</code> for <code>nonce</code>/<code>expiry_epoch</code>, and a bounded non-empty <code>u32</code>-prefixed <code>sponsor_sig</code>. Leaves <code>out</code> unchanged on error.</span></li>
+<li><code>pub fn encode(&amp;self) -&gt; Result&lt;Vec&lt;u8&gt;, WireError&gt;</code><br><span class="muted">Encodes into a fresh byte vector.</span></li>
+<li><code>pub fn decode_at(bytes: &amp;[u8], pos: &amp;mut usize) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Decodes a canonical <code>PaymasterVoucher</code> at <code>*pos</code>, leaving <code>*pos</code> unchanged on failure.</span></li>
+<li><code>pub fn encoded_len(&amp;self) -&gt; usize</code><br><span class="muted">Exact canonical encoded length in bytes.</span></li>
+<li><code>pub fn verify_signature(&amp;self, chain: &amp;ChainDomain, sponsor_pubkey: &amp;PublicKey) -&gt; bool</code><br><span class="muted">Verifies <code>sponsor_sig</code> against <code>sponsor_pubkey</code> for this voucher on <code>chain</code>.</span></li>
+<li><code>pub fn verify_signature_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain, sponsor_pubkey: &amp;PublicKey) -&gt; bool</code><br><span class="muted">Verifies <code>sponsor_sig</code> against the sponsor's active key in <code>keys</code>.</span></li>
+</ul></details>
+</article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="paymaster_voucher_digest">
+<h3><code>xcr_sdk::fee_sponsorship::paymaster_voucher_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paymaster_voucher_digest(chain: &amp;ChainDomain, voucher: &amp;PaymasterVoucher) -&gt; Hash32</code></pre>
+<p>Canonical domain-separated digest signed by <code>voucher.sponsor</code> (excluding <code>sponsor_sig</code>).</p>
+</article>
 <article class="ref-item" id="covered_fee_digest">
 <h3><code>xcr_sdk::covered_fee_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn covered_fee_digest(chain: &amp;ChainDomain, spend_id: &amp;Hash32, fee: Amount) -&gt; Hash32</code></pre>
@@ -93,6 +125,17 @@
 <article class="ref-item" id="sign_covered_fee">
 <h3><code>xcr_sdk::sign_covered_fee</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_covered_fee(chain: &amp;ChainDomain, sponsor_master_seed: &amp;[u8; 32], spend_id: &amp;Hash32, fee: Amount) -&gt; (Address, PublicKey, Vec&lt;u8&gt;)</code></pre>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="MAX_PAYMASTER_SIG_BYTES">
+<h3><code>xcr_sdk::fee_sponsorship::MAX_PAYMASTER_SIG_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_PAYMASTER_SIG_BYTES: usize</code></pre>
+<p>Maximum encoded byte length of a <code>PaymasterVoucher::sponsor_sig</code>.</p>
+</article>
+<article class="ref-item" id="PAYMASTER_VOUCHER_TAG">
+<h3><code>xcr_sdk::fee_sponsorship::PAYMASTER_VOUCHER_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAYMASTER_VOUCHER_TAG: &amp;str</code></pre>
+<p>Domain tag for <code>paymaster_voucher_digest</code>.</p>
 </article>
 </div>
 </main>

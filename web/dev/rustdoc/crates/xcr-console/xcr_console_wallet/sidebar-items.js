@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["SlotRole"],"fn":["sanitize_terminal_text"],"mod":["activity","backup_verify","ops","passphrase","policy_and_pairing","profiles","watch_only"],"struct":["ZeroizingSeed"]};

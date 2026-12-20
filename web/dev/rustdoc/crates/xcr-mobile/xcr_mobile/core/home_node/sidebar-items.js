@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_ADDRESSES","MAX_CODE_LEN","PREFIX"],"enum":["CodeError"],"fn":["compare_line","encode","ending","forget","is_local_network","load","parse","record_path","save","watch_key_hex"],"struct":["HomeCode","HomeNodeView"]};

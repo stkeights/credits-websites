@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_WAL_DAMAGE_SCAN_BYTES"],"enum":["WalEngineError","WalReplayError"],"fn":["refuse_unknown_accounts_in"],"struct":["WalEngine","WalMidLogDamage","WalReplayReport","WalSpendGuard"],"trait":["WalByteSink"]};

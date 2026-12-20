@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["UDP_SOCKET_BUFFER_CASCADE"],"fn":["bind_dual_stack_udp","configure_udp_buffers","is_loopback_addr","is_socket_bound_loopback","received_strictly_on_loopback"]};

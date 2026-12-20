@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -69,9 +69,12 @@
       <li><a href="#main" aria-current="page">order_book</a></li>
       <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -87,6 +90,45 @@
 <p class="lead">The order book, converting payments and fees paid in tokens.</p>
 <p class="muted">Generated from <code>crates/xcr-contracts/src/order_book.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
+<article class="ref-item" id="BatchAuctionOrder">
+<h3><code>xcr_sdk::order_book::BatchAuctionOrder</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct BatchAuctionOrder</code></pre>
+<p>Limit order submitted to a uniform-clearing-price epoch batch auction (zero front-running / sandwich MEV).</p>
+<details class="members"><summary>Public fields and methods (8)</summary><ul>
+<li><code>pub order_id: Hash32</code></li>
+<li><code>pub owner: Address</code></li>
+<li><code>pub is_bid: bool</code><br><span class="muted"><code>true</code> = bid (buy units at <code>&lt;= limit_price_bits</code>), <code>false</code> = ask (sell units at <code>&gt;= limit_price_bits</code>).</span></li>
+<li><code>pub limit_price_bits: u128</code></li>
+<li><code>pub units: u128</code></li>
+<li><code>pub fee_bits: u128</code></li>
+<li><code>pub const fn checked_notional_bits(&amp;self) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Checked order notional <code>units * limit_price_bits</code>, returning <code>None</code> on <code>u128</code> overflow (<code>[H-07]</code>).</span></li>
+<li><code>pub fn validate(&amp;self) -&gt; Result&lt;u128, &amp;'static str&gt;</code><br><span class="muted">Validates admission bounds: <code>units &gt; 0</code>, <code>limit_price_bits &gt; 0</code>, and neither <code>units * limit_price_bits</code> nor <code>notional + fee_bits</code> overflows <code>u128</code> (<code>[H-07]</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="BatchAuctionFill">
+<h3><code>xcr_sdk::order_book::BatchAuctionFill</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct BatchAuctionFill</code></pre>
+<p>Deterministic fill produced by <code>clear_uniform_price_batch_auction</code> at the single uniform clearing price.</p>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub order_id: Hash32</code></li>
+<li><code>pub owner: Address</code></li>
+<li><code>pub is_bid: bool</code></li>
+<li><code>pub filled_units: u128</code></li>
+<li><code>pub clearing_price_bits: u128</code></li>
+<li><code>pub const fn checked_notional_bits(&amp;self) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Checked settlement notional <code>filled_units * clearing_price_bits</code> (<code>[H-07]</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="BatchAuctionClearResult">
+<h3><code>xcr_sdk::order_book::BatchAuctionClearResult</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct BatchAuctionClearResult</code></pre>
+<p>Output of <code>clear_uniform_price_batch_auction</code>: single uniform clearing price, exact matched unit volume, and canonically ordered per-order fills.</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub clearing_price_bits: u128</code></li>
+<li><code>pub total_matched_units: u128</code></li>
+<li><code>pub fills: Vec&lt;BatchAuctionFill&gt;</code></li>
+<li><code>pub const fn total_notional_bits(&amp;self) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Checked total single-side cleared notional <code>total_matched_units * clearing_price_bits</code>.</span></li>
+</ul></details>
+</article>
 <article class="ref-item" id="LimitOrder">
 <h3><code>xcr_sdk::LimitOrder</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct LimitOrder</code></pre>
@@ -98,19 +140,24 @@
 <li><code>pub asset_id: Hash32</code></li>
 <li><code>pub is_sell_asset: bool</code><br><span class="muted"><code>true</code> = Ask (selling <code>asset_units</code> for <code>XCR</code>), <code>false</code> = Bid (buying <code>asset_units</code> with <code>XCR</code>).</span></li>
 <li><code>pub asset_units: u64</code></li>
-<li><code>pub price_bits_per_unit: u64</code><br><span class="muted">Price per <code>1</code> asset unit expressed in <code>XCR</code> bits (<code>1 XCR = 1_000_000 bits</code>).</span></li>
+<li><code>pub price_bits_per_unit: u128</code><br><span class="muted">Price per <code>1</code> asset unit expressed in <code>XCR</code> bits (<code>1 XCR = 1_000_000_000_000 bits</code>).</span></li>
 <li><code>pub immediate_or_cancel: bool</code></li>
 <li><code>pub fee: Amount</code></li>
 <li><code>pub salt: [u8; 16]</code></li>
 <li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
-<li><code>pub fn compute_id(chain: &amp;ChainDomain, maker: &amp;Address, asset_id: &amp;Hash32, is_sell_asset: bool, asset_units: u64, price_bits_per_unit: u64, immediate_or_cancel: bool, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></li>
-<li><code>pub fn checked_quote_bits(units: u64, price_bits_per_unit: u64) -&gt; Option&lt;u64&gt;</code><br><span class="muted">Computes exact total <code>XCR</code> bits required for <code>units * price_bits_per_unit</code> using <code>u128</code> overflow checks.</span></li>
-<li><code>pub fn sign_new(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], asset_id: Hash32, is_sell_asset: bool, asset_units: u64, price_bits_per_unit: u64, immediate_or_cancel: bool, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;Self, &amp;'static str&gt;</code></li>
+<li><code>pub fn compute_id(chain: &amp;ChainDomain, maker: &amp;Address, asset_id: &amp;Hash32, is_sell_asset: bool, asset_units: u64, price_bits_per_unit: u128, immediate_or_cancel: bool, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></li>
+<li><code>pub fn checked_quote_bits(units: u64, price_bits_per_unit: u128) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Computes exact total <code>XCR</code> bits required for <code>units * price_bits_per_unit</code> using <code>u128</code> overflow checks.</span></li>
+<li><code>pub fn sign_new(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], asset_id: Hash32, is_sell_asset: bool, asset_units: u64, price_bits_per_unit: u128, immediate_or_cancel: bool, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;Self, &amp;'static str&gt;</code></li>
 <li><code>pub fn verify(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">Stateless: valid if the account has not rotated its key (<code>docs/KEY_ROTATION_PLAN.md</code> §4, problem 1). A node checks through the ledger with the <code>_in</code> form.</span></li>
 <li><code>pub fn verify_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">The same check as the ledger <code>keys</code> says: the key must be the one that may act for the account now.</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="clear_uniform_price_batch_auction">
+<h3><code>xcr_sdk::order_book::clear_uniform_price_batch_auction</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn clear_uniform_price_batch_auction(orders: &amp;[BatchAuctionOrder]) -&gt; Result&lt;BatchAuctionClearResult, &amp;'static str&gt;</code></pre>
+<p>Clears a pool-epoch batch auction at the exact single volume-maximizing uniform clearing price with deterministic tie-breaking (minimum order imbalance, then exact integer midpoint, then <code>order_id</code> ascending) and pro-rata fills at the marginal price level.</p>
+</article>
 <article class="ref-item" id="order_cancel_digest">
 <h3><code>xcr_sdk::order_cancel_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn order_cancel_digest(chain: &amp;ChainDomain, maker: &amp;Address, order_id: &amp;Hash32) -&gt; Hash32</code></pre>
@@ -118,6 +165,12 @@
 <article class="ref-item" id="sign_order_cancel">
 <h3><code>xcr_sdk::sign_order_cancel</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_order_cancel(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], order_id: &amp;Hash32) -&gt; (Address, PublicKey, Vec&lt;u8&gt;)</code></pre>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="MAX_BATCH_AUCTION_ORDERS_PER_POOL_EPOCH">
+<h3><code>xcr_sdk::order_book::MAX_BATCH_AUCTION_ORDERS_PER_POOL_EPOCH</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_BATCH_AUCTION_ORDERS_PER_POOL_EPOCH: usize</code></pre>
+<p>Maximum number of batch-auction orders admitted per pool per epoch.</p>
 </article>
 </div>
 </main>

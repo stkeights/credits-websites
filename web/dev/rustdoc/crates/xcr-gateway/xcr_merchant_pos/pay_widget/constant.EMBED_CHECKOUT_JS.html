@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Zero-dependency embeddable JavaScript checkout widget served at `GET /embed/xcr-checkout.js`."><title>EMBED_CHECKOUT_JS in xcr_merchant_pos::pay_widget - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="xcr_merchant_pos" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc constant"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">EMBED_CHECKOUT_JS</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../xcr_merchant_pos/index.html">xcr_<wbr>merchant_<wbr>pos</a><span class="version">0.5.3</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="index.html">In xcr_<wbr>merchant_<wbr>pos::<wbr>pay_<wbr>widget</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">xcr_merchant_pos</a>::<wbr><a href="index.html">pay_widget</a></div><h1>Constant <span class="constant">EMBED_<wbr>CHECKOUT_<wbr>JS</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/xcr_merchant_pos/pay_widget.rs.html#11-103">Source</a> </span></div><pre class="rust item-decl"><code>pub const EMBED_CHECKOUT_JS: &amp;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a> = r##&quot;(function(){
+  const scriptEl = document.currentScript || document.querySelector(&#39;script[src*=&quot;xcr-checkout.js&quot;]&#39;);
+  const origin = scriptEl ? new URL(scriptEl.src, window.location.href).origin : window.location.origin;
+
+  function escapeHtml(s) {
+    return String(s ?? &#39;&#39;).replace(/[&amp;&lt;&gt;&quot;&#39;]/g, c =&gt; ({ &#39;&amp;&#39;: &#39;&amp;amp;&#39;, &#39;&lt;&#39;: &#39;&amp;lt;&#39;, &#39;&gt;&#39;: &#39;&amp;gt;&#39;, &#39;&quot;&#39;: &#39;&amp;quot;&#39;, &quot;&#39;&quot;: &#39;&amp;#39;&#39; }[c]));
+  }
+
+  // The order&#39;s price comes from the shop&#39;s server, signed (a checkout intent), never from
+  // the page: a buyer can edit the page, not the signature.
+  function intentOf(el) {
+    const d = el.dataset;
+    if (!d.invoice || !/^[0-9]+$/.test(d.amountBits || &#39;&#39;) || !/^[0-9]+$/.test(d.expires || &#39;&#39;) || !/^[0-9a-fA-F]{64}$/.test(d.sig || &#39;&#39;)) return null;
+    return { invoice: d.invoice, bits: d.amountBits, expires: d.expires, sig: d.sig };
+  }
+
+  function intentQuery(it) {
+    return `invoice=${encodeURIComponent(it.invoice)}&amp;amount_bits=${it.bits}&amp;expires=${it.expires}&amp;sig=${it.sig}`;
+  }
+
+  function formatXcr(bits) {
+    const b = BigInt(bits);
+    const frac = String(b % 1000000n).padStart(6, &#39;0&#39;).replace(/0+$/, &#39;&#39;);
+    return (b / 1000000n).toString() + (frac ? &#39;.&#39; + frac.padEnd(2, &#39;0&#39;) : &#39;.00&#39;);
+  }
+
+  function mountButton(el) {
+    if (el.dataset.xcrMounted) return;
+    el.dataset.xcrMounted = &#39;1&#39;;
+    const it = intentOf(el);
+    const memo = el.dataset.memo || &#39;Order&#39;;
+    const btn = document.createElement(&#39;button&#39;);
+    btn.style.cssText = &#39;background:#76b82a;color:#0b1105;border:none;border-radius:9px;padding:10px 18px;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(118,184,42,0.35);&#39;;
+    if (!it) {
+      btn.textContent = &#39;∀ Checkout unavailable&#39;;
+      btn.disabled = true;
+      console.error(&#39;xcr-pay-button needs a signed checkout intent from the shop\&#39;s server: data-invoice, data-amount-bits, data-expires and data-sig.&#39;);
+      el.appendChild(btn);
+      return;
+    }
+    const amt = formatXcr(it.bits);
+    btn.textContent = `∀ Pay ${amt} XCR`;
+    btn.onclick = () =&gt; openModal(el, it, amt, memo);
+    el.appendChild(btn);
+  }
+
+  async function openModal(hostEl, it, amt, memo) {
+    const inv = it.invoice;
+    const info = await fetch(`${origin}/api/invoice-uri?${intentQuery(it)}&amp;memo=${encodeURIComponent(memo)}`).then(r =&gt; r.json()).catch(() =&gt; ({ error: &#39;The shop\&#39;s checkout could not be reached.&#39; }));
+    if (!info.uri) {
+      alert(String(info.error || &#39;This checkout could not be opened.&#39;));
+      return;
+    }
+    const safeUri = String(info.uri || &#39;&#39;);
+    const overlay = document.createElement(&#39;div&#39;);
+    overlay.style.cssText = &#39;position:fixed;inset:0;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;z-index:99999;&#39;;
+    const box = document.createElement(&#39;div&#39;);
+    box.style.cssText = &#39;background:#181d22;color:#eef2f6;border:1px solid #2a323b;border-radius:16px;padding:22px;width:320px;text-align:center;font-family:system-ui,sans-serif;&#39;;
+    box.innerHTML = `
+      &lt;div style=&quot;font-weight:700;font-size:16px;margin-bottom:4px;&quot;&gt;Pay with Credits (\u2200)&lt;/div&gt;
+      &lt;div style=&quot;color:#94a3b8;font-size:12.5px;margin-bottom:12px;&quot;&gt;\u2200 ${escapeHtml(amt)} XCR \u00b7 ${escapeHtml(memo)} (${escapeHtml(inv)})&lt;/div&gt;
+      &lt;div style=&quot;background:#fff;border-radius:12px;padding:10px;width:190px;height:190px;margin:0 auto 12px;&quot;&gt;
+        &lt;img src=&quot;${origin}/api/qr.svg?data=${encodeURIComponent(safeUri)}&quot; style=&quot;width:100%;height:100%;display:block;&quot; alt=&quot;XCR QR&quot;/&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;xcrModalState&quot; style=&quot;font-size:12.5px;color:#c8a96e;margin-bottom:12px;&quot;&gt;Scan QR or tap URI \u2014 settles in ~170 ms&lt;/div&gt;
+      &lt;input id=&quot;xcrModalUriInput&quot; readonly onclick=&quot;this.select()&quot; style=&quot;width:100%;background:#0f1215;border:1px solid #2a323b;color:#eef2f6;padding:6px 8px;border-radius:6px;font:11px monospace;margin-bottom:10px;&quot;/&gt;
+      &lt;button id=&quot;xcrCloseBtn&quot; style=&quot;background:transparent;color:#94a3b8;border:1px solid #2a323b;border-radius:7px;padding:6px 14px;cursor:pointer;&quot;&gt;Cancel&lt;/button&gt;
+    `;
+    box.querySelector(&#39;#xcrModalUriInput&#39;).value = safeUri;
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    const timer = setInterval(async () =&gt; {
+      const st = await fetch(`${origin}/api/checkout-status?inv=${encodeURIComponent(inv)}&amp;${intentQuery(it)}`).then(r =&gt; r.json()).catch(() =&gt; ({ paid: false }));
+      if (st.paid) {
+        clearInterval(timer);
+        const stateEl = box.querySelector(&#39;#xcrModalState&#39;);
+        if (stateEl) {
+          stateEl.innerHTML = `&lt;strong style=&quot;color:#76b82a&quot;&gt;\u2713 PAID &amp;amp; SETTLED (${escapeHtml(st.amount)})&lt;/strong&gt;`;
+        }
+        hostEl.dispatchEvent(new CustomEvent(&#39;xcr:paid&#39;, { detail: st, bubbles: true }));
+        setTimeout(() =&gt; overlay.remove(), 1800);
+      }
+    }, 1400);
+
+    box.querySelector(&#39;#xcrCloseBtn&#39;).onclick = () =&gt; { clearInterval(timer); overlay.remove(); };
+  }
+
+  function initAll() { document.querySelectorAll(&#39;.xcr-pay-button&#39;).forEach(mountButton); }
+  if (document.readyState === &#39;loading&#39;) document.addEventListener(&#39;DOMContentLoaded&#39;, initAll);
+  else initAll();
+})();
+&quot;##;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Zero-dependency embeddable JavaScript checkout widget served at <code>GET /embed/xcr-checkout.js</code>.</p>
+</div></details></section></div></main></body></html>

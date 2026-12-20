@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,6 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -88,6 +90,72 @@
 <p class="lead">Private proof of reserves: show you hold at least what you owe customers, without showing any customer's balance.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/reserves.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
+<article class="ref-item" id="PqCustomerSumSiblingV3">
+<h3><code>xcr_sdk::reserves::PqCustomerSumSiblingV3</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PqCustomerSumSiblingV3</code></pre>
+<p>V3 sibling hash and plaintext <code>u128</code> subtree liability sum along a customer's opening path.</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub hash: Digest</code></li>
+<li><code>pub sum_bits: u128</code></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; [u8; PQ_CUSTOMER_SUM_SIBLING_V3_BYTES]</code><br><span class="muted">Canonical 48-byte encoding (<code>hash (32) || sum_bits (16, u128 LE)</code>).</span></li>
+<li><code>pub fn from_bytes(bytes: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses a canonical 48-byte sibling, rejecting non-canonical field elements or <code>sum_bits &gt; MAX_SOLVENCY_VALUE</code>.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="PqCustomerReserveEntryV3">
+<h3><code>xcr_sdk::reserves::PqCustomerReserveEntryV3</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PqCustomerReserveEntryV3</code></pre>
+<p>Individual customer Merkle-sum opening inside a V3 <code>PqCustomerTreeV3</code>.</p>
+<details class="members"><summary>Public fields and methods (8)</summary><ul>
+<li><code>pub leaf_index: u64</code></li>
+<li><code>pub customer_tag: Digest</code></li>
+<li><code>pub balance_bits: u128</code></li>
+<li><code>pub salt: [Fp; 3]</code></li>
+<li><code>pub siblings: Vec&lt;PqCustomerSumSiblingV3&gt;</code></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Canonical deterministic encoding: <code>leaf_index (8) || customer_tag (32) || balance_bits (16) || salt (24) || depth (4) || siblings</code>.</span></li>
+<li><code>pub fn from_bytes(bytes: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses a V3 customer entry, rejecting non-canonical field elements, all-zero tags, <code>balance_bits &gt; MAX_SOLVENCY_VALUE</code>, out-of-range tree depth, aliased <code>leaf_index</code>, or trailing bytes.</span></li>
+<li><code>pub fn verify_against_root(&amp;self, expected_root: &amp;Digest) -&gt; bool</code><br><span class="muted">Verifies that this customer's <code>(customer_tag, balance_bits, salt)</code> is committed at its canonical <code>leaf_index</code> inside <code>expected_root</code>, enforcing <code>MAX_SOLVENCY_VALUE</code> and exact checked addition at every level.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="PqCustomerTreeV3">
+<h3><code>xcr_sdk::reserves::PqCustomerTreeV3</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PqCustomerTreeV3</code></pre>
+<p>Built V3 <code>RPO-256</code> Merkle-sum customer liability tree supporting <code>u128</code> balances up to <code>MAX_SOLVENCY_VALUE</code> (<code>2^120 - 1</code>).</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub root: Digest</code></li>
+<li><code>pub total_liabilities: u128</code></li>
+<li><code>pub fn build(customers: &amp;[(Digest, u128, [Fp; 3])]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Builds the V3 customer tree without materializing all <code>N</code> individual opening proofs. Call <code>Self::prove_index</code> on demand to serve any customer's opening in <code>O(log N)</code>.</span></li>
+<li><code>pub fn prove_index(&amp;self, index: usize, customer_tag: Digest, balance_bits: u128, salt: [Fp; 3]) -&gt; Option&lt;PqCustomerReserveEntryV3&gt;</code><br><span class="muted">Generates the V3 Merkle-sum inclusion proof for customer <code>index</code> on demand in <code>O(log N)</code>.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="PqSolvencyStatementV3">
+<h3><code>xcr_sdk::reserves::PqSolvencyStatementV3</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PqSolvencyStatementV3</code></pre>
+<p>Public statement proven by <code>PqSolvencyProofV3</code>. Uses the same 128-byte layout as V2 while allowing <code>public_assets_bits</code> up to <code>MAX_SOLVENCY_VALUE</code> (<code>2^120 - 1</code>).</p>
+<details class="members"><summary>Public fields and methods (8)</summary><ul>
+<li><code>pub customer_tree_root: Digest</code></li>
+<li><code>pub liability_commitment: Digest</code></li>
+<li><code>pub public_assets_bits: u128</code></li>
+<li><code>pub timestamp_unix: u64</code></li>
+<li><code>pub epoch: u64</code></li>
+<li><code>pub custodian_id: [u8; 32]</code></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; [u8; PQ_SOLVENCY_STATEMENT_BYTES]</code><br><span class="muted">Canonical 128-byte encoding.</span></li>
+<li><code>pub fn from_bytes(bytes: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses a canonical 128-byte statement, rejecting non-canonical field elements or <code>public_assets_bits &gt; MAX_SOLVENCY_VALUE</code>.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="PqSolvencyProofV3">
+<h3><code>xcr_sdk::reserves::PqSolvencyProofV3</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PqSolvencyProofV3</code></pre>
+<p>V3 post-quantum STARK proof that the Merkle-sum root <code>customer_tree_root</code> satisfies <code>0 &lt;= total_liabilities &lt;= public_assets_bits &lt;= MAX_SOLVENCY_VALUE</code> (supporting both suite <code>0x01</code> SHA-256 and PQ-128 suite <code>0x02</code> SHA3-384).</p>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
+<li><code>pub statement: PqSolvencyStatementV3</code></li>
+<li><code>pub stark_proof: StarkProof</code></li>
+<li><code>pub stark_proof_384: Option&lt;StarkProof384&gt;</code><br><span class="muted">Optional PQ-128 suite <code>0x02</code> (SHA3-384, <code>StarkParams::PQ_128</code>) proof.</span></li>
+<li><code>pub fn suite_id(&amp;self) -&gt; u8</code><br><span class="muted">Active proof suite identifier (<code>0x01</code> SHA-256 or <code>0x02</code> SHA3-384).</span></li>
+<li><code>pub fn to_envelope(&amp;self) -&gt; ProofEnvelope</code><br><span class="muted">Wraps the inner STARK proof in a versioned <code>ProofEnvelope</code>.</span></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Deterministic byte encoding (<code>128-byte statement || StarkProof::to_bytes()</code> for suite <code>0x01</code>, or <code>128-byte statement || PQ_SOLVENCY_SUITE_384_TAG || StarkProof384::to_bytes()</code> for suite <code>0x02</code>).</span></li>
+<li><code>pub fn from_bytes(bytes: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses a <code>PqSolvencyProofV3</code> encoded by <code>Self::to_bytes</code>.</span></li>
+</ul></details>
+</article>
 <article class="ref-item" id="ReservesError">
 <h3><code>xcr_sdk::reserves::ReservesError</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum ReservesError</code></pre>
@@ -131,14 +199,15 @@
 <h3><code>xcr_sdk::reserves::ReservesReport</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ReservesReport</code></pre>
 <p>A pure post-quantum proof-of-reserves report, safe to publish.</p>
-<details class="members"><summary>Public fields and methods (15)</summary><ul>
+<details class="members"><summary>Public fields and methods (16)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
-<li><code>pub entry_count: u32</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding).</span></li>
+<li><code>pub entry_count: u64</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding; <code>u64</code> supporting <code>1,000,000,000+</code> accounts up to <code>MAX_RESERVES_LEAVES</code>, <code>[H-01]</code>).</span></li>
 <li><code>pub assets: Vec&lt;AssetClaim&gt;</code></li>
 <li><code>pub surplus_proof: Vec&lt;u8&gt;</code><br><span class="muted">Canonical <code>PqSolvencyProof::to_bytes()</code> proving <code>0 &lt;= total_liabilities &lt;= assets &lt; 2^60</code> directly against the signed <code>PqCustomerTree</code> root.</span></li>
 <li><code>pub fn entry_count(&amp;self) -&gt; usize</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding).</span></li>
-<li><code>pub fn challenge(label: &amp;str, as_of_unix: u64, pq_customer_tree_root: &amp;[u8; 32], entry_count: u32, asset_total: Amount) -&gt; String</code><br><span class="muted">Challenge text signed by every asset account's hybrid <code>xcrown1_</code> ownership proof: binds the report label, timestamp, <code>PqCustomerTree</code> root, entry count, and claimed asset total so neither half can be swapped or detached after signing.</span></li>
+<li><code>pub const fn entry_count_u64(&amp;self) -&gt; u64</code><br><span class="muted">Exact 64-bit count of leaves committed in the <code>RPO-256</code> Merkle-sum tree (<code>[H-01]</code>).</span></li>
+<li><code>pub fn challenge(label: &amp;str, as_of_unix: u64, pq_customer_tree_root: &amp;[u8; 32], entry_count: u64, asset_total: Amount) -&gt; String</code><br><span class="muted">Challenge text signed by every asset account's hybrid <code>xcrown1_</code> ownership proof: binds the report label, timestamp, <code>PqCustomerTree</code> root, entry count, and claimed asset total so neither half can be swapped or detached after signing.</span></li>
 <li><code>pub fn solvency_proof(&amp;self) -&gt; Result&lt;PqSolvencyProof, ReservesError&gt;</code><br><span class="muted">Parses the post-quantum STARK solvency proof carried by this report.</span></li>
 <li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; Option&lt;[u8; 32]&gt;</code><br><span class="muted">Extracts the post-quantum <code>PqCustomerTree</code> root committed inside this report's solvency proof, if well-formed.</span></li>
 <li><code>pub fn build(chain: &amp;ChainDomain, set: &amp;LiabilitySet, wallets: &amp;[([u8; 32], Amount)], entropy: [u8; 32]) -&gt; Result&lt;Self, ReservesError&gt;</code><br><span class="muted">Signs the asset side with each wallet seed and proves solvency with a deterministic post-quantum STARK. <code>wallets</code> pairs a seed with its account's current balance. Fails with <code>ReservesError::Short</code> when the accounts hold less than customers are owed.</span></li>
@@ -170,7 +239,7 @@
 <details class="members"><summary>Public fields and methods (10)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
-<li><code>pub index: u32</code></li>
+<li><code>pub index: u64</code></li>
 <li><code>pub customer_id: String</code></li>
 <li><code>pub salt: [u8; 16]</code></li>
 <li><code>pub balance: Amount</code></li>
@@ -184,13 +253,14 @@
 <h3><code>xcr_sdk::reserves::LiabilitySet</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct LiabilitySet</code></pre>
 <p>The liability half of a report, before the accounts sign it.</p>
-<details class="members"><summary>Public fields and methods (8)</summary><ul>
+<details class="members"><summary>Public fields and methods (9)</summary><ul>
 <li><code>pub label: String</code></li>
 <li><code>pub as_of_unix: u64</code></li>
-<li><code>pub entry_count: u32</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding).</span></li>
+<li><code>pub entry_count: u64</code><br><span class="muted">Total leaves committed in the <code>RPO-256</code> Merkle-sum tree (customers plus padding).</span></li>
 <li><code>pub entries: Vec&lt;ReservesEntry&gt;</code><br><span class="muted">One per real customer, in the order the shop listed them.</span></li>
 <li><code>pub total: Amount</code></li>
 <li><code>pub fn entry_count(&amp;self) -&gt; usize</code><br><span class="muted">Total leaves committed in the Merkle-sum tree (customers plus padding).</span></li>
+<li><code>pub const fn entry_count_u64(&amp;self) -&gt; u64</code><br><span class="muted">Exact 64-bit count of leaves committed in the Merkle-sum tree (<code>[H-01]</code>).</span></li>
 <li><code>pub fn pq_customer_tree_root(&amp;self) -&gt; [u8; 32]</code><br><span class="muted">The <code>RPO-256</code> Merkle-sum root committing all customer entries and their total balance.</span></li>
 <li><code>pub fn pq_entry_for_customer(&amp;self, customer_index: usize) -&gt; Option&lt;PqCustomerReserveEntry&gt;</code><br><span class="muted">Returns the raw post-quantum Merkle-sum opening for customer <code>customer_index</code> (matching <code>self.entries[customer_index]</code>), verifiable against <code>ReservesReport::pq_customer_tree_root</code>.</span></li>
 </ul></details>
@@ -217,20 +287,25 @@
 <p>Reads a liabilities list: one <code>customer id,balance</code> per line (balance in XCR, e.g. <code>12.5</code>). Blank lines, <code>#</code> comments and a <code>customer,balance</code> header are skipped.</p>
 </article>
 <h2 id="constants">Constants</h2>
+<article class="ref-item" id="MAX_CUSTOMER_TREE_DEPTH">
+<h3><code>xcr_sdk::reserves::MAX_CUSTOMER_TREE_DEPTH</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_CUSTOMER_TREE_DEPTH: usize</code></pre>
+<p>Maximum Merkle-sum tree height (<code>2^60</code> leaves, matching <code>leaf_index: u64</code> — eliminates the <code>2^32</code> 4.29B-account cliff <code>[H-01]</code>).</p>
+</article>
 <article class="ref-item" id="RESERVES_REPORT_PREFIX">
 <h3><code>xcr_sdk::reserves::RESERVES_REPORT_PREFIX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const RESERVES_REPORT_PREFIX: &amp;str</code></pre>
-<p>Text form of a report.</p>
+<p>Text prefix of a post-quantum proof-of-reserves report.</p>
 </article>
 <article class="ref-item" id="RESERVES_ENTRY_PREFIX">
 <h3><code>xcr_sdk::reserves::RESERVES_ENTRY_PREFIX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const RESERVES_ENTRY_PREFIX: &amp;str</code></pre>
-<p>Text form of one customer's entry.</p>
+<p>Text prefix of one customer's proof-of-reserves Merkle-sum inclusion entry.</p>
 </article>
 <article class="ref-item" id="MAX_RESERVES_LEAVES">
 <h3><code>xcr_sdk::reserves::MAX_RESERVES_LEAVES</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const MAX_RESERVES_LEAVES: usize</code></pre>
-<p>Most customers (leaves) a report may list.</p>
+<pre class="sig"><code>pub const MAX_RESERVES_LEAVES: u64</code></pre>
+<p>Most customers (leaves) a report may list (<code>1,000,000,000</code>+ capable <code>u64</code> ceiling, <code>[H-01]</code>).</p>
 </article>
 <article class="ref-item" id="MAX_RESERVES_ADDRESSES">
 <h3><code>xcr_sdk::reserves::MAX_RESERVES_ADDRESSES</code> <span class="chip">const</span></h3>
@@ -240,12 +315,17 @@
 <article class="ref-item" id="MAX_RESERVES_LABEL_BYTES">
 <h3><code>xcr_sdk::reserves::MAX_RESERVES_LABEL_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_RESERVES_LABEL_BYTES: usize</code></pre>
-<p>Longest report label (the shop's name).</p>
+<p>Longest report label (shop name).</p>
 </article>
 <article class="ref-item" id="MAX_CUSTOMER_ID_BYTES">
 <h3><code>xcr_sdk::reserves::MAX_CUSTOMER_ID_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_CUSTOMER_ID_BYTES: usize</code></pre>
 <p>Longest customer id the shop may use.</p>
+</article>
+<article class="ref-item" id="MAX_RESERVES_TREE_DEPTH">
+<h3><code>xcr_sdk::reserves::MAX_RESERVES_TREE_DEPTH</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_RESERVES_TREE_DEPTH: usize</code></pre>
+<p>Maximum customer Merkle-sum tree depth (<code>40</code>: up to <code>2^40</code> leaves, <code>[H-01]</code>).</p>
 </article>
 </div>
 </main>

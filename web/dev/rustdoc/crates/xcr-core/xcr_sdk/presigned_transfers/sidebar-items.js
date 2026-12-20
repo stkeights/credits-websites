@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["PresignedTransfer","PresignedTransferV2","SignedPresignedTransfer","SignedPresignedTransferV2"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["TAG_UPSERT_COPILOT"],"fn":["copilot_leaf_hash"],"struct":["Copilot","StoredCopilot"]};

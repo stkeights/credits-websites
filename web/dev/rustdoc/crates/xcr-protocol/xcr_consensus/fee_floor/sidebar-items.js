@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FEE_FLOOR_MIN_BITS","LOW_UTILISATION_PPT"],"enum":["VerifyComputeClass"],"fn":["local_contention_multiplier","step_fee_floor"],"struct":["FeeVector4D","MultidimensionalFeeMarket","TxResourceUsage"]};

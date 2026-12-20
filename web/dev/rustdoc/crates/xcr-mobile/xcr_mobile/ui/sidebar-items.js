@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["CashLinksPart","FamilySection","MerchantScreen","MeteredPart","OfflineSection","PaymentsScreen","Route","SafeguardsSection","Tab","TogetherSection","TradeScreen"],"fn":["checkup"],"struct":["CheckItem","MobileApp","Review"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_WATCH_FILE_BYTES","MAX_WATCH_HANDLE_BYTES","WATCH_ONLY_CHECKSUM_TAG","WATCH_ONLY_FILE_MAGIC","WATCH_ONLY_URI_PREFIX","WATCH_ONLY_URI_VERSION"],"enum":["WatchUriError"],"struct":["WatchOnlyDescriptor","WatchedStealthReceipt"],"type":["AnnouncedStealthRecord"]};

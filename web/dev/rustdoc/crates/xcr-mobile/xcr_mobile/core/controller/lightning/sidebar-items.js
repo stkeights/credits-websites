@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["LightningCommand"],"fn":["locked_words"]};

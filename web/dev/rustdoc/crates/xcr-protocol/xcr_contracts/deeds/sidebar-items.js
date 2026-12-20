@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_DEED_COLLECTION_BYTES","MAX_DEED_TITLE_BYTES"],"fn":["deed_content_hash","deed_issue_digest","deed_transfer_digest","sign_deed_issue","sign_deed_transfer","verify_deed_sig","verify_deed_sig_in"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["NOT_A_RECEIPT","QUEUED"],"fn":["well_formed"],"struct":["ReceiptDesk"]};

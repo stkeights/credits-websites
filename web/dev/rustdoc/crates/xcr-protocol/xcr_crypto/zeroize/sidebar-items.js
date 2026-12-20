@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["zeroize_bytes","zeroize_slice","zeroize_vec"],"struct":["ZeroizingPassphrase","ZeroizingSeed"]};

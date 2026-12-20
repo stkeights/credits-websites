@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["POLICY_PREFIX"],"fn":["multisig_combine_cold_transfer","multisig_sign_cold_request","multisig_sign_cold_transfer","policy_from_uri","policy_to_uri"],"struct":["MultisigShare"]};

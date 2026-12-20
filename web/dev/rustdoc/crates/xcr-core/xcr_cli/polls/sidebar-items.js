@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_create_poll","cli_list_polls","cli_poll_delegate","cli_poll_vote"]};

@@ -139,6 +139,20 @@ const PAGES: &[Page] = &[
         description: "Every xcr-cli command and option, generated from the source.",
     },
     Page {
+        dir: "rustdoc",
+        title: "Rustdoc API",
+        nav: "",
+        group: "Reference",
+        description: "Generated cargo doc API reference for every Rust crate across all ten Credits repositories.",
+    },
+    Page {
+        dir: "maps",
+        title: "Codebase maps",
+        nav: "Maps",
+        group: "Reference",
+        description: "Interactive architecture and dependency maps of xcr-protocol, xcr-core, and xcr-console with post-launch boundary overlays.",
+    },
+    Page {
         dir: "run-a-node",
         title: "Run a node",
         nav: "Run a node",
@@ -512,9 +526,11 @@ const SDK_MODULES: &[(&str, &str)] = &[
     ("reserves", "Private proof of reserves: show you hold at least what you owe customers, without showing any customer's balance."),
     ("restricted_keys", "Consensus-enforced poll-only and price-banded trade-only keys that can never withdraw funds."),
     ("seed_version", "Telling current seeds from guessable ones made by earlier builds."),
+    ("segmented_store", "Crash-safe, owner-only, rolling-segment append log with optional per-record ChaCha20-Poly1305 AEAD encryption for long-lived wallet and merchant logs."),
     ("shamir", "Splitting a seed into guardian shares, any k of n of which restore it."),
     ("multipart_qr", "Long codes, such as quantum-safe signed payments, in numbered parts that fit QR codes and text messages."),
     ("subscriptions", "Recurring payments the payer runs; nothing can pull money."),
+    ("terminal_sanitize", "Strips ANSI/OSC escape sequences, C0/C1 control characters, and Unicode BiDi overrides before displaying untrusted text in a terminal."),
     ("tokens", "Fixed-supply tokens anyone can issue."),
     ("vault", "On-chain 24-hour Safety Vault deposit, queued withdrawal and zero-fee guardian/owner cancellation digests."),
     ("vault_ledger", "The on-device Safety Vault ledger shared by Credits Desktop and Credits Mobile."),
@@ -1072,11 +1088,14 @@ fn crate_count_errors(core_n: usize) -> Vec<String> {
     let mut errs = Vec::new();
     let mut files = vec![PathBuf::from("README.md")];
     let mut dirs = vec![PathBuf::from("docs"), PathBuf::from("web")];
+    let rustdoc_crates_dir = PathBuf::from(format!("{SITE}/rustdoc/crates"));
     while let Some(d) = dirs.pop() {
         for ent in fs::read_dir(&d).into_iter().flatten().flatten() {
             let p = ent.path();
             if p.is_dir() {
-                dirs.push(p);
+                if p != rustdoc_crates_dir {
+                    dirs.push(p);
+                }
             } else if p.extension().is_some_and(|x| x == "md" || x == "html") {
                 files.push(p);
             }
@@ -2687,8 +2706,8 @@ fn gen_header(prefix: &str, current: &str) -> String {
         if p.nav.is_empty() {
             continue;
         }
-        // "Reference" stands for the SDK, RPC and CLI pages together.
-        let in_reference = p.dir == "sdk" && matches!(current, "rpc" | "cli");
+        // "Reference" stands for the SDK, RPC, CLI and Rustdoc pages together.
+        let in_reference = p.dir == "sdk" && matches!(current, "rpc" | "cli" | "rustdoc");
         let cur = if in_reference { " aria-current=\"true\"" } else { cur };
         let _ = write!(nav, "<a href=\"{prefix}{}/\"{cur}>{}</a>", p.dir, p.nav);
     }
@@ -3030,15 +3049,20 @@ fn build(check_only: bool) {
     }
     println!("dev-site: crate counts match xcr-core's {} crates", crates.len());
 
-    // Check every page on disk.
+    // Check every page on disk (skipping raw rustdoc crate output under `rustdoc/crates`,
+    // which uses rustdoc's own HTML template, while still strictly linting `rustdoc/index.html`
+    // and `maps/index.html`).
     let mut lint_errs = Vec::new();
     let mut dirs = vec![PathBuf::from(SITE)];
+    let rustdoc_crates_dir = PathBuf::from(format!("{SITE}/rustdoc/crates"));
     let mut pages_checked = 0;
     while let Some(d) = dirs.pop() {
         for ent in fs::read_dir(&d).into_iter().flatten().flatten() {
             let p = ent.path();
             if p.is_dir() {
-                dirs.push(p);
+                if p != rustdoc_crates_dir {
+                    dirs.push(p);
+                }
             } else if p.extension().is_some_and(|x| x == "html") {
                 pages_checked += 1;
                 lint_errs.extend(lint_html(&p.display().to_string(), &fs::read_to_string(&p).unwrap_or_default()));
@@ -3091,7 +3115,9 @@ fn lint_dirs(roots: &[String]) {
         for ent in entries.flatten() {
             let p = ent.path();
             if p.is_dir() {
-                if p.file_name().is_none_or(|n| n != "src") {
+                let is_rustdoc_crates = p.file_name().is_some_and(|n| n == "crates")
+                    && p.parent().and_then(|par| par.file_name()).is_some_and(|n| n == "rustdoc");
+                if p.file_name().is_none_or(|n| n != "src") && !is_rustdoc_crates {
                     dirs.push(p);
                 }
             } else if p.extension().is_some_and(|x| x == "html") && p.file_name().is_some_and(|n| n != "partials.html") {

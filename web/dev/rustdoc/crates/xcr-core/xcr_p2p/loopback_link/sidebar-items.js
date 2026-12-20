@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_LOOPBACK_PAYLOAD"],"enum":["LoopbackMessage"],"struct":["LoopbackEndpoint"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ADMIN_COOKIE_ENV","ADMIN_COOKIE_FILE","BOUND_PORT_FILE"],"fn":["load_or_create_admin_token","read_admin_token","register_local_admin_token","resolve_admin_token_for_node","set_explicit_admin_cookie_path"]};

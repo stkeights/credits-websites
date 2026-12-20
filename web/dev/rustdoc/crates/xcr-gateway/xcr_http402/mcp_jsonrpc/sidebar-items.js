@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["handle_mcp_jsonrpc","handle_mcp_jsonrpc_opt_gate","handle_mcp_jsonrpc_with_streams"]};

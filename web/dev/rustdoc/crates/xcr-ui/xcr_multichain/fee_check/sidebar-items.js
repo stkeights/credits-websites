@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["FeeLevel"],"fn":["check_fee","currency_symbol","money","money_in"],"struct":["FeeCheck"]};

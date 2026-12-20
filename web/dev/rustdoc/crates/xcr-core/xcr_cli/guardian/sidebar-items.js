@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["GuardianAction","GuardianStatus"],"fn":["authorize_vault_recovery","authorize_vault_recovery_with_pubkey","device_keys","fetch_record","run"],"struct":["GuardianView"]};

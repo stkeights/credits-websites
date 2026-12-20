@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -68,9 +68,12 @@
     <ul class="toc">
       <li><a href="#main" aria-current="page">polls</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -94,6 +97,21 @@
 <article class="ref-item" id="poll_create_digest">
 <h3><code>xcr_sdk::poll_create_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn poll_create_digest(chain: &amp;ChainDomain, proposer: &amp;Address, title: &amp;str, param_key: &amp;str, param_value: u64, deadline_unix: u64, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+</article>
+<article class="ref-item" id="poll_create_digest_with_fee">
+<h3><code>xcr_sdk::polls::poll_create_digest_with_fee</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn poll_create_digest_with_fee(chain: &amp;ChainDomain, proposer: &amp;Address, title: &amp;str, param_key: &amp;str, param_value: u64, deadline_unix: u64, max_fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>Poll creation digest binding an explicit <code>max_fee</code> cap.</p>
+</article>
+<article class="ref-item" id="poll_delegate_digest_with_fee">
+<h3><code>xcr_sdk::polls::poll_delegate_digest_with_fee</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn poll_delegate_digest_with_fee(chain: &amp;ChainDomain, delegator: &amp;Address, delegate: &amp;Address, max_fee: Amount, seq_salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>Poll delegation digest binding an explicit <code>max_fee</code> cap.</p>
+</article>
+<article class="ref-item" id="poll_vote_digest_with_fee">
+<h3><code>xcr_sdk::polls::poll_vote_digest_with_fee</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn poll_vote_digest_with_fee(chain: &amp;ChainDomain, poll_id: &amp;Hash32, voter: &amp;Address, choice: u8, max_fee: Amount) -&gt; Hash32</code></pre>
+<p>Poll vote digest binding an explicit <code>max_fee</code> cap.</p>
 </article>
 <article class="ref-item" id="sign_poll_create">
 <h3><code>xcr_sdk::sign_poll_create</code> <span class="chip">fn</span></h3>
@@ -125,6 +143,12 @@
 <h3><code>xcr_sdk::polls::verify_gov_sig_in</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn verify_gov_sig_in(keys: &amp;dyn crate::key_rotation::AccountKeys, pubkey: &amp;PublicKey, actor: &amp;Address, digest: &amp;Hash32, signature_bytes: &amp;[u8]) -&gt; bool</code></pre>
 <p><code>verify_gov_sig</code> as the ledger <code>keys</code> says: <code>pubkey</code> must be the key that may act for <code>actor</code> now (<code>crate::key_rotation::authorised_spend_key</code>).</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="MAX_POLL_TITLE_BYTES">
+<h3><code>xcr_sdk::polls::MAX_POLL_TITLE_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_POLL_TITLE_BYTES: usize</code></pre>
+<p>Maximum UTF-8 byte length of an advisory poll title.</p>
 </article>
 </div>
 </main>

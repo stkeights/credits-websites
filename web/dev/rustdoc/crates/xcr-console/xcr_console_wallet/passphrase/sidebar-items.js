@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MIN_PASSPHRASE_CHARS","PIN_REFUSED"],"fn":["parse_pin","parse_unlock_secret"]};

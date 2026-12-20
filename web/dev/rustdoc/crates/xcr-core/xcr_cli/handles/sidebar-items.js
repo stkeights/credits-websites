@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["approve_seed_handle_key_change","cli_approve_handle_key_change","cli_corroborate_handle","cli_load_handle_pins","cli_register_handle","cli_register_handle_with_seed","cli_release_handle","cli_resolve_onchain_handle","cli_transfer_handle","handle_pins_path","load_handle_pins"],"struct":["HandlePinRecord"]};

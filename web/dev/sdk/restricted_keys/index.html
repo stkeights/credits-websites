@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,6 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -94,13 +96,13 @@
 <p>The limits an owner puts on one trade-only key. See the module text for what they bound.</p>
 <details class="members"><summary>Public fields and methods (11)</summary><ul>
 <li><code>pub asset_id: Hash32</code><br><span class="muted">The one token the key may trade.</span></li>
-<li><code>pub min_sell_price_bits: u64</code><br><span class="muted">The key may not sell a unit for less than this many bits. Above zero.</span></li>
-<li><code>pub max_buy_price_bits: u64</code><br><span class="muted">The key may not buy a unit for more than this many bits. Never above <code>min_sell_price_bits</code>. Zero means the key cannot buy at all.</span></li>
+<li><code>pub min_sell_price_bits: u128</code><br><span class="muted">The key may not sell a unit for less than this many bits. Above zero.</span></li>
+<li><code>pub max_buy_price_bits: u128</code><br><span class="muted">The key may not buy a unit for more than this many bits. Never above <code>min_sell_price_bits</code>. Zero means the key cannot buy at all.</span></li>
 <li><code>pub max_units_per_order: Option&lt;u64&gt;</code><br><span class="muted">The most units in one order, if the owner sets one.</span></li>
 <li><code>pub max_units_per_day: u64</code><br><span class="muted">The most units, bought and sold together, in orders placed in one day.</span></li>
-<li><code>pub max_fee_bits_per_order: u64</code><br><span class="muted">The highest network fee the key may attach to one order.</span></li>
-<li><code>pub max_fee_bits_per_day: u64</code><br><span class="muted">The most network fees the key may spend in one day.</span></li>
-<li><code>pub const ENCODED_LEN: usize</code><br><span class="muted">Bytes of an encoded band.</span></li>
+<li><code>pub max_fee_bits_per_order: u128</code><br><span class="muted">The highest network fee the key may attach to one order.</span></li>
+<li><code>pub max_fee_bits_per_day: u128</code><br><span class="muted">The most network fees the key may spend in one day.</span></li>
+<li><code>pub const ENCODED_LEN: usize</code><br><span class="muted">Bytes of an encoded band (<code>32 + 16 + 16 + 9 + 8 + 16 + 16 = 113</code>).</span></li>
 <li><code>pub const fn validate(&amp;self) -&gt; Result&lt;(), TradeKeyBandError&gt;</code><br><span class="muted">Whether an owner may bind this band.</span></li>
 <li><code>pub fn encode(&amp;self) -&gt; [u8; Self::ENCODED_LEN]</code><br><span class="muted">The band's one encoding: what the bind digest commits to and what a request carries. <code>max_units_per_order</code> is a flag byte (0 or 1) and eight bytes, zero when the flag is 0.</span></li>
 <li><code>pub fn decode(bytes: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Reads <code>Self::encode</code>. <code>None</code> for any other length, a flag byte other than 0 or 1, or non-zero bytes behind a 0 flag, so every band has exactly one encoding.</span></li>
@@ -137,7 +139,7 @@
 <details class="members"><summary>Public fields and methods (4)</summary><ul>
 <li><code>pub day: u64</code><br><span class="muted">The day the counts below belong to: seal time divided by <code>TRADE_KEY_DAY_SECS</code>.</span></li>
 <li><code>pub units: u64</code><br><span class="muted">Units in orders placed that day, bought and sold together.</span></li>
-<li><code>pub fee_bits: u64</code><br><span class="muted">Fees attached to orders placed that day, in bits.</span></li>
+<li><code>pub fee_bits: u128</code><br><span class="muted">Fees attached to orders placed that day, in bits.</span></li>
 <li><code>pub const NONE: Self</code></li>
 </ul></details>
 </article>
@@ -148,7 +150,7 @@
 <details class="members"><summary>Variants and methods (9)</summary><ul>
 <li><code>WrongAsset</code><br><span class="muted">The order is for a token other than the band's.</span></li>
 <li><code>EmptyOrder</code><br><span class="muted">Zero units or a zero price.</span></li>
-<li><code>QuoteOverflow</code><br><span class="muted"><code>units * price_bits</code> does not fit in 64 bits.</span></li>
+<li><code>QuoteOverflow</code><br><span class="muted"><code>units * price_bits</code> does not fit in 128 bits.</span></li>
 <li><code>SellBelowBand</code><br><span class="muted">A sell below the band's lowest sell price.</span></li>
 <li><code>BuyAboveBand</code><br><span class="muted">A buy above the band's highest buy price.</span></li>
 <li><code>OrderTooLarge</code><br><span class="muted">More units than the band allows in one order.</span></li>
@@ -168,7 +170,7 @@
 </article>
 <article class="ref-item" id="restricted_key_use_digest">
 <h3><code>xcr_sdk::restricted_key_use_digest</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn restricted_key_use_digest(chain: &amp;ChainDomain, owner: &amp;Address, bind_id: &amp;Hash32, role: u8, target_id: &amp;Hash32, vote_choice_or_side: u8, units: u64, price_bits: u64, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<pre class="sig"><code>pub fn restricted_key_use_digest(chain: &amp;ChainDomain, owner: &amp;Address, bind_id: &amp;Hash32, role: u8, target_id: &amp;Hash32, vote_choice_or_side: u8, units: u64, price_bits: u128, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
 <p>The id of one use of a restricted key (a vote or an order). It commits to <code>bind_id</code>, the id of the bind in force when the key signed (a key's bind generation): once the owner revokes or binds the key again, every use signed under the earlier bind is refused, even one never sent and even one that would fit the new band.</p>
 </article>
 <article class="ref-item" id="verify_restricted_key_sig">
@@ -192,12 +194,12 @@
 </article>
 <article class="ref-item" id="check_trade_key_order">
 <h3><code>xcr_sdk::check_trade_key_order</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn check_trade_key_order(band: &amp;TradeKeyBand, target_id: &amp;Hash32, is_sell: bool, units: u64, price_bits: u64) -&gt; Result&lt;(), TradeKeyOrderError&gt;</code></pre>
+<pre class="sig"><code>pub fn check_trade_key_order(band: &amp;TradeKeyBand, target_id: &amp;Hash32, is_sell: bool, units: u64, price_bits: u128) -&gt; Result&lt;(), TradeKeyOrderError&gt;</code></pre>
 <p>Whether one order fits the band, looking at the order alone: the token, the side's price edge and the size of one order. The daily caps and the fee are checked by <code>check_trade_key_order_with_caps</code>, which a handler calls instead.</p>
 </article>
 <article class="ref-item" id="check_trade_key_order_with_caps">
 <h3><code>xcr_sdk::check_trade_key_order_with_caps</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn check_trade_key_order_with_caps(band: &amp;TradeKeyBand, usage: &amp;TradeKeyUsage, target_id: &amp;Hash32, is_sell: bool, units: u64, price_bits: u64, fee: Amount, seal_time_unix: u64) -&gt; Result&lt;TradeKeyUsage, TradeKeyOrderError&gt;</code></pre>
+<pre class="sig"><code>pub fn check_trade_key_order_with_caps(band: &amp;TradeKeyBand, usage: &amp;TradeKeyUsage, target_id: &amp;Hash32, is_sell: bool, units: u64, price_bits: u128, fee: Amount, seal_time_unix: u64) -&gt; Result&lt;TradeKeyUsage, TradeKeyOrderError&gt;</code></pre>
 <p>The whole rule for an order from a trade-only key: <code>check_trade_key_order</code>, then the fee and the day's caps. Returns the usage to store if the order is placed.</p>
 </article>
 <article class="ref-item" id="sign_restricted_key_bind_with_fee">

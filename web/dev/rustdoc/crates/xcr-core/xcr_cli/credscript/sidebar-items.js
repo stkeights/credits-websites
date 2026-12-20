@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_build_inheritance_script","cli_lock_script_vault","cli_spend_inheritance_vault"]};

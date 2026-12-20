@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_RESTRICTED_KEYS_PER_OWNER","TRADE_KEY_HAS_NO_LIMITS","TRADE_KEY_NEEDS_LIMITS"],"fn":["agent_quota_spend_digest","bind_or_use","bind_trade_key","execute_agent_quota_spend","execute_agent_quota_spend_tracked","key_info"]};

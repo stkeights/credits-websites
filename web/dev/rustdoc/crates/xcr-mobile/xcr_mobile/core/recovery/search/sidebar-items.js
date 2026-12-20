@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MOST_SHOWN"],"enum":["Outcome","Progress"],"struct":["Candidate","Search"]};

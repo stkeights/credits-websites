@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MIN_RELAY_FEE_RATE","P2WPKH_SCRIPT_LEN"],"enum":["SelectError","SendAmount"],"fn":["fee_for","input_fee","select_coins"],"struct":["Request","Selection","Utxo"]};

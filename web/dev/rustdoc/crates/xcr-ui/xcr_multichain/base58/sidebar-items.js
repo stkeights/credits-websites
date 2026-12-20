@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BITCOIN","MAX_DECODE_CHARS","RIPPLE"],"fn":["decode","decode_check","encode","encode_check"]};

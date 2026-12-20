@@ -1,0 +1,9 @@
+(function() {
+    const implementors = Object.fromEntries([["xcr_multichain",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"enum\" href=\"xcr_multichain/keys/enum.Branch.html\" title=\"enum xcr_multichain::keys::Branch\">Branch</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"enum\" href=\"xcr_multichain/asset/enum.ChainId.html\" title=\"enum xcr_multichain::asset::ChainId\">ChainId</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"enum\" href=\"xcr_multichain/ledger/enum.EntryKind.html\" title=\"enum xcr_multichain::ledger::EntryKind\">EntryKind</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"enum\" href=\"xcr_multichain/asset/enum.ExternalAsset.html\" title=\"enum xcr_multichain::asset::ExternalAsset\">ExternalAsset</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"enum\" href=\"xcr_multichain/asset/enum.Network.html\" title=\"enum xcr_multichain::asset::Network\">Network</a>",0]]]]);
+    if (window.register_implementors) {
+        window.register_implementors(implementors);
+    } else {
+        window.pending_implementors = implementors;
+    }
+})()
+//{"start":59,"fragment_lengths":[1466]}

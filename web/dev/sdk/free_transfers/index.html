@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -72,6 +72,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -87,6 +89,21 @@
 <p class="lead">The free daily transfers every funded wallet gets.</p>
 <p class="muted">Generated from <code>crates/xcr-contracts/src/free_transfers.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="free_transfer_pow_ok">
+<h3><code>xcr_sdk::free_transfers::free_transfer_pow_ok</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn free_transfer_pow_ok(tx_id: &amp;Hash32, nonce: u64, min_zero_bits: u32) -&gt; bool</code></pre>
+<p>Checks an optional anti-spam proof-of-work nonce for a free transfer (<code>F-04</code>).</p>
+</article>
+<article class="ref-item" id="free_transfer_opt_pow_ok">
+<h3><code>xcr_sdk::free_transfers::free_transfer_opt_pow_ok</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn free_transfer_opt_pow_ok(tx_id: &amp;Hash32, pow_nonce: Option&lt;u64&gt;, min_zero_bits: u32) -&gt; bool</code></pre>
+<p>Checks an optional PoW nonce: succeeds when <code>min_zero_bits == 0</code> or <code>pow_nonce</code> satisfies <code>free_transfer_pow_ok</code>.</p>
+</article>
+<article class="ref-item" id="balance_age_bucket">
+<h3><code>xcr_sdk::free_transfers::balance_age_bucket</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn balance_age_bucket(balance: u128, age_epochs: u64) -&gt; u8</code></pre>
+<p>Deterministic <code>0..=7</code> priority bucket derived from <code>balance</code> (in bits) and <code>age_epochs</code> (<code>F-04</code>, zero floating point). Higher buckets receive priority in the free-transfer lane.</p>
+</article>
 <article class="ref-item" id="free_transfer_digest">
 <h3><code>xcr_sdk::free_transfer_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn free_transfer_digest(chain: &amp;ChainDomain, sender: &amp;Address, recipient: &amp;Address, utc_day: u64, slot_index: u8, amount: Amount) -&gt; Hash32</code></pre>
@@ -113,8 +130,13 @@
 </article>
 <article class="ref-item" id="FREE_TRANSFER_MIN_BALANCE_BITS">
 <h3><code>xcr_sdk::FREE_TRANSFER_MIN_BALANCE_BITS</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const FREE_TRANSFER_MIN_BALANCE_BITS: u64</code></pre>
-<p>The <code>Spending Account</code> balance (<code>1.000000 XCR</code>) a free transfer must leave behind, so that fee-free transfers need money that stays put and cannot be farmed by empty Accounts.</p>
+<pre class="sig"><code>pub const FREE_TRANSFER_MIN_BALANCE_BITS: u128</code></pre>
+<p>The <code>Spending Account</code> balance (<code>1.000000000000 XCR</code>) a free transfer must leave behind, so that fee-free transfers need money that stays put and cannot be farmed by empty Accounts.</p>
+</article>
+<article class="ref-item" id="FREE_TRANSFER_LANE_CAP_BPS">
+<h3><code>xcr_sdk::free_transfers::FREE_TRANSFER_LANE_CAP_BPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const FREE_TRANSFER_LANE_CAP_BPS: u16</code></pre>
+<p>Maximum share of blockspace reserved for fee-free transfers (<code>500 bps = 5%</code>, <code>F-04</code>).</p>
 </article>
 </div>
 </main>

@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,6 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -121,20 +123,15 @@
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
-<article class="ref-item" id="b64url_encode">
-<h3><code>xcr_sdk::multipart_qr::b64url_encode</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn b64url_encode(bytes: &amp;[u8]) -&gt; String</code></pre>
-<p>Url-safe base64 without padding (RFC 4648 §5).</p>
-</article>
-<article class="ref-item" id="b64url_decode">
-<h3><code>xcr_sdk::multipart_qr::b64url_decode</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn b64url_decode(text: &amp;str) -&gt; Option&lt;Vec&lt;u8&gt;&gt;</code></pre>
-<p>Reads <code>b64url_encode</code> text. Whitespace is ignored (a code pasted from a text message may be wrapped). <code>None</code> for any other character or an impossible length.</p>
+<article class="ref-item" id="code_id">
+<h3><code>xcr_sdk::multipart_qr::code_id</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn code_id(text: &amp;str) -&gt; String</code></pre>
+<p>Eight hex characters naming a long code, so parts of two codes never mix.</p>
 </article>
 <article class="ref-item" id="split_into_parts">
 <h3><code>xcr_sdk::multipart_qr::split_into_parts</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn split_into_parts(text: &amp;str, part_chars: usize) -&gt; Option&lt;Vec&lt;String&gt;&gt;</code></pre>
-<p>Splits <code>text</code> into numbered parts of at most <code>part_chars</code> characters of code each. A code that already fits comes back unchanged, as the only part. <code>None</code> if it would take more than <code>MAX_PARTS</code> parts or <code>part_chars</code> is zero.</p>
+<p>Splits <code>text</code> into numbered parts of at most <code>part_chars</code> characters of code each. A code that already fits comes back unchanged, as the only part. <code>None</code> if it would take more than <code>MAX_PARTS</code> parts, <code>part_chars</code> is zero, or <code>text</code> is not ASCII.</p>
 </article>
 <article class="ref-item" id="parse_part">
 <h3><code>xcr_sdk::multipart_qr::parse_part</code> <span class="chip">fn</span></h3>
@@ -146,6 +143,11 @@
 <h3><code>xcr_sdk::multipart_qr::PART_PREFIX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const PART_PREFIX: &amp;str</code></pre>
 <p>Prefix of one part of a long code.</p>
+</article>
+<article class="ref-item" id="TEXT_PARTS_DOMAIN">
+<h3><code>xcr_sdk::multipart_qr::TEXT_PARTS_DOMAIN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const TEXT_PARTS_DOMAIN: &amp;str</code></pre>
+<p>Domain-separation tag used to derive the 8-hex part-set code ID.</p>
 </article>
 <article class="ref-item" id="QR_PART_CHARS">
 <h3><code>xcr_sdk::multipart_qr::QR_PART_CHARS</code> <span class="chip">const</span></h3>

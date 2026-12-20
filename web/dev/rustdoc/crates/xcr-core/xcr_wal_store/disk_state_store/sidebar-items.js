@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_MAX_SSTABLES","DEFAULT_MEMTABLE_FLUSH_BYTES","KV_MANIFEST_MAGIC","KV_SST_MAGIC","KV_WAL_MAGIC","MAX_KV_WAL_FRAME_BYTES"],"struct":["DiskStateStore","DiskStateStoreConfig","DiskStateStoreStats"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_change_account_key","cli_key_record","cli_register_escape_key"]};

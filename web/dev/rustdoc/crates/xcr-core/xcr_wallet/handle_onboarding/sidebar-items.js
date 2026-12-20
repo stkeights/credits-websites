@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["clear_pending_handle","cli_approve_device_pairing","cli_complete_device_pairing_into_wallet","cli_issue_fee_sponsorship","cli_issue_fee_sponsorship_with_seed","cli_try_auto_claim_pending_handle","load_pending_handle","pending_handle_path","save_pending_handle","verify_covered_fee","verify_fee_sponsorship"],"struct":["SponsoredFeeVoucher"]};

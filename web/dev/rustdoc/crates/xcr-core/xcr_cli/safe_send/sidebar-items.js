@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MOVE_TO_NEW_WALLET_MEMO"],"enum":["SafeSendError","SafeSendOutcome"],"fn":["cli_move_to_new_wallet_with_seeds","cli_send_to_recipient_with_seed"]};

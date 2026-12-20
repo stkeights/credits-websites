@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["AUTHORS_TO_HALF","MAINNET_MAX_ZK_WORK_SHARE_BPS","MAX_AUTHOR_SHARE_BPS"],"fn":["mainnet_recursive_zk_class_is_capped","pin_vector"]};

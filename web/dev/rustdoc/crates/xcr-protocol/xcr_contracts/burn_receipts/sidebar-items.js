@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BURN_RECEIPT_PREFIX"],"fn":["burn_receipt_digest","burn_receipt_signing_digest","sign_burn_receipt","sign_burn_receipt_with_fee"],"struct":["BurnReceipt"]};

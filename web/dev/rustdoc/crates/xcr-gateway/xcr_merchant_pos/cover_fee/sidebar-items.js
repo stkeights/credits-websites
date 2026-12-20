@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["COVER_FEE_MIN_PAYMENT_BITS"],"fn":["checkout_answer","memo_names_reference","paid_towards_reference","sponsor_covered_payment"],"struct":["CoveredFeeOutcome"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_RECEIVER_VALUE_BYTES","MAX_UNIFIED_ADDRESS_CHARS","MAX_UNIFIED_TLV_BYTES","TAG_SHARD_HINT","TAG_SHIELDED","TAG_STEALTH","TAG_TRANSPARENT","UNIFIED_HRP_MAINNET","UNIFIED_TYPE_MARKER_U5"],"enum":["ReceiverItem","UnifiedAddressError"],"fn":["decode_unified","encode_unified"]};

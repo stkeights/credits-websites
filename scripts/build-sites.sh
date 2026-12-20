@@ -118,6 +118,17 @@ for site in "${sites[@]}"; do
   Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
 EOF
 
+  # Raw `cargo doc` HTML under /rustdoc/crates/* uses rustdoc's self-hosted inline font-preload
+  # script and inline style attributes; scope that relaxation strictly to /rustdoc/crates/* so
+  # every other page on xcr-credits.dev (including /rustdoc/ and /maps/) stays zero-'unsafe-inline'.
+  if [ "$site" = dev ] && [ -d "$dst/rustdoc/crates" ]; then
+    cat >> "$dst/_headers" <<EOF
+
+/rustdoc/crates/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'
+EOF
+  fi
+
   # Where to report a vulnerability (RFC 9116). The file is web/<tld>/.well-known/security.txt
   # and the copy above publishes it. Contact is the private channel named in xcr-core's
   # docs/SECURITY.md; Expires and Policy are fixed in that file, so this build must not rewrite it.
@@ -145,7 +156,10 @@ EOF
 
   # Every internal link must resolve inside the built site, the way a browser resolves it on the
   # live domain: relative to the page's URL, with ".." stopping at the site root (so the
-  # "../shared/" the pages use in the repository becomes /shared/).
+  # "../shared/" the pages use in the repository becomes /shared/). Raw `cargo doc` HTML under
+  # `rustdoc/crates/` is pruned here (its own `help.html`/`settings.html` carry `javascript:` links
+  # and ~15k crate pages), while `rustdoc/index.html` and `maps/index.html` are link-checked in full
+  # so every crate root and map target is verified on disk.
   missing=0
   while IFS= read -r -d '' page; do
     urldir="/$(dirname "${page#"$dst"/}")"
@@ -163,7 +177,7 @@ EOF
         missing=1
       fi
     done < <(grep -oE '[[:space:]](href|src)="[^"]*"' "$page" | sed -E 's/^[[:space:]](href|src)="//; s/"$//')
-  done < <(find "$dst" -name '*.html' -print0)
+  done < <(find "$dst" \( -path "$dst/rustdoc/crates" \) -prune -o -name '*.html' -print0)
   if [ "$missing" -ne 0 ]; then
     echo "web/$site has broken links; fix them before deploying" >&2
     exit 1

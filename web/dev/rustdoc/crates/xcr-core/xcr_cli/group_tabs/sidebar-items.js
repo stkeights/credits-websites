@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Imported","SettleOutcome"],"fn":["add_expense","create_group","describe_entry","entry_summary","export_tab","group_tab_book_path","import_codes","invite_code","join_group","list_tabs","parse_split","read_code_argument","settle_tab","settlement_fee","view_tab"],"struct":["PaidBundle","PendingEntry","TabView"]};

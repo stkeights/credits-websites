@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_DTN_ENDPOINT_LEN","MAX_LOCATORS_PER_PEER"],"enum":["TransportLocator"],"struct":["MultiTransportPeerRecord"]};

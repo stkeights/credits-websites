@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_CHECKOUT_INTENT_SECS"],"fn":["sign_checkout_intent"],"struct":["CheckoutIntent"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["guardian_key_record","to_record"]};

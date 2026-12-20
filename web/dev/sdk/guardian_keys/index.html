@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -73,6 +73,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -92,7 +94,7 @@
 <h3><code>xcr_sdk::guardian_keys::GuardianRecord</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct GuardianRecord</code></pre>
 <p>The network's record of an account's guardian key.</p>
-<details class="members"><summary>Public fields and methods (10)</summary><ul>
+<details class="members"><summary>Public fields and methods (12)</summary><ul>
 <li><code>pub generation: u32</code><br><span class="muted">Generation of <code>root</code>: 1 for the first key registered, then one more each time.</span></li>
 <li><code>pub root: Hash32</code><br><span class="muted">Merkle root of the latest registered guardian key.</span></li>
 <li><code>pub active_from_unix: u64</code><br><span class="muted">When <code>root</code> takes over (unix seconds).</span></li>
@@ -100,9 +102,11 @@
 <li><code>pub fn key_in_force(&amp;self, now_unix: u64) -&gt; Option&lt;Hash32&gt;</code><br><span class="muted">The guardian key in force at <code>now_unix</code>, if any.</span></li>
 <li><code>pub fn is_waiting(&amp;self, now_unix: u64) -&gt; bool</code><br><span class="muted">True while the latest key is registered but hasn't taken over yet.</span></li>
 <li><code>pub fn next_generation(record: Option&lt;&amp;Self&gt;) -&gt; u32</code><br><span class="muted">The generation the next registration must name.</span></li>
-<li><code>pub fn start_time_for(record: Option&lt;&amp;Self&gt;, now_unix: u64) -&gt; u64</code><br><span class="muted">When a registration sent at <code>now_unix</code> should take over: at once for an account's first guardian key, a day later for a replacement.</span></li>
+<li><code>pub fn start_time_for(record: Option&lt;&amp;Self&gt;, now_unix: u64) -&gt; u64</code><br><span class="muted">When a registration sent at <code>now_unix</code> should take over: at once for an account's first guardian key, 7 days later for a replacement.</span></li>
 <li><code>pub fn check_start_time(record: Option&lt;&amp;Self&gt;, active_from_unix: u64, now_unix: u64) -&gt; Result&lt;(), GuardianError&gt;</code><br><span class="muted">Checks a registration's start time against the receiving node's clock. Nodes applying a registration relayed by another node skip this (their clocks differ); everything else is checked by <code>Self::after_registration</code>, which every node computes the same way.</span></li>
 <li><code>pub fn after_registration(record: Option&lt;&amp;Self&gt;, generation: u32, new_root: Hash32, active_from_unix: u64) -&gt; Result&lt;Self, GuardianError&gt;</code><br><span class="muted">The record after registering <code>new_root</code> as <code>generation</code>, taking over at <code>active_from_unix</code>. Deterministic: it reads no clock. A replacement names its own send time implicitly (<code>active_from_unix - GUARDIAN_ROTATION_DELAY_SECS</code>): if the latest key had taken over by then it becomes the previous key; if it was still waiting, the new key replaces it and the key before it stays in force.</span></li>
+<li><code>pub fn is_root_reused(record: Option&lt;&amp;Self&gt;, history: &amp;[Hash32], new_root: &amp;Hash32) -&gt; bool</code><br><span class="muted">Returns <code>true</code> if <code>new_root</code> matches the active root, previous root, or any entry in the account's recorded guardian <code>history</code> (blocking key reuse across <code>&gt; 2</code> generations).</span></li>
+<li><code>pub fn after_registration_with_history(record: Option&lt;&amp;Self&gt;, history: &amp;[Hash32], generation: u32, new_root: Hash32, active_from_unix: u64) -&gt; Result&lt;Self, GuardianError&gt;</code><br><span class="muted"><code>Self::after_registration</code> plus a full <code>history</code> check blocking reuse across <code>&gt; 2</code> generations.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="GuardianError">
@@ -114,7 +118,7 @@
 <li><code>WrongGeneration</code><br><span class="muted">The registration doesn't name the next generation number.</span></li>
 <li><code>KeyAlreadyUsed</code><br><span class="muted">The key was registered for this account before.</span></li>
 <li><code>StartsTooEarly</code><br><span class="muted">The registration's start time isn't later than the latest key's.</span></li>
-<li><code>WrongStartTime</code><br><span class="muted">The start time doesn't match the receiving node's clock (now for a first key, one day from now for a replacement, give or take <code>GUARDIAN_CLOCK_SLACK_SECS</code>).</span></li>
+<li><code>WrongStartTime</code><br><span class="muted">The start time doesn't match the receiving node's clock (now for a first key, 7 days from now for a replacement, give or take <code>GUARDIAN_CLOCK_SLACK_SECS</code>).</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="SignedGuardianRegistration">
@@ -151,12 +155,25 @@
 <article class="ref-item" id="StatelessGuardianKey">
 <h3><code>xcr_sdk::StatelessGuardianKey</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct StatelessGuardianKey</code></pre>
-<p>Stateless Post-Quantum Vault Guardian Key (<code>HybridSchnorr25519MlDsa65</code>, <code>docs/LONG_TERM_SUSTAINABILITY.md</code> #20).</p>
-<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<p>Stateless Post-Quantum Vault Guardian Key (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or NIST Level-5 post-lattice <code>SlhDsa256s</code> (<code>0x07</code>), <code>docs/LONG_TERM_SUSTAINABILITY.md</code> #20, <code>[S5-C4]</code>).</p>
+<details class="members"><summary>Public fields and methods (17)</summary><ul>
 <li><code>pub generation: u32</code></li>
 <li><code>pub root: Hash32</code></li>
-<li><code>pub fn derive(guardian_seed: &amp;[u8; 32], owner: &amp;Address, generation: u32) -&gt; Self</code></li>
-<li><code>pub fn authorize(&amp;self, guardian_seed: &amp;[u8; 32], owner: &amp;Address, message: &amp;[u8]) -&gt; Option&lt;Signature&gt;</code><br><span class="muted">Signs <code>message</code> with a self-contained hybrid signature (<code>Signature::Hybrid</code> embedding its <code>HybridKeyBundle</code> committed to by <code>self.root</code>), requiring no local leaf counter file.</span></li>
+<li><code>pub fn derive(guardian_seed: &amp;[u8; 32], owner: &amp;Address, generation: u32) -&gt; Self</code><br><span class="muted">Derives a stateless hybrid (<code>HybridSchnorr25519MlDsa65</code>) guardian key for <code>generation</code>.</span></li>
+<li><code>pub fn derive_slh_dsa_256s(guardian_seed: &amp;[u8; 32], owner: &amp;Address, generation: u32) -&gt; Self</code><br><span class="muted">Derives a NIST Level-5 pure hash-based <code>SLH-DSA-256s</code> (<code>0x07</code>) stateless guardian key immune to both Shor's algorithm and lattice/Module-LWE breaks (<code>[S5-C4]</code>, <code>[S1-E04]</code>).</span></li>
+<li><code>pub fn derive_with_scheme(scheme: SignatureScheme, guardian_seed: &amp;[u8; 32], owner: &amp;Address, generation: u32) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Derives a stateless guardian key under an explicit stateless PQ <code>SignatureScheme</code> (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code>). Returns <code>None</code> for classical, stateful (<code>WotsPlusMerkle</code>), or multisig schemes.</span></li>
+<li><code>pub const fn scheme(&amp;self) -&gt; SignatureScheme</code><br><span class="muted">The signature scheme of this stateless guardian key.</span></li>
+<li><code>pub const fn public_key(&amp;self) -&gt; PublicKey</code><br><span class="muted">The 33-byte protocol <code>PublicKey</code> representing this guardian key.</span></li>
+<li><code>pub fn keypair(&amp;self, guardian_seed: &amp;[u8; 32], owner: &amp;Address) -&gt; Option&lt;Keypair&gt;</code><br><span class="muted">Rebuilds the stateless signing <code>Keypair</code>. Returns <code>None</code> if <code>guardian_seed</code> does not match <code>self.root</code> for <code>(owner, self.generation, self.scheme)</code>.</span></li>
+<li><code>pub fn authorize(&amp;self, guardian_seed: &amp;[u8; 32], owner: &amp;Address, message: &amp;[u8]) -&gt; Option&lt;Signature&gt;</code><br><span class="muted">Signs <code>message</code> with a self-contained post-quantum signature (<code>Signature::Hybrid</code>, <code>Signature::Hybrid87</code>, or <code>Signature::SlhDsa</code> embedding <code>pk64 || sig29792</code> for <code>SLH-DSA-256s</code>), requiring no local leaf counter file.</span></li>
+<li><code>pub fn authorize_with_keypair(&amp;self, kp: &amp;mut Keypair, message: &amp;[u8]) -&gt; Option&lt;Signature&gt;</code><br><span class="muted">Signs <code>message</code> using a pre-derived stateless <code>Keypair</code> (avoiding repeated keygen when issuing multiple consecutive authorizations). Returns <code>None</code> if <code>kp</code> does not match <code>Self::public_key</code>.</span></li>
+<li><code>pub fn verify(&amp;self, message: &amp;[u8], sig: &amp;Signature) -&gt; bool</code><br><span class="muted">Verifies a guardian authorization signature directly against this key.</span></li>
+<li><code>pub fn verify_against_record(record: &amp;GuardianRecord, now_unix: u64, message: &amp;[u8], sig: &amp;Signature) -&gt; bool</code><br><span class="muted">Verifies a guardian authorization signature against an on-chain <code>GuardianRecord</code> at <code>now_unix</code> (accepting <code>SLH-DSA-256s</code>, <code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and legacy <code>WotsPlusMerkle</code>).</span></li>
+<li><code>pub fn plan_registration(&amp;self, chain: &amp;ChainDomain, account_seed: &amp;[u8; 32], current_record: Option&lt;&amp;GuardianRecord&gt;, now_unix: u64) -&gt; Result&lt;SignedGuardianRegistration, GuardianError&gt;</code><br><span class="muted">Builds a signed on-chain registration (or proactive zero-gap rotation!) for this stateless guardian key using <code>account_seed</code>'s default hybrid account keypair.</span></li>
+<li><code>pub fn plan_registration_with_keypair(&amp;self, chain: &amp;ChainDomain, owner: &amp;Address, account_kp: &amp;mut Keypair, current_record: Option&lt;&amp;GuardianRecord&gt;, now_unix: u64) -&gt; Result&lt;SignedGuardianRegistration, GuardianError&gt;</code><br><span class="muted">Builds a signed on-chain guardian registration (or proactive zero-gap rotation) using an explicit <code>owner</code> address and active stateless PQ <code>account_kp</code> (supporting accounts rotated to <code>SLH-DSA-256s</code> <code>0x07</code> or <code>HybridMlDsa87</code>).</span></li>
+<li><code>pub fn path_in(dir: &amp;Path) -&gt; PathBuf</code><br><span class="muted">Canonical path to <code>STATELESS_GUARDIAN_KEY_FILE</code> inside <code>dir</code>.</span></li>
+<li><code>pub fn save(&amp;self, dir: &amp;Path) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Persists this stateless guardian descriptor owner-only (<code>0600</code> / protected NTFS ACL). Holds no secret material: the signing key is deterministically rebuilt from <code>guardian_seed</code>.</span></li>
+<li><code>pub fn load(dir: &amp;Path) -&gt; io::Result&lt;Option&lt;Self&gt;&gt;</code><br><span class="muted">Loads a persisted stateless guardian descriptor from <code>dir</code> via owner-only bounded I/O. Returns <code>Ok(None)</code> when no stateless guardian file exists yet.</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
@@ -183,18 +200,13 @@
 <article class="ref-item" id="verify_guardian_authorization">
 <h3><code>xcr_sdk::guardian_keys::verify_guardian_authorization</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn verify_guardian_authorization(record: &amp;GuardianRecord, now_unix: u64, message: &amp;[u8], sig: &amp;Signature) -&gt; bool</code></pre>
-<p>Checks a guardian authorization against the network's record at <code>now_unix</code>: it must verify under the guardian key in force then (accepting either stateful <code>WotsPlusMerkle</code> or stateless post-quantum <code>HybridSchnorr25519MlDsa65</code>, <code>docs/LONG_TERM_SUSTAINABILITY.md</code> #20).</p>
-</article>
-<article class="ref-item" id="fresh_guardian_seed">
-<h3><code>xcr_sdk::guardian_keys::fresh_guardian_seed</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn fresh_guardian_seed(master_seed: &amp;[u8; 32], owner: &amp;Address, generation: u32, device_entropy: &amp;[u8; 32]) -&gt; [u8; 32]</code></pre>
-<p>The secret seed of a fresh guardian key. <code>device_entropy</code> is new randomness kept on the device that registered the key, so the same 24 words restored twice never give the same key.</p>
+<p>Checks a guardian authorization against the network's record at <code>now_unix</code>: it must verify under the guardian key in force then (accepting stateful <code>WotsPlusMerkle</code> or any stateless post-quantum single-signer suite: <code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code> <code>0x07</code>, <code>docs/LONG_TERM_SUSTAINABILITY.md</code> #20).</p>
 </article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="GUARDIAN_ROTATION_DELAY_SECS">
 <h3><code>xcr_sdk::guardian_keys::GUARDIAN_ROTATION_DELAY_SECS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const GUARDIAN_ROTATION_DELAY_SECS: u64</code></pre>
-<p>How long a replacement guardian key waits before it takes over: one day.</p>
+<p>How long a replacement guardian key waits before it takes over: 7 days (matching <code>vault.rs</code>).</p>
 </article>
 <article class="ref-item" id="GUARDIAN_CLOCK_SLACK_SECS">
 <h3><code>xcr_sdk::guardian_keys::GUARDIAN_CLOCK_SLACK_SECS</code> <span class="chip">const</span></h3>
@@ -205,6 +217,31 @@
 <h3><code>xcr_sdk::guardian_keys::GUARDIAN_KEY_FILE</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const GUARDIAN_KEY_FILE: &amp;str</code></pre>
 <p>File in the wallet's folder that remembers the device's guardian key.</p>
+</article>
+<article class="ref-item" id="STATELESS_GUARDIAN_KEY_FILE">
+<h3><code>xcr_sdk::STATELESS_GUARDIAN_KEY_FILE</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const STATELESS_GUARDIAN_KEY_FILE: &amp;str</code></pre>
+<p>File in the wallet's folder that remembers a stateless guardian key descriptor.</p>
+</article>
+<article class="ref-item" id="STATELESS_GUARDIAN_KEY_MAGIC">
+<h3><code>xcr_sdk::STATELESS_GUARDIAN_KEY_MAGIC</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const STATELESS_GUARDIAN_KEY_MAGIC: &amp;str</code></pre>
+<p>Header token of <code>STATELESS_GUARDIAN_KEY_FILE</code>.</p>
+</article>
+<article class="ref-item" id="GUARDIAN_STATELESS_SLH_DSA_256S_TAG">
+<h3><code>xcr_sdk::GUARDIAN_STATELESS_SLH_DSA_256S_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const GUARDIAN_STATELESS_SLH_DSA_256S_TAG: &amp;str</code></pre>
+<p>Domain tag for a stateless NIST Level-5 <code>SLH-DSA-256s</code> (<code>0x07</code>) vault guardian key (<code>[S5-C4]</code>).</p>
+</article>
+<article class="ref-item" id="GUARDIAN_STATELESS_HYBRID87_TAG">
+<h3><code>xcr_sdk::GUARDIAN_STATELESS_HYBRID87_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const GUARDIAN_STATELESS_HYBRID87_TAG: &amp;str</code></pre>
+<p>Domain tag for a stateless <code>HybridMlDsa87</code> vault guardian key.</p>
+</article>
+<article class="ref-item" id="GUARDIAN_STATELESS_SLH_DSA_TAG">
+<h3><code>xcr_sdk::GUARDIAN_STATELESS_SLH_DSA_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const GUARDIAN_STATELESS_SLH_DSA_TAG: &amp;str</code></pre>
+<p>Domain tag for a stateless <code>SLH-DSA-128s</code> vault guardian key.</p>
 </article>
 </div>
 </main>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["EstateCommand"],"fn":["card_error","epochs_secs"],"struct":["EstateView","MadeCard","OpenedEstate"]};

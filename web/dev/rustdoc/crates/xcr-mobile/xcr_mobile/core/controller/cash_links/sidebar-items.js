@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_DAYS","PIN_DIGITS"],"enum":["CashLinkCommand","PinChoice"],"fn":["link_problem","new_pin"],"struct":["CashLinksView","NewCashLink"]};

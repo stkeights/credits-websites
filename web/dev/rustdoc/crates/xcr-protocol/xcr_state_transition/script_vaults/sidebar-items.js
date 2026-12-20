@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_COVENANT_ORACLE_FEED","MAX_SCRIPT_VAULT_PAYOUTS"],"fn":["covenant_oracle_price_bits","lock","spend","spend_with_oracle_price"]};

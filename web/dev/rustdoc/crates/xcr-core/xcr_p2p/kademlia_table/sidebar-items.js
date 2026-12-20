@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["K_BUCKET_MAX_FAILURES","K_BUCKET_SIZE","K_BUCKET_STALE_AFTER","MAX_PUBLIC_PEERS_PER_RANGE_PER_BUCKET"],"fn":["bucket_index","decode_socket_addr","encode_socket_addr","is_public_ip","is_routable_dht_ip","network_range","varied_sample","xor_distance"],"struct":["KademliaRoutingTable","PeerDescriptor"]};

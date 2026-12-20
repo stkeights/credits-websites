@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["AppTab"],"fn":["console_main","run_tui"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PHYSICAL_WORK_ZERO_BITS"],"fn":["canonical_cpu_share_weight","canonical_cpu_share_weight_at_q8","canonical_cpu_share_weight_at_q8_with_baseline","canonical_zk_share_weight","physical_cpu_digest_work_u128","physical_share_work_u128"]};

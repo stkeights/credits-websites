@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -72,6 +72,8 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -89,8 +91,8 @@
 <h2 id="types">Types</h2>
 <article class="ref-item" id="AnnouncedStealthRecord">
 <h3><code>xcr_sdk::AnnouncedStealthRecord</code> <span class="chip">type</span></h3>
-<pre class="sig"><code>pub type AnnouncedStealthRecord = (Address, Amount, [u8; 32], u8, Vec&lt;u8&gt;, Vec&lt;u8&gt;)</code></pre>
-<p>Announced V2 stealth output tuple <code>(one_time_address, amount, ephemeral_pub, view_tag, encrypted_memo, kem_ciphertext)</code>.</p>
+<pre class="sig"><code>pub type AnnouncedStealthRecord = (Address, Amount, [u8; 32], u8, Vec&lt;u8&gt;, Vec&lt;u8&gt;, [u8; 16], Vec&lt;u8&gt;)</code></pre>
+<p>Announced V3 stealth output tuple <code>(one_time_address, amount, ephemeral_pub, view_tag, encrypted_memo, kem_ciphertext, janus_tag, out_ciphertext)</code>.</p>
 </article>
 <article class="ref-item" id="WatchedStealthReceipt">
 <h3><code>xcr_sdk::WatchedStealthReceipt</code> <span class="chip">struct</span></h3>
@@ -104,31 +106,64 @@
 <li><code>pub memo: Option&lt;String&gt;</code></li>
 </ul></details>
 </article>
+<article class="ref-item" id="WatchUriError">
+<h3><code>xcr_sdk::watch_only::WatchUriError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum WatchUriError</code></pre>
+<p>Errors returned when encoding or decoding a watch-only URI or <code>.watch</code> file byte buffer.</p>
+<details class="members"><summary>Variants and methods (16)</summary><ul>
+<li><code>MissingUriPrefix</code></li>
+<li><code>InvalidPayloadLength</code></li>
+<li><code>InvalidHex</code></li>
+<li><code>ChecksumMismatch</code></li>
+<li><code>UnsupportedVersion</code></li>
+<li><code>HandleTooLong</code></li>
+<li><code>InvalidHandleFraming</code></li>
+<li><code>InvalidPublicKey</code></li>
+<li><code>AccountPubkeyMismatch</code></li>
+<li><code>InvalidStealthViewKey</code></li>
+<li><code>InvalidHandleUtf8</code></li>
+<li><code>NonCanonicalHandle</code></li>
+<li><code>FileTooLarge</code></li>
+<li><code>InvalidFileMagic</code></li>
+<li><code>InvalidFileUtf8</code></li>
+<li><code>InvalidFileStructure</code></li>
+</ul></details>
+</article>
 <article class="ref-item" id="WatchOnlyDescriptor">
 <h3><code>xcr_sdk::WatchOnlyDescriptor</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct WatchOnlyDescriptor</code></pre>
 <p>Non-spending watch-only &amp; treasury audit descriptor for a Credits <code>Account</code> and its private stealth receiving address.</p>
-<details class="members"><summary>Public fields and methods (13)</summary><ul>
+<details class="members"><summary>Public fields and methods (23)</summary><ul>
 <li><code>pub account_address: Address</code></li>
 <li><code>pub account_pubkey: PublicKey</code></li>
 <li><code>pub stealth_view_key: StealthViewKey</code></li>
 <li><code>pub handle_hint: Option&lt;String&gt;</code></li>
+<li><code>pub fn from_master_seed(master_seed: &amp;[u8; 32], handle_hint: Option&lt;&amp;str&gt;) -&gt; Self</code><br><span class="muted">Derives a watch-only descriptor from a 32-byte wallet seed (or network-scoped keys seed), matching <code>crate::keys::account_keypair</code> and <code>xcr_crypto::wallet_derivation::stealth_view_key</code> 100% while retaining zero spending keys.</span></li>
+<li><code>pub fn stealth_meta_address(&amp;self) -&gt; StealthMetaAddress</code><br><span class="muted">Returns the public <code>StealthMetaAddress</code> scanned by this descriptor.</span></li>
+<li><code>pub fn stealth_short_code(&amp;self) -&gt; String</code><br><span class="muted">Returns the content-addressed <code>xcrsid1_...</code> short code for the watched stealth address.</span></li>
+<li><code>pub fn account_pubkey_bytes(&amp;self) -&gt; [u8; 33]</code><br><span class="muted">Returns the canonical 33-byte <code>[scheme || merkle_root]</code> encoding of <code>account_pubkey</code>.</span></li>
+<li><code>pub fn encode_uri(&amp;self) -&gt; String</code><br><span class="muted">Encodes this descriptor into the canonical <code>xcrwatch1:&lt;hex&gt;</code> URI wire format: <code>version(1) || account_address(32) || account_pubkey(33) || stealth_view_key(160) || handle_len(1) || handle_utf8(0..=40) || checksum(4)</code>.</span></li>
+<li><code>pub fn try_encode_uri(&amp;self) -&gt; Result&lt;String, WatchUriError&gt;</code><br><span class="muted">Strict encoding variant that verifies <code>account_pubkey.to_address() == account_address</code> and validates the handle hint without silently truncating or stripping unsafe characters.</span></li>
+<li><code>pub fn decode_uri(uri: &amp;str) -&gt; Result&lt;Self, WatchUriError&gt;</code><br><span class="muted">Decodes and validates a canonical <code>xcrwatch1:&lt;hex&gt;</code> URI, verifying prefix, hex, version, <code>account_pubkey.to_address() == account_address</code>, <code>StealthViewKey</code>, UTF-8 handle bounds, and constant-time 4-byte domain checksum.</span></li>
+<li><code>pub fn encode_watch_file_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Encodes this descriptor into the canonical <code>XCRWCH01</code> <code>.watch</code> file byte layout: <code>XCRWCH01\n&lt;xcrwatch1:...&gt;\n</code>.</span></li>
+<li><code>pub fn decode_watch_file_bytes(raw: &amp;[u8]) -&gt; Result&lt;Self, WatchUriError&gt;</code><br><span class="muted">Decodes and verifies a persisted <code>XCRWCH01</code> <code>.watch</code> file byte buffer, refusing oversize inputs, wrong magic headers, non-UTF-8 bodies, multi-line bodies, or invalid checksums.</span></li>
+<li><code>pub fn scan_watched_outputs(&amp;self, announced: &amp;[AnnouncedStealthRecord]) -&gt; Vec&lt;WatchedStealthReceipt&gt;</code><br><span class="muted">Scans announced V3 stealth outputs using only <code>StealthViewKey::scan_and_open_with_memo_key</code> and decrypts any attached payment memo via <code>xcr_crypto::open_stealth_memo</code>.</span></li>
 <li><code>pub fn from_master_seed(master_seed: &amp;[u8; 32], handle_hint: Option&lt;&amp;str&gt;) -&gt; Self</code><br><span class="muted">Derives a watch-only descriptor from a 32-byte wallet seed (or network-scoped keys seed), matching <code>crate::wallet_keys::account_keypair</code> and <code>crate::wallet_keys::stealth_keypair</code> (<code>STEALTH_KEY_TAG = &quot;XCR.WALLET.STEALTH_KEY.V1&quot;</code>) 100% while retaining zero spending keys.</span></li>
 <li><code>pub fn stealth_meta_address(&amp;self) -&gt; StealthMetaAddress</code><br><span class="muted">Returns the public <code>StealthMetaAddress</code> scanned by this descriptor.</span></li>
 <li><code>pub fn stealth_short_code(&amp;self) -&gt; String</code><br><span class="muted">Returns the content-addressed <code>xcrsid1_...</code> short code for the watched stealth address.</span></li>
 <li><code>pub fn account_pubkey_bytes(&amp;self) -&gt; [u8; 33]</code><br><span class="muted">Returns the canonical 33-byte <code>[scheme || merkle_root]</code> encoding of <code>account_pubkey</code>.</span></li>
-<li><code>pub fn encode_uri(&amp;self) -&gt; String</code><br><span class="muted">Encodes this descriptor into the canonical <code>xcrwatch1:&lt;hex&gt;</code> URI wire format: <code>version(1) || account_address(32) || account_pubkey(33) || stealth_view_key(128) || handle_len(1) || handle_utf8(0..=40) || checksum(4)</code>.</span></li>
+<li><code>pub fn encode_uri(&amp;self) -&gt; String</code><br><span class="muted">Encodes this descriptor into the canonical <code>xcrwatch1:&lt;hex&gt;</code> URI wire format.</span></li>
 <li><code>pub fn decode_uri(uri: &amp;str) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Decodes and validates a canonical <code>xcrwatch1:&lt;hex&gt;</code> URI, verifying prefix, hex, version, <code>account_pubkey.to_address() == account_address</code>, <code>StealthViewKey</code>, UTF-8 handle bounds, and constant-time 4-byte domain checksum.</span></li>
 <li><code>pub fn save_watch_file(&amp;self, path: &amp;Path) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Persists this descriptor to <code>path</code> with owner-only OS permissions (<code>0600</code> on Unix, protected owner ACL on Windows) using the <code>XCRWCH01</code> magic header and checksummed URI line.</span></li>
-<li><code>pub fn load_watch_file(path: &amp;Path) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Loads and verifies a persisted <code>XCRWCH01</code> watch-only descriptor file, refusing any file with a wrong magic header, malformed payload, or invalid checksum.</span></li>
-<li><code>pub fn scan_watched_outputs(&amp;self, announced: &amp;[AnnouncedStealthRecord]) -&gt; Vec&lt;WatchedStealthReceipt&gt;</code><br><span class="muted">Scans announced V2 stealth outputs <code>(one_time_address, amount, ephemeral_pub, view_tag, encrypted_memo, kem_ciphertext)</code> using only <code>StealthViewKey::scan_and_open_with_memo_key</code> and decrypts any attached payment memo via <code>xcr_crypto::open_stealth_memo</code>.</span></li>
+<li><code>pub fn load_watch_file(path: &amp;Path) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Loads and verifies a persisted <code>XCRWCH01</code> watch-only descriptor file via owner-only bounded I/O (<code>xcr_secrets::read_owner_only_file_capped</code>), refusing symlinks, world-readable files, oversized files (&gt; 16 KiB), wrong magic headers, malformed payloads, or invalid checksums.</span></li>
+<li><code>pub fn scan_watched_outputs(&amp;self, announced: &amp;[AnnouncedStealthRecord]) -&gt; Vec&lt;WatchedStealthReceipt&gt;</code><br><span class="muted">Scans announced V3 stealth outputs using only <code>StealthViewKey::scan_and_open_with_memo_key</code> and decrypts any attached payment memo via <code>xcr_crypto::open_stealth_memo</code>.</span></li>
 </ul></details>
 </article>
 <h2 id="constants">Constants</h2>
 <article class="ref-item" id="WATCH_ONLY_URI_PREFIX">
 <h3><code>xcr_sdk::WATCH_ONLY_URI_PREFIX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const WATCH_ONLY_URI_PREFIX: &amp;str</code></pre>
-<p>Canonical URI prefix for Credits watch-only &amp; treasury audit descriptors.</p>
+<p>Canonical URI prefix for Credits watch-only &amp; treasury audit descriptors (<code>xcrwatch1:&lt;hex&gt;</code>).</p>
 </article>
 <article class="ref-item" id="WATCH_ONLY_FILE_MAGIC">
 <h3><code>xcr_sdk::WATCH_ONLY_FILE_MAGIC</code> <span class="chip">const</span></h3>
@@ -149,6 +184,11 @@
 <h3><code>xcr_sdk::MAX_WATCH_HANDLE_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_WATCH_HANDLE_BYTES: usize</code></pre>
 <p>Maximum UTF-8 byte length of an optional handle hint carried in a <code>WatchOnlyDescriptor</code>.</p>
+</article>
+<article class="ref-item" id="MAX_WATCH_FILE_BYTES">
+<h3><code>xcr_sdk::watch_only::MAX_WATCH_FILE_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_WATCH_FILE_BYTES: usize</code></pre>
+<p>Maximum byte size accepted for a persisted <code>XCRWCH01</code> <code>.watch</code> file (<code>16 KiB</code>).</p>
 </article>
 </div>
 </main>

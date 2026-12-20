@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -67,12 +67,11 @@
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
       <li><a href="#main" aria-current="page">desktop_update</a></li>
-      <li><a href="#types">Types</a></li>
-      <li><a href="#functions">Functions</a></li>
-      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -87,86 +86,6 @@
 <h1><code>xcr_sdk::desktop_update</code></h1>
 <p class="lead">The signed update manifest Credits Desktop checks before installing an update.</p>
 <p class="muted">Generated from <code>crates/xcr-release/src/desktop_update.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
-<h2 id="types">Types</h2>
-<article class="ref-item" id="ReleaseProtocol">
-<h3><code>xcr_sdk::ReleaseProtocol</code> <span class="chip">struct</span></h3>
-<pre class="sig"><code>pub struct ReleaseProtocol</code></pre>
-<p>The protocol a release implements and when it must be installed by.</p>
-<details class="members"><summary>Public fields and methods (2)</summary><ul>
-<li><code>pub protocol_version: u16</code></li>
-<li><code>pub required_by_epoch: Option&lt;u64&gt;</code></li>
-</ul></details>
-</article>
-<article class="ref-item" id="DesktopUpdateManifest">
-<h3><code>xcr_sdk::DesktopUpdateManifest</code> <span class="chip">struct</span></h3>
-<pre class="sig"><code>pub struct DesktopUpdateManifest</code></pre>
-<p>Signed release metadata fetched by <code>xcr-desktop</code> during background update checks.</p>
-<details class="members"><summary>Public fields and methods (34)</summary><ul>
-<li><code>pub version: String</code></li>
-<li><code>pub build_number: u64</code></li>
-<li><code>pub windows_x86_64_url: String</code></li>
-<li><code>pub windows_x86_64_sha256: [u8; 32]</code></li>
-<li><code>pub notes: String</code></li>
-<li><code>pub schnorr_sig: [u8; 64]</code><br><span class="muted">V1 signature over the five fields above.</span></li>
-<li><code>pub protocol_version: u16</code><br><span class="muted">Protocol version this release implements (<code>DEFAULT_PROTOCOL_VERSION</code> for V1-only manifests).</span></li>
-<li><code>pub required_by_epoch: Option&lt;u64&gt;</code><br><span class="muted">Epoch by which this release must be installed, if any.</span></li>
-<li><code>pub schnorr_sig_v2: Option&lt;[u8; 64]&gt;</code><br><span class="muted">V2 signature over every field. Must be present whenever the protocol fields say anything.</span></li>
-<li><code>pub hybrid_commitment_v3: Option&lt;[u8; 32]&gt;</code><br><span class="muted">Commitment of the quantum-safe release key that signed <code>hybrid_sig_v3</code>. <code>None</code> only while a manifest is still being signed; such a manifest never verifies.</span></li>
-<li><code>pub hybrid_sig_v3: Option&lt;Vec&lt;u8&gt;&gt;</code><br><span class="muted">V3 signature under the quantum-safe release key, carrying its own key material: one hybrid signature with its key bundle, or a <code>k</code>-of-<code>n</code> multisig signature.</span></li>
-<li><code>pub macos_aarch64: Option&lt;(String, [u8; 32])&gt;</code><br><span class="muted">Optional signed macOS Apple Silicon (<code>aarch64-apple-darwin</code>) <code>(https_url, sha256)</code>.</span></li>
-<li><code>pub macos_x86_64: Option&lt;(String, [u8; 32])&gt;</code><br><span class="muted">Optional signed macOS Intel (<code>x86_64-apple-darwin</code>) <code>(https_url, sha256)</code>.</span></li>
-<li><code>pub linux_x86_64: Option&lt;(String, [u8; 32])&gt;</code><br><span class="muted">Optional signed Linux x86-64 (<code>x86_64-unknown-linux-gnu</code>) <code>(https_url, sha256)</code>.</span></li>
-<li><code>pub fn display_version(&amp;self) -&gt; String</code><br><span class="muted">Formats the canonical artifact version string (<code>&lt;major&gt;.&lt;minor&gt;.&lt;build&gt;.&lt;sha&gt;</code>, e.g. <code>0.4.113.fe2b71f</code>), returning <code>self.version</code> directly when it already carries build/SHA metadata or appending <code>.build_number</code> for legacy manifests.</span></li>
-<li><code>pub fn signing_digest(version: &amp;str, build_number: u64, windows_x86_64_url: &amp;str, windows_x86_64_sha256: &amp;[u8; 32], notes: &amp;str) -&gt; Hash32</code><br><span class="muted">Computes the domain-separated 32-byte message bound into <code>schnorr_sig</code> (V1 fields only).</span></li>
-<li><code>pub fn signing_digest_v2(version: &amp;str, build_number: u64, windows_x86_64_url: &amp;str, windows_x86_64_sha256: &amp;[u8; 32], notes: &amp;str, protocol: ReleaseProtocol) -&gt; Hash32</code><br><span class="muted">Computes the domain-separated 32-byte message bound into <code>schnorr_sig_v2</code> (every field).</span></li>
-<li><code>pub fn signing_digest_v3(version: &amp;str, build_number: u64, windows_x86_64_url: &amp;str, windows_x86_64_sha256: &amp;[u8; 32], notes: &amp;str, protocol: ReleaseProtocol, hybrid_commitment: &amp;[u8; 32]) -&gt; Hash32</code><br><span class="muted">Computes the domain-separated 32-byte message bound into <code>hybrid_sig_v3</code> (every V1/V2 field plus <code>hybrid_commitment</code>).</span></li>
-<li><code>pub fn protocol(&amp;self) -&gt; ReleaseProtocol</code><br><span class="muted">The protocol fields of this manifest.</span></li>
-<li><code>pub fn sign_for_binary(master_seed: &amp;[u8; 32], version: impl Into&lt;String&gt;, build_number: u64, windows_x86_64_url: impl Into&lt;String&gt;, notes: impl Into&lt;String&gt;, binary_bytes: &amp;[u8]) -&gt; (Self, ReleaseAuthority)</code><br><span class="muted">Signs a new <code>DesktopUpdateManifest</code> for <code>binary_bytes</code> using <code>master_seed</code>, with the default protocol fields (protocol version 1, no required epoch).</span></li>
-<li><code>pub fn sign_for_binary_with_protocol(master_seed: &amp;[u8; 32], version: impl Into&lt;String&gt;, build_number: u64, windows_x86_64_url: impl Into&lt;String&gt;, notes: impl Into&lt;String&gt;, binary_bytes: &amp;[u8], protocol: ReleaseProtocol) -&gt; (Self, ReleaseAuthority)</code><br><span class="muted">Signs a complete <code>DesktopUpdateManifest</code> for <code>binary_bytes</code> as the single signer holding <code>master_seed</code>: the V1 and V2 classical signatures and the V3 quantum-safe one. Returns the manifest and the authority it verifies under.</span></li>
-<li><code>pub fn sign_classical_for_binary(master_seed: &amp;[u8; 32], version: impl Into&lt;String&gt;, build_number: u64, windows_x86_64_url: impl Into&lt;String&gt;, notes: impl Into&lt;String&gt;, binary_bytes: &amp;[u8], protocol: ReleaseProtocol) -&gt; (Self, [u8; 32])</code><br><span class="muted">The first step of a <code>k</code>-of-<code>n</code> release: builds the manifest with its V1 and V2 classical signatures and no V3 signature yet, returning it with the classical public key. It verifies only after the policy's members sign <code>Self::authority_signing_digest</code> and the combined signature is attached with <code>Self::attach_authority_signature</code>.</span></li>
-<li><code>pub const fn has_multi_os_artifacts(&amp;self) -&gt; bool</code></li>
-<li><code>pub fn resign_multi_os(&amp;mut self, master_seed: &amp;[u8; 32])</code><br><span class="muted">Re-signs V2 and V3 as the single signer holding <code>master_seed</code>, after attaching macOS or Linux artifacts.</span></li>
-<li><code>pub fn resign_classical(&amp;mut self, master_seed: &amp;[u8; 32])</code><br><span class="muted">Re-signs V2 after attaching macOS or Linux artifacts and drops the V3 signature, which no longer covers the manifest. A <code>k</code>-of-<code>n</code> policy then signs the new <code>Self::authority_signing_digest</code>.</span></li>
-<li><code>pub fn artifact_for_os_arch(&amp;self, os: &amp;str, arch: &amp;str) -&gt; Option&lt;(&amp;str, &amp;[u8; 32])&gt;</code><br><span class="muted">Returns <code>(https_url, sha256)</code> for <code>(os, arch)</code> (<code>(&quot;windows&quot;,&quot;x86_64&quot;)</code>, <code>(&quot;macos&quot;,&quot;aarch64&quot;)</code>, <code>(&quot;macos&quot;,&quot;x86_64&quot;)</code>, or <code>(&quot;linux&quot;,&quot;x86_64&quot;)</code>).</span></li>
-<li><code>pub fn verify_downloaded_binary_for_os_arch(&amp;self, os: &amp;str, arch: &amp;str, authority: &amp;ReleaseAuthority, downloaded_bytes: &amp;[u8]) -&gt; bool</code><br><span class="muted">Verifies the manifest under <code>authority</code> AND the SHA-256 digest of <code>downloaded_bytes</code> for <code>(os, arch)</code>.</span></li>
-<li><code>pub fn attach_v3_hybrid(&amp;mut self, hybrid_seed: &amp;[u8; 32]) -&gt; [u8; 32]</code><br><span class="muted">Signs V3 as the single signer holding <code>hybrid_seed</code>, returning that signer's key commitment. <code>hybrid_seed</code> may differ from the seed behind the classical signatures.</span></li>
-<li><code>pub fn authority_signing_digest(&amp;self, authority: &amp;ReleaseAuthority) -&gt; Hash32</code><br><span class="muted">The message the quantum-safe release key signs: every field of the manifest, bound to that key's commitment. Each member of a <code>k</code>-of-<code>n</code> policy signs this with <code>MultisigPolicy::sign_share</code>.</span></li>
-<li><code>pub fn attach_authority_signature(&amp;mut self, authority: &amp;ReleaseAuthority, signature: &amp;Signature) -&gt; bool</code><br><span class="muted">Attaches a finished quantum-safe signature (for a <code>k</code>-of-<code>n</code> policy, the combined one). Returns <code>false</code> and changes nothing unless the manifest then verifies under <code>authority</code>.</span></li>
-<li><code>pub fn verify(&amp;self, authority: &amp;ReleaseAuthority) -&gt; bool</code><br><span class="muted">Verifies the manifest under <code>authority</code>. All of these must hold:</span></li>
-<li><code>pub fn verify_downloaded_binary(&amp;self, authority: &amp;ReleaseAuthority, downloaded_bytes: &amp;[u8]) -&gt; bool</code><br><span class="muted">Verifies the manifest under <code>authority</code> AND the SHA-256 digest of the Windows binary <code>downloaded_bytes</code>.</span></li>
-<li><code>pub fn to_manifest_text(&amp;self) -&gt; String</code><br><span class="muted">Encodes the signed manifest as deterministic line-oriented UTF-8 text.</span></li>
-<li><code>pub fn from_manifest_text(text: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses a <code>DesktopUpdateManifest</code> from UTF-8 manifest text (does not verify signatures yet).</span></li>
-</ul></details>
-</article>
-<h2 id="functions">Functions</h2>
-<article class="ref-item" id="derive_release_signing_keypair">
-<h3><code>xcr_sdk::derive_release_signing_keypair</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn derive_release_signing_keypair(master_seed: &amp;[u8; 32]) -&gt; (Scalar, [u8; 32])</code></pre>
-<p>Derives the deterministic Curve25519 release-signing <code>(Scalar, pubkey_bytes32)</code> from a 32-byte seed.</p>
-</article>
-<article class="ref-item" id="derive_hybrid_release_keypair">
-<h3><code>xcr_sdk::derive_hybrid_release_keypair</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn derive_hybrid_release_keypair(master_seed: &amp;[u8; 32]) -&gt; (Keypair, [u8; 32])</code></pre>
-<p>Derives the deterministic post-quantum <code>HybridSchnorr25519MlDsa65</code> release-signing keypair and 32-byte key-bundle commitment from a 32-byte seed (<code>docs/QUANTUM_READINESS.md</code> item 15).</p>
-</article>
-<article class="ref-item" id="decode_hex_32">
-<h3><code>xcr_sdk::decode_hex_32</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn decode_hex_32(hex: &amp;str) -&gt; Option&lt;[u8; 32]&gt;</code></pre>
-</article>
-<article class="ref-item" id="decode_hex_64">
-<h3><code>xcr_sdk::decode_hex_64</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn decode_hex_64(hex: &amp;str) -&gt; Option&lt;[u8; 64]&gt;</code></pre>
-</article>
-<h2 id="constants">Constants</h2>
-<article class="ref-item" id="UPDATE_MANIFEST_FORMAT">
-<h3><code>xcr_sdk::UPDATE_MANIFEST_FORMAT</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const UPDATE_MANIFEST_FORMAT: &amp;str</code></pre>
-</article>
-<article class="ref-item" id="DEFAULT_PROTOCOL_VERSION">
-<h3><code>xcr_sdk::desktop_update::DEFAULT_PROTOCOL_VERSION</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const DEFAULT_PROTOCOL_VERSION: u16</code></pre>
-<p>Protocol version assumed for a manifest that carries no V2 fields.</p>
-</article>
 </div>
 </main>
 </div>

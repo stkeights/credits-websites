@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -68,9 +68,12 @@
     <ul class="toc">
       <li><a href="#main" aria-current="page">owner_only</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -89,7 +92,7 @@
 <article class="ref-item" id="create_owner_only_dir">
 <h3><code>xcr_sdk::owner_only::create_owner_only_dir</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn create_owner_only_dir(dir: &amp;Path) -&gt; io::Result&lt;()&gt;</code></pre>
-<p>Creates <code>dir</code> and any missing parents. Every folder this creates is private to this user from the moment it exists; folders that already exist are left as they are.</p>
+<p>Creates <code>dir</code> and any missing parents. Every missing folder this creates is private to this user from the moment it exists; if <code>dir</code> already exists, it must be a real directory (not a symbolic link) owned by this user, and loose permissions are restricted to owner-only (<code>0700</code> on Unix, protected owner-only ACL on Windows).</p>
 </article>
 <article class="ref-item" id="ensure_owner_only_dir">
 <h3><code>xcr_sdk::owner_only::ensure_owner_only_dir</code> <span class="chip">fn</span></h3>
@@ -101,6 +104,11 @@
 <pre class="sig"><code>pub fn write_owner_only_file(path: &amp;Path, contents: &amp;[u8]) -&gt; io::Result&lt;()&gt;</code></pre>
 <p>Writes <code>contents</code> to <code>path</code> so that the secret is never readable by another user, not even for a moment, and never lands in a file someone else prepared.</p>
 </article>
+<article class="ref-item" id="open_or_create_lock_file">
+<h3><code>xcr_sdk::owner_only::open_or_create_lock_file</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn open_or_create_lock_file(path: &amp;Path) -&gt; io::Result&lt;File&gt;</code></pre>
+<p>Opens (or creates owner-only if missing) a persistent regular lock file for kernel OS locking (<code>File::lock</code>), refusing symbolic links and non-regular files.</p>
+</article>
 <article class="ref-item" id="create_new_owner_only_file">
 <h3><code>xcr_sdk::owner_only::create_new_owner_only_file</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn create_new_owner_only_file(path: &amp;Path) -&gt; io::Result&lt;File&gt;</code></pre>
@@ -109,12 +117,23 @@
 <article class="ref-item" id="read_owner_only_file">
 <h3><code>xcr_sdk::owner_only::read_owner_only_file</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn read_owner_only_file(path: &amp;Path) -&gt; io::Result&lt;Vec&lt;u8&gt;&gt;</code></pre>
-<p>Reads the file at <code>path</code> only if it is private: a regular file reached without following a link, owned by this user and open to no one else (see the module documentation). Anything else is refused with <code>io::ErrorKind::PermissionDenied</code>: a secret others could read may already be known to them, and one in a file someone else controls may be theirs.</p>
+<p>Reads the file at <code>path</code> only if it is private: a regular file reached without following a link, owned by this user and open to no one else (see the module documentation), capped at <code>DEFAULT_MAX_OWNER_ONLY_FILE_BYTES</code> (16 MiB). Anything else is refused with <code>io::ErrorKind::PermissionDenied</code> (or <code>io::ErrorKind::InvalidData</code> if oversized): a secret others could read may already be known to them, and one in a file someone else controls may be theirs.</p>
+</article>
+<article class="ref-item" id="read_owner_only_file_capped">
+<h3><code>xcr_sdk::owner_only::read_owner_only_file_capped</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn read_owner_only_file_capped(path: &amp;Path, max_bytes: usize) -&gt; io::Result&lt;Vec&lt;u8&gt;&gt;</code></pre>
+<p>Like <code>read_owner_only_file</code>, enforcing an explicit maximum byte cap (<code>max_bytes</code>) via a bounded stream read so an unexpectedly huge file cannot exhaust memory.</p>
 </article>
 <article class="ref-item" id="is_owner_only">
 <h3><code>xcr_sdk::owner_only::is_owner_only</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn is_owner_only(path: &amp;Path) -&gt; bool</code></pre>
 <p><code>true</code> if <code>path</code> is a regular file or a folder, not a link, owned by this user and open to no one else (see the module documentation). <code>false</code> if it is not, or cannot be checked.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="DEFAULT_MAX_OWNER_ONLY_FILE_BYTES">
+<h3><code>xcr_sdk::owner_only::DEFAULT_MAX_OWNER_ONLY_FILE_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const DEFAULT_MAX_OWNER_ONLY_FILE_BYTES: usize</code></pre>
+<p>Default maximum size (16 MiB) read by <code>read_owner_only_file</code>.</p>
 </article>
 </div>
 </main>

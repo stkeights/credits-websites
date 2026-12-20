@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_LINK_BYTES","MAX_NOTE_CHARS","PAY_HOST","PAY_PAGE"],"enum":["LinkError"],"fn":["is_web_link","parse_link","web_link"]};

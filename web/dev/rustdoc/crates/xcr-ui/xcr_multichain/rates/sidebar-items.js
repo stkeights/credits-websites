@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FIAT_CURRENCIES"],"enum":["RateSource"],"fn":["currency_for_region","fetch"],"struct":["Rate"]};

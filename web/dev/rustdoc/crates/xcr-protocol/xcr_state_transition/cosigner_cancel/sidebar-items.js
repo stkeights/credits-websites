@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cancel","copilot_status_reply","register"]};

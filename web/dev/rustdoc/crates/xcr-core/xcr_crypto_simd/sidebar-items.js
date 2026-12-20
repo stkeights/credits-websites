@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["install_simd_backend"],"struct":["SimdBackend","SimdCapabilities"]};

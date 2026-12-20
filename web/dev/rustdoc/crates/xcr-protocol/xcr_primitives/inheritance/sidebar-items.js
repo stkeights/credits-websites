@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["KEM_ALG_ML_KEM_1024","KEM_ALG_ML_KEM_768","LEGACY_BPS_TOTAL","LEGACY_KEM_CT_BYTES","LEGACY_KEM_CT_ML_KEM_1024_BYTES","LEGACY_NOTE_PLAIN_BYTES","LEGACY_NOTE_SEALED_BYTES","LEGACY_POLICY_VERSION_V1","MAX_LEGACY_RECIPIENTS"],"enum":["LegacyPolicyError"],"fn":["split_bits_by_bps"],"struct":["LegacyAllocation","LegacySplitPolicy"]};

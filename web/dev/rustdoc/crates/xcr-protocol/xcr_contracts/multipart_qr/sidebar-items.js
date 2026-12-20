@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PARTS","PART_PREFIX","QR_PART_CHARS","SMS_PART_CHARS","TEXT_PARTS_DOMAIN"],"enum":["PartProgress"],"fn":["b64url_decode","b64url_encode","code_id","parse_part","split_into_parts"],"struct":["Part","PartCollector"]};

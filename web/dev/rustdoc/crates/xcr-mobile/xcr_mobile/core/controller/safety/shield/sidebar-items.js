@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Registered","ShieldCommand"],"fn":["is_protocol_note","plain_refusal","shield_book_path"],"struct":["ShieldView","ShieldedRow","WardRow","WatchedRow"]};

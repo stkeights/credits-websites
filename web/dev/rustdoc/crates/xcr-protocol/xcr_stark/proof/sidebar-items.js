@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PROOF_BYTES"],"struct":["Opening","Opening384","OpeningRpo","StarkProof","StarkProof384","StarkProofRpo"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_RELEASE_POLICY_CHAIN","MAX_RELEASE_POLICY_ROTATION_BYTES","MAX_RELEASE_POLICY_ROTATION_REASON","MIN_RELEASE_POLICY_THRESHOLD","RELEASE_POLICY_ROTATION_FORMAT"],"enum":["RotationRefused"],"fn":["release_approval_threshold","release_group_change_threshold"],"struct":["ReleaseAuthorityChain","ReleasePolicyRotation"]};

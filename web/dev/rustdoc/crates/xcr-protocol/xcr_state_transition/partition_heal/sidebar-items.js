@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["apply_partition_heal","apply_partition_heal_change"]};

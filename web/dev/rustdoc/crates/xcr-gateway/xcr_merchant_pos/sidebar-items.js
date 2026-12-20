@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["checkout_index","checkout_intent","cover_fee","hmac","hmac_webhook","invoices","merchant","outbox","pay_widget","receipt_desk"]};

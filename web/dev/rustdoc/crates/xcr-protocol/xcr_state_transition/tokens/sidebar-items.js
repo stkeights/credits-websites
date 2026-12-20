@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_TOKEN_PORTFOLIO_PAGE"],"fn":["balances","balances_page","issue","send"]};

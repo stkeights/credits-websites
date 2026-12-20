@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["COMPUTE_VOTE_MAX_AUTHOR_BPS","COMPUTE_VOTE_MIN_AUTHORS_FOR_HALF","MAX_RELEASE_SIGNAL_BYTES","MAX_TRACKED_RELEASE_BUILDS","RELEASE_SIGNAL_FORMAT"],"enum":["ReleaseAuthorityPhase","SignalRefused"],"struct":["ComputeVote","ReleaseBuildSignal","ReleaseHandoverRules","ReleaseSignalTally","SealedComputeWindow"]};

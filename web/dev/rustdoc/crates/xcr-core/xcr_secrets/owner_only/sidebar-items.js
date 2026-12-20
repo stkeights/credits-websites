@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_MAX_OWNER_ONLY_FILE_BYTES"],"fn":["create_new_owner_only_file","create_owner_only_dir","ensure_owner_only_dir","is_owner_only","open_or_create_lock_file","read_owner_only_file","read_owner_only_file_capped","write_owner_only_file"]};

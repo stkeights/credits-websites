@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_WATCH_HANDLE_BYTES","WATCH_ONLY_CHECKSUM_DOMAIN","WATCH_ONLY_FILE_MAGIC","WATCH_ONLY_URI_PREFIX","WATCH_ONLY_URI_VERSION"],"fn":["export_active_watch_descriptor","export_watch_only_tax_csv","import_watch_only_profile","is_active_profile_watch_only","is_profile_watch_only","watch_only_audit_lines"],"struct":["WatchOnlyDescriptor"]};

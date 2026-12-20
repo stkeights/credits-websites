@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CODEC_LZ77","CODEC_RAW","MAX_EXPANSION_RATIO"],"enum":["Lz77Error"],"fn":["compress_lz77","decode_framed_payload","decompress_lz77","encode_framed_payload"]};

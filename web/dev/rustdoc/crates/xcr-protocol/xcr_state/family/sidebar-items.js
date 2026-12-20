@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_SPENDS_KEPT_PER_KEY","TAG_LIMITED_KEY_SPEND_NOTE","TAG_UPSERT_LIMITED_KEY_LIMITS"],"struct":["KeyLimits","KeySpend","StoredLimitedKeyLimits","StoredLimitedKeySpend"]};

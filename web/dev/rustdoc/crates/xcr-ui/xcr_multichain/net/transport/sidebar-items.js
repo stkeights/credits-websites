@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_BODY_BYTES"],"enum":["NetError"],"fn":["url_is_allowed"],"struct":["HttpsTransport"],"trait":["Transport"],"type":["Body"]};

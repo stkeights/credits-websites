@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -67,12 +67,11 @@
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
       <li><a href="#main" aria-current="page">history</a></li>
-      <li><a href="#types">Types</a></li>
-      <li><a href="#functions">Functions</a></li>
-      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -87,105 +86,6 @@
 <h1><code>xcr_sdk::history</code></h1>
 <p class="lead">The wallet's encrypted activity log, and the tax CSV built from it.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/history.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
-<h2 id="types">Types</h2>
-<article class="ref-item" id="ActivityEntry">
-<h3><code>xcr_sdk::ActivityEntry</code> <span class="chip">struct</span></h3>
-<pre class="sig"><code>pub struct ActivityEntry</code></pre>
-<p>Single wallet activity event displayed in <code>xcr-cli history</code> and the Browser Wallet feed.</p>
-<details class="members"><summary>Public fields and methods (5)</summary><ul>
-<li><code>pub timestamp_unix: u64</code></li>
-<li><code>pub kind: String</code><br><span class="muted"><code>&quot;sent&quot;</code>, <code>&quot;received&quot;</code>, <code>&quot;voucher_out&quot;</code>, or <code>&quot;voucher_in&quot;</code>.</span></li>
-<li><code>pub amount: Amount</code></li>
-<li><code>pub reference: String</code><br><span class="muted">Tx ID, one-time stealth address, or <code>xcr://claim#...</code> link for recoverable vouchers.</span></li>
-<li><code>pub memo: String</code></li>
-</ul></details>
-</article>
-<article class="ref-item" id="EncryptedActivityLog">
-<h3><code>xcr_sdk::EncryptedActivityLog</code> <span class="chip">struct</span></h3>
-<pre class="sig"><code>pub struct EncryptedActivityLog</code></pre>
-<p>Encrypted local history log bound to a wallet's 32-byte master seed.</p>
-<details class="members"><summary>Public fields and methods (5)</summary><ul>
-<li><code>pub fn load(history_path: &amp;Path, master_seed: &amp;[u8; 32]) -&gt; Self</code></li>
-<li><code>pub fn save(&amp;self, history_path: &amp;Path, master_seed: &amp;[u8; 32], nonce: u64) -&gt; io::Result&lt;()&gt;</code></li>
-<li><code>pub fn record_now(&amp;mut self, kind: impl Into&lt;String&gt;, amount: Amount, reference: impl Into&lt;String&gt;, memo: impl Into&lt;String&gt;)</code></li>
-<li><code>pub fn append_and_persist(history_path: &amp;Path, master_seed: &amp;[u8; 32], kind: impl Into&lt;String&gt;, amount: Amount, reference: impl Into&lt;String&gt;, memo: impl Into&lt;String&gt;)</code><br><span class="muted">Appends one entry and atomically re-encrypts <code>&lt;wallet&gt;.history</code> on disk.</span></li>
-<li><code>pub fn entries(&amp;self) -&gt; &amp;[ActivityEntry]</code></li>
-</ul></details>
-</article>
-<article class="ref-item" id="AccountBook">
-<h3><code>xcr_sdk::AccountBook</code> <span class="chip">struct</span></h3>
-<pre class="sig"><code>pub struct AccountBook</code></pre>
-<p>Keeps a wallet's encrypted history in step with its account balance, so every change to the balance is written down exactly once and the history adds up to the real balance.</p>
-<details class="members"><summary>Public fields and methods (5)</summary><ul>
-<li><code>pub fn open(history_path: impl Into&lt;PathBuf&gt;) -&gt; Self</code></li>
-<li><code>pub fn history_path(&amp;self) -&gt; &amp;Path</code></li>
-<li><code>pub fn entries(&amp;self, master_seed: &amp;[u8; 32]) -&gt; Vec&lt;ActivityEntry&gt;</code><br><span class="muted">The wallet's history, decrypted.</span></li>
-<li><code>pub fn record(&amp;mut self, master_seed: &amp;[u8; 32], kind: &amp;str, amount: Amount, reference: impl Into&lt;String&gt;, memo: impl Into&lt;String&gt;)</code><br><span class="muted">Writes down something this wallet did, and expects its effect on the next reading.</span></li>
-<li><code>pub fn observe(&amp;mut self, master_seed: &amp;[u8; 32], balance: Amount) -&gt; Option&lt;(&amp;'static str, Amount)&gt;</code><br><span class="muted">A fresh account balance. Writes down any change the recorded entries don't explain, and returns what it wrote (its kind and amount), so the app can raise an alert.</span></li>
-</ul></details>
-</article>
-<h2 id="functions">Functions</h2>
-<article class="ref-item" id="kind_for_private_payment">
-<h3><code>xcr_sdk::kind_for_private_payment</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn kind_for_private_payment(memo: Option&lt;&amp;str&gt;) -&gt; &amp;'static str</code></pre>
-<p>The history kind for a private payment this wallet collected: an own transfer if it carries <code>crate::MOVE_TO_NEW_WALLET_MEMO</code>, otherwise money received.</p>
-</article>
-<article class="ref-item" id="tax_csv">
-<h3><code>xcr_sdk::tax_csv</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn tax_csv(entries: &amp;[ActivityEntry], year: Option&lt;i64&gt;) -&gt; String</code></pre>
-<p>A spreadsheet-ready CSV of <code>entries</code> for tax records, optionally limited to one UTC calendar <code>year</code>. Money out is negative. Built on the device from the decrypted log: nothing is sent anywhere.</p>
-</article>
-<article class="ref-item" id="current_utc_year">
-<h3><code>xcr_sdk::current_utc_year</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn current_utc_year() -&gt; i64</code></pre>
-<p>The current calendar year in UTC, for default tax-export choices.</p>
-</article>
-<article class="ref-item" id="format_utc_minute">
-<h3><code>xcr_sdk::format_utc_minute</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn format_utc_minute(t: u64) -&gt; String</code></pre>
-<p><code>2026-12-01 14:05 UTC</code> for a Unix time, for expiry dates and the like.</p>
-</article>
-<article class="ref-item" id="utc_date_string">
-<h3><code>xcr_sdk::utc_date_string</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn utc_date_string(t: u64) -&gt; String</code></pre>
-<p>A Unix time as a plain UTC date, <code>YYYY-MM-DD</code>, for lists in the apps.</p>
-</article>
-<h2 id="constants">Constants</h2>
-<article class="ref-item" id="MAX_HISTORY_ENTRIES">
-<h3><code>xcr_sdk::MAX_HISTORY_ENTRIES</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const MAX_HISTORY_ENTRIES: usize</code></pre>
-<p>Most entries kept; the oldest go first. High enough to hold several years of everyday use, because the log is also the record behind <code>tax_csv</code>.</p>
-</article>
-<article class="ref-item" id="KIND_SENT">
-<h3><code>xcr_sdk::KIND_SENT</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const KIND_SENT: &amp;str</code></pre>
-<p>Kind of an entry for money this wallet sent.</p>
-</article>
-<article class="ref-item" id="KIND_RECEIVED">
-<h3><code>xcr_sdk::KIND_RECEIVED</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const KIND_RECEIVED: &amp;str</code></pre>
-<p>Kind of an entry for money that arrived: a payment, a reward, the proceeds of a trade.</p>
-</article>
-<article class="ref-item" id="KIND_FEE_OR_OTHER">
-<h3><code>xcr_sdk::KIND_FEE_OR_OTHER</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const KIND_FEE_OR_OTHER: &amp;str</code></pre>
-<p>Kind of an entry for money that left without a payment from this app: network fees, or a payment made from another device that holds the same wallet.</p>
-</article>
-<article class="ref-item" id="KIND_TO_PRIVATE">
-<h3><code>xcr_sdk::KIND_TO_PRIVATE</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const KIND_TO_PRIVATE: &amp;str</code></pre>
-<p>Kind of an entry for money moved into this wallet's own private (shielded) balance.</p>
-</article>
-<article class="ref-item" id="KIND_MOVED_OUT">
-<h3><code>xcr_sdk::KIND_MOVED_OUT</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const KIND_MOVED_OUT: &amp;str</code></pre>
-<p>Kind of an entry for money moved to the same person's new wallet, when replacing a seed made by an earlier build (<code>crate::seed_version</code>). A transfer between your own wallets, not a payment.</p>
-</article>
-<article class="ref-item" id="KIND_MOVED_IN">
-<h3><code>xcr_sdk::KIND_MOVED_IN</code> <span class="chip">const</span></h3>
-<pre class="sig"><code>pub const KIND_MOVED_IN: &amp;str</code></pre>
-<p>Kind of an entry for money that arrived from the same person's old wallet (<code>KIND_MOVED_OUT</code>).</p>
-</article>
 </div>
 </main>
 </div>

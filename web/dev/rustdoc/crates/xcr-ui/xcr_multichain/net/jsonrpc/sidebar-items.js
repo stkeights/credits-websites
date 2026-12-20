@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["call","hex_quantity","with_fallback"]};

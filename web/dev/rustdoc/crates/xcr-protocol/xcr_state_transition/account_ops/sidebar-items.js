@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_TESTNET_STARTING_GRANT_XCR"],"fn":["announce_stealth_v3","capped_starting_grant","claim_stealth","register"]};

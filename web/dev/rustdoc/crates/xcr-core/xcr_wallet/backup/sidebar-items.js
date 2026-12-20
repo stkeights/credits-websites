@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_combine_shamir_backup","cli_export_backup_words","cli_export_century_backup","cli_recover_from_century_backup","cli_recover_from_words","cli_split_shamir_backup"]};

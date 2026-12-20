@@ -1,0 +1,1 @@
+rd_("Db<code>xcr-operator-keys</code>: Credits operator keys from one \xe2\x80\xa6")

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_SEED_VDF_ITERATIONS","MAINNET_SEED_VDF_CHECKPOINTS","MAINNET_SEED_VDF_ITERATIONS","SEED_VDF_CHECKPOINT_STRIDE"],"fn":["combine_vrf_reveals","committed_seed_after_delay","prove_ungrindable_epoch_seed","verify_ungrindable_epoch_seed","verify_ungrindable_epoch_seed_exact"],"struct":["VdfSeedProof"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_FAMILY_ACCOUNT_SPENDS","MAX_FAMILY_POCKET_SPENDS"],"struct":["FamilyAccountWire","LimitedKeyAdjustWire"],"type":["FamilyPocketWire","LimitedKeySpendWire"]};

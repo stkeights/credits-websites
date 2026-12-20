@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_SAFETY_VAULT_TIMELOCK_MS"],"fn":["sign_guardian_cancel","sign_vault_owner","vault_deposit_digest","vault_emergency_cancel_digest","vault_queue_withdrawal_digest","verify_guardian_sig","verify_guardian_sig_in","verify_owner_sig","verify_owner_sig_in"]};

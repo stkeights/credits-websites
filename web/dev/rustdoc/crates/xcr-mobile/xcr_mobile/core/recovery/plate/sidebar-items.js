@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["GROUPS","PER_ROW","ROWS","SPARE"],"enum":["Cell","CodeProblem","PlateProblem"],"fn":["clean_group","parse_code","place","read_cell","rebuild"],"struct":["Rebuilt","Tally"]};

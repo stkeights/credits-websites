@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PEER_DESCRIPTOR_SIG_BYTES","PEER_DESCRIPTOR_VERSION_V2"],"fn":["decode_socket_addr","decode_socket_addr_allow_loopback","encode_socket_addr"],"struct":["PeerDescriptor"]};

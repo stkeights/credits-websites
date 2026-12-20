@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -69,9 +69,12 @@
       <li><a href="#main" aria-current="page">payment_uri</a></li>
       <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -91,11 +94,18 @@
 <h3><code>xcr_sdk::PaymentRequestUri</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct PaymentRequestUri</code></pre>
 <p>Parsed <code>xcr:</code> merchant or peer-to-peer payment request URI.</p>
-<details class="members"><summary>Public fields and methods (12)</summary><ul>
+<details class="members"><summary>Public fields and methods (19)</summary><ul>
 <li><code>pub recipient: String</code><br><span class="muted">Recipient <code>address/private:&lt;hex&gt;</code> URI, <code>@handle</code>, or merchant tag.</span></li>
 <li><code>pub amount: Option&lt;Amount&gt;</code><br><span class="muted">Optional requested amount in <code>Amount</code> (<code>bits</code> / <code>chips</code> / <code>XCR</code>).</span></li>
 <li><code>pub invoice: Option&lt;String&gt;</code><br><span class="muted">Optional merchant invoice reference (<code>POS-104</code>).</span></li>
 <li><code>pub memo: Option&lt;String&gt;</code><br><span class="muted">Optional human-readable memo encrypted end-to-end via <code>XCR.STEALTH.MEMO_ENC.V1</code>.</span></li>
+<li><code>pub const SCHEME: &amp;'static str</code></li>
+<li><code>pub fn new(recipient: impl Into&lt;String&gt;) -&gt; Self</code></li>
+<li><code>pub fn with_amount(mut self, amount: Amount) -&gt; Self</code></li>
+<li><code>pub fn with_invoice(mut self, invoice: impl Into&lt;String&gt;) -&gt; Self</code></li>
+<li><code>pub fn with_memo(mut self, memo: impl Into&lt;String&gt;) -&gt; Self</code></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">Formats a canonical <code>xcr:&lt;recipient&gt;?chips=...&amp;inv=...&amp;memo=...</code> string.</span></li>
+<li><code>pub fn parse(input: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses either a full <code>xcr:&lt;recipient&gt;?...</code> URI or a bare <code>address/private:...</code> URI.</span></li>
 <li><code>pub const SCHEME: &amp;'static str</code></li>
 <li><code>pub fn new(recipient: impl Into&lt;String&gt;) -&gt; Self</code></li>
 <li><code>pub fn with_amount(mut self, amount: Amount) -&gt; Self</code></li>
@@ -110,10 +120,17 @@
 <h3><code>xcr_sdk::BearerVoucher</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct BearerVoucher</code></pre>
 <p>Bearer &quot;Cash Link&quot; / Printable QR Gift Voucher (<code>xcr://claim#&lt;64-hex-secret&gt;?chips=...&amp;memo=...</code>).</p>
-<details class="members"><summary>Public fields and methods (11)</summary><ul>
+<details class="members"><summary>Public fields and methods (18)</summary><ul>
 <li><code>pub secret: [u8; 32]</code></li>
 <li><code>pub amount: Option&lt;Amount&gt;</code></li>
 <li><code>pub memo: Option&lt;String&gt;</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub fn new(secret: [u8; 32], amount: Option&lt;Amount&gt;, memo: Option&lt;String&gt;) -&gt; Self</code></li>
+<li><code>pub fn derive_claim_material(&amp;self) -&gt; (StealthOutput, [u8; 32], [u8; 32], StealthKeypair)</code><br><span class="muted">Derives the deterministic <code>(StealthOutput, stealth_tweak, spend_pub, StealthKeypair)</code> locked by this voucher's secret so the redeemer can claim in <code>O(1)</code> without scanning all network stealth outputs.</span></li>
+<li><code>pub fn claim_memo_key(&amp;self) -&gt; [u8; 32]</code><br><span class="muted">The memo key of this voucher's output: the funding payment's Pedersen blinding, its Bulletproof seed and its sealed memo all derive from it, never from the <code>stealth_tweak</code> that the claim publishes (XCR-07).</span></li>
+<li><code>pub fn sign_claim_for(&amp;self, chain: &amp;ChainDomain, claimant_account: &amp;Address) -&gt; (Address, [u8; 32], [u8; 32], Vec&lt;u8&gt;)</code><br><span class="muted">Signs the hybrid claim sweeping this voucher into <code>claimant_account</code>: <code>(one_time_address, spend_pub, stealth_tweak, claim_signature)</code>.</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">Formats a canonical <code>xcr://claim#&lt;64-hex-secret&gt;?chips=...&amp;memo=...</code> URI.</span></li>
+<li><code>pub fn parse(uri: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses an <code>xcr://claim#&lt;64-hex-secret&gt;?...</code> bearer voucher URI.</span></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub fn new(secret: [u8; 32], amount: Option&lt;Amount&gt;, memo: Option&lt;String&gt;) -&gt; Self</code></li>
 <li><code>pub fn derive_claim_material(&amp;self) -&gt; (StealthOutput, [u8; 32], [u8; 32], StealthKeypair)</code><br><span class="muted">Derives the deterministic <code>(StealthOutput, stealth_tweak, spend_pub)</code> locked by this voucher's secret so the redeemer can claim in <code>O(1)</code> without scanning all network stealth outputs.</span></li>
@@ -133,10 +150,28 @@
 <article class="ref-item" id="url_encode">
 <h3><code>xcr_sdk::url_encode</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn url_encode(s: &amp;str) -&gt; String</code></pre>
+<p>Percent-encodes a URI query value (<code> </code> -&gt; <code>+</code>, safe ASCII kept verbatim, others <code>%XX</code>).</p>
 </article>
 <article class="ref-item" id="url_decode">
 <h3><code>xcr_sdk::url_decode</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn url_decode(s: &amp;str) -&gt; String</code></pre>
+<p>Percent-decodes a URI query value (<code>+</code> -&gt; <code> </code>, <code>%XX</code> -&gt; byte).</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="PAYMENT_URI_SCHEME">
+<h3><code>xcr_sdk::payment_uri::PAYMENT_URI_SCHEME</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAYMENT_URI_SCHEME: &amp;str</code></pre>
+<p>Canonical URI scheme for payment requests (<code>xcr:&lt;recipient&gt;?...</code>).</p>
+</article>
+<article class="ref-item" id="VOUCHER_URI_PREFIX">
+<h3><code>xcr_sdk::payment_uri::VOUCHER_URI_PREFIX</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const VOUCHER_URI_PREFIX: &amp;str</code></pre>
+<p>Canonical URI prefix for bearer cash vouchers (<code>xcr://claim#&lt;64-hex-secret&gt;?...</code>).</p>
+</article>
+<article class="ref-item" id="VOUCHER_EPH_DOMAIN">
+<h3><code>xcr_sdk::payment_uri::VOUCHER_EPH_DOMAIN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const VOUCHER_EPH_DOMAIN: &amp;str</code></pre>
+<p>Domain-separation tag deriving the deterministic ephemeral seed for a bearer voucher.</p>
 </article>
 </div>
 </main>

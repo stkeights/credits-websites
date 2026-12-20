@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["check_deed_fields","cli_issue_deed","cli_list_deeds_and_endorsements","cli_transfer_deed","deed_fee","describe_deed_event","issue_deed_with_seed","parse_id","send_deed_with_seed"],"struct":["DeedView"]};

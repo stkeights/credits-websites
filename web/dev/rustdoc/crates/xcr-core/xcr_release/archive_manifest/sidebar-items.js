@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ARCHIVE_MANIFEST_FORMAT","MAX_ARCHIVE_NAME_BYTES","MAX_RELEASE_ARCHIVES"],"enum":["ArchiveCheckError"],"fn":["is_valid_version_tag","release_tag_at_least"],"struct":["ArchiveExpectation","ReleaseArchive","ReleaseArchiveManifest"]};

@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -68,9 +68,13 @@
     <ul class="toc">
       <li><a href="#main" aria-current="page">light_client</a></li>
       <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -86,37 +90,119 @@
 <p class="lead">A light client that follows the network's certified state with very little memory.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/light_client.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
 <h2 id="types">Types</h2>
-<article class="ref-item" id="LightClientError">
-<h3><code>xcr_sdk::LightClientError</code> <span class="chip">enum</span></h3>
-<pre class="sig"><code>pub enum LightClientError</code></pre>
-<p>Verification failures raised by <code>MobileLightClient</code>.</p>
-<details class="members"><summary>Variants and methods (6)</summary><ul>
-<li><code>EpochOverflow</code></li>
-<li><code>NonSequentialEpoch</code></li>
-<li><code>BrokenParentHeaderLink</code></li>
-<li><code>BrokenParentStateRoot</code></li>
-<li><code>BrokenCommitteeContinuity</code></li>
-<li><code>InvalidEpochTransitionProof</code></li>
+<article class="ref-item" id="RecursiveLightClientCheckpoint">
+<h3><code>xcr_sdk::RecursiveLightClientCheckpoint</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct RecursiveLightClientCheckpoint</code></pre>
+<p>Hardened suite-<code>0x04</code> (<code>PROOF_SUITE_RECURSIVE_STARK</code>) light-client epoch transition checkpoint (<code>[E-02]</code>, <code>EPOCH_COMMITTEE_PROOF_VERSION = 2</code>).</p>
+<details class="members"><summary>Public fields and methods (22)</summary><ul>
+<li><code>pub suite_id: u8</code></li>
+<li><code>pub prev_epoch: EpochId</code></li>
+<li><code>pub next_epoch: EpochId</code></li>
+<li><code>pub prev_state_root: Hash32</code></li>
+<li><code>pub next_state_root: Hash32</code></li>
+<li><code>pub prev_committee_root: Hash32</code><br><span class="muted">RPO committee root of the validator set signing this transition (<code>compute_committee_root</code>).</span></li>
+<li><code>pub next_committee_root: Hash32</code><br><span class="muted">Next epoch's validator committee root bound inside every committee signature.</span></li>
+<li><code>pub seal_id: Hash32</code><br><span class="muted">Canonical seal / header digest bound inside every committee signature.</span></li>
+<li><code>pub signed_weight: u128</code></li>
+<li><code>pub quorum_threshold: u128</code></li>
+<li><code>pub voter_count: u16</code></li>
+<li><code>pub verified_checkpoint: VerifiedEpochCheckpoint</code><br><span class="muted">Layer-0-verified recursive committee-quorum STARK (<code>xcr_stark</code>, v2).</span></li>
+<li><code>pub const WIRE_PREFIX_LEN: usize</code><br><span class="muted">Fixed wire prefix length before the canonical <code>VerifiedEpochCheckpoint</code> bytes: <code>4 (b&quot;XRC2&quot;) + 1 (suite_id = 0x04) + 1 (proof_version = 2) = 6</code>.</span></li>
+<li><code>pub const fn expected_statement(&amp;self) -&gt; VerifiedEpochCheckpointStatement</code><br><span class="muted">Returns the canonical <code>VerifiedEpochCheckpointStatement</code> matching this checkpoint's public fields.</span></li>
+<li><code>pub fn vote_message(prev_epoch: EpochId, next_epoch: EpochId, prev_state_root: Hash32, next_state_root: Hash32, prev_committee_root: Hash32, next_committee_root: Hash32, seal_id: Hash32, signed_weight: u128, quorum_threshold: u128, voter_count: u16) -&gt; [u8; 32]</code><br><span class="muted">Computes the canonical 32-byte vote message validators in <code>prev_committee</code> must sign with their <code>RpoXmss</code> keys to attest <code>(prev_epoch -&gt; next_epoch, next_state_root, next_committee_root, seal_id)</code>.</span></li>
+<li><code>pub fn prove(prev_epoch: EpochId, next_epoch: EpochId, prev_state_root: Hash32, next_state_root: Hash32, next_committee_root: Hash32, seal_id: Hash32, quorum_threshold: u128, prev_committee: &amp;[CommitteeMember], votes: &amp;[EpochCommitteeVote], seed: [u8; 32]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Generates a hardened suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code> from real validator <code>RpoXmss</code> quorum votes using <code>RECURSIVE_LC_INNER_PARAMS</code> and <code>RECURSIVE_LC_OUTER_PARAMS</code>.</span></li>
+<li><code>pub fn prove_with_params(prev_epoch: EpochId, next_epoch: EpochId, prev_state_root: Hash32, next_state_root: Hash32, next_committee_root: Hash32, seal_id: Hash32, quorum_threshold: u128, prev_committee: &amp;[CommitteeMember], votes: &amp;[EpochCommitteeVote], inner_params: &amp;StarkParams, outer_params: &amp;StarkParams, seed: [u8; 32]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Generates a hardened suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code> under explicit STARK parameter profiles from real <code>prev_committee</code> validator <code>RpoXmss</code> quorum votes (<code>[E-02]</code>).</span></li>
+<li><code>pub const fn from_verified_checkpoint(verified_checkpoint: VerifiedEpochCheckpoint) -&gt; Self</code><br><span class="muted">Wraps an already-proved <code>VerifiedEpochCheckpoint</code> as a suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code>.</span></li>
+<li><code>pub fn verify(&amp;self) -&gt; bool</code><br><span class="muted">Verifies this checkpoint under <code>RECURSIVE_LC_INNER_PARAMS</code> and <code>RECURSIVE_LC_OUTER_PARAMS</code>.</span></li>
+<li><code>pub fn verify_with_params(&amp;self, inner_params: &amp;StarkParams, outer_params: &amp;StarkParams) -&gt; bool</code><br><span class="muted">Verifies this checkpoint under explicit STARK parameters (enforcing <code>xcr_stark</code> security floors on both parameter sets and Layer-0 committee-quorum STARK version 2).</span></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Encodes the hardened v2 checkpoint into canonical wire bytes (<code>b&quot;XRC2&quot; || 0x04 || 0x02 || ...</code>).</span></li>
+<li><code>pub fn from_bytes(bytes: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Decodes a hardened v2 <code>RecursiveLightClientCheckpoint</code>, unconditionally rejecting legacy unverified keyless v1 encodings, wrong suite/version tags, truncation, or trailing bytes (<code>[E-02]</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="LightClientCheckpointError">
+<h3><code>xcr_sdk::LightClientCheckpointError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum LightClientCheckpointError</code></pre>
+<p>Errors returned by <code>LightClientVerifier</code> when rejecting a forged, unverified, legacy keyless, or unlinked checkpoint transition (<code>[E-02]</code>).</p>
+<details class="members"><summary>Variants and methods (9)</summary><ul>
+<li><code>LegacyUnverifiedCheckpointRejected</code><br><span class="muted">Wire payload uses an unsupported or legacy unverified keyless v1 checkpoint format.</span></li>
+<li><code>MalformedCheckpointEncoding</code><br><span class="muted">Checkpoint encoding is truncated, malformed, or carries trailing bytes.</span></li>
+<li><code>UnsupportedSuite</code><br><span class="muted"><code>suite_id</code> is not <code>PROOF_SUITE_RECURSIVE_STARK</code> (<code>0x04</code>).</span></li>
+<li><code>EpochMismatch</code><br><span class="muted">Checkpoint epoch does not strictly advance from the verifier's trusted epoch.</span></li>
+<li><code>StateRootMismatch</code><br><span class="muted">Checkpoint <code>prev_state_root</code> does not match the verifier's trusted state root.</span></li>
+<li><code>CommitteeRootMismatch</code><br><span class="muted">Checkpoint <code>prev_committee_root</code> does not match the verifier's trusted committee root.</span></li>
+<li><code>QuorumThresholdBelowMinimum</code><br><span class="muted">Checkpoint <code>quorum_threshold</code> is zero or below the verifier's configured floor.</span></li>
+<li><code>EmptyCheckpointChain</code><br><span class="muted">Checkpoint list passed to chain advance was empty.</span></li>
+<li><code>InvalidStarkProof</code><br><span class="muted">Layer-0 committee-quorum STARK proof or statement binding failed verification.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="MobileLightClient">
 <h3><code>xcr_sdk::MobileLightClient</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct MobileLightClient</code></pre>
-<p>Ultra-lightweight client verifier (~200 bytes in memory) suitable for phones, NFC cards, and WASM.</p>
-<details class="members"><summary>Public fields and methods (12)</summary><ul>
-<li><code>pub latest_epoch: EpochId</code></li>
-<li><code>pub latest_header_hash: Hash32</code></li>
-<li><code>pub latest_state_root: Hash32</code></li>
-<li><code>pub inductive_chain_seal: Hash32</code></li>
-<li><code>pub circulating_supply: Amount</code></li>
-<li><code>pub expected_committee_root: Option&lt;Hash32&gt;</code></li>
-<li><code>pub verified_headers_bytes: usize</code></li>
-<li><code>pub fn from_genesis() -&gt; Self</code><br><span class="muted">Initializes at Constitutional Fair-Launch Genesis (<code>Epoch 0</code>, <code>Supply == 0.000000 XCR</code>).</span></li>
-<li><code>pub fn from_genesis_with_committee_root(chain: &amp;ChainDomain, genesis_committee_root: Hash32) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Initializes at Genesis for <code>chain</code>, pinning the expected Epoch-1 committee root so no untrusted RPC can bootstrap the client onto a forged validator committee.</span></li>
-<li><code>pub fn committee_root(committee: &amp;QuorumCommittee) -&gt; Hash32</code><br><span class="muted">Canonical <code>XCR.MESH.COMMITTEE.V1</code> commitment matching <code>EpochStateHeader::next_committee_root</code>.</span></li>
-<li><code>pub fn verify_and_advance(&amp;mut self, header: &amp;EpochStateHeader, proof: &amp;SuccinctEpochProof, committee: &amp;QuorumCommittee) -&gt; Result&lt;(), LightClientError&gt;</code><br><span class="muted">Verifies a <code>188-byte</code> <code>EpochStateHeader</code> + <code>SuccinctEpochProof</code> against <code>committee</code> and advances the mobile client's trusted state root without downloading epoch transactions.</span></li>
+<p>Ultra-lightweight client verifier (~200 bytes in memory) suitable for phones, NFC cards, and WASM, supporting both sequential header sync (<code>Self::verify_and_advance</code>) and <code>O(1)</code> epoch-skipping Suite <code>0x04</code> Layer-0 committee-quorum recursive STARK sync (<code>Self::advance_with_recursive_checkpoint</code>, <code>[S5-E6]</code>, <code>[S1-E02]</code>).</p>
+<details class="members"><summary>Public fields and methods (25)</summary><ul>
+<li><code>pub fn from_pinned_genesis(expected_committee_root: Hash32) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Initializes at Constitutional Fair-Launch Genesis (<code>Epoch 0</code>, <code>0 XCR</code>) with a mandatory non-zero <code>expected_committee_root</code> for Epoch 1 (<code>XCR.LIGHT.GENESIS_SEAL.V1</code>).</span></li>
+<li><code>pub fn from_pinned_genesis_for_chain(chain: &amp;ChainDomain, expected_committee_root: Hash32) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Initializes at Genesis for <code>chain</code> (<code>XCR.LIGHT.GENESIS_SEAL.V2</code>), pinning the mandatory non-zero Epoch-1 <code>expected_committee_root</code> so no untrusted RPC can bootstrap the client onto a forged validator committee or cross-chain replay headers.</span></li>
+<li><code>pub fn from_genesis_with_committee_root(chain: &amp;ChainDomain, genesis_committee_root: Hash32) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Compatibility alias for <code>Self::from_pinned_genesis_for_chain</code>.</span></li>
+<li><code>pub fn for_network(network: NetworkProfile, expected_committee_root: Option&lt;Hash32&gt;) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Network-enforced constructor: - On <code>NetworkProfile::Mainnet</code> and <code>NetworkProfile::TestnetBeta</code>, strictly requires <code>Some(non_zero_root)</code> and returns <code>LightClientError::UnpinnedGenesisDisallowed</code> when <code>None</code> is passed. - On <code>NetworkProfile::LocalDevnet</code>, pins <code>root</code> when provided or falls back to <code>Self::new_unpinned_for_devnet</code> when <code>None</code>.</span></li>
+<li><code>pub fn new_unpinned_for_devnet() -&gt; Self</code><br><span class="muted">Explicit unpinned constructor strictly for ephemeral local devnets and unit tests.</span></li>
+<li><code>pub fn from_recursive_checkpoint_anchor(epoch: EpochId, state_root: Hash32, committee_root: Hash32, min_quorum_threshold: u128) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Anchors a light client at any trusted Suite <code>0x04</code> checkpoint <code>(epoch, state_root, committee_root)</code> with a mandatory non-zero <code>committee_root</code> and <code>min_quorum_threshold &gt;= 1</code>.</span></li>
+<li><code>pub fn with_min_quorum_threshold(mut self, min_quorum_threshold: u128) -&gt; Self</code><br><span class="muted">Configures the minimum committee quorum weight floor enforced by Suite <code>0x04</code> recursive checkpoint verification (<code>&gt;= 1</code>).</span></li>
+<li><code>pub fn set_min_quorum_threshold(&amp;mut self, min_quorum_threshold: u128)</code><br><span class="muted">Updates the minimum committee quorum weight floor enforced by Suite <code>0x04</code> recursive checkpoint verification (<code>&gt;= 1</code>).</span></li>
+<li><code>pub const fn min_quorum_threshold(&amp;self) -&gt; u128</code><br><span class="muted">Returns the configured minimum quorum weight floor for Suite <code>0x04</code> recursive checkpoints.</span></li>
+<li><code>pub fn recursive_verifier(&amp;self) -&gt; Result&lt;RecursiveLightClientVerifier, LightClientCheckpointError&gt;</code><br><span class="muted">Builds a snapshot of the protocol <code>RecursiveLightClientVerifier</code> anchored at this client's currently trusted <code>(latest_epoch, latest_state_root, expected_committee_root)</code>.</span></li>
+<li><code>pub const fn verifier(&amp;self) -&gt; &amp;LightClientVerifier</code><br><span class="muted">Returns a reference to the underlying protocol <code>LightClientVerifier</code>.</span></li>
+<li><code>pub fn into_verifier(self) -&gt; LightClientVerifier</code><br><span class="muted">Consumes this wrapper and returns the underlying protocol <code>LightClientVerifier</code>.</span></li>
+<li><code>pub const fn is_pinned(&amp;self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> iff this client currently pins a non-empty expected committee root.</span></li>
+<li><code>pub fn committee_root(committee: &amp;QuorumCommittee) -&gt; Hash32</code><br><span class="muted">Canonical <code>XCR.MESH.COMMITTEE.V1</code> commitment matching <code>EpochStateHeader::next_committee_root</code>, delegated to <code>LightClientVerifier::committee_root</code>.</span></li>
+<li><code>pub fn verify_and_advance(&amp;mut self, header: &amp;EpochStateHeader, proof: &amp;SuccinctEpochProof, committee: &amp;QuorumCommittee) -&gt; Result&lt;(), LightClientError&gt;</code><br><span class="muted">Verifies an <code>EpochStateHeader</code> + <code>SuccinctEpochProof</code> against <code>committee</code> and advances the mobile client's trusted state root without downloading epoch transactions.</span></li>
+<li><code>pub fn advance_with_recursive_checkpoint(&amp;mut self, checkpoint_bytes: &amp;[u8]) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Verifies a hardened Suite <code>0x04</code> (<code>XRC2</code>, <code>EPOCH_COMMITTEE_PROOF_VERSION = 2</code>) serialized <code>RecursiveLightClientCheckpoint</code> under production STARK parameters (<code>RECURSIVE_LC_INNER_PARAMS</code>, <code>RECURSIVE_LC_OUTER_PARAMS</code>) and jumps this client directly across arbitrary epoch spans (e.g. 100 or 1,000 years in <code>&lt; 100 KB</code>, <code>O(1)</code>).</span></li>
+<li><code>pub fn advance_with_recursive_checkpoint_with_params(&amp;mut self, checkpoint_bytes: &amp;[u8], inner_params: &amp;StarkParams, outer_params: &amp;StarkParams) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Like <code>Self::advance_with_recursive_checkpoint</code> with explicit STARK parameter profiles (still enforcing <code>xcr_stark</code> security floors and Layer-0 committee-quorum v2).</span></li>
+<li><code>pub fn advance_with_checkpoint(&amp;mut self, checkpoint: &amp;RecursiveLightClientCheckpoint) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Verifies and applies an already-decoded Suite <code>0x04</code> <code>RecursiveLightClientCheckpoint</code> under production STARK parameters.</span></li>
+<li><code>pub fn advance_with_checkpoint_with_params(&amp;mut self, checkpoint: &amp;RecursiveLightClientCheckpoint, inner_params: &amp;StarkParams, outer_params: &amp;StarkParams) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Verifies and applies an already-decoded Suite <code>0x04</code> <code>RecursiveLightClientCheckpoint</code> under explicit STARK parameter profiles.</span></li>
+<li><code>pub fn advance_with_checkpoint_chain(&amp;mut self, checkpoints: &amp;[RecursiveLightClientCheckpoint]) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Atomically verifies a contiguous chain of hardened Suite <code>0x04</code> <code>RecursiveLightClientCheckpoint</code>s via <code>verify_epoch_checkpoint_chain</code> under production STARK parameters, updating client state ONLY if every transition verifies.</span></li>
+<li><code>pub fn advance_with_checkpoint_chain_with_params(&amp;mut self, checkpoints: &amp;[RecursiveLightClientCheckpoint], inner_params: &amp;StarkParams, outer_params: &amp;StarkParams) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Atomically verifies a contiguous chain of hardened Suite <code>0x04</code> checkpoints under explicit STARK parameter profiles.</span></li>
+<li><code>pub fn advance_with_checkpoint_chain_bytes(&amp;mut self, checkpoints_bytes: &amp;[&amp;[u8]]) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Decodes and atomically verifies a contiguous chain of serialized Suite <code>0x04</code> checkpoints under production STARK parameters.</span></li>
+<li><code>pub fn advance_with_checkpoint_chain_bytes_with_params(&amp;mut self, checkpoints_bytes: &amp;[&amp;[u8]], inner_params: &amp;StarkParams, outer_params: &amp;StarkParams) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Decodes and atomically verifies a contiguous chain of serialized Suite <code>0x04</code> checkpoints under explicit STARK parameter profiles.</span></li>
 <li><code>pub fn verify_my_account(&amp;self, leaf: &amp;StateLeaf, inclusion_proof: &amp;StateInclusionProof) -&gt; bool</code><br><span class="muted">Cryptographically verifies a wallet's <code>balance</code> and <code>nonce</code> against <code>self.latest_state_root</code>.</span></li>
+<li><code>pub fn verify_account_inclusion_bytes(&amp;self, proof_bytes: &amp;[u8], leaf: &amp;StateLeaf) -&gt; bool</code><br><span class="muted">Cryptographically verifies serialized account inclusion proof bytes (<code>RadixAccountProof</code> or <code>StateInclusionProof</code>) against <code>self.latest_state_root</code>.</span></li>
 </ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="verify_account_inclusion_proof">
+<h3><code>xcr_sdk::light_client::verify_account_inclusion_proof</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_account_inclusion_proof(proof_bytes: &amp;[u8], leaf: &amp;StateLeaf, expected_root: &amp;Hash32) -&gt; bool</code></pre>
+<p>Verifies serialized account inclusion proof bytes — either a consensus-bound <code>RadixAccountProof</code> (<code>XRP3</code>) against <code>crate::LedgerState::state_merkle_root</code> or a legacy <code>StateInclusionProof</code> against an <code>AuthenticatedStateTree</code> root.</p>
+</article>
+<article class="ref-item" id="verify_recursive_light_client_transition">
+<h3><code>xcr_sdk::light_client::verify_recursive_light_client_transition</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_recursive_light_client_transition(checkpoint: &amp;RecursiveLightClientCheckpoint) -&gt; bool</code></pre>
+<p>Verifies a hardened suite-<code>0x04</code> (<code>PROOF_SUITE_RECURSIVE_STARK</code>) light-client epoch transition checkpoint under <code>RECURSIVE_LC_INNER_PARAMS</code> and <code>RECURSIVE_LC_OUTER_PARAMS</code>.</p>
+</article>
+<article class="ref-item" id="verify_recursive_light_client_header_transition">
+<h3><code>xcr_sdk::light_client::verify_recursive_light_client_header_transition</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_recursive_light_client_header_transition(prev_header: &amp;EpochStateHeader, next_header: &amp;EpochStateHeader, prev_committee: &amp;[CommitteeMember], quorum_threshold: u128, checkpoint: &amp;RecursiveLightClientCheckpoint) -&gt; bool</code></pre>
+<p>Verifies a hardened suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code> against two <code>EpochStateHeader</code>s and the active <code>prev_committee</code> (<code>CommitteeMember</code> slice), binding header epochs, state roots, committee root handoff, <code>seal_id = next_header.header_hash()</code>, and <code>quorum_threshold</code> inside the verified committee-quorum STARK (<code>[E-02]</code>).</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="PROOF_SUITE_RECURSIVE_STARK">
+<h3><code>xcr_sdk::PROOF_SUITE_RECURSIVE_STARK</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PROOF_SUITE_RECURSIVE_STARK: u8</code></pre>
+<p>Active proof suite identifier for hardened Layer-0 committee-quorum recursive STARK light-client checkpoints (<code>EPOCH_COMMITTEE_PROOF_VERSION = 2</code>, <code>[E-02]</code>).</p>
+</article>
+<article class="ref-item" id="RECURSIVE_LC_CHECKPOINT_MAGIC_V2">
+<h3><code>xcr_sdk::RECURSIVE_LC_CHECKPOINT_MAGIC_V2</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const RECURSIVE_LC_CHECKPOINT_MAGIC_V2: [u8; 4]</code></pre>
+<p>Wire magic prefix for hardened v2 <code>RecursiveLightClientCheckpoint</code> encodings (<code>[E-02]</code>). Legacy unverified keyless v1 encodings (starting directly with <code>0x04</code>) are rejected.</p>
+</article>
+<article class="ref-item" id="RECURSIVE_LC_INNER_PARAMS">
+<h3><code>xcr_sdk::RECURSIVE_LC_INNER_PARAMS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const RECURSIVE_LC_INNER_PARAMS: StarkParams</code></pre>
+<p>Canonical inner RPO-256 STARK parameters for suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code> verification (<code>blowup = 16</code>, <code>queries = 32</code>, <code>fri_arity = 2</code>, <code>grinding_bits = 0</code>, satisfying <code>xcr_stark::MIN_VERIFIER_BLOWUP</code> and <code>xcr_stark::MIN_VERIFIER_QUERIES</code>).</p>
+</article>
+<article class="ref-item" id="RECURSIVE_LC_OUTER_PARAMS">
+<h3><code>xcr_sdk::RECURSIVE_LC_OUTER_PARAMS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const RECURSIVE_LC_OUTER_PARAMS: StarkParams</code></pre>
+<p>Canonical outer SHA-256 STARK parameters for suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code> verification (<code>blowup = 16</code>, <code>queries = 32</code>, <code>fri_arity = 8</code>, <code>grinding_bits = 16</code>, satisfying <code>xcr_stark::MIN_VERIFIER_BLOWUP</code> and <code>xcr_stark::MIN_VERIFIER_QUERIES</code>).</p>
 </article>
 </div>
 </main>

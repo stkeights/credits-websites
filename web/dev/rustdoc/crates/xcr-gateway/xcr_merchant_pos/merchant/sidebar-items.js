@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["add_receipt_params","handle_refund","handle_reserves_publish","receipts_json","receipts_path","reserves_path","reserves_report","validated_callback_authority"]};

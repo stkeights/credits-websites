@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_RELAY_BATCH_ITEMS"],"enum":["DeskResult"],"fn":["base64url_decode","base64url_encode","form_body_text","handle","serve_relay","spawn_retry_thread"],"struct":["RelayDesk"]};

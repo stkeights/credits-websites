@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["begin_claim","begin_claim_due","cancel_claim","execute_at_epoch","finalized_legacies","finalized_legacy_page","heartbeat","own_status","set_policy"]};

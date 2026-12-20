@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["NOT_ACTIVE"],"fn":["execute_at_epoch","register_escape_key","register_multisig_escape_policy","replace_escape_key","rotate","rotate_multisig_with_escape","rotation_id","verify_escape_root_pop"]};

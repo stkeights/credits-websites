@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CLAIM_FEE_KIND"],"struct":["CheckoutIndex","ReceiptSummary"]};

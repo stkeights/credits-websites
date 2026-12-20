@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_CERTIFICATE_VOTES","MAX_PROOF_DEPTH","MAX_VOTE_BATCH","MAX_VOTE_SIGNATURE_BYTES"],"fn":["batch_vote_message"],"struct":["BatchVote","InclusionProof","QuorumCertificate","VerifiedVoteCache","VoteBatch"]};

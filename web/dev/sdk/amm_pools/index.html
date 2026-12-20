@@ -33,12 +33,12 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
-        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+        <nav class="mobile-nav-panel" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
       </details>
       <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
     </div>
@@ -67,11 +67,14 @@
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
       <li><a href="#main" aria-current="page">amm_pools</a></li>
+      <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
       <li><a href="#constants">Constants</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -86,7 +89,42 @@
 <h1><code>xcr_sdk::amm_pools</code></h1>
 <p class="lead">Liquidity pools: adding and removing liquidity and constant-product swaps.</p>
 <p class="muted">Generated from <code>crates/xcr-contracts/src/amm_pools.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="PoolCurve">
+<h3><code>xcr_sdk::amm_pools::PoolCurve</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum PoolCurve</code></pre>
+<p>AMM pricing curve supported natively on Layer 1.</p>
+<details class="members"><summary>Variants and methods (4)</summary><ul>
+<li><code>ConstantProduct</code><br><span class="muted">Constant-product <code>x * y = k</code> curve for general volatile pairs.</span></li>
+<li><code>StableSwap</code><br><span class="muted">Curve-style 2-asset StableSwap invariant <code>4 A (x + y) + D = 4 A D + D^3 / (4 x y)</code> for low-slippage pegged pairs (<code>MIN_STABLESWAP_AMP &lt;= amp &lt;= MAX_STABLESWAP_AMP</code>).</span></li>
+<li><code>pub const fn is_valid(self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> when this curve's parameters lie within canonical consensus bounds.</span></li>
+<li><code>pub fn swap_out(self, reserve_in: u128, reserve_out: u128, amount_in: u128, fee_bps: u16) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Quotes swap output for <code>amount_in</code> against <code>(reserve_in, reserve_out)</code> under this curve.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="TwapAccumulator">
+<h3><code>xcr_sdk::amm_pools::TwapAccumulator</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct TwapAccumulator</code></pre>
+<p>Time-weighted average price (TWAP) accumulator for a constant-product AMM pool.</p>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub price0_cumulative: [u128; 2]</code></li>
+<li><code>pub price1_cumulative: [u128; 2]</code></li>
+<li><code>pub last_epoch: u64</code></li>
+<li><code>pub const fn update(&amp;mut self, reserve0: u128, reserve1: u128, epoch: u64)</code><br><span class="muted">Advances the accumulator to <code>epoch</code> using the pool reserves <code>(reserve0, reserve1)</code> held since <code>last_epoch</code>. No-op if <code>epoch &lt;= last_epoch</code> or either reserve is zero.</span></li>
+<li><code>pub const fn average_price0_q64(&amp;self, earlier: &amp;Self) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Average <code>price0</code> (<code>reserve1 / reserve0</code> in <code>Q64.64</code>) between <code>earlier</code> and <code>self</code>.</span></li>
+<li><code>pub const fn average_price1_q64(&amp;self, earlier: &amp;Self) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Average <code>price1</code> (<code>reserve0 / reserve1</code> in <code>Q64.64</code>) between <code>earlier</code> and <code>self</code>.</span></li>
+</ul></details>
+</article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="canonical_token_pair_id">
+<h3><code>xcr_sdk::amm_pools::canonical_token_pair_id</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn canonical_token_pair_id(asset_a: &amp;Hash32, asset_b: &amp;Hash32) -&gt; Hash32</code></pre>
+<p>Order-independent canonical identifier for a direct <code>TokenA &lt;-&gt; TokenB</code> liquidity pool: hashes <code>min(asset_a, asset_b) || max(asset_a, asset_b)</code> under a dedicated domain tag.</p>
+</article>
+<article class="ref-item" id="pool_key_for_pair_and_curve">
+<h3><code>xcr_sdk::amm_pools::pool_key_for_pair_and_curve</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn pool_key_for_pair_and_curve(asset_a: &amp;Hash32, asset_b: &amp;Hash32, curve: PoolCurve, fee_tier_bps: u16) -&gt; Option&lt;Hash32&gt;</code></pre>
+<p>Derives a canonical pool storage key for a direct <code>TokenA &lt;-&gt; TokenB</code> pair, <code>PoolCurve</code>, and <code>fee_tier_bps</code> (<code>&lt; 10_000</code>). Rejects identical assets (<code>asset_a == asset_b</code>) or invalid curve / fee parameters.</p>
+</article>
 <article class="ref-item" id="is_canonical_pool_fee_tier">
 <h3><code>xcr_sdk::is_canonical_pool_fee_tier</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub const fn is_canonical_pool_fee_tier(fee_bps: u16) -&gt; bool</code></pre>
@@ -102,24 +140,59 @@
 <pre class="sig"><code>pub fn resolve_base_asset_and_tier&lt;'a, I&gt;(pool_or_asset_id: &amp;Hash32, known_assets: I) -&gt; Option&lt;(Hash32, u16)&gt; where I: IntoIterator&lt;Item = &amp;'a Hash32&gt;,</code></pre>
 <p>Resolves a <code>pool_or_asset_id</code> back to <code>(base_asset_id, fee_tier_bps)</code> against <code>known_assets</code>.</p>
 </article>
+<article class="ref-item" id="mul_u128_wide">
+<h3><code>xcr_sdk::amm_pools::mul_u128_wide</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn mul_u128_wide(a: u128, b: u128) -&gt; (u128, u128)</code></pre>
+<p>Exact <code>u128 * u128 -&gt; (hi, lo)</code> widening multiplication (zero unsafe, zero floating point).</p>
+</article>
+<article class="ref-item" id="mul_div_rem_u128">
+<h3><code>xcr_sdk::amm_pools::mul_div_rem_u128</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn mul_div_rem_u128(a: u128, b: u128, denom: u128) -&gt; Option&lt;(u128, u128)&gt;</code></pre>
+<p>Exact <code>floor((a * b) / denom)</code> and remainder <code>(a * b) % denom</code> using 256-bit intermediate precision.</p>
+</article>
+<article class="ref-item" id="mul_div_floor_u128">
+<h3><code>xcr_sdk::amm_pools::mul_div_floor_u128</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn mul_div_floor_u128(a: u128, b: u128, denom: u128) -&gt; Option&lt;u128&gt;</code></pre>
+<p>Exact <code>floor((a * b) / denom)</code> using 256-bit intermediate precision.</p>
+</article>
+<article class="ref-item" id="stableswap_invariant_d">
+<h3><code>xcr_sdk::amm_pools::stableswap_invariant_d</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn stableswap_invariant_d(x: u128, y: u128, amp: u64) -&gt; Option&lt;u128&gt;</code></pre>
+<p>Computes the Curve 2-asset StableSwap invariant <code>D</code> for reserves <code>(x, y)</code> and amplification coefficient <code>amp</code> (<code>MIN_STABLESWAP_AMP &lt;= amp &lt;= MAX_STABLESWAP_AMP</code>) via pure checked integer Newton-Raphson bounded to <code>STABLESWAP_MAX_NEWTON_ITERS</code> (64) iterations, with zero floating point and overflow-free 384-bit intermediates up to <code>u128</code>.</p>
+</article>
+<article class="ref-item" id="stableswap_swap_out">
+<h3><code>xcr_sdk::amm_pools::stableswap_swap_out</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn stableswap_swap_out(x: u128, y: u128, amount_in: u128, amp: u64, fee_bps: u16) -&gt; Option&lt;u128&gt;</code></pre>
+<p>Computes the exact StableSwap output <code>dy</code> for swapping <code>amount_in</code> into reserve <code>x</code> out of reserve <code>y</code> with amplification <code>amp</code> (<code>MIN_STABLESWAP_AMP..=MAX_STABLESWAP_AMP</code>) and <code>fee_bps</code> (<code>&lt; 10_000</code>) via bounded 64-iteration checked integer Newton-Raphson.</p>
+</article>
 <article class="ref-item" id="isqrt_u128">
 <h3><code>xcr_sdk::isqrt_u128</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn isqrt_u128(n: u128) -&gt; u64</code></pre>
 <p>Exact integer floor <code>sqrt(n)</code> over <code>u128</code> (<code>#![forbid(unsafe_code)]</code>, zero floating point).</p>
 </article>
+<article class="ref-item" id="pool_swap_out_with_fee_bps_u128">
+<h3><code>xcr_sdk::amm_pools::pool_swap_out_with_fee_bps_u128</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn pool_swap_out_with_fee_bps_u128(reserve_in: u128, reserve_out: u128, amount_in: u128, fee_bps: u16) -&gt; Option&lt;u128&gt;</code></pre>
+<p>Constant-product swap quote over <code>u128</code> reserves using exact 256-bit intermediate math.</p>
+</article>
 <article class="ref-item" id="pool_swap_out_with_fee_bps">
 <h3><code>xcr_sdk::pool_swap_out_with_fee_bps</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn pool_swap_out_with_fee_bps(reserve_in: u64, reserve_out: u64, amount_in: u64, fee_bps: u16) -&gt; Option&lt;u64&gt;</code></pre>
+<pre class="sig"><code>pub fn pool_swap_out_with_fee_bps(reserve_in: u128, reserve_out: u128, amount_in: u128, fee_bps: u16) -&gt; Option&lt;u128&gt;</code></pre>
 <p>Constant-product swap quote for a canonical fee tier <code>fee_bps</code> (<code>5</code>, <code>30</code>, or <code>100 bps</code>): <code>dy = (y * dx * (10_000 - fee_bps)) / (x * 10_000 + dx * (10_000 - fee_bps))</code>.</p>
 </article>
 <article class="ref-item" id="pool_swap_out">
 <h3><code>xcr_sdk::pool_swap_out</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn pool_swap_out(reserve_in: u64, reserve_out: u64, amount_in: u64) -&gt; Option&lt;u64&gt;</code></pre>
+<pre class="sig"><code>pub fn pool_swap_out(reserve_in: u128, reserve_out: u128, amount_in: u128) -&gt; Option&lt;u128&gt;</code></pre>
 <p>Constant-product swap quote with a <code>0.30%</code> pool fee: <code>dy = (y * dx * 997) / (x * 1000 + dx * 997)</code>.</p>
 </article>
 <article class="ref-item" id="pool_liquidity_digest">
 <h3><code>xcr_sdk::pool_liquidity_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn pool_liquidity_digest(chain: &amp;ChainDomain, is_remove: bool, provider: &amp;Address, asset_id: &amp;Hash32, xcr_amount: Amount, asset_units_or_lp_shares: u64, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+</article>
+<article class="ref-item" id="pool_liquidity_digest_v2">
+<h3><code>xcr_sdk::amm_pools::pool_liquidity_digest_v2</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn pool_liquidity_digest_v2(chain: &amp;ChainDomain, is_remove: bool, provider: &amp;Address, asset_id: &amp;Hash32, xcr_amount: Amount, asset_units_or_lp_shares: u64, min_token_out: u64, deadline_unix: u64, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>V3 liquidity digest binding <code>min_token_out</code> (slippage protection on LP removal) and <code>deadline_unix</code> (expiry protection).</p>
 </article>
 <article class="ref-item" id="sign_pool_liquidity">
 <h3><code>xcr_sdk::sign_pool_liquidity</code> <span class="chip">fn</span></h3>
@@ -136,9 +209,24 @@
 </article>
 <article class="ref-item" id="pool_matching_units">
 <h3><code>xcr_sdk::pool_matching_units</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn pool_matching_units(pool: (u64, u64), xcr_bits: u64) -&gt; Option&lt;u64&gt;</code></pre>
+<pre class="sig"><code>pub fn pool_matching_units(pool: (u128, u128), xcr_bits: u128) -&gt; Option&lt;u128&gt;</code></pre>
 </article>
 <h2 id="constants">Constants</h2>
+<article class="ref-item" id="MIN_STABLESWAP_AMP">
+<h3><code>xcr_sdk::amm_pools::MIN_STABLESWAP_AMP</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MIN_STABLESWAP_AMP: u64</code></pre>
+<p>Minimum allowed StableSwap amplification coefficient <code>A</code>.</p>
+</article>
+<article class="ref-item" id="MAX_STABLESWAP_AMP">
+<h3><code>xcr_sdk::amm_pools::MAX_STABLESWAP_AMP</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_STABLESWAP_AMP: u64</code></pre>
+<p>Maximum allowed StableSwap amplification coefficient <code>A</code>.</p>
+</article>
+<article class="ref-item" id="STABLESWAP_MAX_NEWTON_ITERS">
+<h3><code>xcr_sdk::amm_pools::STABLESWAP_MAX_NEWTON_ITERS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const STABLESWAP_MAX_NEWTON_ITERS: usize</code></pre>
+<p>Hard upper bound on Newton-Raphson iterations in StableSwap math.</p>
+</article>
 <article class="ref-item" id="POOL_FEE_TIER_STABLE_BPS">
 <h3><code>xcr_sdk::POOL_FEE_TIER_STABLE_BPS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const POOL_FEE_TIER_STABLE_BPS: u16</code></pre>
@@ -158,6 +246,11 @@
 <h3><code>xcr_sdk::CANONICAL_POOL_FEE_TIERS_BPS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const CANONICAL_POOL_FEE_TIERS_BPS: [u16; 3]</code></pre>
 <p>Canonical constant-product fee tiers in ascending order (<code>5</code>, <code>30</code>, <code>100 bps</code>).</p>
+</article>
+<article class="ref-item" id="TWAP_Q64_SCALE">
+<h3><code>xcr_sdk::amm_pools::TWAP_Q64_SCALE</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const TWAP_Q64_SCALE: u128</code></pre>
+<p>Fixed-point Q64.64 scale factor for <code>TwapAccumulator</code>.</p>
 </article>
 </div>
 </main>

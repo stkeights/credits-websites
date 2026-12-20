@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["WALLET_AND_POS_HTML"]};

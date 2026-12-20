@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["claim","claim_with_btc_spv_mainnet","claim_with_btc_spv_rules","htlc_opened_marker","list","lock","refund"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ACTIVE_DIGEST_WIDTH","DIGEST_384_BYTES"],"enum":["DigestCommitment","DigestWidth"],"type":["Digest384"]};

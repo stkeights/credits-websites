@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["wipe_bytes","wipe_slice","wipe_vec","zeroize_bytes","zeroize_slice","zeroize_vec"]};

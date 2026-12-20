@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["plain","shown","shown_or"]};

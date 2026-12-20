@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_TRIES"],"enum":["ItemState","Kept","Outcome","Whose"],"fn":["decode","encode","forward","keep","load","note_core_round","outbox_path","plain_reason","record","remove","save","track_own","try_again"],"struct":["OutboxItem","OutboxView","Round","Unreadable"]};
