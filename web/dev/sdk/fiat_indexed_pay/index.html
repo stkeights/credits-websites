@@ -33,7 +33,7 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
@@ -67,12 +67,24 @@
     <a href="../../sdk/" aria-current="true">SDK reference</a>
     <ul class="toc">
       <li><a href="#main" aria-current="page">fiat_indexed_pay</a></li>
+      <li><a href="#types">Types</a></li>
       <li><a href="#functions">Functions</a></li>
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../rustdoc/">Rustdoc API</a>
     <a href="../../maps/">Codebase maps</a>
+    <h4>Rustdoc</h4>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
+    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
+    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
+    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
+    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
+    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
+    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
+    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
+    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
+    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -86,7 +98,29 @@
 <div class="prose wide">
 <h1><code>xcr_sdk::fiat_indexed_pay</code></h1>
 <p class="lead">Converting a local-currency amount to XCR and signing a payment priced in a local currency.</p>
-<p class="muted">Generated from <code>crates/xcr-contracts/src/fiat_indexed_pay.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<p class="muted">Generated from <code>crates/xcr-contracts/src/fiat_indexed_pay.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/fiat_indexed_pay/index.html">Open in Rustdoc</a>.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="LocalCurrencyPayment">
+<h3><code>xcr_sdk::fiat_indexed_pay::LocalCurrencyPayment</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct LocalCurrencyPayment</code></pre>
+<p>Deadline-bound fiat-indexed payment (<code>V3</code> digest, <code>XCR.PRICE.LOCAL_CURRENCY_PAY.V3</code>), preventing indefinite retention and opportunistic execution against oracle rate swings (<code>C-20</code>).</p>
+<details class="members"><summary>Public fields and methods (14)</summary><ul>
+<li><code>pub tx_id: Hash32</code></li>
+<li><code>pub payer: Address</code></li>
+<li><code>pub payer_pubkey: PublicKey</code></li>
+<li><code>pub recipient: Address</code></li>
+<li><code>pub feed_id: String</code></li>
+<li><code>pub fiat_cents: u64</code></li>
+<li><code>pub max_xcr_spend: Amount</code></li>
+<li><code>pub max_fee: Amount</code></li>
+<li><code>pub deadline_unix: u64</code></li>
+<li><code>pub salt: [u8; 16]</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
+<li><code>pub fn expected_digest(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code><br><span class="muted">Canonical <code>V3</code> digest binding <code>deadline_unix</code> and <code>max_fee</code>.</span></li>
+<li><code>pub const fn validate_deadline(&amp;self, now_unix: u64) -&gt; Result&lt;(), &amp;'static str&gt;</code><br><span class="muted">Validates that <code>deadline_unix</code> is non-zero and not yet expired at <code>now_unix</code>.</span></li>
+<li><code>pub fn verify_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain, now_unix: u64) -&gt; Result&lt;(), &amp;'static str&gt;</code><br><span class="muted">Validates fields, deadline against <code>now_unix</code>, <code>V3</code> digest, and active payer signature.</span></li>
+</ul></details>
+</article>
 <h2 id="functions">Functions</h2>
 <article class="ref-item" id="local_currency_pay_digest">
 <h3><code>xcr_sdk::local_currency_pay_digest</code> <span class="chip">fn</span></h3>
@@ -100,7 +134,12 @@
 <article class="ref-item" id="local_currency_pay_deadline_ok">
 <h3><code>xcr_sdk::fiat_indexed_pay::local_currency_pay_deadline_ok</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub const fn local_currency_pay_deadline_ok(deadline_unix: u64, now_unix: u64) -&gt; bool</code></pre>
-<p>Returns <code>true</code> when <code>now_unix</code> is on or before <code>deadline_unix</code>.</p>
+<p>Returns <code>true</code> when <code>deadline_unix</code> is non-zero and <code>now_unix</code> is on or before <code>deadline_unix</code>.</p>
+</article>
+<article class="ref-item" id="sign_local_currency_payment_v2">
+<h3><code>xcr_sdk::fiat_indexed_pay::sign_local_currency_payment_v2</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_local_currency_payment_v2(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], recipient: &amp;Address, feed_id: &amp;str, fiat_cents: u64, max_xcr_spend: Amount, max_fee: Amount, deadline_unix: u64, salt: [u8; 16]) -&gt; Result&lt;LocalCurrencyPayment, &amp;'static str&gt;</code></pre>
+<p>Signs a deadline-bound V3 local-currency payment (<code>XCR.PRICE.LOCAL_CURRENCY_PAY.V3</code>), rejecting <code>deadline_unix == 0</code>.</p>
 </article>
 <article class="ref-item" id="sign_local_currency_payment">
 <h3><code>xcr_sdk::sign_local_currency_payment</code> <span class="chip">fn</span></h3>
@@ -138,6 +177,8 @@
       <div>
         <h4>Help</h4>
         <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

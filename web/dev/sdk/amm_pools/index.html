@@ -33,7 +33,7 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
@@ -73,8 +73,19 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../rustdoc/">Rustdoc API</a>
     <a href="../../maps/">Codebase maps</a>
+    <h4>Rustdoc</h4>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
+    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
+    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
+    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
+    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
+    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
+    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
+    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
+    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
+    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -88,7 +99,7 @@
 <div class="prose wide">
 <h1><code>xcr_sdk::amm_pools</code></h1>
 <p class="lead">Liquidity pools: adding and removing liquidity and constant-product swaps.</p>
-<p class="muted">Generated from <code>crates/xcr-contracts/src/amm_pools.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<p class="muted">Generated from <code>crates/xcr-contracts/src/amm_pools.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/amm_pools/index.html">Open in Rustdoc</a>.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="PoolCurve">
 <h3><code>xcr_sdk::amm_pools::PoolCurve</code> <span class="chip">enum</span></h3>
@@ -99,6 +110,28 @@
 <li><code>StableSwap</code><br><span class="muted">Curve-style 2-asset StableSwap invariant <code>4 A (x + y) + D = 4 A D + D^3 / (4 x y)</code> for low-slippage pegged pairs (<code>MIN_STABLESWAP_AMP &lt;= amp &lt;= MAX_STABLESWAP_AMP</code>).</span></li>
 <li><code>pub const fn is_valid(self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> when this curve's parameters lie within canonical consensus bounds.</span></li>
 <li><code>pub fn swap_out(self, reserve_in: u128, reserve_out: u128, amount_in: u128, fee_bps: u16) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Quotes swap output for <code>amount_in</code> against <code>(reserve_in, reserve_out)</code> under this curve.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="U256">
+<h3><code>xcr_sdk::amm_pools::U256</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct U256</code></pre>
+<p>Exact unsigned 256-bit integer with named <code>hi</code> and <code>lo</code> limbs (<code>(hi &lt;&lt; 128) | lo</code>).</p>
+<details class="members"><summary>Public fields and methods (15)</summary><ul>
+<li><code>pub hi: u128</code></li>
+<li><code>pub lo: u128</code></li>
+<li><code>pub const ZERO: Self</code><br><span class="muted">Additive identity (<code>0</code>).</span></li>
+<li><code>pub const ONE: Self</code><br><span class="muted">Multiplicative identity (<code>1</code>).</span></li>
+<li><code>pub const fn from_hi_lo(hi: u128, lo: u128) -&gt; Self</code><br><span class="muted">Constructs <code>U256</code> from explicit <code>(hi, lo)</code> limbs: <code>(hi &lt;&lt; 128) | lo</code>.</span></li>
+<li><code>pub const fn from_u128(lo: u128) -&gt; Self</code><br><span class="muted">Widens a <code>u128</code> into <code>U256</code>.</span></li>
+<li><code>pub const fn is_zero(self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> when both limbs are zero.</span></li>
+<li><code>pub const fn mul_u128(a: u128, b: u128) -&gt; Self</code><br><span class="muted">Exact <code>u128 * u128 -&gt; U256</code> widening multiplication (zero unsafe, zero floating point).</span></li>
+<li><code>pub const fn wrapping_add(self, rhs: Self) -&gt; Self</code><br><span class="muted">Wrapping 256-bit addition <code>(self + rhs) mod 2^256</code>.</span></li>
+<li><code>pub const fn wrapping_sub(self, rhs: Self) -&gt; Self</code><br><span class="muted">Wrapping 256-bit subtraction <code>(self - rhs) mod 2^256</code>.</span></li>
+<li><code>pub const fn div_rem_u128(self, denom: u128) -&gt; Option&lt;(u128, u128)&gt;</code><br><span class="muted">Exact <code>(floor(self / denom), self % denom)</code>, returning <code>None</code> if <code>denom == 0</code> or the quotient overflows <code>u128</code> (<code>self.hi &gt;= denom</code>).</span></li>
+<li><code>pub const fn div_floor_u128(self, denom: u128) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Exact <code>floor(self / denom)</code>, returning <code>None</code> if <code>denom == 0</code> or the quotient overflows <code>u128</code>.</span></li>
+<li><code>pub const fn div_ceil_u128(self, denom: u128) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Exact <code>ceil(self / denom)</code>, returning <code>None</code> if <code>denom == 0</code> or the rounded-up quotient overflows <code>u128</code>.</span></li>
+<li><code>pub const fn mul_div_floor(a: u128, b: u128, denom: u128) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Exact <code>floor((a * b) / denom)</code> using 256-bit intermediate precision.</span></li>
+<li><code>pub const fn mul_div_ceil(a: u128, b: u128, denom: u128) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Exact <code>ceil((a * b) / denom)</code> using 256-bit intermediate precision.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="TwapAccumulator">
@@ -154,6 +187,11 @@
 <h3><code>xcr_sdk::amm_pools::mul_div_floor_u128</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub const fn mul_div_floor_u128(a: u128, b: u128, denom: u128) -&gt; Option&lt;u128&gt;</code></pre>
 <p>Exact <code>floor((a * b) / denom)</code> using 256-bit intermediate precision.</p>
+</article>
+<article class="ref-item" id="mul_div_ceil_u128">
+<h3><code>xcr_sdk::amm_pools::mul_div_ceil_u128</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn mul_div_ceil_u128(a: u128, b: u128, denom: u128) -&gt; Option&lt;u128&gt;</code></pre>
+<p>Exact <code>ceil((a * b) / denom)</code> using 256-bit intermediate precision.</p>
 </article>
 <article class="ref-item" id="stableswap_invariant_d">
 <h3><code>xcr_sdk::amm_pools::stableswap_invariant_d</code> <span class="chip">fn</span></h3>
@@ -284,6 +322,8 @@
       <div>
         <h4>Help</h4>
         <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

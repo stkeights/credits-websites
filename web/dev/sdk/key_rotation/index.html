@@ -33,7 +33,7 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
@@ -73,8 +73,19 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../rustdoc/">Rustdoc API</a>
     <a href="../../maps/">Codebase maps</a>
+    <h4>Rustdoc</h4>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
+    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
+    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
+    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
+    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
+    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
+    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
+    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
+    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
+    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -88,7 +99,7 @@
 <div class="prose wide">
 <h1><code>xcr_sdk::key_rotation</code></h1>
 <p class="lead">The rule for changing an account's key. Written and tested; not yet switched on by the node.</p>
-<p class="muted">Generated from <code>crates/xcr-sdk/src/key_rotation.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<p class="muted">Generated from <code>crates/xcr-sdk/src/key_rotation.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/key_rotation/index.html">Open in Rustdoc</a>.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="KeyRecord">
 <h3><code>xcr_sdk::key_rotation::KeyRecord</code> <span class="chip">struct</span></h3>
@@ -195,7 +206,7 @@
 <h3><code>xcr_sdk::key_rotation::EscapeRootError</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum EscapeRootError</code></pre>
 <p>Why registering or replacing an escape root is refused.</p>
-<details class="members"><summary>Variants and methods (8)</summary><ul>
+<details class="members"><summary>Variants and methods (9)</summary><ul>
 <li><code>NotTheActiveKey</code><br><span class="muted">The key is not the account's active key.</span></li>
 <li><code>BadSignature</code><br><span class="muted">The signature is not the active key's over the registration.</span></li>
 <li><code>AlreadyRegistered</code><br><span class="muted">The account already has an escape root; use escape-signed replacement instead.</span></li>
@@ -203,8 +214,14 @@
 <li><code>NoEscapeRoot</code><br><span class="muted">The account has no escape root to replace.</span></li>
 <li><code>WrongEscapeKey</code><br><span class="muted">The presented escape public key does not match the stored escape root.</span></li>
 <li><code>BadEscapeSignature</code><br><span class="muted">The FORS escape signature over the replacement digest is invalid.</span></li>
+<li><code>BadEscapePop</code><br><span class="muted">The FORS proof-of-possession over the new escape root is missing or invalid (<code>08 HIGH-07</code>).</span></li>
 <li><code>EscapeSignaturesExhausted</code><br><span class="muted">The FORS escape-signature budget under the old root is exhausted.</span></li>
 </ul></details>
+</article>
+<article class="ref-item" id="SignedEscapeRootReplace">
+<h3><code>xcr_sdk::key_rotation::SignedEscapeRootReplace</code> <span class="chip">type</span></h3>
+<pre class="sig"><code>pub type SignedEscapeRootReplace = (Address, ForsFewTimePublicKey, Hash32, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>Signed escape-root replacement bundle <code>(account, old_escape_pubkey, new_escape_root, tx_id, sig_bytes)</code>.</p>
 </article>
 <article class="ref-item" id="EscapeRegistration">
 <h3><code>xcr_sdk::EscapeRegistration</code> <span class="chip">struct</span></h3>
@@ -326,6 +343,21 @@
 <pre class="sig"><code>pub fn escape_root_pop_digest(chain: &amp;ChainDomain, account: &amp;Address, escape_root: &amp;Hash32) -&gt; Hash32</code></pre>
 <p>Proof-of-possession digest signed by the FORS escape key when registering <code>escape_root</code> for <code>account</code> on <code>chain</code>, preventing an attacker from front-running <code>register_escape_key</code> with someone else's root or replaying a PoP across chains.</p>
 </article>
+<article class="ref-item" id="sign_escape_root_pop">
+<h3><code>xcr_sdk::key_rotation::sign_escape_root_pop</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_escape_root_pop(chain: &amp;ChainDomain, account: &amp;Address, escape: &amp;mut ForsFewTimeKeypair, reserved: ReservedForsSignature) -&gt; Result&lt;Vec&lt;u8&gt;, ForsError&gt;</code></pre>
+<p>Signs a FORS proof-of-possession over <code>escape_root_pop_digest</code> for <code>(chain, account, root)</code> consuming a durably reserved single-use <code>ReservedForsSignature</code> token produced by <code>ForsLeafGuard::reserve_signature</code> (<code>08 HIGH-07</code>).</p>
+</article>
+<article class="ref-item" id="sign_escape_root_pop_durable">
+<h3><code>xcr_sdk::key_rotation::sign_escape_root_pop_durable</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_escape_root_pop_durable&lt;S: DurableForsSink&gt;(chain: &amp;ChainDomain, account: &amp;Address, escape: &amp;mut ForsFewTimeKeypair, guard: &amp;mut ForsLeafGuard, sink: &amp;mut S) -&gt; Result&lt;Vec&lt;u8&gt;, ForsGuardError&lt;S::Error&gt;&gt;</code></pre>
+<p>Durably reserves a FORS signature slot via <code>ForsLeafGuard</code> + <code>DurableForsSink</code> before signing a proof-of-possession over <code>escape_root_pop_digest</code> (<code>08 HIGH-07</code>).</p>
+</article>
+<article class="ref-item" id="verify_escape_root_pop">
+<h3><code>xcr_sdk::key_rotation::verify_escape_root_pop</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_escape_root_pop(chain: &amp;ChainDomain, account: &amp;Address, escape_root: &amp;Hash32, pop_sig_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Verifies a FORS proof-of-possession signature over <code>escape_root_pop_digest</code> for <code>(chain, account, escape_root)</code>, preventing mempool front-running DoS on <code>RegisterEscapeKey</code> and <code>ReplaceEscapeKey</code> (<code>08 HIGH-07</code>).</p>
+</article>
 <article class="ref-item" id="escape_root_register_digest">
 <h3><code>xcr_sdk::key_rotation::escape_root_register_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn escape_root_register_digest(chain: &amp;ChainDomain, account: &amp;Address, active_pubkey: &amp;PublicKey, escape_root: &amp;Hash32, fee: Amount) -&gt; Hash32</code></pre>
@@ -351,6 +383,11 @@
 <pre class="sig"><code>pub fn check_escape_root_registration(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, presented_pubkey: &amp;PublicKey, escape_root: &amp;Hash32, fee: Amount, escape_signed_only: bool, sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
 <p>The key record to store when <code>account</code> first registers <code>escape_root</code>.</p>
 </article>
+<article class="ref-item" id="check_escape_root_registration_with_pop">
+<h3><code>xcr_sdk::key_rotation::check_escape_root_registration_with_pop</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_escape_root_registration_with_pop(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, presented_pubkey: &amp;PublicKey, escape_root: &amp;Hash32, fee: Amount, escape_signed_only: bool, sig: &amp;[u8], escape_pop_sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
+<p><code>check_escape_root_registration</code> plus mandatory FORS proof-of-possession verification over <code>escape_root_pop_digest</code> (<code>08 HIGH-07</code>), preventing mempool front-running DoS against global escape-root uniqueness.</p>
+</article>
 <article class="ref-item" id="escape_root_replace_digest">
 <h3><code>xcr_sdk::key_rotation::escape_root_replace_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn escape_root_replace_digest(chain: &amp;ChainDomain, account: &amp;Address, old_escape_root: &amp;Hash32, new_escape_root: &amp;Hash32, fee: Amount, escape_sig_slot: u8) -&gt; Hash32</code></pre>
@@ -361,10 +398,20 @@
 <pre class="sig"><code>pub fn sign_escape_root_replace(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], new_escape: &amp;ForsFewTimePublicKey, fee: Amount, escape_sig_slot: u8) -&gt; (Address, ForsFewTimePublicKey, Hash32, Hash32, Vec&lt;u8&gt;)</code></pre>
 <p>Signs replacing this wallet's escape root with <code>new_escape</code>'s root. Returns <code>(account, old_escape_pubkey, new_root, tx_id, escape_sig_bytes, slot)</code>.</p>
 </article>
+<article class="ref-item" id="sign_escape_root_replace_durable">
+<h3><code>xcr_sdk::key_rotation::sign_escape_root_replace_durable</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_escape_root_replace_durable&lt;S: DurableForsSink&gt;(chain: &amp;ChainDomain, account: Address, old_escape: &amp;mut ForsFewTimeKeypair, guard: &amp;mut ForsLeafGuard, sink: &amp;mut S, new_escape: &amp;ForsFewTimePublicKey, fee: Amount, escape_sig_slot: u8) -&gt; Result&lt;SignedEscapeRootReplace, ForsGuardError&lt;S::Error&gt;&gt;</code></pre>
+<p>Durably reserves a FORS slot via <code>guard</code> + <code>sink</code> before signing an escape-root replacement under <code>old_escape</code>, supporting both V1 SHA-256 and V2 SHAKE256 FORS keypairs.</p>
+</article>
 <article class="ref-item" id="check_escape_root_replacement">
 <h3><code>xcr_sdk::key_rotation::check_escape_root_replacement</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn check_escape_root_replacement(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: &amp;KeyRecord, current_escape_pubkey: &amp;ForsFewTimePublicKey, new_escape_root: &amp;Hash32, fee: Amount, escape_sig_slot: u8, escape_sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
 <p>The key record to store when <code>account</code> replaces its escape root, signed by the current escape key. Consumes FORS budget slot <code>escape_sig_slot</code> under the old root (caller records the matching nullifier). Ordinary account keys cannot authorize replacement.</p>
+</article>
+<article class="ref-item" id="check_escape_root_replacement_with_pop">
+<h3><code>xcr_sdk::key_rotation::check_escape_root_replacement_with_pop</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_escape_root_replacement_with_pop(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: &amp;KeyRecord, current_escape_pubkey: &amp;ForsFewTimePublicKey, new_escape_root: &amp;Hash32, fee: Amount, escape_sig_slot: u8, escape_sig: &amp;[u8], new_escape_pop_sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
+<p><code>check_escape_root_replacement</code> plus mandatory FORS proof-of-possession verification over <code>new_escape_root</code> (<code>08 HIGH-07</code>), preventing replacement front-running DoS.</p>
 </article>
 <article class="ref-item" id="plan_key_change">
 <h3><code>xcr_sdk::plan_key_change</code> <span class="chip">fn</span></h3>
@@ -494,6 +541,8 @@
       <div>
         <h4>Help</h4>
         <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

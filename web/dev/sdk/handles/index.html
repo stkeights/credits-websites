@@ -33,7 +33,7 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
@@ -73,8 +73,19 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../rustdoc/">Rustdoc API</a>
     <a href="../../maps/">Codebase maps</a>
+    <h4>Rustdoc</h4>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
+    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
+    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
+    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
+    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
+    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
+    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
+    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
+    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
+    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -88,7 +99,7 @@
 <div class="prose wide">
 <h1><code>xcr_sdk::handles</code></h1>
 <p class="lead">Paying a readable name: <code>.well-known/xcr-pay.json</code> lookups and the local address book.</p>
-<p class="muted">Generated from <code>crates/xcr-sdk/src/handles.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<p class="muted">Generated from <code>crates/xcr-sdk/src/handles.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/handles/index.html">Open in Rustdoc</a>.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="SignedHandleRegistration">
 <h3><code>xcr_sdk::SignedHandleRegistration</code> <span class="chip">type</span></h3>
@@ -132,6 +143,16 @@
 <pre class="sig"><code>pub fn registration_fee_for_handle_at_epoch(normalized: &amp;str, epoch: u64, launch_dutch_epochs: u64, active_handle_count: usize) -&gt; Amount</code></pre>
 <p>Epoch- and namespace-aware registration fee (<code>docs/SELF_REGULATION.md</code> §3.4 <code>SR-12</code>): - When <code>launch_dutch_epochs == 0</code> (<code>LocalDevnet</code>), equals <code>registration_fee_for_handle</code>. - During the launch window (<code>epoch &lt; launch_dutch_epochs</code>), scarce <code>3..=4</code>-char handles decay linearly from <code>50.0 XCR</code> at <code>Epoch 0</code> to <code>1.0 XCR</code> at <code>launch_dutch_epochs</code> (<code>30 days</code>). - Above <code>100,000</code> active handles, adds <code>+1x</code> base fee per <code>100,000</code> active handles (up to <code>17x</code>) so century-scale namespace squatting stays expensive while human handles stay affordable.</p>
 </article>
+<article class="ref-item" id="handle_registration_fee_at">
+<h3><code>xcr_sdk::handles::handle_registration_fee_at</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn handle_registration_fee_at(raw_handle: &amp;str, current_epoch: u64, launch_dutch_epochs: u64, active_handle_count: usize) -&gt; Option&lt;Amount&gt;</code></pre>
+<p>Computes the exact consensus handle registration fee in <code>Amount</code> for <code>raw_handle</code> at <code>(current_epoch, launch_dutch_epochs, active_handle_count)</code>, returning <code>None</code> if <code>raw_handle</code> is invalid (<code>20 HIGH-11</code>).</p>
+</article>
+<article class="ref-item" id="handle_registration_fee_bits_at">
+<h3><code>xcr_sdk::handles::handle_registration_fee_bits_at</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn handle_registration_fee_bits_at(raw_handle: &amp;str, current_epoch: u64, active_handle_count: usize) -&gt; Option&lt;u128&gt;</code></pre>
+<p>Computes the exact Mainnet consensus handle registration fee in base <code>bits</code> using <code>DEFAULT_HANDLE_LAUNCH_DUTCH_EPOCHS</code> (<code>43,200</code> epochs = 30-day 50× -&gt; 1× launch Dutch decay for scarce 3–4 char handles plus <code>+1×</code> per <code>100,000</code> active handles, <code>20 HIGH-11</code>).</p>
+</article>
 <article class="ref-item" id="validate_sub_handle">
 <h3><code>xcr_sdk::handles::validate_sub_handle</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn validate_sub_handle(parent: &amp;str, label: &amp;str) -&gt; Option&lt;String&gt;</code></pre>
@@ -154,11 +175,27 @@
 <article class="ref-item" id="sign_handle_register">
 <h3><code>xcr_sdk::sign_handle_register</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_handle_register(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], raw_handle: &amp;str, stealth_uri: &amp;str) -&gt; Result&lt;SignedHandleRegistration, &amp;'static str&gt;</code></pre>
+<p>Signs a handle registration at the flat <code>1×</code> base fee (<code>salt = [0; 16]</code>).</p>
 </article>
 <article class="ref-item" id="sign_handle_register_with_salt">
 <h3><code>xcr_sdk::handles::sign_handle_register_with_salt</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn sign_handle_register_with_salt(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], raw_handle: &amp;str, stealth_uri: &amp;str, salt: [u8; 16]) -&gt; Result&lt;SignedHandleRegistration, &amp;'static str&gt;</code></pre>
-<p>Signs a handle registration with an explicit <code>salt</code> (required when re-registering a previously released handle).</p>
+<p>Signs a handle registration at the flat <code>1×</code> base fee with an explicit <code>salt</code> (required when re-registering a previously released handle).</p>
+</article>
+<article class="ref-item" id="sign_handle_register_with_fee">
+<h3><code>xcr_sdk::handles::sign_handle_register_with_fee</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_handle_register_with_fee(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], raw_handle: &amp;str, stealth_uri: &amp;str, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;SignedHandleRegistration, &amp;'static str&gt;</code></pre>
+<p>Signs a handle registration with an explicit consensus <code>fee</code> (e.g. from <code>registration_fee_for_handle_at_epoch</code> or <code>handle_registration_fee_at</code>) and <code>salt</code> (<code>20 HIGH-11</code>). Refuses fees below the 1× base floor for the handle length.</p>
+</article>
+<article class="ref-item" id="sign_handle_register_at_epoch">
+<h3><code>xcr_sdk::handles::sign_handle_register_at_epoch</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_handle_register_at_epoch(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], raw_handle: &amp;str, stealth_uri: &amp;str, current_epoch: u64, launch_dutch_epochs: u64, active_handle_count: usize, salt: [u8; 16]) -&gt; Result&lt;SignedHandleRegistration, &amp;'static str&gt;</code></pre>
+<p>Signs a handle registration at the exact consensus Dutch-decay &amp; namespace-density fee for <code>(current_epoch, launch_dutch_epochs, active_handle_count)</code> (<code>20 HIGH-11</code>).</p>
+</article>
+<article class="ref-item" id="sign_handle_register_with_keypair_and_fee">
+<h3><code>xcr_sdk::handles::sign_handle_register_with_keypair_and_fee</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_handle_register_with_keypair_and_fee(chain: &amp;ChainDomain, owner: Address, owner_kp: &amp;mut Keypair, raw_handle: &amp;str, stealth_uri: &amp;str, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;SignedHandleRegistration, &amp;'static str&gt;</code></pre>
+<p>Signs a handle registration with an explicit active account keypair (supporting rotated post-lattice keys) and explicit consensus <code>fee</code> (<code>20 HIGH-11</code>).</p>
 </article>
 <article class="ref-item" id="handle_transfer_digest">
 <h3><code>xcr_sdk::handle_transfer_digest</code> <span class="chip">fn</span></h3>
@@ -204,6 +241,11 @@
 <p>Formats the <code>.well-known/xcr-pay.json</code> payload served by <code>xcr-gateway</code> so any merchant gateway automatically acts as a live resolvable <code>@handle</code> endpoint.</p>
 </article>
 <h2 id="constants">Constants</h2>
+<article class="ref-item" id="DEFAULT_HANDLE_LAUNCH_DUTCH_EPOCHS">
+<h3><code>xcr_sdk::handles::DEFAULT_HANDLE_LAUNCH_DUTCH_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const DEFAULT_HANDLE_LAUNCH_DUTCH_EPOCHS: u64</code></pre>
+<p>Mainnet launch Dutch-auction decay window for scarce <code>3..=4</code>-char handles (<code>30 days</code> = <code>43,200</code> 1-minute epochs, matching <code>StateHygieneRules::launch_handle_dutch_epochs</code>).</p>
+</article>
 <article class="ref-item" id="DEFAULT_HANDLE_LEASE_EPOCHS">
 <h3><code>xcr_sdk::DEFAULT_HANDLE_LEASE_EPOCHS</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const DEFAULT_HANDLE_LEASE_EPOCHS: u64</code></pre>
@@ -246,6 +288,8 @@
       <div>
         <h4>Help</h4>
         <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

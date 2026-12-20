@@ -33,7 +33,7 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
@@ -73,8 +73,19 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../rustdoc/">Rustdoc API</a>
     <a href="../../maps/">Codebase maps</a>
+    <h4>Rustdoc</h4>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
+    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
+    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
+    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
+    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
+    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
+    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
+    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
+    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
+    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -88,7 +99,7 @@
 <div class="prose wide">
 <h1><code>xcr_sdk::guardian_keys</code></h1>
 <p class="lead">Registering a fresh Safety Vault guardian key, a quantum-safe key whose one-time signatures can each be used once.</p>
-<p class="muted">Generated from <code>crates/xcr-sdk/src/guardian_keys.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<p class="muted">Generated from <code>crates/xcr-sdk/src/guardian_keys.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/guardian_keys/index.html">Open in Rustdoc</a>.</p>
 <h2 id="types">Types</h2>
 <article class="ref-item" id="GuardianRecord">
 <h3><code>xcr_sdk::guardian_keys::GuardianRecord</code> <span class="chip">struct</span></h3>
@@ -187,10 +198,15 @@
 <pre class="sig"><code>pub fn sign_guardian_registration(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], generation: u32, new_root: Hash32, active_from_unix: u64) -&gt; SignedGuardianRegistration</code></pre>
 <p>Signs a registration of <code>new_root</code> with the account key derived from <code>master_seed</code>.</p>
 </article>
+<article class="ref-item" id="sign_guardian_registration_with_keypair">
+<h3><code>xcr_sdk::guardian_keys::sign_guardian_registration_with_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_guardian_registration_with_keypair(chain: &amp;ChainDomain, owner: Address, owner_kp: &amp;mut Keypair, generation: u32, new_root: Hash32, active_from_unix: u64) -&gt; Result&lt;SignedGuardianRegistration, &amp;'static str&gt;</code></pre>
+<p>Signs a registration of <code>new_root</code> with an explicit active stateless post-quantum account keypair (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code>), supporting accounts that have rotated away from their initial genesis key (<code>08 HIGH-05</code>).</p>
+</article>
 <article class="ref-item" id="verify_guardian_registration_sig">
 <h3><code>xcr_sdk::guardian_keys::verify_guardian_registration_sig</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn verify_guardian_registration_sig(owner: &amp;Address, owner_pubkey: &amp;PublicKey, tx_id: &amp;Hash32, sig: &amp;[u8]) -&gt; bool</code></pre>
-<p>Checks a registration's signature: it must come from the account's own hybrid key. A guardian (WOTS+) key, a Schnorr-only key or a multisig policy can never register one.</p>
+<p>Checks a registration's signature: it must come from the account's own single-signer post-quantum key (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code>). A guardian (WOTS+) key, a Schnorr-only key or a multisig policy can never register one.</p>
 </article>
 <article class="ref-item" id="verify_guardian_registration_sig_in">
 <h3><code>xcr_sdk::guardian_keys::verify_guardian_registration_sig_in</code> <span class="chip">fn</span></h3>
@@ -275,6 +291,8 @@
       <div>
         <h4>Help</h4>
         <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>

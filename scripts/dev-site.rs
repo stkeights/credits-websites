@@ -141,8 +141,8 @@ const PAGES: &[Page] = &[
     Page {
         dir: "rustdoc",
         title: "Rustdoc API",
-        nav: "",
-        group: "Reference",
+        nav: "Rustdoc",
+        group: "Rustdoc",
         description: "Generated cargo doc API reference for every Rust crate across all ten Credits repositories.",
     },
     Page {
@@ -161,7 +161,21 @@ const PAGES: &[Page] = &[
     },
 ];
 
-const SIDEBAR_GROUPS: &[&str] = &["Get started", "Build", "Reference", "Operate"];
+const SIDEBAR_GROUPS: &[&str] = &["Get started", "Build", "Reference", "Rustdoc", "Operate"];
+
+/// Rustdoc repository links rendered under the "Rustdoc" group in every docs sidebar.
+const RUSTDOC_REPOS: &[(&str, &str)] = &[
+    ("xcr-protocol", "xcr-protocol"),
+    ("xcr-core", "xcr-core"),
+    ("xcr-console", "xcr-console"),
+    ("xcr-gateway", "xcr-gateway"),
+    ("xcr-keys", "xcr-keys"),
+    ("xcr-ui", "xcr-ui"),
+    ("xcr-desktop", "xcr-desktop"),
+    ("xcr-mobile", "xcr-mobile"),
+    ("xcr-web-wallet", "xcr-web-wallet"),
+    ("xcr-explorer", "xcr-explorer"),
+];
 
 // ---------------------------------------------------------------------------------------------
 // Plain-language descriptions (the code supplies names, flags, fields and signatures)
@@ -2706,8 +2720,8 @@ fn gen_header(prefix: &str, current: &str) -> String {
         if p.nav.is_empty() {
             continue;
         }
-        // "Reference" stands for the SDK, RPC, CLI and Rustdoc pages together.
-        let in_reference = p.dir == "sdk" && matches!(current, "rpc" | "cli" | "rustdoc");
+        // "Reference" stands for the SDK, RPC and CLI pages together.
+        let in_reference = p.dir == "sdk" && matches!(current, "rpc" | "cli");
         let cur = if in_reference { " aria-current=\"true\"" } else { cur };
         let _ = write!(nav, "<a href=\"{prefix}{}/\"{cur}>{}</a>", p.dir, p.nav);
     }
@@ -2766,7 +2780,7 @@ fn gen_sidebar(prefix: &str, current: &str, toc: &[(String, String)]) -> String 
         for p in PAGES.iter().filter(|p| p.group == *g) {
             if p.dir == current {
                 let _ = writeln!(h, "    <a href=\"{prefix}{}/\" aria-current=\"page\">{}</a>", p.dir, p.title);
-                if !toc.is_empty() {
+                if !toc.is_empty() && current != "rustdoc" {
                     h.push_str("    <ul class=\"toc\">\n");
                     for (id, text) in toc {
                         let _ = writeln!(h, "      <li><a href=\"#{id}\">{}</a></li>", esc(text));
@@ -2775,6 +2789,11 @@ fn gen_sidebar(prefix: &str, current: &str, toc: &[(String, String)]) -> String 
                 }
             } else {
                 let _ = writeln!(h, "    <a href=\"{prefix}{}/\">{}</a>", p.dir, p.title);
+            }
+        }
+        if *g == "Rustdoc" {
+            for &(repo, label) in RUSTDOC_REPOS {
+                let _ = writeln!(h, "    <a href=\"{prefix}rustdoc/crates/{repo}/\">{label}</a>");
             }
         }
     }
@@ -2811,6 +2830,8 @@ fn gen_footer() -> String {
       <div>
         <h4>Help</h4>
         <ul>
+          <li><a href="PREFIXrustdoc/">Rustdoc API</a></li>
+          <li><a href="PREFIXmaps/">Codebase maps</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>
@@ -2941,7 +2962,9 @@ fn build(check_only: bool) {
             let content = match name.as_str() {
                 "head" => gen_head(prefix, p.title, p.description),
                 "header" => gen_header(prefix, p.dir),
-                "footer" => gen_footer().replace("LOGO", &format!("{prefix}../shared/logo.svg")),
+                "footer" => gen_footer()
+                    .replace("LOGO", &format!("{prefix}../shared/logo.svg"))
+                    .replace("PREFIX", prefix),
                 "sidebar" => continue,
                 "cli-commands" => cli_cmds.clone(),
                 "cli-options" => cli_opts.clone(),
@@ -2986,16 +3009,25 @@ fn build(check_only: bool) {
         let mut page = String::new();
         let title = format!("xcr_sdk::{}", m.name);
         let prefix = "../../";
+        let mod_rustdoc = PathBuf::from(format!("{SITE}/rustdoc/crates/xcr-core/xcr_sdk/{}/index.html", m.name));
+        let rustdoc_href = if mod_rustdoc.is_file() {
+            format!("../../rustdoc/crates/xcr-core/xcr_sdk/{}/index.html", m.name)
+        } else {
+            "../../rustdoc/crates/xcr-core/xcr_sdk/index.html".to_owned()
+        };
         let _ = write!(
             page,
-            "<!doctype html>\n<html lang=\"en\">\n<head>\n<!-- gen:head -->\n{}<!-- /gen:head -->\n</head>\n<body data-root=\"{prefix}\">\n<!-- gen:header -->\n{}<!-- /gen:header -->\n<div class=\"container\">\n<div class=\"docs-layout\">\n<!-- gen:sidebar -->\nSIDEBAR<!-- /gen:sidebar -->\n<main id=\"main\" class=\"docs-main\" tabindex=\"-1\">\n<nav class=\"breadcrumb\" aria-label=\"Breadcrumb\"><a href=\"../\">SDK reference</a> <span aria-hidden=\"true\">/</span> <span aria-current=\"page\">{}</span></nav>\n<div class=\"prose wide\">\n<h1><code>{}</code></h1>\n<p class=\"lead\">{}</p>\n<p class=\"muted\">Generated from <code>{}</code>. Items re-exported at the crate root are shown with their short path.</p>\n{body}</div>\n</main>\n</div>\n</div>\n<!-- gen:footer -->\n{}<!-- /gen:footer -->\n</body>\n</html>\n",
+            "<!doctype html>\n<html lang=\"en\">\n<head>\n<!-- gen:head -->\n{}<!-- /gen:head -->\n</head>\n<body data-root=\"{prefix}\">\n<!-- gen:header -->\n{}<!-- /gen:header -->\n<div class=\"container\">\n<div class=\"docs-layout\">\n<!-- gen:sidebar -->\nSIDEBAR<!-- /gen:sidebar -->\n<main id=\"main\" class=\"docs-main\" tabindex=\"-1\">\n<nav class=\"breadcrumb\" aria-label=\"Breadcrumb\"><a href=\"../\">SDK reference</a> <span aria-hidden=\"true\">/</span> <span aria-current=\"page\">{}</span></nav>\n<div class=\"prose wide\">\n<h1><code>{}</code></h1>\n<p class=\"lead\">{}</p>\n<p class=\"muted\">Generated from <code>{}</code>. Items re-exported at the crate root are shown with their short path. <a href=\"{}\">Open in Rustdoc</a>.</p>\n{body}</div>\n</main>\n</div>\n</div>\n<!-- gen:footer -->\n{}<!-- /gen:footer -->\n</body>\n</html>\n",
             gen_head(prefix, &title, &strip_tags(&m.summary)),
             gen_header(prefix, "sdk").replace("href=\"../../sdk/\" aria-current=\"page\"", "href=\"../../sdk/\" aria-current=\"true\""),
             esc(&m.name),
             esc(&title),
             m.summary,
             m.source,
-            gen_footer().replace("LOGO", &format!("{prefix}../shared/logo.svg")),
+            rustdoc_href,
+            gen_footer()
+                .replace("LOGO", &format!("{prefix}../shared/logo.svg"))
+                .replace("PREFIX", prefix),
         );
         let toc = headings(&page, "h2");
         let mut sb = gen_sidebar(prefix, "sdk", &[]);

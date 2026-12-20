@@ -33,7 +33,7 @@
       <img src="../../../shared/logo.svg" alt="" width="28" height="28">
       <span>Credits</span><span class="site-name">Developers</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../rustdoc/">Rustdoc</a><a href="../../maps/">Maps</a><a href="../../run-a-node/">Run a node</a></nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
       <details class="mobile-nav">
@@ -73,8 +73,19 @@
     </ul>
     <a href="../../rpc/">RPC reference</a>
     <a href="../../cli/">CLI reference</a>
-    <a href="../../rustdoc/">Rustdoc API</a>
     <a href="../../maps/">Codebase maps</a>
+    <h4>Rustdoc</h4>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../rustdoc/crates/xcr-protocol/">xcr-protocol</a>
+    <a href="../../rustdoc/crates/xcr-core/">xcr-core</a>
+    <a href="../../rustdoc/crates/xcr-console/">xcr-console</a>
+    <a href="../../rustdoc/crates/xcr-gateway/">xcr-gateway</a>
+    <a href="../../rustdoc/crates/xcr-keys/">xcr-keys</a>
+    <a href="../../rustdoc/crates/xcr-ui/">xcr-ui</a>
+    <a href="../../rustdoc/crates/xcr-desktop/">xcr-desktop</a>
+    <a href="../../rustdoc/crates/xcr-mobile/">xcr-mobile</a>
+    <a href="../../rustdoc/crates/xcr-web-wallet/">xcr-web-wallet</a>
+    <a href="../../rustdoc/crates/xcr-explorer/">xcr-explorer</a>
     <h4>Operate</h4>
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
@@ -88,13 +99,26 @@
 <div class="prose wide">
 <h1><code>xcr_sdk::session_keys</code></h1>
 <p class="lead">Limited keys (<code>xcrlimitkey1_</code>) for apps and scripts: a key that can spend only up to a cap, to chosen recipients, until it expires.</p>
-<p class="muted">Generated from <code>crates/xcr-contracts/src/session_keys.rs</code>. Items re-exported at the crate root are shown with their short path.</p>
+<p class="muted">Generated from <code>crates/xcr-contracts/src/session_keys.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/session_keys/index.html">Open in Rustdoc</a>.</p>
 <h2 id="types">Types</h2>
+<article class="ref-item" id="LimitedKeyPolicyError">
+<h3><code>xcr_sdk::session_keys::LimitedKeyPolicyError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum LimitedKeyPolicyError</code></pre>
+<p>Why a delegated spend violates a <code>LimitedKeyGrant</code> V3 policy (<code>08 HIGH-10</code>).</p>
+<details class="members"><summary>Variants and methods (6)</summary><ul>
+<li><code>RecipientNotAllowed</code><br><span class="muted">Recipient is not permitted by <code>allowed_recipient</code> or <code>allowed_recipients</code>.</span></li>
+<li><code>OpcodeNotAllowed</code><br><span class="muted">Active opcode is not in the grant's non-empty <code>allowed_opcodes</code> whitelist.</span></li>
+<li><code>AssetNotAllowed</code><br><span class="muted">Asset is not listed in the grant's non-empty <code>per_asset_caps</code> policy.</span></li>
+<li><code>AssetCapExceeded</code><br><span class="muted">Cumulative/requested spend for <code>asset_id</code> exceeds its <code>per_asset_caps</code> ceiling.</span></li>
+<li><code>InvalidP256WebAuthnKey</code><br><span class="muted">Grant carries an invalid SEC1 P-256 public key.</span></li>
+<li><code>BadSessionSignature</code><br><span class="muted">Session key signature (Schnorr or P-256/WebAuthn enclave assertion) failed verification.</span></li>
+</ul></details>
+</article>
 <article class="ref-item" id="LimitedKeyGrant">
 <h3><code>xcr_sdk::LimitedKeyGrant</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct LimitedKeyGrant</code></pre>
 <p>Owner-signed delegation grant bundled with the ephemeral <code>session_secret</code> (<code>xcrlimitkey1_&lt;hex&gt;</code>).</p>
-<details class="members"><summary>Public fields and methods (30)</summary><ul>
+<details class="members"><summary>Public fields and methods (33)</summary><ul>
 <li><code>pub session_id: Hash32</code></li>
 <li><code>pub owner: Address</code></li>
 <li><code>pub owner_pubkey: PublicKey</code></li>
@@ -114,7 +138,10 @@
 <li><code>pub fn compute_id(chain: &amp;ChainDomain, owner: &amp;Address, owner_pubkey: &amp;PublicKey, session_pubkey: &amp;PublicKey, max_spend: Amount, allowed_recipient: Option&lt;&amp;Address&gt;, expiry_unix: u64, salt: &amp;[u8; 16]) -&gt; Hash32</code></li>
 <li><code>pub fn compute_id_with_policy(chain: &amp;ChainDomain, owner: &amp;Address, owner_pubkey: &amp;PublicKey, session_pubkey: &amp;PublicKey, max_spend: Amount, allowed_recipient: Option&lt;&amp;Address&gt;, expiry_unix: u64, salt: &amp;[u8; 16], allowed_opcodes: &amp;[u16], per_asset_caps: &amp;[(Hash32, Amount)], allowed_recipients: Option&lt;&amp;[Address]&gt;, p256_webauthn_pk: Option&lt;&amp;[u8]&gt;) -&gt; Hash32</code><br><span class="muted">Domain-separated grant id committing to all extended <code>U-02</code>/<code>U-04</code> policy fields.</span></li>
 <li><code>pub fn issue(chain: &amp;ChainDomain, owner_master_seed: &amp;[u8; 32], max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a fresh <code>LimitedKeyGrant</code> bounded by <code>max_spend</code> and <code>expiry_unix</code>.</span></li>
+<li><code>pub fn issue_with_policy(chain: &amp;ChainDomain, owner_master_seed: &amp;[u8; 32], max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32], allowed_opcodes: Vec&lt;u16&gt;, per_asset_caps: Vec&lt;(Hash32, Amount)&gt;, allowed_recipients: Option&lt;Vec&lt;Address&gt;&gt;, p256_webauthn_pk: Option&lt;Vec&lt;u8&gt;&gt;) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a V3 <code>LimitedKeyGrant</code> committing cryptographically to extended <code>allowed_opcodes</code>, <code>per_asset_caps</code>, <code>allowed_recipients</code>, and optional <code>p256_webauthn_pk</code>.</span></li>
 <li><code>pub fn has_valid_session_p256_pk(&amp;self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> when <code>p256_webauthn_pk</code>, if present, is a valid SEC1 P-256 public key.</span></li>
+<li><code>pub fn check_v3_policy(&amp;self, recipient: &amp;Address, opcode: u16, asset_id: &amp;Hash32, amount: Amount) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Deterministically verifies all V2 &amp; V3 policy restrictions attached to this grant (<code>08 HIGH-10</code>):</span></li>
+<li><code>pub fn verify_session_spend_signature(&amp;self, spend_id: &amp;Hash32, actor_pubkey: &amp;PublicKey, actor_signature_bytes: &amp;[u8]) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Verifies the delegated spend signature over <code>spend_id</code> (<code>08 HIGH-10</code>):</span></li>
 <li><code>pub fn public_grant(&amp;self) -&gt; Self</code><br><span class="muted">Public-only certificate stripped of <code>session_secret</code> for network transmission.</span></li>
 <li><code>pub fn verify_grant(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">Verifies owner authorization over <code>session_id</code>.</span></li>
 <li><code>pub fn verify_grant_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">The same check as the ledger <code>keys</code> says: the key must be the one that may act for the account now.</span></li>
@@ -138,6 +165,16 @@
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="encode_p256_session_sig">
+<h3><code>xcr_sdk::session_keys::encode_p256_session_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn encode_p256_session_sig(sig_rs: &amp;[u8; P256_SIGNATURE_BYTES]) -&gt; Vec&lt;u8&gt;</code></pre>
+<p>Encodes a 64-byte low-S ECDSA P-256 prehash signature for a <code>p256_webauthn_pk</code> session grant.</p>
+</article>
+<article class="ref-item" id="encode_webauthn_session_sig">
+<h3><code>xcr_sdk::session_keys::encode_webauthn_session_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn encode_webauthn_session_sig(authenticator_data: &amp;[u8], client_data_json: &amp;[u8], sig_rs: &amp;[u8; P256_SIGNATURE_BYTES]) -&gt; Result&lt;Vec&lt;u8&gt;, WireError&gt;</code></pre>
+<p>Encodes a WebAuthn P-256 assertion for a <code>p256_webauthn_pk</code> session grant.</p>
+</article>
 <article class="ref-item" id="limited_key_spend_digest">
 <h3><code>xcr_sdk::limited_key_spend_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn limited_key_spend_digest(chain: &amp;ChainDomain, session_id: &amp;Hash32, recipient: &amp;Address, amount: Amount, fee_cap: Amount, spend_salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
@@ -197,6 +234,26 @@
 <pre class="sig"><code>pub const SESSION_P256_SUITE: SigSuiteId</code></pre>
 <p>Signature suite identifier reserved for hardware-enclave P-256/WebAuthn session keys (<code>U-02</code>).</p>
 </article>
+<article class="ref-item" id="SESSION_P256_MODE_RAW_PREHASH">
+<h3><code>xcr_sdk::session_keys::SESSION_P256_MODE_RAW_PREHASH</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const SESSION_P256_MODE_RAW_PREHASH: u8</code></pre>
+<p>Mode tag for a raw low-S ECDSA P-256 prehash signature (<code>0x06 || 0x01 || sig_rs(64)</code>).</p>
+</article>
+<article class="ref-item" id="SESSION_P256_MODE_WEBAUTHN">
+<h3><code>xcr_sdk::session_keys::SESSION_P256_MODE_WEBAUTHN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const SESSION_P256_MODE_WEBAUTHN: u8</code></pre>
+<p>Mode tag for a WebAuthn P-256 assertion (<code>0x06 || 0x02 || auth_len(u16) || auth_data || client_json_len(u16) || client_data_json || sig_rs(64)</code>).</p>
+</article>
+<article class="ref-item" id="MAX_SESSION_WEBAUTHN_AUTH_DATA">
+<h3><code>xcr_sdk::session_keys::MAX_SESSION_WEBAUTHN_AUTH_DATA</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_SESSION_WEBAUTHN_AUTH_DATA: usize</code></pre>
+<p>Maximum <code>authenticator_data</code> length in a WebAuthn session assertion.</p>
+</article>
+<article class="ref-item" id="MAX_SESSION_WEBAUTHN_CLIENT_JSON">
+<h3><code>xcr_sdk::session_keys::MAX_SESSION_WEBAUTHN_CLIENT_JSON</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_SESSION_WEBAUTHN_CLIENT_JSON: usize</code></pre>
+<p>Maximum <code>client_data_json</code> length in a WebAuthn session assertion.</p>
+</article>
 </div>
 </main>
 </div>
@@ -229,6 +286,8 @@
       <div>
         <h4>Help</h4>
         <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
           <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
         </ul>
