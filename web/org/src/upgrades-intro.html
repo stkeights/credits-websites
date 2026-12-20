@@ -8,6 +8,62 @@
     <li><strong>Grace</strong><span>30 more days. Nothing changes; everyone has time to upgrade.</span></li>
     <li class="final"><strong>Active</strong><span>Every upgraded node switches at the same epoch.</span></li>
   </ol>
+  <figure class="xd-figure xd-figure-tight">
+    <div class="xd-figure-head">
+      <p class="xd-figure-title">Governance Scope &amp; Constitutional Boundary</p>
+      <span class="xd-figure-tag">No Admin Keys</span>
+    </div>
+    <svg class="xd" viewBox="0 0 780 236" role="img" aria-labelledby="upg-scope-t upg-scope-d">
+      <title id="upg-scope-t">Governance paths versus immutable constitutional rules</title>
+      <desc id="upg-scope-d">Three governance zones. Signalled protocol upgrades require 85 percent compute over 30 days plus 30 days grace for features and cryptography upgrades. Emergency fixes use an announced fixed epoch strictly for consensus bugs with zero economic changes. The Constitutional Vault permanently locks emission, zero premine, and no-freeze rules so no upgrade can alter them.</desc>
+      <defs>
+        <pattern id="upgs-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+        </pattern>
+      </defs>
+      <rect class="xd-bg" x="2" y="2" width="776" height="232" rx="14"/>
+      <rect x="2" y="2" width="776" height="232" rx="14" fill="url(#upgs-grid)"/>
+
+      <!-- Column 1: Signalled Upgrades -->
+      <rect class="xd-node-primary" x="18" y="18" width="240" height="200" rx="12"/>
+      <rect class="xd-rail-primary" x="18" y="18" width="240" height="4" rx="2"/>
+      <text class="xd-kicker" x="34" y="42">PATH 1 · SIGNALLED</text>
+      <text class="xd-title" x="34" y="62">Protocol Upgrades</text>
+      <rect class="xd-pill-primary" x="34" y="74" width="166" height="22" rx="11"/>
+      <text class="xd-txt-primary xd-mid" x="117" y="89">85% compute · 30d + 30d</text>
+      <line class="xd-divider" x1="34" y1="108" x2="242" y2="108"/>
+      <text class="xd-sub" x="34" y="128">• New contract opcodes</text>
+      <text class="xd-sub" x="34" y="146">• Post-quantum migrations</text>
+      <text class="xd-sub" x="34" y="164">• Performance &amp; wire tunes</text>
+      <text class="xd-micro" x="34" y="198">Voluntary install · No override key</text>
+
+      <!-- Column 2: Emergency Bug Fixes -->
+      <rect class="xd-node" x="270" y="18" width="240" height="200" rx="12"/>
+      <rect class="xd-rail-warning" x="270" y="18" width="240" height="4" rx="2"/>
+      <text class="xd-txt-warning" x="286" y="42">PATH 2 · BUG FIX ONLY</text>
+      <text class="xd-title" x="286" y="62">Emergency Patch</text>
+      <rect class="xd-pill-warning" x="286" y="74" width="154" height="22" rx="11"/>
+      <text class="xd-txt-warning xd-mid" x="363" y="89">Fixed announced epoch</text>
+      <line class="xd-divider" x1="286" y1="108" x2="494" y2="108"/>
+      <text class="xd-sub" x="286" y="128">• Consensus crash / DoS fix</text>
+      <text class="xd-sub" x="286" y="146">• Cryptographic CVE patch</text>
+      <text class="xd-sub" x="286" y="164">• Never changes economics</text>
+      <text class="xd-micro" x="286" y="198">Never rewrites history or balances</text>
+
+      <!-- Column 3: Constitutional Vault (Locked Forever) -->
+      <rect class="xd-node-danger" x="522" y="18" width="240" height="200" rx="12"/>
+      <rect class="xd-rail-danger" x="522" y="18" width="240" height="4" rx="2"/>
+      <text class="xd-txt-danger" x="538" y="42">LOCKED · CONSTITUTION</text>
+      <text class="xd-title" x="538" y="62">Never Changeable</text>
+      <rect class="xd-pill-danger" x="538" y="74" width="174" height="22" rx="11"/>
+      <text class="xd-txt-danger xd-mid" x="625" y="89">Blocked by self-update gate</text>
+      <line class="xd-divider" x1="538" y1="108" x2="746" y2="108"/>
+      <text class="xd-sub" x="538" y="128">✕ Emission (100 → 5 XCR/min)</text>
+      <text class="xd-sub" x="538" y="146">✕ Zero premine / insider share</text>
+      <text class="xd-sub" x="538" y="164">✕ No freeze, block, or reversal</text>
+      <text class="xd-micro" x="538" y="198">Checked via --constitution-report</text>
+    </svg>
+  </figure>
   <div class="banner" role="note">
     {{icon:info}}
     <p>Signalled upgrades are tallied in the ledger at every epoch seal; no signalled deployment has been proposed yet, and the 3-of-5 release authority must be pinned before Mainnet launch. <a href="#9-status">Status</a></p>

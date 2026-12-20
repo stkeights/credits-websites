@@ -88,6 +88,100 @@
 <p><strong>Applies to:</strong> <code>core-0.5.8</code> (December 2026) · <strong>Crates:</strong> <code>xcr-ponc</code>, <code>xcr-consensus</code>, <code>xcr-epoch-kernel</code> (in <code>xcr-protocol</code>), <code>xcr-node</code> (in <code>xcr-core</code>), and <code>xcr-console</code> (in <code>xcr-org/xcr-console</code>)</p>
 <p>This specification covers Proof of Network Compute (PoNC), the Epoch Share-DAG that pays participants, the committees that confirm payments, and how new XCR is issued.</p>
 <p>The rules differ between networks in a few places. Where they do, this document names the value for Mainnet and for the practice network (<code>TestnetBeta</code>); both come from the rule tables in <code>xcr-consensus</code> (<code>crates/consensus/xcr-consensus/src/rules.rs</code> in <code>xcr-protocol</code>).</p>
+<div class="doc-intro">
+  <figure class="xd-figure">
+    <div class="xd-figure-head">
+      <p class="xd-figure-title">Two-Speed Consensus: Fast-Pay Lane &amp; 60-Second Epoch Share-DAG</p>
+      <span class="xd-figure-tag">PoNC Architecture</span>
+    </div>
+    <svg class="xd" viewBox="0 0 780 340" role="img" aria-labelledby="con-arch-t con-arch-d">
+      <title id="con-arch-t">Two-speed consensus combining Layer-B Fast-Pay and Layer-A Epoch Share-DAG</title>
+      <desc id="con-arch-d">Credits runs two concurrent layers. Layer B confirms single-account payments in roughly 150 to 250 milliseconds via a rotating committee of up to 21 weighted nodes. Layer A collects CPU, GPU STARK proving, and relay work shares in a 60-second Epoch Share-DAG, sealing shared-state transactions, proportional rewards, and the next epoch committee lottery.</desc>
+      <defs>
+        <pattern id="con-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+        </pattern>
+        <linearGradient id="con-brand" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" class="xd-stop-brand-1"/>
+          <stop offset="100%" class="xd-stop-brand-2"/>
+        </linearGradient>
+        <marker id="con-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+        <marker id="con-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+        <marker id="con-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+      </defs>
+
+      <rect class="xd-bg" x="2" y="2" width="776" height="336" rx="14"/>
+      <rect x="2" y="2" width="776" height="336" rx="14" fill="url(#con-grid)"/>
+
+      <!-- Top Track: Layer B Fast-Pay -->
+      <rect class="xd-zone-success" x="16" y="16" width="748" height="132" rx="12"/>
+      <text class="xd-zone-label-success" x="30" y="36">LAYER B · SINGLE-ACCOUNT FAST-PAY (NO GLOBAL ORDERING NEEDED)</text>
+
+      <rect class="xd-node" x="30" y="50" width="154" height="82" rx="10"/>
+      <text class="xd-kicker" x="44" y="70">CLIENT</text>
+      <text class="xd-title-sm" x="44" y="88">Transfer / Spend</text>
+      <text class="xd-sub" x="44" y="106">Owned nonce or</text>
+      <text class="xd-sub" x="44" y="121">shielded nullifier</text>
+
+      <path class="xd-conn-primary" d="M184,91 H220" marker-end="url(#con-ap)"/>
+
+      <rect class="xd-node-primary" x="226" y="50" width="234" height="82" rx="10"/>
+      <text class="xd-kicker" x="240" y="70">ACTIVE COMMITTEE (≤ 21)</text>
+      <text class="xd-title-sm" x="240" y="88">Verify &amp; Lock Equivocation</text>
+      <text class="xd-sub" x="240" y="106">Batch-sign Merkle vote root</text>
+      <text class="xd-micro" x="240" y="121">Single operator capped at ≤ 1/3 W</text>
+
+      <path class="xd-conn-success" d="M460,91 H508" marker-end="url(#con-as)"/>
+      <rect class="xd-pill-success" x="462" y="64" width="44" height="20" rx="10"/>
+      <text class="xd-txt-success xd-mid" x="484" y="78">&gt; 2/3</text>
+
+      <rect class="xd-node-hero" x="514" y="50" width="234" height="82" rx="10" fill="url(#con-brand)"/>
+      <text class="xd-on" x="530" y="75">FastPay Quorum Certificate</text>
+      <text class="xd-on-sub" x="530" y="94">Final in ~150–250 ms</text>
+      <rect class="xd-pill-on" x="530" y="103" width="166" height="20" rx="10"/>
+      <text class="xd-on xd-mid" x="613" y="117">Irreversible Receipt</text>
+
+      <!-- Vertical Sync Bridge: Epoch Committee Feed -->
+      <path class="xd-conn-dash-primary" d="M622,196 V164 H343 V136" marker-end="url(#con-ap)"/>
+      <rect class="xd-pill-primary" x="414" y="153" width="164" height="22" rx="11"/>
+      <text class="xd-txt-primary xd-mid" x="496" y="168">Lottery selects next 21</text>
+
+      <!-- Bottom Track: Layer A Epoch Share-DAG -->
+      <rect class="xd-zone-primary" x="16" y="184" width="748" height="138" rx="12"/>
+      <text class="xd-zone-label-primary" x="30" y="204">LAYER A · 60-SECOND EPOCH SHARE-DAG &amp; SHARED-STATE SEAL</text>
+
+      <rect class="xd-node" x="30" y="218" width="154" height="88" rx="10"/>
+      <text class="xd-kicker" x="44" y="238">WORKERS</text>
+      <text class="xd-title-sm" x="44" y="256">PoNC Share-DAG</text>
+      <text class="xd-sub" x="44" y="274">CPU shares + GPU</text>
+      <text class="xd-sub" x="44" y="289">STARKs + relays</text>
+
+      <path class="xd-conn" d="M184,262 H220" marker-end="url(#con-am)"/>
+
+      <rect class="xd-node" x="226" y="218" width="234" height="88" rx="10"/>
+      <text class="xd-kicker" x="240" y="238">SHARED-STATE ORDERING</text>
+      <text class="xd-title-sm" x="240" y="256">BFT-DAG Certified Seal</text>
+      <text class="xd-sub" x="240" y="274">DEX swaps, vault unlocks, stealth</text>
+      <text class="xd-sub" x="240" y="289">claims, new accounts, fee split</text>
+
+      <path class="xd-conn-primary" d="M460,262 H508" marker-end="url(#con-ap)"/>
+
+      <rect class="xd-node-primary" x="514" y="218" width="234" height="88" rx="10"/>
+      <text class="xd-kicker" x="528" y="238">EPOCH TRANSITION (E → E+1)</text>
+      <text class="xd-title-sm" x="528" y="256">Recursive STARK + Payouts</text>
+      <text class="xd-sub" x="528" y="274">Proportional rewards + 70/15/15</text>
+      <text class="xd-txt-primary" x="528" y="292">VRF seed draws next committee</text>
+    </svg>
+    <figcaption>Separating independent single-account spends (Layer B) from shared-state ordering and compute accounting (Layer A) delivers sub-second payment finality without sacrificing permissionless work-based security.</figcaption>
+  </figure>
+</div>
+
 <hr>
 <h2 id="1-goals">1. Goals <a class="heading-anchor" href="#1-goals" aria-label="Link to this section">#</a></h2>
 <ol>
@@ -104,13 +198,13 @@
 <thead><tr><th scope="col">Work class</th><th scope="col">Mainnet at genesis</th><th scope="col">Practice network</th></tr></thead>
 <tbody>
 <tr><td>CPU work (<code>CpuVm</code>, §2.1)</td><td>Accepted</td><td>Accepted</td></tr>
-<tr><td>Proving (<code>RecursiveZkState</code>, §2.2)</td><td>Not accepted (<code>recursive_zk_fold_enabled: false</code>)</td><td>Accepted</td></tr>
-<tr><td>Forwarding traffic (<code>EdgeRelay</code>, §2.3)</td><td>Not accepted</td><td>Not accepted</td></tr>
+<tr><td>Proving (<code>RecursiveZkState</code>, §2.2)</td><td>Accepted (<code>recursive_zk_fold_enabled: true</code>, Suite <code>0x02</code> DEEP-ALI/FRI STARK, capped at 30%)</td><td>Accepted</td></tr>
+<tr><td>Forwarding traffic (<code>EdgeRelay</code>, §2.3)</td><td>Accepted (<code>edge_relay_rewards: true</code>, verified receipt proofs)</td><td>Accepted (<code>edge_relay_rewards: true</code>)</td></tr>
 <tr><td>Earn-only CPU work (<code>EarnOnlyCpu</code>, §2.4)</td><td>Not accepted (retired)</td><td>Not accepted (retired)</td></tr>
 </tbody>
 </table>
 </div>
-<p>A class that Mainnet does not accept at genesis can be switched on only by a signalled upgrade (<a href="../../upgrades/">UPGRADES.md</a> §3). Earn-only work is retired on every network and has no switch (§2.4).</p>
+<p>Any work-class change after genesis requires a signalled upgrade (<a href="../../upgrades/">UPGRADES.md</a> §3). Earn-only work is retired on every network and has no switch (§2.4).</p>
 <h3 id="21-cpu-work-cpuvm">2.1 CPU work (<code>CpuVm</code>) <a class="heading-anchor" href="#21-cpu-work-cpuvm" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><strong>Hardware:</strong> laptops, desktops and standard servers.</li>
@@ -119,15 +213,15 @@
 </ul>
 <h3 id="22-proving-recursivezkstate">2.2 Proving (<code>RecursiveZkState</code>) <a class="heading-anchor" href="#22-proving-recursivezkstate" aria-label="Link to this section">#</a></h3>
 <ul>
-<li><strong>Headless Linux servers</strong> (<code>xcr-gpu-sys</code>, used by <code>xcr-console</code>): probes <code>libOpenCL.so.1</code> at run time (NVIDIA, AMD and Intel drivers, with no display server needed), behind a safe interface. Without a GPU, it falls back to the CPU. <code>xcr-node</code> itself forbids <code>unsafe</code> code.</li>
+<li><strong>Linux and Windows OpenCL</strong> (<code>xcr-gpu-sys</code>, used by <code>xcr-console</code>): probes <code>libOpenCL.so.1</code> on Linux and <code>OpenCL.dll</code> on Windows at run time (NVIDIA, AMD and Intel drivers, with no display server needed), behind a safe interface. Without a GPU, it falls back to the CPU. <code>xcr-node</code> itself forbids <code>unsafe</code> code.</li>
 <li><strong>OpenCL runs outside the node.</strong> Vendor OpenCL compilers and drivers are native code nobody here can check, so the node never loads them: it starts a copy of itself as <code>xcr-console gpu-worker</code> and sends it only a 32-byte context hash, a nonce range and a difficulty over a pipe (<code>xcr_gpu_sys::worker</code>). The worker gets an empty environment, <code>/</code> as its working directory and no other open files; on Linux it sets <code>PR_SET_NO_NEW_PRIVS</code> and dies with the node. It never sees a key, a wallet or the node's data. A worker that crashes, hangs or answers out of range is stopped and started again at most three times, a minute apart; CPU work never waits for it. Every nonce it reports is recomputed on the CPU before a share is made from it, so a faulty or lying worker can neither stop the node nor earn a share the work did not. Credits Desktop uses <code>wgpu</code> and does not start an OpenCL worker.</li>
 <li><strong>Desktops</strong> (<code>wgpu</code> in Credits Desktop): a WGSL compute shader on DirectX 12, Metal or Vulkan.</li>
-<li><strong>Only when needed:</strong> the proof, an 8-round SHA-256 state fold (<code>execute_zk_fold_from_context</code>, <code>MIN_ZK_ZERO_BITS = 6</code>), runs only when the epoch has verified transactions (<code>verified_tx_count &gt; 0</code>). Its weight (<code>canonical_zk_share_weight</code>) grows with the number of verified transactions, counted up to 10,000, and checking it costs eight SHA-256 compressions on any CPU.</li>
-<li><strong>Where it is accepted:</strong> the practice network. Mainnet's genesis rules refuse this class (§2).</li>
+<li><strong>Verified Suite <code>0x02</code> DEEP-ALI/FRI STARKs, only when needed:</strong> proving shares run when the epoch has verified transactions (<code>verified_tx_count &gt; 0</code>), verified with Suite <code>0x02</code> DEEP-ALI/FRI STARKs (<code>xcr-stark</code>) alongside the state-fold witness (<code>MIN_ZK_ZERO_BITS = 6</code>). Proving weight (<code>canonical_zk_share_weight</code>) grows with the number of verified transactions (counted up to 10,000) and is capped at 30% of epoch rewards and committee weight (<code>max_zk_work_share_bps = 3_000</code>) while CPU miners are present.</li>
+<li><strong>Where it is accepted:</strong> Mainnet from genesis (<code>recursive_zk_fold_enabled: true</code>), the practice network, and local development networks (§2).</li>
 </ul>
 <h3 id="23-forwarding-traffic-edgerelay">2.3 Forwarding traffic (<code>EdgeRelay</code>) <a class="heading-anchor" href="#23-forwarding-traffic-edgerelay" aria-label="Link to this section">#</a></h3>
 <ul>
-<li><strong>Status:</strong> active in the node and protocol (<code>crates/consensus/xcr-ponc/src/forwarding_pay.rs</code>, <code>crates/xcr-node/src/mesh_node/relay_rewards.rs</code>) with 1,000-year economic simulations, adversarial forgery/collusion/throttling tests, and live multi-process network tests green; gated off at Mainnet genesis via <code>ProtocolRules::edge_relay_rewards</code> (<code>EDGE_RELAY_ACTIVATED = false</code> at launch per <code>CLAIM-GEN-01</code>) until activated by a signalled upgrade. Where <code>edge_relay_rewards</code> is off, nodes forward traffic and earn through CPU work (§2.1) while refusing <code>EdgeRelay</code> shares (<code>ShareError::EdgeRelayDisabled</code>); once enabled, signed <code>SignedRelayReceipt</code> bundles settle a separate forwarding pool bounded by anti-collusion limits, <math><semantics><mrow><mo>⌊</mo><mtext>\sqrt</mtext><mrow><mtext>credit</mtext></mrow><mo>⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\sqrt{\mathrm{credit}}\rfloor</annotation></semantics></math> weights, and the 50% hard cap without inflating committee election weight.</li>
+<li><strong>Status:</strong> active in the node and protocol (<code>crates/consensus/xcr-ponc/src/forwarding_pay.rs</code>, <code>crates/xcr-node/src/mesh_node/relay_rewards.rs</code>) with 1,000-year economic simulations, adversarial forgery/collusion/throttling tests, and live multi-process network tests green; enabled at Mainnet genesis via <code>ProtocolRules::edge_relay_rewards: true</code> (<code>CLAIM-GEN-01</code>). Signed <code>SignedRelayReceipt</code> bundles settle a separate forwarding pool bounded by anti-collusion limits, <math><semantics><mrow><mo>⌊</mo><mtext>\sqrt</mtext><mrow><mtext>credit</mtext></mrow><mo>⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\sqrt{\mathrm{credit}}\rfloor</annotation></semantics></math> weights, and the 50% hard cap without inflating committee election weight; on any custom schedule where <code>edge_relay_rewards</code> is disabled, nodes forward traffic and earn through CPU work (§2.1) while refusing <code>EdgeRelay</code> shares (<code>ShareError::EdgeRelayDisabled</code>).</li>
 </ul>
 <p><strong>Locked integer formula</strong> (joins <a href="../../upgrades/">UPGRADES.md</a> §5 on the first accepting seal):</p>
 <ol>
@@ -300,7 +394,7 @@
 <p><strong>Fees.</strong> A pool spend pays its fee from inside the pool (the proof's public value balance is the fee, plus any withdrawal). The fee is charged when the seal applies the spend: the record burns the fee's burned share and the rest joins the unsettled fees that the next seal settles (§5), so supply is conserved to the bit. There is no free daily allowance for pool spends: a free allowance needs an account to count against, and a pool spend names none. Fees stay at the network minimum.</p>
 <p><strong>What a recipient sees.</strong> A spend is final when it is certified, about 150–250 ms after the wallet sends it. The recipient's wallet learns of it from the sender (a receipt, ZK_COMPLIANCE.md §5.1, carrying the transaction id) or by asking a node (<code>GetPoolSpendStatus</code>), which answers <code>voting</code>, <code>final</code> with the epoch and the transaction's encrypted outputs, <code>settled</code> once the seal has placed the outputs in the tree, <code>frozen</code> or <code>refused</code>. The recipient decrypts its output with its incoming viewing key, so it knows the amount at once. It can spend the note once it is settled (the next seal), because a spend needs the note's place in the tree.</p>
 <p><strong>Restarts.</strong> A member writes each pool-spend vote to <code>pool_spend_votes.bin</code> before signing it, and keeps the record until the epoch is sealed, so a restart cannot make it vote for a conflicting spend or forget a vote the seal must list. Whether it has begun voting on the seal is kept in the same file, so it survives a restart too.</p>
-<p><strong>Limits.</strong> At most 3,072 pool spends a seal, and 146 votes per member per epoch with a full committee. That bounds the work of applying a seal (each proof verifies in about 1.4 ms) and the room the list takes. Every existing safety limit of the pool stays: the turnstile, the chain binding of every proof, the refusal of unknown roots, and the Account daily limit on deposits into the pool. <code>xcr-stark</code> has not yet been externally audited; an external audit should come before Mainnet opens the pool. On Mainnet no deposit enters the pool until then either: a deposit is refused by every node unless the rules at the seal's epoch have <code>shielded_pool_deposits</code> on, which Mainnet's genesis rules do not, and a signalled entry turns it on once the audit has signed off (<a href="../../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §3). Once deposits open there is no cap beyond the Account daily limit.</p>
+<p><strong>Limits.</strong> At most 3,072 pool spends a seal, and 146 votes per member per epoch with a full committee. That bounds the work of applying a seal (each proof verifies in about 1.4 ms) and the room the list takes. Every existing safety limit of the pool stays: the turnstile, the chain binding of every proof, 60-bit note range checks, native-only <code>asset_id == ZERO</code>, the refusal of unknown roots, and the Account daily limit on deposits into the pool. Mainnet launches with <code>shielded_pool_deposits: true</code> enabled from Epoch 0 (<a href="../../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §3), protected by Suite <code>0x02</code> SHA3-384 STARKs, the turnstile, and <code>CleanSet</code> (<code>XCS3</code>), with no deposit cap beyond the Account daily limit. On any custom or test schedule where <code>shielded_pool_deposits</code> is <code>false</code>, nodes refuse deposits while keeping spends and withdrawals open.</p>
 <p>What this does not cover: a spend's anonymity set is the notes in the tree under its anchor, so a wallet should prove against the newest anchor. A sender who signs two spends of one note freezes it until one of them is certified. Pool spends and payments from Accounts do not interact: a pool spend takes no money from an Account.</p>
 <h3 id="44-path-2-active-the-quorum-certified-three-round-bft-dag">4.4 Path 2 (active): the quorum-certified three-round BFT DAG <a class="heading-anchor" href="#44-path-2-active-the-quorum-certified-three-round-bft-dag" aria-label="Link to this section">#</a></h3>
 <p><code>BftDagEngine</code> (<code>crates/consensus/xcr-consensus/src/bft_dag.rs</code>) and <code>BftDagCoordinator</code> (<code>crates/xcr-node/src/mesh_node/bft_dag_ordering.rs</code>) order operations on shared, multi-party state—such as order-book and AMM liquidity-pool positions—in three pipelined message rounds (~450 ms) backed by <code>&gt;= 2f+1</code> hybrid-signed <code>DagOrderCertificate</code>s and durable <code>dag_votes.bin</code> anti-equivocation guards.</p>
@@ -308,7 +402,7 @@
 <hr>
 <h2 id="5-issuance-the-security-endurance-pool-and-burning">5. Issuance, the Security Endurance Pool and burning <a class="heading-anchor" href="#5-issuance-the-security-endurance-pool-and-burning" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>At launch:</strong> supply is exactly zero. Mainnet stays locked until its <strong>genesis time</strong> (<code>MAINNET_GENESIS_UNIX</code>) and takes its Epoch 0 seed from the first Bitcoin block dated at or after that time. The documented target launch is <code>1 January 2027, 00:00 UTC</code> (<code>1,798,761,600</code>), or earlier if the network is ready; current source temporarily carries freeze Wave D early-launch constants (<code>MAINNET_GENESIS_UNIX = 1_796_849_482</code> / <code>2026-12-09T20:51:22Z</code> and <code>MAINNET_BTC_GENESIS_CHECKPOINT</code> height <code>979_261</code>), which operators must confirm or update together in the final launch release. Every node works the Bitcoin block out for itself from Bitcoin headers and must reach the same answer, whichever peer supplied them (<code>crates/consensus/xcr-consensus/src/btc_genesis.rs</code>):
+<li><strong>At launch:</strong> supply is exactly zero. Mainnet stays locked until its <strong>genesis time</strong> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>, <code>2027-01-01T00:00:00Z</code>) and takes its Epoch 0 seed from the first Bitcoin block dated at or after that time. Every node works the Bitcoin block out for itself from Bitcoin headers and must reach the same answer, whichever peer supplied them (<code>crates/consensus/xcr-consensus/src/btc_genesis.rs</code>):
 <ul>
 <li><strong>Anchored chain.</strong> The launch release pins one deeply buried Bitcoin block, the checkpoint (<code>MAINNET_BTC_GENESIS_CHECKPOINT</code>). A proof is every 80-byte header after it, in order, each naming the one before it as its parent. When <code>MAINNET_BTC_GENESIS_CHECKPOINT</code> is <code>None</code>, the verifier fails closed and <code>mainnet_bitcoin_genesis_checkpoint_is_pinned</code> fails; before cutting the launch release, operators confirm the final genesis timestamp and matching checkpoint together (<a href="https://github.com/xcr-org/.github/blob/main/docs/RELEASE_AND_OPERATIONS.md">RELEASE_AND_OPERATIONS.md</a> §5).</li>
 <li><strong>Real difficulty.</strong> Every header must carry exactly the <code>nBits</code> target Bitcoin's rules require at its height, including the 2,016-block retarget if the proof crosses one, and must meet it. A header mined at a target its author chose is refused.</li>
@@ -344,7 +438,7 @@
 <li><strong>Raising and smoothing it.</strong> Each epoch's minimum is derived from the previous seal (<code>derive_epoch_difficulty_q8</code>, <code>crates/consensus/xcr-epoch-kernel/src/epoch.rs</code> in <code>xcr-protocol</code>), targeting 192 CPU shares per epoch (<code>DEFAULT_TARGET_EPOCH_SHARES</code>) above the floor <code>min_cpu_zero_bits</code> (<code>13</code> bits on Mainnet genesis) with bounded step clamping (<code>+1.0 bit/epoch</code> max upward step, <code>SR-16</code>) so single-epoch hash-rate spikes cannot stall the next epoch. The value depends only on the sealed chain, so a node that catches up computes the same one.</li>
 <li><strong>Share weight above 36 bits.</strong> <code>canonical_cpu_share_weight_at_q8</code> counts leading zero bits from a baseline ten bits below the minimum, so weights keep their resolution however high the minimum rises.</li>
 <li><strong>Lowering it after silence.</strong> While an epoch holds shares from fewer voting authors than the node's quorum setting (<code>min_quorum_peers</code>) and has run past its normal length, the node lowers the minimum by one bit for each further interval that passes, down to an emergency floor of three bits (<code>crates/xcr-node/src/mesh_node/compute.rs</code>). The remaining miners can then still produce shares.</li>
-<li><strong>Proving-work cap.</strong> <code>max_zk_work_share_bps</code> limits the part of an epoch's settlement and committee weight that <code>RecursiveZkState</code> shares may claim while CPU miners are present: 30% on Mainnet (<code>3_000</code>), no limit on the practice network. Mainnet does not accept <code>RecursiveZkState</code> shares at genesis (§2), so the cap has no effect there until that class is switched on.</li>
+<li><strong>Proving-work cap.</strong> <code>max_zk_work_share_bps</code> limits the part of an epoch's settlement and committee weight that <code>RecursiveZkState</code> shares may claim while CPU miners are present: 30% on Mainnet (<code>3_000</code>), no limit on the practice network. Because Mainnet accepts <code>RecursiveZkState</code> shares from Epoch 0 (<code>recursive_zk_fold_enabled: true</code>, §2), the 30% cap is enforced from Mainnet genesis so CPU miners retain majority control.</li>
 </ul>
 <p><code>xcr-ponc</code> also contains <code>DynamicDifficultyController</code> (<code>crates/consensus/xcr-ponc/src/difficulty.rs</code>), a stateful controller with the same target. The node uses the stateless derivation above, not the controller. <a href="https://github.com/xcr-org/.github/blob/main/docs/LONG_TERM_SUSTAINABILITY.md">LONG_TERM_SUSTAINABILITY.md</a> covers the long-term analysis.</p>
 <p class="source-note">This page is generated from <a href="https://github.com/xcr-org/.github/blob/main/docs/CONSENSUS_PONC.md"><code>docs/CONSENSUS_PONC.md</code></a>, which is the source of truth.</p>

@@ -72,47 +72,130 @@
       </div>
     </div>
     <figure class="hero-picture">
-      <svg class="scene" viewBox="0 0 480 340" role="img" aria-labelledby="hero-t hero-d">
+      <svg class="xd" viewBox="0 0 540 356" role="img" aria-labelledby="hero-t hero-d">
         <title id="hero-t">You and the Credits network</title>
-        <desc id="hero-d">Your phone holds your keys. It sends a payment to a ring of many independent computers, which check it and send back confirmation that it is final in about 0.2 seconds.</desc>
-        <g class="s-line" stroke-width="2" stroke-dasharray="3 7"><circle cx="340" cy="170" r="104"/></g>
-        <g class="s-line" stroke-width="2">
-          <path d="M340 66 L430 118 L430 222 L340 274 L250 222 L250 118 Z"/>
+        <desc id="hero-d">Your phone holds your keys locally. It signs a hybrid post-quantum payment and sends it to a rotating committee of up to 21 independent nodes, which verify and lock it to return cryptographic finality in about 0.2 seconds.</desc>
+        <defs>
+          <pattern id="oh-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+          </pattern>
+          <linearGradient id="oh-brand" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" class="xd-stop-brand-1"/>
+            <stop offset="100%" class="xd-stop-brand-2"/>
+          </linearGradient>
+          <radialGradient id="oh-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" class="xd-stop-glow-1"/>
+            <stop offset="100%" class="xd-stop-glow-2"/>
+          </radialGradient>
+          <marker id="oh-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="oh-arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+        </defs>
+
+        <!-- Blueprint Canvas -->
+        <rect class="xd-bg" x="2" y="2" width="536" height="352" rx="16"/>
+        <rect x="2" y="2" width="536" height="352" rx="16" fill="url(#oh-grid)"/>
+
+        <!-- Left Trust Zone: Your Device -->
+        <rect class="xd-zone" x="16" y="18" width="166" height="270" rx="14"/>
+        <text class="xd-zone-label" x="30" y="38">YOUR DEVICE</text>
+        <rect class="xd-node" x="28" y="50" width="142" height="224" rx="18"/>
+        <!-- Phone top speaker -->
+        <rect class="xd-rail-muted" x="82" y="61" width="34" height="4" rx="2" opacity="0.5"/>
+        <!-- Shield Hero Card inside Phone -->
+        <rect class="xd-node-hero" x="40" y="76" width="118" height="104" rx="12" fill="url(#oh-brand)"/>
+        <!-- Credits Shield Mark -->
+        <g transform="translate(77, 88)">
+          <path fill="rgba(255,255,255,0.22)" d="M22,2 L42,10 L42,27 C42,40 33,48 22,53 C11,48 2,40 2,27 L2,10 Z"/>
+          <path fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="square" d="M14,17 L22,38 L30,17 M12,24 H32 M12,30 H32"/>
         </g>
-        <g class="s-soft s-primary-stroke" stroke-width="2">
-          <rect x="318" y="50" width="44" height="32" rx="7"/>
-          <rect x="408" y="102" width="44" height="32" rx="7"/>
-          <rect x="408" y="206" width="44" height="32" rx="7"/>
-          <rect x="318" y="258" width="44" height="32" rx="7"/>
-          <rect x="228" y="206" width="44" height="32" rx="7"/>
-          <rect x="228" y="102" width="44" height="32" rx="7"/>
+        <text class="xd-on xd-mid" x="99" y="160">Self-Custody</text>
+        <text class="xd-on-sub xd-mid" x="99" y="173">Keys stay offline</text>
+
+        <!-- Local Signing Pill -->
+        <rect class="xd-node-sunken" x="40" y="190" width="118" height="32" rx="8"/>
+        <circle class="xd-dot-active" cx="54" cy="206" r="4"/>
+        <text class="xd-title-sm" x="65" y="210">Schnorr + PQ</text>
+
+        <!-- Zero Custodian Pill -->
+        <rect class="xd-node-sunken" x="40" y="230" width="118" height="32" rx="8"/>
+        <circle class="xd-dot-ok" cx="54" cy="246" r="4"/>
+        <text class="xd-sub" x="65" y="250">No custodian</text>
+
+        <!-- Right Trust Zone: Credits Network Ring -->
+        <rect class="xd-zone-primary" x="268" y="18" width="256" height="270" rx="14"/>
+        <text class="xd-zone-label-primary" x="284" y="38">CREDITS NETWORK · BFT COMMITTEE</text>
+
+        <!-- Ambient Radial Glow -->
+        <circle cx="396" cy="162" r="102" fill="url(#oh-glow)"/>
+        <!-- Outer Mesh Ring & Quorum Arc -->
+        <circle class="xd-conn-dash" cx="396" cy="162" r="88"/>
+        <path class="xd-conn-success" d="M396,74 A88,88 0 1,1 319.8,206"/>
+
+        <!-- Mesh Interconnect Lines -->
+        <g class="xd-conn" opacity="0.45">
+          <path d="M396,74 L472,118 L472,206 L396,250 L320,206 L320,118 Z"/>
         </g>
-        <g class="s-primary">
-          <rect x="327" y="59" width="26" height="4" rx="2"/><rect x="417" y="111" width="26" height="4" rx="2"/><rect x="417" y="215" width="26" height="4" rx="2"/>
-          <rect x="327" y="267" width="26" height="4" rx="2"/><rect x="237" y="215" width="26" height="4" rx="2"/><rect x="237" y="111" width="26" height="4" rx="2"/>
+
+        <!-- 6 Validator Nodes around Hex Ring -->
+        <g>
+          <!-- Top -->
+          <rect class="xd-node" x="372" y="58" width="48" height="30" rx="8"/>
+          <rect class="xd-rail-success" x="380" y="69" width="14" height="3.5" rx="1.75"/>
+          <circle class="xd-dot-ok" cx="408" cy="71" r="3.5"/>
+          <rect class="xd-rail-muted" x="380" y="77" width="22" height="3" rx="1.5" opacity="0.5"/>
+          <!-- Top Right -->
+          <rect class="xd-node" x="448" y="102" width="48" height="30" rx="8"/>
+          <rect class="xd-rail-success" x="456" y="113" width="14" height="3.5" rx="1.75"/>
+          <circle class="xd-dot-ok" cx="484" cy="115" r="3.5"/>
+          <rect class="xd-rail-muted" x="456" y="121" width="22" height="3" rx="1.5" opacity="0.5"/>
+          <!-- Bottom Right -->
+          <rect class="xd-node" x="448" y="192" width="48" height="30" rx="8"/>
+          <rect class="xd-rail-success" x="456" y="203" width="14" height="3.5" rx="1.75"/>
+          <circle class="xd-dot-ok" cx="484" cy="205" r="3.5"/>
+          <rect class="xd-rail-muted" x="456" y="211" width="22" height="3" rx="1.5" opacity="0.5"/>
+          <!-- Bottom -->
+          <rect class="xd-node" x="372" y="236" width="48" height="30" rx="8"/>
+          <rect class="xd-rail-success" x="380" y="247" width="14" height="3.5" rx="1.75"/>
+          <circle class="xd-dot-ok" cx="408" cy="249" r="3.5"/>
+          <rect class="xd-rail-muted" x="380" y="255" width="22" height="3" rx="1.5" opacity="0.5"/>
+          <!-- Bottom Left -->
+          <rect class="xd-node" x="296" y="192" width="48" height="30" rx="8"/>
+          <rect class="xd-rail-primary" x="304" y="203" width="14" height="3.5" rx="1.75"/>
+          <circle class="xd-dot-active" cx="332" cy="205" r="3.5"/>
+          <rect class="xd-rail-muted" x="304" y="211" width="22" height="3" rx="1.5" opacity="0.5"/>
+          <!-- Top Left -->
+          <rect class="xd-node" x="296" y="102" width="48" height="30" rx="8"/>
+          <rect class="xd-rail-muted" x="304" y="113" width="14" height="3.5" rx="1.75"/>
+          <circle class="xd-dot-muted" cx="332" cy="115" r="3.5"/>
+          <rect class="xd-rail-muted" x="304" y="121" width="22" height="3" rx="1.5" opacity="0.5"/>
         </g>
-        <rect class="s-surface s-outline" x="270" y="144" width="140" height="52" rx="10" stroke-width="1.5"/>
-        <text class="t-sm" x="340" y="166" text-anchor="middle">Many computers</text>
-        <text class="t-muted" x="340" y="184" text-anchor="middle">check each payment</text>
-        <rect class="s-surface s-outline" x="30" y="70" width="112" height="200" rx="20" stroke-width="2"/>
-        <rect class="s-sunken" x="42" y="92" width="88" height="150" rx="8"/>
-        <path class="s-brand" d="M86 108 L112 118 L112 140 C112 158 100 168 86 174 C72 168 60 158 60 140 L60 118 Z"/>
-        <path class="s-brand2" d="M86 118 L104 125 L104 141 C104 153 96 160 86 165 C76 160 68 153 68 141 L68 125 Z"/>
-        <g stroke="#fff" stroke-width="4" stroke-linecap="square" fill="none"><path d="M77 125 L86 151 L95 125"/><path d="M74 134 H98 M74 142 H98"/></g>
-        <text class="t-sm" x="86" y="200" text-anchor="middle">Your keys</text>
-        <text class="t-muted" x="86" y="218" text-anchor="middle">stay with you</text>
-        <g class="s-primary-stroke" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M150 132 H218"/><path d="M210 124 L220 132 L210 140"/>
-        </g>
-        <g class="s-success-stroke" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M220 208 H152"/><path d="M160 200 L150 208 L160 216"/>
-        </g>
-        <text class="t-muted" x="184" y="120" text-anchor="middle">Pay</text>
-        <text class="t-muted" x="186" y="234" text-anchor="middle">Final</text>
-        <rect class="s-success" x="138" y="292" width="204" height="34" rx="17" stroke-width="1.5"/>
-        <text class="t-success" x="240" y="314" text-anchor="middle">Final in about 0.2 seconds</text>
+
+        <!-- Central Quorum Hub -->
+        <rect class="xd-node" x="336" y="132" width="120" height="60" rx="12"/>
+        <text class="xd-title-sm xd-mid" x="396" y="156">Up to 21 Nodes</text>
+        <text class="xd-sub xd-mid" x="396" y="173">Verify &gt; 2/3 weight</text>
+        <text class="xd-micro xd-mid" x="396" y="185">Cap: ≤ 1/3 per peer</text>
+
+        <!-- Bidirectional Flow Connectors -->
+        <path class="xd-conn-primary" d="M174,118 H288" marker-end="url(#oh-arr-p)"/>
+        <rect class="xd-pill-primary" x="190" y="103" width="76" height="22" rx="11"/>
+        <text class="xd-txt-primary xd-mid" x="228" y="118">1. Sign &amp; Pay</text>
+
+        <path class="xd-conn-success" d="M292,206 H178" marker-end="url(#oh-arr-s)"/>
+        <rect class="xd-pill-success" x="190" y="191" width="76" height="22" rx="11"/>
+        <text class="xd-txt-success xd-mid" x="228" y="206">2. Final Cert</text>
+
+        <!-- Bottom Status Footer Pill -->
+        <rect class="xd-node-success" x="96" y="304" width="348" height="34" rx="17"/>
+        <circle class="xd-badge-success-solid" cx="116" cy="321" r="9"/>
+        <path class="xd-ico-on" d="M112,321 L115,324 L120.5,318"/>
+        <text class="xd-title-sm" x="134" y="325">Final in ~0.2 seconds · Irreversible · Zero freeze keys</text>
       </svg>
-      <figcaption>Your keys never leave your device. Many independent computers check every payment; none of them can take, freeze or reverse it.</figcaption>
+      <figcaption>Your keys never leave your device. A rotating committee of independent nodes verifies each payment and returns a cryptographic finality certificate in one round trip.</figcaption>
     </figure>
   </div>
 </section>

@@ -1,0 +1,93 @@
+<div class="doc-intro">
+  <figure class="xd-figure">
+    <div class="xd-figure-head">
+      <p class="xd-figure-title">Two-Speed Consensus: Fast-Pay Lane &amp; 60-Second Epoch Share-DAG</p>
+      <span class="xd-figure-tag">PoNC Architecture</span>
+    </div>
+    <svg class="xd" viewBox="0 0 780 340" role="img" aria-labelledby="con-arch-t con-arch-d">
+      <title id="con-arch-t">Two-speed consensus combining Layer-B Fast-Pay and Layer-A Epoch Share-DAG</title>
+      <desc id="con-arch-d">Credits runs two concurrent layers. Layer B confirms single-account payments in roughly 150 to 250 milliseconds via a rotating committee of up to 21 weighted nodes. Layer A collects CPU, GPU STARK proving, and relay work shares in a 60-second Epoch Share-DAG, sealing shared-state transactions, proportional rewards, and the next epoch committee lottery.</desc>
+      <defs>
+        <pattern id="con-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+        </pattern>
+        <linearGradient id="con-brand" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" class="xd-stop-brand-1"/>
+          <stop offset="100%" class="xd-stop-brand-2"/>
+        </linearGradient>
+        <marker id="con-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+        <marker id="con-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+        <marker id="con-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+      </defs>
+
+      <rect class="xd-bg" x="2" y="2" width="776" height="336" rx="14"/>
+      <rect x="2" y="2" width="776" height="336" rx="14" fill="url(#con-grid)"/>
+
+      <!-- Top Track: Layer B Fast-Pay -->
+      <rect class="xd-zone-success" x="16" y="16" width="748" height="132" rx="12"/>
+      <text class="xd-zone-label-success" x="30" y="36">LAYER B · SINGLE-ACCOUNT FAST-PAY (NO GLOBAL ORDERING NEEDED)</text>
+
+      <rect class="xd-node" x="30" y="50" width="154" height="82" rx="10"/>
+      <text class="xd-kicker" x="44" y="70">CLIENT</text>
+      <text class="xd-title-sm" x="44" y="88">Transfer / Spend</text>
+      <text class="xd-sub" x="44" y="106">Owned nonce or</text>
+      <text class="xd-sub" x="44" y="121">shielded nullifier</text>
+
+      <path class="xd-conn-primary" d="M184,91 H220" marker-end="url(#con-ap)"/>
+
+      <rect class="xd-node-primary" x="226" y="50" width="234" height="82" rx="10"/>
+      <text class="xd-kicker" x="240" y="70">ACTIVE COMMITTEE (≤ 21)</text>
+      <text class="xd-title-sm" x="240" y="88">Verify &amp; Lock Equivocation</text>
+      <text class="xd-sub" x="240" y="106">Batch-sign Merkle vote root</text>
+      <text class="xd-micro" x="240" y="121">Single operator capped at ≤ 1/3 W</text>
+
+      <path class="xd-conn-success" d="M460,91 H508" marker-end="url(#con-as)"/>
+      <rect class="xd-pill-success" x="462" y="64" width="44" height="20" rx="10"/>
+      <text class="xd-txt-success xd-mid" x="484" y="78">&gt; 2/3</text>
+
+      <rect class="xd-node-hero" x="514" y="50" width="234" height="82" rx="10" fill="url(#con-brand)"/>
+      <text class="xd-on" x="530" y="75">FastPay Quorum Certificate</text>
+      <text class="xd-on-sub" x="530" y="94">Final in ~150–250 ms</text>
+      <rect class="xd-pill-on" x="530" y="103" width="166" height="20" rx="10"/>
+      <text class="xd-on xd-mid" x="613" y="117">Irreversible Receipt</text>
+
+      <!-- Vertical Sync Bridge: Epoch Committee Feed -->
+      <path class="xd-conn-dash-primary" d="M622,196 V164 H343 V136" marker-end="url(#con-ap)"/>
+      <rect class="xd-pill-primary" x="414" y="153" width="164" height="22" rx="11"/>
+      <text class="xd-txt-primary xd-mid" x="496" y="168">Lottery selects next 21</text>
+
+      <!-- Bottom Track: Layer A Epoch Share-DAG -->
+      <rect class="xd-zone-primary" x="16" y="184" width="748" height="138" rx="12"/>
+      <text class="xd-zone-label-primary" x="30" y="204">LAYER A · 60-SECOND EPOCH SHARE-DAG &amp; SHARED-STATE SEAL</text>
+
+      <rect class="xd-node" x="30" y="218" width="154" height="88" rx="10"/>
+      <text class="xd-kicker" x="44" y="238">WORKERS</text>
+      <text class="xd-title-sm" x="44" y="256">PoNC Share-DAG</text>
+      <text class="xd-sub" x="44" y="274">CPU shares + GPU</text>
+      <text class="xd-sub" x="44" y="289">STARKs + relays</text>
+
+      <path class="xd-conn" d="M184,262 H220" marker-end="url(#con-am)"/>
+
+      <rect class="xd-node" x="226" y="218" width="234" height="88" rx="10"/>
+      <text class="xd-kicker" x="240" y="238">SHARED-STATE ORDERING</text>
+      <text class="xd-title-sm" x="240" y="256">BFT-DAG Certified Seal</text>
+      <text class="xd-sub" x="240" y="274">DEX swaps, vault unlocks, stealth</text>
+      <text class="xd-sub" x="240" y="289">claims, new accounts, fee split</text>
+
+      <path class="xd-conn-primary" d="M460,262 H508" marker-end="url(#con-ap)"/>
+
+      <rect class="xd-node-primary" x="514" y="218" width="234" height="88" rx="10"/>
+      <text class="xd-kicker" x="528" y="238">EPOCH TRANSITION (E → E+1)</text>
+      <text class="xd-title-sm" x="528" y="256">Recursive STARK + Payouts</text>
+      <text class="xd-sub" x="528" y="274">Proportional rewards + 70/15/15</text>
+      <text class="xd-txt-primary" x="528" y="292">VRF seed draws next committee</text>
+    </svg>
+    <figcaption>Separating independent single-account spends (Layer B) from shared-state ordering and compute accounting (Layer A) delivers sub-second payment finality without sacrificing permissionless work-based security.</figcaption>
+  </figure>
+</div>

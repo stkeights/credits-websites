@@ -1,0 +1,92 @@
+<div class="doc-intro">
+  <figure class="xd-figure">
+    <div class="xd-figure-head">
+      <p class="xd-figure-title">Post-Quantum Cryptographic Coverage Across Credits (Mainnet Epoch 0)</p>
+      <span class="xd-figure-tag">Quantum Defense Matrix</span>
+    </div>
+    <svg class="xd" viewBox="0 0 780 340" role="img" aria-labelledby="qr-arch-t qr-arch-d">
+      <title id="qr-arch-t">Post-quantum cryptographic primitives protecting every layer of Credits</title>
+      <desc id="qr-arch-d">Five-row defense matrix showing classical and post-quantum schemes paired across Credits: Account and committee signatures use Schnorr plus ML-DSA-65; P2P transport and stealth addresses use X25519 plus ML-KEM-768; the Shielded Pool uses RPO-256 STARKs with a Suite-03 M31 emergency exit; Safety Vault guardians use hash-based WOTS+ one-time signatures; and software releases require 3-of-5 hybrid signatures.</desc>
+      <defs>
+        <pattern id="qr-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+        </pattern>
+      </defs>
+
+      <rect class="xd-bg" x="2" y="2" width="776" height="336" rx="14"/>
+      <rect x="2" y="2" width="776" height="336" rx="14" fill="url(#qr-grid)"/>
+
+      <!-- Table Header Bar -->
+      <text class="xd-kicker" x="28" y="30">SUBSYSTEM</text>
+      <text class="xd-kicker" x="242" y="30">CLASSICAL LOCK</text>
+      <text class="xd-kicker" x="424" y="30">POST-QUANTUM LOCK</text>
+      <text class="xd-kicker" x="634" y="30">MAINNET GENESIS</text>
+
+      <!-- Row 1: Accounts & Consensus Votes -->
+      <rect class="xd-node" x="18" y="42" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-primary" x="18" y="42" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="64">Accounts &amp; Committee Votes</text>
+      <text class="xd-micro" x="34" y="79">Single-sig, multisig &amp; seals</text>
+      <rect class="xd-node-sunken" x="240" y="53" width="156" height="26" rx="6"/>
+      <text class="xd-mono-sm xd-mid" x="318" y="70">Schnorr (Ed25519)</text>
+      <text class="xd-txt-primary xd-mid" x="410" y="70">+</text>
+      <rect class="xd-node-primary" x="422" y="53" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="70">ML-DSA-65 (FIPS 204)</text>
+      <rect class="xd-pill-success" x="634" y="55" width="114" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="691" y="70">Mandatory Day 0</text>
+
+      <!-- Row 2: Stealth & Transport -->
+      <rect class="xd-node" x="18" y="98" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-primary" x="18" y="98" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="120">Stealth Addresses &amp; P2P</text>
+      <text class="xd-micro" x="34" y="135">One-time outputs &amp; sessions</text>
+      <rect class="xd-node-sunken" x="240" y="109" width="156" height="26" rx="6"/>
+      <text class="xd-mono-sm xd-mid" x="318" y="126">X25519 ECDH</text>
+      <text class="xd-txt-primary xd-mid" x="410" y="126">+</text>
+      <rect class="xd-node-primary" x="422" y="109" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="126">ML-KEM-768 (FIPS 203)</text>
+      <rect class="xd-pill-success" x="634" y="111" width="114" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="691" y="126">Mandatory Day 0</text>
+
+      <!-- Row 3: Shielded Pool -->
+      <rect class="xd-node" x="18" y="154" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-success" x="18" y="154" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="176">Private Balance Pool</text>
+      <text class="xd-micro" x="34" y="191">Zero-knowledge notes &amp; exit</text>
+      <rect class="xd-node-sunken" x="240" y="165" width="156" height="26" rx="6"/>
+      <text class="xd-micro xd-mid" x="318" y="182">No pairing / no EC</text>
+      <text class="xd-txt-success xd-mid" x="410" y="182">→</text>
+      <rect class="xd-node-success" x="422" y="165" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="182">RPO-256 + M31 STARK</text>
+      <rect class="xd-pill-success" x="634" y="167" width="114" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="691" y="182">Hash-Based PQ</text>
+
+      <!-- Row 4: Safety Vault Guardians -->
+      <rect class="xd-node" x="18" y="210" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-success" x="18" y="210" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="232">Safety Vault Guardians</text>
+      <text class="xd-micro" x="34" y="247">Emergency cancel &amp; recovery</text>
+      <rect class="xd-node-sunken" x="240" y="221" width="156" height="26" rx="6"/>
+      <text class="xd-micro xd-mid" x="318" y="238">Stateless hash tree</text>
+      <text class="xd-txt-success xd-mid" x="410" y="238">→</text>
+      <rect class="xd-node-success" x="422" y="221" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="238">WOTS+ / Merkle OTS</text>
+      <rect class="xd-pill-success" x="634" y="223" width="114" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="691" y="238">Write-Before-Sign</text>
+
+      <!-- Row 5: Releases & Self-Update -->
+      <rect class="xd-node" x="18" y="266" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-warning" x="18" y="266" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="288">Software Releases</text>
+      <text class="xd-micro" x="34" y="303">App &amp; node update manifests</text>
+      <rect class="xd-node-sunken" x="240" y="277" width="156" height="26" rx="6"/>
+      <text class="xd-mono-sm xd-mid" x="318" y="294">Ed25519 (3-of-5)</text>
+      <text class="xd-txt-primary xd-mid" x="410" y="294">+</text>
+      <rect class="xd-node-primary" x="422" y="277" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="294">ML-DSA-65 (3-of-5)</text>
+      <rect class="xd-pill-warning" x="634" y="279" width="114" height="22" rx="11"/>
+      <text class="xd-txt-warning xd-mid" x="691" y="294">Pinned Pre-Launch</text>
+    </svg>
+    <figcaption>Every high-value path in Credits ships with post-quantum security enabled from Mainnet Epoch 0 — eliminating future coin-migration deadlines and harvest-now-decrypt-later exposure.</figcaption>
+  </figure>
+</div>

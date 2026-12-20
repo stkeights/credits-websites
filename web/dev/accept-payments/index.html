@@ -104,6 +104,84 @@
 <p class="lead">Take XCR on a website, at a till or in an app. Customers pay from Credits Mobile, Credits Desktop or any wallet that reads <code>xcr:</code> links. The money goes straight to your wallet: nobody holds it for you on the way.</p>
 
 <h2 id="choose">Choose how</h2>
+<figure class="xd-figure">
+  <div class="xd-figure-head">
+    <p class="xd-figure-title">Non-Custodial Checkout &amp; Webhook Sequence</p>
+    <span class="xd-figure-tag">End-to-End Flow</span>
+  </div>
+  <svg class="xd" viewBox="0 0 780 356" role="img" aria-labelledby="ap-seq-t ap-seq-d">
+    <title id="ap-seq-t">Non-custodial merchant checkout and webhook sequence diagram</title>
+    <desc id="ap-seq-d">Four lifelines: Customer Wallet, Your Storefront, xcr-gateway, and Credits Network. Step 1: your storefront asks xcr-gateway for a checkout invoice and QR code. Step 2: the customer wallet scans the xcr: URI and pays directly to the Credits Network. Step 3: the Credits Network finalizes the payment in roughly 0.2 seconds. Step 4: xcr-gateway detects the incoming view tag and sends an HMAC-signed webhook to your server. Step 5: your server verifies the signature and fulfills the order.</desc>
+    <defs>
+      <pattern id="ap-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
+      <linearGradient id="ap-brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
+      <marker id="ap-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+      <marker id="ap-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+      <marker id="ap-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+    </defs>
+
+    <rect class="xd-bg" x="2" y="2" width="776" height="352" rx="14"/>
+    <rect x="2" y="2" width="776" height="352" rx="14" fill="url(#ap-grid)"/>
+
+    <!-- 4 Actor Headers (centers: 108, 296, 484, 672) -->
+    <rect class="xd-node" x="24" y="18" width="168" height="44" rx="10"/>
+    <text class="xd-title-sm xd-mid" x="108" y="38">Customer Wallet</text>
+    <text class="xd-micro xd-mid" x="108" y="53">Mobile / Desktop</text>
+
+    <rect class="xd-node" x="212" y="18" width="168" height="44" rx="10"/>
+    <text class="xd-title-sm xd-mid" x="296" y="38">Your Storefront</text>
+    <text class="xd-micro xd-mid" x="296" y="53">Server &amp; Checkout UI</text>
+
+    <rect class="xd-node-primary" x="400" y="18" width="168" height="44" rx="10"/>
+    <text class="xd-mono xd-mid" x="484" y="38">xcr-gateway</text>
+    <text class="xd-micro xd-mid" x="484" y="53">Self-hosted shop wallet</text>
+
+    <rect class="xd-node-hero" x="588" y="18" width="168" height="44" rx="10" fill="url(#ap-brand)"/>
+    <text class="xd-on xd-mid" x="672" y="38">Credits Network</text>
+    <text class="xd-on-sub xd-mid" x="672" y="53">BFT Committee</text>
+
+    <!-- Lifelines -->
+    <line class="xd-conn-dash" x1="108" y1="62" x2="108" y2="334"/>
+    <line class="xd-conn-dash" x1="296" y1="62" x2="296" y2="334"/>
+    <line class="xd-conn-dash" x1="484" y1="62" x2="484" y2="334"/>
+    <line class="xd-conn-dash" x1="672" y1="62" x2="672" y2="334"/>
+
+    <!-- Step 1: Storefront -> Gateway -->
+    <path class="xd-conn-primary" d="M296,94 H478" marker-end="url(#ap-ap)"/>
+    <circle class="xd-badge-solid" cx="296" cy="94" r="10"/><text class="xd-num" x="296" y="98">1</text>
+    <rect class="xd-pill" x="318" y="79" width="144" height="22" rx="11"/>
+    <text class="xd-micro xd-mid" x="390" y="94">GET /api/invoice-uri</text>
+
+    <!-- Step 2: Storefront -> Customer (QR / xcr: link) -->
+    <path class="xd-conn" d="M296,136 H114" marker-end="url(#ap-am)"/>
+    <circle class="xd-badge-solid" cx="296" cy="136" r="10"/><text class="xd-num" x="296" y="140">2</text>
+    <rect class="xd-pill-primary" x="132" y="121" width="142" height="22" rx="11"/>
+    <text class="xd-txt-primary xd-mid" x="203" y="136">Show xcr: QR / link</text>
+
+    <!-- Step 3: Customer -> Credits Network DIRECT -->
+    <path class="xd-conn-success" d="M108,184 H666" marker-end="url(#ap-as)"/>
+    <circle class="xd-badge-success-solid" cx="108" cy="184" r="10"/><text class="xd-num-ok" x="108" y="188">3</text>
+    <rect class="xd-pill-success" x="220" y="169" width="332" height="24" rx="12"/>
+    <text class="xd-txt-success xd-mid" x="386" y="185">Direct payment to network · Final in ~0.2 s (no custodian)</text>
+
+    <!-- Step 4: Network -> Gateway view tag arrival -->
+    <path class="xd-conn-primary" d="M672,234 H490" marker-end="url(#ap-ap)"/>
+    <circle class="xd-badge-solid" cx="672" cy="234" r="10"/><text class="xd-num" x="672" y="238">4</text>
+    <rect class="xd-pill" x="502" y="219" width="154" height="22" rx="11"/>
+    <text class="xd-micro xd-mid" x="579" y="234">Detected via view tag</text>
+
+    <!-- Step 5: Gateway -> Storefront HMAC Webhook -->
+    <path class="xd-conn-success" d="M484,280 H302" marker-end="url(#ap-as)"/>
+    <circle class="xd-badge-success-solid" cx="484" cy="280" r="10"/><text class="xd-num-ok" x="484" y="284">5</text>
+    <rect class="xd-pill-success" x="316" y="265" width="150" height="22" rx="11"/>
+    <text class="xd-txt-success xd-mid" x="391" y="280">HMAC-signed webhook</text>
+
+    <!-- Fulfillment Callout on Storefront -->
+    <rect class="xd-node-success" x="210" y="302" width="172" height="32" rx="8"/>
+    <text class="xd-txt-success xd-mid" x="296" y="322">Verify HMAC → Ship Order</text>
+  </svg>
+  <figcaption>Customer funds settle directly into your shop's wallet on the Credits network in ~0.2 seconds. Never fulfill from browser events alone — verify the gateway's HMAC webhook or checkout status on your server.</figcaption>
+</figure>
 <div class="table-scroll"><table>
 <thead><tr><th scope="col">You want to</th><th scope="col">Use</th></tr></thead>
 <tbody>
@@ -123,7 +201,7 @@
 <thead><tr><th scope="col">Part</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
 <tr><td><code>xcr:&lt;recipient&gt;</code></td><td>An <code>@name.xcr</code> handle, a private receiving address (<code>address/private:…</code>), or its short code (<code>xcrsid1_…</code>) published on a node.</td></tr>
-<tr><td><code>amount</code>, <code>chips</code> or <code>bits</code></td><td>How much: <code>amount=4.95</code> in XCR, or <code>chips=495</code> (1 XCR = 100 chips), or <code>bits=4950000</code> (1 XCR = 1,000,000 bits). Leave it out to let the payer choose.</td></tr>
+<tr><td><code>amount</code>, <code>chips</code> or <code>bits</code></td><td>How much: <code>amount=4.95</code> in XCR, or <code>chips=495</code> (1 XCR = 100 chips), or <code>bits=4950000000000</code> (1 XCR = 1,000,000,000,000 bits, 10<sup>12</sup>). Leave it out to let the payer choose.</td></tr>
 <tr><td><code>inv</code> (or <code>invoice</code>)</td><td>Your reference, such as an order number. It travels with the payment, encrypted for you.</td></tr>
 <tr><td><code>memo</code> (or <code>note</code>)</td><td>A note for the payer and for you, also encrypted for you.</td></tr>
 <tr><td><code>price</code> and <code>currency</code></td><td>A price in a local currency instead of XCR. See <a href="#local-currency">local-currency invoices</a>.</td></tr>
@@ -180,7 +258,7 @@ xcr-gateway --testnet --wallet shop.wallet --password-file shop.pass --http 127.
 
 <h2 id="pay-buttons">Pay buttons</h2>
 <p>The price of an order comes from your server, never from the page, so a customer can't change what they pay by editing the button. Your server signs a <em>checkout intent</em> (the invoice reference, the price in bits and an expiry) with the gateway's webhook secret, and the button carries it.</p>
-<p><strong>1. Sign the intent on your server.</strong> The signature is the hex HMAC-SHA256 of <code>xcr-checkout-intent.v1.{amount_bits}.{expires}.{invoice}</code>, with the webhook secret as the key. An invoice reference is 4 to 128 characters, and 1 XCR is 1,000,000 bits.</p>
+<p><strong>1. Sign the intent on your server.</strong> The signature is the hex HMAC-SHA256 of <code>xcr-checkout-intent.v1.{amount_bits}.{expires}.{invoice}</code>, with the webhook secret as the key. An invoice reference is 4 to 128 characters, and 1 XCR is 1,000,000,000,000 bits (10<sup>12</sup> bits).</p>
 <div class="code-block"><span class="code-title">Python</span><pre><code>import hmac, hashlib, time
 expires = int(time.time()) + 900
 msg = f"xcr-checkout-intent.v1.{amount_bits}.{expires}.{invoice}".encode()
@@ -188,7 +266,7 @@ sig = hmac.new(secret.encode(), msg, hashlib.sha256).hexdigest()</code></pre></d
 <p>In Rust, <code>xcr_gateway::webhook::CheckoutIntent::sign(secret, invoice, amount_bits, expires)</code>.</p>
 <p><strong>2. Put it on the pay button.</strong> The script draws a button; pressing it opens a QR code and link for that invoice and price, and watches for the payment.</p>
 <div class="code-block"><span class="code-title">HTML</span><pre><code>&lt;script src="https://pay.your-shop.example/embed/xcr-checkout.js"&gt;&lt;/script&gt;
-&lt;div class="xcr-pay-button" data-invoice="ORDER-1042" data-amount-bits="4950000"
+&lt;div class="xcr-pay-button" data-invoice="ORDER-1042" data-amount-bits="4950000000000"
      data-expires="1767225600" data-sig="…64 hex…" data-memo="Flat white"&gt;&lt;/div&gt;</code></pre></div>
 <p>The button passes the intent to <code>GET /api/invoice-uri</code> and <code>GET /api/checkout-status</code> as <code>invoice</code>, <code>amount_bits</code>, <code>expires</code> and <code>sig</code>. On the public address, <code>/api/invoice-uri</code> answers <code>403</code> for an intent that is missing, altered, signed with another secret or expired, and <code>409</code> for an invoice that is already open at another price: an invoice's price never changes. A payment request that names no invoice needs no intent. <code>/api/checkout-status</code> says <code>"paid":true</code> only once what was paid towards the invoice reaches the intent's price. Your own till (the <code>--admin-http</code> / <code>--wallet-http</code> address) opens invoices with <code>amount=</code> directly.</p>
 <p>When the payment arrives, the element fires an <code>xcr:paid</code> event whose <code>detail</code> is the <a href="#checkout-status">checkout status</a>:</p>
@@ -230,7 +308,7 @@ let link = invoice.to_uri(); // xcr:@coffee.xcr?price=15.00&amp;currency=EUR&amp
 <p>A payment to your private receiving address sits on the network for your wallet to find and claim. A claim is confirmed when the current epoch is sealed, within a minute. The gateway finds and claims payments when it's asked for checkout status (at most once a second) and on its operator scan loop (or when <code>xcr-web-wallet</code> scans). Poll checkout status for orders you're waiting on.</p>
 
 <h3 id="checkout-status">Checkout status</h3>
-<div class="code-block"><pre><code>curl "http://127.0.0.1:8080/api/checkout-status?invoice=ORDER-1042&amp;amount_bits=4950000&amp;expires=1767225600&amp;sig=…64hex…"</code></pre></div>
+<div class="code-block"><pre><code>curl "http://127.0.0.1:8080/api/checkout-status?invoice=ORDER-1042&amp;amount_bits=4950000000000&amp;expires=1767225600&amp;sig=…64hex…"</code></pre></div>
 <pre class="output"><code><span class="out">{"paid":true,"amount":"∀ 4.949990 XCR","invoice":"ORDER-1042"}</span></code></pre>
 <ul>
 <li>Pass the same signed checkout intent (<code>invoice</code>, <code>amount_bits</code>, <code>expires</code>, <code>sig</code>) on the public <code>--http</code> address so the price is verified even if the gateway restarted; on <code>--admin-http</code> (or <code>--wallet-http</code>) you can also pass <code>inv=ORDER-1042</code> for an invoice opened there.</li>
@@ -243,9 +321,9 @@ let link = invoice.to_uri(); // xcr:@coffee.xcr?price=15.00&amp;currency=EUR&amp
 <p>Start the gateway with <code>--webhook</code> and <code>--webhook-secret-file</code>, and it posts a notification each time it claims a payment:</p>
 <div class="code-block"><span class="code-title">HTTP</span><pre><code>POST /xcr HTTP/1.1
 Content-Type: application/json
-X-XCR-Signature: t=1798761600,v1=d3838c29200d79304f33b9bb8b769f482b5a8debff4ca528d273c845534de61e
+X-XCR-Signature: t=1798761600,v1=a628d0db0c11124b1abde0889e4e85df369f65056dd5c697afc167031252d979
 
-{"id":"evt_5f1c0a9e2b7d4c38a6e1f0b9d2c4e7a1","event":"payment.settled","timestamp":1798761600,"invoice":"ORDER-1001","expected_bits":4950000,"received_bits":4950000,"paid":true,"amount":"∀ 4.950000 XCR","bits":4950000,"one_time_address":"address:abc","memo":"ORDER-1001: Flat white"}</code></pre></div>
+{"id":"evt_5f1c0a9e2b7d4c38a6e1f0b9d2c4e7a1","event":"payment.settled","timestamp":1798761600,"invoice":"ORDER-1001","expected_bits":4950000000000,"received_bits":4950000000000,"paid":true,"amount":"∀ 4.950000000000 XCR","bits":4950000000000,"one_time_address":"address:abc","memo":"ORDER-1001: Flat white"}</code></pre></div>
 <p>The URL must be <code>https://</code>: a notification says which orders were paid, so it must not cross a network in plain text. <code>http://</code> is accepted only for a server on the same computer.</p>
 <p><code>v1</code> is the hex HMAC-SHA256 (the standard one, RFC 2104) of <code>t</code>, a full stop and the body exactly as received, with your webhook secret as the key. The test vector above was signed with the key <code>whsec_test</code> so you can check your verifier against it (a live gateway requires a secret of at least 16 characters). Your endpoint must do three things, in this order:</p>
 <ol>

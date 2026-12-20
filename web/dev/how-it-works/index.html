@@ -101,37 +101,83 @@
 <p class="lead">Five pictures of how Credits fits together. Each one links to the reference with the details.</p>
 
 <h2 id="accounts">Accounts and addresses</h2>
-<figure class="dgm">
+<figure class="dgm dgm-wide">
 <div class="dgm-art">
-<svg role="img" aria-labelledby="d1-t d1-d" viewBox="0 0 340 460">
-<title id="d1-t">Accounts and addresses</title>
-<desc id="d1-d">24 recovery words make a separate seed for each network. Each seed gives four things: the Pocket, a spending account at an address: address with a quantum-safe key and a daily limit; a receiving address, from which payers make a one-time address for each payment; the Safety Vault, whose withdrawals wait 24 hours and can be undone; and an @name.xcr handle people can pay.</desc>
-<defs><marker id="d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="d-soft" x="16" y="8" width="308" height="60" rx="12"/>
-<svg data-icon="key" class="d-icon" x="30" y="24" width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg>
-<text class="d-t" x="70" y="34">24 recovery words</text>
-<text class="d-s" x="70" y="54">Restore the wallet on every network</text>
-<line class="d-line" x1="170" y1="68" x2="170" y2="94" marker-end="url(#d1-a)"/>
-<rect class="d-box" x="16" y="96" width="308" height="60" rx="12"/>
-<text class="d-t" x="32" y="122">A separate seed for each network</text>
-<text class="d-s" x="32" y="142">Mainnet, practice and devnet keys differ</text>
-<line class="d-line" x1="36" y1="156" x2="36" y2="422"/>
-<line class="d-line" x1="36" y1="206" x2="54" y2="206" marker-end="url(#d1-a)"/>
-<rect class="d-box" x="56" y="176" width="268" height="60" rx="12"/>
-<text class="d-t" x="72" y="202">Pocket <tspan class="d-mono">address:…</tspan></text>
-<text class="d-s" x="72" y="222">Spends; quantum-safe key, daily limit</text>
-<line class="d-line" x1="36" y1="278" x2="54" y2="278" marker-end="url(#d1-a)"/>
-<rect class="d-box" x="56" y="248" width="268" height="60" rx="12"/>
-<text class="d-t" x="72" y="274">Receiving address</text>
-<text class="d-s" x="72" y="294">Each payment uses a one-time address</text>
-<line class="d-line" x1="36" y1="350" x2="54" y2="350" marker-end="url(#d1-a)"/>
-<rect class="d-box" x="56" y="320" width="268" height="60" rx="12"/>
-<text class="d-t" x="72" y="346">Safety Vault</text>
-<text class="d-s" x="72" y="366">Withdrawals wait 24 h; can be undone</text>
-<line class="d-line" x1="36" y1="422" x2="54" y2="422" marker-end="url(#d1-a)"/>
-<rect class="d-box" x="56" y="392" width="268" height="60" rx="12"/>
-<text class="d-t" x="72" y="418">Handle <tspan class="d-mono">@name.xcr</tspan></text>
-<text class="d-s" x="72" y="438">A readable name people can pay</text>
+<svg class="xd" role="img" aria-labelledby="d1-t d1-d" viewBox="0 0 780 314">
+<title id="d1-t">Deterministic key hierarchy and network isolation</title>
+<desc id="d1-d">One 24-word BIP-39 recovery phrase derives domain-separated seeds per network (Mainnet, Practice, Devnet) so transactions can never replay across networks. Each network seed derives four surfaces: the Pocket spending account with hybrid post-quantum keys and daily limits, a Private Receiving Address generating one-time stealth outputs, the 24-hour Safety Vault with WOTS+ guardian keys, and an optional @name.xcr handle.</desc>
+<defs>
+  <pattern id="dev1-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
+  <linearGradient id="dev1-brand" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
+  <marker id="dev1-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+  <marker id="dev1-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+</defs>
+<rect class="xd-bg" x="2" y="2" width="776" height="310" rx="14"/>
+<rect x="2" y="2" width="776" height="310" rx="14" fill="url(#dev1-grid)"/>
+
+<!-- Col 1: Master Phrase -->
+<rect class="xd-zone-warning" x="16" y="18" width="176" height="278" rx="12"/>
+<text class="xd-txt-warning" x="28" y="38">OFFLINE ROOT</text>
+<rect class="xd-node-hero" x="26" y="76" width="156" height="162" rx="12" fill="url(#dev1-brand)"/>
+<circle class="xd-badge-on" cx="104" cy="112" r="18"/>
+<path class="xd-ico-on" d="M98,113 V109 A6,6 0 0,1 110,109 V113 M96,113 H112 V123 H96 Z"/>
+<text class="xd-on xd-mid" x="104" y="152">24 Recovery Words</text>
+<text class="xd-on-sub xd-mid" x="104" y="170">Single master backup</text>
+<text class="xd-on-sub xd-mid" x="104" y="186">for every network</text>
+<rect class="xd-pill-on" x="42" y="200" width="124" height="22" rx="11"/>
+<text class="xd-on xd-mid" x="104" y="215">Zeroize in RAM</text>
+
+<!-- Connector 1 -> 2 -->
+<path class="xd-conn-primary" d="M182,157 H224" marker-end="url(#dev1-ap)"/>
+
+<!-- Col 2: Domain-Separated Network Seeds -->
+<rect class="xd-zone" x="230" y="18" width="178" height="278" rx="12"/>
+<text class="xd-zone-label" x="244" y="38">NETWORK ISOLATION</text>
+
+<rect class="xd-node-primary" x="242" y="54" width="154" height="70" rx="10"/>
+<text class="xd-kicker" x="254" y="74">MAINNET SEED</text>
+<text class="xd-mono-sm" x="254" y="92">xcr-mainnet-2027</text>
+<text class="xd-micro" x="254" y="110">Isolated key tree</text>
+
+<rect class="xd-node" x="242" y="136" width="154" height="66" rx="10"/>
+<text class="xd-title-sm" x="254" y="158">Practice Seed</text>
+<text class="xd-mono-sm" x="254" y="176">xcr-testnet-beta</text>
+<text class="xd-micro" x="254" y="192">Zero real-money risk</text>
+
+<rect class="xd-node-sunken" x="242" y="214" width="154" height="66" rx="10"/>
+<text class="xd-title-sm" x="254" y="236">Local Devnet</text>
+<text class="xd-mono-sm" x="254" y="254">127.0.0.1:9400</text>
+<text class="xd-micro" x="254" y="270">Cannot replay live</text>
+
+<!-- Orthogonal Fan-out to Col 3 -->
+<path class="xd-conn-primary" d="M396,89 H430 V58 H456" marker-end="url(#dev1-ap)"/>
+<path class="xd-conn-primary" d="M430,89 V124 H456" marker-end="url(#dev1-ap)"/>
+<path class="xd-conn-primary" d="M430,124 V190 H456" marker-end="url(#dev1-ap)"/>
+<path class="xd-conn-primary" d="M430,190 V256 H456" marker-end="url(#dev1-ap)"/>
+
+<!-- Col 3: Four Derived Surfaces -->
+<rect class="xd-zone-primary" x="454" y="18" width="310" height="278" rx="12"/>
+<text class="xd-zone-label-primary" x="468" y="38">DERIVED WALLET SURFACES</text>
+
+<rect class="xd-node" x="464" y="46" width="290" height="52" rx="10"/>
+<rect class="xd-rail-primary" x="464" y="46" width="4.5" height="52" rx="2.25"/>
+<text class="xd-title-sm" x="478" y="67">Pocket  <tspan class="xd-mono-sm">address:…</tspan></text>
+<text class="xd-sub" x="478" y="85">Hybrid Schnorr + ML-DSA-65 · Daily spend limit</text>
+
+<rect class="xd-node" x="464" y="108" width="290" height="52" rx="10"/>
+<rect class="xd-rail-success" x="464" y="108" width="4.5" height="52" rx="2.25"/>
+<text class="xd-title-sm" x="478" y="129">Receiving  <tspan class="xd-mono-sm">address/private:…</tspan></text>
+<text class="xd-sub" x="478" y="147">X25519 + ML-KEM-768 one-time stealth outputs</text>
+
+<rect class="xd-node" x="464" y="170" width="290" height="52" rx="10"/>
+<rect class="xd-rail-warning" x="464" y="170" width="4.5" height="52" rx="2.25"/>
+<text class="xd-title-sm" x="478" y="191">Safety Vault  <tspan class="xd-mono-sm">WOTS+ Guardian</tspan></text>
+<text class="xd-sub" x="478" y="209">24h withdrawal timelock · Cancellable anytime</text>
+
+<rect class="xd-node" x="464" y="232" width="290" height="52" rx="10"/>
+<rect class="xd-rail-muted" x="464" y="232" width="4.5" height="52" rx="2.25"/>
+<text class="xd-title-sm" x="478" y="253">Handle  <tspan class="xd-mono-sm">@name.xcr</tspan></text>
+<text class="xd-sub" x="478" y="271">Human-readable name bound to public or private</text>
 </svg>
 </div>
 <figcaption>
@@ -141,39 +187,94 @@
 </figure>
 
 <h2 id="payment">A payment's path to finality</h2>
-<figure class="dgm">
+<figure class="dgm dgm-wide">
 <div class="dgm-art">
-<svg role="img" aria-labelledby="d2-t d2-d" viewBox="0 0 340 500">
-<title id="d2-t">A payment's path to finality</title>
-<desc id="d2-d">Five steps. 1, your wallet signs a transfer with a range proof. 2, a node passes it to this epoch's node committee. 3, nodes check the signature, the daily limit, the fee and that the nonce is unused, then vote. 4, with votes from two thirds of the committee's weight the payment is final, in about 150 to 250 milliseconds. 5, the recipient's wallet spots the payment by its view tag and claims it; the claim is confirmed at the next epoch seal. Fees go 70 percent to the epoch's nodes, 15 percent to a reserve and 15 percent are burned.</desc>
-<defs><marker id="d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="d-box" x="16" y="8" width="308" height="60" rx="12"/>
-<circle class="d-num" cx="42" cy="38" r="14"/><text class="d-num-t" x="42" y="43">1</text>
-<text class="d-t" x="68" y="34">Your wallet signs</text>
-<text class="d-s" x="68" y="54">A transfer plus a range proof</text>
-<line class="d-line" x1="170" y1="68" x2="170" y2="92" marker-end="url(#d2-a)"/>
-<rect class="d-box" x="16" y="94" width="308" height="60" rx="12"/>
-<circle class="d-num" cx="42" cy="124" r="14"/><text class="d-num-t" x="42" y="129">2</text>
-<text class="d-t" x="68" y="120">A node passes it on</text>
-<text class="d-s" x="68" y="140">To this epoch's node committee</text>
-<line class="d-line" x1="170" y1="154" x2="170" y2="178" marker-end="url(#d2-a)"/>
-<rect class="d-box" x="16" y="180" width="308" height="60" rx="12"/>
-<circle class="d-num" cx="42" cy="210" r="14"/><text class="d-num-t" x="42" y="215">3</text>
-<text class="d-t" x="68" y="206">Nodes check and vote</text>
-<text class="d-s" x="68" y="226">Signature, limit, fee; nonce unused</text>
-<line class="d-line" x1="170" y1="240" x2="170" y2="264" marker-end="url(#d2-a)"/>
-<rect class="d-ok" x="16" y="266" width="308" height="60" rx="12"/>
-<svg data-icon="seal-check" class="d-icon" x="28" y="282" width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>
-<text class="d-t" x="68" y="292">Final in about 150–250 ms</text>
-<text class="d-s" x="68" y="312">Votes from 2/3 of the committee's weight</text>
-<line class="d-line" x1="170" y1="326" x2="170" y2="350" marker-end="url(#d2-a)"/>
-<rect class="d-box" x="16" y="352" width="308" height="60" rx="12"/>
-<circle class="d-num" cx="42" cy="382" r="14"/><text class="d-num-t" x="42" y="387">5</text>
-<text class="d-t" x="68" y="378">The recipient claims it</text>
-<text class="d-s" x="68" y="398">Their wallet spots it by a view tag</text>
-<rect class="d-dash" x="16" y="432" width="308" height="60" rx="12"/>
-<text class="d-label d-mid" x="170" y="458">Fees: 70% to the epoch's nodes,</text>
-<text class="d-label d-mid" x="170" y="478">15% to a reserve, 15% burned</text>
+<svg class="xd" role="img" aria-labelledby="d2-t d2-d" viewBox="0 0 780 286">
+<title id="d2-t">A payment's five-stage path to sub-second finality</title>
+<desc id="d2-d">Five horizontal stages. 1, your wallet signs a hybrid transfer with a range proof. 2, a peer node relays it to this epoch's committee. 3, up to 21 committee nodes verify signature, daily limit, fee, and nonce, then vote. 4, votes from over two thirds of committee weight produce an irreversible finality certificate in roughly 150 to 250 milliseconds. 5, the recipient detects the payment via its view tag and claims it at the next 60-second epoch seal. Fees split 70 percent to workers, 15 percent reserve, 15 percent burned.</desc>
+<defs>
+  <pattern id="dev2-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
+  <linearGradient id="dev2-brand" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
+  <marker id="dev2-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+  <marker id="dev2-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+  <marker id="dev2-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+</defs>
+<rect class="xd-bg" x="2" y="2" width="776" height="282" rx="14"/>
+<rect x="2" y="2" width="776" height="282" rx="14" fill="url(#dev2-grid)"/>
+
+<!-- Stage 1 -->
+<rect class="xd-node" x="16" y="22" width="132" height="162" rx="12"/>
+<circle class="xd-badge-solid" cx="38" cy="44" r="11"/><text class="xd-num" x="38" y="48">1</text>
+<text class="xd-kicker" x="56" y="48">SIGN</text>
+<text class="xd-title-sm" x="28" y="76">Wallet Signs</text>
+<text class="xd-sub" x="28" y="96">Hybrid PQ sig</text>
+<text class="xd-sub" x="28" y="112">+ range proof</text>
+<rect class="xd-node-sunken" x="28" y="132" width="108" height="36" rx="7"/>
+<text class="xd-micro xd-mid" x="82" y="148">Owned nonce or</text>
+<text class="xd-micro xd-mid" x="82" y="162">ZK nullifier</text>
+
+<path class="xd-conn-primary" d="M148,103 H166" marker-end="url(#dev2-ap)"/>
+
+<!-- Stage 2 -->
+<rect class="xd-node" x="172" y="22" width="128" height="162" rx="12"/>
+<circle class="xd-badge-solid" cx="194" cy="44" r="11"/><text class="xd-num" x="194" y="48">2</text>
+<text class="xd-kicker" x="212" y="48">RELAY</text>
+<text class="xd-title-sm" x="184" y="76">Node Forward</text>
+<text class="xd-sub" x="184" y="96">UDP RPC to</text>
+<text class="xd-sub" x="184" y="112">active epoch</text>
+<text class="xd-sub" x="184" y="128">committee</text>
+<rect class="xd-node-sunken" x="184" y="142" width="104" height="26" rx="7"/>
+<text class="xd-mono-sm xd-mid" x="236" y="159">xcr-p2p</text>
+
+<path class="xd-conn-primary" d="M300,103 H318" marker-end="url(#dev2-ap)"/>
+
+<!-- Stage 3 -->
+<rect class="xd-node-primary" x="324" y="22" width="136" height="162" rx="12"/>
+<circle class="xd-badge-solid" cx="346" cy="44" r="11"/><text class="xd-num" x="346" y="48">3</text>
+<text class="xd-kicker" x="364" y="48">VOTE</text>
+<text class="xd-title-sm" x="336" y="76">Check &amp; Lock</text>
+<text class="xd-sub" x="336" y="96">• Hybrid sig valid</text>
+<text class="xd-sub" x="336" y="112">• Fee &amp; daily limit</text>
+<text class="xd-sub" x="336" y="128">• Lock nonce</text>
+<rect class="xd-pill-primary" x="336" y="142" width="112" height="26" rx="13"/>
+<text class="xd-txt-primary xd-mid" x="392" y="159">≤ 21 committee</text>
+
+<path class="xd-conn-success" d="M460,103 H478" marker-end="url(#dev2-as)"/>
+
+<!-- Stage 4: Finality Hero -->
+<rect class="xd-node-hero" x="484" y="22" width="142" height="162" rx="12" fill="url(#dev2-brand)"/>
+<circle class="xd-badge-on" cx="506" cy="44" r="11"/><text class="xd-num-ok" x="506" y="48">4</text>
+<text class="xd-on-sub" x="524" y="48">FINAL</text>
+<text class="xd-on" x="496" y="78">150–250 ms</text>
+<text class="xd-on-sub" x="496" y="98">Votes ≥ 2W/3 + 1</text>
+<text class="xd-on-sub" x="496" y="114">committee weight</text>
+<rect class="xd-pill-on" x="496" y="136" width="118" height="32" rx="10"/>
+<text class="xd-on xd-mid" x="555" y="156">FastPayReceipt</text>
+
+<path class="xd-conn-dash" d="M626,103 H644" marker-end="url(#dev2-am)"/>
+
+<!-- Stage 5 -->
+<rect class="xd-node" x="650" y="22" width="114" height="162" rx="12"/>
+<circle class="xd-badge-solid" cx="672" cy="44" r="11"/><text class="xd-num" x="672" y="48">5</text>
+<text class="xd-kicker" x="690" y="48">CLAIM</text>
+<text class="xd-title-sm" x="662" y="76">Recipient</text>
+<text class="xd-sub" x="662" y="96">Spots payment</text>
+<text class="xd-sub" x="662" y="112">by view tag</text>
+<rect class="xd-node-sunken" x="662" y="132" width="90" height="36" rx="7"/>
+<text class="xd-micro xd-mid" x="707" y="148">Epoch seal</text>
+<text class="xd-micro xd-mid" x="707" y="162">(≤ 60 s)</text>
+
+<!-- Bottom Fee Distribution Bar -->
+<rect class="xd-zone" x="16" y="200" width="748" height="66" rx="10"/>
+<text class="xd-zone-label" x="30" y="220">FEE ALLOCATION PER PAID TRANSACTION (FIRST 3 TRANSFERS / DAY FREE WITH ≥ 1 XCR)</text>
+<g transform="translate(30, 230)">
+  <rect class="xd-bar-workers" x="0" y="0" width="504" height="24" rx="6"/>
+  <text class="xd-on xd-mid" x="252" y="16">70% · Epoch Compute Nodes</text>
+  <rect class="xd-bar-reserve" x="508" y="0" width="106" height="24" rx="6"/>
+  <text class="xd-on xd-mid" x="561" y="16">15% Reserve</text>
+  <rect class="xd-bar-burn" x="618" y="0" width="102" height="24" rx="6"/>
+  <text class="xd-on xd-mid" x="669" y="16">15% Burn</text>
+</g>
 </svg>
 </div>
 <figcaption>
@@ -183,34 +284,74 @@
 </figure>
 
 <h2 id="contracts">Contracts</h2>
-<figure class="dgm">
+<figure class="dgm dgm-wide">
 <div class="dgm-art">
-<svg role="img" aria-labelledby="d3-t d3-d" viewBox="0 0 340 352">
-<title id="d3-t">How a contract works</title>
-<desc id="d3-d">You lock money in a contract, and the network's rules hold it, not a person. If its condition is met before the deadline, by a secret, a signature or a goal, it pays out to whoever met it. If not, it goes back to the sender after the deadline. Examples: held payments, checks, swap locks, group pledges, channels and scripts.</desc>
-<defs><marker id="d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="d-box" x="16" y="8" width="308" height="60" rx="12"/>
-<svg data-icon="lock-key" class="d-icon" x="28" y="24" width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>
-<text class="d-t" x="68" y="34">You lock money in a contract</text>
-<text class="d-s" x="68" y="54">The network's rules hold it, not a person</text>
-<line class="d-line" x1="170" y1="68" x2="170" y2="92" marker-end="url(#d3-a)"/>
-<rect class="d-soft" x="16" y="94" width="308" height="60" rx="12"/>
-<text class="d-t" x="32" y="120">Condition met before the deadline?</text>
-<text class="d-s" x="32" y="140">A secret, a signature, or a goal reached</text>
-<line class="d-line" x1="92" y1="154" x2="92" y2="190" marker-end="url(#d3-a)"/>
-<line class="d-line" x1="248" y1="154" x2="248" y2="190" marker-end="url(#d3-a)"/>
-<text class="d-label" x="100" y="178">Yes</text>
-<text class="d-label" x="256" y="178">No</text>
-<rect class="d-ok" x="16" y="192" width="150" height="80" rx="12"/>
-<text class="d-t" x="30" y="218">Paid out</text>
-<text class="d-s" x="30" y="240">To whoever met</text>
-<text class="d-s" x="30" y="258">the condition</text>
-<rect class="d-box" x="174" y="192" width="150" height="80" rx="12"/>
-<text class="d-t" x="188" y="218">Back to sender</text>
-<text class="d-s" x="188" y="240">Once the deadline</text>
-<text class="d-s" x="188" y="258">has passed</text>
-<text class="d-label d-mid" x="170" y="306">Held payments · checks · swap locks</text>
-<text class="d-label d-mid" x="170" y="328">group pledges · channels · scripts</text>
+<svg class="xd" role="img" aria-labelledby="d3-t d3-d" viewBox="0 0 780 282">
+<title id="d3-t">Deterministic protocol-enforced contract escrow</title>
+<desc id="d3-d">A sender locks funds inside a built-in deterministic contract enforced by protocol rules with no human custodian. If the release condition (preimage secret, signature, or pledge goal) is met before the deadline, funds atomically pay out to the beneficiary. If the deadline expires unmet, funds return automatically to the sender.</desc>
+<defs>
+  <pattern id="dev3-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
+  <marker id="dev3-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+  <marker id="dev3-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+  <marker id="dev3-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+</defs>
+<rect class="xd-bg" x="2" y="2" width="776" height="278" rx="14"/>
+<rect x="2" y="2" width="776" height="278" rx="14" fill="url(#dev3-grid)"/>
+
+<!-- Step 1: Lock -->
+<rect class="xd-node" x="18" y="44" width="184" height="148" rx="12"/>
+<rect class="xd-rail-primary" x="18" y="44" width="184" height="4" rx="2"/>
+<rect class="xd-badge" x="32" y="60" width="32" height="32" rx="8"/>
+<path class="xd-ico" d="M42,76 V72 A6,6 0 0,1 54,72 V76 M40,76 H56 V86 H40 Z"/>
+<text class="xd-kicker" x="74" y="72">1. ESCROW</text>
+<text class="xd-title-sm" x="74" y="88">Lock Funds</text>
+<text class="xd-sub" x="32" y="114">Held strictly by network</text>
+<text class="xd-sub" x="32" y="130">consensus rules — never</text>
+<text class="xd-sub" x="32" y="146">by a human intermediary.</text>
+<text class="xd-micro" x="32" y="176">Bounded CredScript / built-in</text>
+
+<path class="xd-conn-primary" d="M202,118 H252" marker-end="url(#dev3-ap)"/>
+
+<!-- Step 2: Condition Evaluation -->
+<rect class="xd-node-primary" x="258" y="44" width="212" height="148" rx="12"/>
+<text class="xd-kicker" x="274" y="68">2. DETERMINISTIC CHECK</text>
+<text class="xd-title" x="274" y="90">Condition Met Before</text>
+<text class="xd-title" x="274" y="108">Deadline Epoch?</text>
+<line class="xd-divider" x1="274" y1="122" x2="454" y2="122"/>
+<text class="xd-sub" x="274" y="142">• Hash preimage (HTLC / swap)</text>
+<text class="xd-sub" x="274" y="159">• Threshold signature / deed</text>
+<text class="xd-sub" x="274" y="176">• Pledge goal or milestone</text>
+
+<!-- Two Outcome Branches -->
+<path class="xd-conn-success" d="M470,96 H510 C524,96 524,68 538,68 H554" marker-end="url(#dev3-as)"/>
+<rect class="xd-pill-success" x="486" y="48" width="54" height="20" rx="10"/>
+<text class="xd-txt-success xd-mid" x="513" y="62">Met</text>
+
+<path class="xd-conn-dash" d="M470,140 H510 C524,140 524,166 538,166 H554" marker-end="url(#dev3-am)"/>
+<rect class="xd-pill" x="480" y="172" width="66" height="20" rx="10"/>
+<text class="xd-micro xd-mid" x="513" y="186">Expired</text>
+
+<!-- Outcome 1: Paid Out -->
+<rect class="xd-node-success" x="560" y="24" width="202" height="84" rx="12"/>
+<text class="xd-txt-success" x="576" y="48">ATOMIC PAYOUT</text>
+<text class="xd-title" x="576" y="68">Released to Payee</text>
+<text class="xd-sub" x="576" y="88">Instant settlement at seal</text>
+
+<!-- Outcome 2: Refunded -->
+<rect class="xd-node" x="560" y="124" width="202" height="84" rx="12"/>
+<text class="xd-micro" x="576" y="148">AUTO-REFUND</text>
+<text class="xd-title" x="576" y="168">Returned to Sender</text>
+<text class="xd-sub" x="576" y="188">Zero funds can ever lock up</text>
+
+<!-- Bottom Built-In Contract Strip -->
+<rect class="xd-zone" x="18" y="220" width="744" height="44" rx="10"/>
+<text class="xd-zone-label" x="32" y="246">BUILT-IN KINDS:</text>
+<rect class="xd-pill" x="136" y="231" width="98" height="22" rx="11"/><text class="xd-micro xd-mid" x="185" y="246">Held Payments</text>
+<rect class="xd-pill" x="242" y="231" width="90" height="22" rx="11"/><text class="xd-micro xd-mid" x="287" y="246">Cash Cheques</text>
+<rect class="xd-pill" x="340" y="231" width="102" height="22" rx="11"/><text class="xd-micro xd-mid" x="391" y="246">BTC/LTC HTLC</text>
+<rect class="xd-pill" x="450" y="231" width="96" height="22" rx="11"/><text class="xd-micro xd-mid" x="498" y="246">Group Pledges</text>
+<rect class="xd-pill" x="554" y="231" width="98" height="22" rx="11"/><text class="xd-micro xd-mid" x="603" y="246">Pay Channels</text>
+<rect class="xd-pill" x="660" y="231" width="88" height="22" rx="11"/><text class="xd-micro xd-mid" x="704" y="246">CredScript</text>
 </svg>
 </div>
 <figcaption>
@@ -220,36 +361,86 @@
 </figure>
 
 <h2 id="gateway">The gateway and RPC</h2>
-<figure class="dgm">
+<figure class="dgm dgm-wide">
 <div class="dgm-art">
-<svg role="img" aria-labelledby="d4-t d4-d" viewBox="0 0 340 364">
-<title id="d4-t">How the gateway, a node and the network connect</title>
-<desc id="d4-d">Your website or server talks to xcr-gateway over HTTP and JSON-RPC. The gateway holds your shop's wallet and serves pay buttons and webhooks. It talks to a Credits node (xcr-console) over the node's UDP RPC. The node keeps the ledger and is part of the Credits network, where nodes vote and payments become final. A customer's wallet pays your payment link straight to the network; the gateway sees the payment arrive.</desc>
-<defs><marker id="d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="d-box" x="16" y="8" width="196" height="60" rx="12"/>
-<text class="d-t" x="30" y="34">Your site or server</text>
-<text class="d-s" x="30" y="54">HTTP and JSON-RPC</text>
-<line class="d-line" x1="114" y1="68" x2="114" y2="92" marker-end="url(#d4-a)"/>
-<rect class="d-soft" x="16" y="94" width="196" height="80" rx="12"/>
-<text class="d-t" x="30" y="120"><tspan class="d-mono">xcr-gateway</tspan></text>
-<text class="d-s" x="30" y="142">Holds your shop wallet;</text>
-<text class="d-s" x="30" y="160">pay buttons, webhooks</text>
-<line class="d-line" x1="114" y1="174" x2="114" y2="198" marker-end="url(#d4-a)"/>
-<text class="d-label" x="122" y="192">UDP RPC</text>
-<rect class="d-box" x="16" y="200" width="196" height="60" rx="12"/>
-<text class="d-t" x="30" y="226"><tspan class="d-mono">xcr-console</tspan></text>
-<text class="d-s" x="30" y="246">Keeps the ledger</text>
-<line class="d-line" x1="114" y1="260" x2="114" y2="284" marker-end="url(#d4-a)"/>
-<rect class="d-solid" x="16" y="286" width="308" height="70" rx="12"/>
-<text class="d-t-on" x="30" y="314">Credits network</text>
-<text class="d-s-on" x="30" y="336">Nodes vote; payments are final</text>
-<rect class="d-box" x="226" y="8" width="98" height="80" rx="12"/>
-<svg data-icon="wallet" class="d-icon" x="240" y="20" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216,64H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,56V184a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,128H56a8,8,0,0,1-8-8V78.63A23.84,23.84,0,0,0,56,80H216Zm-48-60a12,12,0,1,1,12,12A12,12,0,0,1,168,132Z"/></svg>
-<text class="d-t" x="240" y="64">Customer</text>
-<text class="d-s" x="240" y="80">wallet</text>
-<line class="d-line" x1="275" y1="88" x2="275" y2="284" marker-end="url(#d4-a)"/>
-<text class="d-label" x="283" y="186">pays</text>
-<text class="d-label" x="283" y="202">the link</text>
+<svg class="xd" role="img" aria-labelledby="d4-t d4-d" viewBox="0 0 780 314">
+<title id="d4-t">Merchant backend, xcr-gateway, xcr-console node, and direct customer payment topology</title>
+<desc id="d4-d">Inside your infrastructure trust boundary, your storefront server talks to xcr-gateway over loopback HTTP and JSON-RPC, receiving signed webhooks. xcr-gateway talks to your xcr-console node over UDP RPC. Outside your boundary, the customer wallet scans your xcr: link and pays directly to the Credits network; your gateway detects the arrival via view tags without ever holding customer funds in transit.</desc>
+<defs>
+  <pattern id="dev4-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
+  <linearGradient id="dev4-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
+  <marker id="dev4-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+  <marker id="dev4-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+</defs>
+<rect class="xd-bg" x="2" y="2" width="776" height="310" rx="14"/>
+<rect x="2" y="2" width="776" height="310" rx="14" fill="url(#dev4-grid)"/>
+
+<!-- Top Trust Zone: Merchant Infrastructure -->
+<rect class="xd-zone-primary" x="16" y="16" width="532" height="164" rx="12"/>
+<text class="xd-zone-label-primary" x="30" y="36">YOUR INFRASTRUCTURE · SELF-HOSTED TRUST BOUNDARY</text>
+
+<rect class="xd-node" x="28" y="50" width="144" height="114" rx="10"/>
+<text class="xd-kicker" x="40" y="70">STOREFRONT</text>
+<text class="xd-title-sm" x="40" y="88">Your Backend</text>
+<text class="xd-sub" x="40" y="108">Creates checkout</text>
+<text class="xd-sub" x="40" y="124">Verifies webhook</text>
+<rect class="xd-node-sunken" x="40" y="134" width="120" height="22" rx="6"/>
+<text class="xd-mono-sm xd-mid" x="100" y="149">HMAC-SHA256</text>
+
+<path class="xd-conn-primary" d="M172,90 H208" marker-end="url(#dev4-ap)"/>
+<path class="xd-conn-success" d="M212,126 H176" marker-end="url(#dev4-as)"/>
+<rect class="xd-pill" x="166" y="64" width="50" height="18" rx="9"/><text class="xd-micro xd-mid" x="191" y="77">HTTP</text>
+<rect class="xd-pill-success" x="160" y="134" width="62" height="18" rx="9"/><text class="xd-txt-success xd-mid" x="191" y="147">Webhook</text>
+
+<rect class="xd-node-primary" x="214" y="50" width="154" height="114" rx="10"/>
+<text class="xd-kicker" x="226" y="70">SHOP SERVER</text>
+<text class="xd-mono" x="226" y="88">xcr-gateway</text>
+<text class="xd-sub" x="226" y="108">Shop wallet, pay</text>
+<text class="xd-sub" x="226" y="124">buttons &amp; QR API</text>
+<rect class="xd-node-sunken" x="226" y="134" width="130" height="22" rx="6"/>
+<text class="xd-mono-sm xd-mid" x="291" y="149">127.0.0.1 admin</text>
+
+<path class="xd-conn-primary" d="M368,107 H402" marker-end="url(#dev4-ap)"/>
+<rect class="xd-pill" x="364" y="78" width="44" height="18" rx="9"/><text class="xd-micro xd-mid" x="386" y="91">UDP</text>
+
+<rect class="xd-node" x="408" y="50" width="126" height="114" rx="10"/>
+<text class="xd-kicker" x="420" y="70">FULL NODE</text>
+<text class="xd-mono" x="420" y="88">xcr-console</text>
+<text class="xd-sub" x="420" y="108">WAL ledger &amp;</text>
+<text class="xd-sub" x="420" y="124">peer sync</text>
+<rect class="xd-node-sunken" x="420" y="134" width="102" height="22" rx="6"/>
+<text class="xd-mono-sm xd-mid" x="471" y="149">UDP :9500</text>
+
+<!-- Right Hub: Credits Network -->
+<path class="xd-conn-primary" d="M534,107 H582" marker-end="url(#dev4-ap)"/>
+<rect class="xd-node-hero" x="588" y="34" width="174" height="244" rx="14" fill="url(#dev4-brand)"/>
+<circle class="xd-badge-on" cx="675" cy="96" r="22"/>
+<path class="xd-ico-on" d="M675,82 L687,87 V96 C687,104 681,108 675,111 C669,108 663,104 663,96 V87 Z"/>
+<text class="xd-on-lg xd-mid" x="675" y="142">Credits Network</text>
+<text class="xd-on-sub xd-mid" x="675" y="162">Committee votes &amp;</text>
+<text class="xd-on-sub xd-mid" x="675" y="178">finalizes payment</text>
+<line class="xd-divider-on" x1="606" y1="196" x2="744" y2="196"/>
+<rect class="xd-pill-on" x="608" y="212" width="134" height="24" rx="12"/>
+<text class="xd-on xd-mid" x="675" y="228">Direct Settlement</text>
+<text class="xd-on-sub xd-mid" x="675" y="256">Zero middlemen</text>
+
+<!-- Bottom Lane: Customer Wallet Direct Pay -->
+<rect class="xd-zone-success" x="16" y="196" width="532" height="98" rx="12"/>
+<text class="xd-zone-label-success" x="30" y="216">CUSTOMER DEVICE · DIRECT PEER-TO-NETWORK PAYMENT</text>
+
+<rect class="xd-node" x="28" y="228" width="218" height="54" rx="10"/>
+<text class="xd-title-sm" x="42" y="250">Customer Wallet</text>
+<text class="xd-sub" x="42" y="268">Scans xcr: link or QR from shop</text>
+
+<!-- Gateway sends xcr: link down to customer -->
+<path class="xd-conn-dash-primary" d="M291,164 V212 H136 V224" marker-end="url(#dev4-ap)"/>
+<rect class="xd-pill-primary" x="180" y="200" width="94" height="20" rx="10"/>
+<text class="xd-txt-primary xd-mid" x="227" y="214">xcr: QR / URI</text>
+
+<!-- Customer pays directly to Credits network -->
+<path class="xd-conn-success" d="M246,255 H582" marker-end="url(#dev4-as)"/>
+<rect class="xd-pill-success" x="328" y="243" width="186" height="24" rx="12"/>
+<text class="xd-txt-success xd-mid" x="421" y="259">Pays network directly (~0.2 s)</text>
 </svg>
 </div>
 <figcaption>
@@ -259,39 +450,72 @@
 </figure>
 
 <h2 id="upgrades">How upgrades start</h2>
-<figure class="dgm">
+<figure class="dgm dgm-wide">
 <div class="dgm-art">
-<svg role="img" aria-labelledby="d5-t d5-d" viewBox="0 0 340 556">
-<title id="d5-t">How a rule change becomes active</title>
-<desc id="d5-d">Six steps. A release defines the change, with its signal bit and earliest epoch. Operators install it; nothing changes on install. Nodes signal for it with a bit in their compute shares. If 85 percent of compute signals for 30 days, it locks in; otherwise it doesn't. After lock-in there are 30 days of grace for everyone to upgrade. Then it is active from a set epoch, and old software refuses newer data rather than misreading it. Separately, fixes for consensus bugs start at a fixed epoch announced in advance.</desc>
-<line class="d-line" x1="32" y1="36" x2="32" y2="436"/>
-<circle class="d-dot" cx="32" cy="36" r="8"/>
-<rect class="d-box" x="56" y="8" width="268" height="56" rx="12"/>
-<text class="d-t" x="72" y="32">A release defines the change</text>
-<text class="d-s" x="72" y="51">With its signal bit and earliest epoch</text>
-<circle class="d-dot" cx="32" cy="116" r="8"/>
-<rect class="d-box" x="56" y="88" width="268" height="56" rx="12"/>
-<text class="d-t" x="72" y="112">Operators install it</text>
-<text class="d-s" x="72" y="131">Nothing changes on install</text>
-<circle class="d-dot" cx="32" cy="196" r="8"/>
-<rect class="d-box" x="56" y="168" width="268" height="56" rx="12"/>
-<text class="d-t" x="72" y="192">Nodes signal for it</text>
-<text class="d-s" x="72" y="211">A bit in their compute shares</text>
-<circle class="d-dot" cx="32" cy="276" r="8"/>
-<rect class="d-soft" x="56" y="248" width="268" height="56" rx="12"/>
-<text class="d-t" x="72" y="272">85% of compute for 30 days</text>
-<text class="d-s" x="72" y="291">Otherwise it doesn't lock in</text>
-<circle class="d-dot" cx="32" cy="356" r="8"/>
-<rect class="d-box" x="56" y="328" width="268" height="56" rx="12"/>
-<text class="d-t" x="72" y="352">Locked in: 30 days' grace</text>
-<text class="d-s" x="72" y="371">Time for everyone to upgrade</text>
-<circle class="d-dot-ok" cx="32" cy="436" r="8"/>
-<rect class="d-ok" x="56" y="408" width="268" height="56" rx="12"/>
-<text class="d-t" x="72" y="432">Active from a set epoch</text>
-<text class="d-s" x="72" y="451">Old software refuses, never misreads</text>
-<rect class="d-dash" x="16" y="488" width="308" height="60" rx="12"/>
-<text class="d-label" x="32" y="513">Consensus-bug fixes only: a fixed</text>
-<text class="d-label" x="32" y="533">epoch, announced in advance</text>
+<svg class="xd" role="img" aria-labelledby="d5-t d5-d" viewBox="0 0 780 282">
+<title id="d5-t">Six-step protocol upgrade activation state machine</title>
+<desc id="d5-d">Six sequential stages. 1, a signed release defines the rule change, signal bit, and earliest epoch. 2, operators voluntarily install it with zero immediate rule change. 3, nodes signal support via a bit in compute shares. 4, reaching 85 percent of compute over 30 days locks it in, otherwise it expires. 5, 30 days of mandatory grace give all remaining operators time to upgrade. 6, the new rule activates at one synchronized epoch while un-upgraded nodes fail closed rather than misread. Consensus bug fixes alone may use a fixed pre-announced epoch.</desc>
+<defs>
+  <pattern id="dev5-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
+  <linearGradient id="dev5-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
+  <marker id="dev5-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+  <marker id="dev5-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+</defs>
+<rect class="xd-bg" x="2" y="2" width="776" height="278" rx="14"/>
+<rect x="2" y="2" width="776" height="278" rx="14" fill="url(#dev5-grid)"/>
+
+<!-- Row 1: Steps 1 -> 2 -> 3 -->
+<rect class="xd-node" x="18" y="20" width="222" height="84" rx="12"/>
+<circle class="xd-badge-solid" cx="40" cy="44" r="11"/><text class="xd-num" x="40" y="48">1</text>
+<text class="xd-title-sm" x="58" y="48">Release Published</text>
+<text class="xd-sub" x="30" y="72">Defines change, signal bit,</text>
+<text class="xd-sub" x="30" y="88">and earliest activation epoch.</text>
+
+<path class="xd-conn-primary" d="M240,62 H274" marker-end="url(#dev5-ap)"/>
+
+<rect class="xd-node" x="280" y="20" width="222" height="84" rx="12"/>
+<circle class="xd-badge-solid" cx="302" cy="44" r="11"/><text class="xd-num" x="302" y="48">2</text>
+<text class="xd-title-sm" x="320" y="48">Operators Install</text>
+<text class="xd-sub" x="292" y="72">Voluntary node rollout.</text>
+<text class="xd-sub" x="292" y="88">Zero rule changes on install.</text>
+
+<path class="xd-conn-primary" d="M502,62 H536" marker-end="url(#dev5-ap)"/>
+
+<rect class="xd-node" x="542" y="20" width="220" height="84" rx="12"/>
+<circle class="xd-badge-solid" cx="564" cy="44" r="11"/><text class="xd-num" x="564" y="48">3</text>
+<text class="xd-title-sm" x="582" y="48">Compute Signalling</text>
+<text class="xd-sub" x="554" y="72">Nodes set signal bit inside</text>
+<text class="xd-sub" x="554" y="88">their PoNC work shares.</text>
+
+<!-- Snake Turn 3 -> 4 -->
+<path class="xd-conn-primary" d="M652,104 V118 H129 V128" marker-end="url(#dev5-ap)"/>
+
+<!-- Row 2: Steps 4 -> 5 -> 6 -->
+<rect class="xd-node-primary" x="18" y="134" width="222" height="84" rx="12"/>
+<circle class="xd-badge-solid" cx="40" cy="158" r="11"/><text class="xd-num" x="40" y="162">4</text>
+<text class="xd-title-sm" x="58" y="162">85% / 30-Day Lock-In</text>
+<text class="xd-sub" x="30" y="186">Tallied at every epoch seal.</text>
+<text class="xd-txt-primary" x="30" y="204">Below 85% = dropped cleanly</text>
+
+<path class="xd-conn-primary" d="M240,176 H274" marker-end="url(#dev5-ap)"/>
+
+<rect class="xd-node" x="280" y="134" width="222" height="84" rx="12"/>
+<circle class="xd-badge-solid" cx="302" cy="158" r="11"/><text class="xd-num" x="302" y="162">5</text>
+<text class="xd-title-sm" x="320" y="162">30-Day Grace Period</text>
+<text class="xd-sub" x="292" y="186">Locked in; rules unchanged</text>
+<text class="xd-sub" x="292" y="202">while remaining nodes upgrade.</text>
+
+<path class="xd-conn-success" d="M502,176 H536" marker-end="url(#dev5-as)"/>
+
+<rect class="xd-node-hero" x="542" y="134" width="220" height="84" rx="12" fill="url(#dev5-brand)"/>
+<circle class="xd-badge-on" cx="564" cy="158" r="11"/><text class="xd-num-ok" x="564" y="162">6</text>
+<text class="xd-on" x="582" y="162">Synchronized Active</text>
+<text class="xd-on-sub" x="554" y="186">Starts at exact set epoch.</text>
+<text class="xd-on-sub" x="554" y="202">Old builds fail closed safely.</text>
+
+<!-- Bottom Callout Strip -->
+<rect class="xd-zone-warning" x="18" y="232" width="744" height="32" rx="8"/>
+<text class="xd-txt-warning xd-mid" x="390" y="252">Consensus-bug fixes only: fixed pre-announced epoch · Emission, 0 premine &amp; no-freeze rules are immutable</text>
 </svg>
 </div>
 <figcaption>

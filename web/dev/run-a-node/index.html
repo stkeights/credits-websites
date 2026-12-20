@@ -105,6 +105,115 @@
 <p>For live network status and release checksums, see <a href="https://xcr-credits.net/">xcr-credits.net</a>.</p>
 
 <h2 id="requirements">What you need</h2>
+<figure class="xd-figure">
+  <div class="xd-figure-head">
+    <p class="xd-figure-title">Credits Node Internals &amp; 5-Gate Verified Self-Update</p>
+    <span class="xd-figure-tag">xcr-console peer</span>
+  </div>
+  <svg class="xd" viewBox="0 0 780 338" role="img" aria-labelledby="rn-arch-t rn-arch-d">
+    <title id="rn-arch-t">Credits node runtime architecture and five-gate self-update verification pipeline</title>
+    <desc id="rn-arch-d">Top section shows a Credits node's internal modules: UDP P2P and sharded DHT discovery on port 9500, durable WAL ledger store, CPU and GPU PoNC compute worker, and loopback-only admin socket guarded by admin.cookie. Bottom section shows the sealed five-gate self-update pipeline: 3-of-5 hybrid release signature check, SHA-256 checksum, constitutional fingerprint check, shadow replay of recent epoch seals, and atomic binary swap with automatic rollback.</desc>
+    <defs>
+      <pattern id="rn-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
+      <linearGradient id="rn-brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
+      <marker id="rn-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+      <marker id="rn-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+    </defs>
+
+    <rect class="xd-bg" x="2" y="2" width="776" height="334" rx="14"/>
+    <rect x="2" y="2" width="776" height="334" rx="14" fill="url(#rn-grid)"/>
+
+    <!-- Top Zone: Node Process -->
+    <rect class="xd-zone-primary" x="16" y="16" width="748" height="148" rx="12"/>
+    <text class="xd-zone-label-primary" x="30" y="36">CREDITS NODE RUNTIME (xcr-console peer)</text>
+
+    <!-- 4 Internal Modules -->
+    <rect class="xd-node" x="28" y="48" width="172" height="102" rx="10"/>
+    <rect class="xd-rail-primary" x="28" y="48" width="172" height="3.5" rx="1.75"/>
+    <text class="xd-kicker" x="40" y="69">NETWORK</text>
+    <text class="xd-title-sm" x="40" y="87">UDP P2P &amp; DHT</text>
+    <text class="xd-sub" x="40" y="106">Port 9500 (Mainnet)</text>
+    <text class="xd-sub" x="40" y="122">9501 (Practice)</text>
+    <text class="xd-mono-sm" x="40" y="140">peers.txt + XQ02</text>
+
+    <rect class="xd-node" x="212" y="48" width="172" height="102" rx="10"/>
+    <rect class="xd-rail-primary" x="212" y="48" width="172" height="3.5" rx="1.75"/>
+    <text class="xd-kicker" x="224" y="69">STORAGE</text>
+    <text class="xd-title-sm" x="224" y="87">Durable WAL Ledger</text>
+    <text class="xd-sub" x="224" y="106">Write-before-sign</text>
+    <text class="xd-sub" x="224" y="122">anti-equivocation log</text>
+    <text class="xd-mono-sm" x="224" y="140">credit.wal</text>
+
+    <rect class="xd-node" x="396" y="48" width="172" height="102" rx="10"/>
+    <rect class="xd-rail-success" x="396" y="48" width="172" height="3.5" rx="1.75"/>
+    <text class="xd-txt-success" x="408" y="69">COMPUTE</text>
+    <text class="xd-title-sm" x="408" y="87">PoNC Worker</text>
+    <text class="xd-sub" x="408" y="106">Half CPU cores default</text>
+    <text class="xd-sub" x="408" y="122">Optional GPU proving</text>
+    <text class="xd-mono-sm" x="408" y="140">pay_to.pub / node.wallet</text>
+
+    <rect class="xd-node-sunken" x="580" y="48" width="172" height="102" rx="10"/>
+    <rect class="xd-rail-warning" x="580" y="48" width="172" height="3.5" rx="1.75"/>
+    <text class="xd-txt-warning" x="592" y="69">LOCAL ADMIN</text>
+    <text class="xd-title-sm" x="592" y="87">Loopback Control</text>
+    <text class="xd-sub" x="592" y="106">127.0.0.1 only · OS ACL</text>
+    <text class="xd-sub" x="592" y="122">Rotated every launch</text>
+    <text class="xd-mono-sm" x="592" y="140">admin.cookie (0600)</text>
+
+    <!-- Bottom Zone: 5-Gate Sealed Self-Update -->
+    <rect class="xd-zone-success" x="16" y="178" width="748" height="142" rx="12"/>
+    <text class="xd-zone-label-success" x="30" y="198">SEALED 5-GATE SELF-UPDATE VERIFICATION (FAILS CLOSED ON ANY MISMATCH)</text>
+
+    <!-- Gate 1 -->
+    <rect class="xd-node" x="28" y="212" width="128" height="92" rx="10"/>
+    <circle class="xd-badge-solid" cx="48" cy="232" r="10"/><text class="xd-num" x="48" y="236">1</text>
+    <text class="xd-title-sm" x="64" y="236">Authority</text>
+    <text class="xd-sub" x="38" y="258">3-of-5 Hybrid</text>
+    <text class="xd-sub" x="38" y="274">Ed25519 +</text>
+    <text class="xd-sub" x="38" y="290">ML-DSA-65</text>
+
+    <path class="xd-conn-primary" d="M156,258 H172" marker-end="url(#rn-ap)"/>
+
+    <!-- Gate 2 -->
+    <rect class="xd-node" x="178" y="212" width="126" height="92" rx="10"/>
+    <circle class="xd-badge-solid" cx="198" cy="232" r="10"/><text class="xd-num" x="198" y="236">2</text>
+    <text class="xd-title-sm" x="214" y="236">Integrity</text>
+    <text class="xd-sub" x="188" y="258">SHA-256</text>
+    <text class="xd-sub" x="188" y="274">archive hash</text>
+    <text class="xd-sub" x="188" y="290">&amp; rollout gate</text>
+
+    <path class="xd-conn-primary" d="M304,258 H320" marker-end="url(#rn-ap)"/>
+
+    <!-- Gate 3 -->
+    <rect class="xd-node" x="326" y="212" width="134" height="92" rx="10"/>
+    <circle class="xd-badge-solid" cx="346" cy="232" r="10"/><text class="xd-num" x="346" y="236">3</text>
+    <text class="xd-title-sm" x="362" y="236">Constitution</text>
+    <text class="xd-sub" x="336" y="258">Emission &amp; no-</text>
+    <text class="xd-sub" x="336" y="274">freeze report</text>
+    <text class="xd-mono-sm" x="336" y="292">exact match</text>
+
+    <path class="xd-conn-primary" d="M460,258 H476" marker-end="url(#rn-ap)"/>
+
+    <!-- Gate 4 -->
+    <rect class="xd-node" x="482" y="212" width="132" height="92" rx="10"/>
+    <circle class="xd-badge-solid" cx="502" cy="232" r="10"/><text class="xd-num" x="502" y="236">4</text>
+    <text class="xd-title-sm" x="518" y="236">Shadow Run</text>
+    <text class="xd-sub" x="492" y="258">Replays recent</text>
+    <text class="xd-sub" x="492" y="274">epoch seals to</text>
+    <text class="xd-sub" x="492" y="290">exact state root</text>
+
+    <path class="xd-conn-success" d="M614,258 H630" marker-end="url(#rn-as)"/>
+
+    <!-- Gate 5 -->
+    <rect class="xd-node-hero" x="636" y="212" width="116" height="92" rx="10" fill="url(#rn-brand)"/>
+    <circle class="xd-badge-on" cx="656" cy="232" r="10"/><text class="xd-num-ok" x="656" y="236">5</text>
+    <text class="xd-on" x="672" y="236">Swap</text>
+    <text class="xd-on-sub" x="646" y="258">Atomic replace</text>
+    <text class="xd-on-sub" x="646" y="274">+ auto rollback</text>
+    <text class="xd-on-sub" x="646" y="290">on boot fail</text>
+  </svg>
+  <figcaption>A Credits node isolates its local operator controls behind an owner-only loopback <code>admin.cookie</code> and refuses any binary update that fails signature, constitution, or shadow-replay verification.</figcaption>
+</figure>
 <ul>
 <li><strong>A computer that stays on</strong>, running Linux or Windows. You can run <strong>Credits Console</strong> (<a href="https://github.com/xcr-org/xcr-console"><code>xcr-console</code></a>, either interactively or as a headless server with <code>peer</code> / <code>daemon</code>, built on crate <code>xcr-node</code>). Prebuilt macOS binaries are coming later; on a Mac, build from source for now. No minimum hardware is published yet.</li>
 <li><strong>A reachable UDP port</strong> so other nodes can talk to yours: 9501 on the practice network, 9500 on mainnet. Open it in your firewall and forward it on your router if you're behind one.</li>
@@ -122,7 +231,7 @@ cargo build --release -p xcr-console
 curl -fsSLO https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz.sha256
 sha256sum -c xcr-node-linux-x86_64.tar.gz.sha256
 tar -xzf xcr-node-linux-x86_64.tar.gz</code></pre></div>
-<p>Only continue if <code>sha256sum</code> prints <code>OK</code>. Newer releases publish a signed <code>XCR_ARCHIVES_V1</code> manifest checked by the <a href="../quick-start/#install">installer</a>. Running <code>xcr-console</code> without arguments opens the live 60-FPS terminal dashboard; passing <code>peer</code> runs it as a headless server.</p>
+<p>Only continue if <code>sha256sum</code> prints <code>OK</code>. Newer releases publish a signed <code>XCR_ARCHIVES_V1</code> manifest checked by the <a href="../quick-start/#install">installer</a>. Running <code>xcr-console</code> without arguments opens the live 40-FPS terminal dashboard; passing <code>peer</code> runs it as a headless server.</p>
 
 <h2 id="practice">Join the practice network</h2>
 <div class="code-block"><pre><code>./xcr-console peer --testnet --bind 0.0.0.0:9501 --data-dir ./my-testnet-node</code></pre></div>
@@ -130,7 +239,7 @@ tar -xzf xcr-node-linux-x86_64.tar.gz</code></pre></div>
 <div class="code-block"><pre><code>xcr-cli status --node 127.0.0.1:9501</code></pre></div>
 
 <h2 id="mainnet">Get ready for mainnet</h2>
-<p>Mainnet opens on 1 January 2027 at 00:00 UTC, or earlier if the network is ready. A mainnet node started before launch waits in a standby group with the other early nodes. It starts epoch 0 by itself once the launch time built into the release has passed and Bitcoin has confirmed the first block mined after it six times. The node checks the Bitcoin headers itself. Nothing is issued before then: genesis supply is zero.</p>
+<p>Mainnet opens on <strong>1 January 2027 at 00:00 UTC</strong> (<code>2027-01-01T00:00:00Z</code>, Unix <code>1_798_761_600</code>). A mainnet node started before launch waits in a standby group with the other early nodes. It starts epoch 0 by itself once the launch time built into the release has passed and Bitcoin has confirmed the first block mined after it six times. The node checks the Bitcoin headers itself. Nothing is issued before then: genesis supply is zero.</p>
 <div class="code-block"><pre><code>./xcr-console genesis-status
 ./xcr-console peer --mainnet --bind 0.0.0.0:9500 --data-dir ./my-mainnet-node</code></pre></div>
 <p><code>genesis-status</code> shows the launch time built into your release and whether the launch gate is open. Use a separate data directory for each network.</p>

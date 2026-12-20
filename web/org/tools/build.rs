@@ -96,7 +96,7 @@ const PAGES: &[Page] = &[
         title: "Whitepaper",
         description: "The Credits (XCR) technical whitepaper: fair launch, sub-second finality, privacy by default and quantum resistance from launch.",
         nav: "whitepaper",
-        body: Body::Doc { sources: &["docs/WHITEPAPER.md"], intro: None, outro: None },
+        body: Body::Doc { sources: &["docs/WHITEPAPER.md"], intro: Some("whitepaper-intro.html"), outro: None },
     },
     Page {
         dir: "how-it-works/",
@@ -110,21 +110,21 @@ const PAGES: &[Page] = &[
         title: "Consensus specification",
         description: "The Credits consensus specification: Proof of Network Compute, the Epoch Share-DAG, committees and issuance.",
         nav: "how",
-        body: Body::Doc { sources: &["docs/CONSENSUS_PONC.md"], intro: None, outro: None },
+        body: Body::Doc { sources: &["docs/CONSENSUS_PONC.md"], intro: Some("consensus-intro.html"), outro: None },
     },
     Page {
         dir: "how-it-works/quantum/",
         title: "Quantum readiness",
         description: "How quantum computing affects Credits, what was checked, the decisions made and the status of every work item.",
         nav: "how",
-        body: Body::Doc { sources: &["docs/QUANTUM_READINESS.md"], intro: None, outro: None },
+        body: Body::Doc { sources: &["docs/QUANTUM_READINESS.md"], intro: Some("quantum-intro.html"), outro: None },
     },
     Page {
         dir: "how-it-works/privacy/",
         title: "Privacy specification",
         description: "How Credits keeps payments private while letting you show a shop or an auditor what it needs: stealth addresses, the private pool and receipts.",
         nav: "privacy",
-        body: Body::Doc { sources: &["docs/ZK_COMPLIANCE.md"], intro: None, outro: None },
+        body: Body::Doc { sources: &["docs/ZK_COMPLIANCE.md"], intro: Some("privacy-spec-intro.html"), outro: None },
     },
     Page {
         dir: "safety/",

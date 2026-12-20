@@ -107,6 +107,57 @@
 <div class="banner"><svg data-icon="info" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg><div><p>The practice network (<code>xcr-testnet-beta-2027</code>) is live today. Mainnet (<code>xcr-mainnet-2027</code>) opens on 1 January 2027 at 00:00 UTC, or earlier if the network is ready. Every command below takes <code>--testnet</code>; leave it out and <code>xcr-cli</code> talks to a node on your own computer at <code>127.0.0.1:9400</code>.</p></div></div>
 
 <h2 id="install">Install the tools</h2>
+<figure class="xd-figure xd-figure-tight">
+  <div class="xd-figure-head">
+    <p class="xd-figure-title">What You Will Run in 10 Minutes</p>
+    <span class="xd-figure-tag">Practice Loop</span>
+  </div>
+  <svg class="xd" viewBox="0 0 780 154" role="img" aria-labelledby="qs-loop-t qs-loop-d">
+    <title id="qs-loop-t">Four-step practice network quick-start workflow</title>
+    <desc id="qs-loop-d">Four sequential CLI steps on the practice network: 1, init-wallet creates two wallets funded with up to 20 test XCR; 2, invoice generates a payment request URI; 3, pay sends 1 XCR with sub-second finality; 4, claim-stealth scans and claims the incoming payment at the next epoch seal.</desc>
+    <defs>
+      <pattern id="qs-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
+      <marker id="qs-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+      <marker id="qs-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/></marker>
+    </defs>
+    <rect class="xd-bg" x="2" y="2" width="776" height="150" rx="14"/>
+    <rect x="2" y="2" width="776" height="150" rx="14" fill="url(#qs-grid)"/>
+
+    <rect class="xd-node" x="18" y="24" width="166" height="106" rx="10"/>
+    <circle class="xd-badge-solid" cx="40" cy="46" r="10"/><text class="xd-num" x="40" y="50">1</text>
+    <text class="xd-mono" x="58" y="50">init-wallet</text>
+    <text class="xd-sub" x="30" y="76">Create 2 test wallets</text>
+    <text class="xd-sub" x="30" y="92">up to 20 practice XCR</text>
+    <text class="xd-micro" x="30" y="114">Confirmed at epoch seal</text>
+
+    <path class="xd-conn-primary" d="M184,77 H206" marker-end="url(#qs-ap)"/>
+
+    <rect class="xd-node" x="212" y="24" width="166" height="106" rx="10"/>
+    <circle class="xd-badge-solid" cx="234" cy="46" r="10"/><text class="xd-num" x="234" y="50">2</text>
+    <text class="xd-mono" x="252" y="50">invoice</text>
+    <text class="xd-sub" x="224" y="76">Generate xcr: link</text>
+    <text class="xd-sub" x="224" y="92">with amount &amp; memo</text>
+    <text class="xd-micro" x="224" y="114">Encrypted for recipient</text>
+
+    <path class="xd-conn-primary" d="M378,77 H400" marker-end="url(#qs-ap)"/>
+
+    <rect class="xd-node-primary" x="406" y="24" width="166" height="106" rx="10"/>
+    <circle class="xd-badge-solid" cx="428" cy="46" r="10"/><text class="xd-num" x="428" y="50">3</text>
+    <text class="xd-mono" x="446" y="50">pay</text>
+    <text class="xd-sub" x="418" y="76">Sign &amp; submit to</text>
+    <text class="xd-sub" x="418" y="92">epoch committee</text>
+    <text class="xd-txt-primary" x="418" y="114">Final in ~0.2 seconds</text>
+
+    <path class="xd-conn-success" d="M572,77 H594" marker-end="url(#qs-as)"/>
+
+    <rect class="xd-node-success" x="600" y="24" width="162" height="106" rx="10"/>
+    <circle class="xd-badge-success-solid" cx="622" cy="46" r="10"/><text class="xd-num-ok" x="622" y="50">4</text>
+    <text class="xd-mono" x="640" y="50">claim</text>
+    <text class="xd-sub" x="612" y="76">Scan by view tag &amp;</text>
+    <text class="xd-sub" x="612" y="92">claim stealth output</text>
+    <text class="xd-txt-success" x="612" y="114">Memo decrypted locally</text>
+  </svg>
+</figure>
 <p>The installer downloads <code>xcr-cli</code> (and <code>xcr-node</code> in the historical <code>v0.5.2-testnet</code> archive; current builds move the node and live terminal wallet into <a href="https://github.com/xcr-org/xcr-console"><code>xcr-console</code></a>) from GitHub Releases, checks the archive against the SHA-256 checksum published with the same release, and installs into <code>~/.local/bin</code>. The checksum catches a damaged download; newer releases also check a signed <code>XCR_ARCHIVES_V1</code> manifest before unpacking. The commands name one release twice: in the address of the installer script, so you run the script as it was published with that release and not whatever is on the main branch today, and in <code>XCR_VERSION</code>, the release it downloads. They save the script to a file rather than piping it into a shell, so you can read it before you run it. To install a newer release from the <a href="https://xcr-credits.net/releases/">network site</a> or <a href="https://github.com/xcr-org/xcr-core/releases">GitHub Releases</a>, change both; at the time of writing the latest published tag is <code>v0.5.2-testnet</code>.</p>
 <div class="code-block"><span class="code-title">Linux (x86-64)</span><pre><code>curl --proto '=https' --tlsv1.2 -fsSLO https://raw.githubusercontent.com/xcr-org/xcr-core/v0.5.2-testnet/scripts/install.sh
 less install.sh
@@ -159,10 +210,10 @@ Nonce              : 0
 Amount             : ∀ 1.500000 XCR
 Invoice ID         : FIRST-1
 Memo               : First payment</span></code></pre>
-<p>Amounts are in XCR. Links may express them in chips (1 XCR = 100 chips) or bits (1 XCR = 1,000,000 bits).</p>
+<p>Amounts are in XCR. Links may express them in chips (1 XCR = 100 chips) or bits (1 XCR = 1,000,000,000,000 bits, 10<sup>12</sup>).</p>
 
 <h2 id="pay">Pay it</h2>
-<p>Alice pays the link. Where the shielded pool is open (the practice network today), <code>pay</code> is private by default and sends from the pool to a shielded address (<code>address/shielded:…</code>); pass <code>--public</code> when paying a stealth invoice or public address outside the pool. Copy the whole link from Bob's output and keep the quotes: it contains <code>&amp;</code>, which shells otherwise treat specially.</p>
+<p>Alice pays the link. Shielded-pool deposits ship open from Mainnet genesis (as well as on the practice network), so <code>pay</code> is private by default and sends from the pool to a shielded address (<code>address/shielded:…</code>); pass <code>--public</code> when paying a stealth invoice or public address outside the pool. Copy the whole link from Bob's output and keep the quotes: it contains <code>&amp;</code>, which shells otherwise treat specially.</p>
 <div class="code-block"><pre><code>xcr-cli pay --testnet --public --wallet alice.wallet --to "xcr:xcrsid1_…?chips=150&amp;inv=FIRST-1&amp;memo=First+payment"</code></pre></div>
 <pre class="output"><code><span class="out">Accepted          : true (1-RTT P2P quorum finalized (3 independent validators))
 Tx ID             : 442ca03fb7e0d4a1790f43155ec97d66f04b07232e82e8a67f916fd63e5a8cf6

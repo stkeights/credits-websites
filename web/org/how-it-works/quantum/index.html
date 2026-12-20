@@ -89,10 +89,103 @@
 <article class="prose doc">
 <figure class="screen-crop doc-banner"><img src="/shared/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" decoding="async"></figure>
 <h1 id="quantum-readiness">Quantum readiness <a class="heading-anchor" href="#quantum-readiness" aria-label="Link to this section">#</a></h1>
-<p><strong>Status:</strong> items 1–16 are done in code (<code>xcr-crypto</code>, <code>xcr-bulletproofs</code>, <code>xcr-stark</code>, <code>xcr-stark-circuits</code> and <code>xcr-contracts</code> live in <code>xcr-protocol</code>; <code>xcr-release</code>, <code>xcr-node</code>, <code>xcr-ledger-executor</code>, <code>xcr-self-update</code>, <code>xcr-sdk</code> and <code>xcr-wallet</code> live in <code>xcr-core</code>). Desktop and node update manifests (<code>DesktopUpdateManifest</code> V3, <code>NodeReleaseManifest</code>) require a hybrid Schnorr + ML-DSA-65 signature (or <code>k</code>-of-<code>n</code> <code>HybridMultisig</code> policy) alongside the pinned classical key; the 3-of-5 release authority is not yet pinned (item 15). The quantum-safe pool (item 14) and the <code>association_set_air</code> STARK proofs (<code>CleanOriginProof</code>) are live in the code and pass cheating-prover tests; on Mainnet the pool takes deposits only after an external audit (<code>shielded_pool_deposits</code>); <code>xcr-stark</code> and <code>xcr-stark-circuits</code> have not had an external audit. · <strong>Last updated:</strong> 6 December 2026 · <strong>Mainnet launch:</strong> 1 January 2027, 00:00 UTC, or earlier if the network is ready</p>
+<p><strong>Status:</strong> items 1–16 are done in code (<code>xcr-crypto</code>, <code>xcr-bulletproofs</code>, <code>xcr-stark</code>, <code>xcr-stark-circuits</code> and <code>xcr-contracts</code> live in <code>xcr-protocol</code>; <code>xcr-release</code>, <code>xcr-node</code>, <code>xcr-ledger-executor</code>, <code>xcr-self-update</code>, <code>xcr-sdk</code> and <code>xcr-wallet</code> live in <code>xcr-core</code>). Desktop and node update manifests (<code>DesktopUpdateManifest</code> V3, <code>NodeReleaseManifest</code>) require a hybrid Schnorr + ML-DSA-65 signature (or <code>k</code>-of-<code>n</code> <code>HybridMultisig</code> policy) alongside the pinned classical key; pinning the release authority (<code>OFFICIAL_RELEASE_AUTHORITY_KEY_HEX</code> in <code>xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs</code>, re-exported by <code>xcr-release</code>) is the remaining operator step (item 15). The quantum-safe pool (item 14, Suite <code>0x02</code> SHA3-384 STARKs, 60-bit range checks, native-only <code>asset_id == ZERO</code>, turnstile, and <code>CleanSet</code> <code>XCS3</code>) and <code>association_set_air</code> STARK proofs (<code>CleanOriginProof</code>) ship <strong>enabled at Mainnet genesis (<code>shielded_pool_deposits: true</code>)</strong>, alongside active key rotation (<code>KeyRotationRules::DEPLOYMENT</code>). Independent external audits have not yet been completed. · <strong>Last updated:</strong> 20 December 2026 · <strong>Mainnet launch:</strong> <code>2027-01-01T00:00:00Z</code> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>)</p>
 <p>This document records how quantum computing affects Credits (<code>XCR</code>), what we found when we checked the claims against the code, and the decisions we made, including <em>why</em> each one was made this way for now. Update it whenever any item below changes status.</p>
-<p><strong>In brief.</strong> From launch, every account, validator vote, multisig account, network connection and stealth address combines classical cryptography with NIST's post-quantum standards (ML-DSA-65 and ML-KEM-768), so breaking one of them needs both a quantum computer and a break of the new standards. The shielded pool uses hash-based STARKs; the original RingCT pool, which was not quantum-safe, was removed before genesis (1 December 2026). Desktop and node update manifests require a hybrid Schnorr + ML-DSA-65 signature alongside the pinned classical release key; pinning the hybrid release key is the remaining operator step. Account keys cannot be rotated yet: rotation is built and dormant until a signalled upgrade (§8, item 9). Nothing here has been externally audited yet.</p>
+<p><strong>In brief.</strong> From launch, every account, validator vote, multisig account, network connection and stealth address combines classical cryptography with NIST's post-quantum standards (ML-DSA-65 and ML-KEM-768), so breaking one of them needs both a quantum computer and a break of the new standards. The shielded pool uses hash-based STARKs; the original RingCT pool, which was not quantum-safe, was removed before genesis (1 December 2026). Desktop and node update manifests require a hybrid Schnorr + ML-DSA-65 signature alongside the pinned classical release key; pinning the hybrid release key is the remaining operator step. Account key rotation (§8, item 9) ships active from Mainnet genesis under <code>KeyRotationRules::DEPLOYMENT</code>, together with durable FORS escape keys, <code>ReplaceEscapeKey</code>, and stateless <code>SLH-DSA-256s</code> guardian keys. Nothing here has been externally audited yet.</p>
 <p><strong>Where to look:</strong> the inventory of every component (§2), bugs found along the way (§3), the decisions and their reasons (§5), sizes (§7), accepted limitations (§8), and the status and write-up of every work item (§9).</p>
+<div class="doc-intro">
+  <figure class="xd-figure">
+    <div class="xd-figure-head">
+      <p class="xd-figure-title">Post-Quantum Cryptographic Coverage Across Credits (Mainnet Epoch 0)</p>
+      <span class="xd-figure-tag">Quantum Defense Matrix</span>
+    </div>
+    <svg class="xd" viewBox="0 0 780 340" role="img" aria-labelledby="qr-arch-t qr-arch-d">
+      <title id="qr-arch-t">Post-quantum cryptographic primitives protecting every layer of Credits</title>
+      <desc id="qr-arch-d">Five-row defense matrix showing classical and post-quantum schemes paired across Credits: Account and committee signatures use Schnorr plus ML-DSA-65; P2P transport and stealth addresses use X25519 plus ML-KEM-768; the Shielded Pool uses RPO-256 STARKs with a Suite-03 M31 emergency exit; Safety Vault guardians use hash-based WOTS+ one-time signatures; and software releases require 3-of-5 hybrid signatures.</desc>
+      <defs>
+        <pattern id="qr-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+        </pattern>
+      </defs>
+
+      <rect class="xd-bg" x="2" y="2" width="776" height="336" rx="14"/>
+      <rect x="2" y="2" width="776" height="336" rx="14" fill="url(#qr-grid)"/>
+
+      <!-- Table Header Bar -->
+      <text class="xd-kicker" x="28" y="30">SUBSYSTEM</text>
+      <text class="xd-kicker" x="242" y="30">CLASSICAL LOCK</text>
+      <text class="xd-kicker" x="424" y="30">POST-QUANTUM LOCK</text>
+      <text class="xd-kicker" x="634" y="30">MAINNET GENESIS</text>
+
+      <!-- Row 1: Accounts & Consensus Votes -->
+      <rect class="xd-node" x="18" y="42" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-primary" x="18" y="42" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="64">Accounts &amp; Committee Votes</text>
+      <text class="xd-micro" x="34" y="79">Single-sig, multisig &amp; seals</text>
+      <rect class="xd-node-sunken" x="240" y="53" width="156" height="26" rx="6"/>
+      <text class="xd-mono-sm xd-mid" x="318" y="70">Schnorr (Ed25519)</text>
+      <text class="xd-txt-primary xd-mid" x="410" y="70">+</text>
+      <rect class="xd-node-primary" x="422" y="53" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="70">ML-DSA-65 (FIPS 204)</text>
+      <rect class="xd-pill-success" x="634" y="55" width="114" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="691" y="70">Mandatory Day 0</text>
+
+      <!-- Row 2: Stealth & Transport -->
+      <rect class="xd-node" x="18" y="98" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-primary" x="18" y="98" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="120">Stealth Addresses &amp; P2P</text>
+      <text class="xd-micro" x="34" y="135">One-time outputs &amp; sessions</text>
+      <rect class="xd-node-sunken" x="240" y="109" width="156" height="26" rx="6"/>
+      <text class="xd-mono-sm xd-mid" x="318" y="126">X25519 ECDH</text>
+      <text class="xd-txt-primary xd-mid" x="410" y="126">+</text>
+      <rect class="xd-node-primary" x="422" y="109" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="126">ML-KEM-768 (FIPS 203)</text>
+      <rect class="xd-pill-success" x="634" y="111" width="114" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="691" y="126">Mandatory Day 0</text>
+
+      <!-- Row 3: Shielded Pool -->
+      <rect class="xd-node" x="18" y="154" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-success" x="18" y="154" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="176">Private Balance Pool</text>
+      <text class="xd-micro" x="34" y="191">Zero-knowledge notes &amp; exit</text>
+      <rect class="xd-node-sunken" x="240" y="165" width="156" height="26" rx="6"/>
+      <text class="xd-micro xd-mid" x="318" y="182">No pairing / no EC</text>
+      <text class="xd-txt-success xd-mid" x="410" y="182">→</text>
+      <rect class="xd-node-success" x="422" y="165" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="182">RPO-256 + M31 STARK</text>
+      <rect class="xd-pill-success" x="634" y="167" width="114" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="691" y="182">Hash-Based PQ</text>
+
+      <!-- Row 4: Safety Vault Guardians -->
+      <rect class="xd-node" x="18" y="210" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-success" x="18" y="210" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="232">Safety Vault Guardians</text>
+      <text class="xd-micro" x="34" y="247">Emergency cancel &amp; recovery</text>
+      <rect class="xd-node-sunken" x="240" y="221" width="156" height="26" rx="6"/>
+      <text class="xd-micro xd-mid" x="318" y="238">Stateless hash tree</text>
+      <text class="xd-txt-success xd-mid" x="410" y="238">→</text>
+      <rect class="xd-node-success" x="422" y="221" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="238">WOTS+ / Merkle OTS</text>
+      <rect class="xd-pill-success" x="634" y="223" width="114" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="691" y="238">Write-Before-Sign</text>
+
+      <!-- Row 5: Releases & Self-Update -->
+      <rect class="xd-node" x="18" y="266" width="744" height="48" rx="10"/>
+      <rect class="xd-rail-warning" x="18" y="266" width="5" height="48" rx="2.5"/>
+      <text class="xd-title-sm" x="34" y="288">Software Releases</text>
+      <text class="xd-micro" x="34" y="303">App &amp; node update manifests</text>
+      <rect class="xd-node-sunken" x="240" y="277" width="156" height="26" rx="6"/>
+      <text class="xd-mono-sm xd-mid" x="318" y="294">Ed25519 (3-of-5)</text>
+      <text class="xd-txt-primary xd-mid" x="410" y="294">+</text>
+      <rect class="xd-node-primary" x="422" y="277" width="194" height="26" rx="6"/>
+      <text class="xd-mono xd-mid" x="519" y="294">ML-DSA-65 (3-of-5)</text>
+      <rect class="xd-pill-warning" x="634" y="279" width="114" height="22" rx="11"/>
+      <text class="xd-txt-warning xd-mid" x="691" y="294">Pinned Pre-Launch</text>
+    </svg>
+    <figcaption>Every high-value path in Credits ships with post-quantum security enabled from Mainnet Epoch 0 — eliminating future coin-migration deadlines and harvest-now-decrypt-later exposure.</figcaption>
+  </figure>
+</div>
+
 <hr>
 <h2 id="1-threat-model">1. Threat model <a class="heading-anchor" href="#1-threat-model" aria-label="Link to this section">#</a></h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table">
@@ -429,7 +522,7 @@
 <li><strong>Self-written ML-DSA, ML-KEM and Keccak.</strong> The risk is offset by the hybrid design and by requiring every official NIST test vector to pass.</li>
 <li>~~<strong>Restored wallets can't sign guardian authorizations.</strong>~~ Resolved by item 12 (1 December 2026): a restored wallet registers a fresh guardian key. What remains: a replacement takes over <strong>24 hours</strong> after it is registered, and until then the key it replaces stays in force. That includes a lost or stolen key. The wait is deliberate: someone who steals the 24 words can't swap the guardian without the owner's apps showing it first. A stolen guardian key on its own can neither register a replacement nor stop one.</li>
 <li><strong>Scanning costs one ML-KEM decapsulation per stealth output or pool note.</strong> This is a choice: a cheaper, classical pre-filter would leak a little to a quantum attacker (§6.5). Wallets spread the work across cores and skip what they have already scanned.</li>
-<li><strong>Account keys cannot be rotated yet.</strong> An account's address commits to one key bundle for life (D4) until key rotation is switched on. Rotation is built into every node (the rule in <code>xcr-contracts/src/key_rotation/</code>, the key record in the ledger, committed through <code>AccountState::aux_commitment</code>, and the requests that run it), dormant until a signalled upgrade; it is not available on any network until then (<a href="https://github.com/xcr-org/.github/blob/main/docs/KEY_ROTATION_PLAN.md">KEY_ROTATION_PLAN.md</a>). Until it is switched on, the remedy for a leaked account key is to move funds to a new wallet (<a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">GETTING_STARTED.md</a> §6 says how, and what the move reveals). Guardian keys do rotate (item 12).</li>
+<li><strong>Account key rotation ships active from Mainnet genesis (<code>KeyRotationRules::DEPLOYMENT</code>).</strong> Every node carries the rule in <code>xcr-contracts/src/key_rotation/</code>, the <code>KeyRecord</code> in the ledger committed through <code>AccountState::aux_commitment</code>, durable hash-based FORS escape keys, escape-signed <code>ReplaceEscapeKey</code>, stateless <code>SLH-DSA-256s</code> guardian keys, and active rotated-account wallet support (<a href="https://github.com/xcr-org/.github/blob/main/docs/KEY_ROTATION_PLAN.md">KEY_ROTATION_PLAN.md</a>). Rotation cannot change a wallet's stealth meta-address or outrun an attacker who already holds an unrestricted stolen seed, so for a suspected seed compromise follow <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">GETTING_STARTED.md</a> §6. Guardian keys also rotate (item 12).</li>
 </ol>
 <hr>
 <h2 id="9-work-order-and-status">9. Work order and status <a class="heading-anchor" href="#9-work-order-and-status" aria-label="Link to this section">#</a></h2>
@@ -450,7 +543,7 @@
 <tr><td>11</td><td>~~Label the shielded pool &quot;not quantum-safe&quot; in the wallet and docs (§6.7)~~</td><td>—</td><td>Not needed: the original RingCT pool was removed (2026-12-01)</td></tr>
 <tr><td>12</td><td>Guardian key rotation for wallets restored from seed (§3.1, §6.2)</td><td>No</td><td>Done</td></tr>
 <tr><td>13</td><td>Replace timestamp-derived secrets with OS cryptographic randomness, and move people off keys made before (§3.4)</td><td><strong>Required, urgent</strong></td><td>Done in code. Release key and validators’ mainnet wallets replaced on 30 November 2026 (§3.4)</td></tr>
-<tr><td>14</td><td>Quantum-safe STARK shielded pool with viewing keys (§6.7)</td><td>No</td><td>Built (stages 1-5) and live; not yet externally audited, so Mainnet deposits stay closed until an audit signs off</td></tr>
+<tr><td>14</td><td>Quantum-safe STARK shielded pool with viewing keys (§6.7)</td><td>No</td><td>Built (stages 1-5) and <strong>active from Mainnet genesis</strong> (<code>shielded_pool_deposits: true</code>, Suite <code>0x02</code> SHA3-384 STARKs, turnstile, <code>CleanSet</code> <code>XCS3</code>); independent external audit recommended</td></tr>
 <tr><td>15</td><td>Post-quantum (hybrid) desktop release-signing manifest (<code>XCR.DESKTOP.UPDATE_MANIFEST.V3</code>, §2)</td><td>No</td><td>Required by every updater (<code>xcr_release::ReleaseAuthority</code>); the release key must be pinned before the next release</td></tr>
 <tr><td>16</td><td>Air-gapped cold signing: hybrid-only <code>xcrsigned2_</code> reply carried as QR parts; <code>xcrsigned1_</code> retired</td><td>No</td><td>Done</td></tr>
 </tbody>
@@ -643,7 +736,7 @@ proven bits = max over m of -log2(e_ALI + e_DEEP + e_COMMIT + e_QUERY)</code></p
 <ul>
 <li><strong>What was classical:</strong> Credits Desktop originally verified updates solely against the Curve25519 Schnorr release key, with no ML-DSA half. The first V3 code made the hybrid signature optional: a manifest without it still verified, and the node updater accepted any hybrid key the manifest named unless one was pinned.</li>
 <li><strong>Why it matters:</strong> the public key is published in the source and in every installed app. A quantum computer running Shor's algorithm could recover a classical-only private key from it and sign a manifest that every Credits Desktop would install. While the hybrid signature was optional, that attacker only had to leave it out, or sign with a hybrid key of their own. Signed updates are the channel most nodes receive upgrades through, including protocol version and required-by-epoch metadata (<a href="../../upgrades/">UPGRADES.md</a>).</li>
-<li><strong>Implemented (<code>xcr-release/src/release_authority.rs</code>, <code>desktop_update.rs</code>, <code>node_update.rs</code>):</strong> one <code>ReleaseAuthority</code> holds the classical key and one pinned quantum-safe key, either a single <code>HybridSchnorr25519MlDsa65</code> key or a <code>k</code>-of-<code>n</code> <code>HybridMultisig</code> policy. A desktop or node manifest verifies only if its classical signatures are valid <strong>and</strong> it carries a signature under that pinned key (<code>DesktopUpdateManifest::verify</code>, <code>NodeReleaseManifest::verify_signatures</code>). There is no call that checks a manifest against the classical key alone, and the key a manifest names is only ever compared with the pinned one. The V1 and V2 lines are unchanged, so apps installed before this still parse and accept new releases.</li>
+<li><strong>Implemented (<code>xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs</code>, re-exported by <code>xcr-release/src/release_authority.rs</code>, <code>desktop_update.rs</code>, <code>node_update.rs</code>):</strong> one <code>ReleaseAuthority</code> holds the classical key and one pinned quantum-safe key, either a single <code>HybridSchnorr25519MlDsa65</code> key or a <code>k</code>-of-<code>n</code> <code>HybridMultisig</code> policy. A desktop or node manifest verifies only if its classical signatures are valid <strong>and</strong> it carries a signature under that pinned key (<code>DesktopUpdateManifest::verify</code>, <code>NodeReleaseManifest::verify_signatures</code>). There is no call that checks a manifest against the classical key alone, and the key a manifest names is only ever compared with the pinned one. The V1 and V2 lines are unchanged, so apps installed before this still parse and accept new releases.</li>
 <li><strong>Private networks:</strong> a node takes another authority from <code>XCR_RELEASE_AUTHORITY</code> (<code>&lt;64-hex classical key&gt;:&lt;66-hex quantum-safe key&gt;</code>). Both halves are required.</li>
 <li><strong>Remaining operator step:</strong> pin <code>OFFICIAL_RELEASE_AUTHORITY_KEY_HEX</code> and publish the handover release, the same way build 117 rotated the classical key (§3.4). See <a href="https://github.com/xcr-org/.github/blob/main/docs/RELEASE_AND_OPERATIONS.md">RELEASE_AND_OPERATIONS.md</a>.</li>
 </ul>

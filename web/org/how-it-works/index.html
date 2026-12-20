@@ -79,27 +79,108 @@
       <h2 id="paying">A payment is final in one round trip</h2>
     </header>
     <figure class="diagram-card">
-      <svg class="scene diagram" viewBox="0 0 360 330" role="img" aria-labelledby="d1-t d1-d">
-        <title id="d1-t">How a payment becomes final</title>
-        <desc id="d1-d">Your wallet signs the payment and sends it to a committee of up to 21 computers. Each checks it, locks it so it can't be spent twice, and votes. When votes worth more than two thirds agree, the payment is final, in about 0.2 seconds. No computer may hold more than a third of the votes.</desc>
-        <rect class="s-soft" x="60" y="8" width="240" height="48" rx="12"/>
-        <text class="t" x="180" y="38" text-anchor="middle">Your wallet signs the payment</text>
-        <g class="s-primary-stroke" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M180 58 V82"/><path d="M172 74 L180 84 L188 74"/></g>
-        <rect class="s-surface s-outline" x="20" y="88" width="320" height="120" rx="14" stroke-width="1.5"/>
-        <text class="t" x="180" y="112" text-anchor="middle">A committee of up to 21 computers</text>
-        <g class="s-primary">
-          <circle cx="96" cy="134" r="8"/><circle cx="124" cy="134" r="8"/><circle cx="152" cy="134" r="8"/><circle cx="180" cy="134" r="8"/><circle cx="208" cy="134" r="8"/><circle cx="236" cy="134" r="8"/><circle cx="264" cy="134" r="8"/>
-          <circle cx="96" cy="160" r="8"/><circle cx="124" cy="160" r="8"/><circle cx="152" cy="160" r="8"/><circle cx="180" cy="160" r="8"/><circle cx="208" cy="160" r="8"/><circle cx="236" cy="160" r="8"/>
+      <svg class="xd" viewBox="0 0 780 326" role="img" aria-labelledby="d1-t d1-d">
+        <title id="d1-t">How a payment becomes final in one round trip</title>
+        <desc id="d1-d">Your wallet signs a hybrid post-quantum transfer and sends it to the active epoch committee of up to 21 weighted nodes. Each verifies the signature, fee, and daily limit, locks the sender nonce against double-spends, and signs a batched vote. Once votes exceed two thirds of committee weight, the payment is final in about 0.2 seconds. Shared-state operations settle in deterministic order at the 60-second epoch seal.</desc>
+        <defs>
+          <pattern id="opay-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+          </pattern>
+          <linearGradient id="opay-brand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" class="xd-stop-brand-1"/>
+            <stop offset="100%" class="xd-stop-brand-2"/>
+          </linearGradient>
+          <marker id="opay-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="opay-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="opay-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+        </defs>
+
+        <rect class="xd-bg" x="2" y="2" width="776" height="322" rx="14"/>
+        <rect x="2" y="2" width="776" height="322" rx="14" fill="url(#opay-grid)"/>
+
+        <!-- Fast-Pay Primary Lane Container -->
+        <rect class="xd-zone-primary" x="16" y="16" width="748" height="214" rx="12"/>
+        <text class="xd-zone-label-primary" x="30" y="36">FAST-PAY LANE · SINGLE-ACCOUNT PAYMENTS · 1 ROUND TRIP</text>
+
+        <!-- Step 1: Sender Wallet -->
+        <rect class="xd-node" x="28" y="50" width="172" height="162" rx="12"/>
+        <rect class="xd-rail-primary" x="28" y="50" width="172" height="4" rx="2"/>
+        <rect class="xd-badge" x="42" y="66" width="32" height="32" rx="8"/>
+        <path class="xd-ico" d="M52,79 V75 A6,6 0 0,1 64,75 V79 M50,79 H66 V90 H50 Z"/>
+        <text class="xd-kicker" x="84" y="78">STEP 1</text>
+        <text class="xd-title" x="84" y="95">Your Wallet</text>
+        <line class="xd-divider" x1="42" y1="110" x2="186" y2="110"/>
+        <text class="xd-sub" x="42" y="128">Signs locally with:</text>
+        <rect class="xd-node-sunken" x="42" y="138" width="144" height="24" rx="6"/>
+        <text class="xd-mono-sm" x="50" y="154">Schnorr + ML-DSA-65</text>
+        <rect class="xd-node-sunken" x="42" y="168" width="144" height="24" rx="6"/>
+        <text class="xd-mono-sm" x="50" y="184">+ Range Proof / Nonce</text>
+
+        <!-- Connector 1 -> 2 -->
+        <path class="xd-conn-primary" d="M200,131 H250" marker-end="url(#opay-ap)"/>
+        <rect class="xd-pill" x="206" y="103" width="42" height="20" rx="10"/>
+        <text class="xd-micro xd-mid" x="227" y="117">Tx</text>
+
+        <!-- Step 2: Committee -->
+        <rect class="xd-node" x="256" y="50" width="276" height="162" rx="12"/>
+        <rect class="xd-rail-primary" x="256" y="50" width="276" height="4" rx="2"/>
+        <text class="xd-kicker" x="272" y="74">STEP 2 · ROTATING COMMITTEE (≤ 21 NODES)</text>
+        <text class="xd-sub" x="272" y="91">Verify sig, fee &amp; limit · Lock nonce · Batch-vote</text>
+
+        <!-- 21 Committee Nodes Grid (3 rows x 7 cols: 15 voted, 6 idle/offline) -->
+        <g transform="translate(274, 104)">
+          <!-- Row 1 (7 voted) -->
+          <circle class="xd-dot-ok" cx="12" cy="10" r="8"/><circle class="xd-dot-ok" cx="44" cy="10" r="8"/><circle class="xd-dot-ok" cx="76" cy="10" r="8"/>
+          <circle class="xd-dot-ok" cx="108" cy="10" r="8"/><circle class="xd-dot-ok" cx="140" cy="10" r="8"/><circle class="xd-dot-ok" cx="172" cy="10" r="8"/><circle class="xd-dot-ok" cx="204" cy="10" r="8"/>
+          <!-- Row 2 (7 voted) -->
+          <circle class="xd-dot-ok" cx="12" cy="34" r="8"/><circle class="xd-dot-ok" cx="44" cy="34" r="8"/><circle class="xd-dot-ok" cx="76" cy="34" r="8"/>
+          <circle class="xd-dot-ok" cx="108" cy="34" r="8"/><circle class="xd-dot-ok" cx="140" cy="34" r="8"/><circle class="xd-dot-ok" cx="172" cy="34" r="8"/><circle class="xd-dot-ok" cx="204" cy="34" r="8"/>
+          <!-- Row 3 (1 voted + 6 pending/offline) -->
+          <circle class="xd-dot-ok" cx="12" cy="58" r="8"/>
+          <circle class="xd-dot-muted" cx="44" cy="58" r="8"/><circle class="xd-dot-muted" cx="76" cy="58" r="8"/><circle class="xd-dot-muted" cx="108" cy="58" r="8"/>
+          <circle class="xd-dot-muted" cx="140" cy="58" r="8"/><circle class="xd-dot-muted" cx="172" cy="58" r="8"/><circle class="xd-dot-muted" cx="204" cy="58" r="8"/>
         </g>
-        <g class="s-sunken s-outline" stroke-width="1.5"><circle cx="264" cy="160" r="8"/></g>
-        <text class="t-muted" x="180" y="194" text-anchor="middle">Each checks it, locks it, and votes</text>
-        <g class="s-success-stroke" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M180 210 V244"/><path d="M172 236 L180 246 L188 236"/></g>
-        <text class="t-muted" x="192" y="232">votes over ⅔</text>
-        <rect class="s-success" x="70" y="250" width="220" height="44" rx="22" stroke-width="2"/>
-        <text class="t-success" x="180" y="277" text-anchor="middle">Final in about 0.2 seconds</text>
-        <text class="t-muted" x="180" y="320" text-anchor="middle">No computer may hold over ⅓ of the votes.</text>
+
+        <!-- Quorum Bar inside Committee -->
+        <rect class="xd-node-sunken" x="272" y="180" width="244" height="22" rx="6"/>
+        <text class="xd-micro" x="282" y="195">Quorum: ⌊2W/3⌋ + 1  ·  Max 1/3 weight per peer</text>
+
+        <!-- Connector 2 -> 3 -->
+        <path class="xd-conn-success" d="M532,131 H582" marker-end="url(#opay-as)"/>
+        <rect class="xd-pill-success" x="536" y="102" width="46" height="20" rx="10"/>
+        <text class="xd-txt-success xd-mid" x="559" y="116">&gt; 2/3</text>
+
+        <!-- Step 3: Finality Certificate -->
+        <rect class="xd-node-hero" x="588" y="50" width="164" height="162" rx="12" fill="url(#opay-brand)"/>
+        <circle class="xd-badge-on" cx="622" cy="84" r="16"/>
+        <path class="xd-ico-on" d="M615,84 L620,89 L629,79"/>
+        <text class="xd-on" x="646" y="81">Final</text>
+        <text class="xd-on-sub" x="646" y="96">~0.2 sec</text>
+        <line class="xd-divider-on" x1="604" y1="112" x2="736" y2="112"/>
+        <text class="xd-on-sub" x="604" y="132">Cryptographic receipt</text>
+        <text class="xd-on-sub" x="604" y="149">proves finality offline.</text>
+        <rect class="xd-pill-on" x="604" y="164" width="132" height="28" rx="14"/>
+        <text class="xd-on xd-mid" x="670" y="182">Irreversible</text>
+
+        <!-- Bottom Parallel Shared-State Lane -->
+        <rect class="xd-zone" x="16" y="242" width="748" height="68" rx="12"/>
+        <text class="xd-zone-label" x="30" y="262">SHARED-STATE LANE · SWAPS, VAULT WITHDRAWALS, CONTRACTS, NEW ACCOUNTS</text>
+        <rect class="xd-node" x="30" y="272" width="184" height="28" rx="8"/>
+        <text class="xd-sub xd-mid" x="122" y="290">Submitted to mempool</text>
+        <path class="xd-conn-dash" d="M214,286 H274" marker-end="url(#opay-am)"/>
+        <rect class="xd-node" x="280" y="272" width="234" height="28" rx="8"/>
+        <text class="xd-sub xd-mid" x="397" y="290">Deterministic order at 60 s Epoch Seal</text>
+        <path class="xd-conn-dash" d="M514,286 H574" marker-end="url(#opay-am)"/>
+        <rect class="xd-node-sunken" x="580" y="272" width="170" height="28" rx="8"/>
+        <text class="xd-title-sm xd-mid" x="665" y="290">Confirmed within ~60 s</text>
       </svg>
-      <figcaption>One trip to the committee and back. Its votes are the proof that the payment is final, and nobody can reverse it afterwards.</figcaption>
+      <figcaption>One round trip to the rotating committee makes ordinary payments final in ~0.2 seconds. Shared-state operations settle in one deterministic order every 60-second epoch.</figcaption>
     </figure>
     <details class="readmore">
       <summary>Read more: committees, voting and shared state</summary>
@@ -124,33 +205,204 @@
       <h2 id="earning">Every coin is earned by working for the network</h2>
     </header>
     <figure class="diagram-card">
-      <svg class="scene diagram" viewBox="0 0 360 320" role="img" aria-labelledby="d2-t d2-d">
-        <title id="d2-t">One minute on the network</title>
-        <desc id="d2-d">Computers, graphics cards, nodes and, on the practice network, phones do checkable work. Every 60 seconds it goes into one shared record. From it, everyone is paid by their share of the work, and the next committee is drawn from computers only: phones never vote.</desc>
-        <g class="s-soft">
-          <rect x="8" y="8" width="80" height="58" rx="10"/><rect x="96" y="8" width="80" height="58" rx="10"/>
-          <rect x="184" y="8" width="80" height="58" rx="10"/><rect x="272" y="8" width="80" height="58" rx="10"/>
-        </g>
-        <text class="t-sm" x="48" y="34" text-anchor="middle">Computers</text><text class="t-muted" x="48" y="53" text-anchor="middle">CPU work</text>
-        <text class="t-sm" x="136" y="34" text-anchor="middle">Graphics</text><text class="t-muted" x="136" y="53" text-anchor="middle">proving</text>
-        <text class="t-sm" x="224" y="34" text-anchor="middle">Nodes</text><text class="t-muted" x="224" y="53" text-anchor="middle">forwarding</text>
-        <text class="t-sm" x="312" y="34" text-anchor="middle">Phones</text><text class="t-muted" x="312" y="53" text-anchor="middle">CPU work</text>
-        <g class="s-line" stroke-width="2"><path d="M48 68 V96 M136 68 V96 M224 68 V96 M312 68 V96 M48 96 H312 M180 96 V112"/></g>
-        <rect class="s-primary" x="40" y="112" width="280" height="58" rx="12"/>
-        <text class="t-on" x="180" y="137" text-anchor="middle">One shared record of work</text>
-        <text class="t-on" x="180" y="157" text-anchor="middle" font-weight="500">every 60 seconds</text>
-        <g class="s-line" stroke-width="2"><path d="M110 172 V206 M250 172 V206"/></g>
-        <rect class="s-success" x="16" y="206" width="160" height="80" rx="12" stroke-width="1.5"/>
-        <text class="t-success" x="96" y="234" text-anchor="middle">Everyone is paid</text>
-        <text class="t-muted" x="96" y="254" text-anchor="middle">by their share</text>
-        <text class="t-muted" x="96" y="272" text-anchor="middle">of the work</text>
-        <rect class="s-sunken s-outline" x="184" y="206" width="160" height="80" rx="12" stroke-width="1.5"/>
-        <text class="t-sm" x="264" y="234" text-anchor="middle">Next committee</text>
-        <text class="t-muted" x="264" y="254" text-anchor="middle">drawn from computers;</text>
-        <text class="t-muted" x="264" y="272" text-anchor="middle">phones never vote</text>
-        <text class="t-muted" x="180" y="310" text-anchor="middle">Supply starts at zero when mainnet opens.</text>
+      <svg class="xd" viewBox="0 0 780 342" role="img" aria-labelledby="d2-t d2-d">
+        <title id="d2-t">One minute of Proof of Network Compute</title>
+        <desc id="d2-d">Computers doing CPU work, GPUs folding STARK proofs, nodes relaying messages, and practice-network phones contribute verifiable shares into a 60-second Epoch Share-DAG seal. Every minute, the seal pays every contributor proportionally with zero premine and draws the next voting committee by work-weighted lottery from full computers only.</desc>
+        <defs>
+          <pattern id="oearn-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+          </pattern>
+          <linearGradient id="oearn-brand" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" class="xd-stop-brand-1"/>
+            <stop offset="100%" class="xd-stop-brand-2"/>
+          </linearGradient>
+          <marker id="oearn-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="oearn-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="oearn-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+        </defs>
+
+        <rect class="xd-bg" x="2" y="2" width="776" height="338" rx="14"/>
+        <rect x="2" y="2" width="776" height="338" rx="14" fill="url(#oearn-grid)"/>
+
+        <!-- Left Zone: Contributors -->
+        <rect class="xd-zone" x="16" y="16" width="224" height="310" rx="12"/>
+        <text class="xd-zone-label" x="30" y="36">VERIFIABLE NETWORK WORK</text>
+
+        <!-- Card 1: CPU -->
+        <rect class="xd-node" x="28" y="48" width="200" height="58" rx="10"/>
+        <rect class="xd-badge" x="38" y="61" width="32" height="32" rx="8"/>
+        <rect class="xd-ico" x="47" y="70" width="14" height="14" rx="2"/>
+        <path class="xd-ico" d="M51,67 V70 M57,67 V70 M51,84 V87 M57,84 V87 M44,74 H47 M44,80 H47 M61,74 H64 M61,80 H64"/>
+        <text class="xd-title-sm" x="80" y="73">Computers (CPU)</text>
+        <text class="xd-sub" x="80" y="90">PoNC hash shares · ms hits</text>
+
+        <!-- Card 2: GPU -->
+        <rect class="xd-node" x="28" y="116" width="200" height="58" rx="10"/>
+        <rect class="xd-badge" x="38" y="129" width="32" height="32" rx="8"/>
+        <polygon class="xd-ico" points="54,136 63,141 63,150 54,155 45,150 45,141"/>
+        <text class="xd-title-sm" x="80" y="141">GPUs &amp; Provers</text>
+        <text class="xd-sub" x="80" y="158">Recursive STARK folding</text>
+
+        <!-- Card 3: Edge Relays -->
+        <rect class="xd-node" x="28" y="184" width="200" height="58" rx="10"/>
+        <rect class="xd-badge" x="38" y="197" width="32" height="32" rx="8"/>
+        <circle class="xd-ico" cx="48" cy="213" r="3"/><circle class="xd-ico" cx="60" cy="206" r="3"/><circle class="xd-ico" cx="60" cy="220" r="3"/>
+        <path class="xd-ico" d="M51,211 L57,208 M51,215 L57,218"/>
+        <text class="xd-title-sm" x="80" y="209">Relay Nodes</text>
+        <text class="xd-sub" x="80" y="226">Verified gossip forwarding</text>
+
+        <!-- Card 4: Phones (Practice only) -->
+        <rect class="xd-node-sunken" x="28" y="252" width="200" height="62" rx="10"/>
+        <rect class="xd-badge-muted" x="38" y="265" width="32" height="32" rx="8"/>
+        <rect class="xd-ico-muted" x="48" y="272" width="12" height="18" rx="2"/>
+        <text class="xd-title-sm" x="80" y="276">Phones</text>
+        <text class="xd-sub" x="80" y="292">Practice net only · No vote</text>
+        <text class="xd-micro" x="80" y="306">Disabled on Mainnet</text>
+
+        <!-- Merge Connectors into Center Hub -->
+        <path class="xd-conn-primary" d="M228,77 H256 C268,77 268,154 288,154 H300" marker-end="url(#oearn-ap)"/>
+        <path class="xd-conn-primary" d="M228,145 H262 C270,145 272,164 288,164 H300" marker-end="url(#oearn-ap)"/>
+        <path class="xd-conn-primary" d="M228,213 H262 C270,213 272,174 288,174 H300" marker-end="url(#oearn-ap)"/>
+        <path class="xd-conn-dash" d="M228,283 H256 C268,283 268,184 288,184 H300" marker-end="url(#oearn-am)"/>
+
+        <!-- Center Hero Hub: 60s Epoch Share-DAG Seal -->
+        <rect class="xd-node-hero" x="306" y="88" width="188" height="164" rx="14" fill="url(#oearn-brand)"/>
+        <rect class="xd-pill-on" x="322" y="104" width="156" height="24" rx="12"/>
+        <text class="xd-on xd-mid" x="400" y="120">EVERY 60 SECONDS</text>
+        <text class="xd-on-lg xd-mid" x="400" y="152">Epoch Share-DAG</text>
+        <text class="xd-on-sub xd-mid" x="400" y="172">One shared record of</text>
+        <text class="xd-on-sub xd-mid" x="400" y="188">verified work &amp; rewards</text>
+        <line class="xd-divider-on" x1="324" y1="204" x2="476" y2="204"/>
+        <text class="xd-on-sub xd-mid" x="400" y="224">Reward address bound</text>
+        <text class="xd-on-sub xd-mid" x="400" y="239">inside every share</text>
+
+        <!-- Output Connectors -->
+        <path class="xd-conn-success" d="M494,140 H526 C536,140 536,96 548,96 H564" marker-end="url(#oearn-as)"/>
+        <path class="xd-conn-primary" d="M494,198 H526 C536,198 536,242 548,242 H564" marker-end="url(#oearn-ap)"/>
+
+        <!-- Output 1: Proportional Payout -->
+        <rect class="xd-node-success" x="570" y="34" width="192" height="124" rx="12"/>
+        <rect class="xd-badge-success" x="584" y="48" width="32" height="32" rx="8"/>
+        <circle class="xd-ico-success" cx="600" cy="64" r="9"/>
+        <path class="xd-ico-success" d="M597,64 H603 M600,61 V67"/>
+        <text class="xd-txt-success" x="624" y="61">PAYOUTS</text>
+        <text class="xd-title" x="624" y="77">Paid Every Minute</text>
+        <line class="xd-divider" x1="584" y1="92" x2="748" y2="92"/>
+        <text class="xd-sub" x="584" y="110">Exact share of new coins</text>
+        <text class="xd-sub" x="584" y="126">+ 70% of epoch fees.</text>
+        <text class="xd-txt-success" x="584" y="146">No pool needed · 0 premine</text>
+
+        <!-- Output 2: Next Committee -->
+        <rect class="xd-node-primary" x="570" y="180" width="192" height="128" rx="12"/>
+        <rect class="xd-badge" x="584" y="194" width="32" height="32" rx="8"/>
+        <circle class="xd-ico" cx="595" cy="208" r="3.5"/><circle class="xd-ico" cx="606" cy="208" r="3.5"/>
+        <path class="xd-ico" d="M589,218 C590,214 599,214 600,218 M601,218 C602,214 610,214 611,218"/>
+        <text class="xd-txt-primary" x="624" y="207">NEXT EPOCH</text>
+        <text class="xd-title" x="624" y="223">Committee Lottery</text>
+        <line class="xd-divider" x1="584" y1="238" x2="748" y2="238"/>
+        <text class="xd-sub" x="584" y="256">Up to 21 full computers</text>
+        <text class="xd-sub" x="584" y="272">drawn by work weight.</text>
+        <text class="xd-micro" x="584" y="292">Sybil splits earn 0 extra</text>
       </svg>
-      <figcaption>A laptop is paid every minute without joining a pool, and splitting one machine into many identities earns nothing extra.</figcaption>
+      <figcaption>Every laptop and node is paid every 60 seconds without joining a mining pool, and splitting one machine across many identities earns nothing extra.</figcaption>
+    </figure>
+
+    <!-- New Precision Chart: Supply & Issuance Curve -->
+    <figure class="diagram-card">
+      <svg class="xd" viewBox="0 0 780 300" role="img" aria-labelledby="dem-t dem-d">
+        <title id="dem-t">Credits emission schedule and cumulative supply (Year 0 to Year 15)</title>
+        <desc id="dem-d">Supply starts at zero when Mainnet opens. Epoch rewards begin at 100 XCR per minute in Year 0 and halve the portion above a permanent 5 XCR per minute tail every year, reaching 52.56 million XCR after Year 1 and 126.1 million XCR after Year 10 before continuing at 2.628 million XCR per year minus burned fees.</desc>
+        <defs>
+          <linearGradient id="oem-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" class="xd-stop-primary-1"/>
+            <stop offset="100%" class="xd-stop-primary-2"/>
+          </linearGradient>
+          <linearGradient id="oem-sup" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" class="xd-stop-success-1"/>
+            <stop offset="100%" class="xd-stop-success-2"/>
+          </linearGradient>
+        </defs>
+
+        <rect class="xd-bg" x="2" y="2" width="776" height="296" rx="14"/>
+        <!-- Chart Header & Legend -->
+        <text class="xd-kicker" x="24" y="28">ISSUANCE SCHEDULE · ZERO PREMINE · IMMUTABLE RULE</text>
+        <g transform="translate(420, 14)">
+          <line class="xd-chart-line" x1="0" y1="8" x2="18" y2="8"/>
+          <text class="xd-micro" x="24" y="12">Reward (XCR/min)</text>
+          <line class="xd-chart-line-2" x1="142" y1="8" x2="160" y2="8"/>
+          <text class="xd-micro" x="166" y="12">Cumulative Supply (M XCR)</text>
+        </g>
+
+        <!-- Plot Area: x=68..706 (w=638, 15 yrs -> 42.53px/yr), y=52..236 (h=184) -->
+        <!-- Horizontal Gridlines -->
+        <line class="xd-gridline" x1="68" y1="52" x2="706" y2="52"/>
+        <line class="xd-gridline" x1="68" y1="98" x2="706" y2="98"/>
+        <line class="xd-gridline" x1="68" y1="144" x2="706" y2="144"/>
+        <line class="xd-gridline" x1="68" y1="190" x2="706" y2="190"/>
+        <line class="xd-axis" x1="68" y1="236" x2="706" y2="236"/>
+        <line class="xd-axis" x1="68" y1="52" x2="68" y2="236"/>
+        <line class="xd-axis" x1="706" y1="52" x2="706" y2="236"/>
+
+        <!-- Left Y-axis Labels (Reward: 0 to 100 XCR/min) -->
+        <text class="xd-mono-sm xd-end" x="58" y="56">100</text>
+        <text class="xd-mono-sm xd-end" x="58" y="102">75</text>
+        <text class="xd-mono-sm xd-end" x="58" y="148">50</text>
+        <text class="xd-mono-sm xd-end" x="58" y="194">25</text>
+        <text class="xd-mono-sm xd-end" x="58" y="240">0</text>
+
+        <!-- Right Y-axis Labels (Supply: 0 to 160M XCR) -->
+        <text class="xd-mono-sm" x="714" y="56">160M</text>
+        <text class="xd-mono-sm" x="714" y="102">120M</text>
+        <text class="xd-mono-sm" x="714" y="148">80M</text>
+        <text class="xd-mono-sm" x="714" y="194">40M</text>
+        <text class="xd-mono-sm" x="714" y="240">0</text>
+
+        <!-- 5 XCR/min Permanent Tail Dashed Floor (y = 236 - 0.05*184 = 226.8) -->
+        <line class="xd-chart-tail" x1="68" y1="227" x2="706" y2="227"/>
+        <rect class="xd-pill-warning" x="530" y="205" width="166" height="20" rx="10"/>
+        <text class="xd-txt-warning xd-mid" x="613" y="219">Permanent 5 XCR/min tail</text>
+
+        <!-- Cumulative Supply Area & Curve (0 -> 52.6M Yr1 -> 80.2M Yr2 -> 109.7M Yr5 -> 126.1M Yr10 -> 139.2M Yr15) -->
+        <path fill="url(#oem-sup)" d="M68,236 L110.5,175.5 L153.1,143.8 L195.6,126.4 L238.1,116.2 L280.7,109.9 L323.2,104.8 L365.7,100.8 L408.3,97.2 L450.8,93.9 L493.3,91.0 L535.9,88.0 L578.4,85.0 L620.9,82.0 L663.5,79.0 L706,75.9 L706,236 Z"/>
+        <path class="xd-chart-line-2" d="M68,236 L110.5,175.5 L153.1,143.8 L195.6,126.4 L238.1,116.2 L280.7,109.9 L323.2,104.8 L365.7,100.8 L408.3,97.2 L450.8,93.9 L493.3,91.0 L535.9,88.0 L578.4,85.0 L620.9,82.0 L663.5,79.0 L706,75.9"/>
+
+        <!-- Epoch Reward Step-Halving Curve (100 Yr0 -> 52.5 Yr1 -> 28.75 Yr2 -> 16.88 Yr3 -> 10.94 Yr4 -> 7.97 Yr5 -> ~5.09 Yr10 -> 5.0 Yr15) -->
+        <path fill="url(#oem-area)" d="M68,52 L110.5,52 L110.5,139.4 L153.1,139.4 L153.1,183.1 L195.6,183.1 L195.6,204.9 L238.1,204.9 L238.1,215.9 L280.7,215.9 L280.7,221.3 L323.2,221.3 L323.2,224.1 L365.7,224.1 L365.7,225.5 L408.3,225.5 L493.3,226.6 L706,226.8 L706,236 L68,236 Z"/>
+        <path class="xd-chart-line" d="M68,52 L110.5,52 L110.5,139.4 L153.1,139.4 L153.1,183.1 L195.6,183.1 L195.6,204.9 L238.1,204.9 L238.1,215.9 L280.7,215.9 L280.7,221.3 L323.2,221.3 L323.2,224.1 L365.7,224.1 L365.7,225.5 L408.3,225.5 L493.3,226.6 L706,226.8"/>
+
+        <!-- Key Milestone Callouts -->
+        <circle class="xd-dot-active" cx="68" cy="52" r="4.5"/>
+        <rect class="xd-pill-primary" x="78" y="42" width="112" height="22" rx="11"/>
+        <text class="xd-txt-primary xd-mid" x="134" y="57">100 XCR/min start</text>
+
+        <circle class="xd-dot-ok" cx="110.5" cy="175.5" r="4.5"/>
+        <rect class="xd-pill" x="120" y="156" width="96" height="20" rx="10"/>
+        <text class="xd-micro xd-mid" x="168" y="170">Yr 1: 52.6M</text>
+
+        <circle class="xd-dot-ok" cx="493.3" cy="91.0" r="4.5"/>
+        <rect class="xd-pill-success" x="436" y="62" width="116" height="22" rx="11"/>
+        <text class="xd-txt-success xd-mid" x="494" y="77">Yr 10: 126.1M XCR</text>
+
+        <!-- X-axis Labels -->
+        <text class="xd-mono-sm xd-mid" x="68" y="256">Genesis</text>
+        <text class="xd-mono-sm xd-mid" x="110.5" y="256">Yr 1</text>
+        <text class="xd-mono-sm xd-mid" x="195.6" y="256">Yr 3</text>
+        <text class="xd-mono-sm xd-mid" x="280.7" y="256">Yr 5</text>
+        <text class="xd-mono-sm xd-mid" x="408.3" y="256">Yr 8</text>
+        <text class="xd-mono-sm xd-mid" x="493.3" y="256">Yr 10</text>
+        <text class="xd-mono-sm xd-mid" x="620.9" y="256">Yr 13</text>
+        <text class="xd-mono-sm xd-mid" x="706" y="256">Yr 15</text>
+
+        <!-- Footer Note -->
+        <text class="xd-micro xd-mid" x="390" y="280">Zero premine · Zero founder allocation · Live-supply accounting with 15% fee burn &amp; 25-year dormant archival</text>
+      </svg>
+      <figcaption>New issuance starts at 100 XCR per minute from zero genesis supply, halving the portion above a permanent 5 XCR/min tail every year so long-term network security never relies on fees alone.</figcaption>
     </figure>
     <details class="readmore">
       <summary>Read more: Proof of Network Compute and new coins</summary>
@@ -177,15 +429,66 @@
       <h2 id="fees">Where every fee goes</h2>
     </header>
     <figure class="diagram-card">
-      <div class="fee-bar" role="img" aria-label="Fee split: 70% to workers, 15% to the Security Endurance Pool, 15% burned">
-        <span class="workers">70%</span><span class="endurance">15%</span><span class="burned">15%</span>
-      </div>
-      <ul class="fee-legend">
-        <li><span class="swatch-dot workers"></span><span><strong>70% to the people doing the work</strong> that minute.</span></li>
-        <li><span class="swatch-dot endurance"></span><span><strong>15% to a reserve</strong> that pays out gradually—rationed over up to three years when fee income is quiet—smoothing rewards through quiet times.</span></li>
-        <li><span class="swatch-dot burned"></span><span><strong>15% burned</strong>, removed from supply for good.</span></li>
-      </ul>
-      <figcaption>While you hold at least 1 XCR, your first three transfers each day are free. Because part of every fee is burned or held back, sending money round in circles costs the sender.</figcaption>
+      <svg class="xd" viewBox="0 0 780 256" role="img" aria-labelledby="dfee-t dfee-d">
+        <title id="dfee-t">Where every network fee goes</title>
+        <desc id="dfee-d">Wallets holding at least 1 XCR get their first three transfers each day free. Paid network fees split three ways: 70 percent goes to compute workers in that epoch, 15 percent goes to the Security Endurance Reserve paid out gradually over up to three years, and 15 percent is permanently burned.</desc>
+        <defs>
+          <pattern id="ofee-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+          </pattern>
+        </defs>
+
+        <rect class="xd-bg" x="2" y="2" width="776" height="252" rx="14"/>
+        <rect x="2" y="2" width="776" height="252" rx="14" fill="url(#ofee-grid)"/>
+
+        <!-- Free Allowance Banner at Top -->
+        <rect class="xd-node-success" x="20" y="18" width="740" height="40" rx="10"/>
+        <circle class="xd-badge-success-solid" cx="42" cy="38" r="10"/>
+        <path class="xd-ico-on" d="M38,38 L41,41 L46.5,35"/>
+        <text class="xd-title-sm" x="62" y="42">Everyday allowance: 3 free transfers per UTC day while holding ≥ 1 XCR</text>
+        <rect class="xd-pill-success" x="646" y="27" width="102" height="22" rx="11"/>
+        <text class="xd-txt-success xd-mid" x="697" y="42">0.00 XCR fee</text>
+
+        <!-- Proportional Stacked Bar -->
+        <text class="xd-kicker" x="20" y="82">PAID NETWORK FEE ALLOCATION (100%)</text>
+        <g transform="translate(20, 92)">
+          <!-- 70% = 518px -->
+          <rect class="xd-bar-workers" x="0" y="0" width="514" height="40" rx="8"/>
+          <text class="xd-on xd-mid" x="257" y="25">70% · Epoch Compute Workers</text>
+          <!-- 15% = 111px -->
+          <rect class="xd-bar-reserve" x="518" y="0" width="109" height="40" rx="8"/>
+          <text class="xd-on xd-mid" x="572" y="25">15%</text>
+          <!-- 15% = 111px -->
+          <rect class="xd-bar-burn" x="631" y="0" width="109" height="40" rx="8"/>
+          <text class="xd-on xd-mid" x="685" y="25">15%</text>
+        </g>
+
+        <!-- Vertical Drop Guides -->
+        <path class="xd-conn" d="M138,132 V154 M390,132 V146 H592 V154 M696,132 V154" opacity="0.5"/>
+
+        <!-- 3 Detail Cards Below -->
+        <!-- Card 1: 70% Workers -->
+        <rect class="xd-node" x="20" y="156" width="236" height="82" rx="10"/>
+        <rect class="xd-bar-workers" x="20" y="156" width="6" height="82" rx="3"/>
+        <text class="xd-title" x="38" y="180">70% · Compute Workers</text>
+        <text class="xd-sub" x="38" y="200">Paid immediately at epoch seal</text>
+        <text class="xd-sub" x="38" y="217">to the nodes, CPUs &amp; provers.</text>
+
+        <!-- Card 2: 15% Reserve -->
+        <rect class="xd-node" x="272" y="156" width="236" height="82" rx="10"/>
+        <rect class="xd-bar-reserve" x="272" y="156" width="6" height="82" rx="3"/>
+        <text class="xd-title" x="290" y="180">15% · Endurance Reserve</text>
+        <text class="xd-sub" x="290" y="200">Rationed over up to 3 years to</text>
+        <text class="xd-sub" x="290" y="217">smooth rewards in quiet times.</text>
+
+        <!-- Card 3: 15% Burn -->
+        <rect class="xd-node" x="524" y="156" width="236" height="82" rx="10"/>
+        <rect class="xd-bar-burn" x="524" y="156" width="6" height="82" rx="3"/>
+        <text class="xd-title" x="542" y="180">15% · Permanently Burned</text>
+        <text class="xd-sub" x="542" y="200">Removed from supply forever;</text>
+        <text class="xd-sub" x="542" y="217">makes wash-trading costly.</text>
+      </svg>
+      <figcaption>While you hold at least 1 XCR, your first three transfers each day are free. Because 30% of every paid fee is burned or held in reserve, sending money round in circles always costs the sender.</figcaption>
     </figure>
   </div>
 </section>
@@ -197,34 +500,94 @@
       <h2 id="upgrades">No one can change the rules alone</h2>
     </header>
     <figure class="diagram-card">
-      <svg class="scene diagram" viewBox="0 0 360 400" role="img" aria-labelledby="d3-t d3-d">
-        <title id="d3-t">How a rule changes</title>
-        <desc id="d3-d">A change is published in a release. For 30 days, computers running it signal support. If 85 percent or more of the network's computing power signalled, it locks in; otherwise it never happens. Then 30 more days pass with nothing changed, so everyone can upgrade. Then the new rule starts for everyone at the same minute.</desc>
-        <rect class="s-soft" x="40" y="8" width="280" height="44" rx="12"/>
-        <text class="t" x="180" y="36" text-anchor="middle">1. A release publishes the change</text>
-        <g class="s-line" stroke-width="2"><path d="M180 54 V72"/></g>
-        <rect class="s-surface s-outline" x="40" y="72" width="280" height="96" rx="12" stroke-width="1.5"/>
-        <text class="t" x="180" y="98" text-anchor="middle">2. 30 days: computers signal</text>
-        <rect class="s-sunken" x="64" y="114" width="232" height="16" rx="8"/>
-        <rect class="s-primary" x="64" y="114" width="208" height="16" rx="8"/>
-        <path class="s-line" d="M261 108 V136" stroke-width="2.5"/>
-        <text class="t-muted" x="261" y="154" text-anchor="middle">85% needed</text>
-        <g class="s-line" stroke-width="2"><path d="M180 170 V190"/></g>
-        <path class="s-warning" d="M180 190 L224 214 L180 238 L136 214 Z" stroke-width="1.5"/>
-        <text class="t-sm" x="180" y="219" text-anchor="middle">85%+?</text>
-        <g class="s-line" stroke-width="2"><path d="M226 214 H262"/></g>
-        <rect class="s-danger" x="262" y="196" width="90" height="36" rx="10" stroke-width="1.5"/>
-        <text class="t-sm" x="307" y="219" text-anchor="middle">No: dropped</text>
-        <g class="s-line" stroke-width="2"><path d="M180 240 V262"/></g>
-        <text class="t-muted" x="190" y="256">Yes</text>
-        <rect class="s-surface s-outline" x="40" y="262" width="280" height="56" rx="12" stroke-width="1.5"/>
-        <text class="t" x="180" y="286" text-anchor="middle">3. 30 days' notice</text>
-        <text class="t-muted" x="180" y="306" text-anchor="middle">Nothing changes yet; everyone upgrades</text>
-        <g class="s-line" stroke-width="2"><path d="M180 320 V338"/></g>
-        <rect class="s-success" x="40" y="338" width="280" height="54" rx="27" stroke-width="2"/>
-        <text class="t-success" x="180" y="370" text-anchor="middle">4. The new rule starts for everyone</text>
+      <svg class="xd" viewBox="0 0 780 318" role="img" aria-labelledby="d3-t d3-d">
+        <title id="d3-t">How a rule changes without admin keys</title>
+        <desc id="d3-d">Four-stage decentralized upgrade pipeline. Stage 1: a signed release publishes the change and signal bit. Stage 2: over a 30-day window, nodes signal in compute shares; if 85 percent or more of compute signals it locks in, otherwise it is dropped. Stage 3: a mandatory 30-day grace notice lets every operator upgrade with zero rule changes yet. Stage 4: the new rule activates at one synchronized epoch. Constitutional rules on emission, zero premine, and no freezing can never change.</desc>
+        <defs>
+          <pattern id="oupg-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+          </pattern>
+          <linearGradient id="oupg-brand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" class="xd-stop-brand-1"/>
+            <stop offset="100%" class="xd-stop-brand-2"/>
+          </linearGradient>
+          <marker id="oupg-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="oupg-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="oupg-ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-danger" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+        </defs>
+
+        <rect class="xd-bg" x="2" y="2" width="776" height="314" rx="14"/>
+        <rect x="2" y="2" width="776" height="314" rx="14" fill="url(#oupg-grid)"/>
+
+        <!-- Stage 1 -->
+        <rect class="xd-node" x="18" y="24" width="154" height="148" rx="12"/>
+        <circle class="xd-badge-solid" cx="42" cy="48" r="12"/><text class="xd-num" x="42" y="52">1</text>
+        <text class="xd-kicker" x="62" y="52">PROPOSE</text>
+        <text class="xd-title" x="30" y="82">Public Release</text>
+        <text class="xd-sub" x="30" y="102">Defines rule change,</text>
+        <text class="xd-sub" x="30" y="118">signal bit &amp; window.</text>
+        <rect class="xd-node-sunken" x="30" y="134" width="130" height="24" rx="6"/>
+        <text class="xd-micro xd-mid" x="95" y="150">No rule change yet</text>
+
+        <path class="xd-conn-primary" d="M172,98 H198" marker-end="url(#oupg-ap)"/>
+
+        <!-- Stage 2: 30-day Signalling + 85% Gauge -->
+        <rect class="xd-node-primary" x="204" y="24" width="194" height="148" rx="12"/>
+        <circle class="xd-badge-solid" cx="228" cy="48" r="12"/><text class="xd-num" x="228" y="52">2</text>
+        <text class="xd-kicker" x="248" y="52">30-DAY WINDOW</text>
+        <text class="xd-title" x="216" y="82">Compute Signalling</text>
+        <text class="xd-sub" x="216" y="100">Nodes vote via work shares</text>
+        <!-- Precision 85% Gauge -->
+        <rect class="xd-node-sunken" x="216" y="114" width="170" height="16" rx="8"/>
+        <rect class="xd-rail-primary" x="216" y="114" width="152" height="16" rx="8"/>
+        <line class="xd-axis" x1="360" y1="108" x2="360" y2="136"/>
+        <text class="xd-txt-primary xd-mid" x="360" y="154">≥ 85% Lock-in</text>
+        <text class="xd-micro" x="216" y="154">0%</text>
+
+        <!-- Drop Branch (< 85%) -->
+        <path class="xd-conn-danger" d="M301,172 V202" marker-end="url(#oupg-ad)"/>
+        <rect class="xd-pill-danger" x="212" y="206" width="178" height="28" rx="14"/>
+        <text class="xd-txt-danger xd-mid" x="301" y="224">&lt; 85%: Proposal Dropped</text>
+
+        <!-- Pass Branch (>= 85%) -->
+        <path class="xd-conn-primary" d="M398,98 H426" marker-end="url(#oupg-ap)"/>
+        <rect class="xd-pill-success" x="394" y="68" width="38" height="20" rx="10"/>
+        <text class="xd-txt-success xd-mid" x="413" y="82">Yes</text>
+
+        <!-- Stage 3: 30-Day Grace Notice -->
+        <rect class="xd-node" x="432" y="24" width="154" height="148" rx="12"/>
+        <circle class="xd-badge-solid" cx="456" cy="48" r="12"/><text class="xd-num" x="456" y="52">3</text>
+        <text class="xd-kicker" x="476" y="52">LOCKED IN</text>
+        <text class="xd-title" x="444" y="82">30 Days' Notice</text>
+        <text class="xd-sub" x="444" y="102">Grace period so every</text>
+        <text class="xd-sub" x="444" y="118">operator can upgrade.</text>
+        <rect class="xd-node-sunken" x="444" y="134" width="130" height="24" rx="6"/>
+        <text class="xd-micro xd-mid" x="509" y="150">43,200 epochs</text>
+
+        <path class="xd-conn-success" d="M586,98 H612" marker-end="url(#oupg-as)"/>
+
+        <!-- Stage 4: Active -->
+        <rect class="xd-node-hero" x="618" y="24" width="144" height="148" rx="12" fill="url(#oupg-brand)"/>
+        <circle class="xd-badge-on" cx="642" cy="48" r="12"/><text class="xd-num-ok" x="642" y="52">4</text>
+        <text class="xd-on-sub" x="662" y="52">ACTIVE</text>
+        <text class="xd-on" x="630" y="84">Rule Starts</text>
+        <text class="xd-on-sub" x="630" y="104">All upgraded nodes</text>
+        <text class="xd-on-sub" x="630" y="120">switch together.</text>
+        <rect class="xd-pill-on" x="630" y="134" width="120" height="24" rx="12"/>
+        <text class="xd-on xd-mid" x="690" y="150">Exact Epoch</text>
+
+        <!-- Bottom Constitutional Floor -->
+        <rect class="xd-zone-warning" x="18" y="248" width="744" height="52" rx="10"/>
+        <text class="xd-txt-warning" x="34" y="270">CONSTITUTIONAL FLOOR · CAN NEVER BE CHANGED BY ANY UPGRADE</text>
+        <text class="xd-sub" x="34" y="289">Fixed emission (100 → 5 XCR/min)  ·  Zero premine or insider share  ·  No freeze, block, or payment reversal</text>
       </svg>
-      <figcaption>Coins don't vote, nobody holds an upgrade key, and some rules can never change: how many coins are made, no premine, and no freezing or reversing payments.</figcaption>
+      <figcaption>Coins don't vote, nobody holds an upgrade key, and constitutional money rules are permanently locked out of reach of any upgrade.</figcaption>
     </figure>
     <details class="readmore">
       <summary>Read more: emergencies and what's connected today</summary>
@@ -262,22 +625,79 @@
       <h2 id="quantum">Two locks on every account</h2>
     </header>
     <figure class="diagram-card">
-      <svg class="scene diagram" viewBox="0 0 340 250" role="img" aria-labelledby="d4-t d4-d">
-        <title id="d4-t">Two locks</title>
-        <desc id="d4-d">A payment is valid only when both the classical Schnorr signature and the post-quantum ML-DSA-65 signature check out.</desc>
-        <rect class="s-sunken" x="10" y="14" width="320" height="52" rx="12"/>
-        <text class="t" x="170" y="45" text-anchor="middle">Your signed payment</text>
-        <g class="s-line" stroke-width="2"><path d="M110 66v34M230 66v34M110 166v24h120v-24M170 190v14"/></g>
-        <rect class="s-soft" x="20" y="100" width="140" height="66" rx="12"/>
-        <rect class="s-soft" x="180" y="100" width="140" height="66" rx="12"/>
-        <text class="t" x="90" y="128" text-anchor="middle">Lock 1</text>
-        <text class="t-muted" x="90" y="148" text-anchor="middle">today's standard</text>
-        <text class="t" x="250" y="128" text-anchor="middle">Lock 2</text>
-        <text class="t-muted" x="250" y="148" text-anchor="middle">post-quantum</text>
-        <rect class="s-success" x="70" y="204" width="200" height="38" rx="19" stroke-width="2"/>
-        <text class="t-success" x="170" y="228" text-anchor="middle">Valid only if both open</text>
+      <svg class="xd" viewBox="0 0 780 264" role="img" aria-labelledby="d4-t d4-d">
+        <title id="d4-t">Two locks on every account: hybrid post-quantum verification</title>
+        <desc id="d4-d">Every signed payment passes through two independent verification locks in parallel: a classical lock using Schnorr and X25519, and a NIST post-quantum lock using ML-DSA-65 and ML-KEM-768. Both locks must verify in an AND gate before the transaction is accepted, so a future quantum computer breaking classical cryptography still cannot spend funds.</desc>
+        <defs>
+          <pattern id="opq-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+          </pattern>
+          <linearGradient id="opq-brand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" class="xd-stop-brand-1"/>
+            <stop offset="100%" class="xd-stop-brand-2"/>
+          </linearGradient>
+          <marker id="opq-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="opq-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+        </defs>
+
+        <rect class="xd-bg" x="2" y="2" width="776" height="260" rx="14"/>
+        <rect x="2" y="2" width="776" height="260" rx="14" fill="url(#opq-grid)"/>
+
+        <!-- Input: Signed Payment -->
+        <rect class="xd-node" x="20" y="76" width="166" height="108" rx="12"/>
+        <rect class="xd-rail-primary" x="20" y="76" width="166" height="4" rx="2"/>
+        <rect class="xd-badge" x="34" y="92" width="30" height="30" rx="8"/>
+        <path class="xd-ico" d="M43,107 L49,113 L56,102"/>
+        <text class="xd-kicker" x="72" y="104">INPUT</text>
+        <text class="xd-title-sm" x="72" y="120">Signed Payment</text>
+        <text class="xd-sub" x="34" y="146">Carries both classical</text>
+        <text class="xd-sub" x="34" y="162">&amp; PQ proofs (~3.5 KB)</text>
+
+        <!-- Split Curves -->
+        <path class="xd-conn-primary" d="M186,116 H214 C228,116 228,74 244,74 H256" marker-end="url(#opq-ap)"/>
+        <path class="xd-conn-primary" d="M186,144 H214 C228,144 228,186 244,186 H256" marker-end="url(#opq-ap)"/>
+
+        <!-- Lock 1: Classical -->
+        <rect class="xd-node" x="262" y="26" width="232" height="94" rx="12"/>
+        <rect class="xd-badge" x="276" y="42" width="34" height="34" rx="8"/>
+        <path class="xd-ico" d="M287,58 V54 A6,6 0 0,1 299,54 V58 M285,58 H301 V69 H285 Z"/>
+        <text class="xd-kicker" x="320" y="54">LOCK 1 · CLASSICAL</text>
+        <text class="xd-title" x="320" y="72">Schnorr + X25519</text>
+        <text class="xd-sub" x="276" y="96">Battle-tested elliptic curve security</text>
+        <text class="xd-micro" x="276" y="111">Guards against new-math bugs</text>
+
+        <!-- Lock 2: Post-Quantum -->
+        <rect class="xd-node-primary" x="262" y="140" width="232" height="94" rx="12"/>
+        <rect class="xd-badge-solid" x="276" y="156" width="34" height="34" rx="8"/>
+        <path class="xd-ico-on" d="M287,172 V168 A6,6 0 0,1 299,168 V172 M285,172 H301 V183 H285 Z"/>
+        <text class="xd-kicker" x="320" y="168">LOCK 2 · POST-QUANTUM</text>
+        <text class="xd-title" x="320" y="186">ML-DSA-65 + ML-KEM-768</text>
+        <text class="xd-sub" x="276" y="210">NIST lattice cryptography from Day 0</text>
+        <text class="xd-txt-primary" x="276" y="225">Stops quantum attacks &amp; harvest-now</text>
+
+        <!-- Merge into AND Gate -->
+        <path class="xd-conn-primary" d="M494,74 H522 C536,74 536,118 552,118 H562" marker-end="url(#opq-ap)"/>
+        <path class="xd-conn-primary" d="M494,186 H522 C536,186 536,142 552,142 H562" marker-end="url(#opq-ap)"/>
+
+        <!-- AND Verifier Badge -->
+        <circle class="xd-node-success" cx="584" cy="130" r="22"/>
+        <text class="xd-txt-success xd-mid" x="584" y="134">AND</text>
+
+        <path class="xd-conn-success" d="M606,130 H628" marker-end="url(#opq-as)"/>
+
+        <!-- Accepted Output -->
+        <rect class="xd-node-hero" x="634" y="74" width="126" height="112" rx="12" fill="url(#opq-brand)"/>
+        <circle class="xd-badge-on" cx="697" cy="108" r="16"/>
+        <path class="xd-ico-on" d="M690,108 L695,113 L704,103"/>
+        <text class="xd-on xd-mid" x="697" y="144">Accepted</text>
+        <text class="xd-on-sub xd-mid" x="697" y="161">Only when BOTH</text>
+        <text class="xd-on-sub xd-mid" x="697" y="175">locks verify</text>
       </svg>
-      <figcaption>A future quantum computer would have to break both locks. Starting with both means nobody ever has to move their coins before a deadline.</figcaption>
+      <figcaption>A future quantum computer would have to break both locks simultaneously. Shipping hybrid accounts from Mainnet Epoch 0 means nobody ever faces a forced migration deadline.</figcaption>
     </figure>
     <details class="readmore">
       <summary>Read more: what's protected, and what isn't yet</summary>

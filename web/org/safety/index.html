@@ -78,23 +78,62 @@
 
     <article class="example wide" id="stolen-phone" aria-labelledby="ex1">
       <figure class="scene-wrap">
-        <svg class="scene" viewBox="0 0 320 200" role="img" aria-labelledby="ex1-t ex1-d">
+        <svg class="xd" viewBox="0 0 400 248" role="img" aria-labelledby="ex1-t ex1-d">
           <title id="ex1-t">A withdrawal from the Safety Vault waits 24 hours</title>
-          <desc id="ex1-d">A withdrawal is asked for, then waits 24 hours before the money leaves the vault. During the wait, Cancel withdrawal stops it.</desc>
-          <rect class="s-soft" x="6" y="26" width="92" height="52" rx="10"/>
-          <text class="t-sm" x="52" y="48" text-anchor="middle">Withdrawal</text>
-          <text class="t-sm" x="52" y="65" text-anchor="middle">asked for</text>
-          <g class="s-line" stroke-width="2"><path d="M100 52 H126"/><path d="M194 52 H220"/></g>
-          <circle class="s-warning" cx="160" cy="52" r="32" stroke-width="2"/>
-          <text class="t-warning" x="160" y="50" text-anchor="middle">24 h</text>
-          <text class="t-muted" x="160" y="66" text-anchor="middle">wait</text>
-          <rect class="s-sunken s-outline" x="222" y="26" width="92" height="52" rx="10" stroke-width="1.5"/>
-          <text class="t-sm" x="268" y="48" text-anchor="middle">Leaves</text>
-          <text class="t-sm" x="268" y="65" text-anchor="middle">the vault</text>
-          <path class="s-success-stroke" d="M160 86 V118" stroke-width="2.5" stroke-linecap="round"/>
-          <rect class="s-success" x="84" y="120" width="152" height="40" rx="20" stroke-width="2"/>
-          <text class="t-success" x="160" y="145" text-anchor="middle">Cancel withdrawal</text>
-          <text class="t-muted" x="160" y="186" text-anchor="middle">Not you? Cancel it within the 24 hours.</text>
+          <desc id="ex1-d">A withdrawal request triggers a 24-hour timelock countdown before coins can leave the Safety Vault. At any point during the 24 hours, Cancel withdrawal stops the transfer and keeps savings locked.</desc>
+          <defs>
+            <pattern id="os1-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="8" cy="8" r="0.8" class="xd-grid-dot"/>
+            </pattern>
+            <marker id="os1-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+            <marker id="os1-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+            <marker id="os1-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+          </defs>
+          <rect class="xd-bg" x="1" y="1" width="398" height="246" rx="12"/>
+          <rect x="1" y="1" width="398" height="246" rx="12" fill="url(#os1-grid)"/>
+
+          <!-- Step 1: Request -->
+          <rect class="xd-node" x="16" y="34" width="104" height="72" rx="10"/>
+          <rect class="xd-rail-primary" x="16" y="34" width="104" height="3.5" rx="1.75"/>
+          <text class="xd-kicker xd-mid" x="68" y="54">START</text>
+          <text class="xd-title-sm xd-mid" x="68" y="73">Withdrawal</text>
+          <text class="xd-sub xd-mid" x="68" y="90">requested</text>
+
+          <path class="xd-conn-primary" d="M120,70 H148" marker-end="url(#os1-ap)"/>
+
+          <!-- Step 2: 24h Countdown Ring -->
+          <circle class="xd-node-warning" cx="196" cy="70" r="40"/>
+          <circle class="xd-conn-warning" cx="196" cy="70" r="32" stroke-dasharray="152 48"/>
+          <text class="xd-title-lg xd-mid" x="196" y="69">24 h</text>
+          <text class="xd-txt-warning xd-mid" x="196" y="85">TIMELOCK</text>
+
+          <path class="xd-conn-dash" d="M236,70 H272" marker-end="url(#os1-am)"/>
+
+          <!-- Step 3: Unlocks -->
+          <rect class="xd-node-sunken" x="278" y="34" width="106" height="72" rx="10"/>
+          <text class="xd-micro xd-mid" x="331" y="54">IF NOT STOPPED</text>
+          <text class="xd-title-sm xd-mid" x="331" y="73">Leaves vault</text>
+          <text class="xd-sub xd-mid" x="331" y="90">after 24 hours</text>
+
+          <!-- Intercept Branch Down -->
+          <path class="xd-conn-success" d="M196,110 V148" marker-end="url(#os1-as)"/>
+          <rect class="xd-pill-success" x="206" y="118" width="96" height="20" rx="10"/>
+          <text class="xd-txt-success xd-mid" x="254" y="132">Any time in 24h</text>
+
+          <!-- Cancel Action Card -->
+          <rect class="xd-node-success" x="56" y="154" width="288" height="54" rx="12"/>
+          <circle class="xd-badge-success-solid" cx="84" cy="181" r="13"/>
+          <path class="xd-ico-on" d="M79,181 L83,185 L90,177"/>
+          <text class="xd-title" x="108" y="177">Cancel withdrawal — 1 tap</text>
+          <text class="xd-sub" x="108" y="195">Funds stay locked safely in your vault</text>
+
+          <text class="xd-micro xd-mid" x="200" y="232">A stolen unlocked phone cannot drain your savings on the spot.</text>
         </svg>
       </figure>
       <div>
@@ -107,19 +146,42 @@
 
     <article class="example wide" id="look-alike" aria-labelledby="ex2">
       <figure class="scene-wrap">
-        <svg class="scene" viewBox="0 0 320 200" role="img" aria-labelledby="ex2-t ex2-d">
+        <svg class="xd" viewBox="0 0 400 248" role="img" aria-labelledby="ex2-t ex2-d">
           <title id="ex2-t">The review screen warns about a look-alike address</title>
-          <desc id="ex2-d">Before sending, the review screen shows a warning that the address looks like the one for @maria, shows the whole address in groups, and changes the button to Send anyway.</desc>
-          <rect class="s-surface s-outline" x="30" y="6" width="260" height="188" rx="16" stroke-width="1.5"/>
-          <text class="t" x="48" y="32">Review</text>
-          <rect class="s-warning" x="46" y="44" width="228" height="46" rx="8" stroke-width="1.5"/>
-          <text class="t-warning" x="60" y="63">Looks like @maria</text>
-          <text class="t-muted" x="60" y="81">Check every character with her</text>
-          <text class="t-muted" x="48" y="112">To</text>
-          <text class="t-mono" x="80" y="112">address:7Kq2 9Fh3</text>
-          <text class="t-mono" x="80" y="128">X0aB 4Lm8 Qe5R</text>
-          <rect class="s-danger" x="46" y="146" width="228" height="34" rx="8" stroke-width="1.5"/>
-          <text class="t-sm" x="160" y="168" text-anchor="middle">Send anyway</text>
+          <desc id="ex2-d">Before sending, the review screen detects an address mimicking @maria, highlights the middle characters, shows four Check Words to compare aloud, and changes the confirm button to a high-friction Send anyway warning.</desc>
+          <defs>
+            <pattern id="os2-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="8" cy="8" r="0.8" class="xd-grid-dot"/>
+            </pattern>
+          </defs>
+          <rect class="xd-bg" x="1" y="1" width="398" height="246" rx="12"/>
+          <rect x="1" y="1" width="398" height="246" rx="12" fill="url(#os2-grid)"/>
+
+          <!-- Mock Review Sheet Chrome -->
+          <rect class="xd-node" x="34" y="12" width="332" height="224" rx="16"/>
+          <rect class="xd-rail-muted" x="176" y="21" width="48" height="4" rx="2" opacity="0.45"/>
+          <text class="xd-title" x="52" y="45">Review payment</text>
+          <rect class="xd-pill-warning" x="264" y="30" width="84" height="20" rx="10"/>
+          <text class="xd-txt-warning xd-mid" x="306" y="44">Look-alike!</text>
+
+          <!-- Warning Banner -->
+          <rect class="xd-node-warning" x="52" y="58" width="296" height="50" rx="10"/>
+          <polygon class="xd-ico-warning" points="72,72 82,90 62,90"/>
+          <line class="xd-ico-warning" x1="72" y1="78" x2="72" y2="84"/>
+          <text class="xd-txt-warning" x="92" y="79">Looks like your contact @maria</text>
+          <text class="xd-sub" x="92" y="96">Same ends, different middle characters</text>
+
+          <!-- Full Grouped Address Box -->
+          <rect class="xd-node-sunken" x="52" y="118" width="296" height="56" rx="10"/>
+          <text class="xd-micro" x="64" y="135">FULL RECIPIENT ADDRESS</text>
+          <rect class="xd-pill-danger" x="180" y="141" width="102" height="22" rx="5"/>
+          <text class="xd-mono" x="64" y="156">address: 7Kq2</text>
+          <text class="xd-txt-danger" x="186" y="156">X0aB 4Lm8</text>
+          <text class="xd-mono" x="288" y="156">Qe5R</text>
+
+          <!-- Friction Button -->
+          <rect class="xd-node-danger" x="52" y="186" width="296" height="36" rx="10"/>
+          <text class="xd-txt-danger xd-mid" x="200" y="209">Hold to send anyway</text>
         </svg>
       </figure>
       <div>
@@ -132,25 +194,51 @@
 
     <article class="example wide" id="cancel" aria-labelledby="ex3">
       <figure class="scene-wrap">
-        <svg class="scene" viewBox="0 0 320 200" role="img" aria-labelledby="ex3-t ex3-d">
-          <title id="ex3-t">A cancellable payment</title>
-          <desc id="ex3-d">The sender sees 25.00 XCR on the way with 42 minutes left and a Cancel button. The recipient sees Not yet yours until the window ends.</desc>
-          <rect class="s-surface s-outline" x="6" y="14" width="140" height="172" rx="14" stroke-width="1.5"/>
-          <text class="t-muted" x="20" y="38">You</text>
-          <text class="t-sm" x="20" y="64">On the way</text>
-          <text class="t" x="20" y="86">25.00 XCR</text>
-          <text class="t-muted" x="20" y="108">42 min left</text>
-          <rect class="s-soft" x="20" y="128" width="112" height="38" rx="10"/>
-          <text class="t-sm" x="76" y="152" text-anchor="middle">Cancel</text>
-          <g class="s-line" stroke-width="2" stroke-dasharray="5 5"><path d="M150 100 H170"/></g>
-          <rect class="s-surface s-outline" x="174" y="14" width="140" height="172" rx="14" stroke-width="1.5"/>
-          <text class="t-muted" x="188" y="38">Them</text>
-          <rect class="s-warning" x="188" y="52" width="112" height="30" rx="15" stroke-width="1.5"/>
-          <text class="t-warning" x="244" y="72" text-anchor="middle">Not yet yours</text>
-          <text class="t-muted" x="188" y="110">Theirs once your</text>
-          <text class="t-muted" x="188" y="128">window has ended.</text>
-          <text class="t-muted" x="188" y="154">They can't accept</text>
-          <text class="t-muted" x="188" y="172">it early.</text>
+        <svg class="xd" viewBox="0 0 400 248" role="img" aria-labelledby="ex3-t ex3-d">
+          <title id="ex3-t">A cancellable payment gives you a unilateral undo window</title>
+          <desc id="ex3-d">While the cancel window is open, the sender sees 25.00 XCR on the way with 42 minutes left and a Cancel button. The recipient sees Not yet yours and cannot claim or settle early.</desc>
+          <defs>
+            <pattern id="os3-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="8" cy="8" r="0.8" class="xd-grid-dot"/>
+            </pattern>
+            <marker id="os3-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+          </defs>
+          <rect class="xd-bg" x="1" y="1" width="398" height="246" rx="12"/>
+          <rect x="1" y="1" width="398" height="246" rx="12" fill="url(#os3-grid)"/>
+
+          <!-- Sender Card -->
+          <rect class="xd-node" x="16" y="18" width="164" height="186" rx="12"/>
+          <rect class="xd-rail-primary" x="16" y="18" width="164" height="4" rx="2"/>
+          <text class="xd-kicker" x="30" y="40">YOUR VIEW (SENDER)</text>
+          <text class="xd-title-lg" x="30" y="68">25.00 XCR</text>
+          <text class="xd-sub" x="30" y="86">Escrowed · On the way</text>
+          <!-- Countdown bar -->
+          <rect class="xd-node-sunken" x="30" y="98" width="136" height="8" rx="4"/>
+          <rect class="xd-rail-primary" x="30" y="98" width="92" height="8" rx="4"/>
+          <text class="xd-txt-primary" x="30" y="122">42 min left to cancel</text>
+          <!-- Cancel Button -->
+          <rect class="xd-node-success" x="30" y="142" width="136" height="42" rx="10"/>
+          <text class="xd-txt-success xd-mid" x="98" y="162">Cancel &amp; refund</text>
+          <text class="xd-micro xd-mid" x="98" y="176">Only you can tap</text>
+
+          <!-- Connector -->
+          <path class="xd-conn-dash-primary" d="M180,108 H212" marker-end="url(#os3-ap)"/>
+
+          <!-- Recipient Card -->
+          <rect class="xd-node" x="220" y="18" width="164" height="186" rx="12"/>
+          <rect class="xd-rail-warning" x="220" y="18" width="164" height="4" rx="2"/>
+          <text class="xd-txt-warning" x="234" y="40">RECIPIENT VIEW</text>
+          <rect class="xd-pill-warning" x="234" y="54" width="124" height="24" rx="12"/>
+          <text class="xd-txt-warning xd-mid" x="296" y="70">Not yet yours</text>
+          <text class="xd-sub" x="234" y="102">Locked until your</text>
+          <text class="xd-sub" x="234" y="118">cancel window ends.</text>
+          <line class="xd-divider" x1="234" y1="134" x2="370" y2="134"/>
+          <text class="xd-sub" x="234" y="156">Cannot accept early</text>
+          <text class="xd-sub" x="234" y="172">or rush settlement.</text>
+
+          <text class="xd-micro xd-mid" x="200" y="230">Finalizes automatically after the window closes — never both.</text>
         </svg>
       </figure>
       <div>
@@ -163,19 +251,56 @@
 
     <article class="example wide" id="forced" aria-labelledby="ex4">
       <figure class="scene-wrap">
-        <svg class="scene" viewBox="0 0 320 200" role="img" aria-labelledby="ex4-t ex4-d">
-          <title id="ex4-t">A duress PIN opens a decoy wallet</title>
-          <desc id="ex4-d">Typing the duress PIN instead of your password opens a separate decoy wallet with a small balance. Nothing shows that the real wallet exists.</desc>
-          <rect class="s-surface s-outline" x="14" y="16" width="112" height="168" rx="18" stroke-width="1.5"/>
-          <text class="t-sm" x="70" y="54" text-anchor="middle">Unlock</text>
-          <g class="s-primary"><circle cx="46" cy="84" r="6"/><circle cx="62" cy="84" r="6"/><circle cx="78" cy="84" r="6"/><circle cx="94" cy="84" r="6"/></g>
-          <text class="t-muted" x="70" y="118" text-anchor="middle">duress PIN</text>
-          <g class="s-primary-stroke" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M134 100 H170"/><path d="M162 92 L172 100 L162 108"/></g>
-          <rect class="s-sunken s-outline" x="180" y="40" width="126" height="120" rx="14" stroke-width="1.5"/>
-          <text class="t-sm" x="194" y="66">Decoy wallet</text>
-          <text class="t" x="194" y="94">12.00 XCR</text>
-          <text class="t-muted" x="194" y="122">Your real wallet</text>
-          <text class="t-muted" x="194" y="140">stays hidden.</text>
+        <svg class="xd" viewBox="0 0 400 248" role="img" aria-labelledby="ex4-t ex4-d">
+          <title id="ex4-t">A duress PIN opens an indistinguishable decoy wallet</title>
+          <desc id="ex4-d">Entering your duress PIN on the unlock screen opens a real decoy wallet with a small balance, while your primary wallet and vault remain cryptographically hidden inside the two-slot encrypted container.</desc>
+          <defs>
+            <pattern id="os4-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="8" cy="8" r="0.8" class="xd-grid-dot"/>
+            </pattern>
+            <marker id="os4-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+            <marker id="os4-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+          </defs>
+          <rect class="xd-bg" x="1" y="1" width="398" height="246" rx="12"/>
+          <rect x="1" y="1" width="398" height="246" rx="12" fill="url(#os4-grid)"/>
+
+          <!-- Unlock Pad Left -->
+          <rect class="xd-node" x="16" y="28" width="128" height="176" rx="16"/>
+          <rect class="xd-badge" x="64" y="44" width="32" height="32" rx="10"/>
+          <path class="xd-ico" d="M74,60 V56 A6,6 0 0,1 86,56 V60 M72,60 H88 V70 H72 Z"/>
+          <text class="xd-title-sm xd-mid" x="80" y="96">Unlock Wallet</text>
+          <!-- PIN Dots -->
+          <g transform="translate(38, 108)">
+            <circle class="xd-dot-active" cx="12" cy="8" r="5"/>
+            <circle class="xd-dot-active" cx="32" cy="8" r="5"/>
+            <circle class="xd-dot-active" cx="52" cy="8" r="5"/>
+            <circle class="xd-dot-active" cx="72" cy="8" r="5"/>
+          </g>
+          <rect class="xd-pill-primary" x="28" y="134" width="104" height="24" rx="12"/>
+          <text class="xd-txt-primary xd-mid" x="80" y="150">Duress PIN</text>
+          <text class="xd-micro xd-mid" x="80" y="182">2-slot XCRENC06</text>
+
+          <!-- Branch 1: Decoy (Active) -->
+          <path class="xd-conn-primary" d="M144,86 H172 C182,86 182,66 196,66 H206" marker-end="url(#os4-ap)"/>
+          <rect class="xd-node-primary" x="212" y="20" width="172" height="90" rx="12"/>
+          <text class="xd-kicker" x="226" y="40">OPENED ON SCREEN</text>
+          <text class="xd-title" x="226" y="60">Real Decoy Wallet</text>
+          <text class="xd-mono" x="226" y="80">12.00 XCR</text>
+          <text class="xd-sub" x="226" y="98">Plausible everyday balance</text>
+
+          <!-- Branch 2: Primary (Hidden) -->
+          <path class="xd-conn-dash" d="M144,146 H172 C182,146 182,166 196,166 H206" marker-end="url(#os4-am)"/>
+          <rect class="xd-zone" x="212" y="124" width="172" height="84" rx="12"/>
+          <text class="xd-zone-label" x="226" y="144">UNOPENED · HIDDEN</text>
+          <text class="xd-title-sm" x="226" y="164">Primary Wallet &amp; Vault</text>
+          <text class="xd-sub" x="226" y="182">Indistinguishable on disk</text>
+          <text class="xd-micro" x="226" y="198">Zero clue a 2nd slot exists</text>
+
+          <text class="xd-micro xd-mid" x="200" y="232">Tip: turn off Face ID / Touch ID if coercion is a risk.</text>
         </svg>
       </figure>
       <div>
@@ -188,24 +313,54 @@
 
     <article class="example wide" id="lost-phone" aria-labelledby="ex5">
       <figure class="scene-wrap">
-        <svg class="scene" viewBox="0 0 320 200" role="img" aria-labelledby="ex5-t ex5-d">
-          <title id="ex5-t">Twenty-four recovery words restore your wallet</title>
-          <desc id="ex5-d">A card of 24 recovery words, kept offline, restores the wallet on a new phone.</desc>
-          <rect class="s-surface s-outline" x="8" y="24" width="150" height="152" rx="12" stroke-width="1.5"/>
-          <text class="t-sm" x="22" y="48">24 recovery words</text>
-          <g class="s-sunken">
-            <rect x="22" y="60" width="58" height="16" rx="8"/><rect x="88" y="60" width="58" height="16" rx="8"/>
-            <rect x="22" y="84" width="58" height="16" rx="8"/><rect x="88" y="84" width="58" height="16" rx="8"/>
-            <rect x="22" y="108" width="58" height="16" rx="8"/><rect x="88" y="108" width="58" height="16" rx="8"/>
-            <rect x="22" y="132" width="58" height="16" rx="8"/><rect x="88" y="132" width="58" height="16" rx="8"/>
+        <svg class="xd" viewBox="0 0 400 248" role="img" aria-labelledby="ex5-t ex5-d">
+          <title id="ex5-t">Twenty-four recovery words restore your wallet on any device</title>
+          <desc id="ex5-d">Your 24 recovery words kept offline on paper or a stamped metal plate deterministically rebuild all your keys and restore your balance on a new phone or computer.</desc>
+          <defs>
+            <pattern id="os5-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="8" cy="8" r="0.8" class="xd-grid-dot"/>
+            </pattern>
+            <marker id="os5-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+          </defs>
+          <rect class="xd-bg" x="1" y="1" width="398" height="246" rx="12"/>
+          <rect x="1" y="1" width="398" height="246" rx="12" fill="url(#os5-grid)"/>
+
+          <!-- Offline Backup Card -->
+          <rect class="xd-node" x="16" y="20" width="178" height="184" rx="12"/>
+          <rect class="xd-rail-primary" x="16" y="20" width="178" height="4" rx="2"/>
+          <text class="xd-kicker" x="30" y="42">OFFLINE MASTER KEY</text>
+          <text class="xd-title-sm" x="30" y="60">24 Recovery Words</text>
+          <!-- Crisp Numbered Word Pills -->
+          <g transform="translate(30, 72)">
+            <rect class="xd-node-sunken" x="0" y="0" width="70" height="22" rx="6"/><text class="xd-mono-sm" x="8" y="15">01. amber</text>
+            <rect class="xd-node-sunken" x="78" y="0" width="70" height="22" rx="6"/><text class="xd-mono-sm" x="86" y="15">02. maple</text>
+            <rect class="xd-node-sunken" x="0" y="28" width="70" height="22" rx="6"/><text class="xd-mono-sm" x="8" y="43">03. cedar</text>
+            <rect class="xd-node-sunken" x="78" y="28" width="70" height="22" rx="6"/><text class="xd-mono-sm" x="86" y="43">04. orbit</text>
+            <rect class="xd-node-sunken" x="0" y="56" width="70" height="22" rx="6"/><text class="xd-mono-sm" x="8" y="71">… …</text>
+            <rect class="xd-node-sunken" x="78" y="56" width="70" height="22" rx="6"/><text class="xd-mono-sm" x="86" y="71">24. crest</text>
           </g>
-          <text class="t-muted" x="22" y="166">… kept offline</text>
-          <g class="s-primary-stroke" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M166 100 H198"/><path d="M190 92 L200 100 L190 108"/></g>
-          <rect class="s-surface s-outline" x="210" y="20" width="100" height="160" rx="18" stroke-width="1.5"/>
-          <circle class="s-success" cx="260" cy="82" r="24" stroke-width="2"/>
-          <path class="s-success-stroke" d="M249 82 l8 8 l15 -16" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <text class="t-sm" x="260" y="132" text-anchor="middle">Restored on</text>
-          <text class="t-sm" x="260" y="150" text-anchor="middle">a new phone</text>
+          <text class="xd-micro" x="30" y="176">Paper or steel plate · Never online</text>
+
+          <!-- Connector -->
+          <path class="xd-conn-success" d="M194,112 H244" marker-end="url(#os5-as)"/>
+          <rect class="xd-pill" x="198" y="84" width="44" height="20" rx="10"/>
+          <text class="xd-micro xd-mid" x="220" y="98">KDF</text>
+
+          <!-- New Device -->
+          <rect class="xd-node" x="252" y="20" width="132" height="184" rx="18"/>
+          <rect class="xd-rail-muted" x="300" y="30" width="36" height="4" rx="2" opacity="0.45"/>
+          <circle class="xd-node-success" cx="318" cy="86" r="28"/>
+          <circle class="xd-badge-success-solid" cx="318" cy="86" r="18"/>
+          <path class="xd-ico-on" d="M310,86 L315.5,91.5 L326,80"/>
+          <text class="xd-title-sm xd-mid" x="318" y="138">Wallet Restored</text>
+          <text class="xd-sub xd-mid" x="318" y="156">Keys &amp; balance</text>
+          <text class="xd-sub xd-mid" x="318" y="171">on new device</text>
+          <rect class="xd-pill-success" x="272" y="180" width="92" height="18" rx="9"/>
+          <text class="xd-txt-success xd-mid" x="318" y="193">No server needed</text>
+
+          <text class="xd-micro xd-mid" x="200" y="230">Works across Credits Mobile, Desktop, and Console.</text>
         </svg>
       </figure>
       <div>
@@ -218,22 +373,65 @@
 
     <article class="example wide" id="fake-update" aria-labelledby="ex6">
       <figure class="scene-wrap">
-        <svg class="scene" viewBox="0 0 320 200" role="img" aria-labelledby="ex6-t ex6-d">
-          <title id="ex6-t">Only signed updates are installed</title>
-          <desc id="ex6-d">A genuine update matches the release signatures and checksum and is offered for install. A fake update fails the check and is refused.</desc>
-          <rect class="s-soft" x="8" y="22" width="96" height="44" rx="10"/>
-          <text class="t-sm" x="56" y="49" text-anchor="middle">Real update</text>
-          <rect class="s-sunken s-outline" x="8" y="122" width="96" height="44" rx="10" stroke-width="1.5"/>
-          <text class="t-sm" x="56" y="149" text-anchor="middle">Fake update</text>
-          <g class="s-line" stroke-width="2"><path d="M106 44 H132"/><path d="M106 144 H132"/></g>
-          <rect class="s-surface s-outline" x="134" y="58" width="70" height="72" rx="12" stroke-width="1.5"/>
-          <text class="t-sm" x="169" y="88" text-anchor="middle">Key and</text>
-          <text class="t-sm" x="169" y="106" text-anchor="middle">checksum</text>
-          <g class="s-line" stroke-width="2"><path d="M206 74 H226"/><path d="M206 114 H226"/></g>
-          <rect class="s-success" x="226" y="54" width="88" height="40" rx="20" stroke-width="1.5"/>
-          <text class="t-success" x="270" y="79" text-anchor="middle">Installed</text>
-          <rect class="s-danger" x="226" y="98" width="88" height="40" rx="20" stroke-width="1.5"/>
-          <text class="t-sm" x="270" y="123" text-anchor="middle">Refused</text>
+        <svg class="xd" viewBox="0 0 400 248" role="img" aria-labelledby="ex6-t ex6-d">
+          <title id="ex6-t">Only cryptographically signed updates pass verification</title>
+          <desc id="ex6-d">Every candidate update is checked against classical and post-quantum release authority signatures and its SHA-256 checksum. Genuine updates are offered for install; fake or tampered binaries are rejected.</desc>
+          <defs>
+            <pattern id="os6-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="8" cy="8" r="0.8" class="xd-grid-dot"/>
+            </pattern>
+            <marker id="os6-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+            <marker id="os6-ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head-danger" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+            <marker id="os6-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+            </marker>
+          </defs>
+          <rect class="xd-bg" x="1" y="1" width="398" height="246" rx="12"/>
+          <rect x="1" y="1" width="398" height="246" rx="12" fill="url(#os6-grid)"/>
+
+          <!-- Input 1: Genuine -->
+          <rect class="xd-node-primary" x="14" y="34" width="108" height="58" rx="10"/>
+          <text class="xd-kicker xd-mid" x="68" y="54">SIGNED</text>
+          <text class="xd-title-sm xd-mid" x="68" y="74">Real update</text>
+
+          <!-- Input 2: Fake -->
+          <rect class="xd-node-sunken" x="14" y="138" width="108" height="58" rx="10"/>
+          <text class="xd-micro xd-mid" x="68" y="158">TAMPERED</text>
+          <text class="xd-title-sm xd-mid" x="68" y="178">Fake update</text>
+
+          <!-- Connectors to Verifier -->
+          <path class="xd-conn" d="M122,63 H142 V92 H152" marker-end="url(#os6-am)"/>
+          <path class="xd-conn" d="M122,167 H142 V138 H152" marker-end="url(#os6-am)"/>
+
+          <!-- Center Verifier Gate -->
+          <rect class="xd-node" x="158" y="54" width="104" height="122" rx="12"/>
+          <rect class="xd-rail-primary" x="158" y="54" width="104" height="4" rx="2"/>
+          <rect class="xd-badge" x="194" y="68" width="32" height="32" rx="8"/>
+          <path class="xd-ico" d="M210,75 L219,79 V85 C219,90 215,93 210,95 C205,93 201,90 201,85 V79 Z"/>
+          <text class="xd-title-sm xd-mid" x="210" y="118">Verify Gate</text>
+          <text class="xd-micro xd-mid" x="210" y="136">Hybrid PQ sig</text>
+          <text class="xd-micro xd-mid" x="210" y="151">+ SHA-256</text>
+          <text class="xd-micro xd-mid" x="210" y="166">+ Replay check</text>
+
+          <!-- Output Connectors -->
+          <path class="xd-conn-success" d="M262,88 H282 V64 H292" marker-end="url(#os6-as)"/>
+          <path class="xd-conn-danger" d="M262,142 H282 V166 H292" marker-end="url(#os6-ad)"/>
+
+          <!-- Output 1: Allowed -->
+          <rect class="xd-node-success" x="298" y="38" width="88" height="54" rx="12"/>
+          <text class="xd-txt-success xd-mid" x="342" y="62">Offered</text>
+          <text class="xd-micro xd-mid" x="342" y="79">Never silent</text>
+
+          <!-- Output 2: Refused -->
+          <rect class="xd-node-danger" x="298" y="138" width="88" height="54" rx="12"/>
+          <text class="xd-txt-danger xd-mid" x="342" y="162">Refused</text>
+          <text class="xd-micro xd-mid" x="342" y="179">Blocked cold</text>
+
+          <text class="xd-micro xd-mid" x="200" y="228">Zero unsigned code is ever installed or executed.</text>
         </svg>
       </figure>
       <div>

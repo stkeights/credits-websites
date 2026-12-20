@@ -262,8 +262,8 @@ pre.sig { padding: var(--space-3) var(--space-4); font-size: 0.8125rem; white-sp
 .home-hero .chip.warning svg { color: #fcd34d; }
 .home-hero .chip.success svg { color: #7ef0c4; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-items: center; }
-@media (min-width: 1000px) { .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--space-14); } }
-.hero-figure { margin: 0; padding: var(--space-5); background: var(--surface); border-radius: var(--radius-sheet); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 20px 44px rgba(4, 14, 28, 0.34); }
+@media (min-width: 1000px) { .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: var(--space-10); } }
+.hero-figure { margin: 0; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-sheet); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 20px 44px rgba(4, 14, 28, 0.34); }
 .hero-figure svg { width: 100%; height: auto; display: block; }
 
 .section-head .eyebrow { margin-bottom: var(--space-2); }
@@ -309,14 +309,16 @@ pre.sig { padding: var(--space-3) var(--space-4); font-size: 0.8125rem; white-sp
 
 /* ---------- Diagrams (inline SVG, coloured from the theme tokens) ---------- */
 .dgm { margin: var(--space-6) 0 var(--space-10); display: grid; gap: var(--space-5); align-items: start; }
-@media (min-width: 1100px) { .dgm { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-8); } }
+@media (min-width: 1100px) { .dgm:not(.dgm-wide) { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-8); } }
+.dgm.dgm-wide { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .dgm-art { margin: 0; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.dgm.dgm-wide .dgm-art { padding: var(--space-5); }
 .dgm-art svg, .hero-figure svg { width: 100%; height: auto; display: block; font-family: var(--font-sans); }
-.dgm figcaption { font-size: 1.0625rem; line-height: 1.55; }
-.dgm figcaption p { margin: 0 0 var(--space-3); }
-.dgm .refs { list-style: none; margin: var(--space-4) 0 0; padding: var(--space-3) 0 0; border-top: 1px solid var(--border); font-size: 0.9375rem; }
-.dgm .refs li + li { margin-top: var(--space-1); }
-.dgm .refs .label { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-2); }
+.dgm figcaption { font-size: 1rem; line-height: 1.6; color: var(--text-muted); }
+.dgm figcaption p { margin: 0 0 var(--space-3); max-width: none; }
+.dgm .refs { list-style: none; margin: var(--space-3) 0 0; padding: var(--space-3) 0 0; border-top: 1px solid var(--border); font-size: 0.9375rem; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); align-items: baseline; }
+.dgm .refs li + li { margin-top: 0; }
+.dgm .refs .label { display: inline-block; font-size: 0.75rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-right: var(--space-2); }
 
 svg .d-box { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; }
 svg .d-soft { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 1.5; }
