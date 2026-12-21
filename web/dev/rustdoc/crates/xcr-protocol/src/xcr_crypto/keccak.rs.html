@@ -32,7 +32,7 @@
 <a href=#32 id=32 data-nosnippet>32</a>//                            :::::::::::                                                         //
 <a href=#33 id=33 data-nosnippet>33</a>// ============================================================================================== //
 <a href=#34 id=34 data-nosnippet>34</a>
-<a href=#35 id=35 data-nosnippet>35</a></span><span class="doccomment">//! **FIPS 202 SHA-3 and SHAKE** (Keccak-f[1600] sponge) in pure safe Rust.
+<a href=#35 id=35 data-nosnippet>35</a></span><span class="doccomment">//! **FIPS 202 SHA-3 and SHAKE** (`Keccak-f[1600]` sponge) in pure safe Rust.
 <a href=#36 id=36 data-nosnippet>36</a>//!
 <a href=#37 id=37 data-nosnippet>37</a>//! Provides the fixed-output hashes `SHA3-224`, `SHA3-256`, `SHA3-384`, `SHA3-512` and the
 <a href=#38 id=38 data-nosnippet>38</a>//! extendable-output functions `SHAKE128` and `SHAKE256`, all with streaming
@@ -124,7 +124,7 @@
 <a href=#124 id=124 data-nosnippet>124</a>    }
 <a href=#125 id=125 data-nosnippet>125</a>}
 <a href=#126 id=126 data-nosnippet>126</a>
-<a href=#127 id=127 data-nosnippet>127</a><span class="doccomment">/// The Keccak-f[1600] permutation (24 rounds of θ, ρ, π, χ, ι) over 25 little-endian lanes
+<a href=#127 id=127 data-nosnippet>127</a><span class="doccomment">/// The `Keccak-f[1600]` permutation (24 rounds of θ, ρ, π, χ, ι) over 25 little-endian lanes
 <a href=#128 id=128 data-nosnippet>128</a>/// indexed `x + 5y`, dispatching through [`crate::backend::active_crypto_backend`].
 <a href=#129 id=129 data-nosnippet>129</a></span><span class="attr">#[inline]
 <a href=#130 id=130 data-nosnippet>130</a></span><span class="kw">pub fn </span>keccak_f1600(a: <span class="kw-2">&amp;mut </span>[u64; <span class="number">25</span>]) {

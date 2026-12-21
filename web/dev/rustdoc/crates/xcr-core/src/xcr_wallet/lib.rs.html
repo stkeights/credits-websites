@@ -95,107 +95,139 @@
 <a href=#95 id=95 data-nosnippet>95</a><span class="kw">pub mod </span>restricted;
 <a href=#96 id=96 data-nosnippet>96</a><span class="kw">pub mod </span>safe_send;
 <a href=#97 id=97 data-nosnippet>97</a><span class="kw">pub mod </span>session_keys;
-<a href=#98 id=98 data-nosnippet>98</a><span class="kw">pub mod </span>silent_sos;
-<a href=#99 id=99 data-nosnippet>99</a><span class="kw">pub mod </span>stealth;
-<a href=#100 id=100 data-nosnippet>100</a><span class="kw">pub mod </span>subscriptions;
-<a href=#101 id=101 data-nosnippet>101</a><span class="kw">pub mod </span>swap_schedule;
-<a href=#102 id=102 data-nosnippet>102</a><span class="kw">pub mod </span>tokens;
-<a href=#103 id=103 data-nosnippet>103</a><span class="kw">pub mod </span>trading;
-<a href=#104 id=104 data-nosnippet>104</a><span class="kw">pub mod </span>transfers;
-<a href=#105 id=105 data-nosnippet>105</a><span class="kw">pub mod </span>vault;
-<a href=#106 id=106 data-nosnippet>106</a><span class="kw">pub mod </span>vouchers;
-<a href=#107 id=107 data-nosnippet>107</a><span class="kw">pub mod </span>wallet_file;
-<a href=#108 id=108 data-nosnippet>108</a><span class="kw">pub mod </span>wallet_safety;
-<a href=#109 id=109 data-nosnippet>109</a><span class="kw">pub mod </span>watch_only;
-<a href=#110 id=110 data-nosnippet>110</a>
-<a href=#111 id=111 data-nosnippet>111</a><span class="kw">mod </span>release_probe;
-<a href=#112 id=112 data-nosnippet>112</a><span class="kw">pub use </span>release_probe::release_probe;
-<a href=#113 id=113 data-nosnippet>113</a>
-<a href=#114 id=114 data-nosnippet>114</a><span class="doccomment">/// Compile-time source corpus of `xcr-wallet` modules whose text is shown in Desktop and
-<a href=#115 id=115 data-nosnippet>115</a>/// Mobile UIs, allowing `xcr-ui` font-glyph tests to verify glyph coverage across repositories
-<a href=#116 id=116 data-nosnippet>116</a>/// without relative `../../` file paths. `const` emits zero bytes into release binaries.
-<a href=#117 id=117 data-nosnippet>117</a></span><span class="attr">#[doc(hidden)]
-<a href=#118 id=118 data-nosnippet>118</a></span><span class="kw">pub const </span>CLI_UI_MESSAGE_SOURCES: <span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>str, <span class="kw-2">&amp;</span>str)] = <span class="kw-2">&amp;</span>[
-<a href=#119 id=119 data-nosnippet>119</a>    (<span class="string">"community.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"community.rs"</span>)),
-<a href=#120 id=120 data-nosnippet>120</a>    (<span class="string">"community_book.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"community_book.rs"</span>)),
-<a href=#121 id=121 data-nosnippet>121</a>    (<span class="string">"cancellable.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"cancellable.rs"</span>)),
-<a href=#122 id=122 data-nosnippet>122</a>    (<span class="string">"offline.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline.rs"</span>)),
-<a href=#123 id=123 data-nosnippet>123</a>    (<span class="string">"offline/view.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/view.rs"</span>)),
-<a href=#124 id=124 data-nosnippet>124</a>    (<span class="string">"offline/book.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/book.rs"</span>)),
-<a href=#125 id=125 data-nosnippet>125</a>    (<span class="string">"offline/actions.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/actions.rs"</span>)),
-<a href=#126 id=126 data-nosnippet>126</a>    (<span class="string">"offline/payments.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/payments.rs"</span>)),
-<a href=#127 id=127 data-nosnippet>127</a>    (<span class="string">"offline/network.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/network.rs"</span>)),
-<a href=#128 id=128 data-nosnippet>128</a>    (<span class="string">"offline/relay.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/relay.rs"</span>)),
-<a href=#129 id=129 data-nosnippet>129</a>    (<span class="string">"wallet_safety.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"wallet_safety.rs"</span>)),
-<a href=#130 id=130 data-nosnippet>130</a>    (<span class="string">"merchant.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant.rs"</span>)),
-<a href=#131 id=131 data-nosnippet>131</a>    (<span class="string">"merchant/actions.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/actions.rs"</span>)),
-<a href=#132 id=132 data-nosnippet>132</a>    (<span class="string">"merchant/files.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/files.rs"</span>)),
-<a href=#133 id=133 data-nosnippet>133</a>    (<span class="string">"merchant/paying.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/paying.rs"</span>)),
-<a href=#134 id=134 data-nosnippet>134</a>    (<span class="string">"merchant/shop.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/shop.rs"</span>)),
-<a href=#135 id=135 data-nosnippet>135</a>    (<span class="string">"merchant/reserves.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/reserves.rs"</span>)),
-<a href=#136 id=136 data-nosnippet>136</a>    (<span class="string">"group_tabs.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"group_tabs.rs"</span>)),
-<a href=#137 id=137 data-nosnippet>137</a>    (<span class="string">"silent_sos.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"silent_sos.rs"</span>)),
-<a href=#138 id=138 data-nosnippet>138</a>    (<span class="string">"private_default.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"private_default.rs"</span>)),
-<a href=#139 id=139 data-nosnippet>139</a>    (<span class="string">"cold_signing.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"cold_signing.rs"</span>)),
-<a href=#140 id=140 data-nosnippet>140</a>    (
-<a href=#141 id=141 data-nosnippet>141</a>        <span class="string">"cold_signing/claims.rs"</span>,
-<a href=#142 id=142 data-nosnippet>142</a>        <span class="macro">include_str!</span>(<span class="string">"cold_signing/claims.rs"</span>),
-<a href=#143 id=143 data-nosnippet>143</a>    ),
-<a href=#144 id=144 data-nosnippet>144</a>    (<span class="string">"key_change.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"key_change.rs"</span>)),
-<a href=#145 id=145 data-nosnippet>145</a>];
-<a href=#146 id=146 data-nosnippet>146</a>
-<a href=#147 id=147 data-nosnippet>147</a><span class="kw">pub use </span>backup::<span class="kw-2">*</span>;
-<a href=#148 id=148 data-nosnippet>148</a><span class="kw">pub use </span>batch_fast_pay::<span class="kw-2">*</span>;
-<a href=#149 id=149 data-nosnippet>149</a><span class="kw">pub use </span>bolt11_swaps::<span class="kw-2">*</span>;
-<a href=#150 id=150 data-nosnippet>150</a><span class="kw">pub use </span>bundles::<span class="kw-2">*</span>;
-<a href=#151 id=151 data-nosnippet>151</a><span class="kw">pub use </span>burn_receipts::<span class="kw-2">*</span>;
-<a href=#152 id=152 data-nosnippet>152</a><span class="kw">pub use </span>cheques::<span class="kw-2">*</span>;
-<a href=#153 id=153 data-nosnippet>153</a><span class="kw">pub use </span>cold_signing::<span class="kw-2">*</span>;
-<a href=#154 id=154 data-nosnippet>154</a><span class="kw">pub use </span>credscript::<span class="kw-2">*</span>;
-<a href=#155 id=155 data-nosnippet>155</a><span class="kw">pub use </span>deeds::<span class="kw-2">*</span>;
-<a href=#156 id=156 data-nosnippet>156</a><span class="kw">pub use </span>deposit_filter::cli_set_deposit_filter;
-<a href=#157 id=157 data-nosnippet>157</a><span class="kw">pub use </span>drops::{
-<a href=#158 id=158 data-nosnippet>158</a>    cli_drop_claim, cli_drop_claim_with_seed, cli_drop_create, cli_drop_create_with_seed,
-<a href=#159 id=159 data-nosnippet>159</a>    cli_drop_reclaim, cli_drop_reclaim_with_seed,
-<a href=#160 id=160 data-nosnippet>160</a>};
-<a href=#161 id=161 data-nosnippet>161</a><span class="kw">pub use </span>endorsements::<span class="kw-2">*</span>;
-<a href=#162 id=162 data-nosnippet>162</a><span class="kw">pub use </span>free_transfers::<span class="kw-2">*</span>;
-<a href=#163 id=163 data-nosnippet>163</a><span class="kw">pub use </span>group_pledges::<span class="kw-2">*</span>;
-<a href=#164 id=164 data-nosnippet>164</a><span class="kw">pub use </span>handle_onboarding::<span class="kw-2">*</span>;
-<a href=#165 id=165 data-nosnippet>165</a><span class="kw">pub use </span>handles::<span class="kw-2">*</span>;
-<a href=#166 id=166 data-nosnippet>166</a><span class="kw">pub use </span>held_payments::<span class="kw-2">*</span>;
-<a href=#167 id=167 data-nosnippet>167</a><span class="kw">pub use </span>htlc::<span class="kw-2">*</span>;
-<a href=#168 id=168 data-nosnippet>168</a><span class="kw">pub use </span>inheritance::{
-<a href=#169 id=169 data-nosnippet>169</a>    PRESIGNED_HEARTBEAT_SCHEDULE_MAGIC, cli_export_presigned_heartbeats,
-<a href=#170 id=170 data-nosnippet>170</a>    cli_submit_due_presigned_heartbeat, decode_presigned_heartbeat_schedule,
-<a href=#171 id=171 data-nosnippet>171</a>    encode_presigned_heartbeat_schedule, select_due_presigned_heartbeat,
-<a href=#172 id=172 data-nosnippet>172</a>};
-<a href=#173 id=173 data-nosnippet>173</a><span class="kw">pub use </span>invoices::<span class="kw-2">*</span>;
-<a href=#174 id=174 data-nosnippet>174</a><span class="kw">pub use </span>lanes::<span class="kw-2">*</span>;
-<a href=#175 id=175 data-nosnippet>175</a><span class="kw">pub use </span>metered_cheques::<span class="kw-2">*</span>;
-<a href=#176 id=176 data-nosnippet>176</a><span class="kw">pub use </span>milestone_pledges::<span class="kw-2">*</span>;
-<a href=#177 id=177 data-nosnippet>177</a><span class="kw">pub use </span>multisig_accounts::<span class="kw-2">*</span>;
-<a href=#178 id=178 data-nosnippet>178</a><span class="kw">pub use </span>node_rpc::<span class="kw-2">*</span>;
-<a href=#179 id=179 data-nosnippet>179</a><span class="kw">pub use </span>oracle_feeds::<span class="kw-2">*</span>;
-<a href=#180 id=180 data-nosnippet>180</a><span class="kw">pub use </span>paychan::<span class="kw-2">*</span>;
-<a href=#181 id=181 data-nosnippet>181</a><span class="kw">pub use </span>payouts::<span class="kw-2">*</span>;
-<a href=#182 id=182 data-nosnippet>182</a><span class="kw">pub use </span>polls::<span class="kw-2">*</span>;
-<a href=#183 id=183 data-nosnippet>183</a><span class="kw">pub use </span>pools::<span class="kw-2">*</span>;
-<a href=#184 id=184 data-nosnippet>184</a><span class="kw">pub use </span>presigned::<span class="kw-2">*</span>;
-<a href=#185 id=185 data-nosnippet>185</a><span class="kw">pub use </span>raw_lane_export::<span class="kw-2">*</span>;
-<a href=#186 id=186 data-nosnippet>186</a><span class="kw">pub use </span>restricted::<span class="kw-2">*</span>;
-<a href=#187 id=187 data-nosnippet>187</a><span class="kw">pub use </span>safe_send::<span class="kw-2">*</span>;
-<a href=#188 id=188 data-nosnippet>188</a><span class="kw">pub use </span>session_keys::<span class="kw-2">*</span>;
-<a href=#189 id=189 data-nosnippet>189</a><span class="kw">pub use </span>stealth::<span class="kw-2">*</span>;
-<a href=#190 id=190 data-nosnippet>190</a><span class="kw">pub use </span>subscriptions::<span class="kw-2">*</span>;
-<a href=#191 id=191 data-nosnippet>191</a><span class="kw">pub use </span>swap_schedule::{CounterLock, SwapChain, refuse_unsafe_counter_lock};
-<a href=#192 id=192 data-nosnippet>192</a><span class="kw">pub use </span>tokens::{
-<a href=#193 id=193 data-nosnippet>193</a>    cli_issue_token, cli_issue_token_with_seed, cli_list_tokens, cli_send_token,
-<a href=#194 id=194 data-nosnippet>194</a>    cli_send_token_with_seed,
-<a href=#195 id=195 data-nosnippet>195</a>};
-<a href=#196 id=196 data-nosnippet>196</a><span class="kw">pub use </span>trading::<span class="kw-2">*</span>;
-<a href=#197 id=197 data-nosnippet>197</a><span class="kw">pub use </span>transfers::<span class="kw-2">*</span>;
-<a href=#198 id=198 data-nosnippet>198</a><span class="kw">pub use </span>vouchers::<span class="kw-2">*</span>;
-<a href=#199 id=199 data-nosnippet>199</a><span class="kw">pub use </span>wallet_file::<span class="kw-2">*</span>;
-<a href=#200 id=200 data-nosnippet>200</a><span class="kw">pub use </span>watch_only::<span class="kw-2">*</span>;
+<a href=#98 id=98 data-nosnippet>98</a><span class="kw">pub mod </span>shielded_pool_engine;
+<a href=#99 id=99 data-nosnippet>99</a><span class="kw">pub mod </span>silent_sos;
+<a href=#100 id=100 data-nosnippet>100</a><span class="kw">pub mod </span>stage2;
+<a href=#101 id=101 data-nosnippet>101</a><span class="kw">pub mod </span>stealth;
+<a href=#102 id=102 data-nosnippet>102</a><span class="kw">pub mod </span>stealth_sync_engine;
+<a href=#103 id=103 data-nosnippet>103</a><span class="kw">pub mod </span>subscriptions;
+<a href=#104 id=104 data-nosnippet>104</a><span class="kw">pub mod </span>swap_schedule;
+<a href=#105 id=105 data-nosnippet>105</a><span class="kw">pub mod </span>tokens;
+<a href=#106 id=106 data-nosnippet>106</a><span class="kw">pub mod </span>trading;
+<a href=#107 id=107 data-nosnippet>107</a><span class="kw">pub mod </span>transfers;
+<a href=#108 id=108 data-nosnippet>108</a><span class="kw">pub mod </span>vault;
+<a href=#109 id=109 data-nosnippet>109</a><span class="kw">pub mod </span>vault_session;
+<a href=#110 id=110 data-nosnippet>110</a><span class="kw">pub mod </span>vouchers;
+<a href=#111 id=111 data-nosnippet>111</a><span class="kw">pub mod </span>wallet_file;
+<a href=#112 id=112 data-nosnippet>112</a><span class="kw">pub mod </span>wallet_http;
+<a href=#113 id=113 data-nosnippet>113</a><span class="kw">pub mod </span>wallet_safety;
+<a href=#114 id=114 data-nosnippet>114</a><span class="kw">pub mod </span>watch_only;
+<a href=#115 id=115 data-nosnippet>115</a>
+<a href=#116 id=116 data-nosnippet>116</a><span class="kw">mod </span>release_probe;
+<a href=#117 id=117 data-nosnippet>117</a><span class="kw">pub use </span>release_probe::release_probe;
+<a href=#118 id=118 data-nosnippet>118</a>
+<a href=#119 id=119 data-nosnippet>119</a><span class="doccomment">/// Compile-time source corpus of `xcr-wallet` modules whose text is shown in Desktop and
+<a href=#120 id=120 data-nosnippet>120</a>/// Mobile UIs, allowing `xcr-ui` font-glyph tests to verify glyph coverage across repositories
+<a href=#121 id=121 data-nosnippet>121</a>/// without relative `../../` file paths. `const` emits zero bytes into release binaries.
+<a href=#122 id=122 data-nosnippet>122</a></span><span class="attr">#[doc(hidden)]
+<a href=#123 id=123 data-nosnippet>123</a></span><span class="kw">pub const </span>CLI_UI_MESSAGE_SOURCES: <span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>str, <span class="kw-2">&amp;</span>str)] = <span class="kw-2">&amp;</span>[
+<a href=#124 id=124 data-nosnippet>124</a>    (<span class="string">"community.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"community.rs"</span>)),
+<a href=#125 id=125 data-nosnippet>125</a>    (<span class="string">"community_book.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"community_book.rs"</span>)),
+<a href=#126 id=126 data-nosnippet>126</a>    (<span class="string">"cancellable.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"cancellable.rs"</span>)),
+<a href=#127 id=127 data-nosnippet>127</a>    (<span class="string">"offline.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline.rs"</span>)),
+<a href=#128 id=128 data-nosnippet>128</a>    (<span class="string">"offline/view.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/view.rs"</span>)),
+<a href=#129 id=129 data-nosnippet>129</a>    (<span class="string">"offline/book.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/book.rs"</span>)),
+<a href=#130 id=130 data-nosnippet>130</a>    (<span class="string">"offline/actions.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/actions.rs"</span>)),
+<a href=#131 id=131 data-nosnippet>131</a>    (<span class="string">"offline/payments.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/payments.rs"</span>)),
+<a href=#132 id=132 data-nosnippet>132</a>    (<span class="string">"offline/network.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/network.rs"</span>)),
+<a href=#133 id=133 data-nosnippet>133</a>    (<span class="string">"offline/relay.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"offline/relay.rs"</span>)),
+<a href=#134 id=134 data-nosnippet>134</a>    (<span class="string">"wallet_safety.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"wallet_safety.rs"</span>)),
+<a href=#135 id=135 data-nosnippet>135</a>    (<span class="string">"merchant.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant.rs"</span>)),
+<a href=#136 id=136 data-nosnippet>136</a>    (<span class="string">"merchant/actions.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/actions.rs"</span>)),
+<a href=#137 id=137 data-nosnippet>137</a>    (<span class="string">"merchant/files.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/files.rs"</span>)),
+<a href=#138 id=138 data-nosnippet>138</a>    (<span class="string">"merchant/paying.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/paying.rs"</span>)),
+<a href=#139 id=139 data-nosnippet>139</a>    (<span class="string">"merchant/shop.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/shop.rs"</span>)),
+<a href=#140 id=140 data-nosnippet>140</a>    (<span class="string">"merchant/reserves.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"merchant/reserves.rs"</span>)),
+<a href=#141 id=141 data-nosnippet>141</a>    (<span class="string">"group_tabs.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"group_tabs.rs"</span>)),
+<a href=#142 id=142 data-nosnippet>142</a>    (<span class="string">"silent_sos.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"silent_sos.rs"</span>)),
+<a href=#143 id=143 data-nosnippet>143</a>    (<span class="string">"private_default.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"private_default.rs"</span>)),
+<a href=#144 id=144 data-nosnippet>144</a>    (<span class="string">"cold_signing.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"cold_signing.rs"</span>)),
+<a href=#145 id=145 data-nosnippet>145</a>    (
+<a href=#146 id=146 data-nosnippet>146</a>        <span class="string">"cold_signing/claims.rs"</span>,
+<a href=#147 id=147 data-nosnippet>147</a>        <span class="macro">include_str!</span>(<span class="string">"cold_signing/claims.rs"</span>),
+<a href=#148 id=148 data-nosnippet>148</a>    ),
+<a href=#149 id=149 data-nosnippet>149</a>    (<span class="string">"key_change.rs"</span>, <span class="macro">include_str!</span>(<span class="string">"key_change.rs"</span>)),
+<a href=#150 id=150 data-nosnippet>150</a>];
+<a href=#151 id=151 data-nosnippet>151</a>
+<a href=#152 id=152 data-nosnippet>152</a><span class="kw">pub use </span>atomic_swaps::{
+<a href=#153 id=153 data-nosnippet>153</a>    cli_accept_swap_offer, cli_accept_swap_offer_with_keypair, cli_accept_swap_offer_with_seed,
+<a href=#154 id=154 data-nosnippet>154</a>    cli_cancel_swap_offer, cli_cancel_swap_offer_with_keypair, cli_cancel_swap_offer_with_seed,
+<a href=#155 id=155 data-nosnippet>155</a>};
+<a href=#156 id=156 data-nosnippet>156</a><span class="kw">pub use </span>backup::<span class="kw-2">*</span>;
+<a href=#157 id=157 data-nosnippet>157</a><span class="kw">pub use </span>batch_fast_pay::<span class="kw-2">*</span>;
+<a href=#158 id=158 data-nosnippet>158</a><span class="kw">pub use </span>bolt11_swaps::<span class="kw-2">*</span>;
+<a href=#159 id=159 data-nosnippet>159</a><span class="kw">pub use </span>bundles::<span class="kw-2">*</span>;
+<a href=#160 id=160 data-nosnippet>160</a><span class="kw">pub use </span>burn_receipts::<span class="kw-2">*</span>;
+<a href=#161 id=161 data-nosnippet>161</a><span class="kw">pub use </span>cheques::<span class="kw-2">*</span>;
+<a href=#162 id=162 data-nosnippet>162</a><span class="kw">pub use </span>cold_signing::<span class="kw-2">*</span>;
+<a href=#163 id=163 data-nosnippet>163</a><span class="kw">pub use </span>credscript::<span class="kw-2">*</span>;
+<a href=#164 id=164 data-nosnippet>164</a><span class="kw">pub use </span>deeds::<span class="kw-2">*</span>;
+<a href=#165 id=165 data-nosnippet>165</a><span class="kw">pub use </span>deposit_filter::cli_set_deposit_filter;
+<a href=#166 id=166 data-nosnippet>166</a><span class="kw">pub use </span>drops::{
+<a href=#167 id=167 data-nosnippet>167</a>    cli_drop_claim, cli_drop_claim_with_seed, cli_drop_create, cli_drop_create_with_seed,
+<a href=#168 id=168 data-nosnippet>168</a>    cli_drop_reclaim, cli_drop_reclaim_with_seed,
+<a href=#169 id=169 data-nosnippet>169</a>};
+<a href=#170 id=170 data-nosnippet>170</a><span class="kw">pub use </span>endorsements::<span class="kw-2">*</span>;
+<a href=#171 id=171 data-nosnippet>171</a><span class="kw">pub use </span>free_transfers::<span class="kw-2">*</span>;
+<a href=#172 id=172 data-nosnippet>172</a><span class="kw">pub use </span>group_pledges::<span class="kw-2">*</span>;
+<a href=#173 id=173 data-nosnippet>173</a><span class="kw">pub use </span>handle_onboarding::<span class="kw-2">*</span>;
+<a href=#174 id=174 data-nosnippet>174</a><span class="kw">pub use </span>handles::<span class="kw-2">*</span>;
+<a href=#175 id=175 data-nosnippet>175</a><span class="kw">pub use </span>held_payments::<span class="kw-2">*</span>;
+<a href=#176 id=176 data-nosnippet>176</a><span class="kw">pub use </span>htlc::<span class="kw-2">*</span>;
+<a href=#177 id=177 data-nosnippet>177</a><span class="kw">pub use </span>inheritance::{
+<a href=#178 id=178 data-nosnippet>178</a>    PRESIGNED_HEARTBEAT_SCHEDULE_MAGIC, cli_export_presigned_heartbeats,
+<a href=#179 id=179 data-nosnippet>179</a>    cli_submit_due_presigned_heartbeat, decode_presigned_heartbeat_schedule,
+<a href=#180 id=180 data-nosnippet>180</a>    encode_presigned_heartbeat_schedule, select_due_presigned_heartbeat,
+<a href=#181 id=181 data-nosnippet>181</a>};
+<a href=#182 id=182 data-nosnippet>182</a><span class="kw">pub use </span>invoices::<span class="kw-2">*</span>;
+<a href=#183 id=183 data-nosnippet>183</a><span class="kw">pub use </span>key_change::{
+<a href=#184 id=184 data-nosnippet>184</a>    account_binding_path_for_network, active_account_for_wallet,
+<a href=#185 id=185 data-nosnippet>185</a>    active_account_for_wallet_on_network, cli_active_account_address, cli_replace_escape_key,
+<a href=#186 id=186 data-nosnippet>186</a>    cli_replace_escape_key_shake256, cli_replace_escape_key_with_suite,
+<a href=#187 id=187 data-nosnippet>187</a>    load_any_rotated_account_binding_for_network, register_active_account_wallet,
+<a href=#188 id=188 data-nosnippet>188</a>    register_active_account_wallet_for_network, resolve_active_account_for_seed,
+<a href=#189 id=189 data-nosnippet>189</a>};
+<a href=#190 id=190 data-nosnippet>190</a><span class="kw">pub use </span>lanes::<span class="kw-2">*</span>;
+<a href=#191 id=191 data-nosnippet>191</a><span class="kw">pub use </span>metered_cheques::<span class="kw-2">*</span>;
+<a href=#192 id=192 data-nosnippet>192</a><span class="kw">pub use </span>milestone_pledges::<span class="kw-2">*</span>;
+<a href=#193 id=193 data-nosnippet>193</a><span class="kw">pub use </span>multisig_accounts::<span class="kw-2">*</span>;
+<a href=#194 id=194 data-nosnippet>194</a><span class="kw">pub use </span>node_rpc::<span class="kw-2">*</span>;
+<a href=#195 id=195 data-nosnippet>195</a><span class="kw">pub use </span>oracle_feeds::<span class="kw-2">*</span>;
+<a href=#196 id=196 data-nosnippet>196</a><span class="kw">pub use </span>paychan::<span class="kw-2">*</span>;
+<a href=#197 id=197 data-nosnippet>197</a><span class="kw">pub use </span>payouts::<span class="kw-2">*</span>;
+<a href=#198 id=198 data-nosnippet>198</a><span class="kw">pub use </span>polls::<span class="kw-2">*</span>;
+<a href=#199 id=199 data-nosnippet>199</a><span class="kw">pub use </span>pools::<span class="kw-2">*</span>;
+<a href=#200 id=200 data-nosnippet>200</a><span class="kw">pub use </span>presigned::<span class="kw-2">*</span>;
+<a href=#201 id=201 data-nosnippet>201</a><span class="kw">pub use </span>raw_lane_export::<span class="kw-2">*</span>;
+<a href=#202 id=202 data-nosnippet>202</a><span class="kw">pub use </span>restricted::<span class="kw-2">*</span>;
+<a href=#203 id=203 data-nosnippet>203</a><span class="kw">pub use </span>safe_send::<span class="kw-2">*</span>;
+<a href=#204 id=204 data-nosnippet>204</a><span class="kw">pub use </span>session_keys::<span class="kw-2">*</span>;
+<a href=#205 id=205 data-nosnippet>205</a><span class="kw">pub use </span>shielded_pool_engine::ShieldedPoolEngine;
+<a href=#206 id=206 data-nosnippet>206</a><span class="kw">pub use </span>stage2::<span class="kw-2">*</span>;
+<a href=#207 id=207 data-nosnippet>207</a><span class="kw">pub use </span>stealth::<span class="kw-2">*</span>;
+<a href=#208 id=208 data-nosnippet>208</a><span class="kw">pub use </span>stealth_sync_engine::{
+<a href=#209 id=209 data-nosnippet>209</a>    MAX_STEALTH_SCAN_PAGES, PendingStealthAnnouncement, StealthSyncEngine,
+<a href=#210 id=210 data-nosnippet>210</a>    load_pending_stealth_announcements, record_pending_stealth_announcement,
+<a href=#211 id=211 data-nosnippet>211</a>    remove_pending_stealth_announcement, replay_pending_stealth_announcements_at,
+<a href=#212 id=212 data-nosnippet>212</a>};
+<a href=#213 id=213 data-nosnippet>213</a><span class="kw">pub use </span>subscriptions::<span class="kw-2">*</span>;
+<a href=#214 id=214 data-nosnippet>214</a><span class="kw">pub use </span>swap_schedule::{CounterLock, SwapChain, refuse_unsafe_counter_lock};
+<a href=#215 id=215 data-nosnippet>215</a><span class="kw">pub use </span>tokens::{
+<a href=#216 id=216 data-nosnippet>216</a>    cli_issue_token, cli_issue_token_with_seed, cli_list_tokens, cli_send_token,
+<a href=#217 id=217 data-nosnippet>217</a>    cli_send_token_with_seed,
+<a href=#218 id=218 data-nosnippet>218</a>};
+<a href=#219 id=219 data-nosnippet>219</a><span class="kw">pub use </span>trading::<span class="kw-2">*</span>;
+<a href=#220 id=220 data-nosnippet>220</a><span class="kw">pub use </span>transfers::<span class="kw-2">*</span>;
+<a href=#221 id=221 data-nosnippet>221</a><span class="kw">pub use </span>vault_session::{
+<a href=#222 id=222 data-nosnippet>222</a>    ActiveAccount, GenesisOwnerKeypair, SidecarKind, SidecarScope, WalletContext, WalletSession,
+<a href=#223 id=223 data-nosnippet>223</a>    WalletVault,
+<a href=#224 id=224 data-nosnippet>224</a>};
+<a href=#225 id=225 data-nosnippet>225</a><span class="kw">pub use </span>vouchers::<span class="kw-2">*</span>;
+<a href=#226 id=226 data-nosnippet>226</a><span class="kw">pub use </span>wallet_file::<span class="kw-2">*</span>;
+<a href=#227 id=227 data-nosnippet>227</a><span class="kw">pub use </span>wallet_http::{
+<a href=#228 id=228 data-nosnippet>228</a>    Http402PaidResource, fetch_http402_challenge, fetch_http402_challenge_with_policy,
+<a href=#229 id=229 data-nosnippet>229</a>    pay_http402_resource, pay_http402_resource_with_policy,
+<a href=#230 id=230 data-nosnippet>230</a>};
+<a href=#231 id=231 data-nosnippet>231</a><span class="kw">pub use </span>watch_only::<span class="kw-2">*</span>;
+<a href=#232 id=232 data-nosnippet>232</a><span class="kw">pub use </span>xcr_p2p::{ContractWaitPolicy, RpcTransport};
 </code></pre></div></section></main></body></html>

@@ -161,7 +161,7 @@
 <a href=#161 id=161 data-nosnippet>161</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
 <a href=#162 id=162 data-nosnippet>162</a>    <span class="kw">use </span>xcr_sdk::sign_metered_cash;
 <a href=#163 id=163 data-nosnippet>163</a>
-<a href=#164 id=164 data-nosnippet>164</a>    <span class="kw">fn </span>xcr(n: u64) -&gt; Amount {
+<a href=#164 id=164 data-nosnippet>164</a>    <span class="kw">fn </span>xcr(n: u128) -&gt; Amount {
 <a href=#165 id=165 data-nosnippet>165</a>        Amount::from_credits(n).unwrap()
 <a href=#166 id=166 data-nosnippet>166</a>    }
 <a href=#167 id=167 data-nosnippet>167</a>
@@ -169,7 +169,7 @@
 <a href=#169 id=169 data-nosnippet>169</a>        <span class="kw">let </span>dir =
 <a href=#170 id=170 data-nosnippet>170</a>            std::env::temp_dir().join(<span class="macro">format!</span>(<span class="string">"xcr_desktop_meter_{name}_{}"</span>, std::process::id()));
 <a href=#171 id=171 data-nosnippet>171</a>        <span class="kw">let _ </span>= std::fs::remove_dir_all(<span class="kw-2">&amp;</span>dir);
-<a href=#172 id=172 data-nosnippet>172</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>dir).unwrap();
+<a href=#172 id=172 data-nosnippet>172</a>        xcr_secrets::ensure_owner_only_dir(<span class="kw-2">&amp;</span>dir).unwrap();
 <a href=#173 id=173 data-nosnippet>173</a>        meter_book_file(<span class="kw-2">&amp;</span>dir, <span class="kw-2">&amp;</span>Address::from_bytes([<span class="number">9</span>; <span class="number">32</span>]), <span class="string">"practice"</span>)
 <a href=#174 id=174 data-nosnippet>174</a>    }
 <a href=#175 id=175 data-nosnippet>175</a>

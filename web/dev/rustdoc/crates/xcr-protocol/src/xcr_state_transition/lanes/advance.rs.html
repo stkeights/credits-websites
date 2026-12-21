@@ -110,18 +110,16 @@
 <a href=#110 id=110 data-nosnippet>110</a>        account_updates,
 <a href=#111 id=111 data-nosnippet>111</a>        fee_burned: fs.burned,
 <a href=#112 id=112 data-nosnippet>112</a>    }];
-<a href=#113 id=113 data-nosnippet>113</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(rec) = archive_rec {
-<a href=#114 id=114 data-nosnippet>114</a>        records.push(rec);
-<a href=#115 id=115 data-nosnippet>115</a>    }
-<a href=#116 id=116 data-nosnippet>116</a>    Change::receipt(
-<a href=#117 id=117 data-nosnippet>117</a>        records,
-<a href=#118 id=118 data-nosnippet>118</a>        <span class="prelude-val">Some</span>(fs),
-<a href=#119 id=119 data-nosnippet>119</a>        <span class="kw-2">*</span>tx_id,
-<a href=#120 id=120 data-nosnippet>120</a>        Amount::ZERO,
-<a href=#121 id=121 data-nosnippet>121</a>        <span class="macro">format!</span>(
-<a href=#122 id=122 data-nosnippet>122</a>            <span class="string">"payment lane #{lane_id} moved forward from {current_seq} to {new_seq}: every \
-<a href=#123 id=123 data-nosnippet>123</a>             payment signed on it below {new_seq} is cancelled"
-<a href=#124 id=124 data-nosnippet>124</a>        </span>),
-<a href=#125 id=125 data-nosnippet>125</a>    )
-<a href=#126 id=126 data-nosnippet>126</a>}
+<a href=#113 id=113 data-nosnippet>113</a>    records.extend(archive_rec);
+<a href=#114 id=114 data-nosnippet>114</a>    Change::receipt(
+<a href=#115 id=115 data-nosnippet>115</a>        records,
+<a href=#116 id=116 data-nosnippet>116</a>        <span class="prelude-val">Some</span>(fs),
+<a href=#117 id=117 data-nosnippet>117</a>        <span class="kw-2">*</span>tx_id,
+<a href=#118 id=118 data-nosnippet>118</a>        Amount::ZERO,
+<a href=#119 id=119 data-nosnippet>119</a>        <span class="macro">format!</span>(
+<a href=#120 id=120 data-nosnippet>120</a>            <span class="string">"payment lane #{lane_id} moved forward from {current_seq} to {new_seq}: every \
+<a href=#121 id=121 data-nosnippet>121</a>             payment signed on it below {new_seq} is cancelled"
+<a href=#122 id=122 data-nosnippet>122</a>        </span>),
+<a href=#123 id=123 data-nosnippet>123</a>    )
+<a href=#124 id=124 data-nosnippet>124</a>}
 </code></pre></div></section></main></body></html>

@@ -201,7 +201,7 @@
 <a href=#201 id=201 data-nosnippet>201</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
 <a href=#202 id=202 data-nosnippet>202</a>    }
 <a href=#203 id=203 data-nosnippet>203</a>    <span class="kw">let </span>total = tab.my_total();
-<a href=#204 id=204 data-nosnippet>204</a>    <span class="kw">let </span>fees = Amount::from_bits(fee().bits().saturating_mul(tab.my_bundles.max(<span class="number">1</span>) <span class="kw">as </span>u64));
+<a href=#204 id=204 data-nosnippet>204</a>    <span class="kw">let </span>fees = Amount::from_bits(fee().bits().saturating_mul(tab.my_bundles.max(<span class="number">1</span>) <span class="kw">as </span>u128));
 <a href=#205 id=205 data-nosnippet>205</a>    <span class="kw">let </span>paid_before = tab.my_unconfirmed().count() &gt; <span class="number">0</span>;
 <a href=#206 id=206 data-nosnippet>206</a>    <span class="comment">// Core's limit, said plainly: one payment can only ever spend from one wallet.
 <a href=#207 id=207 data-nosnippet>207</a>    </span>widgets::note(
@@ -383,12 +383,13 @@
 <a href=#383 id=383 data-nosnippet>383</a>    <span class="attr">#[test]
 <a href=#384 id=384 data-nosnippet>384</a>    </span><span class="kw">fn </span>standings_read_as_sentences_and_respect_hidden_figures() {
 <a href=#385 id=385 data-nosnippet>385</a>        <span class="kw">let </span><span class="kw-2">mut </span>snap = demo_snapshot(Appearance::Light);
-<a href=#386 id=386 data-nosnippet>386</a>        <span class="macro">assert_eq!</span>(my_standing(<span class="kw-2">&amp;</span>snap, <span class="number">0</span>), <span class="string">"You're settled up"</span>);
-<a href=#387 id=387 data-nosnippet>387</a>        <span class="macro">assert!</span>(my_standing(<span class="kw-2">&amp;</span>snap, -<span class="number">5_000_000</span>).starts_with(<span class="string">"You owe 5"</span>));
-<a href=#388 id=388 data-nosnippet>388</a>        <span class="macro">assert!</span>(my_standing(<span class="kw-2">&amp;</span>snap, <span class="number">5_000_000</span>).starts_with(<span class="string">"You're owed 5"</span>));
-<a href=#389 id=389 data-nosnippet>389</a>        <span class="macro">assert!</span>(standing(<span class="kw-2">&amp;</span>snap, -<span class="number">1</span>).starts_with(<span class="string">"owes "</span>));
-<a href=#390 id=390 data-nosnippet>390</a>        snap.hide_figures = <span class="bool-val">true</span>;
-<a href=#391 id=391 data-nosnippet>391</a>        <span class="macro">assert_eq!</span>(my_standing(<span class="kw-2">&amp;</span>snap, -<span class="number">5_000_000</span>), <span class="string">"You owe •••• XCR"</span>);
-<a href=#392 id=392 data-nosnippet>392</a>    }
-<a href=#393 id=393 data-nosnippet>393</a>}
+<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw">let </span>five = <span class="number">5 </span>* (xcr_primitives::BITS_PER_CREDIT <span class="kw">as </span>i128);
+<a href=#387 id=387 data-nosnippet>387</a>        <span class="macro">assert_eq!</span>(my_standing(<span class="kw-2">&amp;</span>snap, <span class="number">0</span>), <span class="string">"You're settled up"</span>);
+<a href=#388 id=388 data-nosnippet>388</a>        <span class="macro">assert!</span>(my_standing(<span class="kw-2">&amp;</span>snap, -five).starts_with(<span class="string">"You owe 5"</span>));
+<a href=#389 id=389 data-nosnippet>389</a>        <span class="macro">assert!</span>(my_standing(<span class="kw-2">&amp;</span>snap, five).starts_with(<span class="string">"You're owed 5"</span>));
+<a href=#390 id=390 data-nosnippet>390</a>        <span class="macro">assert!</span>(standing(<span class="kw-2">&amp;</span>snap, -<span class="number">1</span>).starts_with(<span class="string">"owes "</span>));
+<a href=#391 id=391 data-nosnippet>391</a>        snap.hide_figures = <span class="bool-val">true</span>;
+<a href=#392 id=392 data-nosnippet>392</a>        <span class="macro">assert_eq!</span>(my_standing(<span class="kw-2">&amp;</span>snap, -five), <span class="string">"You owe •••• XCR"</span>);
+<a href=#393 id=393 data-nosnippet>393</a>    }
+<a href=#394 id=394 data-nosnippet>394</a>}
 </code></pre></div></section></main></body></html>

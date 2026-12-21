@@ -185,97 +185,99 @@
 <a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>price_bits = parse_decimal_xcr(ex_ui.order_price_xcr_str.trim())
 <a href=#186 id=186 data-nosnippet>186</a>            .filter(|a| !a.is_zero())
 <a href=#187 id=187 data-nosnippet>187</a>            .map(|a| a.bits());
-<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>total_quote_bits = units.zip(price_bits).and_then(|(u, p)| u.checked_mul(p));
-<a href=#189 id=189 data-nosnippet>189</a>
-<a href=#190 id=190 data-nosnippet>190</a>        ui.add_space(<span class="number">6.0</span>);
-<a href=#191 id=191 data-nosnippet>191</a>        ui.label(
-<a href=#192 id=192 data-nosnippet>192</a>            RichText::new(<span class="macro">format!</span>(
-<a href=#193 id=193 data-nosnippet>193</a>                <span class="string">"Total: {}"</span>,
-<a href=#194 id=194 data-nosnippet>194</a>                total_quote_bits.map_or_else(
-<a href=#195 id=195 data-nosnippet>195</a>                    || String::from(<span class="string">"—"</span>),
-<a href=#196 id=196 data-nosnippet>196</a>                    |bits| snap.display_amount(Amount::from_bits(bits))
-<a href=#197 id=197 data-nosnippet>197</a>                )
-<a href=#198 id=198 data-nosnippet>198</a>            ))
-<a href=#199 id=199 data-nosnippet>199</a>            .strong()
-<a href=#200 id=200 data-nosnippet>200</a>            .color(pal.warning),
-<a href=#201 id=201 data-nosnippet>201</a>        );
-<a href=#202 id=202 data-nosnippet>202</a>
-<a href=#203 id=203 data-nosnippet>203</a>        ui.add_space(<span class="number">8.0</span>);
-<a href=#204 id=204 data-nosnippet>204</a>        <span class="kw">let </span>units_val = units.unwrap_or(<span class="number">0</span>);
-<a href=#205 id=205 data-nosnippet>205</a>        <span class="kw">let </span>btn_txt = <span class="kw">if </span>ex_ui.order_is_sell {
-<a href=#206 id=206 data-nosnippet>206</a>            <span class="macro">format!</span>(
-<a href=#207 id=207 data-nosnippet>207</a>                <span class="string">"Review order: sell {} {}"</span>,
-<a href=#208 id=208 data-nosnippet>208</a>                xcr_primitives::group_thousands(units_val),
-<a href=#209 id=209 data-nosnippet>209</a>                asset.ticker
-<a href=#210 id=210 data-nosnippet>210</a>            )
-<a href=#211 id=211 data-nosnippet>211</a>        } <span class="kw">else </span>{
-<a href=#212 id=212 data-nosnippet>212</a>            <span class="macro">format!</span>(
-<a href=#213 id=213 data-nosnippet>213</a>                <span class="string">"Review order: buy {} {}"</span>,
-<a href=#214 id=214 data-nosnippet>214</a>                xcr_primitives::group_thousands(units_val),
-<a href=#215 id=215 data-nosnippet>215</a>                asset.ticker
-<a href=#216 id=216 data-nosnippet>216</a>            )
-<a href=#217 id=217 data-nosnippet>217</a>        };
-<a href=#218 id=218 data-nosnippet>218</a>        <span class="kw">let </span>blocked = <span class="kw">if </span>units.is_none() {
-<a href=#219 id=219 data-nosnippet>219</a>            <span class="prelude-val">Some</span>(<span class="string">"Enter a whole number of units above zero"</span>)
-<a href=#220 id=220 data-nosnippet>220</a>        } <span class="kw">else if </span>price_bits.is_none() {
-<a href=#221 id=221 data-nosnippet>221</a>            <span class="prelude-val">Some</span>(<span class="string">"Enter a valid XCR price above zero"</span>)
-<a href=#222 id=222 data-nosnippet>222</a>        } <span class="kw">else if </span>total_quote_bits.is_none() {
-<a href=#223 id=223 data-nosnippet>223</a>            <span class="prelude-val">Some</span>(<span class="string">"Order total is too large"</span>)
-<a href=#224 id=224 data-nosnippet>224</a>        } <span class="kw">else </span>{
-<a href=#225 id=225 data-nosnippet>225</a>            <span class="prelude-val">None
-<a href=#226 id=226 data-nosnippet>226</a>        </span>};
-<a href=#227 id=227 data-nosnippet>227</a>        <span class="kw">if </span>xcr_ui::Button::primary(btn_txt)
-<a href=#228 id=228 data-nosnippet>228</a>            .full_width()
-<a href=#229 id=229 data-nosnippet>229</a>            .blocked(blocked)
-<a href=#230 id=230 data-nosnippet>230</a>            .show(ui, <span class="kw-2">&amp;</span>kit::theme(pal))
-<a href=#231 id=231 data-nosnippet>231</a>            .clicked()
-<a href=#232 id=232 data-nosnippet>232</a>            &amp;&amp; <span class="kw">let </span>(<span class="prelude-val">Some</span>(units), <span class="prelude-val">Some</span>(price_bits), <span class="prelude-val">Some</span>(total_bits)) =
-<a href=#233 id=233 data-nosnippet>233</a>                (units, price_bits, total_quote_bits)
-<a href=#234 id=234 data-nosnippet>234</a>        {
-<a href=#235 id=235 data-nosnippet>235</a>            <span class="kw">let </span>sell = ex_ui.order_is_sell;
-<a href=#236 id=236 data-nosnippet>236</a>            <span class="kw">let </span>fee = Amount::from_bits(xcr_primitives::MIN_BASE_FEE_BITS);
-<a href=#237 id=237 data-nosnippet>237</a>            <span class="kw">let </span>total = Amount::from_bits(total_bits).format_display();
-<a href=#238 id=238 data-nosnippet>238</a>            review::request(
-<a href=#239 id=239 data-nosnippet>239</a>                ui.ctx(),
-<a href=#240 id=240 data-nosnippet>240</a>                Review::new(
-<a href=#241 id=241 data-nosnippet>241</a>                    <span class="string">"You're placing an order"</span>,
-<a href=#242 id=242 data-nosnippet>242</a>                    <span class="string">"Place order"</span>,
-<a href=#243 id=243 data-nosnippet>243</a>                    UserCommand::PlaceLimitOrder {
-<a href=#244 id=244 data-nosnippet>244</a>                        asset_id: asset.asset_id,
-<a href=#245 id=245 data-nosnippet>245</a>                        ticker: asset.ticker.clone(),
-<a href=#246 id=246 data-nosnippet>246</a>                        is_sell_asset: sell,
-<a href=#247 id=247 data-nosnippet>247</a>                        units,
-<a href=#248 id=248 data-nosnippet>248</a>                        price_bits_per_unit: price_bits,
-<a href=#249 id=249 data-nosnippet>249</a>                        immediate_or_cancel: ex_ui.order_ioc,
-<a href=#250 id=250 data-nosnippet>250</a>                    },
-<a href=#251 id=251 data-nosnippet>251</a>                )
-<a href=#252 id=252 data-nosnippet>252</a>                .hero(<span class="macro">format!</span>(
-<a href=#253 id=253 data-nosnippet>253</a>                    <span class="string">"{} {} {}"</span>,
-<a href=#254 id=254 data-nosnippet>254</a>                    <span class="kw">if </span>sell { <span class="string">"Sell" </span>} <span class="kw">else </span>{ <span class="string">"Buy" </span>},
-<a href=#255 id=255 data-nosnippet>255</a>                    xcr_primitives::group_thousands(units),
-<a href=#256 id=256 data-nosnippet>256</a>                    asset.ticker
-<a href=#257 id=257 data-nosnippet>257</a>                ))
-<a href=#258 id=258 data-nosnippet>258</a>                .line(
-<a href=#259 id=259 data-nosnippet>259</a>                    <span class="string">"Price"</span>,
-<a href=#260 id=260 data-nosnippet>260</a>                    <span class="macro">format!</span>(<span class="string">"{} each"</span>, Amount::from_bits(price_bits).format_display()),
-<a href=#261 id=261 data-nosnippet>261</a>                )
-<a href=#262 id=262 data-nosnippet>262</a>                .line(<span class="kw">if </span>sell { <span class="string">"You receive" </span>} <span class="kw">else </span>{ <span class="string">"Total cost" </span>}, total)
-<a href=#263 id=263 data-nosnippet>263</a>                .line(<span class="string">"Network fee"</span>, fee.format_display())
-<a href=#264 id=264 data-nosnippet>264</a>                .line(
-<a href=#265 id=265 data-nosnippet>265</a>                    <span class="string">"Order type"</span>,
-<a href=#266 id=266 data-nosnippet>266</a>                    <span class="kw">if </span>ex_ui.order_ioc {
-<a href=#267 id=267 data-nosnippet>267</a>                        <span class="string">"Fill now or cancel"
-<a href=#268 id=268 data-nosnippet>268</a>                    </span>} <span class="kw">else </span>{
-<a href=#269 id=269 data-nosnippet>269</a>                        <span class="string">"Waits on the book until filled or cancelled"
-<a href=#270 id=270 data-nosnippet>270</a>                    </span>},
-<a href=#271 id=271 data-nosnippet>271</a>                )
-<a href=#272 id=272 data-nosnippet>272</a>                .warn(<span class="kw">if </span>sell {
-<a href=#273 id=273 data-nosnippet>273</a>                    <span class="string">"These tokens are held until the order fills or you cancel it."
-<a href=#274 id=274 data-nosnippet>274</a>                </span>} <span class="kw">else </span>{
-<a href=#275 id=275 data-nosnippet>275</a>                    <span class="string">"The XCR for this order is held until it fills or you cancel it."
-<a href=#276 id=276 data-nosnippet>276</a>                </span>}),
-<a href=#277 id=277 data-nosnippet>277</a>            );
-<a href=#278 id=278 data-nosnippet>278</a>        }
-<a href=#279 id=279 data-nosnippet>279</a>    });
-<a href=#280 id=280 data-nosnippet>280</a>}
+<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>total_quote_bits = units
+<a href=#189 id=189 data-nosnippet>189</a>            .zip(price_bits)
+<a href=#190 id=190 data-nosnippet>190</a>            .and_then(|(u, p)| u128::from(u).checked_mul(p));
+<a href=#191 id=191 data-nosnippet>191</a>
+<a href=#192 id=192 data-nosnippet>192</a>        ui.add_space(<span class="number">6.0</span>);
+<a href=#193 id=193 data-nosnippet>193</a>        ui.label(
+<a href=#194 id=194 data-nosnippet>194</a>            RichText::new(<span class="macro">format!</span>(
+<a href=#195 id=195 data-nosnippet>195</a>                <span class="string">"Total: {}"</span>,
+<a href=#196 id=196 data-nosnippet>196</a>                total_quote_bits.map_or_else(
+<a href=#197 id=197 data-nosnippet>197</a>                    || String::from(<span class="string">"—"</span>),
+<a href=#198 id=198 data-nosnippet>198</a>                    |bits| snap.display_amount(Amount::from_bits(bits))
+<a href=#199 id=199 data-nosnippet>199</a>                )
+<a href=#200 id=200 data-nosnippet>200</a>            ))
+<a href=#201 id=201 data-nosnippet>201</a>            .strong()
+<a href=#202 id=202 data-nosnippet>202</a>            .color(pal.warning),
+<a href=#203 id=203 data-nosnippet>203</a>        );
+<a href=#204 id=204 data-nosnippet>204</a>
+<a href=#205 id=205 data-nosnippet>205</a>        ui.add_space(<span class="number">8.0</span>);
+<a href=#206 id=206 data-nosnippet>206</a>        <span class="kw">let </span>units_val = units.unwrap_or(<span class="number">0</span>);
+<a href=#207 id=207 data-nosnippet>207</a>        <span class="kw">let </span>btn_txt = <span class="kw">if </span>ex_ui.order_is_sell {
+<a href=#208 id=208 data-nosnippet>208</a>            <span class="macro">format!</span>(
+<a href=#209 id=209 data-nosnippet>209</a>                <span class="string">"Review order: sell {} {}"</span>,
+<a href=#210 id=210 data-nosnippet>210</a>                xcr_primitives::group_thousands(u128::from(units_val)),
+<a href=#211 id=211 data-nosnippet>211</a>                asset.ticker
+<a href=#212 id=212 data-nosnippet>212</a>            )
+<a href=#213 id=213 data-nosnippet>213</a>        } <span class="kw">else </span>{
+<a href=#214 id=214 data-nosnippet>214</a>            <span class="macro">format!</span>(
+<a href=#215 id=215 data-nosnippet>215</a>                <span class="string">"Review order: buy {} {}"</span>,
+<a href=#216 id=216 data-nosnippet>216</a>                xcr_primitives::group_thousands(u128::from(units_val)),
+<a href=#217 id=217 data-nosnippet>217</a>                asset.ticker
+<a href=#218 id=218 data-nosnippet>218</a>            )
+<a href=#219 id=219 data-nosnippet>219</a>        };
+<a href=#220 id=220 data-nosnippet>220</a>        <span class="kw">let </span>blocked = <span class="kw">if </span>units.is_none() {
+<a href=#221 id=221 data-nosnippet>221</a>            <span class="prelude-val">Some</span>(<span class="string">"Enter a whole number of units above zero"</span>)
+<a href=#222 id=222 data-nosnippet>222</a>        } <span class="kw">else if </span>price_bits.is_none() {
+<a href=#223 id=223 data-nosnippet>223</a>            <span class="prelude-val">Some</span>(<span class="string">"Enter a valid XCR price above zero"</span>)
+<a href=#224 id=224 data-nosnippet>224</a>        } <span class="kw">else if </span>total_quote_bits.is_none() {
+<a href=#225 id=225 data-nosnippet>225</a>            <span class="prelude-val">Some</span>(<span class="string">"Order total is too large"</span>)
+<a href=#226 id=226 data-nosnippet>226</a>        } <span class="kw">else </span>{
+<a href=#227 id=227 data-nosnippet>227</a>            <span class="prelude-val">None
+<a href=#228 id=228 data-nosnippet>228</a>        </span>};
+<a href=#229 id=229 data-nosnippet>229</a>        <span class="kw">if </span>xcr_ui::Button::primary(btn_txt)
+<a href=#230 id=230 data-nosnippet>230</a>            .full_width()
+<a href=#231 id=231 data-nosnippet>231</a>            .blocked(blocked)
+<a href=#232 id=232 data-nosnippet>232</a>            .show(ui, <span class="kw-2">&amp;</span>kit::theme(pal))
+<a href=#233 id=233 data-nosnippet>233</a>            .clicked()
+<a href=#234 id=234 data-nosnippet>234</a>            &amp;&amp; <span class="kw">let </span>(<span class="prelude-val">Some</span>(units), <span class="prelude-val">Some</span>(price_bits), <span class="prelude-val">Some</span>(total_bits)) =
+<a href=#235 id=235 data-nosnippet>235</a>                (units, price_bits, total_quote_bits)
+<a href=#236 id=236 data-nosnippet>236</a>        {
+<a href=#237 id=237 data-nosnippet>237</a>            <span class="kw">let </span>sell = ex_ui.order_is_sell;
+<a href=#238 id=238 data-nosnippet>238</a>            <span class="kw">let </span>fee = Amount::from_bits(xcr_primitives::MIN_BASE_FEE_BITS);
+<a href=#239 id=239 data-nosnippet>239</a>            <span class="kw">let </span>total = Amount::from_bits(total_bits).format_display();
+<a href=#240 id=240 data-nosnippet>240</a>            review::request(
+<a href=#241 id=241 data-nosnippet>241</a>                ui.ctx(),
+<a href=#242 id=242 data-nosnippet>242</a>                Review::new(
+<a href=#243 id=243 data-nosnippet>243</a>                    <span class="string">"You're placing an order"</span>,
+<a href=#244 id=244 data-nosnippet>244</a>                    <span class="string">"Place order"</span>,
+<a href=#245 id=245 data-nosnippet>245</a>                    UserCommand::PlaceLimitOrder {
+<a href=#246 id=246 data-nosnippet>246</a>                        asset_id: asset.asset_id,
+<a href=#247 id=247 data-nosnippet>247</a>                        ticker: asset.ticker.clone(),
+<a href=#248 id=248 data-nosnippet>248</a>                        is_sell_asset: sell,
+<a href=#249 id=249 data-nosnippet>249</a>                        units,
+<a href=#250 id=250 data-nosnippet>250</a>                        price_bits_per_unit: price_bits,
+<a href=#251 id=251 data-nosnippet>251</a>                        immediate_or_cancel: ex_ui.order_ioc,
+<a href=#252 id=252 data-nosnippet>252</a>                    },
+<a href=#253 id=253 data-nosnippet>253</a>                )
+<a href=#254 id=254 data-nosnippet>254</a>                .hero(<span class="macro">format!</span>(
+<a href=#255 id=255 data-nosnippet>255</a>                    <span class="string">"{} {} {}"</span>,
+<a href=#256 id=256 data-nosnippet>256</a>                    <span class="kw">if </span>sell { <span class="string">"Sell" </span>} <span class="kw">else </span>{ <span class="string">"Buy" </span>},
+<a href=#257 id=257 data-nosnippet>257</a>                    xcr_primitives::group_thousands(u128::from(units)),
+<a href=#258 id=258 data-nosnippet>258</a>                    asset.ticker
+<a href=#259 id=259 data-nosnippet>259</a>                ))
+<a href=#260 id=260 data-nosnippet>260</a>                .line(
+<a href=#261 id=261 data-nosnippet>261</a>                    <span class="string">"Price"</span>,
+<a href=#262 id=262 data-nosnippet>262</a>                    <span class="macro">format!</span>(<span class="string">"{} each"</span>, Amount::from_bits(price_bits).format_display()),
+<a href=#263 id=263 data-nosnippet>263</a>                )
+<a href=#264 id=264 data-nosnippet>264</a>                .line(<span class="kw">if </span>sell { <span class="string">"You receive" </span>} <span class="kw">else </span>{ <span class="string">"Total cost" </span>}, total)
+<a href=#265 id=265 data-nosnippet>265</a>                .line(<span class="string">"Network fee"</span>, fee.format_display())
+<a href=#266 id=266 data-nosnippet>266</a>                .line(
+<a href=#267 id=267 data-nosnippet>267</a>                    <span class="string">"Order type"</span>,
+<a href=#268 id=268 data-nosnippet>268</a>                    <span class="kw">if </span>ex_ui.order_ioc {
+<a href=#269 id=269 data-nosnippet>269</a>                        <span class="string">"Fill now or cancel"
+<a href=#270 id=270 data-nosnippet>270</a>                    </span>} <span class="kw">else </span>{
+<a href=#271 id=271 data-nosnippet>271</a>                        <span class="string">"Waits on the book until filled or cancelled"
+<a href=#272 id=272 data-nosnippet>272</a>                    </span>},
+<a href=#273 id=273 data-nosnippet>273</a>                )
+<a href=#274 id=274 data-nosnippet>274</a>                .warn(<span class="kw">if </span>sell {
+<a href=#275 id=275 data-nosnippet>275</a>                    <span class="string">"These tokens are held until the order fills or you cancel it."
+<a href=#276 id=276 data-nosnippet>276</a>                </span>} <span class="kw">else </span>{
+<a href=#277 id=277 data-nosnippet>277</a>                    <span class="string">"The XCR for this order is held until it fills or you cancel it."
+<a href=#278 id=278 data-nosnippet>278</a>                </span>}),
+<a href=#279 id=279 data-nosnippet>279</a>            );
+<a href=#280 id=280 data-nosnippet>280</a>        }
+<a href=#281 id=281 data-nosnippet>281</a>    });
+<a href=#282 id=282 data-nosnippet>282</a>}
 </code></pre></div></section></main></body></html>

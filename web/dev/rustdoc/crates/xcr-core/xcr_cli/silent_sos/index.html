@@ -3,7 +3,7 @@
 wallet password and the duress PIN into the decoy’s seed; <a href="fn.enrol_guardian.html" title="fn xcr_cli::silent_sos::enrol_guardian"><code>enrol_guardian</code></a> adds a guardian
 to the kit and returns the pack to hand them; <a href="fn.send_drill.html" title="fn xcr_cli::silent_sos::send_drill"><code>send_drill</code></a> checks they can hear.</p>
 <p><strong>Owner, under the duress PIN</strong>: nothing is called. Every request this crate sends to a node
-goes through one function (<code>node_rpc::rpc_call</code>), which shows it to [<code>observe</code>]. A program
+goes through one function (<code>node_rpc::rpc_call</code>), which shows it to <code>observe</code>. A program
 tells this module which wallet it has opened (<a href="fn.arm.html" title="fn xcr_cli::silent_sos::arm"><code>arm</code></a>; <code>load_wallet_seed</code> does it for the
 command line). If that wallet’s seed opens the kit beside it, which only the decoy’s does,
 then any accepted request in <a href="constant.SOS_COVERED_REQUESTS.html" title="constant xcr_cli::silent_sos::SOS_COVERED_REQUESTS"><code>SOS_COVERED_REQUESTS</code></a> sends one small private payment to
@@ -13,7 +13,7 @@ Nothing is printed, returned, logged or written.</p>
 check, a pre-signed or cold-signed transfer, an offline payment, a payment-channel voucher,
 a multisig signature). The request that sets such a thing up, where there is one (opening an
 offline allowance or a channel), is covered; broadcasting one from this wallet is too.</p>
-<p>The payments are made by the <strong>courier</strong> account (<a href="../../xcr_sdk/silent_sos/message/fn.sos_courier_seed.html" title="fn xcr_sdk::silent_sos::message::sos_courier_seed"><code>xcr_sdk::silent_sos::sos_courier_seed</code></a>),
+<p>The payments are made by the <strong>courier</strong> account ([<code>xcr_sdk::silent_sos::sos_courier_seed</code>]),
 which <a href="fn.fund_courier.html" title="fn xcr_cli::silent_sos::fund_courier"><code>fund_courier</code></a> fills from the real wallet, so the decoy’s balance doesn’t move. Only
 if the courier has run dry are they paid from the decoy’s own account: an alarm that shows
 in the balance is better than none.</p>
@@ -21,7 +21,7 @@ in the balance is better than none.</p>
 wallet has received, and cancels the withdrawal a genuine SOS names.</p>
 <h2 id="files"><a class="doc-anchor" href="#files">§</a>Files</h2>
 <ul>
-<li><code>&lt;wallet&gt;.sos</code>: the owner’s kit, always <a href="../../xcr_sdk/silent_sos/constant.SOS_KIT_FILE_LEN.html" title="constant xcr_sdk::silent_sos::SOS_KIT_FILE_LEN"><code>xcr_sdk::SOS_KIT_FILE_LEN</code></a> bytes, sealed with
+<li><code>&lt;wallet&gt;.sos</code>: the owner’s kit, always [<code>xcr_sdk::SOS_KIT_FILE_LEN</code>] bytes, sealed with
 the decoy’s seed. A wallet with no guardians gets a file of random bytes of the same size
 the first time it is opened (<a href="fn.arm.html" title="fn xcr_cli::silent_sos::arm"><code>arm</code></a>, <a href="fn.ensure_cover.html" title="fn xcr_cli::silent_sos::ensure_cover"><code>ensure_cover</code></a>), so the file is there
 either way and reads as random bytes either way. It is written at enrolment and never when

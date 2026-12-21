@@ -51,33 +51,30 @@
 <a href=#51 id=51 data-nosnippet>51</a><span class="kw">use </span>xcr_sdk::http_client::{json_bool_field, json_string_field};
 <a href=#52 id=52 data-nosnippet>52</a><span class="kw">use </span>xcr_sdk::merchant_checkout::{FeeCoverRequest, LocalCurrencyInvoice, PayButton, fee_cover_url};
 <a href=#53 id=53 data-nosnippet>53</a><span class="kw">use </span>xcr_sdk::presigned_transfers::SignedPresignedTransfer;
-<a href=#54 id=54 data-nosnippet>54</a><span class="kw">use </span>xcr_sdk::{
-<a href=#55 id=55 data-nosnippet>55</a>    LimitedKeyGrant, PresignedTransfer, hex_decode, hex_encode, sign_limited_key_revoke,
-<a href=#56 id=56 data-nosnippet>56</a>    url_decode, url_encode,
-<a href=#57 id=57 data-nosnippet>57</a>};
-<a href=#58 id=58 data-nosnippet>58</a>
-<a href=#59 id=59 data-nosnippet>59</a><span class="kw">use </span><span class="kw">crate</span>::cli_resolve_account_address;
-<a href=#60 id=60 data-nosnippet>60</a>
-<a href=#61 id=61 data-nosnippet>61</a><span class="kw">const </span>RPC_TIMEOUT: Duration = Duration::from_secs(<span class="number">8</span>);
-<a href=#62 id=62 data-nosnippet>62</a>
-<a href=#63 id=63 data-nosnippet>63</a><span class="doccomment">/// How long a limited key may stay valid: one hour up to a year.
-<a href=#64 id=64 data-nosnippet>64</a></span><span class="kw">pub const </span>LIMITED_KEY_MIN_SECS: u64 = <span class="number">3_600</span>;
-<a href=#65 id=65 data-nosnippet>65</a><span class="kw">pub const </span>LIMITED_KEY_MAX_SECS: u64 = <span class="number">366 </span>* <span class="number">86_400</span>;
-<a href=#66 id=66 data-nosnippet>66</a>
-<a href=#67 id=67 data-nosnippet>67</a><span class="kw">mod </span>actions;
-<a href=#68 id=68 data-nosnippet>68</a><span class="kw">mod </span>covered_fees;
-<a href=#69 id=69 data-nosnippet>69</a><span class="kw">mod </span>limited_keys;
-<a href=#70 id=70 data-nosnippet>70</a><span class="kw">mod </span>local_currency;
-<a href=#71 id=71 data-nosnippet>71</a><span class="kw">mod </span>pay_buttons;
-<a href=#72 id=72 data-nosnippet>72</a><span class="kw">mod </span>presigned;
-<a href=#73 id=73 data-nosnippet>73</a>
-<a href=#74 id=74 data-nosnippet>74</a><span class="kw">pub use </span>actions::<span class="kw-2">*</span>;
-<a href=#75 id=75 data-nosnippet>75</a><span class="kw">pub use </span>covered_fees::<span class="kw-2">*</span>;
-<a href=#76 id=76 data-nosnippet>76</a><span class="kw">pub use </span>limited_keys::<span class="kw-2">*</span>;
-<a href=#77 id=77 data-nosnippet>77</a><span class="kw">pub use </span>local_currency::<span class="kw-2">*</span>;
-<a href=#78 id=78 data-nosnippet>78</a><span class="kw">pub use </span>pay_buttons::<span class="kw-2">*</span>;
-<a href=#79 id=79 data-nosnippet>79</a><span class="kw">pub use </span>presigned::<span class="kw-2">*</span>;
-<a href=#80 id=80 data-nosnippet>80</a>
-<a href=#81 id=81 data-nosnippet>81</a><span class="attr">#[cfg(test)]
-<a href=#82 id=82 data-nosnippet>82</a></span><span class="kw">mod </span>tests;
+<a href=#54 id=54 data-nosnippet>54</a><span class="kw">use </span>xcr_sdk::{LimitedKeyGrant, PresignedTransfer, hex_decode, hex_encode, url_decode, url_encode};
+<a href=#55 id=55 data-nosnippet>55</a>
+<a href=#56 id=56 data-nosnippet>56</a><span class="kw">use </span><span class="kw">crate</span>::cli_resolve_account_address;
+<a href=#57 id=57 data-nosnippet>57</a>
+<a href=#58 id=58 data-nosnippet>58</a><span class="kw">const </span>RPC_TIMEOUT: Duration = Duration::from_secs(<span class="number">8</span>);
+<a href=#59 id=59 data-nosnippet>59</a>
+<a href=#60 id=60 data-nosnippet>60</a><span class="doccomment">/// How long a limited key may stay valid: one hour up to a year.
+<a href=#61 id=61 data-nosnippet>61</a></span><span class="kw">pub const </span>LIMITED_KEY_MIN_SECS: u64 = <span class="number">3_600</span>;
+<a href=#62 id=62 data-nosnippet>62</a><span class="kw">pub const </span>LIMITED_KEY_MAX_SECS: u64 = <span class="number">366 </span>* <span class="number">86_400</span>;
+<a href=#63 id=63 data-nosnippet>63</a>
+<a href=#64 id=64 data-nosnippet>64</a><span class="kw">mod </span>actions;
+<a href=#65 id=65 data-nosnippet>65</a><span class="kw">mod </span>covered_fees;
+<a href=#66 id=66 data-nosnippet>66</a><span class="kw">mod </span>limited_keys;
+<a href=#67 id=67 data-nosnippet>67</a><span class="kw">mod </span>local_currency;
+<a href=#68 id=68 data-nosnippet>68</a><span class="kw">mod </span>pay_buttons;
+<a href=#69 id=69 data-nosnippet>69</a><span class="kw">mod </span>presigned;
+<a href=#70 id=70 data-nosnippet>70</a>
+<a href=#71 id=71 data-nosnippet>71</a><span class="kw">pub use </span>actions::<span class="kw-2">*</span>;
+<a href=#72 id=72 data-nosnippet>72</a><span class="kw">pub use </span>covered_fees::<span class="kw-2">*</span>;
+<a href=#73 id=73 data-nosnippet>73</a><span class="kw">pub use </span>limited_keys::<span class="kw-2">*</span>;
+<a href=#74 id=74 data-nosnippet>74</a><span class="kw">pub use </span>local_currency::<span class="kw-2">*</span>;
+<a href=#75 id=75 data-nosnippet>75</a><span class="kw">pub use </span>pay_buttons::<span class="kw-2">*</span>;
+<a href=#76 id=76 data-nosnippet>76</a><span class="kw">pub use </span>presigned::<span class="kw-2">*</span>;
+<a href=#77 id=77 data-nosnippet>77</a>
+<a href=#78 id=78 data-nosnippet>78</a><span class="attr">#[cfg(test)]
+<a href=#79 id=79 data-nosnippet>79</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

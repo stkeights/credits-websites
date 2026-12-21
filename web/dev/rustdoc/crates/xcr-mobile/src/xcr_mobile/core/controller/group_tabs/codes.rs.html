@@ -156,7 +156,7 @@
 <a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">let </span>loaded = GroupTabBook::load(book, seed).map_err(io)<span class="question-mark">?</span>;
 <a href=#157 id=157 data-nosnippet>157</a>    <span class="kw">let </span>tab = loaded.tab(group).ok_or(<span class="string">"That group isn't on this phone."</span>)<span class="question-mark">?</span>;
 <a href=#158 id=158 data-nosnippet>158</a>    <span class="kw">let </span>found = tab.entry(entry).ok_or(<span class="string">"That entry isn't on this phone."</span>)<span class="question-mark">?</span>;
-<a href=#159 id=159 data-nosnippet>159</a>    <span class="kw">let </span>me = xcr_sdk::account_keypair(seed).address();
+<a href=#159 id=159 data-nosnippet>159</a>    <span class="kw">let </span>me = xcr_wallet::key_change::resolve_active_account_for_seed(seed).<span class="number">0</span>;
 <a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">if </span>!found.missing_signers().is_ok_and(|m| m.contains(<span class="kw-2">&amp;</span>me)) {
 <a href=#161 id=161 data-nosnippet>161</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(String::from(<span class="string">"That entry isn't waiting for you."</span>));
 <a href=#162 id=162 data-nosnippet>162</a>    }

@@ -41,7 +41,7 @@
 <a href=#41 id=41 data-nosnippet>41</a>//! `tests/vectors/{rpc_wire,p2p_wire}.txt`.
 <a href=#42 id=42 data-nosnippet>42</a>//!
 <a href=#43 id=43 data-nosnippet>43</a>//! It holds formats only. Sockets, the encrypted transport, the DHT and the RPC client that
-<a href=#44 id=44 data-nosnippet>44</a>//! send these messages live in `xcr-net-link`, which re-exports everything here under its old paths.
+<a href=#44 id=44 data-nosnippet>44</a>//! send these messages live in `xcr-p2p`, which re-exports everything here.
 <a href=#45 id=45 data-nosnippet>45</a>
 <a href=#46 id=46 data-nosnippet>46</a></span><span class="attr">#![cfg_attr(not(feature = <span class="string">"std"</span>), no_std)]
 <a href=#47 id=47 data-nosnippet>47</a>#![forbid(unsafe_code)]
@@ -88,27 +88,27 @@
 <a href=#88 id=88 data-nosnippet>88</a>    ChannelTag, MAX_WIRE_VERSION, MIN_WIRE_VERSION, RelayReceipt, WIRE_MAGIC, WIRE_VERSION,
 <a href=#89 id=89 data-nosnippet>89</a>    WireFrame,
 <a href=#90 id=90 data-nosnippet>90</a>};
-<a href=#91 id=91 data-nosnippet>91</a>
-<a href=#92 id=92 data-nosnippet>92</a><span class="doccomment">/// Largest single UDP datagram payload carried without fragmentation (IPv6-safe MTU awareness).
-<a href=#93 id=93 data-nosnippet>93</a></span><span class="kw">pub const </span>MAX_SINGLE_UDP_DATAGRAM_BYTES: usize = <span class="number">1_200</span>;
-<a href=#94 id=94 data-nosnippet>94</a>
-<a href=#95 id=95 data-nosnippet>95</a><span class="doccomment">/// Largest packet that may be sent at all (fragmented when above one datagram). Sized at 4 MiB so
-<a href=#96 id=96 data-nosnippet>96</a>/// full 64-validator `SLH-DSA-SHAKE-256s` (`29,857 B`) `SealCertificate`s (`2.36 MiB`),
-<a href=#97 id=97 data-nosnippet>97</a>/// `DagVertex`es, `RelayReceiptBundle`s, and `768 KiB` release manifests all fit inside one
-<a href=#98 id=98 data-nosnippet>98</a>/// unified transport limit (`[E-04]`). Message limits here are checked against it, so it is part
-<a href=#99 id=99 data-nosnippet>99</a>/// of the wire format; both `WireFrame::decode` and the transport in `xcr-net-link` enforce it.
-<a href=#100 id=100 data-nosnippet>100</a></span><span class="kw">pub const </span>MAX_FRAGMENTED_PACKET_BYTES: usize = <span class="number">4 </span>* <span class="number">1024 </span>* <span class="number">1024</span>;
-<a href=#101 id=101 data-nosnippet>101</a>
-<a href=#102 id=102 data-nosnippet>102</a><span class="attr">#[allow(dead_code, deprecated, unused_imports)]
-<a href=#103 id=103 data-nosnippet>103</a>#[deprecated(since = <span class="string">"0.5.7"</span>, note = <span class="string">"split into `rpc_family` and `rpc_guardian`"</span>)]
-<a href=#104 id=104 data-nosnippet>104</a></span><span class="kw">pub mod </span>rpc_family_guardian {
-<a href=#105 id=105 data-nosnippet>105</a>    <span class="kw">pub use </span><span class="kw">super</span>::rpc_family::<span class="kw-2">*</span>;
-<a href=#106 id=106 data-nosnippet>106</a>    <span class="kw">pub use </span><span class="kw">super</span>::rpc_guardian::<span class="kw-2">*</span>;
-<a href=#107 id=107 data-nosnippet>107</a>}
-<a href=#108 id=108 data-nosnippet>108</a>
-<a href=#109 id=109 data-nosnippet>109</a><span class="attr">#[allow(dead_code, deprecated, unused_imports)]
-<a href=#110 id=110 data-nosnippet>110</a>#[deprecated(since = <span class="string">"0.5.7"</span>, note = <span class="string">"renamed to `rpc_inheritance`"</span>)]
-<a href=#111 id=111 data-nosnippet>111</a></span><span class="kw">pub mod </span>rpc_legacy {
-<a href=#112 id=112 data-nosnippet>112</a>    <span class="kw">pub use </span><span class="kw">super</span>::rpc_inheritance::<span class="kw-2">*</span>;
-<a href=#113 id=113 data-nosnippet>113</a>}
+<a href=#91 id=91 data-nosnippet>91</a><span class="kw">pub use </span>p2p::{
+<a href=#92 id=92 data-nosnippet>92</a>    CONVERGENCE_WITNESSES_FILE, CONVERGENCE_WITNESSES_MAGIC,
+<a href=#93 id=93 data-nosnippet>93</a>    DEFAULT_CONVERGENCE_WITNESS_WINDOW_EPOCHS, MAX_CONVERGENCE_WITNESSES_FILE_BYTES,
+<a href=#94 id=94 data-nosnippet>94</a>    MAX_PRESERVED_RELEASE_ANCHORS, MAX_RELEASE_AUTHORITY_ANCHORS_FILE_BYTES,
+<a href=#95 id=95 data-nosnippet>95</a>    MAX_SNAPSHOT_PAGE_PROOF_DEPTH, RELEASE_AUTHORITY_ANCHORS_FILE, RELEASE_AUTHORITY_ANCHORS_MAGIC,
+<a href=#96 id=96 data-nosnippet>96</a>    SyncEpochWorkWitness, decode_convergence_witnesses, decode_release_authority_anchors,
+<a href=#97 id=97 data-nosnippet>97</a>    encode_convergence_witnesses, encode_release_authority_anchors,
+<a href=#98 id=98 data-nosnippet>98</a>    sync_item_has_release_authority_ext, sync_item_seal_header,
+<a href=#99 id=99 data-nosnippet>99</a>};
+<a href=#100 id=100 data-nosnippet>100</a><span class="kw">pub use </span>rpc::{
+<a href=#101 id=101 data-nosnippet>101</a>    MAX_POOL_NOTE_OMR_CLUE_BYTES, POOL_NOTE_OMR_ITEM_MAGIC, PoolNoteOmrItemWire,
+<a href=#102 id=102 data-nosnippet>102</a>    decode_pool_note_omr_item, encode_pool_note_omr_item,
+<a href=#103 id=103 data-nosnippet>103</a>};
+<a href=#104 id=104 data-nosnippet>104</a>
+<a href=#105 id=105 data-nosnippet>105</a><span class="doccomment">/// Largest single UDP datagram payload carried without fragmentation (IPv6-safe MTU awareness).
+<a href=#106 id=106 data-nosnippet>106</a></span><span class="kw">pub const </span>MAX_SINGLE_UDP_DATAGRAM_BYTES: usize = <span class="number">1_200</span>;
+<a href=#107 id=107 data-nosnippet>107</a>
+<a href=#108 id=108 data-nosnippet>108</a><span class="doccomment">/// Largest packet that may be sent at all (fragmented when above one datagram). Sized at 4 MiB so
+<a href=#109 id=109 data-nosnippet>109</a>/// full 64-validator `SLH-DSA-SHAKE-256s` (`29,857 B`) `SealCertificate`s (`2.36 MiB`),
+<a href=#110 id=110 data-nosnippet>110</a>/// `DagVertex`es, `RelayReceiptBundle`s, and `768 KiB` release manifests all fit inside one
+<a href=#111 id=111 data-nosnippet>111</a>/// unified transport limit (`[E-04]`). Message limits here are checked against it, so it is part
+<a href=#112 id=112 data-nosnippet>112</a>/// of the wire format; both `WireFrame::decode` and the transport in `xcr-p2p` enforce it.
+<a href=#113 id=113 data-nosnippet>113</a></span><span class="kw">pub const </span>MAX_FRAGMENTED_PACKET_BYTES: usize = <span class="number">4 </span>* <span class="number">1024 </span>* <span class="number">1024</span>;
 </code></pre></div></section></main></body></html>

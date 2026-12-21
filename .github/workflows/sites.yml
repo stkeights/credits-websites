@@ -1,10 +1,10 @@
 # Builds and checks the four Credits websites, verifies that xcr-credits.dev matches the
-# sources now in the private xcr-org/xcr-console tree (protocol/ and core/) plus
-# xcr-org/xcr-gateway, and publishes static assets to Cloudflare Workers.
+# sources in the private xcr-org/xcr-protocol, xcr-org/xcr-core, and xcr-org/xcr-gateway
+# repositories, and publishes static assets to Cloudflare Workers.
 #
 # Every repository in the organisation is private. Anonymous git clone and the default
 # GITHUB_TOKEN cannot read a different private repository, so sibling checkouts use
-# XCR_ORG_CHECKOUT_TOKEN (contents:read on xcr-console and xcr-gateway). Cloudflare Workers
+# XCR_ORG_CHECKOUT_TOKEN (contents:read on xcr-protocol, xcr-core, xcr-gateway, and .github). Cloudflare Workers
 # Builds clones only this repository; the GitHub App cloudflare-workers-and-pages is installed
 # on the organisation with access to all repositories, including private ones. Each Worker
 # project must be connected to xcr-org/xcr-websites.
@@ -85,15 +85,24 @@ jobs:
           if [ -n "$TOKEN" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Drift check skipped. Add XCR_ORG_CHECKOUT_TOKEN with contents:read on xcr-console, xcr-gateway and .github. Site publishing does not use this token."
+            echo "::notice::Drift check skipped. Add XCR_ORG_CHECKOUT_TOKEN with contents:read on xcr-protocol, xcr-core, xcr-gateway and .github. Site publishing does not use this token."
           fi
 
-      - name: Checkout xcr-console (protocol and node, private)
+      - name: Checkout xcr-protocol (private)
         if: steps.org.outputs.ready == 'true'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          repository: xcr-org/xcr-console
-          path: xcr-console
+          repository: xcr-org/xcr-protocol
+          path: xcr-protocol
+          persist-credentials: false
+          token: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
+
+      - name: Checkout xcr-core (private)
+        if: steps.org.outputs.ready == 'true'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: xcr-org/xcr-core
+          path: xcr-core
           persist-credentials: false
           token: ${{ secrets.XCR_ORG_CHECKOUT_TOKEN }}
 
@@ -119,14 +128,14 @@ jobs:
         if: steps.org.outputs.ready == 'true'
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-12-04
         with:
-          toolchain: stable
+          toolchain: "1.100.0"
 
       - name: Check dev-site generated blocks, crate counts & HTML lints
         if: steps.org.outputs.ready == 'true'
         working-directory: xcr-websites
         env:
-          XCR_PROTOCOL_DIR: ../xcr-console/protocol
-          XCR_CORE_DIR: ../xcr-console/core
+          XCR_PROTOCOL_DIR: ../xcr-protocol
+          XCR_CORE_DIR: ../xcr-core
           XCR_GATEWAY_DIR: ../xcr-gateway
         run: |
           mkdir -p target
@@ -141,14 +150,14 @@ jobs:
         if: steps.org.outputs.ready == 'true'
         working-directory: xcr-websites
         env:
-          XCR_CORE_DIR: ../xcr-console/core
+          XCR_CORE_DIR: ../xcr-core
           XCR_ORG_DOCS: ../org-docs
         run: |
           rustc --edition 2021 -O web/org/tools/build.rs -o target/org-build
           ./target/org-build > /dev/null
           if ! git diff --quiet -- web/org; then
             git diff --stat -- web/org
-            echo "::error::web/org is out of date with xcr-org/.github docs. Regenerate with XCR_ORG_DOCS=../org-docs and XCR_CORE_DIR=../xcr-console/core and commit."
+            echo "::error::web/org is out of date with xcr-org/.github docs. Regenerate with XCR_ORG_DOCS=../org-docs and XCR_CORE_DIR=../xcr-core and commit."
             exit 1
           fi
 
@@ -173,7 +182,7 @@ jobs:
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-12-04
         with:
-          toolchain: stable
+          toolchain: "1.100.0"
 
       - name: Build and check xcr-credits.${{ matrix.site }}
         env:

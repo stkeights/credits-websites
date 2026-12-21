@@ -392,8 +392,8 @@
 <a href=#392 id=392 data-nosnippet>392</a>                .detail(<span class="string">"You can veto again later, as long as the pledge is still paying out."</span>),
 <a href=#393 id=393 data-nosnippet>393</a>        );
 <a href=#394 id=394 data-nosnippet>394</a>    }
-<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">let </span>passes = u128::from(p.veto_weight.bits()) + u128::from(p.my_pledge.bits());
-<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">let </span>passes = <span class="number">2 </span>* passes &gt; u128::from(p.pledged.bits());
+<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">let </span>passes = p.veto_weight.bits().saturating_add(p.my_pledge.bits());
+<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">let </span>passes = passes.saturating_mul(<span class="number">2</span>) &gt; p.pledged.bits();
 <a href=#397 id=397 data-nosnippet>397</a>    <span class="kw">let </span>r = common(
 <a href=#398 id=398 data-nosnippet>398</a>        Review::new(<span class="string">"You're vetoing the stages not yet paid"</span>, <span class="string">"Veto"</span>, cmd)
 <a href=#399 id=399 data-nosnippet>399</a>            .summary(<span class="string">"Your pledge counts towards stopping the stages not yet paid."</span>)

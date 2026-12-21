@@ -189,7 +189,7 @@
 <a href=#189 id=189 data-nosnippet>189</a>
 <a href=#190 id=190 data-nosnippet>190</a><span class="doccomment">/// Keeps `addrs` as this wallet's computer on `network`.
 <a href=#191 id=191 data-nosnippet>191</a></span><span class="kw">pub fn </span>save(dir: <span class="kw-2">&amp;</span>Path, owner: <span class="kw-2">&amp;</span>Address, network: Network, addrs: <span class="kw-2">&amp;</span>[SocketAddr]) -&gt; io::Result&lt;()&gt; {
-<a href=#192 id=192 data-nosnippet>192</a>    std::fs::create_dir_all(dir)<span class="question-mark">?</span>;
+<a href=#192 id=192 data-nosnippet>192</a>    xcr_secrets::ensure_owner_only_dir(dir)<span class="question-mark">?</span>;
 <a href=#193 id=193 data-nosnippet>193</a>    <span class="kw">let </span>text: String = addrs.iter().map(|a| <span class="macro">format!</span>(<span class="string">"{a}\n"</span>)).collect();
 <a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">super</span>::storage::write_atomic(<span class="kw-2">&amp;</span>record_path(dir, owner, network), text.as_bytes())
 <a href=#195 id=195 data-nosnippet>195</a>}

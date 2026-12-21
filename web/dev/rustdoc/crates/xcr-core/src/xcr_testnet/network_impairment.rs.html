@@ -165,7 +165,7 @@
 <a href=#165 id=165 data-nosnippet>165</a>    </span><span class="kw">pub fn </span>start(n: usize) -&gt; io::Result&lt;<span class="self">Self</span>&gt; {
 <a href=#166 id=166 data-nosnippet>166</a>        <span class="kw">let </span><span class="kw-2">mut </span>sockets = Vec::with_capacity(n);
 <a href=#167 id=167 data-nosnippet>167</a>        <span class="kw">for _ in </span><span class="number">0</span>..n {
-<a href=#168 id=168 data-nosnippet>168</a>            <span class="kw">let </span>s = UdpSocket::bind(<span class="string">"127.0.0.1:0"</span>)<span class="question-mark">?</span>;
+<a href=#168 id=168 data-nosnippet>168</a>            <span class="kw">let </span>s = xcr_net_socket::bind_dual_stack_udp(SocketAddr::from(([<span class="number">127</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">1</span>], <span class="number">0</span>)))<span class="question-mark">?</span>;
 <a href=#169 id=169 data-nosnippet>169</a>            s.set_read_timeout(<span class="prelude-val">Some</span>(POLL))<span class="question-mark">?</span>;
 <a href=#170 id=170 data-nosnippet>170</a>            sockets.push(s);
 <a href=#171 id=171 data-nosnippet>171</a>        }
@@ -430,5 +430,34 @@
 <a href=#430 id=430 data-nosnippet>430</a>        <span class="macro">assert_eq!</span>(recv(<span class="kw-2">&amp;</span>nodes[<span class="number">1</span>]), <span class="prelude-val">None</span>);
 <a href=#431 id=431 data-nosnippet>431</a>        <span class="macro">assert_eq!</span>(relay.counts().lost, <span class="number">1</span>);
 <a href=#432 id=432 data-nosnippet>432</a>    }
-<a href=#433 id=433 data-nosnippet>433</a>}
+<a href=#433 id=433 data-nosnippet>433</a>
+<a href=#434 id=434 data-nosnippet>434</a>    <span class="attr">#[test]
+<a href=#435 id=435 data-nosnippet>435</a>    </span><span class="kw">fn </span>burst_of_64_mtu_datagrams_delivers_without_kernel_buffer_drops() {
+<a href=#436 id=436 data-nosnippet>436</a>        <span class="kw">let </span>relay = Relay::start(<span class="number">2</span>).unwrap();
+<a href=#437 id=437 data-nosnippet>437</a>        <span class="kw">let </span>nodes = [bound(), bound()];
+<a href=#438 id=438 data-nosnippet>438</a>        <span class="kw">for </span>(i, s) <span class="kw">in </span>nodes.iter().enumerate() {
+<a href=#439 id=439 data-nosnippet>439</a>            xcr_net_socket::configure_udp_buffers(s);
+<a href=#440 id=440 data-nosnippet>440</a>            relay.set_node_address(i, s.local_addr().unwrap());
+<a href=#441 id=441 data-nosnippet>441</a>        }
+<a href=#442 id=442 data-nosnippet>442</a>        <span class="kw">const </span>BURST: usize = <span class="number">64</span>;
+<a href=#443 id=443 data-nosnippet>443</a>        <span class="kw">const </span>PAYLOAD_BYTES: usize = <span class="number">1_200</span>;
+<a href=#444 id=444 data-nosnippet>444</a>        <span class="kw">for </span>seq <span class="kw">in </span><span class="number">0</span>..BURST {
+<a href=#445 id=445 data-nosnippet>445</a>            <span class="kw">let </span><span class="kw-2">mut </span>pkt = <span class="macro">vec!</span>[<span class="number">0xA5u8</span>; PAYLOAD_BYTES];
+<a href=#446 id=446 data-nosnippet>446</a>            pkt[..<span class="number">8</span>].copy_from_slice(<span class="kw-2">&amp;</span>(seq <span class="kw">as </span>u64).to_le_bytes());
+<a href=#447 id=447 data-nosnippet>447</a>            nodes[<span class="number">0</span>].send_to(<span class="kw-2">&amp;</span>pkt, relay.addr(<span class="number">1</span>)).unwrap();
+<a href=#448 id=448 data-nosnippet>448</a>        }
+<a href=#449 id=449 data-nosnippet>449</a>        <span class="kw">let </span><span class="kw-2">mut </span>received = <span class="number">0usize</span>;
+<a href=#450 id=450 data-nosnippet>450</a>        <span class="kw">let </span><span class="kw-2">mut </span>buf = [<span class="number">0u8</span>; <span class="number">2_048</span>];
+<a href=#451 id=451 data-nosnippet>451</a>        <span class="kw">while </span>received &lt; BURST {
+<a href=#452 id=452 data-nosnippet>452</a>            <span class="kw">let </span>(n, src) = nodes[<span class="number">1</span>]
+<a href=#453 id=453 data-nosnippet>453</a>                .recv_from(<span class="kw-2">&amp;mut </span>buf)
+<a href=#454 id=454 data-nosnippet>454</a>                .expect(<span class="string">"all 64 burst datagrams must arrive without Windows 64 KiB SO_RCVBUF drop"</span>);
+<a href=#455 id=455 data-nosnippet>455</a>            <span class="macro">assert_eq!</span>(src, relay.addr(<span class="number">0</span>));
+<a href=#456 id=456 data-nosnippet>456</a>            <span class="macro">assert_eq!</span>(n, PAYLOAD_BYTES);
+<a href=#457 id=457 data-nosnippet>457</a>            received += <span class="number">1</span>;
+<a href=#458 id=458 data-nosnippet>458</a>        }
+<a href=#459 id=459 data-nosnippet>459</a>        <span class="macro">assert_eq!</span>(received, BURST);
+<a href=#460 id=460 data-nosnippet>460</a>        <span class="macro">assert_eq!</span>(relay.counts().forwarded, BURST <span class="kw">as </span>u64);
+<a href=#461 id=461 data-nosnippet>461</a>    }
+<a href=#462 id=462 data-nosnippet>462</a>}
 </code></pre></div></section></main></body></html>

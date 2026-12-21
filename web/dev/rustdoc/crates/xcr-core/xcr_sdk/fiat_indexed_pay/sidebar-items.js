@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["local_currency_pay_deadline_ok","local_currency_pay_digest","local_currency_pay_digest_v2","sign_local_currency_payment"]};
+window.SIDEBAR_ITEMS = {"fn":["local_currency_pay_deadline_ok","local_currency_pay_digest","local_currency_pay_digest_v2","sign_local_currency_payment","sign_local_currency_payment_v2"],"struct":["LocalCurrencyPayment"]};

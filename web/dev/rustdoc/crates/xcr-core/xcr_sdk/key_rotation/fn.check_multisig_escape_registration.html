@@ -9,4 +9,8 @@
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.KeyRecord.html" title="struct xcr_sdk::key_rotation::KeyRecord">KeyRecord</a>, <a class="enum" href="enum.EscapeRootError.html" title="enum xcr_sdk::key_rotation::EscapeRootError">EscapeRootError</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Registers a <a href="struct.MultisigEscapePolicy.html" title="struct xcr_sdk::key_rotation::MultisigEscapePolicy"><code>MultisigEscapePolicy</code></a> for a <code>HybridMultisig</code> account, verified by a <code>k</code>-of-<code>n</code>
 multisig signature over <a href="fn.escape_root_register_digest_for.html" title="fn xcr_sdk::key_rotation::escape_root_register_digest_for"><code>escape_root_register_digest_for</code></a> committing to
 <code>policy.commitment()</code>.</p>
+<p>For policies containing any FORS escape root (<code>ForsRoot</code> or <code>ForsShake256Root</code>), callers MUST
+enforce per-member FORS Proof-of-Possession via [<code>check_multisig_escape_registration_with_pops</code>]
+or [<code>check_multisig_escape_registration_with_pop_envelope</code>] before claiming global root markers
+(<code>S1-01</code>).</p>
 </div></details></section></div></main></body></html>

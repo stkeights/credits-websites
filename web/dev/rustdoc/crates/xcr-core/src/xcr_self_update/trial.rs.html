@@ -219,52 +219,61 @@
 <a href=#219 id=219 data-nosnippet>219</a>
 <a href=#220 id=220 data-nosnippet>220</a><span class="attr">#[cfg(windows)]
 <a href=#221 id=221 data-nosnippet>221</a></span><span class="kw">fn </span>windows_has_socket(pid: u32) -&gt; bool {
-<a href=#222 id=222 data-nosnippet>222</a>    <span class="kw">let </span><span class="prelude-val">Ok</span>(out) = Command::new(<span class="string">"netstat"</span>).args([<span class="string">"-ano"</span>]).output() <span class="kw">else </span>{
-<a href=#223 id=223 data-nosnippet>223</a>        <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#224 id=224 data-nosnippet>224</a>    };
-<a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">let </span>text = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout);
-<a href=#226 id=226 data-nosnippet>226</a>    netstat_lists_pid(<span class="kw-2">&amp;</span>text, pid)
-<a href=#227 id=227 data-nosnippet>227</a>}
-<a href=#228 id=228 data-nosnippet>228</a>
-<a href=#229 id=229 data-nosnippet>229</a><span class="attr">#[cfg(test)]
-<a href=#230 id=230 data-nosnippet>230</a></span><span class="kw">mod </span>tests {
-<a href=#231 id=231 data-nosnippet>231</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#232 id=232 data-nosnippet>232</a>
-<a href=#233 id=233 data-nosnippet>233</a>    <span class="attr">#[test]
-<a href=#234 id=234 data-nosnippet>234</a>    </span><span class="kw">fn </span>netstat_rows_name_their_process() {
-<a href=#235 id=235 data-nosnippet>235</a>        <span class="kw">let </span>text = <span class="string">"\
-<a href=#236 id=236 data-nosnippet>236</a>Active Connections\n\
-<a href=#237 id=237 data-nosnippet>237</a>  Proto  Local Address          Foreign Address        State           PID\n\
-<a href=#238 id=238 data-nosnippet>238</a>  TCP    127.0.0.1:44000        127.0.0.1:9            ESTABLISHED     4242\n\
-<a href=#239 id=239 data-nosnippet>239</a>  UDP    0.0.0.0:9              *:*                                    7\n"</span>;
-<a href=#240 id=240 data-nosnippet>240</a>        <span class="macro">assert!</span>(netstat_lists_pid(text, <span class="number">4242</span>));
-<a href=#241 id=241 data-nosnippet>241</a>        <span class="macro">assert!</span>(netstat_lists_pid(text, <span class="number">7</span>));
-<a href=#242 id=242 data-nosnippet>242</a>        <span class="macro">assert!</span>(!netstat_lists_pid(text, <span class="number">1</span>));
-<a href=#243 id=243 data-nosnippet>243</a>    }
-<a href=#244 id=244 data-nosnippet>244</a>
-<a href=#245 id=245 data-nosnippet>245</a>    <span class="attr">#[test]
-<a href=#246 id=246 data-nosnippet>246</a>    </span><span class="kw">fn </span>trial_conduct_helpers_delegate_to_update_machine() {
-<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">let </span>policy = TrialConductPolicy::default();
-<a href=#248 id=248 data-nosnippet>248</a>        <span class="macro">assert_eq!</span>(evaluate_boot_attempts(<span class="number">0</span>, policy), TrialVerdict::Healthy);
-<a href=#249 id=249 data-nosnippet>249</a>        <span class="macro">assert_eq!</span>(
-<a href=#250 id=250 data-nosnippet>250</a>            evaluate_boot_attempts(<span class="number">1</span>, policy),
-<a href=#251 id=251 data-nosnippet>251</a>            TrialVerdict::Warning { crashes: <span class="number">1 </span>}
-<a href=#252 id=252 data-nosnippet>252</a>        );
-<a href=#253 id=253 data-nosnippet>253</a>        <span class="macro">assert_eq!</span>(
-<a href=#254 id=254 data-nosnippet>254</a>            evaluate_boot_attempts(<span class="number">2</span>, policy),
-<a href=#255 id=255 data-nosnippet>255</a>            TrialVerdict::Rollback(TrialRollbackReason::CrashLoop { crashes: <span class="number">2 </span>})
-<a href=#256 id=256 data-nosnippet>256</a>        );
-<a href=#257 id=257 data-nosnippet>257</a>        <span class="macro">assert_eq!</span>(
-<a href=#258 id=258 data-nosnippet>258</a>            evaluate_watchdog_escalation(<span class="number">0</span>, policy),
-<a href=#259 id=259 data-nosnippet>259</a>            TrialVerdict::CooldownRetry {
-<a href=#260 id=260 data-nosnippet>260</a>                retry_after_secs: policy.silence_cooldown_secs,
-<a href=#261 id=261 data-nosnippet>261</a>                misses: <span class="number">1
-<a href=#262 id=262 data-nosnippet>262</a>            </span>}
-<a href=#263 id=263 data-nosnippet>263</a>        );
-<a href=#264 id=264 data-nosnippet>264</a>        <span class="macro">assert_eq!</span>(
-<a href=#265 id=265 data-nosnippet>265</a>            evaluate_watchdog_escalation(<span class="number">2</span>, policy),
-<a href=#266 id=266 data-nosnippet>266</a>            TrialVerdict::Rollback(TrialRollbackReason::WatchdogTimeout { misses: <span class="number">3 </span>})
-<a href=#267 id=267 data-nosnippet>267</a>        );
-<a href=#268 id=268 data-nosnippet>268</a>    }
-<a href=#269 id=269 data-nosnippet>269</a>}
+<a href=#222 id=222 data-nosnippet>222</a>    <span class="kw">let </span>netstat = std::env::var_os(<span class="string">"SystemRoot"</span>)
+<a href=#223 id=223 data-nosnippet>223</a>        .or_else(|| std::env::var_os(<span class="string">"WINDIR"</span>))
+<a href=#224 id=224 data-nosnippet>224</a>        .map(|root| {
+<a href=#225 id=225 data-nosnippet>225</a>            <span class="kw">let </span><span class="kw-2">mut </span>p = std::path::PathBuf::from(root);
+<a href=#226 id=226 data-nosnippet>226</a>            p.push(<span class="string">"System32"</span>);
+<a href=#227 id=227 data-nosnippet>227</a>            p.push(<span class="string">"netstat.exe"</span>);
+<a href=#228 id=228 data-nosnippet>228</a>            p
+<a href=#229 id=229 data-nosnippet>229</a>        })
+<a href=#230 id=230 data-nosnippet>230</a>        .unwrap_or_else(|| std::path::PathBuf::from(<span class="string">r"C:\Windows\System32\netstat.exe"</span>));
+<a href=#231 id=231 data-nosnippet>231</a>    <span class="kw">let </span><span class="prelude-val">Ok</span>(out) = Command::new(netstat).args([<span class="string">"-ano"</span>]).output() <span class="kw">else </span>{
+<a href=#232 id=232 data-nosnippet>232</a>        <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#233 id=233 data-nosnippet>233</a>    };
+<a href=#234 id=234 data-nosnippet>234</a>    <span class="kw">let </span>text = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout);
+<a href=#235 id=235 data-nosnippet>235</a>    netstat_lists_pid(<span class="kw-2">&amp;</span>text, pid)
+<a href=#236 id=236 data-nosnippet>236</a>}
+<a href=#237 id=237 data-nosnippet>237</a>
+<a href=#238 id=238 data-nosnippet>238</a><span class="attr">#[cfg(test)]
+<a href=#239 id=239 data-nosnippet>239</a></span><span class="kw">mod </span>tests {
+<a href=#240 id=240 data-nosnippet>240</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#241 id=241 data-nosnippet>241</a>
+<a href=#242 id=242 data-nosnippet>242</a>    <span class="attr">#[test]
+<a href=#243 id=243 data-nosnippet>243</a>    </span><span class="kw">fn </span>netstat_rows_name_their_process() {
+<a href=#244 id=244 data-nosnippet>244</a>        <span class="kw">let </span>text = <span class="string">"\
+<a href=#245 id=245 data-nosnippet>245</a>Active Connections\n\
+<a href=#246 id=246 data-nosnippet>246</a>  Proto  Local Address          Foreign Address        State           PID\n\
+<a href=#247 id=247 data-nosnippet>247</a>  TCP    127.0.0.1:44000        127.0.0.1:9            ESTABLISHED     4242\n\
+<a href=#248 id=248 data-nosnippet>248</a>  UDP    0.0.0.0:9              *:*                                    7\n"</span>;
+<a href=#249 id=249 data-nosnippet>249</a>        <span class="macro">assert!</span>(netstat_lists_pid(text, <span class="number">4242</span>));
+<a href=#250 id=250 data-nosnippet>250</a>        <span class="macro">assert!</span>(netstat_lists_pid(text, <span class="number">7</span>));
+<a href=#251 id=251 data-nosnippet>251</a>        <span class="macro">assert!</span>(!netstat_lists_pid(text, <span class="number">1</span>));
+<a href=#252 id=252 data-nosnippet>252</a>    }
+<a href=#253 id=253 data-nosnippet>253</a>
+<a href=#254 id=254 data-nosnippet>254</a>    <span class="attr">#[test]
+<a href=#255 id=255 data-nosnippet>255</a>    </span><span class="kw">fn </span>trial_conduct_helpers_delegate_to_update_machine() {
+<a href=#256 id=256 data-nosnippet>256</a>        <span class="kw">let </span>policy = TrialConductPolicy::default();
+<a href=#257 id=257 data-nosnippet>257</a>        <span class="macro">assert_eq!</span>(evaluate_boot_attempts(<span class="number">0</span>, policy), TrialVerdict::Healthy);
+<a href=#258 id=258 data-nosnippet>258</a>        <span class="macro">assert_eq!</span>(
+<a href=#259 id=259 data-nosnippet>259</a>            evaluate_boot_attempts(<span class="number">1</span>, policy),
+<a href=#260 id=260 data-nosnippet>260</a>            TrialVerdict::Warning { crashes: <span class="number">1 </span>}
+<a href=#261 id=261 data-nosnippet>261</a>        );
+<a href=#262 id=262 data-nosnippet>262</a>        <span class="macro">assert_eq!</span>(
+<a href=#263 id=263 data-nosnippet>263</a>            evaluate_boot_attempts(<span class="number">2</span>, policy),
+<a href=#264 id=264 data-nosnippet>264</a>            TrialVerdict::Rollback(TrialRollbackReason::CrashLoop { crashes: <span class="number">2 </span>})
+<a href=#265 id=265 data-nosnippet>265</a>        );
+<a href=#266 id=266 data-nosnippet>266</a>        <span class="macro">assert_eq!</span>(
+<a href=#267 id=267 data-nosnippet>267</a>            evaluate_watchdog_escalation(<span class="number">0</span>, policy),
+<a href=#268 id=268 data-nosnippet>268</a>            TrialVerdict::CooldownRetry {
+<a href=#269 id=269 data-nosnippet>269</a>                retry_after_secs: policy.silence_cooldown_secs,
+<a href=#270 id=270 data-nosnippet>270</a>                misses: <span class="number">1
+<a href=#271 id=271 data-nosnippet>271</a>            </span>}
+<a href=#272 id=272 data-nosnippet>272</a>        );
+<a href=#273 id=273 data-nosnippet>273</a>        <span class="macro">assert_eq!</span>(
+<a href=#274 id=274 data-nosnippet>274</a>            evaluate_watchdog_escalation(<span class="number">2</span>, policy),
+<a href=#275 id=275 data-nosnippet>275</a>            TrialVerdict::Rollback(TrialRollbackReason::WatchdogTimeout { misses: <span class="number">3 </span>})
+<a href=#276 id=276 data-nosnippet>276</a>        );
+<a href=#277 id=277 data-nosnippet>277</a>    }
+<a href=#278 id=278 data-nosnippet>278</a>}
 </code></pre></div></section></main></body></html>

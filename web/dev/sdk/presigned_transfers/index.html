@@ -92,7 +92,7 @@
 <h3><code>xcr_sdk::PresignedTransfer</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct PresignedTransfer</code></pre>
 <p>Compact <code>84-byte</code> presigned offline unsigned transfer (<code>xcrpresigned1_&lt;168-hex&gt;</code>) immune to sequential <code>AccountState::nonce</code> drift!</p>
-<details class="members"><summary>Public fields and methods (12)</summary><ul>
+<details class="members"><summary>Public fields and methods (13)</summary><ul>
 <li><code>pub sender: Address</code></li>
 <li><code>pub recipient: Address</code></li>
 <li><code>pub lane_id: u32</code></li>
@@ -103,6 +103,7 @@
 <li><code>pub fn signing_digest(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code></li>
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub fn sign_offline_with_keypair(&amp;self, chain: &amp;ChainDomain, account: Address, kp: &amp;mut xcr_crypto::Keypair) -&gt; Result&lt;(PublicKey, Vec&lt;u8&gt;), &amp;'static str&gt;</code><br><span class="muted">Signs offline on an air-gapped device with an explicit canonical <code>account</code> and active keypair <code>kp</code> (supporting rotated <code>SLH-DSA-256s</code> <code>0x07</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and Genesis <code>Hybrid65</code> accounts; zero network access).</span></li>
 <li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;(PublicKey, Vec&lt;u8&gt;), &amp;'static str&gt;</code><br><span class="muted">Signs offline on an air-gapped device with zero network access, returning <code>(pubkey_hex66, sig_hex130)</code>.</span></li>
 <li><code>pub fn signed_code(&amp;self, pubkey: &amp;PublicKey, sig: &amp;[u8]) -&gt; String</code><br><span class="muted">The signed transfer as one piece of text to carry back to an online device: <code>xcrpresigned1_&lt;transfer&gt;:&lt;pubkey66&gt;:&lt;signature&gt;</code>. The CLI's <code>presigned-sign</code> prints the last two parts; <code>SignedPresignedTransfer::parse</code> accepts either form.</span></li>
 </ul></details>
@@ -111,10 +112,11 @@
 <h3><code>xcr_sdk::SignedPresignedTransfer</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct SignedPresignedTransfer</code></pre>
 <p>A pre-signed transfer with its signature, ready to broadcast.</p>
-<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<details class="members"><summary>Public fields and methods (5)</summary><ul>
 <li><code>pub transfer: PresignedTransfer</code></li>
 <li><code>pub pubkey: PublicKey</code></li>
 <li><code>pub sig: Vec&lt;u8&gt;</code></li>
+<li><code>pub fn parse_in(keys: &amp;dyn xcr_contracts::key_rotation::AccountKeys, chain: &amp;ChainDomain, code: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Reads <code>xcrpresigned1_&lt;transfer&gt;:&lt;pubkey66&gt;:&lt;signature&gt;</code> and verifies it against ledger <code>keys</code> (supporting rotated <code>SLH-DSA-256s</code> / <code>HybridMlDsa87</code> accounts via <code>xcr_contracts::lanes::verify_lane_sig_in</code>).</span></li>
 <li><code>pub fn parse(chain: &amp;ChainDomain, code: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Reads <code>xcrpresigned1_&lt;transfer&gt;:&lt;pubkey66&gt;:&lt;signature&gt;</code> (whitespace instead of the first colon is accepted too, for a transfer and the CLI's <code>&lt;pubkey66&gt;:&lt;signature&gt;</code> pasted together). <code>None</code> if it's malformed or the signature doesn't match the sender.</span></li>
 </ul></details>
 </article>
@@ -122,7 +124,7 @@
 <h3><code>xcr_sdk::PresignedTransferV2</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct PresignedTransferV2</code></pre>
 <p>A pre-signed lane payment that no node accepts before a time the sender chose (<code>xcrpresigned2_&lt;200 hex&gt;</code>, 100 bytes: the 92 of <code>PresignedTransfer</code> and <code>not_before_unix</code>).</p>
-<details class="members"><summary>Public fields and methods (15)</summary><ul>
+<details class="members"><summary>Public fields and methods (16)</summary><ul>
 <li><code>pub sender: Address</code></li>
 <li><code>pub recipient: Address</code></li>
 <li><code>pub lane_id: u32</code></li>
@@ -136,6 +138,7 @@
 <li><code>pub fn check_not_before(&amp;self, seal_time_unix: u64) -&gt; Result&lt;(), LanePayTimeError&gt;</code><br><span class="muted">Whether the payment may run in a seal dated <code>seal_time_unix</code>.</span></li>
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub fn sign_offline_with_keypair(&amp;self, chain: &amp;ChainDomain, account: Address, kp: &amp;mut xcr_crypto::Keypair) -&gt; Result&lt;(PublicKey, Vec&lt;u8&gt;), &amp;'static str&gt;</code><br><span class="muted">Signs offline with an explicit canonical <code>account</code> and active keypair <code>kp</code> (supporting rotated <code>SLH-DSA-256s</code> accounts), refusing lanes outside <code>1..=10000</code>, zero amounts, and <code>u64::MAX</code> sequence numbers.</span></li>
 <li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;(PublicKey, Vec&lt;u8&gt;), &amp;'static str&gt;</code><br><span class="muted">Signs offline: <code>(pubkey, signature)</code>. Refuses a seed that is not the sender's, a lane outside <code>1..=10000</code>, a zero amount and the last sequence number.</span></li>
 <li><code>pub fn signed_code(&amp;self, pubkey: &amp;PublicKey, sig: &amp;[u8]) -&gt; String</code><br><span class="muted">The signed transfer as one piece of text: <code>xcrpresigned2_&lt;transfer&gt;:&lt;pubkey66&gt;:&lt;signature&gt;</code>.</span></li>
 </ul></details>
@@ -144,10 +147,11 @@
 <h3><code>xcr_sdk::SignedPresignedTransferV2</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct SignedPresignedTransferV2</code></pre>
 <p>A <code>PresignedTransferV2</code> with its signature, ready to hand to whoever will send it.</p>
-<details class="members"><summary>Public fields and methods (5)</summary><ul>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
 <li><code>pub transfer: PresignedTransferV2</code></li>
 <li><code>pub pubkey: PublicKey</code></li>
 <li><code>pub sig: Vec&lt;u8&gt;</code></li>
+<li><code>pub fn parse_in(keys: &amp;dyn xcr_contracts::key_rotation::AccountKeys, chain: &amp;ChainDomain, code: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Reads <code>xcrpresigned2_&lt;transfer&gt;:&lt;pubkey66&gt;:&lt;signature&gt;</code> and verifies it against ledger <code>keys</code> (supporting rotated <code>SLH-DSA-256s</code> accounts via <code>xcr_contracts::lanes::verify_lane_sig_in</code>).</span></li>
 <li><code>pub fn parse(chain: &amp;ChainDomain, code: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Reads <code>xcrpresigned2_&lt;transfer&gt;:&lt;pubkey66&gt;:&lt;signature&gt;</code>. <code>None</code> if it's malformed, is a <code>xcrpresigned1_</code> code, or the signature doesn't match the sender and every field.</span></li>
 <li><code>pub fn code(&amp;self) -&gt; String</code><br><span class="muted">The text <code>Self::parse</code> reads.</span></li>
 </ul></details>

@@ -2,4 +2,5 @@
 <p>Frozen pure logic lives in <code>xcr_crypto::zeroize</code>; this module re-exports it for <code>xcr-core</code>
 callers.</p>
 </div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.ZeroizingPassphrase.html" title="struct xcr_secrets::passphrase::ZeroizingPassphrase">Zeroizing<wbr>Passphrase</a></dt><dd>A passphrase held only as long as it is needed. Its bytes (including spare capacity) are
-overwritten on <code>Drop</code> with volatile writes, and <code>Debug</code> prints <code>&lt;hidden&gt;</code>.</dd></dl></section></div></main></body></html>
+overwritten on <code>Drop</code> with volatile writes, <code>Debug</code> prints <code>&lt;hidden&gt;</code>, and equality uses
+constant-time byte comparison.</dd></dl></section></div></main></body></html>

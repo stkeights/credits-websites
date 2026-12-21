@@ -187,11 +187,11 @@
 <a href=#187 id=187 data-nosnippet>187</a>/// numbers, and what the person can do. No price feed moves the limits.
 <a href=#188 id=188 data-nosnippet>188</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>outside_limits_words(
 <a href=#189 id=189 data-nosnippet>189</a>    band: <span class="kw-2">&amp;</span>TradeKeyBand,
-<a href=#190 id=190 data-nosnippet>190</a>    mid: u64,
+<a href=#190 id=190 data-nosnippet>190</a>    mid: u128,
 <a href=#191 id=191 data-nosnippet>191</a>    half_bps: u64,
 <a href=#192 id=192 data-nosnippet>192</a>    ticker: <span class="kw-2">&amp;</span>str,
 <a href=#193 id=193 data-nosnippet>193</a>) -&gt; String {
-<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">let </span>show = |b: u64| Amount::from_bits(b).format_display();
+<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">let </span>show = |b: u128| Amount::from_bits(b).format_display();
 <a href=#195 id=195 data-nosnippet>195</a>    <span class="kw">let </span>range = <span class="kw">match </span>working_range(band, half_bps) {
 <a href=#196 id=196 data-nosnippet>196</a>        <span class="prelude-val">Some</span>((low, high)) =&gt; <span class="macro">format!</span>(
 <a href=#197 id=197 data-nosnippet>197</a>            <span class="string">"Its orders fit your limits while the price is between {} and {}. "</span>,
@@ -212,7 +212,7 @@
 <a href=#212 id=212 data-nosnippet>212</a>    <span class="kw">let </span>next_day = (usage.day + <span class="number">1</span>).saturating_mul(TRADE_KEY_DAY_SECS);
 <a href=#213 id=213 data-nosnippet>213</a>    <span class="macro">format!</span>(
 <a href=#214 id=214 data-nosnippet>214</a>        <span class="string">"Waiting: it has used today's limit of {} {ticker}. It places orders again from {}."</span>,
-<a href=#215 id=215 data-nosnippet>215</a>        xcr_primitives::group_thousands(band.max_units_per_day),
+<a href=#215 id=215 data-nosnippet>215</a>        xcr_primitives::group_thousands(u128::from(band.max_units_per_day)),
 <a href=#216 id=216 data-nosnippet>216</a>        format_utc_minute(next_day)
 <a href=#217 id=217 data-nosnippet>217</a>    )
 <a href=#218 id=218 data-nosnippet>218</a>}
@@ -241,7 +241,7 @@
 <a href=#241 id=241 data-nosnippet>241</a>    usage: <span class="kw-2">&amp;</span>TradeKeyUsage,
 <a href=#242 id=242 data-nosnippet>242</a>    is_sell: bool,
 <a href=#243 id=243 data-nosnippet>243</a>    units: u64,
-<a href=#244 id=244 data-nosnippet>244</a>    price_bits: u64,
+<a href=#244 id=244 data-nosnippet>244</a>    price_bits: u128,
 <a href=#245 id=245 data-nosnippet>245</a>    ticker: <span class="kw-2">&amp;</span>str,
 <a href=#246 id=246 data-nosnippet>246</a>) -&gt; Placed {
 <a href=#247 id=247 data-nosnippet>247</a>    <span class="kw">let </span>next = <span class="kw">match </span>check_order(band, usage, is_sell, units, price_bits, now_secs()) {
@@ -335,134 +335,139 @@
 <a href=#335 id=335 data-nosnippet>335</a>    <span class="kw">let </span>fee = Amount::from_bits(MIN_BASE_FEE_BITS);
 <a href=#336 id=336 data-nosnippet>336</a>    <span class="kw">let </span><span class="kw-2">mut </span>outcomes = Vec::new();
 <a href=#337 id=337 data-nosnippet>337</a>    <span class="kw">if </span>!has_bid {
-<a href=#338 id=338 data-nosnippet>338</a>        <span class="kw">let </span>cost = Amount::from_bits(units.saturating_mul(bid_price).saturating_add(fee.bits()));
-<a href=#339 id=339 data-nosnippet>339</a>        <span class="kw">if </span>cost &lt;= avail_xcr &amp;&amp; cost &lt;= max_budget {
-<a href=#340 id=340 data-nosnippet>340</a>            outcomes.push(place(
-<a href=#341 id=341 data-nosnippet>341</a>                <span class="kw-2">&amp;</span>chain,
-<a href=#342 id=342 data-nosnippet>342</a>                node_addr,
-<a href=#343 id=343 data-nosnippet>343</a>                <span class="kw-2">&amp;</span>proxy_seed,
-<a href=#344 id=344 data-nosnippet>344</a>                owner,
-<a href=#345 id=345 data-nosnippet>345</a>                <span class="kw-2">&amp;</span>band,
-<a href=#346 id=346 data-nosnippet>346</a>                <span class="kw-2">&amp;</span>usage,
-<a href=#347 id=347 data-nosnippet>347</a>                <span class="bool-val">false</span>,
-<a href=#348 id=348 data-nosnippet>348</a>                units,
-<a href=#349 id=349 data-nosnippet>349</a>                bid_price,
-<a href=#350 id=350 data-nosnippet>350</a>                <span class="kw-2">&amp;</span>ticker,
-<a href=#351 id=351 data-nosnippet>351</a>            ));
-<a href=#352 id=352 data-nosnippet>352</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(Placed::Yes(next)) = outcomes.last() {
-<a href=#353 id=353 data-nosnippet>353</a>                usage = <span class="kw-2">*</span>next;
-<a href=#354 id=354 data-nosnippet>354</a>            }
-<a href=#355 id=355 data-nosnippet>355</a>        }
-<a href=#356 id=356 data-nosnippet>356</a>    }
-<a href=#357 id=357 data-nosnippet>357</a>    <span class="kw">if </span>!has_ask &amp;&amp; owned_units &gt;= units &amp;&amp; avail_xcr &gt;= fee {
-<a href=#358 id=358 data-nosnippet>358</a>        outcomes.push(place(
-<a href=#359 id=359 data-nosnippet>359</a>            <span class="kw-2">&amp;</span>chain,
-<a href=#360 id=360 data-nosnippet>360</a>            node_addr,
-<a href=#361 id=361 data-nosnippet>361</a>            <span class="kw-2">&amp;</span>proxy_seed,
-<a href=#362 id=362 data-nosnippet>362</a>            owner,
-<a href=#363 id=363 data-nosnippet>363</a>            <span class="kw-2">&amp;</span>band,
-<a href=#364 id=364 data-nosnippet>364</a>            <span class="kw-2">&amp;</span>usage,
-<a href=#365 id=365 data-nosnippet>365</a>            <span class="bool-val">true</span>,
-<a href=#366 id=366 data-nosnippet>366</a>            units,
-<a href=#367 id=367 data-nosnippet>367</a>            ask_price,
-<a href=#368 id=368 data-nosnippet>368</a>            <span class="kw-2">&amp;</span>ticker,
-<a href=#369 id=369 data-nosnippet>369</a>        ));
-<a href=#370 id=370 data-nosnippet>370</a>    }
-<a href=#371 id=371 data-nosnippet>371</a>
-<a href=#372 id=372 data-nosnippet>372</a>    <span class="kw">let </span><span class="kw-2">mut </span>placed_now = <span class="number">0u64</span>;
-<a href=#373 id=373 data-nosnippet>373</a>    <span class="kw">let </span><span class="kw-2">mut </span>status: <span class="prelude-ty">Option</span>&lt;String&gt; = <span class="prelude-val">None</span>;
-<a href=#374 id=374 data-nosnippet>374</a>    <span class="kw">let </span><span class="kw-2">mut </span>stop_at: <span class="prelude-ty">Option</span>&lt;u64&gt; = <span class="prelude-val">None</span>;
-<a href=#375 id=375 data-nosnippet>375</a>    <span class="kw">let </span><span class="kw-2">mut </span>key_gone = <span class="bool-val">false</span>;
-<a href=#376 id=376 data-nosnippet>376</a>    <span class="kw">for </span>o <span class="kw">in </span>outcomes {
-<a href=#377 id=377 data-nosnippet>377</a>        <span class="kw">match </span>o {
-<a href=#378 id=378 data-nosnippet>378</a>            Placed::Yes(next) =&gt; {
-<a href=#379 id=379 data-nosnippet>379</a>                usage = next;
-<a href=#380 id=380 data-nosnippet>380</a>                placed_now += <span class="number">1</span>;
-<a href=#381 id=381 data-nosnippet>381</a>            }
-<a href=#382 id=382 data-nosnippet>382</a>            Placed::No =&gt; {}
-<a href=#383 id=383 data-nosnippet>383</a>            Placed::DayUsed =&gt; status = <span class="prelude-val">Some</span>(day_used_words(<span class="kw-2">&amp;</span>band, <span class="kw-2">&amp;</span>usage, <span class="kw-2">&amp;</span>ticker)),
-<a href=#384 id=384 data-nosnippet>384</a>            Placed::Outside =&gt; {
-<a href=#385 id=385 data-nosnippet>385</a>                stop_at = <span class="prelude-val">Some</span>(mid_bits);
-<a href=#386 id=386 data-nosnippet>386</a>                status = <span class="prelude-val">Some</span>(outside_limits_words(<span class="kw-2">&amp;</span>band, mid_bits, half_bps, <span class="kw-2">&amp;</span>ticker));
-<a href=#387 id=387 data-nosnippet>387</a>            }
-<a href=#388 id=388 data-nosnippet>388</a>            Placed::KeyGone =&gt; key_gone = <span class="bool-val">true</span>,
-<a href=#389 id=389 data-nosnippet>389</a>            Placed::Refused(why) =&gt; status = <span class="prelude-val">Some</span>(why),
-<a href=#390 id=390 data-nosnippet>390</a>        }
-<a href=#391 id=391 data-nosnippet>391</a>    }
-<a href=#392 id=392 data-nosnippet>392</a>    <span class="kw">if </span>key_gone {
-<a href=#393 id=393 data-nosnippet>393</a>        <span class="kw-2">*</span>bot_proxy_seed.lock().unwrap() = <span class="prelude-val">None</span>;
-<a href=#394 id=394 data-nosnippet>394</a>        <span class="kw">let </span>said = <span class="string">"The bot's trading key no longer works, so the bot is off. It may have been \
-<a href=#395 id=395 data-nosnippet>395</a>                    revoked under Limited keys. Start the bot again to give it a new one."</span>;
-<a href=#396 id=396 data-nosnippet>396</a>        <span class="kw">return </span>mutate_state(state, |st| {
-<a href=#397 id=397 data-nosnippet>397</a>            switch_off(st, said);
-<a href=#398 id=398 data-nosnippet>398</a>            set_toast(st, said, <span class="bool-val">false</span>);
-<a href=#399 id=399 data-nosnippet>399</a>        });
-<a href=#400 id=400 data-nosnippet>400</a>    }
-<a href=#401 id=401 data-nosnippet>401</a>    mutate_state(state, |st| {
-<a href=#402 id=402 data-nosnippet>402</a>        <span class="kw">let </span>bot = <span class="kw-2">&amp;mut </span>st.exchange.spread_bot;
-<a href=#403 id=403 data-nosnippet>403</a>        bot.usage = usage;
-<a href=#404 id=404 data-nosnippet>404</a>        bot.quotes_placed = bot.quotes_placed.saturating_add(placed_now);
-<a href=#405 id=405 data-nosnippet>405</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(mid) = stop_at {
-<a href=#406 id=406 data-nosnippet>406</a>            bot.stopped_at_price = <span class="prelude-val">Some</span>(mid);
-<a href=#407 id=407 data-nosnippet>407</a>        }
-<a href=#408 id=408 data-nosnippet>408</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(said) = status {
-<a href=#409 id=409 data-nosnippet>409</a>            <span class="kw">if </span>stop_at.is_some() {
-<a href=#410 id=410 data-nosnippet>410</a>                set_toast(st, said.clone(), <span class="bool-val">false</span>);
-<a href=#411 id=411 data-nosnippet>411</a>            }
-<a href=#412 id=412 data-nosnippet>412</a>            st.exchange.spread_bot.last_status = said;
-<a href=#413 id=413 data-nosnippet>413</a>        } <span class="kw">else if </span>placed_now &gt; <span class="number">0 </span>{
-<a href=#414 id=414 data-nosnippet>414</a>            st.exchange.spread_bot.last_status = <span class="macro">format!</span>(
-<a href=#415 id=415 data-nosnippet>415</a>                <span class="string">"Quoting around {}: buying at {}, selling at {}."</span>,
-<a href=#416 id=416 data-nosnippet>416</a>                Amount::from_bits(mid_bits).format_display(),
-<a href=#417 id=417 data-nosnippet>417</a>                Amount::from_bits(bid_price).format_display(),
-<a href=#418 id=418 data-nosnippet>418</a>                Amount::from_bits(ask_price).format_display()
-<a href=#419 id=419 data-nosnippet>419</a>            );
-<a href=#420 id=420 data-nosnippet>420</a>        }
-<a href=#421 id=421 data-nosnippet>421</a>    });
-<a href=#422 id=422 data-nosnippet>422</a>}
-<a href=#423 id=423 data-nosnippet>423</a>
-<a href=#424 id=424 data-nosnippet>424</a><span class="attr">#[cfg(test)]
-<a href=#425 id=425 data-nosnippet>425</a></span><span class="kw">mod </span>tests {
-<a href=#426 id=426 data-nosnippet>426</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#427 id=427 data-nosnippet>427</a>    <span class="kw">use </span>xcr_primitives::Hash32;
-<a href=#428 id=428 data-nosnippet>428</a>
-<a href=#429 id=429 data-nosnippet>429</a>    <span class="kw">fn </span>band() -&gt; TradeKeyBand {
-<a href=#430 id=430 data-nosnippet>430</a>        TradeKeyBand {
-<a href=#431 id=431 data-nosnippet>431</a>            asset_id: Hash32([<span class="number">0x31</span>; <span class="number">32</span>]),
-<a href=#432 id=432 data-nosnippet>432</a>            min_sell_price_bits: <span class="number">750_000</span>,
-<a href=#433 id=433 data-nosnippet>433</a>            max_buy_price_bits: <span class="number">750_000</span>,
-<a href=#434 id=434 data-nosnippet>434</a>            max_units_per_order: <span class="prelude-val">Some</span>(<span class="number">5</span>),
-<a href=#435 id=435 data-nosnippet>435</a>            max_units_per_day: <span class="number">100</span>,
-<a href=#436 id=436 data-nosnippet>436</a>            max_fee_bits_per_order: MIN_BASE_FEE_BITS,
-<a href=#437 id=437 data-nosnippet>437</a>            max_fee_bits_per_day: <span class="number">20 </span>* MIN_BASE_FEE_BITS,
-<a href=#438 id=438 data-nosnippet>438</a>        }
-<a href=#439 id=439 data-nosnippet>439</a>    }
-<a href=#440 id=440 data-nosnippet>440</a>
-<a href=#441 id=441 data-nosnippet>441</a>    <span class="attr">#[test]
-<a href=#442 id=442 data-nosnippet>442</a>    </span><span class="kw">fn </span>leaving_the_limits_is_said_with_the_numbers_and_what_to_do() {
-<a href=#443 id=443 data-nosnippet>443</a>        <span class="kw">let </span>said = outside_limits_words(<span class="kw-2">&amp;</span>band(), <span class="number">800_000</span>, <span class="number">75</span>, <span class="string">"SUN"</span>);
-<a href=#444 id=444 data-nosnippet>444</a>        <span class="macro">assert_eq!</span>(
-<a href=#445 id=445 data-nosnippet>445</a>            said,
-<a href=#446 id=446 data-nosnippet>446</a>            <span class="string">"Stopped placing orders: SUN is now 0.80 XCR. Its orders fit your limits while the \
-<a href=#447 id=447 data-nosnippet>447</a>             price is between 0.744417 XCR and 0.755668 XCR. Change the limits or stop the bot; \
-<a href=#448 id=448 data-nosnippet>448</a>             nothing moves them for you. Orders it already placed stay on the book."
-<a href=#449 id=449 data-nosnippet>449</a>        </span>);
-<a href=#450 id=450 data-nosnippet>450</a>        <span class="kw">let </span>usage = TradeKeyUsage {
-<a href=#451 id=451 data-nosnippet>451</a>            day: <span class="number">20_000</span>,
-<a href=#452 id=452 data-nosnippet>452</a>            units: <span class="number">100</span>,
-<a href=#453 id=453 data-nosnippet>453</a>            fee_bits: <span class="number">200</span>,
-<a href=#454 id=454 data-nosnippet>454</a>        };
-<a href=#455 id=455 data-nosnippet>455</a>        <span class="macro">assert_eq!</span>(
-<a href=#456 id=456 data-nosnippet>456</a>            day_used_words(<span class="kw-2">&amp;</span>band(), <span class="kw-2">&amp;</span>usage, <span class="string">"SUN"</span>),
-<a href=#457 id=457 data-nosnippet>457</a>            <span class="string">"Waiting: it has used today's limit of 100 SUN. It places orders again from \
-<a href=#458 id=458 data-nosnippet>458</a>             2024-10-05 00:00 UTC."
-<a href=#459 id=459 data-nosnippet>459</a>        </span>);
-<a href=#460 id=460 data-nosnippet>460</a>        <span class="kw">for </span>s <span class="kw">in </span>[said, day_used_words(<span class="kw-2">&amp;</span>band(), <span class="kw-2">&amp;</span>usage, <span class="string">"SUN"</span>)] {
-<a href=#461 id=461 data-nosnippet>461</a>            <span class="macro">assert!</span>(!s.contains(<span class="string">'\u{2014}'</span>), <span class="string">"no em-dash in {s:?}"</span>);
-<a href=#462 id=462 data-nosnippet>462</a>            <span class="kw">for </span>word <span class="kw">in </span>[<span class="string">"band"</span>, <span class="string">"bps"</span>, <span class="string">"bits"</span>, <span class="string">"trade-only"</span>, <span class="string">"RestrictedKey"</span>] {
-<a href=#463 id=463 data-nosnippet>463</a>                <span class="macro">assert!</span>(!s.contains(word), <span class="string">"{s:?} says {word:?}"</span>);
-<a href=#464 id=464 data-nosnippet>464</a>            }
-<a href=#465 id=465 data-nosnippet>465</a>        }
-<a href=#466 id=466 data-nosnippet>466</a>    }
-<a href=#467 id=467 data-nosnippet>467</a>}
+<a href=#338 id=338 data-nosnippet>338</a>        <span class="kw">let </span>cost = Amount::from_bits(
+<a href=#339 id=339 data-nosnippet>339</a>            u128::from(units)
+<a href=#340 id=340 data-nosnippet>340</a>                .saturating_mul(bid_price)
+<a href=#341 id=341 data-nosnippet>341</a>                .saturating_add(fee.bits()),
+<a href=#342 id=342 data-nosnippet>342</a>        );
+<a href=#343 id=343 data-nosnippet>343</a>        <span class="kw">if </span>cost &lt;= avail_xcr &amp;&amp; cost &lt;= max_budget {
+<a href=#344 id=344 data-nosnippet>344</a>            outcomes.push(place(
+<a href=#345 id=345 data-nosnippet>345</a>                <span class="kw-2">&amp;</span>chain,
+<a href=#346 id=346 data-nosnippet>346</a>                node_addr,
+<a href=#347 id=347 data-nosnippet>347</a>                <span class="kw-2">&amp;</span>proxy_seed,
+<a href=#348 id=348 data-nosnippet>348</a>                owner,
+<a href=#349 id=349 data-nosnippet>349</a>                <span class="kw-2">&amp;</span>band,
+<a href=#350 id=350 data-nosnippet>350</a>                <span class="kw-2">&amp;</span>usage,
+<a href=#351 id=351 data-nosnippet>351</a>                <span class="bool-val">false</span>,
+<a href=#352 id=352 data-nosnippet>352</a>                units,
+<a href=#353 id=353 data-nosnippet>353</a>                bid_price,
+<a href=#354 id=354 data-nosnippet>354</a>                <span class="kw-2">&amp;</span>ticker,
+<a href=#355 id=355 data-nosnippet>355</a>            ));
+<a href=#356 id=356 data-nosnippet>356</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(Placed::Yes(next)) = outcomes.last() {
+<a href=#357 id=357 data-nosnippet>357</a>                usage = <span class="kw-2">*</span>next;
+<a href=#358 id=358 data-nosnippet>358</a>            }
+<a href=#359 id=359 data-nosnippet>359</a>        }
+<a href=#360 id=360 data-nosnippet>360</a>    }
+<a href=#361 id=361 data-nosnippet>361</a>    <span class="kw">if </span>!has_ask &amp;&amp; owned_units &gt;= units &amp;&amp; avail_xcr &gt;= fee {
+<a href=#362 id=362 data-nosnippet>362</a>        outcomes.push(place(
+<a href=#363 id=363 data-nosnippet>363</a>            <span class="kw-2">&amp;</span>chain,
+<a href=#364 id=364 data-nosnippet>364</a>            node_addr,
+<a href=#365 id=365 data-nosnippet>365</a>            <span class="kw-2">&amp;</span>proxy_seed,
+<a href=#366 id=366 data-nosnippet>366</a>            owner,
+<a href=#367 id=367 data-nosnippet>367</a>            <span class="kw-2">&amp;</span>band,
+<a href=#368 id=368 data-nosnippet>368</a>            <span class="kw-2">&amp;</span>usage,
+<a href=#369 id=369 data-nosnippet>369</a>            <span class="bool-val">true</span>,
+<a href=#370 id=370 data-nosnippet>370</a>            units,
+<a href=#371 id=371 data-nosnippet>371</a>            ask_price,
+<a href=#372 id=372 data-nosnippet>372</a>            <span class="kw-2">&amp;</span>ticker,
+<a href=#373 id=373 data-nosnippet>373</a>        ));
+<a href=#374 id=374 data-nosnippet>374</a>    }
+<a href=#375 id=375 data-nosnippet>375</a>
+<a href=#376 id=376 data-nosnippet>376</a>    <span class="kw">let </span><span class="kw-2">mut </span>placed_now = <span class="number">0u64</span>;
+<a href=#377 id=377 data-nosnippet>377</a>    <span class="kw">let </span><span class="kw-2">mut </span>status: <span class="prelude-ty">Option</span>&lt;String&gt; = <span class="prelude-val">None</span>;
+<a href=#378 id=378 data-nosnippet>378</a>    <span class="kw">let </span><span class="kw-2">mut </span>stop_at: <span class="prelude-ty">Option</span>&lt;u128&gt; = <span class="prelude-val">None</span>;
+<a href=#379 id=379 data-nosnippet>379</a>    <span class="kw">let </span><span class="kw-2">mut </span>key_gone = <span class="bool-val">false</span>;
+<a href=#380 id=380 data-nosnippet>380</a>    <span class="kw">for </span>o <span class="kw">in </span>outcomes {
+<a href=#381 id=381 data-nosnippet>381</a>        <span class="kw">match </span>o {
+<a href=#382 id=382 data-nosnippet>382</a>            Placed::Yes(next) =&gt; {
+<a href=#383 id=383 data-nosnippet>383</a>                usage = next;
+<a href=#384 id=384 data-nosnippet>384</a>                placed_now += <span class="number">1</span>;
+<a href=#385 id=385 data-nosnippet>385</a>            }
+<a href=#386 id=386 data-nosnippet>386</a>            Placed::No =&gt; {}
+<a href=#387 id=387 data-nosnippet>387</a>            Placed::DayUsed =&gt; status = <span class="prelude-val">Some</span>(day_used_words(<span class="kw-2">&amp;</span>band, <span class="kw-2">&amp;</span>usage, <span class="kw-2">&amp;</span>ticker)),
+<a href=#388 id=388 data-nosnippet>388</a>            Placed::Outside =&gt; {
+<a href=#389 id=389 data-nosnippet>389</a>                stop_at = <span class="prelude-val">Some</span>(mid_bits);
+<a href=#390 id=390 data-nosnippet>390</a>                status = <span class="prelude-val">Some</span>(outside_limits_words(<span class="kw-2">&amp;</span>band, mid_bits, half_bps, <span class="kw-2">&amp;</span>ticker));
+<a href=#391 id=391 data-nosnippet>391</a>            }
+<a href=#392 id=392 data-nosnippet>392</a>            Placed::KeyGone =&gt; key_gone = <span class="bool-val">true</span>,
+<a href=#393 id=393 data-nosnippet>393</a>            Placed::Refused(why) =&gt; status = <span class="prelude-val">Some</span>(why),
+<a href=#394 id=394 data-nosnippet>394</a>        }
+<a href=#395 id=395 data-nosnippet>395</a>    }
+<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">if </span>key_gone {
+<a href=#397 id=397 data-nosnippet>397</a>        <span class="kw-2">*</span>bot_proxy_seed.lock().unwrap() = <span class="prelude-val">None</span>;
+<a href=#398 id=398 data-nosnippet>398</a>        <span class="kw">let </span>said = <span class="string">"The bot's trading key no longer works, so the bot is off. It may have been \
+<a href=#399 id=399 data-nosnippet>399</a>                    revoked under Limited keys. Start the bot again to give it a new one."</span>;
+<a href=#400 id=400 data-nosnippet>400</a>        <span class="kw">return </span>mutate_state(state, |st| {
+<a href=#401 id=401 data-nosnippet>401</a>            switch_off(st, said);
+<a href=#402 id=402 data-nosnippet>402</a>            set_toast(st, said, <span class="bool-val">false</span>);
+<a href=#403 id=403 data-nosnippet>403</a>        });
+<a href=#404 id=404 data-nosnippet>404</a>    }
+<a href=#405 id=405 data-nosnippet>405</a>    mutate_state(state, |st| {
+<a href=#406 id=406 data-nosnippet>406</a>        <span class="kw">let </span>bot = <span class="kw-2">&amp;mut </span>st.exchange.spread_bot;
+<a href=#407 id=407 data-nosnippet>407</a>        bot.usage = usage;
+<a href=#408 id=408 data-nosnippet>408</a>        bot.quotes_placed = bot.quotes_placed.saturating_add(placed_now);
+<a href=#409 id=409 data-nosnippet>409</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(mid) = stop_at {
+<a href=#410 id=410 data-nosnippet>410</a>            bot.stopped_at_price = <span class="prelude-val">Some</span>(mid);
+<a href=#411 id=411 data-nosnippet>411</a>        }
+<a href=#412 id=412 data-nosnippet>412</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(said) = status {
+<a href=#413 id=413 data-nosnippet>413</a>            <span class="kw">if </span>stop_at.is_some() {
+<a href=#414 id=414 data-nosnippet>414</a>                set_toast(st, said.clone(), <span class="bool-val">false</span>);
+<a href=#415 id=415 data-nosnippet>415</a>            }
+<a href=#416 id=416 data-nosnippet>416</a>            st.exchange.spread_bot.last_status = said;
+<a href=#417 id=417 data-nosnippet>417</a>        } <span class="kw">else if </span>placed_now &gt; <span class="number">0 </span>{
+<a href=#418 id=418 data-nosnippet>418</a>            st.exchange.spread_bot.last_status = <span class="macro">format!</span>(
+<a href=#419 id=419 data-nosnippet>419</a>                <span class="string">"Quoting around {}: buying at {}, selling at {}."</span>,
+<a href=#420 id=420 data-nosnippet>420</a>                Amount::from_bits(mid_bits).format_display(),
+<a href=#421 id=421 data-nosnippet>421</a>                Amount::from_bits(bid_price).format_display(),
+<a href=#422 id=422 data-nosnippet>422</a>                Amount::from_bits(ask_price).format_display()
+<a href=#423 id=423 data-nosnippet>423</a>            );
+<a href=#424 id=424 data-nosnippet>424</a>        }
+<a href=#425 id=425 data-nosnippet>425</a>    });
+<a href=#426 id=426 data-nosnippet>426</a>}
+<a href=#427 id=427 data-nosnippet>427</a>
+<a href=#428 id=428 data-nosnippet>428</a><span class="attr">#[cfg(test)]
+<a href=#429 id=429 data-nosnippet>429</a></span><span class="kw">mod </span>tests {
+<a href=#430 id=430 data-nosnippet>430</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#431 id=431 data-nosnippet>431</a>    <span class="kw">use </span>xcr_primitives::Hash32;
+<a href=#432 id=432 data-nosnippet>432</a>
+<a href=#433 id=433 data-nosnippet>433</a>    <span class="kw">fn </span>band() -&gt; TradeKeyBand {
+<a href=#434 id=434 data-nosnippet>434</a>        <span class="kw">let </span>m = xcr_primitives::BITS_PER_CREDIT / <span class="number">1_000_000</span>;
+<a href=#435 id=435 data-nosnippet>435</a>        TradeKeyBand {
+<a href=#436 id=436 data-nosnippet>436</a>            asset_id: Hash32([<span class="number">0x31</span>; <span class="number">32</span>]),
+<a href=#437 id=437 data-nosnippet>437</a>            min_sell_price_bits: <span class="number">750_000 </span>* m,
+<a href=#438 id=438 data-nosnippet>438</a>            max_buy_price_bits: <span class="number">750_000 </span>* m,
+<a href=#439 id=439 data-nosnippet>439</a>            max_units_per_order: <span class="prelude-val">Some</span>(<span class="number">5</span>),
+<a href=#440 id=440 data-nosnippet>440</a>            max_units_per_day: <span class="number">100</span>,
+<a href=#441 id=441 data-nosnippet>441</a>            max_fee_bits_per_order: MIN_BASE_FEE_BITS,
+<a href=#442 id=442 data-nosnippet>442</a>            max_fee_bits_per_day: <span class="number">20 </span>* MIN_BASE_FEE_BITS,
+<a href=#443 id=443 data-nosnippet>443</a>        }
+<a href=#444 id=444 data-nosnippet>444</a>    }
+<a href=#445 id=445 data-nosnippet>445</a>
+<a href=#446 id=446 data-nosnippet>446</a>    <span class="attr">#[test]
+<a href=#447 id=447 data-nosnippet>447</a>    </span><span class="kw">fn </span>leaving_the_limits_is_said_with_the_numbers_and_what_to_do() {
+<a href=#448 id=448 data-nosnippet>448</a>        <span class="kw">let </span>m = xcr_primitives::BITS_PER_CREDIT / <span class="number">1_000_000</span>;
+<a href=#449 id=449 data-nosnippet>449</a>        <span class="kw">let </span>said = outside_limits_words(<span class="kw-2">&amp;</span>band(), <span class="number">800_000 </span>* m, <span class="number">75</span>, <span class="string">"SUN"</span>);
+<a href=#450 id=450 data-nosnippet>450</a>        <span class="macro">assert!</span>(
+<a href=#451 id=451 data-nosnippet>451</a>            said.starts_with(<span class="string">"Stopped placing orders: SUN is now 0.80 XCR. Its orders fit your limits while the price is between 0.744416"</span>)
+<a href=#452 id=452 data-nosnippet>452</a>                &amp;&amp; said.ends_with(<span class="string">"Change the limits or stop the bot; nothing moves them for you. Orders it already placed stay on the book."</span>),
+<a href=#453 id=453 data-nosnippet>453</a>            <span class="string">"{said}"
+<a href=#454 id=454 data-nosnippet>454</a>        </span>);
+<a href=#455 id=455 data-nosnippet>455</a>        <span class="kw">let </span>usage = TradeKeyUsage {
+<a href=#456 id=456 data-nosnippet>456</a>            day: <span class="number">20_000</span>,
+<a href=#457 id=457 data-nosnippet>457</a>            units: <span class="number">100</span>,
+<a href=#458 id=458 data-nosnippet>458</a>            fee_bits: <span class="number">200</span>,
+<a href=#459 id=459 data-nosnippet>459</a>        };
+<a href=#460 id=460 data-nosnippet>460</a>        <span class="macro">assert_eq!</span>(
+<a href=#461 id=461 data-nosnippet>461</a>            day_used_words(<span class="kw-2">&amp;</span>band(), <span class="kw-2">&amp;</span>usage, <span class="string">"SUN"</span>),
+<a href=#462 id=462 data-nosnippet>462</a>            <span class="string">"Waiting: it has used today's limit of 100 SUN. It places orders again from \
+<a href=#463 id=463 data-nosnippet>463</a>             2024-10-05 00:00 UTC."
+<a href=#464 id=464 data-nosnippet>464</a>        </span>);
+<a href=#465 id=465 data-nosnippet>465</a>        <span class="kw">for </span>s <span class="kw">in </span>[said, day_used_words(<span class="kw-2">&amp;</span>band(), <span class="kw-2">&amp;</span>usage, <span class="string">"SUN"</span>)] {
+<a href=#466 id=466 data-nosnippet>466</a>            <span class="macro">assert!</span>(!s.contains(<span class="string">'\u{2014}'</span>), <span class="string">"no em-dash in {s:?}"</span>);
+<a href=#467 id=467 data-nosnippet>467</a>            <span class="kw">for </span>word <span class="kw">in </span>[<span class="string">"band"</span>, <span class="string">"bps"</span>, <span class="string">"bits"</span>, <span class="string">"trade-only"</span>, <span class="string">"RestrictedKey"</span>] {
+<a href=#468 id=468 data-nosnippet>468</a>                <span class="macro">assert!</span>(!s.contains(word), <span class="string">"{s:?} says {word:?}"</span>);
+<a href=#469 id=469 data-nosnippet>469</a>            }
+<a href=#470 id=470 data-nosnippet>470</a>        }
+<a href=#471 id=471 data-nosnippet>471</a>    }
+<a href=#472 id=472 data-nosnippet>472</a>}
 </code></pre></div></section></main></body></html>

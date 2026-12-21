@@ -81,6 +81,7 @@
   // The kinds of recipient the app recognises, in the words the app uses.
   function recipientKind(to) {
     if (/^address\/private:[0-9a-f]{64,}$/i.test(to)) return "Private address";
+    if (/^address\/shielded:[0-9a-f]{64,}$/i.test(to)) return "Shielded address";
     if (/^xcrsid1_[0-9a-f]{64}$/i.test(to)) return "Private address (short code)";
     if (/^address:[0-9a-f]{12,72}$/i.test(to) || /^[0-9a-f]{64}$/i.test(to)) return "Public address";
     if (/^@?[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+(:[0-9]{1,5})?$/i.test(to) ||
@@ -89,25 +90,29 @@
     return refuse("recipient");
   }
 
-  // XCR in millionths ("bits") as plain text: 25, 0.25, 1,250.5.
+  // XCR in trillionths ("bits", 10^12 bits = 1 XCR) as plain text: 25, 0.25, 1,250.5.
+  var BITS_PER_XCR = 1000000000000n;
+  var BITS_PER_CHIP = 10000000000n;
+  var U128_LIMIT = 340282366920938463463374607431768211456n; // 2^128
+
   function xcr(bits) {
-    var whole = bits / 1000000n;
-    var frac = (bits % 1000000n).toString().padStart(6, "0").replace(/0+$/, "");
+    var whole = bits / BITS_PER_XCR;
+    var frac = (bits % BITS_PER_XCR).toString().padStart(12, "0").replace(/0+$/, "");
     var w = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     return (frac ? w + "." + frac : w) + " XCR";
   }
 
   function amount(key, value) {
     var bits;
-    if ((key === "chips" || key === "bits") && /^[0-9]{1,20}$/.test(value)) {
-      bits = BigInt(value) * (key === "chips" ? 10000n : 1n);
-    } else if (key === "amount" && /^[0-9]*(\.[0-9]{0,6})?$/.test(value) && value.length <= 24) {
+    if ((key === "chips" || key === "bits") && /^[0-9]{1,39}$/.test(value)) {
+      bits = BigInt(value) * (key === "chips" ? BITS_PER_CHIP : 1n);
+    } else if (key === "amount" && /^[0-9]*(\.[0-9]{0,12})?$/.test(value) && value.length <= 40) {
       var parts = value.split(".");
-      bits = BigInt(parts[0] || "0") * 1000000n + BigInt((parts[1] || "").padEnd(6, "0") || "0");
+      bits = BigInt(parts[0] || "0") * BITS_PER_XCR + BigInt((parts[1] || "").padEnd(12, "0") || "0");
     } else {
       return refuse("damaged");
     }
-    if (bits === 0n || bits >= 18446744073709551616n) refuse("damaged");
+    if (bits === 0n || bits >= U128_LIMIT) refuse("damaged");
     return bits;
   }
 
@@ -131,7 +136,7 @@
     var q = body.indexOf("?");
     var to = q < 0 ? body : body.slice(0, q);
     var query = q < 0 ? null : body.slice(q + 1);
-    var isFullPrivate = /^address\/private:[0-9a-f]{64,}$/i.test(to);
+    var isFullPrivate = /^address\/(?:private|shielded):[0-9a-f]{64,}$/i.test(to);
     if (!to || to.indexOf("..") >= 0 || /[%?&=#\\]/.test(to) || (!isFullPrivate && to.indexOf("/") >= 0)) {
       refuse("recipient");
     }
@@ -154,10 +159,10 @@
     return out;
   }
 
-  // Node's release check calls parse directly. A browser loads this file as a classic
+  // Node's release check calls parse and xcr directly. A browser loads this file as a classic
   // script, where `module` is absent, and then draws the page.
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { parse: parse };
+    module.exports = { parse: parse, xcr: xcr };
     return;
   }
 

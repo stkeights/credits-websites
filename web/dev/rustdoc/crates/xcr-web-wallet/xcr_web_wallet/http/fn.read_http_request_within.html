@@ -7,6 +7,6 @@
 split TCP segments, including <code>Expect: 100-continue</code> clients) of at most <code>max_bytes</code>.</p>
 <p><code>header_within</code> and <code>request_within</code> are measured from the call. The head and the body share
 <code>request_within</code>; the head may also end sooner at <code>header_within</code>. The connection thread
-passes the accept instant to [<code>read_http_request_since</code>] so that clock starts when the
+passes the accept instant to <code>read_http_request_since</code> so that clock starts when the
 socket is accepted.</p>
 </div></details></section></div></main></body></html>

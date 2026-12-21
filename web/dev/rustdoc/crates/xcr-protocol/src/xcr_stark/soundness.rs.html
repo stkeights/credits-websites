@@ -224,8 +224,8 @@
 <a href=#224 id=224 data-nosnippet>224</a></span><span class="kw">mod </span>tests {
 <a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
 <a href=#226 id=226 data-nosnippet>226</a>    <span class="kw">use crate</span>::{
-<a href=#227 id=227 data-nosnippet>227</a>        PROOF_SUITE_GOLDILOCKS_SHA3_384_V1, PROOF_SUITE_GOLDILOCKS_SHA256_V1,
-<a href=#228 id=228 data-nosnippet>228</a>        PROOF_SUITE_RESERVED_M31_WHIR_V2, PROOF_SUITE_RESERVED_RECURSIVE_AGG_V1, ProofEnvelope,
+<a href=#227 id=227 data-nosnippet>227</a>        PROOF_SUITE_BACKUP_M31_SHAKE256_V1, PROOF_SUITE_GOLDILOCKS_RECURSIVE_AGG_V1,
+<a href=#228 id=228 data-nosnippet>228</a>        PROOF_SUITE_GOLDILOCKS_SHA3_384_V1, PROOF_SUITE_GOLDILOCKS_SHA256_V1, ProofEnvelope,
 <a href=#229 id=229 data-nosnippet>229</a>        transcript::Transcript384,
 <a href=#230 id=230 data-nosnippet>230</a>    };
 <a href=#231 id=231 data-nosnippet>231</a>
@@ -262,8 +262,8 @@
 <a href=#262 id=262 data-nosnippet>262</a>    </span><span class="kw">fn </span>proof_envelope_and_transcript384_round_trip() {
 <a href=#263 id=263 data-nosnippet>263</a>        <span class="macro">assert_eq!</span>(PROOF_SUITE_GOLDILOCKS_SHA256_V1, <span class="number">0x01</span>);
 <a href=#264 id=264 data-nosnippet>264</a>        <span class="macro">assert_eq!</span>(PROOF_SUITE_GOLDILOCKS_SHA3_384_V1, <span class="number">0x02</span>);
-<a href=#265 id=265 data-nosnippet>265</a>        <span class="macro">assert_eq!</span>(PROOF_SUITE_RESERVED_M31_WHIR_V2, <span class="number">0x03</span>);
-<a href=#266 id=266 data-nosnippet>266</a>        <span class="macro">assert_eq!</span>(PROOF_SUITE_RESERVED_RECURSIVE_AGG_V1, <span class="number">0x04</span>);
+<a href=#265 id=265 data-nosnippet>265</a>        <span class="macro">assert_eq!</span>(PROOF_SUITE_BACKUP_M31_SHAKE256_V1, <span class="number">0x03</span>);
+<a href=#266 id=266 data-nosnippet>266</a>        <span class="macro">assert_eq!</span>(PROOF_SUITE_GOLDILOCKS_RECURSIVE_AGG_V1, <span class="number">0x04</span>);
 <a href=#267 id=267 data-nosnippet>267</a>        <span class="macro">assert_eq!</span>(DigestMode::Sha256.digest_bytes(), <span class="number">32</span>);
 <a href=#268 id=268 data-nosnippet>268</a>        <span class="macro">assert_eq!</span>(DigestMode::Sha3_384.digest_bytes(), <span class="number">48</span>);
 <a href=#269 id=269 data-nosnippet>269</a>

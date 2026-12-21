@@ -200,8 +200,8 @@
 <a href=#200 id=200 data-nosnippet>200</a>
 <a href=#201 id=201 data-nosnippet>201</a><span class="doccomment">/// "25% when the goal is reached", "35% around 2027-02-01".
 <a href=#202 id=202 data-nosnippet>202</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>stage_line(stage: <span class="kw-2">&amp;</span>Stage, index: usize, deadline: u64, goal: Amount) -&gt; String {
-<a href=#203 id=203 data-nosnippet>203</a>    <span class="kw">let </span>share = u128::from(goal.bits()) * u128::from(stage.share_bps) / <span class="number">10_000</span>;
-<a href=#204 id=204 data-nosnippet>204</a>    <span class="kw">let </span>share = Amount::from_bits(u64::try_from(share).unwrap_or(u64::MAX));
+<a href=#203 id=203 data-nosnippet>203</a>    <span class="kw">let </span>share = goal.bits().saturating_mul(u128::from(stage.share_bps)) / <span class="number">10_000</span>;
+<a href=#204 id=204 data-nosnippet>204</a>    <span class="kw">let </span>share = Amount::from_bits(share);
 <a href=#205 id=205 data-nosnippet>205</a>    <span class="kw">let </span>what = <span class="macro">format!</span>(
 <a href=#206 id=206 data-nosnippet>206</a>        <span class="string">"{} (about {} of the goal)"</span>,
 <a href=#207 id=207 data-nosnippet>207</a>        percent(stage.share_bps),

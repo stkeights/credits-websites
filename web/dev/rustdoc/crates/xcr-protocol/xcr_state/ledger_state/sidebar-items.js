@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["LedgerState"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_TRACKED_PROVEN_MINERS"],"struct":["LedgerState"]};

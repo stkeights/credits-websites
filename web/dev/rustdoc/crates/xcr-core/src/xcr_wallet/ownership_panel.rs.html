@@ -222,7 +222,7 @@
 <a href=#222 id=222 data-nosnippet>222</a>        now_unix,
 <a href=#223 id=223 data-nosnippet>223</a>        needs_load,
 <a href=#224 id=224 data-nosnippet>224</a>    } = <span class="kw-2">*</span>ctx;
-<a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">let </span>me = xcr_sdk::account_keypair(seed).address();
+<a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">let </span>(me, <span class="kw">_</span>) = <span class="kw">crate</span>::helpers::active_account_for_seed(seed);
 <a href=#226 id=226 data-nosnippet>226</a>    <span class="kw">let </span><span class="kw-2">mut </span>u = OwnershipUpdate::default();
 <a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">let </span><span class="kw-2">mut </span>reload = <span class="bool-val">true</span>;
 <a href=#228 id=228 data-nosnippet>228</a>    <span class="kw">match </span>cmd {

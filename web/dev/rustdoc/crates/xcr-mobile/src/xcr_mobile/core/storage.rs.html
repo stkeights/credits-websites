@@ -60,7 +60,7 @@
 <a href=#60 id=60 data-nosnippet>60</a>
 <a href=#61 id=61 data-nosnippet>61</a><span class="kw">impl </span>Paths {
 <a href=#62 id=62 data-nosnippet>62</a>    <span class="kw">pub fn </span>new(dir: PathBuf) -&gt; <span class="self">Self </span>{
-<a href=#63 id=63 data-nosnippet>63</a>        <span class="kw">let _ </span>= fs::create_dir_all(<span class="kw-2">&amp;</span>dir);
+<a href=#63 id=63 data-nosnippet>63</a>        <span class="kw">let _ </span>= xcr_secrets::ensure_owner_only_dir(<span class="kw-2">&amp;</span>dir);
 <a href=#64 id=64 data-nosnippet>64</a>        <span class="self">Self </span>{
 <a href=#65 id=65 data-nosnippet>65</a>            dir,
 <a href=#66 id=66 data-nosnippet>66</a>            decoy: Mutex::new(<span class="prelude-val">None</span>),
@@ -290,7 +290,7 @@
 <a href=#290 id=290 data-nosnippet>290</a>        <span class="kw">let _ </span>= fs::remove_dir_all(<span class="kw-2">&amp;</span>paths.dir);
 <a href=#291 id=291 data-nosnippet>291</a>    }
 <a href=#292 id=292 data-nosnippet>292</a>
-<a href=#293 id=293 data-nosnippet>293</a>    <span class="kw">fn </span>vault_with(bits: u64) -&gt; VaultState {
+<a href=#293 id=293 data-nosnippet>293</a>    <span class="kw">fn </span>vault_with(bits: u128) -&gt; VaultState {
 <a href=#294 id=294 data-nosnippet>294</a>        VaultState::new(
 <a href=#295 id=295 data-nosnippet>295</a>            xcr_primitives::Amount::from_bits(bits),
 <a href=#296 id=296 data-nosnippet>296</a>            xcr_sdk::DEFAULT_SAFETY_VAULT_TIMELOCK_MS,

@@ -10,7 +10,7 @@
         sender: <a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>,
     },
 }</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Unencrypted outer control packets carried on <code>ChannelTag::P2pHandshake</code>.</p>
-<p>The four handshake flights (<code>xcr_crypto::aead</code>, handshake version 3; <code>HandshakeInit::WIRE_LEN = 1,251</code>, <code>HandshakeResp::WIRE_LEN = 1,122</code>, <code>HandshakeAuth::WIRE_LEN = 5,438</code>) each have a tag
+<p>The four handshake flights (<code>xcr_crypto::hybrid_handshake</code>, handshake version 3; <code>HandshakeInit::WIRE_LEN = 1,251</code>, <code>HandshakeResp::WIRE_LEN = 1,122</code>, <code>HandshakeAuth::WIRE_LEN = 5,438</code>) each have a tag
 of their own. Tags <code>1</code> and <code>2</code> were the two flights of handshake version 1, and tag <code>4</code> was
 flight 1 without a return-routability cookie; they are retired and never parsed, so a peer
 that still sends them gets no answer.</p>

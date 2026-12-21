@@ -84,7 +84,7 @@
 <a href=#84 id=84 data-nosnippet>84</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Pick someone besides you"</span>.into());
 <a href=#85 id=85 data-nosnippet>85</a>        }
 <a href=#86 id=86 data-nosnippet>86</a>        <span class="comment">// Core gives everyone at least one bit.
-<a href=#87 id=87 data-nosnippet>87</a>        </span><span class="kw">if </span>amount.bits() &lt; who.len() <span class="kw">as </span>u64 {
+<a href=#87 id=87 data-nosnippet>87</a>        </span><span class="kw">if </span>amount.bits() &lt; who.len() <span class="kw">as </span>u128 {
 <a href=#88 id=88 data-nosnippet>88</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Too small to split"</span>.into());
 <a href=#89 id=89 data-nosnippet>89</a>        }
 <a href=#90 id=90 data-nosnippet>90</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>((amount, SplitChoice::Even(who)));
@@ -185,7 +185,7 @@
 <a href=#185 id=185 data-nosnippet>185</a>    }
 <a href=#186 id=186 data-nosnippet>186</a>    <span class="kw">let </span>chosen = choose(f, tab);
 <a href=#187 id=187 data-nosnippet>187</a>    <span class="kw">if let </span><span class="prelude-val">Ok</span>((amount, SplitChoice::Even(who))) = <span class="kw-2">&amp;</span>chosen {
-<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>each = Amount::from_bits(amount.bits() / who.len().max(<span class="number">1</span>) <span class="kw">as </span>u64);
+<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>each = Amount::from_bits(amount.bits() / who.len().max(<span class="number">1</span>) <span class="kw">as </span>u128);
 <a href=#189 id=189 data-nosnippet>189</a>        kit::note(
 <a href=#190 id=190 data-nosnippet>190</a>            ui,
 <a href=#191 id=191 data-nosnippet>191</a>            <span class="kw-2">&amp;</span>cx.th,

@@ -416,7 +416,7 @@
 <a href=#416 id=416 data-nosnippet>416</a>
 <a href=#417 id=417 data-nosnippet>417</a>        <span class="comment">// 3. Refused/replayed OfflineAllowance must NOT charge daily_spent or bump legacy liveness.
 <a href=#418 id=418 data-nosnippet>418</a>        </span><span class="kw">let </span>aid = Hash32([<span class="number">0xBB</span>; <span class="number">32</span>]);
-<a href=#419 id=419 data-nosnippet>419</a>        state.finalized_txs.insert(aid);
+<a href=#419 id=419 data-nosnippet>419</a>        state.record_finalized_tx(aid);
 <a href=#420 id=420 data-nosnippet>420</a>        state.apply_in_memory(
 <a href=#421 id=421 data-nosnippet>421</a>            WalRecord::UpsertOfflineAllowance {
 <a href=#422 id=422 data-nosnippet>422</a>                tx_id: aid,

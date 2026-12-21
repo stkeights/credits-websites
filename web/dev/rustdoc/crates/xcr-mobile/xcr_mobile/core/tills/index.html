@@ -6,7 +6,7 @@ with, and refunds from a till.</p>
 invoice reference (<code>inv=</code>, <code>xcr_sdk::PaymentRequestUri</code>). The payer’s wallet puts that
 reference first in the payment’s private note (“Till 2”, or “Till 2: 2 coffees” with a
 note), so it reaches only this wallet. The payer can change it, so a label read back is
-untrusted text and is always made safe to show ([<code>super::untrusted</code>]).</li>
+untrusted text and is always made safe to show (<code>super::untrusted</code>).</li>
 <li><strong>Lanes.</strong> The network numbers each wallet’s payments so none is made twice. Receiving
 never takes a number, so any number of tills can take payments into one wallet at once.
 Sending does: two devices that send from one wallet at the same moment can take the same

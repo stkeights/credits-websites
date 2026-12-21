@@ -214,7 +214,7 @@
 <a href=#214 id=214 data-nosnippet>214</a>                            .units_covered(deposit.bits())
 <a href=#215 id=215 data-nosnippet>215</a>                            .min(ch.terms.max_units),
 <a href=#216 id=216 data-nosnippet>216</a>                        deposit
-<a href=#217 id=217 data-nosnippet>217</a>                            .saturating_add(ScopedAgentAccount::stream_open_fee())
+<a href=#217 id=217 data-nosnippet>217</a>                            .saturating_add(agent.stream_open_fee_for_account())
 <a href=#218 id=218 data-nosnippet>218</a>                            .format_symbolic(),
 <a href=#219 id=219 data-nosnippet>219</a>                    );
 <a href=#220 id=220 data-nosnippet>220</a>                    <span class="kw">if </span>tool_name == <span class="string">"xcr_stream_parse_challenge" </span>{

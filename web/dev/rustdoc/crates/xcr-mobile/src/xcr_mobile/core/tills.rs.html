@@ -39,7 +39,7 @@
 <a href=#39 id=39 data-nosnippet>39</a>//!   invoice reference (`inv=`, `xcr_sdk::PaymentRequestUri`). The payer's wallet puts that
 <a href=#40 id=40 data-nosnippet>40</a>//!   reference first in the payment's private note ("Till 2", or "Till 2: 2 coffees" with a
 <a href=#41 id=41 data-nosnippet>41</a>//!   note), so it reaches only this wallet. The payer can change it, so a label read back is
-<a href=#42 id=42 data-nosnippet>42</a>//!   untrusted text and is always made safe to show ([`super::untrusted`]).
+<a href=#42 id=42 data-nosnippet>42</a>//!   untrusted text and is always made safe to show (`super::untrusted`).
 <a href=#43 id=43 data-nosnippet>43</a>//! - **Lanes.** The network numbers each wallet's payments so none is made twice. Receiving
 <a href=#44 id=44 data-nosnippet>44</a>//!   never takes a number, so any number of tills can take payments into one wallet at once.
 <a href=#45 id=45 data-nosnippet>45</a>//!   Sending does: two devices that send from one wallet at the same moment can take the same
@@ -288,7 +288,7 @@
 <a href=#288 id=288 data-nosnippet>288</a>
 <a href=#289 id=289 data-nosnippet>289</a><span class="doccomment">/// Saves this device's name and number. `false` if it couldn't be written.
 <a href=#290 id=290 data-nosnippet>290</a></span><span class="kw">pub fn </span>save_setup(path: <span class="kw-2">&amp;</span>Path, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], setup: <span class="kw-2">&amp;</span>TillSetup) -&gt; bool {
-<a href=#291 id=291 data-nosnippet>291</a>    <span class="kw">let </span>number = u64::from(setup.lane().unwrap_or(<span class="number">0</span>));
+<a href=#291 id=291 data-nosnippet>291</a>    <span class="kw">let </span>number = u128::from(setup.lane().unwrap_or(<span class="number">0</span>));
 <a href=#292 id=292 data-nosnippet>292</a>    append(
 <a href=#293 id=293 data-nosnippet>293</a>        path,
 <a href=#294 id=294 data-nosnippet>294</a>        seed,

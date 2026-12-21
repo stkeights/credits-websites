@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["EscapeKeyRegistrationWire","EscapeKeyReplacementWire","KeyRotationWire"]};
+window.SIDEBAR_ITEMS = {"constant":["ESCAPE_REPLACE_POP_MAGIC","MAX_ESCAPE_REPLACEMENT_SIG_BYTES"],"struct":["EscapeKeyRegistrationWire","EscapeKeyReplacementWire","KeyRotationWire"]};

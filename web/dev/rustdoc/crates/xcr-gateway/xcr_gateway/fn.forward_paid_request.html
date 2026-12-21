@@ -4,7 +4,7 @@
     path_and_query: &amp;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>,
     client_headers: &amp;[(<a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a>, <a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a>)],
     body: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
-    paid_bits: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
+    paid_bits: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u128.html">u128</a>,
     payment_id: &amp;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>,
     payment_mode: <a class="enum" href="enum.PaymentMode.html" title="enum xcr_gateway::PaymentMode">PaymentMode</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.ProxiedHttpResponse.html" title="struct xcr_gateway::ProxiedHttpResponse">ProxiedHttpResponse</a>, <a class="enum" href="enum.ProxyError.html" title="enum xcr_gateway::ProxyError">ProxyError</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Validates and forwards a paid HTTP/1.1 request to <code>config.upstream</code>, stripping hop-by-hop and

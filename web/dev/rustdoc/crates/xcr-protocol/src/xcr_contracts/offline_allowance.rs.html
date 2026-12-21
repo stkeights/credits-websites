@@ -342,7 +342,7 @@
 <a href=#342 id=342 data-nosnippet>342</a>    }
 <a href=#343 id=343 data-nosnippet>343</a>
 <a href=#344 id=344 data-nosnippet>344</a>    <span class="doccomment">/// `xcroffline1_&lt;url-safe base64&gt;`: about 7,400 characters, shown as a sequence of QR codes
-<a href=#345 id=345 data-nosnippet>345</a>    /// ([`crate::text_parts`]).
+<a href=#345 id=345 data-nosnippet>345</a>    /// ([`crate::multipart_qr`]).
 <a href=#346 id=346 data-nosnippet>346</a>    </span><span class="kw">pub fn </span>to_text(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; String {
 <a href=#347 id=347 data-nosnippet>347</a>        <span class="kw">let </span><span class="kw-2">mut </span>s = String::from(OFFLINE_PAYMENT_PREFIX);
 <a href=#348 id=348 data-nosnippet>348</a>        s.push_str(<span class="kw-2">&amp;</span>b64url_encode(<span class="kw-2">&amp;</span><span class="self">self</span>.encode()));

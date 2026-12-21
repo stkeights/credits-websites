@@ -94,7 +94,7 @@
 <h3><code>xcr_sdk::RecursiveLightClientCheckpoint</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct RecursiveLightClientCheckpoint</code></pre>
 <p>Hardened suite-<code>0x04</code> (<code>PROOF_SUITE_RECURSIVE_STARK</code>) light-client epoch transition checkpoint (<code>[E-02]</code>, <code>EPOCH_COMMITTEE_PROOF_VERSION = 2</code>).</p>
-<details class="members"><summary>Public fields and methods (22)</summary><ul>
+<details class="members"><summary>Public fields and methods (23)</summary><ul>
 <li><code>pub suite_id: u8</code></li>
 <li><code>pub prev_epoch: EpochId</code></li>
 <li><code>pub next_epoch: EpochId</code></li>
@@ -103,13 +103,14 @@
 <li><code>pub prev_committee_root: Hash32</code><br><span class="muted">RPO committee root of the validator set signing this transition (<code>compute_committee_root</code>).</span></li>
 <li><code>pub next_committee_root: Hash32</code><br><span class="muted">Next epoch's validator committee root bound inside every committee signature.</span></li>
 <li><code>pub seal_id: Hash32</code><br><span class="muted">Canonical seal / header digest bound inside every committee signature.</span></li>
+<li><code>pub total_committee_weight: u128</code><br><span class="muted">Total weight of every validator committed inside <code>prev_committee_root</code> (<code>&gt; 2/3</code> BFT supermajority quorum enforced in-circuit via <code>bft_supermajority_quorum</code>).</span></li>
 <li><code>pub signed_weight: u128</code></li>
 <li><code>pub quorum_threshold: u128</code></li>
 <li><code>pub voter_count: u16</code></li>
 <li><code>pub verified_checkpoint: VerifiedEpochCheckpoint</code><br><span class="muted">Layer-0-verified recursive committee-quorum STARK (<code>xcr_stark</code>, v2).</span></li>
 <li><code>pub const WIRE_PREFIX_LEN: usize</code><br><span class="muted">Fixed wire prefix length before the canonical <code>VerifiedEpochCheckpoint</code> bytes: <code>4 (b&quot;XRC2&quot;) + 1 (suite_id = 0x04) + 1 (proof_version = 2) = 6</code>.</span></li>
 <li><code>pub const fn expected_statement(&amp;self) -&gt; VerifiedEpochCheckpointStatement</code><br><span class="muted">Returns the canonical <code>VerifiedEpochCheckpointStatement</code> matching this checkpoint's public fields.</span></li>
-<li><code>pub fn vote_message(prev_epoch: EpochId, next_epoch: EpochId, prev_state_root: Hash32, next_state_root: Hash32, prev_committee_root: Hash32, next_committee_root: Hash32, seal_id: Hash32, signed_weight: u128, quorum_threshold: u128, voter_count: u16) -&gt; [u8; 32]</code><br><span class="muted">Computes the canonical 32-byte vote message validators in <code>prev_committee</code> must sign with their <code>RpoXmss</code> keys to attest <code>(prev_epoch -&gt; next_epoch, next_state_root, next_committee_root, seal_id)</code>.</span></li>
+<li><code>pub fn vote_message(prev_epoch: EpochId, next_epoch: EpochId, prev_state_root: Hash32, next_state_root: Hash32, prev_committee_root: Hash32, next_committee_root: Hash32, seal_id: Hash32, total_committee_weight: u128, signed_weight: u128, quorum_threshold: u128, voter_count: u16) -&gt; [u8; 32]</code><br><span class="muted">Computes the canonical 32-byte vote message validators in <code>prev_committee</code> must sign with their <code>RpoXmss</code> keys to attest <code>(prev_epoch -&gt; next_epoch, next_state_root, next_committee_root, seal_id, total_committee_weight)</code>.</span></li>
 <li><code>pub fn prove(prev_epoch: EpochId, next_epoch: EpochId, prev_state_root: Hash32, next_state_root: Hash32, next_committee_root: Hash32, seal_id: Hash32, quorum_threshold: u128, prev_committee: &amp;[CommitteeMember], votes: &amp;[EpochCommitteeVote], seed: [u8; 32]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Generates a hardened suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code> from real validator <code>RpoXmss</code> quorum votes using <code>RECURSIVE_LC_INNER_PARAMS</code> and <code>RECURSIVE_LC_OUTER_PARAMS</code>.</span></li>
 <li><code>pub fn prove_with_params(prev_epoch: EpochId, next_epoch: EpochId, prev_state_root: Hash32, next_state_root: Hash32, next_committee_root: Hash32, seal_id: Hash32, quorum_threshold: u128, prev_committee: &amp;[CommitteeMember], votes: &amp;[EpochCommitteeVote], inner_params: &amp;StarkParams, outer_params: &amp;StarkParams, seed: [u8; 32]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Generates a hardened suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code> under explicit STARK parameter profiles from real <code>prev_committee</code> validator <code>RpoXmss</code> quorum votes (<code>[E-02]</code>).</span></li>
 <li><code>pub const fn from_verified_checkpoint(verified_checkpoint: VerifiedEpochCheckpoint) -&gt; Self</code><br><span class="muted">Wraps an already-proved <code>VerifiedEpochCheckpoint</code> as a suite-<code>0x04</code> <code>RecursiveLightClientCheckpoint</code>.</span></li>

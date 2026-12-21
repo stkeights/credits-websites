@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["cli_execute_bundle","cli_execute_bundle_ops_with_seed","cli_run_bundle_steps_with_seed"]};
+window.SIDEBAR_ITEMS = {"fn":["cli_execute_bundle","cli_execute_bundle_ops_with_seed","cli_execute_bundle_v2_ops_with_binding","cli_execute_bundle_v2_ops_with_seed","cli_run_bundle_steps_with_seed"]};

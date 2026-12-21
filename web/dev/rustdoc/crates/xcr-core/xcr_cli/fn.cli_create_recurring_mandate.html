@@ -10,4 +10,7 @@
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;NodeRpcResponse, <a class="struct" href="https://doc.rust-lang.org/1.100.0/core/io/error/struct.Error.html" title="struct core::io::error::Error">Error</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Opens a bounded on-chain <code>RecurringMandate</code> (<code>IFR-18</code>), locking the refundable <code>0.10 XCR</code>
 storage bond and authorizing <code>payee_str</code> (<code>address:...</code>, raw 64-hex, or <code>@handle.xcr</code>) to pull
 up to <code>max_amount_per_period</code> once every <code>period_secs</code> until <code>expires_unix</code>.</p>
+<p>Routes <code>@handle.xcr</code> TOFU pinning through <a href="fn.handle_pins_anchor_for_role.html" title="fn xcr_cli::handle_pins_anchor_for_role"><code>crate::handles::handle_pins_anchor_for_role</code></a> so
+<code>SlotRole::Decoy</code> unlocks never touch the primary wallet’s or ambient <code>default.wallet</code>’s
+<code>.handlepins</code> sidecar (<code>LO-10</code>).</p>
 </div></details></section></div></main></body></html>

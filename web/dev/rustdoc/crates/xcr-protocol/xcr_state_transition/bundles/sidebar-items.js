@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["atomic_bundle_nullifier","bundle","decode_atomic_bundle_payload","encode_atomic_bundle_payload","execute_atomic_op_bundle"]};
+window.SIDEBAR_ITEMS = {"fn":["atomic_bundle_nullifier","atomic_bundle_weight_min_fee","bundle","decode_atomic_bundle_payload","encode_atomic_bundle_payload","execute_atomic_op_bundle"]};

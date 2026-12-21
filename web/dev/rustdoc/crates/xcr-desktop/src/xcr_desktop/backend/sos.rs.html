@@ -178,303 +178,310 @@
 <a href=#178 id=178 data-nosnippet>178</a>        <span class="kw">let </span><span class="kw-2">mut </span>armed = ARMED.lock().unwrap();
 <a href=#179 id=179 data-nosnippet>179</a>        <span class="kw">match </span>seed {
 <a href=#180 id=180 data-nosnippet>180</a>            <span class="prelude-val">Some</span>(seed) =&gt; {
-<a href=#181 id=181 data-nosnippet>181</a>                <span class="kw">let </span>me = xcr_sdk::account_keypair(<span class="kw-2">&amp;</span>seed).address();
-<a href=#182 id=182 data-nosnippet>182</a>                <span class="kw">let </span>kit = <span class="self">self</span>.sos_kit();
-<a href=#183 id=183 data-nosnippet>183</a>                <span class="kw">if </span>armed.as_ref() != <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>(me, kit.clone())) {
-<a href=#184 id=184 data-nosnippet>184</a>                    <span class="self">self</span>.ensure_sos_covers();
-<a href=#185 id=185 data-nosnippet>185</a>                    silent_sos::arm(<span class="kw-2">&amp;</span>kit, <span class="kw-2">&amp;</span>seed);
-<a href=#186 id=186 data-nosnippet>186</a>                    <span class="kw-2">*</span>armed = <span class="prelude-val">Some</span>((me, kit));
-<a href=#187 id=187 data-nosnippet>187</a>                    <span class="comment">// A different wallet or network: the decoy key of another is no use.
-<a href=#188 id=188 data-nosnippet>188</a>                    </span><span class="kw">let </span><span class="kw-2">mut </span>d = DECOY.lock().unwrap();
-<a href=#189 id=189 data-nosnippet>189</a>                    <span class="kw">if </span>d.as_ref().is_some_and(|(a, <span class="kw">_</span>)| <span class="kw-2">*</span>a != me) {
-<a href=#190 id=190 data-nosnippet>190</a>                        <span class="kw-2">*</span>d = <span class="prelude-val">None</span>;
-<a href=#191 id=191 data-nosnippet>191</a>                    }
-<a href=#192 id=192 data-nosnippet>192</a>                    drop(d);
-<a href=#193 id=193 data-nosnippet>193</a>                    mutate(<span class="self">self</span>.state(), |st| {
-<a href=#194 id=194 data-nosnippet>194</a>                        <span class="kw">if </span>st.sos.open &amp;&amp; st.account_address == me {
-<a href=#195 id=195 data-nosnippet>195</a>                            <span class="kw">return</span>;
-<a href=#196 id=196 data-nosnippet>196</a>                        }
-<a href=#197 id=197 data-nosnippet>197</a>                        st.sos = SosView::default();
-<a href=#198 id=198 data-nosnippet>198</a>                    });
-<a href=#199 id=199 data-nosnippet>199</a>                    guard::refresh(<span class="self">self</span>.state(), <span class="kw-2">&amp;</span><span class="self">self</span>.data(), <span class="kw-2">&amp;</span>seed);
-<a href=#200 id=200 data-nosnippet>200</a>                }
-<a href=#201 id=201 data-nosnippet>201</a>            }
-<a href=#202 id=202 data-nosnippet>202</a>            <span class="prelude-val">None </span>=&gt; {
-<a href=#203 id=203 data-nosnippet>203</a>                <span class="kw">if </span>armed.take().is_some() {
-<a href=#204 id=204 data-nosnippet>204</a>                    silent_sos::disarm();
-<a href=#205 id=205 data-nosnippet>205</a>                    <span class="kw-2">*</span>DECOY.lock().unwrap() = <span class="prelude-val">None</span>;
-<a href=#206 id=206 data-nosnippet>206</a>                    mutate(<span class="self">self</span>.state(), |st| st.sos = SosView::default());
-<a href=#207 id=207 data-nosnippet>207</a>                }
-<a href=#208 id=208 data-nosnippet>208</a>            }
-<a href=#209 id=209 data-nosnippet>209</a>        }
-<a href=#210 id=210 data-nosnippet>210</a>    }
-<a href=#211 id=211 data-nosnippet>211</a>
-<a href=#212 id=212 data-nosnippet>212</a>    <span class="doccomment">/// The decoy's seed on this network, if `password` opens this wallet and `pin` its decoy.
-<a href=#213 id=213 data-nosnippet>213</a>    /// Every failure is core's one refusal. Core checks the roles of both slots and makes the
-<a href=#214 id=214 data-nosnippet>214</a>    /// seed for the network the app told it, as the decoy's own session makes it.
-<a href=#215 id=215 data-nosnippet>215</a>    </span><span class="kw">fn </span>decoy_seed(<span class="kw-2">&amp;</span><span class="self">self</span>, password: <span class="kw-2">&amp;</span>str, pin: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;[u8; <span class="number">32</span>], String&gt; {
-<a href=#216 id=216 data-nosnippet>216</a>        decoy_seed_for_setup(<span class="self">self</span>.ctx.wallet_file, <span class="prelude-val">Some</span>(password), pin)
-<a href=#217 id=217 data-nosnippet>217</a>    }
-<a href=#218 id=218 data-nosnippet>218</a>
-<a href=#219 id=219 data-nosnippet>219</a>    <span class="doccomment">/// Inside a decoy session: what [`Self::decoy_seed`] is in a real wallet, for the duress
-<a href=#220 id=220 data-nosnippet>220</a>    /// PIN set in this session.
-<a href=#221 id=221 data-nosnippet>221</a>    ///
-<a href=#222 id=222 data-nosnippet>222</a>    /// Why not refuse everything here? Someone holding the computer can set a duress PIN inside
-<a href=#223 id=223 data-nosnippet>223</a>    /// the decoy (it lets them, as a real wallet does), then try it in Silent SOS. A real wallet
-<a href=#224 id=224 data-nosnippet>224</a>    /// with a new duress PIN opens an empty, working setup for it; a refusal would tell them
-<a href=#225 id=225 data-nosnippet>225</a>    /// this wallet is not the real one (Nielsen's "consistency": the same action gets the same
-<a href=#226 id=226 data-nosnippet>226</a>    /// answer in both). So the decoy answers as a real wallet whose only duress PIN is the one
-<a href=#227 id=227 data-nosnippet>227</a>    /// set in this session:
-<a href=#228 id=228 data-nosnippet>228</a>    ///
-<a href=#229 id=229 data-nosnippet>229</a>    /// - the password that opened this session and that PIN open the setup, for the wallet that
-<a href=#230 id=230 data-nosnippet>230</a>    ///   PIN would open; every other pair, the real password and the real duress PIN included,
-<a href=#231 id=231 data-nosnippet>231</a>    ///   gets core's one refusal, as in a wallet whose password is the one that opened this
-<a href=#232 id=232 data-nosnippet>232</a>    ///   session;
-<a href=#233 id=233 data-nosnippet>233</a>    /// - the setup is the real code with a real key (the session's decoy, made when its PIN was
-<a href=#234 id=234 data-nosnippet>234</a>    ///   set), so enrolling, the threshold, the courier and the test all work; its kit is kept
-<a href=#235 id=235 data-nosnippet>235</a>    ///   in the session's throwaway folder ([`Self::settings_kit`]) and goes at lock with the
-<a href=#236 id=236 data-nosnippet>236</a>    ///   PIN itself; the real kit beside the wallet file is never read or written by it;
-<a href=#237 id=237 data-nosnippet>237</a>    /// - each try reads the wallet file and opens it twice, as core's check does in a real
-<a href=#238 id=238 data-nosnippet>238</a>    ///   wallet, so the time it takes does not differ either.
-<a href=#239 id=239 data-nosnippet>239</a>    ///
-<a href=#240 id=240 data-nosnippet>240</a>    /// What this cannot hide: someone who compares the app's folder before and after sees no kit
-<a href=#241 id=241 data-nosnippet>241</a>    /// written. That holds for everything a decoy session saves (it writes nothing there), so it
-<a href=#242 id=242 data-nosnippet>242</a>    /// adds nothing new. Money sent to the courier here is real, and after the lock it is
-<a href=#243 id=243 data-nosnippet>243</a>    /// reachable only from the session decoy's recovery words, shown when its PIN was set.
-<a href=#244 id=244 data-nosnippet>244</a>    </span><span class="kw">fn </span>session_decoy_seed(<span class="kw-2">&amp;</span><span class="self">self</span>, password: <span class="kw-2">&amp;</span>str, pin: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;[u8; <span class="number">32</span>], String&gt; {
-<a href=#245 id=245 data-nosnippet>245</a>        <span class="kw">let </span>refused = || SOS_SETUP_REFUSED.to_owned();
-<a href=#246 id=246 data-nosnippet>246</a>        <span class="kw">let </span>raw = std::fs::read(<span class="self">self</span>.ctx.wallet_file).map_err(|<span class="kw">_</span>| refused())<span class="question-mark">?</span>;
-<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">let </span>session = <span class="self">self
-<a href=#248 id=248 data-nosnippet>248</a>            </span>.ctx
-<a href=#249 id=249 data-nosnippet>249</a>            .unlocked_seed
-<a href=#250 id=250 data-nosnippet>250</a>            .lock()
-<a href=#251 id=251 data-nosnippet>251</a>            .unwrap()
-<a href=#252 id=252 data-nosnippet>252</a>            .as_ref()
-<a href=#253 id=253 data-nosnippet>253</a>            .map(|z| <span class="kw-2">*</span>z.master())
-<a href=#254 id=254 data-nosnippet>254</a>            .ok_or_else(refused)<span class="question-mark">?</span>;
-<a href=#255 id=255 data-nosnippet>255</a>        <span class="comment">// The same steps as core's check, in its order: the same checks before any opening, the
-<a href=#256 id=256 data-nosnippet>256</a>        // wallet's own slot with the password, and only then the decoy's with the PIN.
-<a href=#257 id=257 data-nosnippet>257</a>        </span><span class="kw">if </span>password.is_empty() || !xcr_sdk::is_paired_wallet_bytes(<span class="kw-2">&amp;</span>raw) || pin.is_empty() {
-<a href=#258 id=258 data-nosnippet>258</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(refused());
-<a href=#259 id=259 data-nosnippet>259</a>        }
-<a href=#260 id=260 data-nosnippet>260</a>        <span class="kw">let </span>mine = xcr_sdk::open_paired_wallet(<span class="kw-2">&amp;</span>raw, password).map_err(|<span class="kw">_</span>| refused())<span class="question-mark">?</span>;
-<a href=#261 id=261 data-nosnippet>261</a>        <span class="kw">let _ </span>= xcr_sdk::open_paired_wallet(<span class="kw-2">&amp;</span>raw, pin);
-<a href=#262 id=262 data-nosnippet>262</a>        <span class="kw">match </span><span class="kw">crate</span>::safety_tab::session_decoy(<span class="self">self</span>.ctx.real_app_dir, pin) {
-<a href=#263 id=263 data-nosnippet>263</a>            <span class="prelude-val">Some</span>(decoy) <span class="kw">if </span><span class="kw-2">*</span>mine.seed.as_bytes() == session =&gt; {
-<a href=#264 id=264 data-nosnippet>264</a>                <span class="prelude-val">Ok</span>(xcr_wallet::cli_keys_seed(<span class="kw-2">&amp;</span>decoy))
-<a href=#265 id=265 data-nosnippet>265</a>            }
-<a href=#266 id=266 data-nosnippet>266</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(refused()),
-<a href=#267 id=267 data-nosnippet>267</a>        }
-<a href=#268 id=268 data-nosnippet>268</a>    }
-<a href=#269 id=269 data-nosnippet>269</a>
-<a href=#270 id=270 data-nosnippet>270</a>    <span class="doccomment">/// The kit the SOS settings read and write: in the real wallet, the one beside the wallet
-<a href=#271 id=271 data-nosnippet>271</a>    /// file that core arms; in a decoy session, one in its throwaway folder for the duress PIN
-<a href=#272 id=272 data-nosnippet>272</a>    /// set in it ([`Self::session_decoy_seed`]).
-<a href=#273 id=273 data-nosnippet>273</a>    </span><span class="kw">fn </span>settings_kit(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; PathBuf {
-<a href=#274 id=274 data-nosnippet>274</a>        <span class="kw">if </span><span class="self">self</span>.in_decoy() {
-<a href=#275 id=275 data-nosnippet>275</a>            silent_sos::sos_kit_path(<span class="kw-2">&amp;</span><span class="self">self</span>.data().join(<span class="string">"wallet.dat"</span>))
-<a href=#276 id=276 data-nosnippet>276</a>        } <span class="kw">else </span>{
-<a href=#277 id=277 data-nosnippet>277</a>            <span class="self">self</span>.sos_kit()
-<a href=#278 id=278 data-nosnippet>278</a>        }
-<a href=#279 id=279 data-nosnippet>279</a>    }
-<a href=#280 id=280 data-nosnippet>280</a>
-<a href=#281 id=281 data-nosnippet>281</a>    <span class="kw">fn </span>open_decoy(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;[u8; <span class="number">32</span>]&gt; {
-<a href=#282 id=282 data-nosnippet>282</a>        <span class="kw">let </span>me = <span class="self">self</span>.address();
-<a href=#283 id=283 data-nosnippet>283</a>        <span class="kw">let </span>d = DECOY.lock().unwrap();
-<a href=#284 id=284 data-nosnippet>284</a>        d.as_ref()
-<a href=#285 id=285 data-nosnippet>285</a>            .filter(|(a, <span class="kw">_</span>)| <span class="kw-2">*</span>a == me)
-<a href=#286 id=286 data-nosnippet>286</a>            .map(|(<span class="kw">_</span>, s)| <span class="kw-2">*</span>s.as_bytes())
-<a href=#287 id=287 data-nosnippet>287</a>    }
-<a href=#288 id=288 data-nosnippet>288</a>
-<a href=#289 id=289 data-nosnippet>289</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>handle_sos(<span class="kw-2">&amp;</span><span class="self">self</span>, cmd: SosCommand) {
-<a href=#290 id=290 data-nosnippet>290</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#291 id=291 data-nosnippet>291</a>        <span class="kw">match </span>cmd {
-<a href=#292 id=292 data-nosnippet>292</a>            SosCommand::Open { password, pin } =&gt; {
-<a href=#293 id=293 data-nosnippet>293</a>                <span class="kw">let </span>opened = <span class="kw">if </span><span class="self">self</span>.in_decoy() {
-<a href=#294 id=294 data-nosnippet>294</a>                    <span class="self">self</span>.session_decoy_seed(<span class="kw-2">&amp;</span>password, <span class="kw-2">&amp;</span>pin)
-<a href=#295 id=295 data-nosnippet>295</a>                } <span class="kw">else </span>{
-<a href=#296 id=296 data-nosnippet>296</a>                    <span class="self">self</span>.decoy_seed(<span class="kw-2">&amp;</span>password, <span class="kw-2">&amp;</span>pin)
-<a href=#297 id=297 data-nosnippet>297</a>                };
-<a href=#298 id=298 data-nosnippet>298</a>                <span class="kw">match </span>opened {
-<a href=#299 id=299 data-nosnippet>299</a>                    <span class="prelude-val">Ok</span>(decoy) =&gt; {
-<a href=#300 id=300 data-nosnippet>300</a>                        <span class="kw">let </span>me = <span class="self">self</span>.address();
-<a href=#301 id=301 data-nosnippet>301</a>                        <span class="kw-2">*</span>DECOY.lock().unwrap() = <span class="prelude-val">Some</span>((me, ZeroizingSeed::new(decoy)));
-<a href=#302 id=302 data-nosnippet>302</a>                        mutate(<span class="self">self</span>.state(), |st| st.sos.open = <span class="bool-val">true</span>);
-<a href=#303 id=303 data-nosnippet>303</a>                    }
-<a href=#304 id=304 data-nosnippet>304</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
-<a href=#305 id=305 data-nosnippet>305</a>                }
-<a href=#306 id=306 data-nosnippet>306</a>            }
-<a href=#307 id=307 data-nosnippet>307</a>            SosCommand::Close =&gt; {
-<a href=#308 id=308 data-nosnippet>308</a>                <span class="kw-2">*</span>DECOY.lock().unwrap() = <span class="prelude-val">None</span>;
-<a href=#309 id=309 data-nosnippet>309</a>                mutate(<span class="self">self</span>.state(), |st| {
-<a href=#310 id=310 data-nosnippet>310</a>                    st.sos.open = <span class="bool-val">false</span>;
-<a href=#311 id=311 data-nosnippet>311</a>                    st.sos.decoy = <span class="prelude-val">None</span>;
-<a href=#312 id=312 data-nosnippet>312</a>                    st.sos.guardians.clear();
-<a href=#313 id=313 data-nosnippet>313</a>                    st.sos.pack = <span class="prelude-val">None</span>;
-<a href=#314 id=314 data-nosnippet>314</a>                    st.sos.courier = <span class="prelude-val">None</span>;
-<a href=#315 id=315 data-nosnippet>315</a>                });
-<a href=#316 id=316 data-nosnippet>316</a>            }
-<a href=#317 id=317 data-nosnippet>317</a>            SosCommand::AddWard { code, name } =&gt; guard::add(<span class="self">self</span>, <span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>code, <span class="kw-2">&amp;</span>name),
-<a href=#318 id=318 data-nosnippet>318</a>            SosCommand::RemoveWard(name) =&gt; guard::remove(<span class="self">self</span>, <span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>name),
-<a href=#319 id=319 data-nosnippet>319</a>            SosCommand::SetDelay(secs) =&gt; guard::set_delay(<span class="self">self</span>, secs),
-<a href=#320 id=320 data-nosnippet>320</a>            owner =&gt; {
-<a href=#321 id=321 data-nosnippet>321</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(decoy) = <span class="self">self</span>.open_decoy() <span class="kw">else </span>{
-<a href=#322 id=322 data-nosnippet>322</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"Open the SOS settings with your duress PIN first."</span>);
-<a href=#323 id=323 data-nosnippet>323</a>                };
-<a href=#324 id=324 data-nosnippet>324</a>                <span class="self">self</span>.sos_owner(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>decoy, owner);
-<a href=#325 id=325 data-nosnippet>325</a>            }
-<a href=#326 id=326 data-nosnippet>326</a>        }
-<a href=#327 id=327 data-nosnippet>327</a>        <span class="self">self</span>.refresh_sos(<span class="kw-2">&amp;</span>seed);
-<a href=#328 id=328 data-nosnippet>328</a>    }
-<a href=#329 id=329 data-nosnippet>329</a>
-<a href=#330 id=330 data-nosnippet>330</a>    <span class="kw">fn </span>sos_owner(<span class="kw-2">&amp;</span><span class="self">self</span>, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], decoy: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], cmd: SosCommand) {
-<a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">let </span>kit = <span class="self">self</span>.settings_kit();
-<a href=#332 id=332 data-nosnippet>332</a>        <span class="kw">let </span>ep = <span class="self">self</span>.endpoint();
-<a href=#333 id=333 data-nosnippet>333</a>        <span class="kw">match </span>cmd {
-<a href=#334 id=334 data-nosnippet>334</a>            SosCommand::Enrol {
-<a href=#335 id=335 data-nosnippet>335</a>                to,
-<a href=#336 id=336 data-nosnippet>336</a>                name,
-<a href=#337 id=337 data-nosnippet>337</a>                my_name,
-<a href=#338 id=338 data-nosnippet>338</a>                tickets,
-<a href=#339 id=339 data-nosnippet>339</a>            } =&gt; {
-<a href=#340 id=340 data-nosnippet>340</a>                <span class="kw">let </span>meta = <span class="kw">match </span>xcr_wallet::resolve_recipient_destination(<span class="prelude-val">None</span>, to.trim(), ep) {
-<a href=#341 id=341 data-nosnippet>341</a>                    <span class="prelude-val">Ok</span>((meta, ..)) =&gt; meta,
-<a href=#342 id=342 data-nosnippet>342</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Couldn't find {}: {e}"</span>, to.trim())),
-<a href=#343 id=343 data-nosnippet>343</a>                };
-<a href=#344 id=344 data-nosnippet>344</a>                <span class="kw">let </span>first = <span class="kw">match </span>next_withdrawal_number(decoy, ep) {
-<a href=#345 id=345 data-nosnippet>345</a>                    <span class="prelude-val">Ok</span>(n) =&gt; n,
-<a href=#346 id=346 data-nosnippet>346</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(e),
-<a href=#347 id=347 data-nosnippet>347</a>                };
-<a href=#348 id=348 data-nosnippet>348</a>                <span class="kw">match </span>enrol_guardian(
-<a href=#349 id=349 data-nosnippet>349</a>                    <span class="kw-2">&amp;</span>kit,
-<a href=#350 id=350 data-nosnippet>350</a>                    decoy,
-<a href=#351 id=351 data-nosnippet>351</a>                    <span class="kw-2">&amp;</span>meta,
-<a href=#352 id=352 data-nosnippet>352</a>                    <span class="kw-2">&amp;</span>name,
-<a href=#353 id=353 data-nosnippet>353</a>                    <span class="kw-2">&amp;</span>my_name,
-<a href=#354 id=354 data-nosnippet>354</a>                    first,
-<a href=#355 id=355 data-nosnippet>355</a>                    tickets,
-<a href=#356 id=356 data-nosnippet>356</a>                    now_secs(),
-<a href=#357 id=357 data-nosnippet>357</a>                ) {
-<a href=#358 id=358 data-nosnippet>358</a>                    <span class="prelude-val">Ok</span>(done) =&gt; {
-<a href=#359 id=359 data-nosnippet>359</a>                        <span class="kw">let </span>label = done.guardian.label.clone();
-<a href=#360 id=360 data-nosnippet>360</a>                        mutate(<span class="self">self</span>.state(), |st| {
-<a href=#361 id=361 data-nosnippet>361</a>                            st.sos.pack = <span class="prelude-val">Some</span>((label.clone(), done.pack_code));
-<a href=#362 id=362 data-nosnippet>362</a>                        });
-<a href=#363 id=363 data-nosnippet>363</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(
-<a href=#364 id=364 data-nosnippet>364</a>                            <span class="string">"{label} is your guardian. Send them their pack now: it is sealed so only their wallet can open it."
-<a href=#365 id=365 data-nosnippet>365</a>                        </span>));
-<a href=#366 id=366 data-nosnippet>366</a>                    }
-<a href=#367 id=367 data-nosnippet>367</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
-<a href=#368 id=368 data-nosnippet>368</a>                }
-<a href=#369 id=369 data-nosnippet>369</a>            }
-<a href=#370 id=370 data-nosnippet>370</a>            SosCommand::DismissPack =&gt; mutate(<span class="self">self</span>.state(), |st| st.sos.pack = <span class="prelude-val">None</span>),
-<a href=#371 id=371 data-nosnippet>371</a>            SosCommand::Remove(name) =&gt; <span class="kw">match </span>remove_guardian(<span class="kw-2">&amp;</span>kit, decoy, <span class="kw-2">&amp;</span>name) {
-<a href=#372 id=372 data-nosnippet>372</a>                <span class="prelude-val">Ok</span>(g) =&gt; <span class="self">self</span>.ok(<span class="macro">format!</span>(
-<a href=#373 id=373 data-nosnippet>373</a>                    <span class="string">"{} is no longer told. The cancellations they hold (withdrawals {} to {}) still work until the decoy's vault has passed those numbers."</span>,
-<a href=#374 id=374 data-nosnippet>374</a>                    g.label,
-<a href=#375 id=375 data-nosnippet>375</a>                    g.first_ticket,
-<a href=#376 id=376 data-nosnippet>376</a>                    g.first_ticket + u64::from(g.tickets).saturating_sub(<span class="number">1</span>)
-<a href=#377 id=377 data-nosnippet>377</a>                )),
-<a href=#378 id=378 data-nosnippet>378</a>                <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
-<a href=#379 id=379 data-nosnippet>379</a>            },
-<a href=#380 id=380 data-nosnippet>380</a>            SosCommand::Threshold(amount) =&gt; <span class="kw">match </span>set_transfer_threshold(<span class="kw-2">&amp;</span>kit, decoy, amount) {
-<a href=#381 id=381 data-nosnippet>381</a>                <span class="prelude-val">Ok</span>(()) =&gt; <span class="self">self</span>.ok(<span class="kw">if </span>amount.is_zero() {
-<a href=#382 id=382 data-nosnippet>382</a>                    String::from(<span class="string">"Any payment made with the duress PIN tells your guardians."</span>)
-<a href=#383 id=383 data-nosnippet>383</a>                } <span class="kw">else </span>{
-<a href=#384 id=384 data-nosnippet>384</a>                    <span class="macro">format!</span>(
-<a href=#385 id=385 data-nosnippet>385</a>                        <span class="string">"Payments of {} or more made with the duress PIN tell your guardians."</span>,
-<a href=#386 id=386 data-nosnippet>386</a>                        <span class="self">self</span>.show(amount)
-<a href=#387 id=387 data-nosnippet>387</a>                    )
-<a href=#388 id=388 data-nosnippet>388</a>                }),
-<a href=#389 id=389 data-nosnippet>389</a>                <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
-<a href=#390 id=390 data-nosnippet>390</a>            },
-<a href=#391 id=391 data-nosnippet>391</a>            SosCommand::Fund(amount) =&gt; {
-<a href=#392 id=392 data-nosnippet>392</a>                <span class="kw">if </span>!<span class="self">self</span>.spendable_check(amount.saturating_add(fee())) {
-<a href=#393 id=393 data-nosnippet>393</a>                    <span class="kw">return</span>;
-<a href=#394 id=394 data-nosnippet>394</a>                }
-<a href=#395 id=395 data-nosnippet>395</a>                <span class="kw">match </span>fund_courier(seed, decoy, amount, ep) {
-<a href=#396 id=396 data-nosnippet>396</a>                    <span class="prelude-val">Ok</span>(held) =&gt; {
-<a href=#397 id=397 data-nosnippet>397</a>                        <span class="self">self</span>.record(
-<a href=#398 id=398 data-nosnippet>398</a>                            seed,
-<a href=#399 id=399 data-nosnippet>399</a>                            xcr_sdk::KIND_SENT,
-<a href=#400 id=400 data-nosnippet>400</a>                            amount,
-<a href=#401 id=401 data-nosnippet>401</a>                            <span class="string">"Silent SOS courier"</span>,
-<a href=#402 id=402 data-nosnippet>402</a>                            <span class="string">"pays for alarms"</span>,
-<a href=#403 id=403 data-nosnippet>403</a>                        );
-<a href=#404 id=404 data-nosnippet>404</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(
-<a href=#405 id=405 data-nosnippet>405</a>                            <span class="string">"The courier holds {} to pay for alarms."</span>,
-<a href=#406 id=406 data-nosnippet>406</a>                            <span class="self">self</span>.show(held)
-<a href=#407 id=407 data-nosnippet>407</a>                        ));
-<a href=#408 id=408 data-nosnippet>408</a>                    }
-<a href=#409 id=409 data-nosnippet>409</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
-<a href=#410 id=410 data-nosnippet>410</a>                }
-<a href=#411 id=411 data-nosnippet>411</a>            }
-<a href=#412 id=412 data-nosnippet>412</a>            SosCommand::Sweep =&gt; <span class="kw">match </span>sweep_courier(decoy, seed, ep) {
-<a href=#413 id=413 data-nosnippet>413</a>                <span class="prelude-val">Ok</span>(back) =&gt; <span class="self">self</span>.ok(<span class="macro">format!</span>(
-<a href=#414 id=414 data-nosnippet>414</a>                    <span class="string">"{} is back in your wallet. Until you fill the courier again, an alarm would be paid from the decoy's own balance, where it shows."</span>,
-<a href=#415 id=415 data-nosnippet>415</a>                    <span class="self">self</span>.show(back)
-<a href=#416 id=416 data-nosnippet>416</a>                )),
-<a href=#417 id=417 data-nosnippet>417</a>                <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
-<a href=#418 id=418 data-nosnippet>418</a>            },
-<a href=#419 id=419 data-nosnippet>419</a>            SosCommand::Drill =&gt; <span class="kw">match </span>send_drill(<span class="kw-2">&amp;</span>kit, decoy, now_secs(), ep) {
-<a href=#420 id=420 data-nosnippet>420</a>                <span class="prelude-val">Ok</span>(sent) =&gt; {
-<a href=#421 id=421 data-nosnippet>421</a>                    <span class="kw">let </span>failed: Vec&lt;String&gt; = sent
-<a href=#422 id=422 data-nosnippet>422</a>                        .iter()
-<a href=#423 id=423 data-nosnippet>423</a>                        .filter(|(<span class="kw">_</span>, r)| r.is_err())
-<a href=#424 id=424 data-nosnippet>424</a>                        .map(|(n, <span class="kw">_</span>)| n.clone())
-<a href=#425 id=425 data-nosnippet>425</a>                        .collect();
-<a href=#426 id=426 data-nosnippet>426</a>                    <span class="kw">if </span>failed.is_empty() {
-<a href=#427 id=427 data-nosnippet>427</a>                        <span class="self">self</span>.ok(<span class="string">"Test sent. Each guardian's app reports it within a minute or two and cancels nothing."</span>);
-<a href=#428 id=428 data-nosnippet>428</a>                    } <span class="kw">else </span>{
-<a href=#429 id=429 data-nosnippet>429</a>                        <span class="self">self</span>.fail(<span class="macro">format!</span>(
-<a href=#430 id=430 data-nosnippet>430</a>                            <span class="string">"The test couldn't reach {}. Try again."</span>,
-<a href=#431 id=431 data-nosnippet>431</a>                            failed.join(<span class="string">", "</span>)
-<a href=#432 id=432 data-nosnippet>432</a>                        ));
-<a href=#433 id=433 data-nosnippet>433</a>                    }
-<a href=#434 id=434 data-nosnippet>434</a>                }
-<a href=#435 id=435 data-nosnippet>435</a>                <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
-<a href=#436 id=436 data-nosnippet>436</a>            },
-<a href=#437 id=437 data-nosnippet>437</a>            <span class="kw">_ </span>=&gt; {}
-<a href=#438 id=438 data-nosnippet>438</a>        }
-<a href=#439 id=439 data-nosnippet>439</a>    }
-<a href=#440 id=440 data-nosnippet>440</a>
-<a href=#441 id=441 data-nosnippet>441</a>    <span class="doccomment">/// Re-reads the owner's kit (while it is open) and the guardian's book into the snapshot.
-<a href=#442 id=442 data-nosnippet>442</a>    </span><span class="kw">fn </span>refresh_sos(<span class="kw-2">&amp;</span><span class="self">self</span>, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) {
-<a href=#443 id=443 data-nosnippet>443</a>        guard::refresh(<span class="self">self</span>.state(), <span class="kw-2">&amp;</span><span class="self">self</span>.data(), seed);
-<a href=#444 id=444 data-nosnippet>444</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(decoy) = <span class="self">self</span>.open_decoy() <span class="kw">else </span>{
-<a href=#445 id=445 data-nosnippet>445</a>            <span class="kw">return</span>;
-<a href=#446 id=446 data-nosnippet>446</a>        };
-<a href=#447 id=447 data-nosnippet>447</a>        <span class="kw">let </span><span class="prelude-val">Ok</span>(kit) = silent_sos::kit(<span class="kw-2">&amp;</span><span class="self">self</span>.settings_kit(), <span class="kw-2">&amp;</span>decoy) <span class="kw">else </span>{
-<a href=#448 id=448 data-nosnippet>448</a>            <span class="kw">return</span>;
-<a href=#449 id=449 data-nosnippet>449</a>        };
-<a href=#450 id=450 data-nosnippet>450</a>        <span class="kw">let </span>ep = <span class="self">self</span>.endpoint();
-<a href=#451 id=451 data-nosnippet>451</a>        <span class="kw">let </span>courier = courier_balance(<span class="kw-2">&amp;</span>decoy, ep).ok().map(|(<span class="kw">_</span>, held)| held);
-<a href=#452 id=452 data-nosnippet>452</a>        <span class="kw">let </span>owner = xcr_sdk::account_keypair(<span class="kw-2">&amp;</span>decoy).address();
-<a href=#453 id=453 data-nosnippet>453</a>        <span class="kw">let </span>newest = fetch_vault_state(ep, <span class="kw-2">&amp;</span>owner)
-<a href=#454 id=454 data-nosnippet>454</a>            .ok()
-<a href=#455 id=455 data-nosnippet>455</a>            .and_then(|v| v.pending.iter().map(|(id, ..)| <span class="kw-2">*</span>id).max());
-<a href=#456 id=456 data-nosnippet>456</a>        <span class="kw">let </span>guardians = kit
-<a href=#457 id=457 data-nosnippet>457</a>            .guardians
-<a href=#458 id=458 data-nosnippet>458</a>            .iter()
-<a href=#459 id=459 data-nosnippet>459</a>            .map(|g| GuardianRow {
-<a href=#460 id=460 data-nosnippet>460</a>                name: g.label.clone(),
-<a href=#461 id=461 data-nosnippet>461</a>                first: g.first_ticket,
-<a href=#462 id=462 data-nosnippet>462</a>                last: g.first_ticket + u64::from(g.tickets).saturating_sub(<span class="number">1</span>),
-<a href=#463 id=463 data-nosnippet>463</a>                running_out: newest.is_some_and(|n| n + <span class="number">2 </span>&gt;= g.first_ticket + u64::from(g.tickets)),
-<a href=#464 id=464 data-nosnippet>464</a>            })
-<a href=#465 id=465 data-nosnippet>465</a>            .collect();
-<a href=#466 id=466 data-nosnippet>466</a>        <span class="kw">let </span>cost = sos_cost(kit.guardians.len());
-<a href=#467 id=467 data-nosnippet>467</a>        mutate(<span class="self">self</span>.state(), |st| {
-<a href=#468 id=468 data-nosnippet>468</a>            st.sos.open = <span class="bool-val">true</span>;
-<a href=#469 id=469 data-nosnippet>469</a>            st.sos.decoy = <span class="prelude-val">Some</span>(owner);
-<a href=#470 id=470 data-nosnippet>470</a>            st.sos.guardians = guardians;
-<a href=#471 id=471 data-nosnippet>471</a>            st.sos.min_transfer = kit.min_transfer;
-<a href=#472 id=472 data-nosnippet>472</a>            st.sos.courier = courier;
-<a href=#473 id=473 data-nosnippet>473</a>            st.sos.alarm_cost = cost;
-<a href=#474 id=474 data-nosnippet>474</a>        });
-<a href=#475 id=475 data-nosnippet>475</a>    }
-<a href=#476 id=476 data-nosnippet>476</a>}
-<a href=#477 id=477 data-nosnippet>477</a>
-<a href=#478 id=478 data-nosnippet>478</a><span class="attr">#[cfg(test)]
-<a href=#479 id=479 data-nosnippet>479</a></span><span class="kw">mod </span>tests;
+<a href=#181 id=181 data-nosnippet>181</a>                <span class="kw">let </span>pin_wallet = <span class="self">self</span>.handle_pin_wallet_path();
+<a href=#182 id=182 data-nosnippet>182</a>                <span class="kw">let </span>me =
+<a href=#183 id=183 data-nosnippet>183</a>                    xcr_wallet::key_change::active_account_for_wallet(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>pin_wallet), <span class="kw-2">&amp;</span>seed).<span class="number">0</span>;
+<a href=#184 id=184 data-nosnippet>184</a>                <span class="kw">let </span>kit = <span class="self">self</span>.sos_kit();
+<a href=#185 id=185 data-nosnippet>185</a>                <span class="kw">if </span>armed.as_ref() != <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>(me, kit.clone())) {
+<a href=#186 id=186 data-nosnippet>186</a>                    <span class="self">self</span>.ensure_sos_covers();
+<a href=#187 id=187 data-nosnippet>187</a>                    silent_sos::arm(<span class="kw-2">&amp;</span>kit, <span class="kw-2">&amp;</span>seed);
+<a href=#188 id=188 data-nosnippet>188</a>                    <span class="kw-2">*</span>armed = <span class="prelude-val">Some</span>((me, kit));
+<a href=#189 id=189 data-nosnippet>189</a>                    <span class="comment">// A different wallet or network: the decoy key of another is no use.
+<a href=#190 id=190 data-nosnippet>190</a>                    </span><span class="kw">let </span><span class="kw-2">mut </span>d = DECOY.lock().unwrap();
+<a href=#191 id=191 data-nosnippet>191</a>                    <span class="kw">if </span>d.as_ref().is_some_and(|(a, <span class="kw">_</span>)| <span class="kw-2">*</span>a != me) {
+<a href=#192 id=192 data-nosnippet>192</a>                        <span class="kw-2">*</span>d = <span class="prelude-val">None</span>;
+<a href=#193 id=193 data-nosnippet>193</a>                    }
+<a href=#194 id=194 data-nosnippet>194</a>                    drop(d);
+<a href=#195 id=195 data-nosnippet>195</a>                    mutate(<span class="self">self</span>.state(), |st| {
+<a href=#196 id=196 data-nosnippet>196</a>                        <span class="kw">if </span>st.sos.open &amp;&amp; st.account_address == me {
+<a href=#197 id=197 data-nosnippet>197</a>                            <span class="kw">return</span>;
+<a href=#198 id=198 data-nosnippet>198</a>                        }
+<a href=#199 id=199 data-nosnippet>199</a>                        st.sos = SosView::default();
+<a href=#200 id=200 data-nosnippet>200</a>                    });
+<a href=#201 id=201 data-nosnippet>201</a>                    guard::refresh(<span class="self">self</span>.state(), <span class="kw-2">&amp;</span><span class="self">self</span>.data(), <span class="kw-2">&amp;</span>seed);
+<a href=#202 id=202 data-nosnippet>202</a>                }
+<a href=#203 id=203 data-nosnippet>203</a>            }
+<a href=#204 id=204 data-nosnippet>204</a>            <span class="prelude-val">None </span>=&gt; {
+<a href=#205 id=205 data-nosnippet>205</a>                <span class="kw">if </span>armed.take().is_some() {
+<a href=#206 id=206 data-nosnippet>206</a>                    silent_sos::disarm();
+<a href=#207 id=207 data-nosnippet>207</a>                    <span class="kw-2">*</span>DECOY.lock().unwrap() = <span class="prelude-val">None</span>;
+<a href=#208 id=208 data-nosnippet>208</a>                    mutate(<span class="self">self</span>.state(), |st| st.sos = SosView::default());
+<a href=#209 id=209 data-nosnippet>209</a>                }
+<a href=#210 id=210 data-nosnippet>210</a>            }
+<a href=#211 id=211 data-nosnippet>211</a>        }
+<a href=#212 id=212 data-nosnippet>212</a>    }
+<a href=#213 id=213 data-nosnippet>213</a>
+<a href=#214 id=214 data-nosnippet>214</a>    <span class="doccomment">/// The decoy's seed on this network, if `password` opens this wallet and `pin` its decoy.
+<a href=#215 id=215 data-nosnippet>215</a>    /// Every failure is core's one refusal. Core checks the roles of both slots and makes the
+<a href=#216 id=216 data-nosnippet>216</a>    /// seed for the network the app told it, as the decoy's own session makes it.
+<a href=#217 id=217 data-nosnippet>217</a>    </span><span class="kw">fn </span>decoy_seed(<span class="kw-2">&amp;</span><span class="self">self</span>, password: <span class="kw-2">&amp;</span>str, pin: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;[u8; <span class="number">32</span>], String&gt; {
+<a href=#218 id=218 data-nosnippet>218</a>        decoy_seed_for_setup(<span class="self">self</span>.ctx.wallet_file, <span class="prelude-val">Some</span>(password), pin)
+<a href=#219 id=219 data-nosnippet>219</a>    }
+<a href=#220 id=220 data-nosnippet>220</a>
+<a href=#221 id=221 data-nosnippet>221</a>    <span class="doccomment">/// Inside a decoy session: what [`Self::decoy_seed`] is in a real wallet, for the duress
+<a href=#222 id=222 data-nosnippet>222</a>    /// PIN set in this session.
+<a href=#223 id=223 data-nosnippet>223</a>    ///
+<a href=#224 id=224 data-nosnippet>224</a>    /// Why not refuse everything here? Someone holding the computer can set a duress PIN inside
+<a href=#225 id=225 data-nosnippet>225</a>    /// the decoy (it lets them, as a real wallet does), then try it in Silent SOS. A real wallet
+<a href=#226 id=226 data-nosnippet>226</a>    /// with a new duress PIN opens an empty, working setup for it; a refusal would tell them
+<a href=#227 id=227 data-nosnippet>227</a>    /// this wallet is not the real one (Nielsen's "consistency": the same action gets the same
+<a href=#228 id=228 data-nosnippet>228</a>    /// answer in both). So the decoy answers as a real wallet whose only duress PIN is the one
+<a href=#229 id=229 data-nosnippet>229</a>    /// set in this session:
+<a href=#230 id=230 data-nosnippet>230</a>    ///
+<a href=#231 id=231 data-nosnippet>231</a>    /// - the password that opened this session and that PIN open the setup, for the wallet that
+<a href=#232 id=232 data-nosnippet>232</a>    ///   PIN would open; every other pair, the real password and the real duress PIN included,
+<a href=#233 id=233 data-nosnippet>233</a>    ///   gets core's one refusal, as in a wallet whose password is the one that opened this
+<a href=#234 id=234 data-nosnippet>234</a>    ///   session;
+<a href=#235 id=235 data-nosnippet>235</a>    /// - the setup is the real code with a real key (the session's decoy, made when its PIN was
+<a href=#236 id=236 data-nosnippet>236</a>    ///   set), so enrolling, the threshold, the courier and the test all work; its kit is kept
+<a href=#237 id=237 data-nosnippet>237</a>    ///   in the session's throwaway folder ([`Self::settings_kit`]) and goes at lock with the
+<a href=#238 id=238 data-nosnippet>238</a>    ///   PIN itself; the real kit beside the wallet file is never read or written by it;
+<a href=#239 id=239 data-nosnippet>239</a>    /// - each try reads the wallet file and opens it twice, as core's check does in a real
+<a href=#240 id=240 data-nosnippet>240</a>    ///   wallet, so the time it takes does not differ either.
+<a href=#241 id=241 data-nosnippet>241</a>    ///
+<a href=#242 id=242 data-nosnippet>242</a>    /// What this cannot hide: someone who compares the app's folder before and after sees no kit
+<a href=#243 id=243 data-nosnippet>243</a>    /// written. That holds for everything a decoy session saves (it writes nothing there), so it
+<a href=#244 id=244 data-nosnippet>244</a>    /// adds nothing new. Money sent to the courier here is real, and after the lock it is
+<a href=#245 id=245 data-nosnippet>245</a>    /// reachable only from the session decoy's recovery words, shown when its PIN was set.
+<a href=#246 id=246 data-nosnippet>246</a>    </span><span class="kw">fn </span>session_decoy_seed(<span class="kw-2">&amp;</span><span class="self">self</span>, password: <span class="kw-2">&amp;</span>str, pin: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;[u8; <span class="number">32</span>], String&gt; {
+<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">let </span>refused = || SOS_SETUP_REFUSED.to_owned();
+<a href=#248 id=248 data-nosnippet>248</a>        <span class="kw">let </span>raw = std::fs::read(<span class="self">self</span>.ctx.wallet_file).map_err(|<span class="kw">_</span>| refused())<span class="question-mark">?</span>;
+<a href=#249 id=249 data-nosnippet>249</a>        <span class="kw">let </span>session = <span class="self">self
+<a href=#250 id=250 data-nosnippet>250</a>            </span>.ctx
+<a href=#251 id=251 data-nosnippet>251</a>            .unlocked_seed
+<a href=#252 id=252 data-nosnippet>252</a>            .lock()
+<a href=#253 id=253 data-nosnippet>253</a>            .unwrap()
+<a href=#254 id=254 data-nosnippet>254</a>            .as_ref()
+<a href=#255 id=255 data-nosnippet>255</a>            .map(|z| <span class="kw-2">*</span>z.master())
+<a href=#256 id=256 data-nosnippet>256</a>            .ok_or_else(refused)<span class="question-mark">?</span>;
+<a href=#257 id=257 data-nosnippet>257</a>        <span class="comment">// The same steps as core's check, in its order: the same checks before any opening, the
+<a href=#258 id=258 data-nosnippet>258</a>        // wallet's own slot with the password, and only then the decoy's with the PIN.
+<a href=#259 id=259 data-nosnippet>259</a>        </span><span class="kw">if </span>password.is_empty() || !xcr_sdk::is_paired_wallet_bytes(<span class="kw-2">&amp;</span>raw) || pin.is_empty() {
+<a href=#260 id=260 data-nosnippet>260</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(refused());
+<a href=#261 id=261 data-nosnippet>261</a>        }
+<a href=#262 id=262 data-nosnippet>262</a>        <span class="kw">let </span>mine = xcr_sdk::open_paired_wallet(<span class="kw-2">&amp;</span>raw, password).map_err(|<span class="kw">_</span>| refused())<span class="question-mark">?</span>;
+<a href=#263 id=263 data-nosnippet>263</a>        <span class="kw">let _ </span>= xcr_sdk::open_paired_wallet(<span class="kw-2">&amp;</span>raw, pin);
+<a href=#264 id=264 data-nosnippet>264</a>        <span class="kw">match </span><span class="kw">crate</span>::safety_tab::session_decoy(<span class="self">self</span>.ctx.real_app_dir, pin) {
+<a href=#265 id=265 data-nosnippet>265</a>            <span class="prelude-val">Some</span>(decoy) <span class="kw">if </span><span class="kw-2">*</span>mine.seed.as_bytes() == session =&gt; {
+<a href=#266 id=266 data-nosnippet>266</a>                <span class="prelude-val">Ok</span>(xcr_wallet::cli_keys_seed(<span class="kw-2">&amp;</span>decoy))
+<a href=#267 id=267 data-nosnippet>267</a>            }
+<a href=#268 id=268 data-nosnippet>268</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(refused()),
+<a href=#269 id=269 data-nosnippet>269</a>        }
+<a href=#270 id=270 data-nosnippet>270</a>    }
+<a href=#271 id=271 data-nosnippet>271</a>
+<a href=#272 id=272 data-nosnippet>272</a>    <span class="doccomment">/// The kit the SOS settings read and write: in the real wallet, the one beside the wallet
+<a href=#273 id=273 data-nosnippet>273</a>    /// file that core arms; in a decoy session, one in its throwaway folder for the duress PIN
+<a href=#274 id=274 data-nosnippet>274</a>    /// set in it ([`Self::session_decoy_seed`]).
+<a href=#275 id=275 data-nosnippet>275</a>    </span><span class="kw">fn </span>settings_kit(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; PathBuf {
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="kw">if </span><span class="self">self</span>.in_decoy() {
+<a href=#277 id=277 data-nosnippet>277</a>            silent_sos::sos_kit_path(<span class="kw-2">&amp;</span><span class="self">self</span>.data().join(<span class="string">"wallet.dat"</span>))
+<a href=#278 id=278 data-nosnippet>278</a>        } <span class="kw">else </span>{
+<a href=#279 id=279 data-nosnippet>279</a>            <span class="self">self</span>.sos_kit()
+<a href=#280 id=280 data-nosnippet>280</a>        }
+<a href=#281 id=281 data-nosnippet>281</a>    }
+<a href=#282 id=282 data-nosnippet>282</a>
+<a href=#283 id=283 data-nosnippet>283</a>    <span class="kw">fn </span>open_decoy(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;[u8; <span class="number">32</span>]&gt; {
+<a href=#284 id=284 data-nosnippet>284</a>        <span class="kw">let </span>me = <span class="self">self</span>.address();
+<a href=#285 id=285 data-nosnippet>285</a>        <span class="kw">let </span>d = DECOY.lock().unwrap();
+<a href=#286 id=286 data-nosnippet>286</a>        d.as_ref()
+<a href=#287 id=287 data-nosnippet>287</a>            .filter(|(a, <span class="kw">_</span>)| <span class="kw-2">*</span>a == me)
+<a href=#288 id=288 data-nosnippet>288</a>            .map(|(<span class="kw">_</span>, s)| <span class="kw-2">*</span>s.as_bytes())
+<a href=#289 id=289 data-nosnippet>289</a>    }
+<a href=#290 id=290 data-nosnippet>290</a>
+<a href=#291 id=291 data-nosnippet>291</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>handle_sos(<span class="kw-2">&amp;</span><span class="self">self</span>, cmd: SosCommand) {
+<a href=#292 id=292 data-nosnippet>292</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#293 id=293 data-nosnippet>293</a>        <span class="kw">match </span>cmd {
+<a href=#294 id=294 data-nosnippet>294</a>            SosCommand::Open { password, pin } =&gt; {
+<a href=#295 id=295 data-nosnippet>295</a>                <span class="kw">let </span>opened = <span class="kw">if </span><span class="self">self</span>.in_decoy() {
+<a href=#296 id=296 data-nosnippet>296</a>                    <span class="self">self</span>.session_decoy_seed(<span class="kw-2">&amp;</span>password, <span class="kw-2">&amp;</span>pin)
+<a href=#297 id=297 data-nosnippet>297</a>                } <span class="kw">else </span>{
+<a href=#298 id=298 data-nosnippet>298</a>                    <span class="self">self</span>.decoy_seed(<span class="kw-2">&amp;</span>password, <span class="kw-2">&amp;</span>pin)
+<a href=#299 id=299 data-nosnippet>299</a>                };
+<a href=#300 id=300 data-nosnippet>300</a>                <span class="kw">match </span>opened {
+<a href=#301 id=301 data-nosnippet>301</a>                    <span class="prelude-val">Ok</span>(decoy) =&gt; {
+<a href=#302 id=302 data-nosnippet>302</a>                        <span class="kw">let </span>me = <span class="self">self</span>.address();
+<a href=#303 id=303 data-nosnippet>303</a>                        <span class="kw-2">*</span>DECOY.lock().unwrap() = <span class="prelude-val">Some</span>((me, ZeroizingSeed::new(decoy)));
+<a href=#304 id=304 data-nosnippet>304</a>                        mutate(<span class="self">self</span>.state(), |st| st.sos.open = <span class="bool-val">true</span>);
+<a href=#305 id=305 data-nosnippet>305</a>                    }
+<a href=#306 id=306 data-nosnippet>306</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
+<a href=#307 id=307 data-nosnippet>307</a>                }
+<a href=#308 id=308 data-nosnippet>308</a>            }
+<a href=#309 id=309 data-nosnippet>309</a>            SosCommand::Close =&gt; {
+<a href=#310 id=310 data-nosnippet>310</a>                <span class="kw-2">*</span>DECOY.lock().unwrap() = <span class="prelude-val">None</span>;
+<a href=#311 id=311 data-nosnippet>311</a>                mutate(<span class="self">self</span>.state(), |st| {
+<a href=#312 id=312 data-nosnippet>312</a>                    st.sos.open = <span class="bool-val">false</span>;
+<a href=#313 id=313 data-nosnippet>313</a>                    st.sos.decoy = <span class="prelude-val">None</span>;
+<a href=#314 id=314 data-nosnippet>314</a>                    st.sos.guardians.clear();
+<a href=#315 id=315 data-nosnippet>315</a>                    st.sos.pack = <span class="prelude-val">None</span>;
+<a href=#316 id=316 data-nosnippet>316</a>                    st.sos.courier = <span class="prelude-val">None</span>;
+<a href=#317 id=317 data-nosnippet>317</a>                });
+<a href=#318 id=318 data-nosnippet>318</a>            }
+<a href=#319 id=319 data-nosnippet>319</a>            SosCommand::AddWard { code, name } =&gt; guard::add(<span class="self">self</span>, <span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>code, <span class="kw-2">&amp;</span>name),
+<a href=#320 id=320 data-nosnippet>320</a>            SosCommand::RemoveWard(name) =&gt; guard::remove(<span class="self">self</span>, <span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>name),
+<a href=#321 id=321 data-nosnippet>321</a>            SosCommand::SetDelay(secs) =&gt; guard::set_delay(<span class="self">self</span>, secs),
+<a href=#322 id=322 data-nosnippet>322</a>            owner =&gt; {
+<a href=#323 id=323 data-nosnippet>323</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(decoy) = <span class="self">self</span>.open_decoy() <span class="kw">else </span>{
+<a href=#324 id=324 data-nosnippet>324</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"Open the SOS settings with your duress PIN first."</span>);
+<a href=#325 id=325 data-nosnippet>325</a>                };
+<a href=#326 id=326 data-nosnippet>326</a>                <span class="self">self</span>.sos_owner(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>decoy, owner);
+<a href=#327 id=327 data-nosnippet>327</a>            }
+<a href=#328 id=328 data-nosnippet>328</a>        }
+<a href=#329 id=329 data-nosnippet>329</a>        <span class="self">self</span>.refresh_sos(<span class="kw-2">&amp;</span>seed);
+<a href=#330 id=330 data-nosnippet>330</a>    }
+<a href=#331 id=331 data-nosnippet>331</a>
+<a href=#332 id=332 data-nosnippet>332</a>    <span class="kw">fn </span>sos_owner(<span class="kw-2">&amp;</span><span class="self">self</span>, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], decoy: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], cmd: SosCommand) {
+<a href=#333 id=333 data-nosnippet>333</a>        <span class="kw">let </span>kit = <span class="self">self</span>.settings_kit();
+<a href=#334 id=334 data-nosnippet>334</a>        <span class="kw">let </span>ep = <span class="self">self</span>.endpoint();
+<a href=#335 id=335 data-nosnippet>335</a>        <span class="kw">match </span>cmd {
+<a href=#336 id=336 data-nosnippet>336</a>            SosCommand::Enrol {
+<a href=#337 id=337 data-nosnippet>337</a>                to,
+<a href=#338 id=338 data-nosnippet>338</a>                name,
+<a href=#339 id=339 data-nosnippet>339</a>                my_name,
+<a href=#340 id=340 data-nosnippet>340</a>                tickets,
+<a href=#341 id=341 data-nosnippet>341</a>            } =&gt; {
+<a href=#342 id=342 data-nosnippet>342</a>                <span class="kw">let </span>pin_wallet = <span class="self">self</span>.handle_pin_wallet_path();
+<a href=#343 id=343 data-nosnippet>343</a>                <span class="kw">let </span>meta = <span class="kw">match </span>xcr_wallet::resolve_recipient_destination(
+<a href=#344 id=344 data-nosnippet>344</a>                    <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>pin_wallet),
+<a href=#345 id=345 data-nosnippet>345</a>                    to.trim(),
+<a href=#346 id=346 data-nosnippet>346</a>                    ep,
+<a href=#347 id=347 data-nosnippet>347</a>                ) {
+<a href=#348 id=348 data-nosnippet>348</a>                    <span class="prelude-val">Ok</span>((meta, ..)) =&gt; meta,
+<a href=#349 id=349 data-nosnippet>349</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Couldn't find {}: {e}"</span>, to.trim())),
+<a href=#350 id=350 data-nosnippet>350</a>                };
+<a href=#351 id=351 data-nosnippet>351</a>                <span class="kw">let </span>first = <span class="kw">match </span>next_withdrawal_number(decoy, ep) {
+<a href=#352 id=352 data-nosnippet>352</a>                    <span class="prelude-val">Ok</span>(n) =&gt; n,
+<a href=#353 id=353 data-nosnippet>353</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(e),
+<a href=#354 id=354 data-nosnippet>354</a>                };
+<a href=#355 id=355 data-nosnippet>355</a>                <span class="kw">match </span>enrol_guardian(
+<a href=#356 id=356 data-nosnippet>356</a>                    <span class="kw-2">&amp;</span>kit,
+<a href=#357 id=357 data-nosnippet>357</a>                    decoy,
+<a href=#358 id=358 data-nosnippet>358</a>                    <span class="kw-2">&amp;</span>meta,
+<a href=#359 id=359 data-nosnippet>359</a>                    <span class="kw-2">&amp;</span>name,
+<a href=#360 id=360 data-nosnippet>360</a>                    <span class="kw-2">&amp;</span>my_name,
+<a href=#361 id=361 data-nosnippet>361</a>                    first,
+<a href=#362 id=362 data-nosnippet>362</a>                    tickets,
+<a href=#363 id=363 data-nosnippet>363</a>                    now_secs(),
+<a href=#364 id=364 data-nosnippet>364</a>                ) {
+<a href=#365 id=365 data-nosnippet>365</a>                    <span class="prelude-val">Ok</span>(done) =&gt; {
+<a href=#366 id=366 data-nosnippet>366</a>                        <span class="kw">let </span>label = done.guardian.label.clone();
+<a href=#367 id=367 data-nosnippet>367</a>                        mutate(<span class="self">self</span>.state(), |st| {
+<a href=#368 id=368 data-nosnippet>368</a>                            st.sos.pack = <span class="prelude-val">Some</span>((label.clone(), done.pack_code));
+<a href=#369 id=369 data-nosnippet>369</a>                        });
+<a href=#370 id=370 data-nosnippet>370</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(
+<a href=#371 id=371 data-nosnippet>371</a>                            <span class="string">"{label} is your guardian. Send them their pack now: it is sealed so only their wallet can open it."
+<a href=#372 id=372 data-nosnippet>372</a>                        </span>));
+<a href=#373 id=373 data-nosnippet>373</a>                    }
+<a href=#374 id=374 data-nosnippet>374</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
+<a href=#375 id=375 data-nosnippet>375</a>                }
+<a href=#376 id=376 data-nosnippet>376</a>            }
+<a href=#377 id=377 data-nosnippet>377</a>            SosCommand::DismissPack =&gt; mutate(<span class="self">self</span>.state(), |st| st.sos.pack = <span class="prelude-val">None</span>),
+<a href=#378 id=378 data-nosnippet>378</a>            SosCommand::Remove(name) =&gt; <span class="kw">match </span>remove_guardian(<span class="kw-2">&amp;</span>kit, decoy, <span class="kw-2">&amp;</span>name) {
+<a href=#379 id=379 data-nosnippet>379</a>                <span class="prelude-val">Ok</span>(g) =&gt; <span class="self">self</span>.ok(<span class="macro">format!</span>(
+<a href=#380 id=380 data-nosnippet>380</a>                    <span class="string">"{} is no longer told. The cancellations they hold (withdrawals {} to {}) still work until the decoy's vault has passed those numbers."</span>,
+<a href=#381 id=381 data-nosnippet>381</a>                    g.label,
+<a href=#382 id=382 data-nosnippet>382</a>                    g.first_ticket,
+<a href=#383 id=383 data-nosnippet>383</a>                    g.first_ticket + u64::from(g.tickets).saturating_sub(<span class="number">1</span>)
+<a href=#384 id=384 data-nosnippet>384</a>                )),
+<a href=#385 id=385 data-nosnippet>385</a>                <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
+<a href=#386 id=386 data-nosnippet>386</a>            },
+<a href=#387 id=387 data-nosnippet>387</a>            SosCommand::Threshold(amount) =&gt; <span class="kw">match </span>set_transfer_threshold(<span class="kw-2">&amp;</span>kit, decoy, amount) {
+<a href=#388 id=388 data-nosnippet>388</a>                <span class="prelude-val">Ok</span>(()) =&gt; <span class="self">self</span>.ok(<span class="kw">if </span>amount.is_zero() {
+<a href=#389 id=389 data-nosnippet>389</a>                    String::from(<span class="string">"Any payment made with the duress PIN tells your guardians."</span>)
+<a href=#390 id=390 data-nosnippet>390</a>                } <span class="kw">else </span>{
+<a href=#391 id=391 data-nosnippet>391</a>                    <span class="macro">format!</span>(
+<a href=#392 id=392 data-nosnippet>392</a>                        <span class="string">"Payments of {} or more made with the duress PIN tell your guardians."</span>,
+<a href=#393 id=393 data-nosnippet>393</a>                        <span class="self">self</span>.show(amount)
+<a href=#394 id=394 data-nosnippet>394</a>                    )
+<a href=#395 id=395 data-nosnippet>395</a>                }),
+<a href=#396 id=396 data-nosnippet>396</a>                <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
+<a href=#397 id=397 data-nosnippet>397</a>            },
+<a href=#398 id=398 data-nosnippet>398</a>            SosCommand::Fund(amount) =&gt; {
+<a href=#399 id=399 data-nosnippet>399</a>                <span class="kw">if </span>!<span class="self">self</span>.spendable_check(amount.saturating_add(fee())) {
+<a href=#400 id=400 data-nosnippet>400</a>                    <span class="kw">return</span>;
+<a href=#401 id=401 data-nosnippet>401</a>                }
+<a href=#402 id=402 data-nosnippet>402</a>                <span class="kw">match </span>fund_courier(seed, decoy, amount, ep) {
+<a href=#403 id=403 data-nosnippet>403</a>                    <span class="prelude-val">Ok</span>(held) =&gt; {
+<a href=#404 id=404 data-nosnippet>404</a>                        <span class="self">self</span>.record(
+<a href=#405 id=405 data-nosnippet>405</a>                            seed,
+<a href=#406 id=406 data-nosnippet>406</a>                            xcr_sdk::KIND_SENT,
+<a href=#407 id=407 data-nosnippet>407</a>                            amount,
+<a href=#408 id=408 data-nosnippet>408</a>                            <span class="string">"Silent SOS courier"</span>,
+<a href=#409 id=409 data-nosnippet>409</a>                            <span class="string">"pays for alarms"</span>,
+<a href=#410 id=410 data-nosnippet>410</a>                        );
+<a href=#411 id=411 data-nosnippet>411</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(
+<a href=#412 id=412 data-nosnippet>412</a>                            <span class="string">"The courier holds {} to pay for alarms."</span>,
+<a href=#413 id=413 data-nosnippet>413</a>                            <span class="self">self</span>.show(held)
+<a href=#414 id=414 data-nosnippet>414</a>                        ));
+<a href=#415 id=415 data-nosnippet>415</a>                    }
+<a href=#416 id=416 data-nosnippet>416</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
+<a href=#417 id=417 data-nosnippet>417</a>                }
+<a href=#418 id=418 data-nosnippet>418</a>            }
+<a href=#419 id=419 data-nosnippet>419</a>            SosCommand::Sweep =&gt; <span class="kw">match </span>sweep_courier(decoy, seed, ep) {
+<a href=#420 id=420 data-nosnippet>420</a>                <span class="prelude-val">Ok</span>(back) =&gt; <span class="self">self</span>.ok(<span class="macro">format!</span>(
+<a href=#421 id=421 data-nosnippet>421</a>                    <span class="string">"{} is back in your wallet. Until you fill the courier again, an alarm would be paid from the decoy's own balance, where it shows."</span>,
+<a href=#422 id=422 data-nosnippet>422</a>                    <span class="self">self</span>.show(back)
+<a href=#423 id=423 data-nosnippet>423</a>                )),
+<a href=#424 id=424 data-nosnippet>424</a>                <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
+<a href=#425 id=425 data-nosnippet>425</a>            },
+<a href=#426 id=426 data-nosnippet>426</a>            SosCommand::Drill =&gt; <span class="kw">match </span>send_drill(<span class="kw-2">&amp;</span>kit, decoy, now_secs(), ep) {
+<a href=#427 id=427 data-nosnippet>427</a>                <span class="prelude-val">Ok</span>(sent) =&gt; {
+<a href=#428 id=428 data-nosnippet>428</a>                    <span class="kw">let </span>failed: Vec&lt;String&gt; = sent
+<a href=#429 id=429 data-nosnippet>429</a>                        .iter()
+<a href=#430 id=430 data-nosnippet>430</a>                        .filter(|(<span class="kw">_</span>, r)| r.is_err())
+<a href=#431 id=431 data-nosnippet>431</a>                        .map(|(n, <span class="kw">_</span>)| n.clone())
+<a href=#432 id=432 data-nosnippet>432</a>                        .collect();
+<a href=#433 id=433 data-nosnippet>433</a>                    <span class="kw">if </span>failed.is_empty() {
+<a href=#434 id=434 data-nosnippet>434</a>                        <span class="self">self</span>.ok(<span class="string">"Test sent. Each guardian's app reports it within a minute or two and cancels nothing."</span>);
+<a href=#435 id=435 data-nosnippet>435</a>                    } <span class="kw">else </span>{
+<a href=#436 id=436 data-nosnippet>436</a>                        <span class="self">self</span>.fail(<span class="macro">format!</span>(
+<a href=#437 id=437 data-nosnippet>437</a>                            <span class="string">"The test couldn't reach {}. Try again."</span>,
+<a href=#438 id=438 data-nosnippet>438</a>                            failed.join(<span class="string">", "</span>)
+<a href=#439 id=439 data-nosnippet>439</a>                        ));
+<a href=#440 id=440 data-nosnippet>440</a>                    }
+<a href=#441 id=441 data-nosnippet>441</a>                }
+<a href=#442 id=442 data-nosnippet>442</a>                <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e),
+<a href=#443 id=443 data-nosnippet>443</a>            },
+<a href=#444 id=444 data-nosnippet>444</a>            <span class="kw">_ </span>=&gt; {}
+<a href=#445 id=445 data-nosnippet>445</a>        }
+<a href=#446 id=446 data-nosnippet>446</a>    }
+<a href=#447 id=447 data-nosnippet>447</a>
+<a href=#448 id=448 data-nosnippet>448</a>    <span class="doccomment">/// Re-reads the owner's kit (while it is open) and the guardian's book into the snapshot.
+<a href=#449 id=449 data-nosnippet>449</a>    </span><span class="kw">fn </span>refresh_sos(<span class="kw-2">&amp;</span><span class="self">self</span>, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) {
+<a href=#450 id=450 data-nosnippet>450</a>        guard::refresh(<span class="self">self</span>.state(), <span class="kw-2">&amp;</span><span class="self">self</span>.data(), seed);
+<a href=#451 id=451 data-nosnippet>451</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(decoy) = <span class="self">self</span>.open_decoy() <span class="kw">else </span>{
+<a href=#452 id=452 data-nosnippet>452</a>            <span class="kw">return</span>;
+<a href=#453 id=453 data-nosnippet>453</a>        };
+<a href=#454 id=454 data-nosnippet>454</a>        <span class="kw">let </span><span class="prelude-val">Ok</span>(kit) = silent_sos::kit(<span class="kw-2">&amp;</span><span class="self">self</span>.settings_kit(), <span class="kw-2">&amp;</span>decoy) <span class="kw">else </span>{
+<a href=#455 id=455 data-nosnippet>455</a>            <span class="kw">return</span>;
+<a href=#456 id=456 data-nosnippet>456</a>        };
+<a href=#457 id=457 data-nosnippet>457</a>        <span class="kw">let </span>ep = <span class="self">self</span>.endpoint();
+<a href=#458 id=458 data-nosnippet>458</a>        <span class="kw">let </span>courier = courier_balance(<span class="kw-2">&amp;</span>decoy, ep).ok().map(|(<span class="kw">_</span>, held)| held);
+<a href=#459 id=459 data-nosnippet>459</a>        <span class="kw">let </span>owner = xcr_sdk::account_keypair(<span class="kw-2">&amp;</span>decoy).address();
+<a href=#460 id=460 data-nosnippet>460</a>        <span class="kw">let </span>newest = fetch_vault_state(ep, <span class="kw-2">&amp;</span>owner)
+<a href=#461 id=461 data-nosnippet>461</a>            .ok()
+<a href=#462 id=462 data-nosnippet>462</a>            .and_then(|v| v.pending.iter().map(|(id, ..)| <span class="kw-2">*</span>id).max());
+<a href=#463 id=463 data-nosnippet>463</a>        <span class="kw">let </span>guardians = kit
+<a href=#464 id=464 data-nosnippet>464</a>            .guardians
+<a href=#465 id=465 data-nosnippet>465</a>            .iter()
+<a href=#466 id=466 data-nosnippet>466</a>            .map(|g| GuardianRow {
+<a href=#467 id=467 data-nosnippet>467</a>                name: g.label.clone(),
+<a href=#468 id=468 data-nosnippet>468</a>                first: g.first_ticket,
+<a href=#469 id=469 data-nosnippet>469</a>                last: g.first_ticket + u64::from(g.tickets).saturating_sub(<span class="number">1</span>),
+<a href=#470 id=470 data-nosnippet>470</a>                running_out: newest.is_some_and(|n| n + <span class="number">2 </span>&gt;= g.first_ticket + u64::from(g.tickets)),
+<a href=#471 id=471 data-nosnippet>471</a>            })
+<a href=#472 id=472 data-nosnippet>472</a>            .collect();
+<a href=#473 id=473 data-nosnippet>473</a>        <span class="kw">let </span>cost = sos_cost(kit.guardians.len());
+<a href=#474 id=474 data-nosnippet>474</a>        mutate(<span class="self">self</span>.state(), |st| {
+<a href=#475 id=475 data-nosnippet>475</a>            st.sos.open = <span class="bool-val">true</span>;
+<a href=#476 id=476 data-nosnippet>476</a>            st.sos.decoy = <span class="prelude-val">Some</span>(owner);
+<a href=#477 id=477 data-nosnippet>477</a>            st.sos.guardians = guardians;
+<a href=#478 id=478 data-nosnippet>478</a>            st.sos.min_transfer = kit.min_transfer;
+<a href=#479 id=479 data-nosnippet>479</a>            st.sos.courier = courier;
+<a href=#480 id=480 data-nosnippet>480</a>            st.sos.alarm_cost = cost;
+<a href=#481 id=481 data-nosnippet>481</a>        });
+<a href=#482 id=482 data-nosnippet>482</a>    }
+<a href=#483 id=483 data-nosnippet>483</a>}
+<a href=#484 id=484 data-nosnippet>484</a>
+<a href=#485 id=485 data-nosnippet>485</a><span class="attr">#[cfg(test)]
+<a href=#486 id=486 data-nosnippet>486</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

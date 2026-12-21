@@ -262,7 +262,7 @@
 <article class="ref-item" id="MAX_PAIRING_GRANT_BYTES">
 <h3><code>xcr_sdk::MAX_PAIRING_GRANT_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_PAIRING_GRANT_BYTES: usize</code></pre>
-<p>Maximum serialized scoped-grant payload bytes carried inside <code>PairingPayload::ScopedDeviceGrant</code>.</p>
+<p>Maximum serialized scoped-grant payload bytes carried inside <code>PairingPayload::ScopedDeviceGrant</code> (<code>u16::MAX = 65,535</code>, accommodating <code>SLH-DSA-256s</code> <code>LimitedKeyGrant::to_uri()</code> payloads ~<code>59.9 KiB</code> inside the existing <code>u16</code> length-prefixed framing).</p>
 </article>
 <article class="ref-item" id="PAIRING_REQUEST_PREFIX">
 <h3><code>xcr_sdk::PAIRING_REQUEST_PREFIX</code> <span class="chip">const</span></h3>

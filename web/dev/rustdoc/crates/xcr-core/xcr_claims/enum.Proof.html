@@ -7,7 +7,7 @@
 }</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The weakest kind of test that can prove a claim (<code>docs/TESTING.md</code> §2 to §5).</p>
 </div></details><h2 id="variants" class="variants section-header">Variants<a href="#variants" class="anchor">§</a></h2><div class="variants"><section id="variant.Unit" class="variant"><a href="#variant.Unit" class="anchor">§</a><h3 class="code-header">Unit</h3></section><div class="docblock"><p>Any test.</p>
 </div><section id="variant.Wiring" class="variant"><a href="#variant.Wiring" class="anchor">§</a><h3 class="code-header">Wiring</h3></section><div class="docblock"><p>At least one test drives the real node (<code>crates/xcr-node</code>) or the sealed consensus kernel
-it judges shares and seals with (<code>crates/xcr-net-operator</code>).</p>
+it judges shares and seals with (<code>crates/consensus/xcr-epoch-kernel</code>).</p>
 </div><section id="variant.Network" class="variant"><a href="#variant.Network" class="anchor">§</a><h3 class="code-header">Network</h3></section><div class="docblock"><p>At least one test runs a network of real nodes (<code>crates/xcr-testnet</code>).</p>
 </div><section id="variant.Attack" class="variant"><a href="#variant.Attack" class="anchor">§</a><h3 class="code-header">Attack</h3></section><div class="docblock"><p>At least one test attempts the attack (a test file whose path contains <code>attack</code>).</p>
 </div><section id="variant.Simulation" class="variant"><a href="#variant.Simulation" class="anchor">§</a><h3 class="code-header">Simulation</h3></section><div class="docblock"><p>At least one long-horizon simulation (<code>crates/xcr-sim</code>).</p>

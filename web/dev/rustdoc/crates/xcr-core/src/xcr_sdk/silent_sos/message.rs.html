@@ -71,103 +71,101 @@
 <a href=#71 id=71 data-nosnippet>71</a>/// decoy's own balance never shows them. Anyone with the decoy's seed can work it out; nothing
 <a href=#72 id=72 data-nosnippet>72</a>/// on the network connects the two accounts.
 <a href=#73 id=73 data-nosnippet>73</a></span><span class="kw">pub fn </span>sos_courier_seed(decoy_seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; [u8; <span class="number">32</span>] {
-<a href=#74 id=74 data-nosnippet>74</a>    domain_hash(<span class="string">"XCR.SOS.COURIER_SEED.V1"</span>, <span class="kw-2">&amp;</span>[decoy_seed]).<span class="number">0
-<a href=#75 id=75 data-nosnippet>75</a></span>}
+<a href=#74 id=74 data-nosnippet>74</a>    <span class="kw-2">*</span>proto::derive_sos_courier_seed(decoy_seed).as_bytes()
+<a href=#75 id=75 data-nosnippet>75</a>}
 <a href=#76 id=76 data-nosnippet>76</a>
 <a href=#77 id=77 data-nosnippet>77</a><span class="doccomment">/// The six bytes that name a vault inside a message.
 <a href=#78 id=78 data-nosnippet>78</a></span><span class="kw">pub fn </span>sos_vault_tag(owner: <span class="kw-2">&amp;</span>Address) -&gt; [u8; <span class="number">6</span>] {
-<a href=#79 id=79 data-nosnippet>79</a>    <span class="kw">let </span>h = domain_hash(<span class="string">"XCR.SOS.VAULT_TAG.V1"</span>, <span class="kw-2">&amp;</span>[owner.as_bytes()]).<span class="number">0</span>;
-<a href=#80 id=80 data-nosnippet>80</a>    h[..<span class="number">6</span>].try_into().expect(<span class="string">"6 bytes"</span>)
-<a href=#81 id=81 data-nosnippet>81</a>}
-<a href=#82 id=82 data-nosnippet>82</a>
-<a href=#83 id=83 data-nosnippet>83</a><span class="doccomment">/// One SOS: which vault, which withdrawal, when and why.
-<a href=#84 id=84 data-nosnippet>84</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-<a href=#85 id=85 data-nosnippet>85</a></span><span class="kw">pub struct </span>SosMessage {
-<a href=#86 id=86 data-nosnippet>86</a>    <span class="kw">pub </span>reason: SosReason,
-<a href=#87 id=87 data-nosnippet>87</a>    <span class="doccomment">/// [`sos_vault_tag`] of the vault's owner.
-<a href=#88 id=88 data-nosnippet>88</a>    </span><span class="kw">pub </span>vault_tag: [u8; <span class="number">6</span>],
-<a href=#89 id=89 data-nosnippet>89</a>    <span class="doccomment">/// The queued withdrawal to cancel. `0`: the sender couldn't tell which, or there is none.
-<a href=#90 id=90 data-nosnippet>90</a>    </span><span class="kw">pub </span>withdrawal_id: u64,
-<a href=#91 id=91 data-nosnippet>91</a>    <span class="doccomment">/// When it was sent (unix seconds, by the sender's clock).
-<a href=#92 id=92 data-nosnippet>92</a>    </span><span class="kw">pub </span>time_unix: u64,
-<a href=#93 id=93 data-nosnippet>93</a>    <span class="doccomment">/// Random, so that the same message is never accepted twice.
-<a href=#94 id=94 data-nosnippet>94</a>    </span><span class="kw">pub </span>nonce: [u8; <span class="number">8</span>],
-<a href=#95 id=95 data-nosnippet>95</a>}
-<a href=#96 id=96 data-nosnippet>96</a>
-<a href=#97 id=97 data-nosnippet>97</a><span class="kw">impl </span>SosMessage {
-<a href=#98 id=98 data-nosnippet>98</a>    <span class="kw">pub fn </span>new(
-<a href=#99 id=99 data-nosnippet>99</a>        reason: SosReason,
-<a href=#100 id=100 data-nosnippet>100</a>        owner: <span class="kw-2">&amp;</span>Address,
-<a href=#101 id=101 data-nosnippet>101</a>        withdrawal_id: u64,
-<a href=#102 id=102 data-nosnippet>102</a>        time_unix: u64,
-<a href=#103 id=103 data-nosnippet>103</a>        nonce: [u8; <span class="number">8</span>],
-<a href=#104 id=104 data-nosnippet>104</a>    ) -&gt; <span class="self">Self </span>{
-<a href=#105 id=105 data-nosnippet>105</a>        <span class="self">Self </span>{
-<a href=#106 id=106 data-nosnippet>106</a>            reason,
-<a href=#107 id=107 data-nosnippet>107</a>            vault_tag: sos_vault_tag(owner),
-<a href=#108 id=108 data-nosnippet>108</a>            withdrawal_id,
-<a href=#109 id=109 data-nosnippet>109</a>            time_unix,
-<a href=#110 id=110 data-nosnippet>110</a>            nonce,
-<a href=#111 id=111 data-nosnippet>111</a>        }
-<a href=#112 id=112 data-nosnippet>112</a>    }
-<a href=#113 id=113 data-nosnippet>113</a>
-<a href=#114 id=114 data-nosnippet>114</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>body(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; [u8; <span class="number">32</span>] {
-<a href=#115 id=115 data-nosnippet>115</a>        <span class="kw">let </span><span class="kw-2">mut </span>b = [<span class="number">0u8</span>; <span class="number">32</span>];
-<a href=#116 id=116 data-nosnippet>116</a>        b[<span class="number">0</span>] = MESSAGE_VERSION;
-<a href=#117 id=117 data-nosnippet>117</a>        b[<span class="number">1</span>] = <span class="self">self</span>.reason <span class="kw">as </span>u8;
-<a href=#118 id=118 data-nosnippet>118</a>        b[<span class="number">2</span>..<span class="number">8</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.vault_tag);
-<a href=#119 id=119 data-nosnippet>119</a>        b[<span class="number">8</span>..<span class="number">16</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.withdrawal_id.to_le_bytes());
-<a href=#120 id=120 data-nosnippet>120</a>        b[<span class="number">16</span>..<span class="number">24</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.time_unix.to_le_bytes());
-<a href=#121 id=121 data-nosnippet>121</a>        b[<span class="number">24</span>..<span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.nonce);
-<a href=#122 id=122 data-nosnippet>122</a>        b
-<a href=#123 id=123 data-nosnippet>123</a>    }
-<a href=#124 id=124 data-nosnippet>124</a>
-<a href=#125 id=125 data-nosnippet>125</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>mac(key: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], body: <span class="kw-2">&amp;</span>[u8]) -&gt; [u8; <span class="number">16</span>] {
-<a href=#126 id=126 data-nosnippet>126</a>        <span class="kw">let </span>h = domain_hash(<span class="string">"XCR.SOS.MESSAGE_MAC.V1"</span>, <span class="kw-2">&amp;</span>[key, body]).<span class="number">0</span>;
-<a href=#127 id=127 data-nosnippet>127</a>        h[..<span class="number">16</span>].try_into().expect(<span class="string">"16 bytes"</span>)
-<a href=#128 id=128 data-nosnippet>128</a>    }
-<a href=#129 id=129 data-nosnippet>129</a>
-<a href=#130 id=130 data-nosnippet>130</a>    <span class="doccomment">/// The message as a payment note: always [`SOS_MEMO_CHARS`] characters, authenticated with
-<a href=#131 id=131 data-nosnippet>131</a>    /// the secret `key` the owner shares with this one guardian.
-<a href=#132 id=132 data-nosnippet>132</a>    </span><span class="kw">pub fn </span>to_memo(<span class="kw-2">&amp;</span><span class="self">self</span>, key: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; String {
-<a href=#133 id=133 data-nosnippet>133</a>        <span class="kw">let </span><span class="kw-2">mut </span>raw = [<span class="number">0u8</span>; SOS_MESSAGE_BYTES];
-<a href=#134 id=134 data-nosnippet>134</a>        <span class="kw">let </span>body = <span class="self">self</span>.body();
-<a href=#135 id=135 data-nosnippet>135</a>        raw[..<span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span>body);
-<a href=#136 id=136 data-nosnippet>136</a>        raw[<span class="number">32</span>..].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">Self</span>::mac(key, <span class="kw-2">&amp;</span>body));
-<a href=#137 id=137 data-nosnippet>137</a>        <span class="kw">let </span>memo = b64url_encode(<span class="kw-2">&amp;</span>raw);
-<a href=#138 id=138 data-nosnippet>138</a>        <span class="macro">debug_assert_eq!</span>(memo.len(), SOS_MEMO_CHARS);
-<a href=#139 id=139 data-nosnippet>139</a>        memo
-<a href=#140 id=140 data-nosnippet>140</a>    }
-<a href=#141 id=141 data-nosnippet>141</a>
-<a href=#142 id=142 data-nosnippet>142</a>    <span class="doccomment">/// Reads a note as an SOS authenticated with `key`. `None` if it isn't one, was changed, or
-<a href=#143 id=143 data-nosnippet>143</a>    /// was made with another key.
-<a href=#144 id=144 data-nosnippet>144</a>    </span><span class="kw">pub fn </span>from_memo(memo: <span class="kw-2">&amp;</span>str, key: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#145 id=145 data-nosnippet>145</a>        <span class="kw">let </span>raw = sos_memo_bytes(memo)<span class="question-mark">?</span>;
-<a href=#146 id=146 data-nosnippet>146</a>        <span class="kw">let </span>(body, mac) = raw.split_at(<span class="number">32</span>);
-<a href=#147 id=147 data-nosnippet>147</a>        <span class="kw">if </span>!ct_eq_slice(mac, <span class="kw-2">&amp;</span><span class="self">Self</span>::mac(key, body)) {
-<a href=#148 id=148 data-nosnippet>148</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#149 id=149 data-nosnippet>149</a>        }
-<a href=#150 id=150 data-nosnippet>150</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{
-<a href=#151 id=151 data-nosnippet>151</a>            reason: SosReason::from_u8(body[<span class="number">1</span>])<span class="question-mark">?</span>,
-<a href=#152 id=152 data-nosnippet>152</a>            vault_tag: body[<span class="number">2</span>..<span class="number">8</span>].try_into().ok()<span class="question-mark">?</span>,
-<a href=#153 id=153 data-nosnippet>153</a>            withdrawal_id: u64::from_le_bytes(body[<span class="number">8</span>..<span class="number">16</span>].try_into().ok()<span class="question-mark">?</span>),
-<a href=#154 id=154 data-nosnippet>154</a>            time_unix: u64::from_le_bytes(body[<span class="number">16</span>..<span class="number">24</span>].try_into().ok()<span class="question-mark">?</span>),
-<a href=#155 id=155 data-nosnippet>155</a>            nonce: body[<span class="number">24</span>..<span class="number">32</span>].try_into().ok()<span class="question-mark">?</span>,
-<a href=#156 id=156 data-nosnippet>156</a>        })
-<a href=#157 id=157 data-nosnippet>157</a>    }
-<a href=#158 id=158 data-nosnippet>158</a>}
-<a href=#159 id=159 data-nosnippet>159</a>
-<a href=#160 id=160 data-nosnippet>160</a><span class="doccomment">/// The 48 bytes of a note that has an SOS message's shape, whoever made it.
-<a href=#161 id=161 data-nosnippet>161</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>sos_memo_bytes(memo: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;[u8; SOS_MESSAGE_BYTES]&gt; {
-<a href=#162 id=162 data-nosnippet>162</a>    <span class="kw">if </span>memo.len() != SOS_MEMO_CHARS {
-<a href=#163 id=163 data-nosnippet>163</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#164 id=164 data-nosnippet>164</a>    }
-<a href=#165 id=165 data-nosnippet>165</a>    <span class="kw">let </span>raw: [u8; SOS_MESSAGE_BYTES] = b64url_decode(memo)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>;
-<a href=#166 id=166 data-nosnippet>166</a>    (raw[<span class="number">0</span>] == MESSAGE_VERSION &amp;&amp; SosReason::from_u8(raw[<span class="number">1</span>]).is_some()).then_some(raw)
-<a href=#167 id=167 data-nosnippet>167</a>}
-<a href=#168 id=168 data-nosnippet>168</a>
-<a href=#169 id=169 data-nosnippet>169</a><span class="doccomment">/// `true` if a note has the shape of an SOS message. Says nothing about who made it.
-<a href=#170 id=170 data-nosnippet>170</a></span><span class="kw">pub fn </span>looks_like_sos_memo(memo: <span class="kw-2">&amp;</span>str) -&gt; bool {
-<a href=#171 id=171 data-nosnippet>171</a>    sos_memo_bytes(memo).is_some()
-<a href=#172 id=172 data-nosnippet>172</a>}
+<a href=#79 id=79 data-nosnippet>79</a>    proto::sos_vault_tag(owner)
+<a href=#80 id=80 data-nosnippet>80</a>}
+<a href=#81 id=81 data-nosnippet>81</a>
+<a href=#82 id=82 data-nosnippet>82</a><span class="doccomment">/// One SOS: which vault, which withdrawal, when and why.
+<a href=#83 id=83 data-nosnippet>83</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+<a href=#84 id=84 data-nosnippet>84</a></span><span class="kw">pub struct </span>SosMessage {
+<a href=#85 id=85 data-nosnippet>85</a>    <span class="kw">pub </span>reason: SosReason,
+<a href=#86 id=86 data-nosnippet>86</a>    <span class="doccomment">/// [`sos_vault_tag`] of the vault's owner.
+<a href=#87 id=87 data-nosnippet>87</a>    </span><span class="kw">pub </span>vault_tag: [u8; <span class="number">6</span>],
+<a href=#88 id=88 data-nosnippet>88</a>    <span class="doccomment">/// The queued withdrawal to cancel. `0`: the sender couldn't tell which, or there is none.
+<a href=#89 id=89 data-nosnippet>89</a>    </span><span class="kw">pub </span>withdrawal_id: u64,
+<a href=#90 id=90 data-nosnippet>90</a>    <span class="doccomment">/// When it was sent (unix seconds, by the sender's clock).
+<a href=#91 id=91 data-nosnippet>91</a>    </span><span class="kw">pub </span>time_unix: u64,
+<a href=#92 id=92 data-nosnippet>92</a>    <span class="doccomment">/// Random, so that the same message is never accepted twice.
+<a href=#93 id=93 data-nosnippet>93</a>    </span><span class="kw">pub </span>nonce: [u8; <span class="number">8</span>],
+<a href=#94 id=94 data-nosnippet>94</a>}
+<a href=#95 id=95 data-nosnippet>95</a>
+<a href=#96 id=96 data-nosnippet>96</a><span class="kw">impl </span>SosMessage {
+<a href=#97 id=97 data-nosnippet>97</a>    <span class="kw">pub fn </span>new(
+<a href=#98 id=98 data-nosnippet>98</a>        reason: SosReason,
+<a href=#99 id=99 data-nosnippet>99</a>        owner: <span class="kw-2">&amp;</span>Address,
+<a href=#100 id=100 data-nosnippet>100</a>        withdrawal_id: u64,
+<a href=#101 id=101 data-nosnippet>101</a>        time_unix: u64,
+<a href=#102 id=102 data-nosnippet>102</a>        nonce: [u8; <span class="number">8</span>],
+<a href=#103 id=103 data-nosnippet>103</a>    ) -&gt; <span class="self">Self </span>{
+<a href=#104 id=104 data-nosnippet>104</a>        <span class="self">Self </span>{
+<a href=#105 id=105 data-nosnippet>105</a>            reason,
+<a href=#106 id=106 data-nosnippet>106</a>            vault_tag: sos_vault_tag(owner),
+<a href=#107 id=107 data-nosnippet>107</a>            withdrawal_id,
+<a href=#108 id=108 data-nosnippet>108</a>            time_unix,
+<a href=#109 id=109 data-nosnippet>109</a>            nonce,
+<a href=#110 id=110 data-nosnippet>110</a>        }
+<a href=#111 id=111 data-nosnippet>111</a>    }
+<a href=#112 id=112 data-nosnippet>112</a>
+<a href=#113 id=113 data-nosnippet>113</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>body(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; [u8; <span class="number">32</span>] {
+<a href=#114 id=114 data-nosnippet>114</a>        <span class="kw">let </span><span class="kw-2">mut </span>b = [<span class="number">0u8</span>; <span class="number">32</span>];
+<a href=#115 id=115 data-nosnippet>115</a>        b[<span class="number">0</span>] = MESSAGE_VERSION;
+<a href=#116 id=116 data-nosnippet>116</a>        b[<span class="number">1</span>] = <span class="self">self</span>.reason <span class="kw">as </span>u8;
+<a href=#117 id=117 data-nosnippet>117</a>        b[<span class="number">2</span>..<span class="number">8</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.vault_tag);
+<a href=#118 id=118 data-nosnippet>118</a>        b[<span class="number">8</span>..<span class="number">16</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.withdrawal_id.to_le_bytes());
+<a href=#119 id=119 data-nosnippet>119</a>        b[<span class="number">16</span>..<span class="number">24</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.time_unix.to_le_bytes());
+<a href=#120 id=120 data-nosnippet>120</a>        b[<span class="number">24</span>..<span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.nonce);
+<a href=#121 id=121 data-nosnippet>121</a>        b
+<a href=#122 id=122 data-nosnippet>122</a>    }
+<a href=#123 id=123 data-nosnippet>123</a>
+<a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>mac(key: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], body: <span class="kw-2">&amp;</span>[u8]) -&gt; [u8; <span class="number">16</span>] {
+<a href=#125 id=125 data-nosnippet>125</a>        proto::sos_message_mac(key, body)
+<a href=#126 id=126 data-nosnippet>126</a>    }
+<a href=#127 id=127 data-nosnippet>127</a>
+<a href=#128 id=128 data-nosnippet>128</a>    <span class="doccomment">/// The message as a payment note: always [`SOS_MEMO_CHARS`] characters, authenticated with
+<a href=#129 id=129 data-nosnippet>129</a>    /// the secret `key` the owner shares with this one guardian.
+<a href=#130 id=130 data-nosnippet>130</a>    </span><span class="kw">pub fn </span>to_memo(<span class="kw-2">&amp;</span><span class="self">self</span>, key: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; String {
+<a href=#131 id=131 data-nosnippet>131</a>        <span class="kw">let </span><span class="kw-2">mut </span>raw = [<span class="number">0u8</span>; SOS_MESSAGE_BYTES];
+<a href=#132 id=132 data-nosnippet>132</a>        <span class="kw">let </span>body = <span class="self">self</span>.body();
+<a href=#133 id=133 data-nosnippet>133</a>        raw[..<span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span>body);
+<a href=#134 id=134 data-nosnippet>134</a>        raw[<span class="number">32</span>..].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">Self</span>::mac(key, <span class="kw-2">&amp;</span>body));
+<a href=#135 id=135 data-nosnippet>135</a>        <span class="kw">let </span>memo = b64url_encode(<span class="kw-2">&amp;</span>raw);
+<a href=#136 id=136 data-nosnippet>136</a>        <span class="macro">debug_assert_eq!</span>(memo.len(), SOS_MEMO_CHARS);
+<a href=#137 id=137 data-nosnippet>137</a>        memo
+<a href=#138 id=138 data-nosnippet>138</a>    }
+<a href=#139 id=139 data-nosnippet>139</a>
+<a href=#140 id=140 data-nosnippet>140</a>    <span class="doccomment">/// Reads a note as an SOS authenticated with `key`. `None` if it isn't one, was changed, or
+<a href=#141 id=141 data-nosnippet>141</a>    /// was made with another key.
+<a href=#142 id=142 data-nosnippet>142</a>    </span><span class="kw">pub fn </span>from_memo(memo: <span class="kw-2">&amp;</span>str, key: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#143 id=143 data-nosnippet>143</a>        <span class="kw">let </span>raw = sos_memo_bytes(memo)<span class="question-mark">?</span>;
+<a href=#144 id=144 data-nosnippet>144</a>        <span class="kw">let </span>(body, mac) = raw.split_at(<span class="number">32</span>);
+<a href=#145 id=145 data-nosnippet>145</a>        <span class="kw">if </span>!ct_eq_slice(mac, <span class="kw-2">&amp;</span><span class="self">Self</span>::mac(key, body)) {
+<a href=#146 id=146 data-nosnippet>146</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#147 id=147 data-nosnippet>147</a>        }
+<a href=#148 id=148 data-nosnippet>148</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{
+<a href=#149 id=149 data-nosnippet>149</a>            reason: SosReason::from_u8(body[<span class="number">1</span>])<span class="question-mark">?</span>,
+<a href=#150 id=150 data-nosnippet>150</a>            vault_tag: body[<span class="number">2</span>..<span class="number">8</span>].try_into().ok()<span class="question-mark">?</span>,
+<a href=#151 id=151 data-nosnippet>151</a>            withdrawal_id: u64::from_le_bytes(body[<span class="number">8</span>..<span class="number">16</span>].try_into().ok()<span class="question-mark">?</span>),
+<a href=#152 id=152 data-nosnippet>152</a>            time_unix: u64::from_le_bytes(body[<span class="number">16</span>..<span class="number">24</span>].try_into().ok()<span class="question-mark">?</span>),
+<a href=#153 id=153 data-nosnippet>153</a>            nonce: body[<span class="number">24</span>..<span class="number">32</span>].try_into().ok()<span class="question-mark">?</span>,
+<a href=#154 id=154 data-nosnippet>154</a>        })
+<a href=#155 id=155 data-nosnippet>155</a>    }
+<a href=#156 id=156 data-nosnippet>156</a>}
+<a href=#157 id=157 data-nosnippet>157</a>
+<a href=#158 id=158 data-nosnippet>158</a><span class="doccomment">/// The 48 bytes of a note that has an SOS message's shape, whoever made it.
+<a href=#159 id=159 data-nosnippet>159</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>sos_memo_bytes(memo: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;[u8; SOS_MESSAGE_BYTES]&gt; {
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">if </span>memo.len() != SOS_MEMO_CHARS {
+<a href=#161 id=161 data-nosnippet>161</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#162 id=162 data-nosnippet>162</a>    }
+<a href=#163 id=163 data-nosnippet>163</a>    <span class="kw">let </span>raw: [u8; SOS_MESSAGE_BYTES] = b64url_decode(memo)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>;
+<a href=#164 id=164 data-nosnippet>164</a>    (raw[<span class="number">0</span>] == MESSAGE_VERSION &amp;&amp; SosReason::from_u8(raw[<span class="number">1</span>]).is_some()).then_some(raw)
+<a href=#165 id=165 data-nosnippet>165</a>}
+<a href=#166 id=166 data-nosnippet>166</a>
+<a href=#167 id=167 data-nosnippet>167</a><span class="doccomment">/// `true` if a note has the shape of an SOS message. Says nothing about who made it.
+<a href=#168 id=168 data-nosnippet>168</a></span><span class="kw">pub fn </span>looks_like_sos_memo(memo: <span class="kw-2">&amp;</span>str) -&gt; bool {
+<a href=#169 id=169 data-nosnippet>169</a>    sos_memo_bytes(memo).is_some()
+<a href=#170 id=170 data-nosnippet>170</a>}
 </code></pre></div></section></main></body></html>

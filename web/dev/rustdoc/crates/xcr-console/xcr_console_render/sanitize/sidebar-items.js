@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["is_unsafe_terminal_char","sanitize_terminal_multiline","sanitize_terminal_preserve_spaces","sanitize_terminal_text"]};

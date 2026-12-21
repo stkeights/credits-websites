@@ -59,7 +59,7 @@
 <a href=#59 id=59 data-nosnippet>59</a>    <span class="kw">let </span>member = |address, name: <span class="kw-2">&amp;</span>str, net_xcr: i128| MemberRow {
 <a href=#60 id=60 data-nosnippet>60</a>        address,
 <a href=#61 id=61 data-nosnippet>61</a>        name: name.into(),
-<a href=#62 id=62 data-nosnippet>62</a>        net_bits: net_xcr * i128::from(xcr_primitives::BITS_PER_CREDIT),
+<a href=#62 id=62 data-nosnippet>62</a>        net_bits: net_xcr * (xcr_primitives::BITS_PER_CREDIT <span class="kw">as </span>i128),
 <a href=#63 id=63 data-nosnippet>63</a>        me: address == me,
 <a href=#64 id=64 data-nosnippet>64</a>    };
 <a href=#65 id=65 data-nosnippet>65</a>    <span class="kw">let </span>lisbon = TabCard {
@@ -71,7 +71,7 @@
 <a href=#71 id=71 data-nosnippet>71</a>            member(jon, <span class="string">"Jon"</span>, -<span class="number">10</span>),
 <a href=#72 id=72 data-nosnippet>72</a>        ],
 <a href=#73 id=73 data-nosnippet>73</a>        counted: <span class="number">2</span>,
-<a href=#74 id=74 data-nosnippet>74</a>        my_net_bits: -<span class="number">50 </span>* i128::from(xcr_primitives::BITS_PER_CREDIT),
+<a href=#74 id=74 data-nosnippet>74</a>        my_net_bits: -<span class="number">50 </span>* (xcr_primitives::BITS_PER_CREDIT <span class="kw">as </span>i128),
 <a href=#75 id=75 data-nosnippet>75</a>        plan: <span class="macro">vec!</span>[
 <a href=#76 id=76 data-nosnippet>76</a>            PlanRow {
 <a href=#77 id=77 data-nosnippet>77</a>                from: <span class="string">"Sam"</span>.into(),

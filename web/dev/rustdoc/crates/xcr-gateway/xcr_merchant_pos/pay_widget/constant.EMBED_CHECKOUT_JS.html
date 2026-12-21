@@ -20,8 +20,8 @@
 
   function formatXcr(bits) {
     const b = BigInt(bits);
-    const frac = String(b % 1000000n).padStart(6, &#39;0&#39;).replace(/0+$/, &#39;&#39;);
-    return (b / 1000000n).toString() + (frac ? &#39;.&#39; + frac.padEnd(2, &#39;0&#39;) : &#39;.00&#39;);
+    const frac = String(b % 1000000000000n).padStart(12, &#39;0&#39;).replace(/0+$/, &#39;&#39;);
+    return (b / 1000000000000n).toString() + (frac ? &#39;.&#39; + frac.padEnd(2, &#39;0&#39;) : &#39;.00&#39;);
   }
 
   function mountButton(el) {

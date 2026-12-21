@@ -335,9 +335,9 @@
 <a href=#335 id=335 data-nosnippet>335</a>            amount_str,
 <a href=#336 id=336 data-nosnippet>336</a>            memo,
 <a href=#337 id=337 data-nosnippet>337</a>        } =&gt; {
-<a href=#338 id=338 data-nosnippet>338</a>            <span class="kw">let </span>amount = <span class="kw">match </span><span class="kw-2">&amp;</span>token {
-<a href=#339 id=339 data-nosnippet>339</a>                <span class="prelude-val">None </span>=&gt; xcr_amount(<span class="kw-2">&amp;</span>amount_str).map(|a| a.bits()),
-<a href=#340 id=340 data-nosnippet>340</a>                <span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; units(<span class="kw-2">&amp;</span>amount_str),
+<a href=#338 id=338 data-nosnippet>338</a>            <span class="kw">let </span>amount: <span class="prelude-ty">Result</span>&lt;u128, String&gt; = <span class="kw">match </span><span class="kw-2">&amp;</span>token {
+<a href=#339 id=339 data-nosnippet>339</a>                <span class="prelude-val">None </span>=&gt; xcr_amount(<span class="kw-2">&amp;</span>amount_str).map(Amount::bits),
+<a href=#340 id=340 data-nosnippet>340</a>                <span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; units(<span class="kw-2">&amp;</span>amount_str).map(u128::from),
 <a href=#341 id=341 data-nosnippet>341</a>            };
 <a href=#342 id=342 data-nosnippet>342</a>            <span class="kw">let </span>amount = <span class="kw">match </span>amount {
 <a href=#343 id=343 data-nosnippet>343</a>                <span class="prelude-val">Ok</span>(a) =&gt; a,
@@ -461,24 +461,27 @@
 <a href=#461 id=461 data-nosnippet>461</a>    </span><span class="kw">fn </span>form_values_are_checked_before_anything_is_signed() {
 <a href=#462 id=462 data-nosnippet>462</a>        <span class="macro">assert!</span>(xcr_amount(<span class="string">"0"</span>).is_err());
 <a href=#463 id=463 data-nosnippet>463</a>        <span class="macro">assert!</span>(xcr_amount(<span class="string">"abc"</span>).is_err());
-<a href=#464 id=464 data-nosnippet>464</a>        <span class="macro">assert_eq!</span>(xcr_amount(<span class="string">" 2.5 "</span>).unwrap(), Amount::from_bits(<span class="number">2_500_000</span>));
-<a href=#465 id=465 data-nosnippet>465</a>        <span class="macro">assert_eq!</span>(units(<span class="string">"1,000"</span>).unwrap(), <span class="number">1_000</span>);
-<a href=#466 id=466 data-nosnippet>466</a>        <span class="macro">assert!</span>(units(<span class="string">"0"</span>).is_err());
-<a href=#467 id=467 data-nosnippet>467</a>        <span class="macro">assert!</span>(days_from_now(<span class="number">0</span>).is_err());
-<a href=#468 id=468 data-nosnippet>468</a>        <span class="macro">assert!</span>(days_from_now(MAX_DAYS + <span class="number">1</span>).is_err());
-<a href=#469 id=469 data-nosnippet>469</a>        <span class="macro">assert!</span>(days_from_now(<span class="number">7</span>).unwrap() &gt; now());
-<a href=#470 id=470 data-nosnippet>470</a>    }
-<a href=#471 id=471 data-nosnippet>471</a>
-<a href=#472 id=472 data-nosnippet>472</a>    <span class="attr">#[test]
-<a href=#473 id=473 data-nosnippet>473</a>    </span><span class="kw">fn </span>the_desktop_networks_map_to_their_rules() {
-<a href=#474 id=474 data-nosnippet>474</a>        <span class="macro">assert!</span>(!polls_allowed(
-<a href=#475 id=475 data-nosnippet>475</a>            network_profile(ActiveNetworkMode::MainnetLiveOrStandby),
-<a href=#476 id=476 data-nosnippet>476</a>            <span class="number">0
-<a href=#477 id=477 data-nosnippet>477</a>        </span>));
-<a href=#478 id=478 data-nosnippet>478</a>        <span class="macro">assert!</span>(polls_allowed(
-<a href=#479 id=479 data-nosnippet>479</a>            network_profile(ActiveNetworkMode::PracticeTestnet),
-<a href=#480 id=480 data-nosnippet>480</a>            <span class="number">0
-<a href=#481 id=481 data-nosnippet>481</a>        </span>));
-<a href=#482 id=482 data-nosnippet>482</a>    }
-<a href=#483 id=483 data-nosnippet>483</a>}
+<a href=#464 id=464 data-nosnippet>464</a>        <span class="macro">assert_eq!</span>(
+<a href=#465 id=465 data-nosnippet>465</a>            xcr_amount(<span class="string">" 2.5 "</span>).unwrap(),
+<a href=#466 id=466 data-nosnippet>466</a>            Amount::from_chips(<span class="number">250</span>).unwrap()
+<a href=#467 id=467 data-nosnippet>467</a>        );
+<a href=#468 id=468 data-nosnippet>468</a>        <span class="macro">assert_eq!</span>(units(<span class="string">"1,000"</span>).unwrap(), <span class="number">1_000</span>);
+<a href=#469 id=469 data-nosnippet>469</a>        <span class="macro">assert!</span>(units(<span class="string">"0"</span>).is_err());
+<a href=#470 id=470 data-nosnippet>470</a>        <span class="macro">assert!</span>(days_from_now(<span class="number">0</span>).is_err());
+<a href=#471 id=471 data-nosnippet>471</a>        <span class="macro">assert!</span>(days_from_now(MAX_DAYS + <span class="number">1</span>).is_err());
+<a href=#472 id=472 data-nosnippet>472</a>        <span class="macro">assert!</span>(days_from_now(<span class="number">7</span>).unwrap() &gt; now());
+<a href=#473 id=473 data-nosnippet>473</a>    }
+<a href=#474 id=474 data-nosnippet>474</a>
+<a href=#475 id=475 data-nosnippet>475</a>    <span class="attr">#[test]
+<a href=#476 id=476 data-nosnippet>476</a>    </span><span class="kw">fn </span>the_desktop_networks_map_to_their_rules() {
+<a href=#477 id=477 data-nosnippet>477</a>        <span class="macro">assert!</span>(!polls_allowed(
+<a href=#478 id=478 data-nosnippet>478</a>            network_profile(ActiveNetworkMode::MainnetLiveOrStandby),
+<a href=#479 id=479 data-nosnippet>479</a>            <span class="number">0
+<a href=#480 id=480 data-nosnippet>480</a>        </span>));
+<a href=#481 id=481 data-nosnippet>481</a>        <span class="macro">assert!</span>(polls_allowed(
+<a href=#482 id=482 data-nosnippet>482</a>            network_profile(ActiveNetworkMode::PracticeTestnet),
+<a href=#483 id=483 data-nosnippet>483</a>            <span class="number">0
+<a href=#484 id=484 data-nosnippet>484</a>        </span>));
+<a href=#485 id=485 data-nosnippet>485</a>    }
+<a href=#486 id=486 data-nosnippet>486</a>}
 </code></pre></div></section></main></body></html>

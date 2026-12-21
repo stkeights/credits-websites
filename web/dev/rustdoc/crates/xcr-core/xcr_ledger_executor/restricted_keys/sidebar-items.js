@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["execute_restricted_keys_rpc_at","is_restricted_key_request"]};
+window.SIDEBAR_ITEMS = {"fn":["agent_quota_spend_digest","execute_agent_quota_spend","execute_agent_quota_spend_tracked","execute_restricted_keys_rpc_at","is_restricted_key_request"]};

@@ -82,7 +82,7 @@
 <a href=#82 id=82 data-nosnippet>82</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Pick someone besides you"</span>.into());
 <a href=#83 id=83 data-nosnippet>83</a>        }
 <a href=#84 id=84 data-nosnippet>84</a>        <span class="comment">// Core gives everyone at least one bit.
-<a href=#85 id=85 data-nosnippet>85</a>        </span><span class="kw">if </span>amount.bits() &lt; who.len() <span class="kw">as </span>u64 {
+<a href=#85 id=85 data-nosnippet>85</a>        </span><span class="kw">if </span>amount.bits() &lt; who.len() <span class="kw">as </span>u128 {
 <a href=#86 id=86 data-nosnippet>86</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Too small to split"</span>.into());
 <a href=#87 id=87 data-nosnippet>87</a>        }
 <a href=#88 id=88 data-nosnippet>88</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>((amount, SplitChoice::Even(who)));
@@ -177,7 +177,7 @@
 <a href=#177 id=177 data-nosnippet>177</a>    }
 <a href=#178 id=178 data-nosnippet>178</a>    <span class="kw">let </span>chosen = choose(f, tab);
 <a href=#179 id=179 data-nosnippet>179</a>    <span class="kw">if let </span><span class="prelude-val">Ok</span>((amount, SplitChoice::Even(who))) = <span class="kw-2">&amp;</span>chosen {
-<a href=#180 id=180 data-nosnippet>180</a>        <span class="kw">let </span>each = Amount::from_bits(amount.bits() / who.len().max(<span class="number">1</span>) <span class="kw">as </span>u64);
+<a href=#180 id=180 data-nosnippet>180</a>        <span class="kw">let </span>each = Amount::from_bits(amount.bits() / who.len().max(<span class="number">1</span>) <span class="kw">as </span>u128);
 <a href=#181 id=181 data-nosnippet>181</a>        widgets::note(ui, pal, <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"About {} each."</span>, snap.show(each)));
 <a href=#182 id=182 data-nosnippet>182</a>    }
 <a href=#183 id=183 data-nosnippet>183</a>    <span class="kw">let </span>missing = chosen.as_ref().err().map(String::as_str);
@@ -293,7 +293,7 @@
 <a href=#293 id=293 data-nosnippet>293</a>        f.left_out.insert(t.members[<span class="number">2</span>].address);
 <a href=#294 id=294 data-nosnippet>294</a>        <span class="macro">assert_eq!</span>(choose(<span class="kw-2">&amp;</span>f, <span class="kw-2">&amp;</span>t).unwrap_err(), <span class="string">"Pick someone besides you"</span>);
 <a href=#295 id=295 data-nosnippet>295</a>        <span class="macro">assert_eq!</span>(
-<a href=#296 id=296 data-nosnippet>296</a>            choose(<span class="kw-2">&amp;</span>form(<span class="string">"0.000002"</span>), <span class="kw-2">&amp;</span>t).unwrap_err(),
+<a href=#296 id=296 data-nosnippet>296</a>            choose(<span class="kw-2">&amp;</span>form(<span class="string">"0.000000000002"</span>), <span class="kw-2">&amp;</span>t).unwrap_err(),
 <a href=#297 id=297 data-nosnippet>297</a>            <span class="string">"Too small to split"
 <a href=#298 id=298 data-nosnippet>298</a>        </span>);
 <a href=#299 id=299 data-nosnippet>299</a>        <span class="kw">let </span><span class="kw-2">mut </span>f = form(<span class="string">"1"</span>);

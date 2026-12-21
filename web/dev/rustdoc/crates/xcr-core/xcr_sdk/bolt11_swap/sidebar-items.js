@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["bech32_decode","bech32_encode","build_bitcoin_p2wsh_htlc","convert_bits"],"struct":["Bolt11Invoice"]};
+window.SIDEBAR_ITEMS = {"fn":["bech32_decode","bech32_encode","build_bitcoin_p2wsh_htlc","convert_bits","is_valid_secp256k1_compressed_pubkey"],"struct":["Bolt11Invoice"]};

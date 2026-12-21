@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["MAX_ACTIVE_SWAP_OFFERS","MAX_SWAP_OFFERS_PER_RESPONSE"],"fn":["accept","cancel","create","list","list_at","list_board","post","swap_accept_digest","swap_cancel_digest","swap_htlc_escrow_id"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_ACTIVE_SWAP_OFFERS","MAX_SWAP_OFFERS_PER_RESPONSE"],"fn":["accept","accept_rpc","cancel","cancel_rpc","create","list","list_at","list_board","post","swap_accept_digest","swap_cancel_digest","swap_htlc_escrow_id","swap_offer_expired_sweep_tx_id","sweep_expired_swap_offers"]};

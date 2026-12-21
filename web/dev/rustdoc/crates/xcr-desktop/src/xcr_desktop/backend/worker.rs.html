@@ -147,98 +147,105 @@
 <a href=#147 id=147 data-nosnippet>147</a>        <span class="self">self</span>.ctx.data_dir()
 <a href=#148 id=148 data-nosnippet>148</a>    }
 <a href=#149 id=149 data-nosnippet>149</a>
-<a href=#150 id=150 data-nosnippet>150</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>endpoint(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; SocketAddr {
-<a href=#151 id=151 data-nosnippet>151</a>        <span class="self">self</span>.ctx.wallet_rpc_endpoint(<span class="self">self</span>.mode())
-<a href=#152 id=152 data-nosnippet>152</a>    }
-<a href=#153 id=153 data-nosnippet>153</a>
-<a href=#154 id=154 data-nosnippet>154</a>    <span class="doccomment">/// An amount as the screen shows it, dots while figures are hidden.
-<a href=#155 id=155 data-nosnippet>155</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>show(<span class="kw-2">&amp;</span><span class="self">self</span>, a: Amount) -&gt; String {
-<a href=#156 id=156 data-nosnippet>156</a>        read_state(<span class="self">self</span>.ctx.state).display_amount(a)
-<a href=#157 id=157 data-nosnippet>157</a>    }
-<a href=#158 id=158 data-nosnippet>158</a>
-<a href=#159 id=159 data-nosnippet>159</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>ok(<span class="kw-2">&amp;</span><span class="self">self</span>, msg: <span class="kw">impl </span>Into&lt;String&gt;) {
-<a href=#160 id=160 data-nosnippet>160</a>        <span class="kw">let </span>msg = msg.into();
-<a href=#161 id=161 data-nosnippet>161</a>        mutate_state(<span class="self">self</span>.ctx.state, |st| set_toast(st, msg, <span class="bool-val">true</span>));
-<a href=#162 id=162 data-nosnippet>162</a>    }
-<a href=#163 id=163 data-nosnippet>163</a>
-<a href=#164 id=164 data-nosnippet>164</a>    <span class="doccomment">/// [`Self::ok`], with the toast offering to undo it ([`super::Undo`]).
-<a href=#165 id=165 data-nosnippet>165</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>ok_with_undo(<span class="kw-2">&amp;</span><span class="self">self</span>, msg: <span class="kw">impl </span>Into&lt;String&gt;, undo: <span class="kw">super</span>::Undo) {
+<a href=#150 id=150 data-nosnippet>150</a>    <span class="doccomment">/// Scoped wallet anchor path for handle TOFU pinning (`&lt;wallet&gt;.handlepins`) and rotated
+<a href=#151 id=151 data-nosnippet>151</a>    /// account bindings.
+<a href=#152 id=152 data-nosnippet>152</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>handle_pin_wallet_path(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; PathBuf {
+<a href=#153 id=153 data-nosnippet>153</a>        <span class="self">self</span>.ctx.handle_pin_wallet_path()
+<a href=#154 id=154 data-nosnippet>154</a>    }
+<a href=#155 id=155 data-nosnippet>155</a>
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>endpoint(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; SocketAddr {
+<a href=#157 id=157 data-nosnippet>157</a>        <span class="self">self</span>.ctx.wallet_rpc_endpoint(<span class="self">self</span>.mode())
+<a href=#158 id=158 data-nosnippet>158</a>    }
+<a href=#159 id=159 data-nosnippet>159</a>
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="doccomment">/// An amount as the screen shows it, dots while figures are hidden.
+<a href=#161 id=161 data-nosnippet>161</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>show(<span class="kw-2">&amp;</span><span class="self">self</span>, a: Amount) -&gt; String {
+<a href=#162 id=162 data-nosnippet>162</a>        read_state(<span class="self">self</span>.ctx.state).display_amount(a)
+<a href=#163 id=163 data-nosnippet>163</a>    }
+<a href=#164 id=164 data-nosnippet>164</a>
+<a href=#165 id=165 data-nosnippet>165</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>ok(<span class="kw-2">&amp;</span><span class="self">self</span>, msg: <span class="kw">impl </span>Into&lt;String&gt;) {
 <a href=#166 id=166 data-nosnippet>166</a>        <span class="kw">let </span>msg = msg.into();
-<a href=#167 id=167 data-nosnippet>167</a>        mutate_state(<span class="self">self</span>.ctx.state, |st| {
-<a href=#168 id=168 data-nosnippet>168</a>            <span class="kw">super</span>::snapshot::set_toast_with_undo(st, msg, undo);
-<a href=#169 id=169 data-nosnippet>169</a>        });
-<a href=#170 id=170 data-nosnippet>170</a>    }
-<a href=#171 id=171 data-nosnippet>171</a>
-<a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>fail(<span class="kw-2">&amp;</span><span class="self">self</span>, msg: <span class="kw">impl </span>Into&lt;String&gt;) {
-<a href=#173 id=173 data-nosnippet>173</a>        <span class="kw">let </span>msg = msg.into();
-<a href=#174 id=174 data-nosnippet>174</a>        <span class="comment">// Core's refusal by the scam shield, in the app's words.
-<a href=#175 id=175 data-nosnippet>175</a>        </span><span class="kw">let </span>msg = <span class="kw">super</span>::shield::plain_refusal(<span class="kw-2">&amp;</span>msg).unwrap_or(msg);
-<a href=#176 id=176 data-nosnippet>176</a>        mutate_state(<span class="self">self</span>.ctx.state, |st| set_toast(st, msg, <span class="bool-val">false</span>));
-<a href=#177 id=177 data-nosnippet>177</a>    }
-<a href=#178 id=178 data-nosnippet>178</a>
-<a href=#179 id=179 data-nosnippet>179</a>    <span class="doccomment">/// Whether `need` is spendable now; says why not if it isn't.
-<a href=#180 id=180 data-nosnippet>180</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>spendable_check(<span class="kw-2">&amp;</span><span class="self">self</span>, need: Amount) -&gt; bool {
-<a href=#181 id=181 data-nosnippet>181</a>        <span class="kw">let </span>st = read_state(<span class="self">self</span>.ctx.state);
-<a href=#182 id=182 data-nosnippet>182</a>        <span class="kw">let </span>available = st.available_wallet_balance();
-<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw">if </span>need &gt; available {
-<a href=#184 id=184 data-nosnippet>184</a>            <span class="self">self</span>.fail(<span class="macro">format!</span>(
-<a href=#185 id=185 data-nosnippet>185</a>                <span class="string">"Not enough available XCR. You need {} and have {} (vault funds aren't spendable)."</span>,
-<a href=#186 id=186 data-nosnippet>186</a>                st.display_amount(need),
-<a href=#187 id=187 data-nosnippet>187</a>                st.display_amount(available)
-<a href=#188 id=188 data-nosnippet>188</a>            ));
-<a href=#189 id=189 data-nosnippet>189</a>            <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#190 id=190 data-nosnippet>190</a>        }
-<a href=#191 id=191 data-nosnippet>191</a>        <span class="bool-val">true
-<a href=#192 id=192 data-nosnippet>192</a>    </span>}
-<a href=#193 id=193 data-nosnippet>193</a>
-<a href=#194 id=194 data-nosnippet>194</a>    <span class="doccomment">/// Adds a line to the wallet's history (the tax records).
-<a href=#195 id=195 data-nosnippet>195</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>record(
-<a href=#196 id=196 data-nosnippet>196</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#197 id=197 data-nosnippet>197</a>        seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#198 id=198 data-nosnippet>198</a>        kind: <span class="kw-2">&amp;</span>str,
-<a href=#199 id=199 data-nosnippet>199</a>        amount: Amount,
-<a href=#200 id=200 data-nosnippet>200</a>        reference: <span class="kw-2">&amp;</span>str,
-<a href=#201 id=201 data-nosnippet>201</a>        memo: <span class="kw-2">&amp;</span>str,
-<a href=#202 id=202 data-nosnippet>202</a>    ) {
-<a href=#203 id=203 data-nosnippet>203</a>        record_in_book(
-<a href=#204 id=204 data-nosnippet>204</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.ctx.data_dir(),
-<a href=#205 id=205 data-nosnippet>205</a>            <span class="self">self</span>.ctx.state,
-<a href=#206 id=206 data-nosnippet>206</a>            seed,
-<a href=#207 id=207 data-nosnippet>207</a>            kind,
-<a href=#208 id=208 data-nosnippet>208</a>            amount,
-<a href=#209 id=209 data-nosnippet>209</a>            reference,
-<a href=#210 id=210 data-nosnippet>210</a>            memo,
-<a href=#211 id=211 data-nosnippet>211</a>        );
-<a href=#212 id=212 data-nosnippet>212</a>    }
-<a href=#213 id=213 data-nosnippet>213</a>}
-<a href=#214 id=214 data-nosnippet>214</a>
-<a href=#215 id=215 data-nosnippet>215</a><span class="attr">#[cfg(test)]
-<a href=#216 id=216 data-nosnippet>216</a></span><span class="kw">mod </span>tests {
-<a href=#217 id=217 data-nosnippet>217</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#218 id=218 data-nosnippet>218</a>
-<a href=#219 id=219 data-nosnippet>219</a>    <span class="attr">#[test]
-<a href=#220 id=220 data-nosnippet>220</a>    </span><span class="kw">fn </span>reasons_read_as_sentences() {
-<a href=#221 id=221 data-nosnippet>221</a>        <span class="macro">assert_eq!</span>(
-<a href=#222 id=222 data-nosnippet>222</a>            sentence(<span class="string">"the amount is above the ceiling"</span>),
-<a href=#223 id=223 data-nosnippet>223</a>            <span class="string">"The amount is above the ceiling."
-<a href=#224 id=224 data-nosnippet>224</a>        </span>);
-<a href=#225 id=225 data-nosnippet>225</a>        <span class="macro">assert_eq!</span>(sentence(<span class="string">"Done."</span>), <span class="string">"Done."</span>);
-<a href=#226 id=226 data-nosnippet>226</a>        <span class="macro">assert_eq!</span>(sentence(<span class="string">""</span>), <span class="string">""</span>);
-<a href=#227 id=227 data-nosnippet>227</a>    }
-<a href=#228 id=228 data-nosnippet>228</a>
-<a href=#229 id=229 data-nosnippet>229</a>    <span class="attr">#[test]
-<a href=#230 id=230 data-nosnippet>230</a>    </span><span class="kw">fn </span>plain_amounts_have_no_unit_or_separators() {
-<a href=#231 id=231 data-nosnippet>231</a>        <span class="macro">assert_eq!</span>(plain_xcr(Amount::from_bits(<span class="number">1_284_520_000</span>)), <span class="string">"1284.52"</span>);
-<a href=#232 id=232 data-nosnippet>232</a>        <span class="macro">assert_eq!</span>(plain_xcr(Amount::from_bits(<span class="number">5_000_000</span>)), <span class="string">"5"</span>);
-<a href=#233 id=233 data-nosnippet>233</a>        <span class="macro">assert_eq!</span>(plain_xcr(Amount::from_bits(<span class="number">1_234_567</span>)), <span class="string">"1.234567"</span>);
-<a href=#234 id=234 data-nosnippet>234</a>    }
-<a href=#235 id=235 data-nosnippet>235</a>
-<a href=#236 id=236 data-nosnippet>236</a>    <span class="attr">#[test]
-<a href=#237 id=237 data-nosnippet>237</a>    </span><span class="kw">fn </span>an_unreachable_node_is_said_plainly() {
-<a href=#238 id=238 data-nosnippet>238</a>        <span class="kw">let </span>e = std::io::Error::from(std::io::ErrorKind::TimedOut);
-<a href=#239 id=239 data-nosnippet>239</a>        <span class="macro">assert!</span>(network_error(<span class="kw-2">&amp;</span>e).starts_with(<span class="string">"Couldn't reach the network"</span>));
-<a href=#240 id=240 data-nosnippet>240</a>        <span class="kw">let </span>other = std::io::Error::other(<span class="string">"the node refused: no"</span>);
-<a href=#241 id=241 data-nosnippet>241</a>        <span class="macro">assert_eq!</span>(network_error(<span class="kw-2">&amp;</span>other), <span class="string">"the node refused: no"</span>);
-<a href=#242 id=242 data-nosnippet>242</a>    }
-<a href=#243 id=243 data-nosnippet>243</a>}
+<a href=#167 id=167 data-nosnippet>167</a>        mutate_state(<span class="self">self</span>.ctx.state, |st| set_toast(st, msg, <span class="bool-val">true</span>));
+<a href=#168 id=168 data-nosnippet>168</a>    }
+<a href=#169 id=169 data-nosnippet>169</a>
+<a href=#170 id=170 data-nosnippet>170</a>    <span class="doccomment">/// [`Self::ok`], with the toast offering to undo it ([`super::Undo`]).
+<a href=#171 id=171 data-nosnippet>171</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>ok_with_undo(<span class="kw-2">&amp;</span><span class="self">self</span>, msg: <span class="kw">impl </span>Into&lt;String&gt;, undo: <span class="kw">super</span>::Undo) {
+<a href=#172 id=172 data-nosnippet>172</a>        <span class="kw">let </span>msg = msg.into();
+<a href=#173 id=173 data-nosnippet>173</a>        mutate_state(<span class="self">self</span>.ctx.state, |st| {
+<a href=#174 id=174 data-nosnippet>174</a>            <span class="kw">super</span>::snapshot::set_toast_with_undo(st, msg, undo);
+<a href=#175 id=175 data-nosnippet>175</a>        });
+<a href=#176 id=176 data-nosnippet>176</a>    }
+<a href=#177 id=177 data-nosnippet>177</a>
+<a href=#178 id=178 data-nosnippet>178</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>fail(<span class="kw-2">&amp;</span><span class="self">self</span>, msg: <span class="kw">impl </span>Into&lt;String&gt;) {
+<a href=#179 id=179 data-nosnippet>179</a>        <span class="kw">let </span>msg = msg.into();
+<a href=#180 id=180 data-nosnippet>180</a>        <span class="comment">// Core's refusal by the scam shield, in the app's words.
+<a href=#181 id=181 data-nosnippet>181</a>        </span><span class="kw">let </span>msg = <span class="kw">super</span>::shield::plain_refusal(<span class="kw-2">&amp;</span>msg).unwrap_or(msg);
+<a href=#182 id=182 data-nosnippet>182</a>        mutate_state(<span class="self">self</span>.ctx.state, |st| set_toast(st, msg, <span class="bool-val">false</span>));
+<a href=#183 id=183 data-nosnippet>183</a>    }
+<a href=#184 id=184 data-nosnippet>184</a>
+<a href=#185 id=185 data-nosnippet>185</a>    <span class="doccomment">/// Whether `need` is spendable now; says why not if it isn't.
+<a href=#186 id=186 data-nosnippet>186</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>spendable_check(<span class="kw-2">&amp;</span><span class="self">self</span>, need: Amount) -&gt; bool {
+<a href=#187 id=187 data-nosnippet>187</a>        <span class="kw">let </span>st = read_state(<span class="self">self</span>.ctx.state);
+<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>available = st.available_wallet_balance();
+<a href=#189 id=189 data-nosnippet>189</a>        <span class="kw">if </span>need &gt; available {
+<a href=#190 id=190 data-nosnippet>190</a>            <span class="self">self</span>.fail(<span class="macro">format!</span>(
+<a href=#191 id=191 data-nosnippet>191</a>                <span class="string">"Not enough available XCR. You need {} and have {} (vault funds aren't spendable)."</span>,
+<a href=#192 id=192 data-nosnippet>192</a>                st.display_amount(need),
+<a href=#193 id=193 data-nosnippet>193</a>                st.display_amount(available)
+<a href=#194 id=194 data-nosnippet>194</a>            ));
+<a href=#195 id=195 data-nosnippet>195</a>            <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#196 id=196 data-nosnippet>196</a>        }
+<a href=#197 id=197 data-nosnippet>197</a>        <span class="bool-val">true
+<a href=#198 id=198 data-nosnippet>198</a>    </span>}
+<a href=#199 id=199 data-nosnippet>199</a>
+<a href=#200 id=200 data-nosnippet>200</a>    <span class="doccomment">/// Adds a line to the wallet's history (the tax records).
+<a href=#201 id=201 data-nosnippet>201</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>record(
+<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#203 id=203 data-nosnippet>203</a>        seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#204 id=204 data-nosnippet>204</a>        kind: <span class="kw-2">&amp;</span>str,
+<a href=#205 id=205 data-nosnippet>205</a>        amount: Amount,
+<a href=#206 id=206 data-nosnippet>206</a>        reference: <span class="kw-2">&amp;</span>str,
+<a href=#207 id=207 data-nosnippet>207</a>        memo: <span class="kw-2">&amp;</span>str,
+<a href=#208 id=208 data-nosnippet>208</a>    ) {
+<a href=#209 id=209 data-nosnippet>209</a>        record_in_book(
+<a href=#210 id=210 data-nosnippet>210</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.ctx.data_dir(),
+<a href=#211 id=211 data-nosnippet>211</a>            <span class="self">self</span>.ctx.state,
+<a href=#212 id=212 data-nosnippet>212</a>            seed,
+<a href=#213 id=213 data-nosnippet>213</a>            kind,
+<a href=#214 id=214 data-nosnippet>214</a>            amount,
+<a href=#215 id=215 data-nosnippet>215</a>            reference,
+<a href=#216 id=216 data-nosnippet>216</a>            memo,
+<a href=#217 id=217 data-nosnippet>217</a>        );
+<a href=#218 id=218 data-nosnippet>218</a>    }
+<a href=#219 id=219 data-nosnippet>219</a>}
+<a href=#220 id=220 data-nosnippet>220</a>
+<a href=#221 id=221 data-nosnippet>221</a><span class="attr">#[cfg(test)]
+<a href=#222 id=222 data-nosnippet>222</a></span><span class="kw">mod </span>tests {
+<a href=#223 id=223 data-nosnippet>223</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#224 id=224 data-nosnippet>224</a>
+<a href=#225 id=225 data-nosnippet>225</a>    <span class="attr">#[test]
+<a href=#226 id=226 data-nosnippet>226</a>    </span><span class="kw">fn </span>reasons_read_as_sentences() {
+<a href=#227 id=227 data-nosnippet>227</a>        <span class="macro">assert_eq!</span>(
+<a href=#228 id=228 data-nosnippet>228</a>            sentence(<span class="string">"the amount is above the ceiling"</span>),
+<a href=#229 id=229 data-nosnippet>229</a>            <span class="string">"The amount is above the ceiling."
+<a href=#230 id=230 data-nosnippet>230</a>        </span>);
+<a href=#231 id=231 data-nosnippet>231</a>        <span class="macro">assert_eq!</span>(sentence(<span class="string">"Done."</span>), <span class="string">"Done."</span>);
+<a href=#232 id=232 data-nosnippet>232</a>        <span class="macro">assert_eq!</span>(sentence(<span class="string">""</span>), <span class="string">""</span>);
+<a href=#233 id=233 data-nosnippet>233</a>    }
+<a href=#234 id=234 data-nosnippet>234</a>
+<a href=#235 id=235 data-nosnippet>235</a>    <span class="attr">#[test]
+<a href=#236 id=236 data-nosnippet>236</a>    </span><span class="kw">fn </span>plain_amounts_have_no_unit_or_separators() {
+<a href=#237 id=237 data-nosnippet>237</a>        <span class="kw">let </span>m = xcr_primitives::BITS_PER_CREDIT / <span class="number">1_000_000</span>;
+<a href=#238 id=238 data-nosnippet>238</a>        <span class="macro">assert_eq!</span>(plain_xcr(Amount::from_bits(<span class="number">1_284_520_000 </span>* m)), <span class="string">"1284.52"</span>);
+<a href=#239 id=239 data-nosnippet>239</a>        <span class="macro">assert_eq!</span>(plain_xcr(Amount::from_bits(<span class="number">5_000_000 </span>* m)), <span class="string">"5"</span>);
+<a href=#240 id=240 data-nosnippet>240</a>        <span class="macro">assert_eq!</span>(plain_xcr(Amount::from_bits(<span class="number">1_234_567 </span>* m)), <span class="string">"1.234567"</span>);
+<a href=#241 id=241 data-nosnippet>241</a>    }
+<a href=#242 id=242 data-nosnippet>242</a>
+<a href=#243 id=243 data-nosnippet>243</a>    <span class="attr">#[test]
+<a href=#244 id=244 data-nosnippet>244</a>    </span><span class="kw">fn </span>an_unreachable_node_is_said_plainly() {
+<a href=#245 id=245 data-nosnippet>245</a>        <span class="kw">let </span>e = std::io::Error::from(std::io::ErrorKind::TimedOut);
+<a href=#246 id=246 data-nosnippet>246</a>        <span class="macro">assert!</span>(network_error(<span class="kw-2">&amp;</span>e).starts_with(<span class="string">"Couldn't reach the network"</span>));
+<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">let </span>other = std::io::Error::other(<span class="string">"the node refused: no"</span>);
+<a href=#248 id=248 data-nosnippet>248</a>        <span class="macro">assert_eq!</span>(network_error(<span class="kw-2">&amp;</span>other), <span class="string">"the node refused: no"</span>);
+<a href=#249 id=249 data-nosnippet>249</a>    }
+<a href=#250 id=250 data-nosnippet>250</a>}
 </code></pre></div></section></main></body></html>

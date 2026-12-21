@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["configure_runtime_and_watchdog","try_dispatch"]};
+window.SIDEBAR_ITEMS = {"fn":["configure_runtime_and_watchdog","format_startup_banner","run_daemon_with_stop_flag","run_peer_with_stop_flag","try_dispatch"]};

@@ -118,7 +118,7 @@
 <h3><code>xcr_sdk::UnsignedColdTransfer</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct UnsignedColdTransfer</code></pre>
 <p>Compact 137-byte unsigned FastTransfer request (<code>xcrunsigned1_&lt;274-hex&gt;</code>).</p>
-<details class="members"><summary>Public fields and methods (27)</summary><ul>
+<details class="members"><summary>Public fields and methods (29)</summary><ul>
 <li><code>pub from: Address</code></li>
 <li><code>pub to_stealth: Address</code></li>
 <li><code>pub stealth_view_tag: u8</code></li>
@@ -144,8 +144,10 @@
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
 <li><code>pub fn to_qr_code(&amp;self) -&gt; Result&lt;QrCode, QrError&gt;</code></li>
+<li><code>pub fn sign_offline_with_keypair(&amp;self, chain: &amp;ChainDomain, account: Address, kp: &amp;mut xcr_crypto::Keypair) -&gt; Result&lt;SignedColdTransfer, ColdSignError&gt;</code><br><span class="muted">Signs this transfer on the air-gapped device with an explicit canonical <code>account</code> and active post-quantum keypair <code>kp</code> (supporting rotated <code>SLH-DSA-256s</code> <code>0x07</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and Genesis <code>Hybrid65</code> accounts; zero network I/O).</span></li>
 <li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;SignedColdTransfer, ColdSignError&gt;</code><br><span class="muted">Signs this transfer on the air-gapped device with the wallet's hybrid account key (zero network I/O).</span></li>
 <li><code>pub fn attach_verified_signature(&amp;self, chain: &amp;ChainDomain, signed: &amp;SignedColdTransfer, account_key: &amp;PublicKey) -&gt; Result&lt;Transaction, ColdSignError&gt;</code><br><span class="muted">Turns this transfer and the air-gapped device's reply into the transaction to broadcast.</span></li>
+<li><code>pub fn attach_verified_signature_for_rotated(&amp;self, chain: &amp;ChainDomain, signed: &amp;SignedColdTransfer, account_key: &amp;PublicKey) -&gt; Result&lt;Transaction, ColdSignError&gt;</code><br><span class="muted">Turns this transfer and the air-gapped device's reply into the transaction to broadcast for a rotated PQ account whose active signing key <code>account_key</code> (<code>SLH-DSA-256s</code> / <code>HybridMlDsa87</code>) has <code>account_key.to_address() != self.from</code>.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="ColdTransferRequest">
@@ -223,12 +225,13 @@
 <h3><code>xcr_sdk::ColdReplyCollector</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ColdReplyCollector</code></pre>
 <p>Watch-only collector joining <code>xcrpart1_</code> parts of an <code>xcrsigned2_</code> reply and verifying it.</p>
-<details class="members"><summary>Public fields and methods (8)</summary><ul>
+<details class="members"><summary>Public fields and methods (9)</summary><ul>
 <li><code>pub fn new(chain: ChainDomain, unsigned: UnsignedColdTransfer, account_key: PublicKey) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
 <li><code>pub fn progress(&amp;self) -&gt; (usize, usize)</code></li>
 <li><code>pub fn reset(&amp;mut self)</code></li>
 <li><code>pub fn add(&amp;mut self, scanned: &amp;str) -&gt; Result&lt;ColdReplyProgress, ColdSignError&gt;</code></li>
 <li><code>pub fn new(chain: ChainDomain, unsigned: UnsignedColdTransfer, account_key: PublicKey) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">Starts collecting the reply to <code>unsigned</code>, signed for the network <code>chain</code>, which spends from the account <code>account_key</code>.</span></li>
+<li><code>pub fn new_for_rotated(chain: ChainDomain, unsigned: UnsignedColdTransfer, account_key: PublicKey) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">Starts collecting the reply to <code>unsigned</code> for a rotated PQ account whose active signing key <code>account_key</code> (<code>SLH-DSA-256s</code> / <code>HybridMlDsa87</code>) differs from <code>unsigned.from</code>.</span></li>
 <li><code>pub fn progress(&amp;self) -&gt; (usize, usize)</code><br><span class="muted">Parts collected so far and how many the reply has (<code>(0, 0)</code> before the first).</span></li>
 <li><code>pub fn reset(&amp;mut self)</code><br><span class="muted">Forgets the parts collected so far.</span></li>
 <li><code>pub fn add(&amp;mut self, scanned: &amp;str) -&gt; Result&lt;ColdReplyProgress, ColdSignError&gt;</code><br><span class="muted">Adds one scanned QR code, or pasted text holding several parts or the whole reply.</span></li>
@@ -238,7 +241,7 @@
 <h3><code>xcr_sdk::ColdClaimRequest</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ColdClaimRequest</code></pre>
 <p>Request to claim up to <code>MAX_COLD_CLAIMS</code> private payments (<code>xcrclaimreq1_&lt;base64url&gt;</code>).</p>
-<details class="members"><summary>Public fields and methods (22)</summary><ul>
+<details class="members"><summary>Public fields and methods (24)</summary><ul>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub fn new(claimant: Address, claims: Vec&lt;ColdClaim&gt;) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
 <li><code>pub const fn claimant(&amp;self) -&gt; Address</code></li>
@@ -259,7 +262,9 @@
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code></li>
 <li><code>pub fn to_qr_parts(&amp;self) -&gt; Vec&lt;String&gt;</code><br><span class="muted">The request as <code>xcrpart1_</code> QR parts (a single code when it fits one).</span></li>
+<li><code>pub fn check_for_account(&amp;self, expected_account: Address, master_seed: &amp;[u8; 32]) -&gt; Result&lt;(), ColdSignError&gt;</code><br><span class="muted">The offline device's check for an explicit canonical <code>expected_account</code> (supporting rotated <code>SLH-DSA-256s</code> accounts whose canonical on-chain Account address is bound in <code>.accountbinding</code>): verifies the payments go into <code>expected_account</code> (<code>ColdSignError::ClaimToAnotherAccount</code>) and each one-time address belongs to <code>master_seed</code>'s stealth spend key (<code>ColdSignError::NotYourPayment</code>).</span></li>
 <li><code>pub fn check(&amp;self, master_seed: &amp;[u8; 32]) -&gt; Result&lt;(), ColdSignError&gt;</code><br><span class="muted">The offline device's check: the payments go into this wallet's own Account (<code>ColdSignError::ClaimToAnotherAccount</code>), and each one-time address is this wallet's, made from its own spend key and the witness given (<code>ColdSignError::NotYourPayment</code>).</span></li>
+<li><code>pub fn sign_offline_for_account(&amp;self, chain: &amp;ChainDomain, expected_account: Address, master_seed: &amp;[u8; 32]) -&gt; Result&lt;SignedColdClaims, ColdSignError&gt;</code><br><span class="muted">Checks the request against canonical <code>expected_account</code> (<code>Self::check_for_account</code>) and signs each claim, for the network <code>chain</code>, with the wallet's stealth spend key (zero network I/O).</span></li>
 <li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32]) -&gt; Result&lt;SignedColdClaims, ColdSignError&gt;</code><br><span class="muted">Checks the request (<code>Self::check</code>) and signs each claim, for the network <code>chain</code>, with the wallet's stealth spend key (zero network I/O).</span></li>
 </ul></details>
 </article>
@@ -280,13 +285,14 @@
 <h3><code>xcr_sdk::ColdSignRequest</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum ColdSignRequest</code></pre>
 <p>Any request an offline device can be shown.</p>
-<details class="members"><summary>Variants and methods (9)</summary><ul>
+<details class="members"><summary>Variants and methods (10)</summary><ul>
 <li><code>Transfer</code><br><span class="muted"><code>xcrunsigned2_</code>: a transfer whose recipient the device checks.</span></li>
 <li><code>UncheckedTransfer</code><br><span class="muted"><code>xcrunsigned1_</code>: a transfer naming only a one-time address. Still signed, with <code>RECIPIENT_NOT_CHECKED</code> on the review screen.</span></li>
 <li><code>Claim</code><br><span class="muted"><code>xcrclaimreq1_</code>: private payments to claim into this wallet's Account.</span></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Result&lt;Self, ColdSignError&gt;</code><br><span class="muted">Reads one whole request of any kind.</span></li>
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code><br><span class="muted">The request as text, the way it was read.</span></li>
 <li><code>pub fn transfer(&amp;self) -&gt; Option&lt;&amp;UnsignedColdTransfer&gt;</code><br><span class="muted">The transfer a transfer request signs (<code>None</code> for a claim).</span></li>
+<li><code>pub fn review_for_account(&amp;self, expected_account: Address, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;ColdReview, ColdSignError&gt;</code><br><span class="muted">Checks the request as far as this device can against an explicit canonical <code>expected_account</code> (supporting rotated <code>SLH-DSA-256s</code> accounts for <code>Claim</code> requests) and describes it for the owner's review.</span></li>
 <li><code>pub fn review(&amp;self, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;ColdReview, ColdSignError&gt;</code><br><span class="muted">Checks the request as far as this device can and describes it for the owner's review.</span></li>
 <li><code>pub fn sign_offline(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, ColdSignature), ColdSignError&gt;</code><br><span class="muted">Reviews (<code>Self::review</code>) and signs the request with this wallet's keys: a checked <code>xcrunsigned2_</code> transfer with its hybrid account key, or an <code>xcrclaimreq1_</code> claim with its stealth spend key.</span></li>
 <li><code>pub fn sign_offline_allow_unchecked(&amp;self, chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, ColdSignature), ColdSignError&gt;</code><br><span class="muted">Explicit opt-in cold signing that ALSO signs legacy unchecked <code>xcrunsigned1_</code> transfer requests after the caller has surfaced <code>RECIPIENT_NOT_CHECKED</code> and obtained explicit user confirmation (<code>16 H-03</code>).</span></li>

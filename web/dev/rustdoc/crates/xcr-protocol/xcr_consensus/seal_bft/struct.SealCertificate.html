@@ -34,7 +34,7 @@ reach <a href="../struct.QuorumCommittee.html#method.quorum_threshold" title="me
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></h4></section></summary><div class="docblock"><p>Whether precommits in this certificate holding more than a third of <code>committee</code>’s weight
 attest <code>commitment</code>.</p>
 <ul>
-<li>For [<code>StateCommitment::V1_256(h)</code>]: checks <code>wide_state_commitment.is_none() &amp;&amp; p.state_root == *h</code>
+<li>For <a href="../../xcr_primitives/state_commitment/enum.StateCommitment.html#variant.V1_256" title="variant xcr_primitives::state_commitment::StateCommitment::V1_256"><code>StateCommitment::V1_256</code></a><code>(h)</code>: checks <code>wide_state_commitment.is_none() &amp;&amp; p.state_root == *h</code>
 (and <code>!commitment.is_zero()</code>).</li>
 <li>For <a href="../../xcr_primitives/state_commitment/enum.StateCommitment.html#variant.V2_384" title="variant xcr_primitives::state_commitment::StateCommitment::V2_384"><code>StateCommitment::V2_384</code></a> / <a href="../../xcr_primitives/state_commitment/enum.StateCommitment.html#variant.V3_512" title="variant xcr_primitives::state_commitment::StateCommitment::V3_512"><code>StateCommitment::V3_512</code></a>: checks
 <code>p.wide_state_commitment == Some(*commitment)</code> (and <code>!commitment.is_zero()</code>).</li>

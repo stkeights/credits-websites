@@ -191,7 +191,7 @@
 <a href=#191 id=191 data-nosnippet>191</a>    epoch: u64,
 <a href=#192 id=192 data-nosnippet>192</a>    node_addr: SocketAddr,
 <a href=#193 id=193 data-nosnippet>193</a>) -&gt; CommunitySnapshot {
-<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">let </span>me = xcr_sdk::account_keypair(seed).address();
+<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">let </span>(me, <span class="kw">_</span>) = <span class="kw">crate</span>::helpers::active_account_for_seed(seed);
 <a href=#195 id=195 data-nosnippet>195</a>    <span class="kw">let </span>book = CommunityBook::load(book_path, seed);
 <a href=#196 id=196 data-nosnippet>196</a>    <span class="kw">let </span><span class="kw-2">mut </span>errors = Vec::new();
 <a href=#197 id=197 data-nosnippet>197</a>    <span class="kw">let </span>pledges = list_group_pledges(node_addr).unwrap_or_else(|e| {

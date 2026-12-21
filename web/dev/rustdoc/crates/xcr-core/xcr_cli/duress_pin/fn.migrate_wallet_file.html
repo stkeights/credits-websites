@@ -4,6 +4,6 @@
     new: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.unit.html">()</a>, <a class="struct" href="https://doc.rust-lang.org/1.100.0/core/io/error/struct.Error.html" title="struct core::io::error::Error">Error</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Moves the wallet file at <code>path</code> from an older format to the current one, after <code>old</code> (its
 bytes) has opened with its passphrase: <code>old</code> is kept beside it as <code>&lt;name&gt;.v&lt;old&gt;.bak</code>
-(owner-only) and <code>new</code> replaces the file atomically (<a href="../../xcr_secrets/key_file/fn.replace_keeping_backup.html" title="fn xcr_secrets::key_file::replace_keeping_backup"><code>key_file::replace_keeping_backup</code></a>).
+(owner-only) and <code>new</code> replaces the file atomically ([<code>key_file::replace_keeping_backup</code>]).
 The backup is deleted at the next successful open (<a href="fn.forget_migration_backups.html" title="fn xcr_cli::duress_pin::forget_migration_backups"><code>forget_migration_backups</code></a>).</p>
 </div></details></section></div></main></body></html>

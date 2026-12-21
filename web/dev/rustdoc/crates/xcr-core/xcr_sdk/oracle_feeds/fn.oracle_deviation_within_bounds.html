@@ -4,4 +4,7 @@
     max_deviation_bps: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u16.html">u16</a>,
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Returns <code>true</code> when <code>new_price_micros</code> deviates from <code>prev_price_micros</code> by at most
 <code>max_deviation_bps</code> basis points (using exact <code>u128</code> arithmetic).</p>
+<p>Whenever <code>max_deviation_bps &gt; 0</code>, clamps the allowed deviation floor to at least <code>1</code> micro-unit
+so tiny reference prices (<code>prev_price_micros &lt; 7</code>, such as <code>price_micros = 1</code>) never truncate
+<code>limit</code> to <code>0</code> and permanently deadlock the feed (<code>C-20</code>).</p>
 </div></details></section></div></main></body></html>

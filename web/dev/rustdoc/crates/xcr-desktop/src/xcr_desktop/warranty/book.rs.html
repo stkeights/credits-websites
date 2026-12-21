@@ -208,7 +208,7 @@
 <a href=#208 id=208 data-nosnippet>208</a>    <span class="doccomment">/// Writes the book, sealed for this wallet only, replacing the file in one step.
 <a href=#209 id=209 data-nosnippet>209</a>    </span><span class="kw">pub fn </span>save(<span class="kw-2">&amp;</span><span class="self">self</span>, path: <span class="kw-2">&amp;</span>Path, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; io::Result&lt;()&gt; {
 <a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(dir) = path.parent() {
-<a href=#211 id=211 data-nosnippet>211</a>            std::fs::create_dir_all(dir)<span class="question-mark">?</span>;
+<a href=#211 id=211 data-nosnippet>211</a>            xcr_secrets::ensure_owner_only_dir(dir)<span class="question-mark">?</span>;
 <a href=#212 id=212 data-nosnippet>212</a>        }
 <a href=#213 id=213 data-nosnippet>213</a>        <span class="kw">let </span>sealed = seal_for_wallet(
 <a href=#214 id=214 data-nosnippet>214</a>            seed,

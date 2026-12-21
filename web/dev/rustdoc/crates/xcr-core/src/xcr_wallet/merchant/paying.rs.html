@@ -75,344 +75,394 @@
 <a href=#75 id=75 data-nosnippet>75</a>    </span><span class="kw">pub </span>public_account: bool,
 <a href=#76 id=76 data-nosnippet>76</a>}
 <a href=#77 id=77 data-nosnippet>77</a>
-<a href=#78 id=78 data-nosnippet>78</a><span class="doccomment">/// Reads a payment link (or a bare address) for its receipt parameters.
-<a href=#79 id=79 data-nosnippet>79</a></span><span class="kw">pub fn </span>read_receipt_link(to: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;ReceiptLink, String&gt; {
-<a href=#80 id=80 data-nosnippet>80</a>    <span class="kw">let </span>t = to.trim();
-<a href=#81 id=81 data-nosnippet>81</a>    <span class="kw">let </span>parsed = parse_recipient(t).map_err(|e| e.to_string())<span class="question-mark">?</span>;
-<a href=#82 id=82 data-nosnippet>82</a>    <span class="kw">let </span>post_to = receipt_url(t);
-<a href=#83 id=83 data-nosnippet>83</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(<span class="kw-2">ref </span>url) = post_to {
-<a href=#84 id=84 data-nosnippet>84</a>        xcr_sdk::http_client::require_https_for_non_loopback(url).map_err(|e| e.to_string())<span class="question-mark">?</span>;
-<a href=#85 id=85 data-nosnippet>85</a>    }
-<a href=#86 id=86 data-nosnippet>86</a>    <span class="kw">let </span>(invoice, memo) = <span class="kw">match </span>PaymentRequestUri::parse(t) {
-<a href=#87 id=87 data-nosnippet>87</a>        <span class="prelude-val">Some</span>(req) =&gt; (
-<a href=#88 id=88 data-nosnippet>88</a>            req.invoice.unwrap_or_default(),
-<a href=#89 id=89 data-nosnippet>89</a>            req.memo.unwrap_or_default(),
-<a href=#90 id=90 data-nosnippet>90</a>        ),
-<a href=#91 id=91 data-nosnippet>91</a>        <span class="prelude-val">None </span>=&gt; (String::new(), String::new()),
-<a href=#92 id=92 data-nosnippet>92</a>    };
-<a href=#93 id=93 data-nosnippet>93</a>    <span class="prelude-val">Ok</span>(ReceiptLink {
-<a href=#94 id=94 data-nosnippet>94</a>        recipient: parsed.recipient.as_str().to_owned(),
-<a href=#95 id=95 data-nosnippet>95</a>        amount: parsed.amount,
-<a href=#96 id=96 data-nosnippet>96</a>        invoice,
-<a href=#97 id=97 data-nosnippet>97</a>        memo,
-<a href=#98 id=98 data-nosnippet>98</a>        post_to,
-<a href=#99 id=99 data-nosnippet>99</a>        wants_travel_rule: asks_travel_rule(t),
-<a href=#100 id=100 data-nosnippet>100</a>        vasp: link_vasp_name(t).unwrap_or_default(),
-<a href=#101 id=101 data-nosnippet>101</a>        public_account: <span class="macro">matches!</span>(parsed.recipient, Recipient::Account(<span class="kw">_</span>)),
-<a href=#102 id=102 data-nosnippet>102</a>    })
-<a href=#103 id=103 data-nosnippet>103</a>}
-<a href=#104 id=104 data-nosnippet>104</a>
-<a href=#105 id=105 data-nosnippet>105</a><span class="doccomment">/// Pays `p.to` and hands over a sealed receipt. The payment is made first; if the shop can't be
-<a href=#106 id=106 data-nosnippet>106</a>/// reached afterwards the receipt is returned to share by hand, and the payment stands.
-<a href=#107 id=107 data-nosnippet>107</a></span><span class="kw">pub fn </span>pay_with_receipt(
-<a href=#108 id=108 data-nosnippet>108</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#109 id=109 data-nosnippet>109</a>    p: <span class="kw-2">&amp;</span>PayWithReceipt&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#110 id=110 data-nosnippet>110</a>    now_unix: u64,
-<a href=#111 id=111 data-nosnippet>111</a>    node: SocketAddr,
-<a href=#112 id=112 data-nosnippet>112</a>) -&gt; <span class="prelude-ty">Result</span>&lt;PaidWithReceipt, String&gt; {
-<a href=#113 id=113 data-nosnippet>113</a>    <span class="kw">let </span>link = read_receipt_link(p.to)<span class="question-mark">?</span>;
-<a href=#114 id=114 data-nosnippet>114</a>    <span class="kw">let </span>amount =
-<a href=#115 id=115 data-nosnippet>115</a>        <span class="kw">crate</span>::transfers::reconcile_uri_amount(link.amount, p.amount).map_err(|e| e.to_string())<span class="question-mark">?</span>;
-<a href=#116 id=116 data-nosnippet>116</a>    <span class="kw">if </span>amount.is_zero() {
-<a href=#117 id=117 data-nosnippet>117</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(String::from(<span class="string">"Enter an amount."</span>));
-<a href=#118 id=118 data-nosnippet>118</a>    }
-<a href=#119 id=119 data-nosnippet>119</a>    <span class="kw">let </span><span class="kw-2">mut </span>travel_rule = p.travel_rule.clone();
-<a href=#120 id=120 data-nosnippet>120</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(t) = travel_rule.as_mut() {
-<a href=#121 id=121 data-nosnippet>121</a>        t.tidy();
-<a href=#122 id=122 data-nosnippet>122</a>        <span class="kw">if </span>t.beneficiary_vasp.is_empty() {
-<a href=#123 id=123 data-nosnippet>123</a>            t.beneficiary_vasp = link.vasp.clone();
-<a href=#124 id=124 data-nosnippet>124</a>        }
-<a href=#125 id=125 data-nosnippet>125</a>        t.check().map_err(|e| e.to_string())<span class="question-mark">?</span>;
-<a href=#126 id=126 data-nosnippet>126</a>    } <span class="kw">else if </span>link.wants_travel_rule {
-<a href=#127 id=127 data-nosnippet>127</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(String::from(
-<a href=#128 id=128 data-nosnippet>128</a>            <span class="string">"This exchange asks for travel-rule details. Fill them in before paying."</span>,
-<a href=#129 id=129 data-nosnippet>129</a>        ));
-<a href=#130 id=130 data-nosnippet>130</a>    }
-<a href=#131 id=131 data-nosnippet>131</a>    <span class="kw">let </span>note = <span class="kw">if </span>p.memo.trim().is_empty() {
-<a href=#132 id=132 data-nosnippet>132</a>        <span class="kw">match </span>(link.invoice.is_empty(), link.memo.is_empty()) {
-<a href=#133 id=133 data-nosnippet>133</a>            (<span class="bool-val">false</span>, <span class="bool-val">false</span>) =&gt; <span class="macro">format!</span>(<span class="string">"{}: {}"</span>, link.invoice, link.memo),
-<a href=#134 id=134 data-nosnippet>134</a>            (<span class="bool-val">false</span>, <span class="bool-val">true</span>) =&gt; link.invoice.clone(),
-<a href=#135 id=135 data-nosnippet>135</a>            <span class="kw">_ </span>=&gt; link.memo.clone(),
-<a href=#136 id=136 data-nosnippet>136</a>        }
-<a href=#137 id=137 data-nosnippet>137</a>    } <span class="kw">else </span>{
-<a href=#138 id=138 data-nosnippet>138</a>        p.memo.trim().to_owned()
-<a href=#139 id=139 data-nosnippet>139</a>    };
-<a href=#140 id=140 data-nosnippet>140</a>
-<a href=#141 id=141 data-nosnippet>141</a>    <span class="comment">// Work out who the receipt is sealed to before any money moves.
-<a href=#142 id=142 data-nosnippet>142</a>    </span><span class="kw">let </span>me = xcr_sdk::account_keypair(seed).address();
-<a href=#143 id=143 data-nosnippet>143</a>    <span class="kw">let </span>explicit_key = receipt_key(p.to)
-<a href=#144 id=144 data-nosnippet>144</a>        .map(|k| resolve_meta(<span class="kw-2">&amp;</span>k, node))
-<a href=#145 id=145 data-nosnippet>145</a>        .transpose()<span class="question-mark">?</span>;
-<a href=#146 id=146 data-nosnippet>146</a>    <span class="kw">let </span>(payee_meta, account) = <span class="kw">if </span>link.public_account {
-<a href=#147 id=147 data-nosnippet>147</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(why) =
-<a href=#148 id=148 data-nosnippet>148</a>            <span class="kw">crate</span>::deposit_filter::check_before_paying(<span class="kw-2">&amp;</span>me, <span class="kw-2">&amp;</span>link.recipient, amount, node)
-<a href=#149 id=149 data-nosnippet>149</a>        {
-<a href=#150 id=150 data-nosnippet>150</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(why);
-<a href=#151 id=151 data-nosnippet>151</a>        }
-<a href=#152 id=152 data-nosnippet>152</a>        <span class="kw">let </span>account =
-<a href=#153 id=153 data-nosnippet>153</a>            cli_resolve_account_address(<span class="kw-2">&amp;</span>link.recipient, node).map_err(|e| net_err(<span class="kw-2">&amp;</span>e))<span class="question-mark">?</span>;
-<a href=#154 id=154 data-nosnippet>154</a>        (<span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(account))
-<a href=#155 id=155 data-nosnippet>155</a>    } <span class="kw">else </span>{
-<a href=#156 id=156 data-nosnippet>156</a>        (<span class="prelude-val">Some</span>(resolve_meta(<span class="kw-2">&amp;</span>link.recipient, node)<span class="question-mark">?</span>), <span class="prelude-val">None</span>)
-<a href=#157 id=157 data-nosnippet>157</a>    };
-<a href=#158 id=158 data-nosnippet>158</a>    <span class="kw">let </span>seal_to = explicit_key
-<a href=#159 id=159 data-nosnippet>159</a>        .or_else(|| payee_meta.clone())
-<a href=#160 id=160 data-nosnippet>160</a>        .ok_or_else(|| {
-<a href=#161 id=161 data-nosnippet>161</a>            String::from(
-<a href=#162 id=162 data-nosnippet>162</a>                <span class="string">"This is a public address with no key to seal a receipt to. Ask the exchange for its deposit link (it includes one)."</span>,
-<a href=#163 id=163 data-nosnippet>163</a>            )
-<a href=#164 id=164 data-nosnippet>164</a>        })<span class="question-mark">?</span>;
-<a href=#165 id=165 data-nosnippet>165</a>
-<a href=#166 id=166 data-nosnippet>166</a>    <span class="kw">let </span>return_address = <span class="kw">if </span>p.return_address {
-<a href=#167 id=167 data-nosnippet>167</a>        <span class="kw">let </span>own = xcr_sdk::stealth_keypair(seed).meta_address();
-<a href=#168 id=168 data-nosnippet>168</a>        <span class="kw">let </span>label = <span class="kw">if </span>link.invoice.is_empty() {
-<a href=#169 id=169 data-nosnippet>169</a>            String::from(<span class="string">"Refund"</span>)
-<a href=#170 id=170 data-nosnippet>170</a>        } <span class="kw">else </span>{
-<a href=#171 id=171 data-nosnippet>171</a>            <span class="macro">format!</span>(<span class="string">"Refund: {}"</span>, link.invoice)
-<a href=#172 id=172 data-nosnippet>172</a>        };
-<a href=#173 id=173 data-nosnippet>173</a>        <span class="kw">let </span><span class="kw-2">mut </span>ra_entropy = xcr_crypto::os_random_32();
-<a href=#174 id=174 data-nosnippet>174</a>        <span class="kw">let </span>ra = ReturnAddress::new(<span class="kw-2">&amp;</span>own, ra_entropy, <span class="kw-2">&amp;</span>label);
-<a href=#175 id=175 data-nosnippet>175</a>        xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>ra_entropy);
-<a href=#176 id=176 data-nosnippet>176</a>        <span class="prelude-val">Some</span>(ra.ok_or(<span class="string">"Couldn't make a return address."</span>)<span class="question-mark">?</span>)
+<a href=#78 id=78 data-nosnippet>78</a><span class="doccomment">/// Reads a payment link (or a bare address) for its receipt parameters under the active network's
+<a href=#79 id=79 data-nosnippet>79</a>/// SSRF &amp; HTTPS policy ([`crate::wallet_http::HttpPolicy::for_active_network`]).
+<a href=#80 id=80 data-nosnippet>80</a></span><span class="kw">pub fn </span>read_receipt_link(to: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;ReceiptLink, String&gt; {
+<a href=#81 id=81 data-nosnippet>81</a>    read_receipt_link_with_policy(to, <span class="kw">crate</span>::wallet_http::HttpPolicy::for_active_network())
+<a href=#82 id=82 data-nosnippet>82</a>}
+<a href=#83 id=83 data-nosnippet>83</a>
+<a href=#84 id=84 data-nosnippet>84</a><span class="doccomment">/// Like [`read_receipt_link`], with an explicit [`crate::wallet_http::HttpPolicy`] (e.g.
+<a href=#85 id=85 data-nosnippet>85</a>/// [`crate::wallet_http::HttpPolicy::allow_loopback`] for explicit local-dev merchant testing).
+<a href=#86 id=86 data-nosnippet>86</a></span><span class="kw">pub fn </span>read_receipt_link_with_policy(
+<a href=#87 id=87 data-nosnippet>87</a>    to: <span class="kw-2">&amp;</span>str,
+<a href=#88 id=88 data-nosnippet>88</a>    policy: <span class="kw">crate</span>::wallet_http::HttpPolicy,
+<a href=#89 id=89 data-nosnippet>89</a>) -&gt; <span class="prelude-ty">Result</span>&lt;ReceiptLink, String&gt; {
+<a href=#90 id=90 data-nosnippet>90</a>    <span class="kw">let </span>t = to.trim();
+<a href=#91 id=91 data-nosnippet>91</a>    <span class="kw">let </span>parsed = parse_recipient(t).map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#92 id=92 data-nosnippet>92</a>    <span class="kw">let </span>post_to = receipt_url(t);
+<a href=#93 id=93 data-nosnippet>93</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(<span class="kw-2">ref </span>url) = post_to {
+<a href=#94 id=94 data-nosnippet>94</a>        <span class="kw">crate</span>::wallet_http::validate_url(url, policy).map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#95 id=95 data-nosnippet>95</a>    }
+<a href=#96 id=96 data-nosnippet>96</a>    <span class="kw">let </span>(invoice, memo) = <span class="kw">match </span>PaymentRequestUri::parse(t) {
+<a href=#97 id=97 data-nosnippet>97</a>        <span class="prelude-val">Some</span>(req) =&gt; (
+<a href=#98 id=98 data-nosnippet>98</a>            req.invoice.unwrap_or_default(),
+<a href=#99 id=99 data-nosnippet>99</a>            req.memo.unwrap_or_default(),
+<a href=#100 id=100 data-nosnippet>100</a>        ),
+<a href=#101 id=101 data-nosnippet>101</a>        <span class="prelude-val">None </span>=&gt; (String::new(), String::new()),
+<a href=#102 id=102 data-nosnippet>102</a>    };
+<a href=#103 id=103 data-nosnippet>103</a>    <span class="prelude-val">Ok</span>(ReceiptLink {
+<a href=#104 id=104 data-nosnippet>104</a>        recipient: parsed.recipient.as_str().to_owned(),
+<a href=#105 id=105 data-nosnippet>105</a>        amount: parsed.amount,
+<a href=#106 id=106 data-nosnippet>106</a>        invoice,
+<a href=#107 id=107 data-nosnippet>107</a>        memo,
+<a href=#108 id=108 data-nosnippet>108</a>        post_to,
+<a href=#109 id=109 data-nosnippet>109</a>        wants_travel_rule: asks_travel_rule(t),
+<a href=#110 id=110 data-nosnippet>110</a>        vasp: link_vasp_name(t).unwrap_or_default(),
+<a href=#111 id=111 data-nosnippet>111</a>        public_account: <span class="macro">matches!</span>(parsed.recipient, Recipient::Account(<span class="kw">_</span>)),
+<a href=#112 id=112 data-nosnippet>112</a>    })
+<a href=#113 id=113 data-nosnippet>113</a>}
+<a href=#114 id=114 data-nosnippet>114</a>
+<a href=#115 id=115 data-nosnippet>115</a><span class="doccomment">/// Pays `p.to` and hands over a sealed receipt. The payment is made first; if the shop can't be
+<a href=#116 id=116 data-nosnippet>116</a>/// reached afterwards the receipt is returned to share by hand, and the payment stands.
+<a href=#117 id=117 data-nosnippet>117</a></span><span class="kw">pub fn </span>pay_with_receipt(
+<a href=#118 id=118 data-nosnippet>118</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#119 id=119 data-nosnippet>119</a>    p: <span class="kw-2">&amp;</span>PayWithReceipt&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#120 id=120 data-nosnippet>120</a>    now_unix: u64,
+<a href=#121 id=121 data-nosnippet>121</a>    node: SocketAddr,
+<a href=#122 id=122 data-nosnippet>122</a>) -&gt; <span class="prelude-ty">Result</span>&lt;PaidWithReceipt, String&gt; {
+<a href=#123 id=123 data-nosnippet>123</a>    <span class="kw">let </span>link = read_receipt_link(p.to)<span class="question-mark">?</span>;
+<a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">let </span>amount =
+<a href=#125 id=125 data-nosnippet>125</a>        <span class="kw">crate</span>::transfers::reconcile_uri_amount(link.amount, p.amount).map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#126 id=126 data-nosnippet>126</a>    <span class="kw">if </span>amount.is_zero() {
+<a href=#127 id=127 data-nosnippet>127</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(String::from(<span class="string">"Enter an amount."</span>));
+<a href=#128 id=128 data-nosnippet>128</a>    }
+<a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">let </span><span class="kw-2">mut </span>travel_rule = p.travel_rule.clone();
+<a href=#130 id=130 data-nosnippet>130</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(t) = travel_rule.as_mut() {
+<a href=#131 id=131 data-nosnippet>131</a>        t.tidy();
+<a href=#132 id=132 data-nosnippet>132</a>        <span class="kw">if </span>t.beneficiary_vasp.is_empty() {
+<a href=#133 id=133 data-nosnippet>133</a>            t.beneficiary_vasp = link.vasp.clone();
+<a href=#134 id=134 data-nosnippet>134</a>        }
+<a href=#135 id=135 data-nosnippet>135</a>        t.check().map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#136 id=136 data-nosnippet>136</a>    } <span class="kw">else if </span>link.wants_travel_rule {
+<a href=#137 id=137 data-nosnippet>137</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(String::from(
+<a href=#138 id=138 data-nosnippet>138</a>            <span class="string">"This exchange asks for travel-rule details. Fill them in before paying."</span>,
+<a href=#139 id=139 data-nosnippet>139</a>        ));
+<a href=#140 id=140 data-nosnippet>140</a>    }
+<a href=#141 id=141 data-nosnippet>141</a>    <span class="kw">let </span>note = <span class="kw">if </span>p.memo.trim().is_empty() {
+<a href=#142 id=142 data-nosnippet>142</a>        <span class="kw">match </span>(link.invoice.is_empty(), link.memo.is_empty()) {
+<a href=#143 id=143 data-nosnippet>143</a>            (<span class="bool-val">false</span>, <span class="bool-val">false</span>) =&gt; <span class="macro">format!</span>(<span class="string">"{}: {}"</span>, link.invoice, link.memo),
+<a href=#144 id=144 data-nosnippet>144</a>            (<span class="bool-val">false</span>, <span class="bool-val">true</span>) =&gt; link.invoice.clone(),
+<a href=#145 id=145 data-nosnippet>145</a>            <span class="kw">_ </span>=&gt; link.memo.clone(),
+<a href=#146 id=146 data-nosnippet>146</a>        }
+<a href=#147 id=147 data-nosnippet>147</a>    } <span class="kw">else </span>{
+<a href=#148 id=148 data-nosnippet>148</a>        p.memo.trim().to_owned()
+<a href=#149 id=149 data-nosnippet>149</a>    };
+<a href=#150 id=150 data-nosnippet>150</a>
+<a href=#151 id=151 data-nosnippet>151</a>    <span class="comment">// Work out who the receipt is sealed to (with TOFU handle pinning) and preflight the remote
+<a href=#152 id=152 data-nosnippet>152</a>    // receipt endpoint BEFORE any money moves (`16 H-02`, `16 H-09`).
+<a href=#153 id=153 data-nosnippet>153</a>    </span><span class="kw">let </span>http_policy = <span class="kw">crate</span>::wallet_http::HttpPolicy::for_active_network();
+<a href=#154 id=154 data-nosnippet>154</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(<span class="kw-2">ref </span>url) = link.post_to {
+<a href=#155 id=155 data-nosnippet>155</a>        <span class="kw">crate</span>::wallet_http::preflight_endpoint(url, http_policy, HTTP_TIMEOUT).map_err(|e| {
+<a href=#156 id=156 data-nosnippet>156</a>            <span class="macro">format!</span>(<span class="string">"Refusing to pay before merchant receipt endpoint is reachable: {e}"</span>)
+<a href=#157 id=157 data-nosnippet>157</a>        })<span class="question-mark">?</span>;
+<a href=#158 id=158 data-nosnippet>158</a>    }
+<a href=#159 id=159 data-nosnippet>159</a>    <span class="kw">let </span>(me, <span class="kw">_</span>, <span class="kw">_</span>) = <span class="kw">crate</span>::key_change::resolve_active_account_for_seed(seed);
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">let </span>explicit_key = receipt_key(p.to)
+<a href=#161 id=161 data-nosnippet>161</a>        .map(|k| resolve_meta_for_seed(seed, <span class="kw-2">&amp;</span>k, node))
+<a href=#162 id=162 data-nosnippet>162</a>        .transpose()<span class="question-mark">?</span>;
+<a href=#163 id=163 data-nosnippet>163</a>    <span class="kw">let </span>(payee_meta, account) = <span class="kw">if </span>link.public_account {
+<a href=#164 id=164 data-nosnippet>164</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(why) =
+<a href=#165 id=165 data-nosnippet>165</a>            <span class="kw">crate</span>::deposit_filter::check_before_paying(<span class="kw-2">&amp;</span>me, <span class="kw-2">&amp;</span>link.recipient, amount, node)
+<a href=#166 id=166 data-nosnippet>166</a>        {
+<a href=#167 id=167 data-nosnippet>167</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(why);
+<a href=#168 id=168 data-nosnippet>168</a>        }
+<a href=#169 id=169 data-nosnippet>169</a>        <span class="kw">let </span>account = <span class="kw">crate</span>::transfers::cli_resolve_account_address_for_seed(
+<a href=#170 id=170 data-nosnippet>170</a>            seed,
+<a href=#171 id=171 data-nosnippet>171</a>            <span class="prelude-val">None</span>,
+<a href=#172 id=172 data-nosnippet>172</a>            <span class="kw-2">&amp;</span>link.recipient,
+<a href=#173 id=173 data-nosnippet>173</a>            node,
+<a href=#174 id=174 data-nosnippet>174</a>        )
+<a href=#175 id=175 data-nosnippet>175</a>        .map_err(|e| net_err(<span class="kw-2">&amp;</span>e))<span class="question-mark">?</span>;
+<a href=#176 id=176 data-nosnippet>176</a>        (<span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(account))
 <a href=#177 id=177 data-nosnippet>177</a>    } <span class="kw">else </span>{
-<a href=#178 id=178 data-nosnippet>178</a>        <span class="prelude-val">None
-<a href=#179 id=179 data-nosnippet>179</a>    </span>};
-<a href=#180 id=180 data-nosnippet>180</a>
-<a href=#181 id=181 data-nosnippet>181</a>    <span class="kw">let </span>payment = <span class="kw">match </span>(payee_meta, account) {
-<a href=#182 id=182 data-nosnippet>182</a>        (<span class="prelude-val">Some</span>(meta), <span class="kw">_</span>) =&gt; pay_private(seed, <span class="kw-2">&amp;</span>meta, amount, <span class="kw-2">&amp;</span>note, node)<span class="question-mark">?</span>,
-<a href=#183 id=183 data-nosnippet>183</a>        (<span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(to)) =&gt; pay_public(seed, <span class="kw-2">&amp;</span>to, <span class="kw-2">&amp;</span>link.recipient, amount, now_unix, node)<span class="question-mark">?</span>,
-<a href=#184 id=184 data-nosnippet>184</a>        (<span class="prelude-val">None</span>, <span class="prelude-val">None</span>) =&gt; <span class="macro">unreachable!</span>(<span class="string">"one of the two is set"</span>),
-<a href=#185 id=185 data-nosnippet>185</a>    };
-<a href=#186 id=186 data-nosnippet>186</a>    <span class="kw">let </span>receipt = PaymentReceipt {
-<a href=#187 id=187 data-nosnippet>187</a>        created_unix: now_unix,
-<a href=#188 id=188 data-nosnippet>188</a>        invoice: link.invoice.chars().take(<span class="number">64</span>).collect(),
-<a href=#189 id=189 data-nosnippet>189</a>        payment,
-<a href=#190 id=190 data-nosnippet>190</a>        iso20022: <span class="prelude-val">None</span>,
-<a href=#191 id=191 data-nosnippet>191</a>        travel_rule,
-<a href=#192 id=192 data-nosnippet>192</a>        return_address,
-<a href=#193 id=193 data-nosnippet>193</a>    };
-<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">let </span>tx_id = receipt.id(<span class="kw-2">&amp;</span><span class="kw">crate</span>::cli_chain());
-<a href=#195 id=195 data-nosnippet>195</a>    <span class="kw">let </span><span class="kw-2">mut </span>seal_entropy = xcr_crypto::os_random_32();
-<a href=#196 id=196 data-nosnippet>196</a>    <span class="kw">let </span>code_res = receipt.seal(<span class="kw-2">&amp;</span>seal_to, seal_entropy);
-<a href=#197 id=197 data-nosnippet>197</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>seal_entropy);
-<a href=#198 id=198 data-nosnippet>198</a>    <span class="kw">let </span>code = code_res.map_err(|e| e.to_string())<span class="question-mark">?</span>;
-<a href=#199 id=199 data-nosnippet>199</a>
-<a href=#200 id=200 data-nosnippet>200</a>    <span class="kw">let </span>shown = amount.format_display();
-<a href=#201 id=201 data-nosnippet>201</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(url) = link.post_to <span class="kw">else </span>{
-<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(PaidWithReceipt {
-<a href=#203 id=203 data-nosnippet>203</a>            message: <span class="macro">format!</span>(<span class="string">"Paid {shown}. Copy the receipt and send it to the shop."</span>),
-<a href=#204 id=204 data-nosnippet>204</a>            tx_id,
-<a href=#205 id=205 data-nosnippet>205</a>            amount,
-<a href=#206 id=206 data-nosnippet>206</a>            receipt_code: code,
-<a href=#207 id=207 data-nosnippet>207</a>            posted: <span class="bool-val">false</span>,
-<a href=#208 id=208 data-nosnippet>208</a>        });
-<a href=#209 id=209 data-nosnippet>209</a>    };
-<a href=#210 id=210 data-nosnippet>210</a>    <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = xcr_sdk::http_client::require_https_for_non_loopback(<span class="kw-2">&amp;</span>url) {
-<a href=#211 id=211 data-nosnippet>211</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(PaidWithReceipt {
-<a href=#212 id=212 data-nosnippet>212</a>            message: <span class="macro">format!</span>(
-<a href=#213 id=213 data-nosnippet>213</a>                <span class="string">"Paid {shown}, but refused to post receipt over insecure HTTP ({e}). Copy it and send it to them."
-<a href=#214 id=214 data-nosnippet>214</a>            </span>),
-<a href=#215 id=215 data-nosnippet>215</a>            tx_id,
-<a href=#216 id=216 data-nosnippet>216</a>            amount,
-<a href=#217 id=217 data-nosnippet>217</a>            receipt_code: code,
-<a href=#218 id=218 data-nosnippet>218</a>            posted: <span class="bool-val">false</span>,
-<a href=#219 id=219 data-nosnippet>219</a>        });
-<a href=#220 id=220 data-nosnippet>220</a>    }
-<a href=#221 id=221 data-nosnippet>221</a>    <span class="kw">match </span>http_request(<span class="string">"POST"</span>, <span class="kw-2">&amp;</span>url, <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>code), HTTP_TIMEOUT) {
-<a href=#222 id=222 data-nosnippet>222</a>        <span class="prelude-val">Ok</span>((<span class="number">200</span>, body)) <span class="kw">if </span>json_bool_field(<span class="kw-2">&amp;</span>body, <span class="string">"accepted"</span>) == <span class="prelude-val">Some</span>(<span class="bool-val">true</span>) =&gt; {
-<a href=#223 id=223 data-nosnippet>223</a>            <span class="prelude-val">Ok</span>(PaidWithReceipt {
-<a href=#224 id=224 data-nosnippet>224</a>                message: <span class="macro">format!</span>(<span class="string">"Paid {shown}. The shop has your receipt."</span>),
-<a href=#225 id=225 data-nosnippet>225</a>                tx_id,
-<a href=#226 id=226 data-nosnippet>226</a>                amount,
-<a href=#227 id=227 data-nosnippet>227</a>                receipt_code: code,
-<a href=#228 id=228 data-nosnippet>228</a>                posted: <span class="bool-val">true</span>,
-<a href=#229 id=229 data-nosnippet>229</a>            })
-<a href=#230 id=230 data-nosnippet>230</a>        }
-<a href=#231 id=231 data-nosnippet>231</a>        <span class="prelude-val">Ok</span>((<span class="kw">_</span>, body)) =&gt; <span class="prelude-val">Ok</span>(PaidWithReceipt {
-<a href=#232 id=232 data-nosnippet>232</a>            message: <span class="macro">format!</span>(
-<a href=#233 id=233 data-nosnippet>233</a>                <span class="string">"Paid {shown}, but the shop didn't take the receipt ({}). Copy it and send it to them."</span>,
-<a href=#234 id=234 data-nosnippet>234</a>                json_string_field(<span class="kw-2">&amp;</span>body, <span class="string">"error"</span>)
-<a href=#235 id=235 data-nosnippet>235</a>                    .unwrap_or_else(|| String::from(<span class="string">"no reason given"</span>))
-<a href=#236 id=236 data-nosnippet>236</a>            ),
-<a href=#237 id=237 data-nosnippet>237</a>            tx_id,
-<a href=#238 id=238 data-nosnippet>238</a>            amount,
-<a href=#239 id=239 data-nosnippet>239</a>            receipt_code: code,
-<a href=#240 id=240 data-nosnippet>240</a>            posted: <span class="bool-val">false</span>,
-<a href=#241 id=241 data-nosnippet>241</a>        }),
-<a href=#242 id=242 data-nosnippet>242</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="prelude-val">Ok</span>(PaidWithReceipt {
-<a href=#243 id=243 data-nosnippet>243</a>            message: <span class="macro">format!</span>(
-<a href=#244 id=244 data-nosnippet>244</a>                <span class="string">"Paid {shown}, but the shop couldn't be reached ({e}). Copy the receipt and send it to them."
-<a href=#245 id=245 data-nosnippet>245</a>            </span>),
-<a href=#246 id=246 data-nosnippet>246</a>            tx_id,
-<a href=#247 id=247 data-nosnippet>247</a>            amount,
-<a href=#248 id=248 data-nosnippet>248</a>            receipt_code: code,
-<a href=#249 id=249 data-nosnippet>249</a>            posted: <span class="bool-val">false</span>,
-<a href=#250 id=250 data-nosnippet>250</a>        }),
-<a href=#251 id=251 data-nosnippet>251</a>    }
-<a href=#252 id=252 data-nosnippet>252</a>}
-<a href=#253 id=253 data-nosnippet>253</a>
-<a href=#254 id=254 data-nosnippet>254</a><span class="doccomment">/// Resolves a private address, short code or `@handle` to the address it names.
-<a href=#255 id=255 data-nosnippet>255</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>resolve_meta(text: <span class="kw-2">&amp;</span>str, node: SocketAddr) -&gt; <span class="prelude-ty">Result</span>&lt;StealthMetaAddress, String&gt; {
-<a href=#256 id=256 data-nosnippet>256</a>    <span class="kw">let </span><span class="kw-2">mut </span>lookup = |name: <span class="kw-2">&amp;</span>str| lookup_onchain_handle(name, node);
-<a href=#257 id=257 data-nosnippet>257</a>    xcr_sdk::resolve_stealth_target_for_network(
-<a href=#258 id=258 data-nosnippet>258</a>        text.trim(),
-<a href=#259 id=259 data-nosnippet>259</a>        <span class="prelude-val">None</span>,
-<a href=#260 id=260 data-nosnippet>260</a>        <span class="prelude-val">Some</span>(<span class="kw">crate</span>::cli_chain().chain_id),
-<a href=#261 id=261 data-nosnippet>261</a>        <span class="kw-2">&amp;mut </span>lookup,
-<a href=#262 id=262 data-nosnippet>262</a>    )
-<a href=#263 id=263 data-nosnippet>263</a>    .map(|t| t.meta)
-<a href=#264 id=264 data-nosnippet>264</a>    .map_err(|e| <span class="kw">match </span>e {
-<a href=#265 id=265 data-nosnippet>265</a>        xcr_sdk::ResolveError::Lookup(<span class="kw">_</span>, e) =&gt; net_err(<span class="kw-2">&amp;</span>e),
-<a href=#266 id=266 data-nosnippet>266</a>        other =&gt; other.to_string(),
-<a href=#267 id=267 data-nosnippet>267</a>    })
-<a href=#268 id=268 data-nosnippet>268</a>}
-<a href=#269 id=269 data-nosnippet>269</a>
-<a href=#270 id=270 data-nosnippet>270</a><span class="doccomment">/// Pays `meta` privately and returns the evidence a receipt carries.
-<a href=#271 id=271 data-nosnippet>271</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>pay_private(
-<a href=#272 id=272 data-nosnippet>272</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#273 id=273 data-nosnippet>273</a>    meta: <span class="kw-2">&amp;</span>StealthMetaAddress,
-<a href=#274 id=274 data-nosnippet>274</a>    amount: Amount,
-<a href=#275 id=275 data-nosnippet>275</a>    note: <span class="kw-2">&amp;</span>str,
-<a href=#276 id=276 data-nosnippet>276</a>    node: SocketAddr,
-<a href=#277 id=277 data-nosnippet>277</a>) -&gt; <span class="prelude-ty">Result</span>&lt;PaymentEvidence, String&gt; {
-<a href=#278 id=278 data-nosnippet>278</a>    <span class="kw">let </span>private_address = meta.to_uri();
-<a href=#279 id=279 data-nosnippet>279</a>    <span class="kw">let </span>shield_to = <span class="kw">crate</span>::recipient_shield::ShieldTo {
-<a href=#280 id=280 data-nosnippet>280</a>        text: <span class="prelude-val">None</span>,
-<a href=#281 id=281 data-nosnippet>281</a>        private: <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>private_address),
-<a href=#282 id=282 data-nosnippet>282</a>        address: <span class="prelude-val">None</span>,
-<a href=#283 id=283 data-nosnippet>283</a>    };
-<a href=#284 id=284 data-nosnippet>284</a>    <span class="kw">crate</span>::recipient_shield::gate(seed, <span class="kw-2">&amp;</span>shield_to, amount).map_err(|e| e.to_string())<span class="question-mark">?</span>;
-<a href=#285 id=285 data-nosnippet>285</a>    <span class="kw">let </span><span class="kw-2">mut </span>os_ent = xcr_crypto::os_random_32();
-<a href=#286 id=286 data-nosnippet>286</a>    <span class="kw">let </span><span class="kw-2">mut </span>eph = domain_hash(<span class="string">"XCR.RECEIPT.PAYMENT_EPHEMERAL.V1"</span>, <span class="kw-2">&amp;</span>[seed, <span class="kw-2">&amp;</span>os_ent]).<span class="number">0</span>;
-<a href=#287 id=287 data-nosnippet>287</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>os_ent);
-<a href=#288 id=288 data-nosnippet>288</a>    <span class="kw">let </span>(output, <span class="kw-2">mut </span>stealth_tweak, <span class="kw-2">mut </span>memo_key) = derive_stealth_output_with_memo_key(meta, <span class="kw-2">&amp;</span>eph)
-<a href=#289 id=289 data-nosnippet>289</a>        .ok_or(<span class="string">"The recipient's private address has an invalid key."</span>)<span class="question-mark">?</span>;
-<a href=#290 id=290 data-nosnippet>290</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>eph);
-<a href=#291 id=291 data-nosnippet>291</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>stealth_tweak);
-<a href=#292 id=292 data-nosnippet>292</a>    <span class="kw">let </span>sealed_memo = seal_stealth_memo(<span class="kw-2">&amp;</span>memo_key, note);
-<a href=#293 id=293 data-nosnippet>293</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>memo_key);
-<a href=#294 id=294 data-nosnippet>294</a>    <span class="kw">let </span>evidence = submit_private(seed, <span class="kw-2">&amp;</span>output, sealed_memo, amount, node)<span class="question-mark">?</span>;
-<a href=#295 id=295 data-nosnippet>295</a>    <span class="kw">crate</span>::recipient_shield::remember_paid(seed, <span class="kw-2">&amp;</span>shield_to);
-<a href=#296 id=296 data-nosnippet>296</a>    <span class="prelude-val">Ok</span>(evidence)
+<a href=#178 id=178 data-nosnippet>178</a>        (
+<a href=#179 id=179 data-nosnippet>179</a>            <span class="prelude-val">Some</span>(resolve_meta_for_seed(seed, <span class="kw-2">&amp;</span>link.recipient, node)<span class="question-mark">?</span>),
+<a href=#180 id=180 data-nosnippet>180</a>            <span class="prelude-val">None</span>,
+<a href=#181 id=181 data-nosnippet>181</a>        )
+<a href=#182 id=182 data-nosnippet>182</a>    };
+<a href=#183 id=183 data-nosnippet>183</a>    <span class="kw">let </span>seal_to = explicit_key
+<a href=#184 id=184 data-nosnippet>184</a>        .or_else(|| payee_meta.clone())
+<a href=#185 id=185 data-nosnippet>185</a>        .ok_or_else(|| {
+<a href=#186 id=186 data-nosnippet>186</a>            String::from(
+<a href=#187 id=187 data-nosnippet>187</a>                <span class="string">"This is a public address with no key to seal a receipt to. Ask the exchange for its deposit link (it includes one)."</span>,
+<a href=#188 id=188 data-nosnippet>188</a>            )
+<a href=#189 id=189 data-nosnippet>189</a>        })<span class="question-mark">?</span>;
+<a href=#190 id=190 data-nosnippet>190</a>
+<a href=#191 id=191 data-nosnippet>191</a>    <span class="kw">let </span>return_address = <span class="kw">if </span>p.return_address {
+<a href=#192 id=192 data-nosnippet>192</a>        <span class="kw">let </span>own = xcr_sdk::stealth_keypair(seed).meta_address();
+<a href=#193 id=193 data-nosnippet>193</a>        <span class="kw">let </span>label = <span class="kw">if </span>link.invoice.is_empty() {
+<a href=#194 id=194 data-nosnippet>194</a>            String::from(<span class="string">"Refund"</span>)
+<a href=#195 id=195 data-nosnippet>195</a>        } <span class="kw">else </span>{
+<a href=#196 id=196 data-nosnippet>196</a>            <span class="macro">format!</span>(<span class="string">"Refund: {}"</span>, link.invoice)
+<a href=#197 id=197 data-nosnippet>197</a>        };
+<a href=#198 id=198 data-nosnippet>198</a>        <span class="kw">let </span><span class="kw-2">mut </span>ra_entropy = xcr_crypto::os_random_32();
+<a href=#199 id=199 data-nosnippet>199</a>        <span class="kw">let </span>ra = ReturnAddress::new(<span class="kw-2">&amp;</span>own, ra_entropy, <span class="kw-2">&amp;</span>label);
+<a href=#200 id=200 data-nosnippet>200</a>        xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>ra_entropy);
+<a href=#201 id=201 data-nosnippet>201</a>        <span class="prelude-val">Some</span>(ra.ok_or(<span class="string">"Couldn't make a return address."</span>)<span class="question-mark">?</span>)
+<a href=#202 id=202 data-nosnippet>202</a>    } <span class="kw">else </span>{
+<a href=#203 id=203 data-nosnippet>203</a>        <span class="prelude-val">None
+<a href=#204 id=204 data-nosnippet>204</a>    </span>};
+<a href=#205 id=205 data-nosnippet>205</a>
+<a href=#206 id=206 data-nosnippet>206</a>    <span class="kw">let </span>payment = <span class="kw">match </span>(payee_meta, account) {
+<a href=#207 id=207 data-nosnippet>207</a>        (<span class="prelude-val">Some</span>(meta), <span class="kw">_</span>) =&gt; pay_private(seed, <span class="kw-2">&amp;</span>meta, amount, <span class="kw-2">&amp;</span>note, node)<span class="question-mark">?</span>,
+<a href=#208 id=208 data-nosnippet>208</a>        (<span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(to)) =&gt; pay_public(seed, <span class="kw-2">&amp;</span>to, <span class="kw-2">&amp;</span>link.recipient, amount, now_unix, node)<span class="question-mark">?</span>,
+<a href=#209 id=209 data-nosnippet>209</a>        (<span class="prelude-val">None</span>, <span class="prelude-val">None</span>) =&gt; <span class="macro">unreachable!</span>(<span class="string">"one of the two is set"</span>),
+<a href=#210 id=210 data-nosnippet>210</a>    };
+<a href=#211 id=211 data-nosnippet>211</a>    <span class="kw">let </span>receipt = PaymentReceipt {
+<a href=#212 id=212 data-nosnippet>212</a>        created_unix: now_unix,
+<a href=#213 id=213 data-nosnippet>213</a>        invoice: link.invoice.chars().take(<span class="number">64</span>).collect(),
+<a href=#214 id=214 data-nosnippet>214</a>        payment,
+<a href=#215 id=215 data-nosnippet>215</a>        iso20022: <span class="prelude-val">None</span>,
+<a href=#216 id=216 data-nosnippet>216</a>        travel_rule,
+<a href=#217 id=217 data-nosnippet>217</a>        return_address,
+<a href=#218 id=218 data-nosnippet>218</a>    };
+<a href=#219 id=219 data-nosnippet>219</a>    <span class="kw">let </span>tx_id = receipt.id(<span class="kw-2">&amp;</span><span class="kw">crate</span>::cli_chain());
+<a href=#220 id=220 data-nosnippet>220</a>    <span class="kw">let </span><span class="kw-2">mut </span>seal_entropy = xcr_crypto::os_random_32();
+<a href=#221 id=221 data-nosnippet>221</a>    <span class="kw">let </span>code_res = receipt.seal(<span class="kw-2">&amp;</span>seal_to, seal_entropy);
+<a href=#222 id=222 data-nosnippet>222</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>seal_entropy);
+<a href=#223 id=223 data-nosnippet>223</a>    <span class="kw">let </span>code = code_res.map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#224 id=224 data-nosnippet>224</a>
+<a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">let </span>shown = amount.format_display();
+<a href=#226 id=226 data-nosnippet>226</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(url) = link.post_to <span class="kw">else </span>{
+<a href=#227 id=227 data-nosnippet>227</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(PaidWithReceipt {
+<a href=#228 id=228 data-nosnippet>228</a>            message: <span class="macro">format!</span>(<span class="string">"Paid {shown}. Copy the receipt and send it to the shop."</span>),
+<a href=#229 id=229 data-nosnippet>229</a>            tx_id,
+<a href=#230 id=230 data-nosnippet>230</a>            amount,
+<a href=#231 id=231 data-nosnippet>231</a>            receipt_code: code,
+<a href=#232 id=232 data-nosnippet>232</a>            posted: <span class="bool-val">false</span>,
+<a href=#233 id=233 data-nosnippet>233</a>        });
+<a href=#234 id=234 data-nosnippet>234</a>    };
+<a href=#235 id=235 data-nosnippet>235</a>    <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = <span class="kw">crate</span>::wallet_http::validate_url(<span class="kw-2">&amp;</span>url, http_policy) {
+<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(PaidWithReceipt {
+<a href=#237 id=237 data-nosnippet>237</a>            message: <span class="macro">format!</span>(
+<a href=#238 id=238 data-nosnippet>238</a>                <span class="string">"Paid {shown}, but refused to post receipt over unsafe URL ({e}). Copy it and send it to them."
+<a href=#239 id=239 data-nosnippet>239</a>            </span>),
+<a href=#240 id=240 data-nosnippet>240</a>            tx_id,
+<a href=#241 id=241 data-nosnippet>241</a>            amount,
+<a href=#242 id=242 data-nosnippet>242</a>            receipt_code: code,
+<a href=#243 id=243 data-nosnippet>243</a>            posted: <span class="bool-val">false</span>,
+<a href=#244 id=244 data-nosnippet>244</a>        });
+<a href=#245 id=245 data-nosnippet>245</a>    }
+<a href=#246 id=246 data-nosnippet>246</a>    <span class="kw">match </span>http_request(<span class="string">"POST"</span>, <span class="kw-2">&amp;</span>url, <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>code), HTTP_TIMEOUT) {
+<a href=#247 id=247 data-nosnippet>247</a>        <span class="prelude-val">Ok</span>((<span class="number">200</span>, body)) <span class="kw">if </span>json_bool_field(<span class="kw-2">&amp;</span>body, <span class="string">"accepted"</span>) == <span class="prelude-val">Some</span>(<span class="bool-val">true</span>) =&gt; {
+<a href=#248 id=248 data-nosnippet>248</a>            <span class="prelude-val">Ok</span>(PaidWithReceipt {
+<a href=#249 id=249 data-nosnippet>249</a>                message: <span class="macro">format!</span>(<span class="string">"Paid {shown}. The shop has your receipt."</span>),
+<a href=#250 id=250 data-nosnippet>250</a>                tx_id,
+<a href=#251 id=251 data-nosnippet>251</a>                amount,
+<a href=#252 id=252 data-nosnippet>252</a>                receipt_code: code,
+<a href=#253 id=253 data-nosnippet>253</a>                posted: <span class="bool-val">true</span>,
+<a href=#254 id=254 data-nosnippet>254</a>            })
+<a href=#255 id=255 data-nosnippet>255</a>        }
+<a href=#256 id=256 data-nosnippet>256</a>        <span class="prelude-val">Ok</span>((<span class="kw">_</span>, body)) =&gt; <span class="prelude-val">Ok</span>(PaidWithReceipt {
+<a href=#257 id=257 data-nosnippet>257</a>            message: <span class="macro">format!</span>(
+<a href=#258 id=258 data-nosnippet>258</a>                <span class="string">"Paid {shown}, but the shop didn't take the receipt ({}). Copy it and send it to them."</span>,
+<a href=#259 id=259 data-nosnippet>259</a>                json_string_field(<span class="kw-2">&amp;</span>body, <span class="string">"error"</span>)
+<a href=#260 id=260 data-nosnippet>260</a>                    .unwrap_or_else(|| String::from(<span class="string">"no reason given"</span>))
+<a href=#261 id=261 data-nosnippet>261</a>            ),
+<a href=#262 id=262 data-nosnippet>262</a>            tx_id,
+<a href=#263 id=263 data-nosnippet>263</a>            amount,
+<a href=#264 id=264 data-nosnippet>264</a>            receipt_code: code,
+<a href=#265 id=265 data-nosnippet>265</a>            posted: <span class="bool-val">false</span>,
+<a href=#266 id=266 data-nosnippet>266</a>        }),
+<a href=#267 id=267 data-nosnippet>267</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="prelude-val">Ok</span>(PaidWithReceipt {
+<a href=#268 id=268 data-nosnippet>268</a>            message: <span class="macro">format!</span>(
+<a href=#269 id=269 data-nosnippet>269</a>                <span class="string">"Paid {shown}, but the shop couldn't be reached ({e}). Copy the receipt and send it to them."
+<a href=#270 id=270 data-nosnippet>270</a>            </span>),
+<a href=#271 id=271 data-nosnippet>271</a>            tx_id,
+<a href=#272 id=272 data-nosnippet>272</a>            amount,
+<a href=#273 id=273 data-nosnippet>273</a>            receipt_code: code,
+<a href=#274 id=274 data-nosnippet>274</a>            posted: <span class="bool-val">false</span>,
+<a href=#275 id=275 data-nosnippet>275</a>        }),
+<a href=#276 id=276 data-nosnippet>276</a>    }
+<a href=#277 id=277 data-nosnippet>277</a>}
+<a href=#278 id=278 data-nosnippet>278</a>
+<a href=#279 id=279 data-nosnippet>279</a><span class="doccomment">/// Resolves a private address, short code or `@handle` with TOFU handle pinning bound to `seed`
+<a href=#280 id=280 data-nosnippet>280</a>/// (`16 H-02`).
+<a href=#281 id=281 data-nosnippet>281</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>resolve_meta_for_seed(
+<a href=#282 id=282 data-nosnippet>282</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#283 id=283 data-nosnippet>283</a>    text: <span class="kw-2">&amp;</span>str,
+<a href=#284 id=284 data-nosnippet>284</a>    node: SocketAddr,
+<a href=#285 id=285 data-nosnippet>285</a>) -&gt; <span class="prelude-ty">Result</span>&lt;StealthMetaAddress, String&gt; {
+<a href=#286 id=286 data-nosnippet>286</a>    <span class="kw">crate</span>::transfers::resolve_recipient_destination_for_seed(seed, <span class="prelude-val">None</span>, text.trim(), node)
+<a href=#287 id=287 data-nosnippet>287</a>        .map(|(meta, <span class="kw">_</span>, <span class="kw">_</span>)| meta)
+<a href=#288 id=288 data-nosnippet>288</a>        .map_err(|e| {
+<a href=#289 id=289 data-nosnippet>289</a>            <span class="kw">if </span>e.kind() == io::ErrorKind::InvalidInput
+<a href=#290 id=290 data-nosnippet>290</a>                || e.kind() == io::ErrorKind::PermissionDenied
+<a href=#291 id=291 data-nosnippet>291</a>            {
+<a href=#292 id=292 data-nosnippet>292</a>                e.to_string()
+<a href=#293 id=293 data-nosnippet>293</a>            } <span class="kw">else </span>{
+<a href=#294 id=294 data-nosnippet>294</a>                net_err(<span class="kw-2">&amp;</span>e)
+<a href=#295 id=295 data-nosnippet>295</a>            }
+<a href=#296 id=296 data-nosnippet>296</a>        })
 <a href=#297 id=297 data-nosnippet>297</a>}
 <a href=#298 id=298 data-nosnippet>298</a>
-<a href=#299 id=299 data-nosnippet>299</a><span class="doccomment">/// Sends a private payment of `amount` to a ready-made output and announces it with
-<a href=#300 id=300 data-nosnippet>300</a>/// `sealed_memo`, so the output's owner finds it with their ordinary scan.
-<a href=#301 id=301 data-nosnippet>301</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>submit_private(
-<a href=#302 id=302 data-nosnippet>302</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#303 id=303 data-nosnippet>303</a>    output: <span class="kw-2">&amp;</span>StealthOutput,
-<a href=#304 id=304 data-nosnippet>304</a>    sealed_memo: Vec&lt;u8&gt;,
-<a href=#305 id=305 data-nosnippet>305</a>    amount: Amount,
-<a href=#306 id=306 data-nosnippet>306</a>    node: SocketAddr,
-<a href=#307 id=307 data-nosnippet>307</a>) -&gt; <span class="prelude-ty">Result</span>&lt;PaymentEvidence, String&gt; {
-<a href=#308 id=308 data-nosnippet>308</a>    <span class="kw">let </span><span class="kw-2">mut </span>kp = xcr_sdk::account_keypair(seed);
-<a href=#309 id=309 data-nosnippet>309</a>    <span class="kw">let </span>from = kp.address();
-<a href=#310 id=310 data-nosnippet>310</a>    <span class="kw">let </span>nonce = <span class="kw">match </span>rpc_call(
-<a href=#311 id=311 data-nosnippet>311</a>        node,
-<a href=#312 id=312 data-nosnippet>312</a>        <span class="kw-2">&amp;</span>NodeRpcRequest::GetAccount { address: from },
-<a href=#313 id=313 data-nosnippet>313</a>        RPC_TIMEOUT,
-<a href=#314 id=314 data-nosnippet>314</a>    ) {
-<a href=#315 id=315 data-nosnippet>315</a>        <span class="prelude-val">Ok</span>(NodeRpcResponse::AccountInfo {
-<a href=#316 id=316 data-nosnippet>316</a>            found: <span class="bool-val">true</span>,
-<a href=#317 id=317 data-nosnippet>317</a>            nonce,
-<a href=#318 id=318 data-nosnippet>318</a>            balance,
-<a href=#319 id=319 data-nosnippet>319</a>            ..
-<a href=#320 id=320 data-nosnippet>320</a>        }) =&gt; {
-<a href=#321 id=321 data-nosnippet>321</a>            <span class="kw">if </span>balance &lt; amount.saturating_add(fee()) {
-<a href=#322 id=322 data-nosnippet>322</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(
-<a href=#323 id=323 data-nosnippet>323</a>                    <span class="string">"Not enough in your wallet: this needs {} plus the {} fee."</span>,
-<a href=#324 id=324 data-nosnippet>324</a>                    amount.format_display(),
-<a href=#325 id=325 data-nosnippet>325</a>                    fee().format_display()
-<a href=#326 id=326 data-nosnippet>326</a>                ));
-<a href=#327 id=327 data-nosnippet>327</a>            }
-<a href=#328 id=328 data-nosnippet>328</a>            nonce
-<a href=#329 id=329 data-nosnippet>329</a>        }
-<a href=#330 id=330 data-nosnippet>330</a>        <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; {
-<a href=#331 id=331 data-nosnippet>331</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(String::from(
-<a href=#332 id=332 data-nosnippet>332</a>                <span class="string">"This wallet isn't registered on the network yet."</span>,
-<a href=#333 id=333 data-nosnippet>333</a>            ));
-<a href=#334 id=334 data-nosnippet>334</a>        }
-<a href=#335 id=335 data-nosnippet>335</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(net_err(<span class="kw-2">&amp;</span>e)),
-<a href=#336 id=336 data-nosnippet>336</a>    };
-<a href=#337 id=337 data-nosnippet>337</a>    <span class="kw">let </span><span class="kw-2">mut </span>entropy = xcr_crypto::os_random_32();
-<a href=#338 id=338 data-nosnippet>338</a>    <span class="kw">let </span>gamma = Scalar::hash_from_parts(<span class="string">"XCR.RECEIPT.BP_GAMMA.V1"</span>, <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>entropy]);
-<a href=#339 id=339 data-nosnippet>339</a>    <span class="kw">let </span><span class="kw-2">mut </span>bp_seed = domain_hash(<span class="string">"XCR.RECEIPT.BP_SEED.V1"</span>, <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>entropy]).<span class="number">0</span>;
-<a href=#340 id=340 data-nosnippet>340</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>entropy);
-<a href=#341 id=341 data-nosnippet>341</a>    <span class="kw">let </span>bp_res = BulletproofRange64::prove(amount, gamma, <span class="number">64</span>, <span class="kw-2">&amp;</span>bp_seed);
-<a href=#342 id=342 data-nosnippet>342</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>bp_seed);
-<a href=#343 id=343 data-nosnippet>343</a>    <span class="kw">let </span>(v_commit, proof) = bp_res.ok_or(<span class="string">"Couldn't make the payment's range proof."</span>)<span class="question-mark">?</span>;
-<a href=#344 id=344 data-nosnippet>344</a>    <span class="kw">let </span>commitment = xcr_sdk::fast_transfer_commit_tag(<span class="kw-2">&amp;</span>v_commit.to_bytes());
-<a href=#345 id=345 data-nosnippet>345</a>    <span class="kw">let </span>kind = TransactionKind::FastTransfer {
-<a href=#346 id=346 data-nosnippet>346</a>        from,
-<a href=#347 id=347 data-nosnippet>347</a>        to_stealth: output.one_time_address,
-<a href=#348 id=348 data-nosnippet>348</a>        stealth_view_tag: output.view_tag,
-<a href=#349 id=349 data-nosnippet>349</a>        amount,
-<a href=#350 id=350 data-nosnippet>350</a>        fee: fee(),
-<a href=#351 id=351 data-nosnippet>351</a>        nonce,
-<a href=#352 id=352 data-nosnippet>352</a>        commitment,
-<a href=#353 id=353 data-nosnippet>353</a>        innocence_nullifier: <span class="prelude-val">None</span>,
-<a href=#354 id=354 data-nosnippet>354</a>    };
-<a href=#355 id=355 data-nosnippet>355</a>    <span class="kw">let </span>(id, sig) = xcr_sdk::sign_fast_transfer(<span class="kw-2">&amp;</span><span class="kw">crate</span>::cli_chain(), <span class="kw-2">&amp;mut </span>kp, <span class="kw-2">&amp;</span>kind);
-<a href=#356 id=356 data-nosnippet>356</a>    <span class="kw">let </span>resp = rpc_call(
-<a href=#357 id=357 data-nosnippet>357</a>        node,
-<a href=#358 id=358 data-nosnippet>358</a>        <span class="kw-2">&amp;</span>NodeRpcRequest::SubmitBulletproofFastPay {
-<a href=#359 id=359 data-nosnippet>359</a>            tx: Transaction::new(id, kind, sig),
-<a href=#360 id=360 data-nosnippet>360</a>            value_commitment: v_commit.to_bytes(),
-<a href=#361 id=361 data-nosnippet>361</a>            bulletproof_672: proof.to_bytes(),
-<a href=#362 id=362 data-nosnippet>362</a>        },
-<a href=#363 id=363 data-nosnippet>363</a>        RPC_TIMEOUT,
-<a href=#364 id=364 data-nosnippet>364</a>    )
-<a href=#365 id=365 data-nosnippet>365</a>    .map_err(|e| net_err(<span class="kw-2">&amp;</span>e))<span class="question-mark">?</span>;
-<a href=#366 id=366 data-nosnippet>366</a>    <span class="kw">match </span>resp {
-<a href=#367 id=367 data-nosnippet>367</a>        NodeRpcResponse::FastPayReceipt { accepted: <span class="bool-val">true</span>, .. } =&gt; {}
-<a href=#368 id=368 data-nosnippet>368</a>        NodeRpcResponse::FastPayReceipt { message, .. } =&gt; {
-<a href=#369 id=369 data-nosnippet>369</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"The network refused the payment: {message}"</span>));
-<a href=#370 id=370 data-nosnippet>370</a>        }
-<a href=#371 id=371 data-nosnippet>371</a>        other =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"Unexpected reply from the network: {other:?}"</span>)),
-<a href=#372 id=372 data-nosnippet>372</a>    }
-<a href=#373 id=373 data-nosnippet>373</a>    <span class="kw">let _ </span>= rpc_call(
-<a href=#374 id=374 data-nosnippet>374</a>        node,
-<a href=#375 id=375 data-nosnippet>375</a>        <span class="kw-2">&amp;</span>NodeRpcRequest::AnnounceStealthOutputV3 {
-<a href=#376 id=376 data-nosnippet>376</a>            output_bytes: output.to_bytes(),
-<a href=#377 id=377 data-nosnippet>377</a>            encrypted_memo: sealed_memo,
-<a href=#378 id=378 data-nosnippet>378</a>        },
-<a href=#379 id=379 data-nosnippet>379</a>        Duration::from_millis(<span class="number">2_500</span>),
-<a href=#380 id=380 data-nosnippet>380</a>    );
-<a href=#381 id=381 data-nosnippet>381</a>    <span class="prelude-val">Ok</span>(PaymentEvidence::Private {
-<a href=#382 id=382 data-nosnippet>382</a>        from,
-<a href=#383 id=383 data-nosnippet>383</a>        amount,
-<a href=#384 id=384 data-nosnippet>384</a>        fee: fee(),
-<a href=#385 id=385 data-nosnippet>385</a>        nonce,
-<a href=#386 id=386 data-nosnippet>386</a>        commitment,
-<a href=#387 id=387 data-nosnippet>387</a>        output: output.clone(),
-<a href=#388 id=388 data-nosnippet>388</a>    })
-<a href=#389 id=389 data-nosnippet>389</a>}
-<a href=#390 id=390 data-nosnippet>390</a>
-<a href=#391 id=391 data-nosnippet>391</a><span class="doccomment">/// Pays a public account with the day's fee-free transfer.
-<a href=#392 id=392 data-nosnippet>392</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>pay_public(
-<a href=#393 id=393 data-nosnippet>393</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#394 id=394 data-nosnippet>394</a>    to: <span class="kw-2">&amp;</span>Address,
-<a href=#395 id=395 data-nosnippet>395</a>    to_text: <span class="kw-2">&amp;</span>str,
-<a href=#396 id=396 data-nosnippet>396</a>    amount: Amount,
-<a href=#397 id=397 data-nosnippet>397</a>    now_unix: u64,
-<a href=#398 id=398 data-nosnippet>398</a>    node: SocketAddr,
-<a href=#399 id=399 data-nosnippet>399</a>) -&gt; <span class="prelude-ty">Result</span>&lt;PaymentEvidence, String&gt; {
-<a href=#400 id=400 data-nosnippet>400</a>    <span class="kw">match </span>cli_free_transfer_with_seed(seed, to_text, amount, now_unix, node) {
-<a href=#401 id=401 data-nosnippet>401</a>        <span class="prelude-val">Ok</span>(NodeRpcResponse::ContractReceipt {
-<a href=#402 id=402 data-nosnippet>402</a>            accepted: <span class="bool-val">true</span>,
-<a href=#403 id=403 data-nosnippet>403</a>            contract_id,
-<a href=#404 id=404 data-nosnippet>404</a>            ..
-<a href=#405 id=405 data-nosnippet>405</a>        }) =&gt; <span class="prelude-val">Ok</span>(PaymentEvidence::Public {
-<a href=#406 id=406 data-nosnippet>406</a>            tx_id: contract_id,
-<a href=#407 id=407 data-nosnippet>407</a>            from: xcr_sdk::account_keypair(seed).address(),
-<a href=#408 id=408 data-nosnippet>408</a>            to: <span class="kw-2">*</span>to,
-<a href=#409 id=409 data-nosnippet>409</a>            amount,
-<a href=#410 id=410 data-nosnippet>410</a>        }),
-<a href=#411 id=411 data-nosnippet>411</a>        <span class="prelude-val">Ok</span>(NodeRpcResponse::ContractReceipt { message, .. }) =&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(
-<a href=#412 id=412 data-nosnippet>412</a>            <span class="string">"The network refused the transfer: {message}. Paying an exchange's public address uses the day's fee-free transfers; try again tomorrow, or ask for its private address."
-<a href=#413 id=413 data-nosnippet>413</a>        </span>)),
-<a href=#414 id=414 data-nosnippet>414</a>        <span class="prelude-val">Ok</span>(other) =&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"Unexpected reply from the network: {other:?}"</span>)),
-<a href=#415 id=415 data-nosnippet>415</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="prelude-val">Err</span>(net_err(<span class="kw-2">&amp;</span>e)),
-<a href=#416 id=416 data-nosnippet>416</a>    }
-<a href=#417 id=417 data-nosnippet>417</a>}
+<a href=#299 id=299 data-nosnippet>299</a><span class="doccomment">/// Resolves a private address, short code or `@handle` with TOFU handle pinning (`16 H-02`).
+<a href=#300 id=300 data-nosnippet>300</a></span><span class="attr">#[allow(dead_code)]
+<a href=#301 id=301 data-nosnippet>301</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>resolve_meta(text: <span class="kw-2">&amp;</span>str, node: SocketAddr) -&gt; <span class="prelude-ty">Result</span>&lt;StealthMetaAddress, String&gt; {
+<a href=#302 id=302 data-nosnippet>302</a>    <span class="kw">let </span><span class="kw-2">mut </span>lookup = |name: <span class="kw-2">&amp;</span>str| lookup_onchain_handle(name, node);
+<a href=#303 id=303 data-nosnippet>303</a>    xcr_sdk::resolve_stealth_target_for_network(
+<a href=#304 id=304 data-nosnippet>304</a>        text.trim(),
+<a href=#305 id=305 data-nosnippet>305</a>        <span class="prelude-val">None</span>,
+<a href=#306 id=306 data-nosnippet>306</a>        <span class="prelude-val">Some</span>(<span class="kw">crate</span>::cli_chain().chain_id),
+<a href=#307 id=307 data-nosnippet>307</a>        <span class="kw-2">&amp;mut </span>lookup,
+<a href=#308 id=308 data-nosnippet>308</a>    )
+<a href=#309 id=309 data-nosnippet>309</a>    .map(|t| t.meta)
+<a href=#310 id=310 data-nosnippet>310</a>    .map_err(|e| <span class="kw">match </span>e {
+<a href=#311 id=311 data-nosnippet>311</a>        xcr_sdk::ResolveError::Lookup(<span class="kw">_</span>, e) =&gt; net_err(<span class="kw-2">&amp;</span>e),
+<a href=#312 id=312 data-nosnippet>312</a>        other =&gt; other.to_string(),
+<a href=#313 id=313 data-nosnippet>313</a>    })
+<a href=#314 id=314 data-nosnippet>314</a>}
+<a href=#315 id=315 data-nosnippet>315</a>
+<a href=#316 id=316 data-nosnippet>316</a><span class="doccomment">/// Pays `meta` privately and returns the evidence a receipt carries.
+<a href=#317 id=317 data-nosnippet>317</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>pay_private(
+<a href=#318 id=318 data-nosnippet>318</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#319 id=319 data-nosnippet>319</a>    meta: <span class="kw-2">&amp;</span>StealthMetaAddress,
+<a href=#320 id=320 data-nosnippet>320</a>    amount: Amount,
+<a href=#321 id=321 data-nosnippet>321</a>    note: <span class="kw-2">&amp;</span>str,
+<a href=#322 id=322 data-nosnippet>322</a>    node: SocketAddr,
+<a href=#323 id=323 data-nosnippet>323</a>) -&gt; <span class="prelude-ty">Result</span>&lt;PaymentEvidence, String&gt; {
+<a href=#324 id=324 data-nosnippet>324</a>    <span class="kw">let </span>private_address = meta.to_uri();
+<a href=#325 id=325 data-nosnippet>325</a>    <span class="kw">let </span>shield_to = <span class="kw">crate</span>::recipient_shield::ShieldTo {
+<a href=#326 id=326 data-nosnippet>326</a>        text: <span class="prelude-val">None</span>,
+<a href=#327 id=327 data-nosnippet>327</a>        private: <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>private_address),
+<a href=#328 id=328 data-nosnippet>328</a>        address: <span class="prelude-val">None</span>,
+<a href=#329 id=329 data-nosnippet>329</a>    };
+<a href=#330 id=330 data-nosnippet>330</a>    <span class="kw">crate</span>::recipient_shield::gate(seed, <span class="kw-2">&amp;</span>shield_to, amount).map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#331 id=331 data-nosnippet>331</a>    <span class="kw">let </span><span class="kw-2">mut </span>os_ent = xcr_crypto::os_random_32();
+<a href=#332 id=332 data-nosnippet>332</a>    <span class="kw">let </span><span class="kw-2">mut </span>eph = domain_hash(<span class="string">"XCR.RECEIPT.PAYMENT_EPHEMERAL.V1"</span>, <span class="kw-2">&amp;</span>[seed, <span class="kw-2">&amp;</span>os_ent]).<span class="number">0</span>;
+<a href=#333 id=333 data-nosnippet>333</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>os_ent);
+<a href=#334 id=334 data-nosnippet>334</a>    <span class="kw">let </span>(output, <span class="kw-2">mut </span>stealth_tweak, <span class="kw-2">mut </span>memo_key) = derive_stealth_output_with_memo_key(meta, <span class="kw-2">&amp;</span>eph)
+<a href=#335 id=335 data-nosnippet>335</a>        .ok_or(<span class="string">"The recipient's private address has an invalid key."</span>)<span class="question-mark">?</span>;
+<a href=#336 id=336 data-nosnippet>336</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>eph);
+<a href=#337 id=337 data-nosnippet>337</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>stealth_tweak);
+<a href=#338 id=338 data-nosnippet>338</a>    <span class="kw">let </span>sealed_memo = seal_stealth_memo(<span class="kw-2">&amp;</span>memo_key, note);
+<a href=#339 id=339 data-nosnippet>339</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>memo_key);
+<a href=#340 id=340 data-nosnippet>340</a>    <span class="kw">let </span>evidence = submit_private(seed, <span class="kw-2">&amp;</span>output, sealed_memo, amount, node)<span class="question-mark">?</span>;
+<a href=#341 id=341 data-nosnippet>341</a>    <span class="kw">crate</span>::recipient_shield::remember_paid(seed, <span class="kw-2">&amp;</span>shield_to).map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#342 id=342 data-nosnippet>342</a>    <span class="prelude-val">Ok</span>(evidence)
+<a href=#343 id=343 data-nosnippet>343</a>}
+<a href=#344 id=344 data-nosnippet>344</a>
+<a href=#345 id=345 data-nosnippet>345</a><span class="doccomment">/// Sends a private payment of `amount` to a ready-made output and announces it with
+<a href=#346 id=346 data-nosnippet>346</a>/// `sealed_memo`, so the output's owner finds it with their ordinary scan.
+<a href=#347 id=347 data-nosnippet>347</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>submit_private(
+<a href=#348 id=348 data-nosnippet>348</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#349 id=349 data-nosnippet>349</a>    output: <span class="kw-2">&amp;</span>StealthOutput,
+<a href=#350 id=350 data-nosnippet>350</a>    sealed_memo: Vec&lt;u8&gt;,
+<a href=#351 id=351 data-nosnippet>351</a>    amount: Amount,
+<a href=#352 id=352 data-nosnippet>352</a>    node: SocketAddr,
+<a href=#353 id=353 data-nosnippet>353</a>) -&gt; <span class="prelude-ty">Result</span>&lt;PaymentEvidence, String&gt; {
+<a href=#354 id=354 data-nosnippet>354</a>    <span class="kw">let </span>(from, <span class="kw-2">mut </span>kp, <span class="kw">_</span>) = <span class="kw">crate</span>::key_change::resolve_active_account_for_seed(seed);
+<a href=#355 id=355 data-nosnippet>355</a>    <span class="kw">let </span>nonce = <span class="kw">match </span>rpc_call(
+<a href=#356 id=356 data-nosnippet>356</a>        node,
+<a href=#357 id=357 data-nosnippet>357</a>        <span class="kw-2">&amp;</span>NodeRpcRequest::GetAccount { address: from },
+<a href=#358 id=358 data-nosnippet>358</a>        RPC_TIMEOUT,
+<a href=#359 id=359 data-nosnippet>359</a>    ) {
+<a href=#360 id=360 data-nosnippet>360</a>        <span class="prelude-val">Ok</span>(NodeRpcResponse::AccountInfo {
+<a href=#361 id=361 data-nosnippet>361</a>            found: <span class="bool-val">true</span>,
+<a href=#362 id=362 data-nosnippet>362</a>            nonce,
+<a href=#363 id=363 data-nosnippet>363</a>            balance,
+<a href=#364 id=364 data-nosnippet>364</a>            ..
+<a href=#365 id=365 data-nosnippet>365</a>        }) =&gt; {
+<a href=#366 id=366 data-nosnippet>366</a>            <span class="kw">if </span>balance &lt; amount.saturating_add(fee()) {
+<a href=#367 id=367 data-nosnippet>367</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(
+<a href=#368 id=368 data-nosnippet>368</a>                    <span class="string">"Not enough in your wallet: this needs {} plus the {} fee."</span>,
+<a href=#369 id=369 data-nosnippet>369</a>                    amount.format_display(),
+<a href=#370 id=370 data-nosnippet>370</a>                    fee().format_display()
+<a href=#371 id=371 data-nosnippet>371</a>                ));
+<a href=#372 id=372 data-nosnippet>372</a>            }
+<a href=#373 id=373 data-nosnippet>373</a>            nonce
+<a href=#374 id=374 data-nosnippet>374</a>        }
+<a href=#375 id=375 data-nosnippet>375</a>        <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; {
+<a href=#376 id=376 data-nosnippet>376</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(String::from(
+<a href=#377 id=377 data-nosnippet>377</a>                <span class="string">"This wallet isn't registered on the network yet."</span>,
+<a href=#378 id=378 data-nosnippet>378</a>            ));
+<a href=#379 id=379 data-nosnippet>379</a>        }
+<a href=#380 id=380 data-nosnippet>380</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(net_err(<span class="kw-2">&amp;</span>e)),
+<a href=#381 id=381 data-nosnippet>381</a>    };
+<a href=#382 id=382 data-nosnippet>382</a>    <span class="kw">let </span><span class="kw-2">mut </span>entropy = xcr_crypto::os_random_32();
+<a href=#383 id=383 data-nosnippet>383</a>    <span class="kw">let </span>gamma = Scalar::hash_from_parts(<span class="string">"XCR.RECEIPT.BP_GAMMA.V1"</span>, <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>entropy]);
+<a href=#384 id=384 data-nosnippet>384</a>    <span class="kw">let </span><span class="kw-2">mut </span>bp_seed = domain_hash(<span class="string">"XCR.RECEIPT.BP_SEED.V1"</span>, <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>entropy]).<span class="number">0</span>;
+<a href=#385 id=385 data-nosnippet>385</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>entropy);
+<a href=#386 id=386 data-nosnippet>386</a>    <span class="kw">let </span>bp_res = BulletproofRange64::prove(amount, gamma, <span class="number">64</span>, <span class="kw-2">&amp;</span>bp_seed);
+<a href=#387 id=387 data-nosnippet>387</a>    xcr_sdk::wipe_bytes(<span class="kw-2">&amp;mut </span>bp_seed);
+<a href=#388 id=388 data-nosnippet>388</a>    <span class="kw">let </span>(v_commit, proof) = bp_res.ok_or(<span class="string">"Couldn't make the payment's range proof."</span>)<span class="question-mark">?</span>;
+<a href=#389 id=389 data-nosnippet>389</a>    <span class="kw">let </span>commitment = xcr_sdk::fast_transfer_commit_tag(<span class="kw-2">&amp;</span>v_commit.to_bytes());
+<a href=#390 id=390 data-nosnippet>390</a>    <span class="kw">let </span>kind = TransactionKind::FastTransfer {
+<a href=#391 id=391 data-nosnippet>391</a>        from,
+<a href=#392 id=392 data-nosnippet>392</a>        to_stealth: output.one_time_address,
+<a href=#393 id=393 data-nosnippet>393</a>        stealth_view_tag: output.view_tag,
+<a href=#394 id=394 data-nosnippet>394</a>        amount,
+<a href=#395 id=395 data-nosnippet>395</a>        fee: fee(),
+<a href=#396 id=396 data-nosnippet>396</a>        nonce,
+<a href=#397 id=397 data-nosnippet>397</a>        commitment,
+<a href=#398 id=398 data-nosnippet>398</a>        innocence_nullifier: <span class="prelude-val">None</span>,
+<a href=#399 id=399 data-nosnippet>399</a>    };
+<a href=#400 id=400 data-nosnippet>400</a>    <span class="kw">let </span>(id, sig) = xcr_sdk::sign_fast_transfer_agile(<span class="kw-2">&amp;</span><span class="kw">crate</span>::cli_chain(), <span class="kw-2">&amp;mut </span>kp, <span class="kw-2">&amp;</span>kind)
+<a href=#401 id=401 data-nosnippet>401</a>        .map_err(|e| <span class="macro">format!</span>(<span class="string">"Couldn't sign the payment: {e:?}"</span>))<span class="question-mark">?</span>;
+<a href=#402 id=402 data-nosnippet>402</a>    <span class="kw">let </span>resp = rpc_call(
+<a href=#403 id=403 data-nosnippet>403</a>        node,
+<a href=#404 id=404 data-nosnippet>404</a>        <span class="kw-2">&amp;</span>NodeRpcRequest::SubmitBulletproofFastPay {
+<a href=#405 id=405 data-nosnippet>405</a>            tx: Transaction::new(id, kind, sig),
+<a href=#406 id=406 data-nosnippet>406</a>            value_commitment: v_commit.to_bytes(),
+<a href=#407 id=407 data-nosnippet>407</a>            bulletproof_672: proof.to_bytes(),
+<a href=#408 id=408 data-nosnippet>408</a>        },
+<a href=#409 id=409 data-nosnippet>409</a>        RPC_TIMEOUT,
+<a href=#410 id=410 data-nosnippet>410</a>    )
+<a href=#411 id=411 data-nosnippet>411</a>    .map_err(|e| net_err(<span class="kw-2">&amp;</span>e))<span class="question-mark">?</span>;
+<a href=#412 id=412 data-nosnippet>412</a>    <span class="kw">let </span>tx_id = <span class="kw">match </span>resp {
+<a href=#413 id=413 data-nosnippet>413</a>        NodeRpcResponse::FastPayReceipt {
+<a href=#414 id=414 data-nosnippet>414</a>            accepted: <span class="bool-val">true</span>,
+<a href=#415 id=415 data-nosnippet>415</a>            tx_id,
+<a href=#416 id=416 data-nosnippet>416</a>            ..
+<a href=#417 id=417 data-nosnippet>417</a>        } =&gt; tx_id,
+<a href=#418 id=418 data-nosnippet>418</a>        NodeRpcResponse::FastPayReceipt { message, .. } =&gt; {
+<a href=#419 id=419 data-nosnippet>419</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"The network refused the payment: {message}"</span>));
+<a href=#420 id=420 data-nosnippet>420</a>        }
+<a href=#421 id=421 data-nosnippet>421</a>        other =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"Unexpected reply from the network: {other:?}"</span>)),
+<a href=#422 id=422 data-nosnippet>422</a>    };
+<a href=#423 id=423 data-nosnippet>423</a>    <span class="kw">crate</span>::transfers::announce_stealth_output_with_retry(
+<a href=#424 id=424 data-nosnippet>424</a>        node,
+<a href=#425 id=425 data-nosnippet>425</a>        output.to_bytes(),
+<a href=#426 id=426 data-nosnippet>426</a>        sealed_memo,
+<a href=#427 id=427 data-nosnippet>427</a>        tx_id,
+<a href=#428 id=428 data-nosnippet>428</a>        output.one_time_address,
+<a href=#429 id=429 data-nosnippet>429</a>    )
+<a href=#430 id=430 data-nosnippet>430</a>    .map_err(|e| net_err(<span class="kw-2">&amp;</span>e))<span class="question-mark">?</span>;
+<a href=#431 id=431 data-nosnippet>431</a>    <span class="prelude-val">Ok</span>(PaymentEvidence::Private {
+<a href=#432 id=432 data-nosnippet>432</a>        from,
+<a href=#433 id=433 data-nosnippet>433</a>        amount,
+<a href=#434 id=434 data-nosnippet>434</a>        fee: fee(),
+<a href=#435 id=435 data-nosnippet>435</a>        nonce,
+<a href=#436 id=436 data-nosnippet>436</a>        commitment,
+<a href=#437 id=437 data-nosnippet>437</a>        output: output.clone(),
+<a href=#438 id=438 data-nosnippet>438</a>    })
+<a href=#439 id=439 data-nosnippet>439</a>}
+<a href=#440 id=440 data-nosnippet>440</a>
+<a href=#441 id=441 data-nosnippet>441</a><span class="doccomment">/// Pays a public account with the day's fee-free transfer.
+<a href=#442 id=442 data-nosnippet>442</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>pay_public(
+<a href=#443 id=443 data-nosnippet>443</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#444 id=444 data-nosnippet>444</a>    to: <span class="kw-2">&amp;</span>Address,
+<a href=#445 id=445 data-nosnippet>445</a>    to_text: <span class="kw-2">&amp;</span>str,
+<a href=#446 id=446 data-nosnippet>446</a>    amount: Amount,
+<a href=#447 id=447 data-nosnippet>447</a>    now_unix: u64,
+<a href=#448 id=448 data-nosnippet>448</a>    node: SocketAddr,
+<a href=#449 id=449 data-nosnippet>449</a>) -&gt; <span class="prelude-ty">Result</span>&lt;PaymentEvidence, String&gt; {
+<a href=#450 id=450 data-nosnippet>450</a>    <span class="kw">match </span>cli_free_transfer_with_seed(seed, to_text, amount, now_unix, node) {
+<a href=#451 id=451 data-nosnippet>451</a>        <span class="prelude-val">Ok</span>(NodeRpcResponse::ContractReceipt {
+<a href=#452 id=452 data-nosnippet>452</a>            accepted: <span class="bool-val">true</span>,
+<a href=#453 id=453 data-nosnippet>453</a>            contract_id,
+<a href=#454 id=454 data-nosnippet>454</a>            ..
+<a href=#455 id=455 data-nosnippet>455</a>        }) =&gt; <span class="prelude-val">Ok</span>(PaymentEvidence::Public {
+<a href=#456 id=456 data-nosnippet>456</a>            tx_id: contract_id,
+<a href=#457 id=457 data-nosnippet>457</a>            from: <span class="kw">crate</span>::key_change::resolve_active_account_for_seed(seed).<span class="number">0</span>,
+<a href=#458 id=458 data-nosnippet>458</a>            to: <span class="kw-2">*</span>to,
+<a href=#459 id=459 data-nosnippet>459</a>            amount,
+<a href=#460 id=460 data-nosnippet>460</a>        }),
+<a href=#461 id=461 data-nosnippet>461</a>        <span class="prelude-val">Ok</span>(NodeRpcResponse::ContractReceipt { message, .. }) =&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(
+<a href=#462 id=462 data-nosnippet>462</a>            <span class="string">"The network refused the transfer: {message}. Paying an exchange's public address uses the day's fee-free transfers; try again tomorrow, or ask for its private address."
+<a href=#463 id=463 data-nosnippet>463</a>        </span>)),
+<a href=#464 id=464 data-nosnippet>464</a>        <span class="prelude-val">Ok</span>(other) =&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"Unexpected reply from the network: {other:?}"</span>)),
+<a href=#465 id=465 data-nosnippet>465</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="prelude-val">Err</span>(net_err(<span class="kw-2">&amp;</span>e)),
+<a href=#466 id=466 data-nosnippet>466</a>    }
+<a href=#467 id=467 data-nosnippet>467</a>}
 </code></pre></div></section></main></body></html>

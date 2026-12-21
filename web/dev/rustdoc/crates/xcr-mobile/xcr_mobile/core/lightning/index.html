@@ -9,9 +9,9 @@ payment proof (the preimage); with it they claim the XCR. If they don’t claim 
 time limit, the XCR goes back to you. The lock’s time limit always ends before the invoice
 does, as core’s <code>cli_lock_xcr_to_bolt11</code> sets it.</p>
 <p>Nothing here finds a person with Lightning or talks to a Lightning node: the two people
-agree the amount between themselves, and you send them a code ([<code>encode_code</code>]) that names
+agree the amount between themselves, and you send them a code (<code>encode_code</code>) that names
 the lock, the agreed XCR and the invoice. Their app checks the lock on the Credits network
-before they pay ([<code>check_lock</code>]).</p>
+before they pay (<code>check_lock</code>).</p>
 <p>The lock is public on chain and carries the invoice’s payment hash, which links the
 Lightning payment to the paying account. The screens say so.</p>
 <p>What this wallet keeps (the locks it made or checked) is one encrypted file per wallet and

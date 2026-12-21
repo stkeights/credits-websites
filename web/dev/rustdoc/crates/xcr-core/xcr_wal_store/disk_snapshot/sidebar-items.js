@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_SNAPSHOT_PAGE_BYTES","DISK_SNAPSHOT_MAGIC"],"fn":["open_streaming_snapshot_reader"],"struct":["DiskSnapshotHandle","DiskSnapshotHeader","StreamingSnapshotReader","StreamingSnapshotWriter"]};

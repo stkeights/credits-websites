@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["digest_difficulty_q8"],"struct":["DynamicDifficultyController"]};
+window.SIDEBAR_ITEMS = {"fn":["digest_difficulty_q8"]};

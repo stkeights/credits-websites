@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["INITIAL_EPOCH_EMISSION_BITS","TAIL_EPOCH_EMISSION_BITS"],"fn":["release_probe"],"mod":["difficulty","epoch_dag","forwarding_pay","payout_root","recursive_zk_fold_freeze","share","share_weight","vm","weights","zk_fold_vm"]};
+window.SIDEBAR_ITEMS = {"constant":["INITIAL_EPOCH_EMISSION_BITS","TAIL_EPOCH_EMISSION_BITS"],"fn":["release_probe"],"mod":["difficulty","epoch_dag","forwarding_pay","payout_root","recursive_zk_fold_freeze","share","share_weight","vm","zk_fold_vm"]};

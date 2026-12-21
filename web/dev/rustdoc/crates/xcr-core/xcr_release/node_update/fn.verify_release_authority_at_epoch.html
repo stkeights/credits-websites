@@ -5,4 +5,7 @@
     phase: <a class="enum" href="../enum.ReleaseAuthorityPhase.html" title="enum xcr_release::ReleaseAuthorityPhase">ReleaseAuthorityPhase</a>,
     compute_attested: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(&amp;<a class="struct" href="../struct.ComputeAttestedRelease.html" title="struct xcr_release::ComputeAttestedRelease">ComputeAttestedRelease</a>, &amp;<a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/collections/btree/map/struct.BTreeMap.html" title="struct alloc::collections::btree::map::BTreeMap">BTreeMap</a>&lt;Address, <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>&gt;, <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u128.html">u128</a>)&gt;,
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Checks whether <code>manifest</code> is authorized at <code>current_epoch</code> under <code>authority</code> and <code>phase</code>.</p>
+<p>In Phase 2 (<code>ReleaseAuthorityPhase::Network</code>), keyholder signatures are <strong>not</strong> required
+(<code>[S3-03]</code>): a structurally valid reproducible build backed by <code>&gt;= 85%</code> sealed compute passes
+even if all custodians are extinct.</p>
 </div></details></section></div></main></body></html>

@@ -545,7 +545,7 @@
 <a href=#545 id=545 data-nosnippet>545</a>                <span class="kw">let </span>msg: Vec&lt;u8&gt; = (<span class="number">0</span>..len).map(|<span class="kw">_</span>| next() <span class="kw">as </span>u8).collect();
 <a href=#546 id=546 data-nosnippet>546</a>                <span class="macro">assert_eq!</span>(poly1305(<span class="kw-2">&amp;</span>key, <span class="kw-2">&amp;</span>msg), reference(<span class="kw-2">&amp;</span>key, <span class="kw-2">&amp;</span>msg), <span class="string">"len {len}"</span>);
 <a href=#547 id=547 data-nosnippet>547</a>            }
-<a href=#548 id=548 data-nosnippet>548</a>        <span class="comment">// All-0xff inputs push the accumulator towards p.
+<a href=#548 id=548 data-nosnippet>548</a>            <span class="comment">// All-0xff inputs push the accumulator towards p.
 <a href=#549 id=549 data-nosnippet>549</a>            </span><span class="macro">assert_eq!</span>(
 <a href=#550 id=550 data-nosnippet>550</a>                poly1305(<span class="kw-2">&amp;</span>[<span class="number">0xff</span>; <span class="number">32</span>], <span class="kw-2">&amp;</span><span class="macro">vec!</span>[<span class="number">0xff</span>; len]),
 <a href=#551 id=551 data-nosnippet>551</a>                reference(<span class="kw-2">&amp;</span>[<span class="number">0xff</span>; <span class="number">32</span>], <span class="kw-2">&amp;</span><span class="macro">vec!</span>[<span class="number">0xff</span>; len]),

@@ -95,7 +95,7 @@
 <a href=#95 id=95 data-nosnippet>95</a>            .ok_or_else(not_one);
 <a href=#96 id=96 data-nosnippet>96</a>    }
 <a href=#97 id=97 data-nosnippet>97</a>    <span class="kw">if </span>s.starts_with(<span class="string">"http://"</span>) || s.starts_with(<span class="string">"https://"</span>) {
-<a href=#98 id=98 data-nosnippet>98</a>        xcr_sdk::http_client::require_https_for_non_loopback(s).map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#98 id=98 data-nosnippet>98</a>        <span class="kw">crate</span>::wallet_http::require_safe_url(s).map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#99 id=99 data-nosnippet>99</a>        <span class="kw">let </span>host = s
 <a href=#100 id=100 data-nosnippet>100</a>            .split_once(<span class="string">"://"</span>)
 <a href=#101 id=101 data-nosnippet>101</a>            .map_or(s, |(<span class="kw">_</span>, r)| r)
@@ -104,7 +104,7 @@
 <a href=#104 id=104 data-nosnippet>104</a>            .unwrap_or_default()
 <a href=#105 id=105 data-nosnippet>105</a>            .to_owned();
 <a href=#106 id=106 data-nosnippet>106</a>        <span class="kw">let </span>(status, body) =
-<a href=#107 id=107 data-nosnippet>107</a>            xcr_sdk::http_client::http_request(<span class="string">"GET"</span>, s, <span class="prelude-val">None</span>, PAY_BUTTON_HTTP_TIMEOUT)
+<a href=#107 id=107 data-nosnippet>107</a>            <span class="kw">crate</span>::wallet_http::http_request(<span class="string">"GET"</span>, s, <span class="prelude-val">None</span>, PAY_BUTTON_HTTP_TIMEOUT)
 <a href=#108 id=108 data-nosnippet>108</a>                .map_err(|e| <span class="macro">format!</span>(<span class="string">"Couldn't open the pay button: {e}"</span>))<span class="question-mark">?</span>;
 <a href=#109 id=109 data-nosnippet>109</a>        <span class="kw">if </span>status != <span class="number">200 </span>{
 <a href=#110 id=110 data-nosnippet>110</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"The website answered {status}."</span>));

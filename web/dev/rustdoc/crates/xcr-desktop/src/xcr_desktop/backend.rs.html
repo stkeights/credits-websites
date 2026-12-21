@@ -83,98 +83,112 @@
 <a href=#83 id=83 data-nosnippet>83</a></span><span class="kw">pub mod </span>cancellable;
 <a href=#84 id=84 data-nosnippet>84</a><span class="doccomment">/// Cash links: money anyone with the link and its PIN can claim (Pay, More ways to pay).
 <a href=#85 id=85 data-nosnippet>85</a></span><span class="kw">pub mod </span>cash_links;
-<a href=#86 id=86 data-nosnippet>86</a><span class="doccomment">/// Estate cards for the owner and the heirs (Security and recovery, beside Legacy).
-<a href=#87 id=87 data-nosnippet>87</a></span><span class="kw">pub mod </span>estate;
-<a href=#88 id=88 data-nosnippet>88</a><span class="doccomment">/// Other chains: the `xcr_multichain` engine and keeping it in step with the wallet.
-<a href=#89 id=89 data-nosnippet>89</a></span><span class="kw">pub mod </span>external;
-<a href=#90 id=90 data-nosnippet>90</a><span class="doccomment">/// Splitting shared costs with friends (Together, "Split costs").
-<a href=#91 id=91 data-nosnippet>91</a></span><span class="kw">pub mod </span>group_tabs;
-<a href=#92 id=92 data-nosnippet>92</a><span class="doccomment">/// Use this computer from your phone: the node's fixed port, the code a phone reads, and
-<a href=#93 id=93 data-nosnippet>93</a>/// rewards to a phone's wallet (Node).
-<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">pub mod </span>home_node;
-<a href=#95 id=95 data-nosnippet>95</a><span class="doccomment">/// Paying a Lightning invoice with XCR through someone who has Lightning (Pay, More).
-<a href=#96 id=96 data-nosnippet>96</a></span><span class="kw">pub mod </span>lightning;
-<a href=#97 id=97 data-nosnippet>97</a><span class="doccomment">/// Metered cheques: pay as a meter reading comes in, up to a cap (Pay, More ways to pay).
-<a href=#98 id=98 data-nosnippet>98</a></span><span class="kw">pub mod </span>metered;
-<a href=#99 id=99 data-nosnippet>99</a><span class="doccomment">/// Pledges paid in stages that their backers can stop (Together).
-<a href=#100 id=100 data-nosnippet>100</a></span><span class="kw">pub mod </span>milestones;
-<a href=#101 id=101 data-nosnippet>101</a><span class="doccomment">/// Payments waiting for a connection, sent once the app reaches the network (Node).
-<a href=#102 id=102 data-nosnippet>102</a></span><span class="kw">pub mod </span>outbox;
-<a href=#103 id=103 data-nosnippet>103</a><span class="doccomment">/// Deeds, endorsements and the deposit filter (`ownership::OwnershipCommand`).
-<a href=#104 id=104 data-nosnippet>104</a></span><span class="kw">pub mod </span>ownership;
-<a href=#105 id=105 data-nosnippet>105</a><span class="doccomment">/// Pre-signed sends that can only go out from a date, and cancelling a lane (Pay).
-<a href=#106 id=106 data-nosnippet>106</a></span><span class="kw">pub mod </span>presigned_later;
-<a href=#107 id=107 data-nosnippet>107</a><span class="doccomment">/// The scam shield and the co-pilot, both sides (Security and recovery).
-<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">pub mod </span>shield;
-<a href=#109 id=109 data-nosnippet>109</a><span class="doccomment">/// Silent SOS: the duress PIN owner's guardians, and the guardian's side (Security and recovery).
-<a href=#110 id=110 data-nosnippet>110</a></span><span class="kw">pub mod </span>sos;
-<a href=#111 id=111 data-nosnippet>111</a><span class="doccomment">/// The tax report: a year's payments with prices, cost and gains (Activity, Tax report).
-<a href=#112 id=112 data-nosnippet>112</a></span><span class="kw">pub mod </span>tax;
-<a href=#113 id=113 data-nosnippet>113</a><span class="doccomment">/// Tills: this computer's name and number, and refunds from a till (Pay, Request).
-<a href=#114 id=114 data-nosnippet>114</a></span><span class="kw">pub mod </span>tills;
-<a href=#115 id=115 data-nosnippet>115</a><span class="kw">pub mod </span>together;
-<a href=#116 id=116 data-nosnippet>116</a><span class="doccomment">/// Limited keys that may only trade, inside a price band (Pay, More ways to pay).
-<a href=#117 id=117 data-nosnippet>117</a></span><span class="kw">pub mod </span>trade_keys;
-<a href=#118 id=118 data-nosnippet>118</a><span class="doccomment">/// Where wallet requests go: Desktop's own node once it has caught up, else the fallback.
-<a href=#119 id=119 data-nosnippet>119</a></span><span class="kw">mod </span>wallet_route;
-<a href=#120 id=120 data-nosnippet>120</a><span class="doccomment">/// Warranty cards issued as deeds, kept, checked and voided (Pay, Request; Activity).
-<a href=#121 id=121 data-nosnippet>121</a></span><span class="kw">pub mod </span>warranty;
-<a href=#122 id=122 data-nosnippet>122</a><span class="doccomment">/// What the newer command handlers share on the command thread.
-<a href=#123 id=123 data-nosnippet>123</a></span><span class="kw">mod </span>worker;
-<a href=#124 id=124 data-nosnippet>124</a>
-<a href=#125 id=125 data-nosnippet>125</a><span class="attr">#[cfg(test)]
-<a href=#126 id=126 data-nosnippet>126</a></span><span class="kw">mod </span>checkup_decoy_tests;
-<a href=#127 id=127 data-nosnippet>127</a><span class="attr">#[cfg(test)]
-<a href=#128 id=128 data-nosnippet>128</a></span><span class="kw">mod </span>lightning_tests;
-<a href=#129 id=129 data-nosnippet>129</a><span class="attr">#[cfg(test)]
-<a href=#130 id=130 data-nosnippet>130</a></span><span class="kw">mod </span>mask_tests;
-<a href=#131 id=131 data-nosnippet>131</a><span class="attr">#[cfg(test)]
-<a href=#132 id=132 data-nosnippet>132</a></span><span class="kw">mod </span>outbox_tests;
-<a href=#133 id=133 data-nosnippet>133</a><span class="attr">#[cfg(test)]
-<a href=#134 id=134 data-nosnippet>134</a></span><span class="kw">mod </span>password_tests;
+<a href=#86 id=86 data-nosnippet>86</a><span class="doccomment">/// Air-gapped cold signing and watch-only descriptors (Security, Keys and cold sign).
+<a href=#87 id=87 data-nosnippet>87</a></span><span class="kw">pub mod </span>cold_sign;
+<a href=#88 id=88 data-nosnippet>88</a><span class="doccomment">/// Estate cards for the owner and the heirs (Security and recovery, beside Legacy).
+<a href=#89 id=89 data-nosnippet>89</a></span><span class="kw">pub mod </span>estate;
+<a href=#90 id=90 data-nosnippet>90</a><span class="doccomment">/// Other chains: the `xcr_multichain` engine and keeping it in step with the wallet.
+<a href=#91 id=91 data-nosnippet>91</a></span><span class="kw">pub mod </span>external;
+<a href=#92 id=92 data-nosnippet>92</a><span class="doccomment">/// Splitting shared costs with friends (Together, "Split costs").
+<a href=#93 id=93 data-nosnippet>93</a></span><span class="kw">pub mod </span>group_tabs;
+<a href=#94 id=94 data-nosnippet>94</a><span class="doccomment">/// Use this computer from your phone: the node's fixed port, the code a phone reads, and
+<a href=#95 id=95 data-nosnippet>95</a>/// rewards to a phone's wallet (Node).
+<a href=#96 id=96 data-nosnippet>96</a></span><span class="kw">pub mod </span>home_node;
+<a href=#97 id=97 data-nosnippet>97</a><span class="doccomment">/// Post-quantum account key rotation and FORS escape key registration (Security, Keys and cold sign).
+<a href=#98 id=98 data-nosnippet>98</a></span><span class="kw">pub mod </span>key_rotation;
+<a href=#99 id=99 data-nosnippet>99</a><span class="doccomment">/// Paying a Lightning invoice with XCR through someone who has Lightning (Pay, More).
+<a href=#100 id=100 data-nosnippet>100</a></span><span class="kw">pub mod </span>lightning;
+<a href=#101 id=101 data-nosnippet>101</a><span class="doccomment">/// Metered cheques: pay as a meter reading comes in, up to a cap (Pay, More ways to pay).
+<a href=#102 id=102 data-nosnippet>102</a></span><span class="kw">pub mod </span>metered;
+<a href=#103 id=103 data-nosnippet>103</a><span class="doccomment">/// Pledges paid in stages that their backers can stop (Together).
+<a href=#104 id=104 data-nosnippet>104</a></span><span class="kw">pub mod </span>milestones;
+<a href=#105 id=105 data-nosnippet>105</a><span class="doccomment">/// Multisig accounts (`m`-of-`n`) policy creation, signing, and share combining.
+<a href=#106 id=106 data-nosnippet>106</a></span><span class="kw">pub mod </span>multisig;
+<a href=#107 id=107 data-nosnippet>107</a><span class="doccomment">/// Payments waiting for a connection, sent once the app reaches the network (Node).
+<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">pub mod </span>outbox;
+<a href=#109 id=109 data-nosnippet>109</a><span class="doccomment">/// Deeds, endorsements and the deposit filter (`ownership::OwnershipCommand`).
+<a href=#110 id=110 data-nosnippet>110</a></span><span class="kw">pub mod </span>ownership;
+<a href=#111 id=111 data-nosnippet>111</a><span class="doccomment">/// Pre-signed sends that can only go out from a date, and cancelling a lane (Pay).
+<a href=#112 id=112 data-nosnippet>112</a></span><span class="kw">pub mod </span>presigned_later;
+<a href=#113 id=113 data-nosnippet>113</a><span class="doccomment">/// The scam shield and the co-pilot, both sides (Security and recovery).
+<a href=#114 id=114 data-nosnippet>114</a></span><span class="kw">pub mod </span>shield;
+<a href=#115 id=115 data-nosnippet>115</a><span class="doccomment">/// Post-quantum shielded pool: deposits, private spends, viewing keys, and Proof of Innocence.
+<a href=#116 id=116 data-nosnippet>116</a></span><span class="kw">pub mod </span>shielded_pool;
+<a href=#117 id=117 data-nosnippet>117</a><span class="doccomment">/// Silent SOS: the duress PIN owner's guardians, and the guardian's side (Security and recovery).
+<a href=#118 id=118 data-nosnippet>118</a></span><span class="kw">pub mod </span>sos;
+<a href=#119 id=119 data-nosnippet>119</a><span class="doccomment">/// Recurring schedules (`XCRSUBS1`) and bounded recurring pull mandates (Pay, More).
+<a href=#120 id=120 data-nosnippet>120</a></span><span class="kw">pub mod </span>subscriptions;
+<a href=#121 id=121 data-nosnippet>121</a><span class="doccomment">/// The tax report: a year's payments with prices, cost and gains (Activity, Tax report).
+<a href=#122 id=122 data-nosnippet>122</a></span><span class="kw">pub mod </span>tax;
+<a href=#123 id=123 data-nosnippet>123</a><span class="doccomment">/// Tills: this computer's name and number, and refunds from a till (Pay, Request).
+<a href=#124 id=124 data-nosnippet>124</a></span><span class="kw">pub mod </span>tills;
+<a href=#125 id=125 data-nosnippet>125</a><span class="kw">pub mod </span>together;
+<a href=#126 id=126 data-nosnippet>126</a><span class="doccomment">/// Limited keys that may only trade, inside a price band (Pay, More ways to pay).
+<a href=#127 id=127 data-nosnippet>127</a></span><span class="kw">pub mod </span>trade_keys;
+<a href=#128 id=128 data-nosnippet>128</a><span class="doccomment">/// Where wallet requests go: Desktop's own node once it has caught up, else the fallback.
+<a href=#129 id=129 data-nosnippet>129</a></span><span class="kw">mod </span>wallet_route;
+<a href=#130 id=130 data-nosnippet>130</a><span class="doccomment">/// Warranty cards issued as deeds, kept, checked and voided (Pay, Request; Activity).
+<a href=#131 id=131 data-nosnippet>131</a></span><span class="kw">pub mod </span>warranty;
+<a href=#132 id=132 data-nosnippet>132</a><span class="doccomment">/// What the newer command handlers share on the command thread.
+<a href=#133 id=133 data-nosnippet>133</a></span><span class="kw">mod </span>worker;
+<a href=#134 id=134 data-nosnippet>134</a>
 <a href=#135 id=135 data-nosnippet>135</a><span class="attr">#[cfg(test)]
-<a href=#136 id=136 data-nosnippet>136</a></span><span class="kw">mod </span>pay_link_decoy_tests;
+<a href=#136 id=136 data-nosnippet>136</a></span><span class="kw">mod </span>checkup_decoy_tests;
 <a href=#137 id=137 data-nosnippet>137</a><span class="attr">#[cfg(test)]
-<a href=#138 id=138 data-nosnippet>138</a></span><span class="kw">mod </span>test_app;
+<a href=#138 id=138 data-nosnippet>138</a></span><span class="kw">mod </span>lightning_tests;
 <a href=#139 id=139 data-nosnippet>139</a><span class="attr">#[cfg(test)]
-<a href=#140 id=140 data-nosnippet>140</a></span><span class="kw">mod </span>tick_tests;
-<a href=#141 id=141 data-nosnippet>141</a>
-<a href=#142 id=142 data-nosnippet>142</a><span class="doccomment">/// Tests that open a decoy session, switch network or arm core's guards change process-wide
-<a href=#143 id=143 data-nosnippet>143</a>/// state (the decoy session, core's network and armed wallet): they hold this while they run.
-<a href=#144 id=144 data-nosnippet>144</a></span><span class="attr">#[cfg(test)]
-<a href=#145 id=145 data-nosnippet>145</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>guards_test_lock() -&gt; std::sync::MutexGuard&lt;<span class="lifetime">'static</span>, ()&gt; {
-<a href=#146 id=146 data-nosnippet>146</a>    <span class="kw">static </span>LOCK: std::sync::Mutex&lt;()&gt; = std::sync::Mutex::new(());
-<a href=#147 id=147 data-nosnippet>147</a>    LOCK.lock()
-<a href=#148 id=148 data-nosnippet>148</a>        .unwrap_or_else(std::sync::PoisonError::into_inner)
-<a href=#149 id=149 data-nosnippet>149</a>}
-<a href=#150 id=150 data-nosnippet>150</a>
-<a href=#151 id=151 data-nosnippet>151</a><span class="comment">// Seed nodes have one home: `xcr_consensus`.
-<a href=#152 id=152 data-nosnippet>152</a>
-<a href=#153 id=153 data-nosnippet>153</a></span><span class="doccomment">/// The unlocked wallet: its master seed and the seed for the network in use. Every key that
-<a href=#154 id=154 data-nosnippet>154</a>/// signs, receives or shows an address comes from the network's seed, so a payment made on the
-<a href=#155 id=155 data-nosnippet>155</a>/// practice network can't be replayed on mainnet.
-<a href=#156 id=156 data-nosnippet>156</a></span><span class="kw">pub use </span>xcr_sdk::UnlockedSeed;
-<a href=#157 id=157 data-nosnippet>157</a>
-<a href=#158 id=158 data-nosnippet>158</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>app_wide::{AppWide, app_wide_now};
-<a href=#159 id=159 data-nosnippet>159</a><span class="kw">pub use </span>command::UserCommand;
-<a href=#160 id=160 data-nosnippet>160</a><span class="kw">pub use </span>controller::{DesktopController, default_app_data_dir};
-<a href=#161 id=161 data-nosnippet>161</a><span class="kw">pub use </span>display::{
-<a href=#162 id=162 data-nosnippet>162</a>    coarse_span, format_utc_moment, format_vault_remaining, mainnet_opens_in, mainnet_opens_text,
-<a href=#163 id=163 data-nosnippet>163</a>    mask_figures_in_line, vault_unlock_progress,
-<a href=#164 id=164 data-nosnippet>164</a>};
-<a href=#165 id=165 data-nosnippet>165</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>history::record_in_book;
-<a href=#166 id=166 data-nosnippet>166</a><span class="kw">pub use </span>password_ops::{MIN_PASSWORD_LEN, PasswordRefusal};
-<a href=#167 id=167 data-nosnippet>167</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>persist::format_settings_body;
-<a href=#168 id=168 data-nosnippet>168</a><span class="kw">pub use </span>rpc_pool::{PollerRpcPool, rpc_call_prefer_primary_pooled};
-<a href=#169 id=169 data-nosnippet>169</a><span class="kw">pub use </span>snapshot::{ActiveNetworkMode, CpuPowerMode, SharedUiState, UiSnapshot, Undo, WalletMove};
-<a href=#170 id=170 data-nosnippet>170</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>snapshot::{mutate_state, read_state, set_toast};
-<a href=#171 id=171 data-nosnippet>171</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>vault_ops::{
-<a href=#172 id=172 data-nosnippet>172</a>    probe_device_wots_guardian, refresh_vault_and_legacy_from_node, submit_vault_queue_withdraw,
-<a href=#173 id=173 data-nosnippet>173</a>};
-<a href=#174 id=174 data-nosnippet>174</a><span class="kw">pub use </span>wallet_move_ops::wallet_move_blocker;
-<a href=#175 id=175 data-nosnippet>175</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>wallet_route::{fallback_rpc_endpoint, wallet_rpc_endpoint};
-<a href=#176 id=176 data-nosnippet>176</a>
-<a href=#177 id=177 data-nosnippet>177</a><span class="comment">// For the child modules that reach these through `super::`.
-<a href=#178 id=178 data-nosnippet>178</a></span><span class="kw">use </span>dex_ops::refresh_exchange_snapshot;
-<a href=#179 id=179 data-nosnippet>179</a><span class="kw">use </span>dispatch::CommandCtx;
+<a href=#140 id=140 data-nosnippet>140</a></span><span class="kw">mod </span>mask_tests;
+<a href=#141 id=141 data-nosnippet>141</a><span class="attr">#[cfg(test)]
+<a href=#142 id=142 data-nosnippet>142</a></span><span class="kw">mod </span>outbox_tests;
+<a href=#143 id=143 data-nosnippet>143</a><span class="attr">#[cfg(test)]
+<a href=#144 id=144 data-nosnippet>144</a></span><span class="kw">mod </span>password_tests;
+<a href=#145 id=145 data-nosnippet>145</a><span class="attr">#[cfg(test)]
+<a href=#146 id=146 data-nosnippet>146</a></span><span class="kw">mod </span>pay_link_decoy_tests;
+<a href=#147 id=147 data-nosnippet>147</a><span class="attr">#[cfg(test)]
+<a href=#148 id=148 data-nosnippet>148</a></span><span class="kw">mod </span>test_app;
+<a href=#149 id=149 data-nosnippet>149</a><span class="attr">#[cfg(test)]
+<a href=#150 id=150 data-nosnippet>150</a></span><span class="kw">mod </span>tick_tests;
+<a href=#151 id=151 data-nosnippet>151</a>
+<a href=#152 id=152 data-nosnippet>152</a><span class="doccomment">/// Tests that open a decoy session, switch network or arm core's guards change process-wide
+<a href=#153 id=153 data-nosnippet>153</a>/// state (the decoy session, core's network and armed wallet): they hold this while they run.
+<a href=#154 id=154 data-nosnippet>154</a></span><span class="attr">#[cfg(test)]
+<a href=#155 id=155 data-nosnippet>155</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>guards_test_lock() -&gt; std::sync::MutexGuard&lt;<span class="lifetime">'static</span>, ()&gt; {
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">static </span>LOCK: std::sync::Mutex&lt;()&gt; = std::sync::Mutex::new(());
+<a href=#157 id=157 data-nosnippet>157</a>    LOCK.lock()
+<a href=#158 id=158 data-nosnippet>158</a>        .unwrap_or_else(std::sync::PoisonError::into_inner)
+<a href=#159 id=159 data-nosnippet>159</a>}
+<a href=#160 id=160 data-nosnippet>160</a>
+<a href=#161 id=161 data-nosnippet>161</a><span class="comment">// Seed nodes have one home: `xcr_consensus`.
+<a href=#162 id=162 data-nosnippet>162</a>
+<a href=#163 id=163 data-nosnippet>163</a></span><span class="doccomment">/// The unlocked wallet: its master seed and the seed for the network in use. Every key that
+<a href=#164 id=164 data-nosnippet>164</a>/// signs, receives or shows an address comes from the network's seed, so a payment made on the
+<a href=#165 id=165 data-nosnippet>165</a>/// practice network can't be replayed on mainnet.
+<a href=#166 id=166 data-nosnippet>166</a></span><span class="kw">pub use </span>xcr_sdk::UnlockedSeed;
+<a href=#167 id=167 data-nosnippet>167</a>
+<a href=#168 id=168 data-nosnippet>168</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>app_wide::{AppWide, app_wide_now};
+<a href=#169 id=169 data-nosnippet>169</a><span class="kw">pub use </span>command::UserCommand;
+<a href=#170 id=170 data-nosnippet>170</a><span class="kw">pub use </span>controller::{DesktopController, default_app_data_dir};
+<a href=#171 id=171 data-nosnippet>171</a><span class="kw">pub use </span>display::{
+<a href=#172 id=172 data-nosnippet>172</a>    coarse_span, format_utc_moment, format_vault_remaining, mainnet_opens_in, mainnet_opens_text,
+<a href=#173 id=173 data-nosnippet>173</a>    mask_figures_in_line, vault_unlock_progress,
+<a href=#174 id=174 data-nosnippet>174</a>};
+<a href=#175 id=175 data-nosnippet>175</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>history::record_in_book;
+<a href=#176 id=176 data-nosnippet>176</a><span class="kw">pub use </span>password_ops::{MIN_PASSWORD_LEN, PasswordRefusal};
+<a href=#177 id=177 data-nosnippet>177</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>persist::format_settings_body;
+<a href=#178 id=178 data-nosnippet>178</a><span class="kw">pub use </span>rpc_pool::{PollerRpcPool, rpc_call_prefer_primary_pooled};
+<a href=#179 id=179 data-nosnippet>179</a><span class="attr">#[cfg(test)]
+<a href=#180 id=180 data-nosnippet>180</a></span><span class="kw">pub use </span>snapshot::NodeTelemetryExtra;
+<a href=#181 id=181 data-nosnippet>181</a><span class="kw">pub use </span>snapshot::{
+<a href=#182 id=182 data-nosnippet>182</a>    ActiveNetworkMode, CpuPowerMode, SharedUiState, ThemePreference, UiSnapshot, Undo, WalletMove,
+<a href=#183 id=183 data-nosnippet>183</a>};
+<a href=#184 id=184 data-nosnippet>184</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>snapshot::{mutate_state, read_state, set_toast};
+<a href=#185 id=185 data-nosnippet>185</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>vault_ops::{
+<a href=#186 id=186 data-nosnippet>186</a>    probe_device_wots_guardian, refresh_vault_and_legacy_from_node, submit_vault_queue_withdraw,
+<a href=#187 id=187 data-nosnippet>187</a>};
+<a href=#188 id=188 data-nosnippet>188</a><span class="kw">pub use </span>wallet_move_ops::wallet_move_blocker;
+<a href=#189 id=189 data-nosnippet>189</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>wallet_route::{fallback_rpc_endpoint, wallet_rpc_endpoint};
+<a href=#190 id=190 data-nosnippet>190</a>
+<a href=#191 id=191 data-nosnippet>191</a><span class="comment">// For the child modules that reach these through `super::`.
+<a href=#192 id=192 data-nosnippet>192</a></span><span class="kw">use </span>dex_ops::refresh_exchange_snapshot;
+<a href=#193 id=193 data-nosnippet>193</a><span class="kw">use </span>dispatch::CommandCtx;
 </code></pre></div></section></main></body></html>

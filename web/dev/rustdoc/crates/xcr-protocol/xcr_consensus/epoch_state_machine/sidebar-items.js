@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["EpochLifecycleEngine","EpochTransitionReport"]};
+window.SIDEBAR_ITEMS = {"struct":["EpochTransitionReport"]};

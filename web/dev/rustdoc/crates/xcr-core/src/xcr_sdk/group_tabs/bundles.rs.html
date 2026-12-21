@@ -101,57 +101,86 @@
 <a href=#101 id=101 data-nosnippet>101</a>        })
 <a href=#102 id=102 data-nosnippet>102</a>    }
 <a href=#103 id=103 data-nosnippet>103</a>
-<a href=#104 id=104 data-nosnippet>104</a>    <span class="doccomment">/// Signs the Bundle with the payer's wallet. Refused if `seed` is another member's.
-<a href=#105 id=105 data-nosnippet>105</a>    </span><span class="kw">pub fn </span>sign(
-<a href=#106 id=106 data-nosnippet>106</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#107 id=107 data-nosnippet>107</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#108 id=108 data-nosnippet>108</a>        seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#109 id=109 data-nosnippet>109</a>        fee: Amount,
-<a href=#110 id=110 data-nosnippet>110</a>        salt: [u8; <span class="number">16</span>],
-<a href=#111 id=111 data-nosnippet>111</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;SignedBundle, TabError&gt; {
-<a href=#112 id=112 data-nosnippet>112</a>        <span class="kw">if </span>account_keypair(seed).address() != <span class="self">self</span>.payer {
-<a href=#113 id=113 data-nosnippet>113</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(TabError::NotThePayer);
-<a href=#114 id=114 data-nosnippet>114</a>        }
-<a href=#115 id=115 data-nosnippet>115</a>        <span class="kw">let </span>max_xcr_debit = <span class="self">self</span>.max_xcr_debit(fee)<span class="question-mark">?</span>;
-<a href=#116 id=116 data-nosnippet>116</a>        sign_bundle(chain, seed, <span class="kw-2">&amp;</span><span class="self">self</span>.ops(), max_xcr_debit, fee, salt)
-<a href=#117 id=117 data-nosnippet>117</a>            .map_err(|<span class="kw">_</span>| TabError::BadTransfer)
-<a href=#118 id=118 data-nosnippet>118</a>    }
-<a href=#119 id=119 data-nosnippet>119</a>}
-<a href=#120 id=120 data-nosnippet>120</a>
-<a href=#121 id=121 data-nosnippet>121</a><span class="doccomment">/// Groups settlement payments into Bundles: one per paying member, in ascending payer order,
-<a href=#122 id=122 data-nosnippet>122</a>/// with a member's payments in ascending recipient order and split into further Bundles of
-<a href=#123 id=123 data-nosnippet>123</a>/// [`MAX_BUNDLE_STEPS`] if there are more. Payments between the same two members are added
-<a href=#124 id=124 data-nosnippet>124</a>/// together. See the module docs for what this can and cannot make atomic.
-<a href=#125 id=125 data-nosnippet>125</a></span><span class="kw">pub fn </span>settlement_bundles(
-<a href=#126 id=126 data-nosnippet>126</a>    transfers: <span class="kw-2">&amp;</span>[SettlementTransfer],
-<a href=#127 id=127 data-nosnippet>127</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;SettlementBundle&gt;, TabError&gt; {
-<a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">let </span><span class="kw-2">mut </span>by_pair: BTreeMap&lt;(Address, Address), Amount&gt; = BTreeMap::new();
-<a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">for </span>t <span class="kw">in </span>transfers {
-<a href=#130 id=130 data-nosnippet>130</a>        <span class="kw">if </span>t.amount.is_zero() || t.from == t.to {
-<a href=#131 id=131 data-nosnippet>131</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(TabError::BadTransfer);
-<a href=#132 id=132 data-nosnippet>132</a>        }
-<a href=#133 id=133 data-nosnippet>133</a>        <span class="kw">let </span>sum = by_pair.entry((t.from, t.to)).or_insert(Amount::ZERO);
-<a href=#134 id=134 data-nosnippet>134</a>        <span class="kw-2">*</span>sum = sum.checked_add(t.amount).ok_or(TabError::Overflow)<span class="question-mark">?</span>;
-<a href=#135 id=135 data-nosnippet>135</a>    }
-<a href=#136 id=136 data-nosnippet>136</a>    <span class="kw">let </span><span class="kw-2">mut </span>by_payer: BTreeMap&lt;Address, Vec&lt;SettlementTransfer&gt;&gt; = BTreeMap::new();
-<a href=#137 id=137 data-nosnippet>137</a>    <span class="kw">for </span>((from, to), amount) <span class="kw">in </span>by_pair {
-<a href=#138 id=138 data-nosnippet>138</a>        by_payer
-<a href=#139 id=139 data-nosnippet>139</a>            .entry(from)
-<a href=#140 id=140 data-nosnippet>140</a>            .or_default()
-<a href=#141 id=141 data-nosnippet>141</a>            .push(SettlementTransfer { from, to, amount });
-<a href=#142 id=142 data-nosnippet>142</a>    }
-<a href=#143 id=143 data-nosnippet>143</a>    <span class="kw">let </span><span class="kw-2">mut </span>bundles = Vec::new();
-<a href=#144 id=144 data-nosnippet>144</a>    <span class="kw">for </span>(payer, list) <span class="kw">in </span>by_payer {
-<a href=#145 id=145 data-nosnippet>145</a>        <span class="kw">for </span>(part, chunk) <span class="kw">in </span>list.chunks(MAX_BUNDLE_STEPS).enumerate() {
-<a href=#146 id=146 data-nosnippet>146</a>            <span class="kw">let </span>bundle = SettlementBundle {
-<a href=#147 id=147 data-nosnippet>147</a>                payer,
-<a href=#148 id=148 data-nosnippet>148</a>                part: u32::try_from(part).map_err(|<span class="kw">_</span>| TabError::Overflow)<span class="question-mark">?</span>,
-<a href=#149 id=149 data-nosnippet>149</a>                transfers: chunk.to_vec(),
-<a href=#150 id=150 data-nosnippet>150</a>            };
-<a href=#151 id=151 data-nosnippet>151</a>            bundle.total()<span class="question-mark">?</span>;
-<a href=#152 id=152 data-nosnippet>152</a>            bundles.push(bundle);
-<a href=#153 id=153 data-nosnippet>153</a>        }
-<a href=#154 id=154 data-nosnippet>154</a>    }
-<a href=#155 id=155 data-nosnippet>155</a>    <span class="prelude-val">Ok</span>(bundles)
-<a href=#156 id=156 data-nosnippet>156</a>}
+<a href=#104 id=104 data-nosnippet>104</a>    <span class="doccomment">/// Signs the Bundle with an explicit canonical `account` and active keypair `kp` (supporting
+<a href=#105 id=105 data-nosnippet>105</a>    /// rotated `SLH-DSA-256s` `0x07`, `HybridMlDsa87`, `SlhDsa`, and Genesis `Hybrid65` accounts).
+<a href=#106 id=106 data-nosnippet>106</a>    /// Refused if `account` is not `self.payer` or `self.transfers` is empty / exceeds
+<a href=#107 id=107 data-nosnippet>107</a>    /// [`MAX_BUNDLE_STEPS`].
+<a href=#108 id=108 data-nosnippet>108</a>    </span><span class="kw">pub fn </span>sign_with_keypair(
+<a href=#109 id=109 data-nosnippet>109</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#110 id=110 data-nosnippet>110</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#111 id=111 data-nosnippet>111</a>        account: Address,
+<a href=#112 id=112 data-nosnippet>112</a>        kp: <span class="kw-2">&amp;mut </span>xcr_crypto::Keypair,
+<a href=#113 id=113 data-nosnippet>113</a>        fee: Amount,
+<a href=#114 id=114 data-nosnippet>114</a>        salt: [u8; <span class="number">16</span>],
+<a href=#115 id=115 data-nosnippet>115</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;SignedBundle, TabError&gt; {
+<a href=#116 id=116 data-nosnippet>116</a>        <span class="kw">if </span>account != <span class="self">self</span>.payer {
+<a href=#117 id=117 data-nosnippet>117</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(TabError::NotThePayer);
+<a href=#118 id=118 data-nosnippet>118</a>        }
+<a href=#119 id=119 data-nosnippet>119</a>        <span class="kw">let </span>ops = <span class="self">self</span>.ops();
+<a href=#120 id=120 data-nosnippet>120</a>        <span class="kw">if </span>ops.is_empty() || ops.len() &gt; MAX_BUNDLE_STEPS {
+<a href=#121 id=121 data-nosnippet>121</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(TabError::BadTransfer);
+<a href=#122 id=122 data-nosnippet>122</a>        }
+<a href=#123 id=123 data-nosnippet>123</a>        <span class="kw">let </span>max_xcr_debit = <span class="self">self</span>.max_xcr_debit(fee)<span class="question-mark">?</span>;
+<a href=#124 id=124 data-nosnippet>124</a>        <span class="kw">let </span>ops_bytes = encode_bundle_ops(<span class="kw-2">&amp;</span>ops);
+<a href=#125 id=125 data-nosnippet>125</a>        <span class="kw">let </span>batch_id = bundle_digest(chain, <span class="kw-2">&amp;</span>account, <span class="kw-2">&amp;</span>ops_bytes, max_xcr_debit, fee, <span class="kw-2">&amp;</span>salt);
+<a href=#126 id=126 data-nosnippet>126</a>        <span class="kw">let </span>signature_bytes = sign_self_contained(kp, batch_id.as_bytes());
+<a href=#127 id=127 data-nosnippet>127</a>        <span class="prelude-val">Ok</span>((
+<a href=#128 id=128 data-nosnippet>128</a>            account,
+<a href=#129 id=129 data-nosnippet>129</a>            kp.public_key(),
+<a href=#130 id=130 data-nosnippet>130</a>            ops_bytes,
+<a href=#131 id=131 data-nosnippet>131</a>            batch_id,
+<a href=#132 id=132 data-nosnippet>132</a>            signature_bytes,
+<a href=#133 id=133 data-nosnippet>133</a>        ))
+<a href=#134 id=134 data-nosnippet>134</a>    }
+<a href=#135 id=135 data-nosnippet>135</a>
+<a href=#136 id=136 data-nosnippet>136</a>    <span class="doccomment">/// Signs the Bundle with the payer's wallet. Refused if `seed` is another member's.
+<a href=#137 id=137 data-nosnippet>137</a>    </span><span class="kw">pub fn </span>sign(
+<a href=#138 id=138 data-nosnippet>138</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#139 id=139 data-nosnippet>139</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#140 id=140 data-nosnippet>140</a>        seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#141 id=141 data-nosnippet>141</a>        fee: Amount,
+<a href=#142 id=142 data-nosnippet>142</a>        salt: [u8; <span class="number">16</span>],
+<a href=#143 id=143 data-nosnippet>143</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;SignedBundle, TabError&gt; {
+<a href=#144 id=144 data-nosnippet>144</a>        <span class="kw">let </span><span class="kw-2">mut </span>kp = account_keypair(seed);
+<a href=#145 id=145 data-nosnippet>145</a>        <span class="kw">let </span>addr = kp.address();
+<a href=#146 id=146 data-nosnippet>146</a>        <span class="self">self</span>.sign_with_keypair(chain, addr, <span class="kw-2">&amp;mut </span>kp, fee, salt)
+<a href=#147 id=147 data-nosnippet>147</a>    }
+<a href=#148 id=148 data-nosnippet>148</a>}
+<a href=#149 id=149 data-nosnippet>149</a>
+<a href=#150 id=150 data-nosnippet>150</a><span class="doccomment">/// Groups settlement payments into Bundles: one per paying member, in ascending payer order,
+<a href=#151 id=151 data-nosnippet>151</a>/// with a member's payments in ascending recipient order and split into further Bundles of
+<a href=#152 id=152 data-nosnippet>152</a>/// [`MAX_BUNDLE_STEPS`] if there are more. Payments between the same two members are added
+<a href=#153 id=153 data-nosnippet>153</a>/// together. See the module docs for what this can and cannot make atomic.
+<a href=#154 id=154 data-nosnippet>154</a></span><span class="kw">pub fn </span>settlement_bundles(
+<a href=#155 id=155 data-nosnippet>155</a>    transfers: <span class="kw-2">&amp;</span>[SettlementTransfer],
+<a href=#156 id=156 data-nosnippet>156</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;SettlementBundle&gt;, TabError&gt; {
+<a href=#157 id=157 data-nosnippet>157</a>    <span class="kw">let </span><span class="kw-2">mut </span>by_pair: BTreeMap&lt;(Address, Address), Amount&gt; = BTreeMap::new();
+<a href=#158 id=158 data-nosnippet>158</a>    <span class="kw">for </span>t <span class="kw">in </span>transfers {
+<a href=#159 id=159 data-nosnippet>159</a>        <span class="kw">if </span>t.amount.is_zero() || t.from == t.to {
+<a href=#160 id=160 data-nosnippet>160</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(TabError::BadTransfer);
+<a href=#161 id=161 data-nosnippet>161</a>        }
+<a href=#162 id=162 data-nosnippet>162</a>        <span class="kw">let </span>sum = by_pair.entry((t.from, t.to)).or_insert(Amount::ZERO);
+<a href=#163 id=163 data-nosnippet>163</a>        <span class="kw-2">*</span>sum = sum.checked_add(t.amount).ok_or(TabError::Overflow)<span class="question-mark">?</span>;
+<a href=#164 id=164 data-nosnippet>164</a>    }
+<a href=#165 id=165 data-nosnippet>165</a>    <span class="kw">let </span><span class="kw-2">mut </span>by_payer: BTreeMap&lt;Address, Vec&lt;SettlementTransfer&gt;&gt; = BTreeMap::new();
+<a href=#166 id=166 data-nosnippet>166</a>    <span class="kw">for </span>((from, to), amount) <span class="kw">in </span>by_pair {
+<a href=#167 id=167 data-nosnippet>167</a>        by_payer
+<a href=#168 id=168 data-nosnippet>168</a>            .entry(from)
+<a href=#169 id=169 data-nosnippet>169</a>            .or_default()
+<a href=#170 id=170 data-nosnippet>170</a>            .push(SettlementTransfer { from, to, amount });
+<a href=#171 id=171 data-nosnippet>171</a>    }
+<a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">let </span><span class="kw-2">mut </span>bundles = Vec::new();
+<a href=#173 id=173 data-nosnippet>173</a>    <span class="kw">for </span>(payer, list) <span class="kw">in </span>by_payer {
+<a href=#174 id=174 data-nosnippet>174</a>        <span class="kw">for </span>(part, chunk) <span class="kw">in </span>list.chunks(MAX_BUNDLE_STEPS).enumerate() {
+<a href=#175 id=175 data-nosnippet>175</a>            <span class="kw">let </span>bundle = SettlementBundle {
+<a href=#176 id=176 data-nosnippet>176</a>                payer,
+<a href=#177 id=177 data-nosnippet>177</a>                part: u32::try_from(part).map_err(|<span class="kw">_</span>| TabError::Overflow)<span class="question-mark">?</span>,
+<a href=#178 id=178 data-nosnippet>178</a>                transfers: chunk.to_vec(),
+<a href=#179 id=179 data-nosnippet>179</a>            };
+<a href=#180 id=180 data-nosnippet>180</a>            bundle.total()<span class="question-mark">?</span>;
+<a href=#181 id=181 data-nosnippet>181</a>            bundles.push(bundle);
+<a href=#182 id=182 data-nosnippet>182</a>        }
+<a href=#183 id=183 data-nosnippet>183</a>    }
+<a href=#184 id=184 data-nosnippet>184</a>    <span class="prelude-val">Ok</span>(bundles)
+<a href=#185 id=185 data-nosnippet>185</a>}
 </code></pre></div></section></main></body></html>

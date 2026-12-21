@@ -194,195 +194,206 @@
 <a href=#194 id=194 data-nosnippet>194</a>}
 <a href=#195 id=195 data-nosnippet>195</a>
 <a href=#196 id=196 data-nosnippet>196</a><span class="kw">impl </span>HandoverCertificate {
-<a href=#197 id=197 data-nosnippet>197</a>    <span class="doccomment">/// The certificate `votes` form, if they all name the same handover and come from distinct
-<a href=#198 id=198 data-nosnippet>198</a>    /// members of `committee` whose weight reaches its quorum threshold. Votes that do not
-<a href=#199 id=199 data-nosnippet>199</a>    /// verify are left out.
-<a href=#200 id=200 data-nosnippet>200</a>    </span><span class="kw">pub fn </span>from_votes(
-<a href=#201 id=201 data-nosnippet>201</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#202 id=202 data-nosnippet>202</a>        committee: <span class="kw-2">&amp;</span>QuorumCommittee,
-<a href=#203 id=203 data-nosnippet>203</a>        votes: <span class="kw-2">&amp;</span>[HandoverVote],
-<a href=#204 id=204 data-nosnippet>204</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#205 id=205 data-nosnippet>205</a>        <span class="kw">let </span>first = votes.first()<span class="question-mark">?</span>;
-<a href=#206 id=206 data-nosnippet>206</a>        <span class="kw">let </span><span class="kw-2">mut </span>signatures: BTreeMap&lt;Address, Vec&lt;u8&gt;&gt; = BTreeMap::new();
-<a href=#207 id=207 data-nosnippet>207</a>        <span class="kw">for </span>vote <span class="kw">in </span>votes {
-<a href=#208 id=208 data-nosnippet>208</a>            <span class="kw">if </span>(
-<a href=#209 id=209 data-nosnippet>209</a>                vote.from_epoch,
-<a href=#210 id=210 data-nosnippet>210</a>                vote.from_seal_id,
-<a href=#211 id=211 data-nosnippet>211</a>                vote.to_epoch,
-<a href=#212 id=212 data-nosnippet>212</a>                vote.to_seal_id,
-<a href=#213 id=213 data-nosnippet>213</a>            ) == (
-<a href=#214 id=214 data-nosnippet>214</a>                first.from_epoch,
-<a href=#215 id=215 data-nosnippet>215</a>                first.from_seal_id,
-<a href=#216 id=216 data-nosnippet>216</a>                first.to_epoch,
-<a href=#217 id=217 data-nosnippet>217</a>                first.to_seal_id,
-<a href=#218 id=218 data-nosnippet>218</a>            ) &amp;&amp; vote.verify(chain, committee).is_some()
-<a href=#219 id=219 data-nosnippet>219</a>            {
-<a href=#220 id=220 data-nosnippet>220</a>                signatures.insert(vote.validator, vote.signature.clone());
-<a href=#221 id=221 data-nosnippet>221</a>            }
-<a href=#222 id=222 data-nosnippet>222</a>        }
-<a href=#223 id=223 data-nosnippet>223</a>        <span class="kw">let </span>certificate = <span class="self">Self </span>{
-<a href=#224 id=224 data-nosnippet>224</a>            from_epoch: first.from_epoch,
-<a href=#225 id=225 data-nosnippet>225</a>            from_seal_id: first.from_seal_id,
-<a href=#226 id=226 data-nosnippet>226</a>            to_epoch: first.to_epoch,
-<a href=#227 id=227 data-nosnippet>227</a>            to_seal_id: first.to_seal_id,
-<a href=#228 id=228 data-nosnippet>228</a>            signatures: signatures
-<a href=#229 id=229 data-nosnippet>229</a>                .into_iter()
-<a href=#230 id=230 data-nosnippet>230</a>                .map(|(validator, signature)| HandoverSignature {
-<a href=#231 id=231 data-nosnippet>231</a>                    validator,
-<a href=#232 id=232 data-nosnippet>232</a>                    signature,
-<a href=#233 id=233 data-nosnippet>233</a>                })
-<a href=#234 id=234 data-nosnippet>234</a>                .collect(),
-<a href=#235 id=235 data-nosnippet>235</a>        };
-<a href=#236 id=236 data-nosnippet>236</a>        certificate.verify(chain, committee).then_some(certificate)
-<a href=#237 id=237 data-nosnippet>237</a>    }
-<a href=#238 id=238 data-nosnippet>238</a>
-<a href=#239 id=239 data-nosnippet>239</a>    <span class="doccomment">/// `true` if `committee` is the committee the seal of `from_epoch` elected, every signature
-<a href=#240 id=240 data-nosnippet>240</a>    /// comes from a distinct member of it and verifies, and the signers' weight reaches
-<a href=#241 id=241 data-nosnippet>241</a>    /// [`QuorumCommittee::quorum_threshold`].
-<a href=#242 id=242 data-nosnippet>242</a>    </span><span class="kw">pub fn </span>verify(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain, committee: <span class="kw-2">&amp;</span>QuorumCommittee) -&gt; bool {
-<a href=#243 id=243 data-nosnippet>243</a>        <span class="self">self</span>.verify_cached(chain, committee, <span class="prelude-val">None</span>)
-<a href=#244 id=244 data-nosnippet>244</a>    }
-<a href=#245 id=245 data-nosnippet>245</a>
-<a href=#246 id=246 data-nosnippet>246</a>    <span class="doccomment">/// [`Self::verify`] with an optional [`xcr_crypto::PreparedKeyCache`].
-<a href=#247 id=247 data-nosnippet>247</a>    </span><span class="kw">pub fn </span>verify_cached(
-<a href=#248 id=248 data-nosnippet>248</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#249 id=249 data-nosnippet>249</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#250 id=250 data-nosnippet>250</a>        committee: <span class="kw-2">&amp;</span>QuorumCommittee,
-<a href=#251 id=251 data-nosnippet>251</a>        cache: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>xcr_crypto::PreparedKeyCache&gt;,
-<a href=#252 id=252 data-nosnippet>252</a>    ) -&gt; bool {
-<a href=#253 id=253 data-nosnippet>253</a>        <span class="kw">if </span><span class="self">self</span>.from_epoch.<span class="number">0</span>.checked_add(<span class="number">1</span>) != <span class="prelude-val">Some</span>(committee.epoch.<span class="number">0</span>)
-<a href=#254 id=254 data-nosnippet>254</a>            || <span class="self">self</span>.to_epoch &lt;= <span class="self">self</span>.from_epoch
-<a href=#255 id=255 data-nosnippet>255</a>            || <span class="self">self</span>.signatures.is_empty()
-<a href=#256 id=256 data-nosnippet>256</a>            || <span class="self">self</span>.signatures.len() &gt; committee.members().len()
-<a href=#257 id=257 data-nosnippet>257</a>        {
-<a href=#258 id=258 data-nosnippet>258</a>            <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#259 id=259 data-nosnippet>259</a>        }
-<a href=#260 id=260 data-nosnippet>260</a>        <span class="kw">let </span>message = seal_handover_message(
-<a href=#261 id=261 data-nosnippet>261</a>            chain,
-<a href=#262 id=262 data-nosnippet>262</a>            <span class="self">self</span>.from_epoch,
-<a href=#263 id=263 data-nosnippet>263</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.from_seal_id,
-<a href=#264 id=264 data-nosnippet>264</a>            <span class="self">self</span>.to_epoch,
-<a href=#265 id=265 data-nosnippet>265</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.to_seal_id,
-<a href=#266 id=266 data-nosnippet>266</a>        );
-<a href=#267 id=267 data-nosnippet>267</a>        <span class="kw">let </span><span class="kw-2">mut </span>seen = BTreeSet::new();
-<a href=#268 id=268 data-nosnippet>268</a>        <span class="kw">let </span><span class="kw-2">mut </span>weight: u128 = <span class="number">0</span>;
-<a href=#269 id=269 data-nosnippet>269</a>        <span class="kw">for </span>signed <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.signatures {
-<a href=#270 id=270 data-nosnippet>270</a>            <span class="kw">if </span>!seen.insert(signed.validator) {
-<a href=#271 id=271 data-nosnippet>271</a>                <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#272 id=272 data-nosnippet>272</a>            }
-<a href=#273 id=273 data-nosnippet>273</a>            <span class="kw">match </span>verify_member_signature_cached(
-<a href=#274 id=274 data-nosnippet>274</a>                committee,
-<a href=#275 id=275 data-nosnippet>275</a>                <span class="kw-2">&amp;</span>signed.validator,
-<a href=#276 id=276 data-nosnippet>276</a>                <span class="kw-2">&amp;</span>message,
-<a href=#277 id=277 data-nosnippet>277</a>                <span class="kw-2">&amp;</span>signed.signature,
-<a href=#278 id=278 data-nosnippet>278</a>                cache,
-<a href=#279 id=279 data-nosnippet>279</a>            ) {
-<a href=#280 id=280 data-nosnippet>280</a>                <span class="prelude-val">Some</span>(w) =&gt; weight += u128::from(w),
-<a href=#281 id=281 data-nosnippet>281</a>                <span class="prelude-val">None </span>=&gt; <span class="kw">return </span><span class="bool-val">false</span>,
-<a href=#282 id=282 data-nosnippet>282</a>            }
-<a href=#283 id=283 data-nosnippet>283</a>        }
-<a href=#284 id=284 data-nosnippet>284</a>        weight &gt;= u128::from(committee.quorum_threshold())
-<a href=#285 id=285 data-nosnippet>285</a>    }
-<a href=#286 id=286 data-nosnippet>286</a>
-<a href=#287 id=287 data-nosnippet>287</a>    <span class="doccomment">/// [`Self::verify`] additionally enforcing `to_epoch - from_epoch == checkpoint_interval`.
-<a href=#288 id=288 data-nosnippet>288</a>    </span><span class="kw">pub fn </span>verify_with_interval(
-<a href=#289 id=289 data-nosnippet>289</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#290 id=290 data-nosnippet>290</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#291 id=291 data-nosnippet>291</a>        committee: <span class="kw-2">&amp;</span>QuorumCommittee,
-<a href=#292 id=292 data-nosnippet>292</a>        checkpoint_interval: u64,
-<a href=#293 id=293 data-nosnippet>293</a>    ) -&gt; bool {
-<a href=#294 id=294 data-nosnippet>294</a>        <span class="kw">if </span>checkpoint_interval == <span class="number">0
-<a href=#295 id=295 data-nosnippet>295</a>            </span>|| <span class="self">self</span>.to_epoch.<span class="number">0</span>.checked_sub(<span class="self">self</span>.from_epoch.<span class="number">0</span>) != <span class="prelude-val">Some</span>(checkpoint_interval)
-<a href=#296 id=296 data-nosnippet>296</a>        {
-<a href=#297 id=297 data-nosnippet>297</a>            <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#298 id=298 data-nosnippet>298</a>        }
-<a href=#299 id=299 data-nosnippet>299</a>        <span class="self">self</span>.verify(chain, committee)
-<a href=#300 id=300 data-nosnippet>300</a>    }
-<a href=#301 id=301 data-nosnippet>301</a>
-<a href=#302 id=302 data-nosnippet>302</a>    <span class="doccomment">/// The members of `committee` whose handover signatures verify against their keys in it,
-<a href=#303 id=303 data-nosnippet>303</a>    /// each with its weight there. `committee` may be any committee, as for
-<a href=#304 id=304 data-nosnippet>304</a>    /// [`SealCertificate::signers_in`].
-<a href=#305 id=305 data-nosnippet>305</a>    </span><span class="kw">pub fn </span>signers_in(
-<a href=#306 id=306 data-nosnippet>306</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#307 id=307 data-nosnippet>307</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#308 id=308 data-nosnippet>308</a>        committee: <span class="kw-2">&amp;</span>QuorumCommittee,
-<a href=#309 id=309 data-nosnippet>309</a>    ) -&gt; BTreeMap&lt;Address, u64&gt; {
-<a href=#310 id=310 data-nosnippet>310</a>        <span class="kw">let </span>message = seal_handover_message(
-<a href=#311 id=311 data-nosnippet>311</a>            chain,
-<a href=#312 id=312 data-nosnippet>312</a>            <span class="self">self</span>.from_epoch,
-<a href=#313 id=313 data-nosnippet>313</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.from_seal_id,
-<a href=#314 id=314 data-nosnippet>314</a>            <span class="self">self</span>.to_epoch,
-<a href=#315 id=315 data-nosnippet>315</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.to_seal_id,
-<a href=#316 id=316 data-nosnippet>316</a>        );
-<a href=#317 id=317 data-nosnippet>317</a>        <span class="kw">let </span><span class="kw-2">mut </span>signers = BTreeMap::new();
-<a href=#318 id=318 data-nosnippet>318</a>        <span class="kw">for </span>signed <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.signatures {
-<a href=#319 id=319 data-nosnippet>319</a>            <span class="kw">if </span>signers.contains_key(<span class="kw-2">&amp;</span>signed.validator) {
-<a href=#320 id=320 data-nosnippet>320</a>                <span class="kw">continue</span>;
-<a href=#321 id=321 data-nosnippet>321</a>            }
-<a href=#322 id=322 data-nosnippet>322</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(weight) =
-<a href=#323 id=323 data-nosnippet>323</a>                verify_member_signature(committee, <span class="kw-2">&amp;</span>signed.validator, <span class="kw-2">&amp;</span>message, <span class="kw-2">&amp;</span>signed.signature)
-<a href=#324 id=324 data-nosnippet>324</a>            {
-<a href=#325 id=325 data-nosnippet>325</a>                signers.insert(signed.validator, weight);
-<a href=#326 id=326 data-nosnippet>326</a>            }
-<a href=#327 id=327 data-nosnippet>327</a>        }
-<a href=#328 id=328 data-nosnippet>328</a>        signers
-<a href=#329 id=329 data-nosnippet>329</a>    }
-<a href=#330 id=330 data-nosnippet>330</a>
-<a href=#331 id=331 data-nosnippet>331</a>    <span class="doccomment">/// `from epoch (8) ‖ from seal id (32) ‖ to epoch (8) ‖ to seal id (32) ‖ count (2) ‖
-<a href=#332 id=332 data-nosnippet>332</a>    /// signatures`, each `validator (32) ‖ signature length (2) ‖ signature`.
-<a href=#333 id=333 data-nosnippet>333</a>    </span><span class="kw">pub fn </span>encode_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) {
-<a href=#334 id=334 data-nosnippet>334</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.from_epoch.<span class="number">0</span>.to_le_bytes());
-<a href=#335 id=335 data-nosnippet>335</a>        out.extend_from_slice(<span class="self">self</span>.from_seal_id.as_bytes());
-<a href=#336 id=336 data-nosnippet>336</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.to_epoch.<span class="number">0</span>.to_le_bytes());
-<a href=#337 id=337 data-nosnippet>337</a>        out.extend_from_slice(<span class="self">self</span>.to_seal_id.as_bytes());
-<a href=#338 id=338 data-nosnippet>338</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>(<span class="self">self</span>.signatures.len() <span class="kw">as </span>u16).to_le_bytes());
-<a href=#339 id=339 data-nosnippet>339</a>        <span class="kw">for </span>signed <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.signatures {
-<a href=#340 id=340 data-nosnippet>340</a>            out.extend_from_slice(signed.validator.as_bytes());
-<a href=#341 id=341 data-nosnippet>341</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>(signed.signature.len() <span class="kw">as </span>u16).to_le_bytes());
-<a href=#342 id=342 data-nosnippet>342</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>signed.signature);
-<a href=#343 id=343 data-nosnippet>343</a>        }
-<a href=#344 id=344 data-nosnippet>344</a>    }
-<a href=#345 id=345 data-nosnippet>345</a>
-<a href=#346 id=346 data-nosnippet>346</a>    <span class="kw">pub fn </span>encoded_len(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
-<a href=#347 id=347 data-nosnippet>347</a>        <span class="number">8 </span>+ <span class="number">32
-<a href=#348 id=348 data-nosnippet>348</a>            </span>+ <span class="number">8
-<a href=#349 id=349 data-nosnippet>349</a>            </span>+ <span class="number">32
-<a href=#350 id=350 data-nosnippet>350</a>            </span>+ <span class="number">2
-<a href=#351 id=351 data-nosnippet>351</a>            </span>+ <span class="self">self
-<a href=#352 id=352 data-nosnippet>352</a>                </span>.signatures
-<a href=#353 id=353 data-nosnippet>353</a>                .iter()
-<a href=#354 id=354 data-nosnippet>354</a>                .map(|s| <span class="number">32 </span>+ <span class="number">2 </span>+ s.signature.len())
-<a href=#355 id=355 data-nosnippet>355</a>                .sum::&lt;usize&gt;()
-<a href=#356 id=356 data-nosnippet>356</a>    }
-<a href=#357 id=357 data-nosnippet>357</a>
-<a href=#358 id=358 data-nosnippet>358</a>    <span class="kw">pub fn </span>decode_from(bytes: <span class="kw-2">&amp;</span>[u8], pos: <span class="kw-2">&amp;mut </span>usize) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#359 id=359 data-nosnippet>359</a>        <span class="kw">let </span>from_epoch = EpochId(take_u64(bytes, pos)<span class="question-mark">?</span>);
-<a href=#360 id=360 data-nosnippet>360</a>        <span class="kw">let </span>from_seal_id = Hash32::from_bytes(take_array::&lt;<span class="number">32</span>&gt;(bytes, pos)<span class="question-mark">?</span>);
-<a href=#361 id=361 data-nosnippet>361</a>        <span class="kw">let </span>to_epoch = EpochId(take_u64(bytes, pos)<span class="question-mark">?</span>);
-<a href=#362 id=362 data-nosnippet>362</a>        <span class="kw">let </span>to_seal_id = Hash32::from_bytes(take_array::&lt;<span class="number">32</span>&gt;(bytes, pos)<span class="question-mark">?</span>);
-<a href=#363 id=363 data-nosnippet>363</a>        <span class="kw">if </span>to_epoch &lt;= from_epoch {
-<a href=#364 id=364 data-nosnippet>364</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#365 id=365 data-nosnippet>365</a>        }
-<a href=#366 id=366 data-nosnippet>366</a>        <span class="kw">let </span>count = take_u16(bytes, pos)<span class="question-mark">? </span><span class="kw">as </span>usize;
-<a href=#367 id=367 data-nosnippet>367</a>        <span class="kw">if </span>count == <span class="number">0 </span>|| count &gt; <span class="kw">crate</span>::COMMITTEE_DECODE_BOUND {
-<a href=#368 id=368 data-nosnippet>368</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#369 id=369 data-nosnippet>369</a>        }
-<a href=#370 id=370 data-nosnippet>370</a>        <span class="kw">let </span><span class="kw-2">mut </span>signatures = Vec::with_capacity(count);
-<a href=#371 id=371 data-nosnippet>371</a>        <span class="kw">for _ in </span><span class="number">0</span>..count {
-<a href=#372 id=372 data-nosnippet>372</a>            <span class="kw">let </span>validator = Address::from_bytes(take_array::&lt;<span class="number">32</span>&gt;(bytes, pos)<span class="question-mark">?</span>);
-<a href=#373 id=373 data-nosnippet>373</a>            <span class="kw">let </span>signature = take_signature(bytes, pos)<span class="question-mark">?</span>;
-<a href=#374 id=374 data-nosnippet>374</a>            signatures.push(HandoverSignature {
-<a href=#375 id=375 data-nosnippet>375</a>                validator,
-<a href=#376 id=376 data-nosnippet>376</a>                signature,
-<a href=#377 id=377 data-nosnippet>377</a>            });
-<a href=#378 id=378 data-nosnippet>378</a>        }
-<a href=#379 id=379 data-nosnippet>379</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{
-<a href=#380 id=380 data-nosnippet>380</a>            from_epoch,
-<a href=#381 id=381 data-nosnippet>381</a>            from_seal_id,
-<a href=#382 id=382 data-nosnippet>382</a>            to_epoch,
-<a href=#383 id=383 data-nosnippet>383</a>            to_seal_id,
-<a href=#384 id=384 data-nosnippet>384</a>            signatures,
-<a href=#385 id=385 data-nosnippet>385</a>        })
-<a href=#386 id=386 data-nosnippet>386</a>    }
-<a href=#387 id=387 data-nosnippet>387</a>}
+<a href=#197 id=197 data-nosnippet>197</a>    <span class="doccomment">/// Assembles a verified [`HandoverCertificate`] from any subset of `votes` naming the same
+<a href=#198 id=198 data-nosnippet>198</a>    /// handover whose distinct verified signers in `committee` reach its quorum threshold
+<a href=#199 id=199 data-nosnippet>199</a>    /// (`MED-02`). Invalid, forged, wrong-epoch, or conflicting minority votes (including a
+<a href=#200 id=200 data-nosnippet>200</a>    /// poisoned `votes[0]`) are ignored rather than aborting certificate assembly.
+<a href=#201 id=201 data-nosnippet>201</a>    </span><span class="kw">pub fn </span>from_votes(
+<a href=#202 id=202 data-nosnippet>202</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#203 id=203 data-nosnippet>203</a>        committee: <span class="kw-2">&amp;</span>QuorumCommittee,
+<a href=#204 id=204 data-nosnippet>204</a>        votes: <span class="kw-2">&amp;</span>[HandoverVote],
+<a href=#205 id=205 data-nosnippet>205</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#206 id=206 data-nosnippet>206</a>        <span class="kw">if </span>votes.is_empty() {
+<a href=#207 id=207 data-nosnippet>207</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#208 id=208 data-nosnippet>208</a>        }
+<a href=#209 id=209 data-nosnippet>209</a>        <span class="kw">type </span>HandoverKey = (EpochId, Hash32, EpochId, Hash32);
+<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">type </span>HandoverGroup = (u128, BTreeMap&lt;Address, Vec&lt;u8&gt;&gt;);
+<a href=#211 id=211 data-nosnippet>211</a>        <span class="kw">let </span>threshold = u128::from(committee.quorum_threshold());
+<a href=#212 id=212 data-nosnippet>212</a>        <span class="kw">let </span><span class="kw-2">mut </span>groups: BTreeMap&lt;HandoverKey, HandoverGroup&gt; = BTreeMap::new();
+<a href=#213 id=213 data-nosnippet>213</a>        <span class="kw">for </span>vote <span class="kw">in </span>votes {
+<a href=#214 id=214 data-nosnippet>214</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(weight) = vote.verify(chain, committee) <span class="kw">else </span>{
+<a href=#215 id=215 data-nosnippet>215</a>                <span class="kw">continue</span>;
+<a href=#216 id=216 data-nosnippet>216</a>            };
+<a href=#217 id=217 data-nosnippet>217</a>            <span class="kw">let </span>key = (
+<a href=#218 id=218 data-nosnippet>218</a>                vote.from_epoch,
+<a href=#219 id=219 data-nosnippet>219</a>                vote.from_seal_id,
+<a href=#220 id=220 data-nosnippet>220</a>                vote.to_epoch,
+<a href=#221 id=221 data-nosnippet>221</a>                vote.to_seal_id,
+<a href=#222 id=222 data-nosnippet>222</a>            );
+<a href=#223 id=223 data-nosnippet>223</a>            <span class="kw">let </span>(total, sigs) = groups.entry(key).or_insert_with(|| (<span class="number">0</span>, BTreeMap::new()));
+<a href=#224 id=224 data-nosnippet>224</a>            <span class="kw">if let </span>alloc::collections::btree_map::Entry::Vacant(entry) = sigs.entry(vote.validator)
+<a href=#225 id=225 data-nosnippet>225</a>            {
+<a href=#226 id=226 data-nosnippet>226</a>                entry.insert(vote.signature.clone());
+<a href=#227 id=227 data-nosnippet>227</a>                <span class="kw-2">*</span>total = total.saturating_add(u128::from(weight));
+<a href=#228 id=228 data-nosnippet>228</a>            }
+<a href=#229 id=229 data-nosnippet>229</a>        }
+<a href=#230 id=230 data-nosnippet>230</a>        <span class="kw">let </span>((from_epoch, from_seal_id, to_epoch, to_seal_id), (<span class="kw">_</span>, sigs)) = groups
+<a href=#231 id=231 data-nosnippet>231</a>            .into_iter()
+<a href=#232 id=232 data-nosnippet>232</a>            .filter(|(<span class="kw">_</span>, (total, <span class="kw">_</span>))| <span class="kw-2">*</span>total &gt;= threshold)
+<a href=#233 id=233 data-nosnippet>233</a>            .max_by(|(ka, (wa, <span class="kw">_</span>)), (kb, (wb, <span class="kw">_</span>))| wa.cmp(wb).then_with(|| kb.cmp(ka)))<span class="question-mark">?</span>;
+<a href=#234 id=234 data-nosnippet>234</a>        <span class="kw">let </span>certificate = <span class="self">Self </span>{
+<a href=#235 id=235 data-nosnippet>235</a>            from_epoch,
+<a href=#236 id=236 data-nosnippet>236</a>            from_seal_id,
+<a href=#237 id=237 data-nosnippet>237</a>            to_epoch,
+<a href=#238 id=238 data-nosnippet>238</a>            to_seal_id,
+<a href=#239 id=239 data-nosnippet>239</a>            signatures: sigs
+<a href=#240 id=240 data-nosnippet>240</a>                .into_iter()
+<a href=#241 id=241 data-nosnippet>241</a>                .map(|(validator, signature)| HandoverSignature {
+<a href=#242 id=242 data-nosnippet>242</a>                    validator,
+<a href=#243 id=243 data-nosnippet>243</a>                    signature,
+<a href=#244 id=244 data-nosnippet>244</a>                })
+<a href=#245 id=245 data-nosnippet>245</a>                .collect(),
+<a href=#246 id=246 data-nosnippet>246</a>        };
+<a href=#247 id=247 data-nosnippet>247</a>        certificate.verify(chain, committee).then_some(certificate)
+<a href=#248 id=248 data-nosnippet>248</a>    }
+<a href=#249 id=249 data-nosnippet>249</a>
+<a href=#250 id=250 data-nosnippet>250</a>    <span class="doccomment">/// `true` if `committee` is the committee the seal of `from_epoch` elected, every signature
+<a href=#251 id=251 data-nosnippet>251</a>    /// comes from a distinct member of it and verifies, and the signers' weight reaches
+<a href=#252 id=252 data-nosnippet>252</a>    /// [`QuorumCommittee::quorum_threshold`].
+<a href=#253 id=253 data-nosnippet>253</a>    </span><span class="kw">pub fn </span>verify(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain, committee: <span class="kw-2">&amp;</span>QuorumCommittee) -&gt; bool {
+<a href=#254 id=254 data-nosnippet>254</a>        <span class="self">self</span>.verify_cached(chain, committee, <span class="prelude-val">None</span>)
+<a href=#255 id=255 data-nosnippet>255</a>    }
+<a href=#256 id=256 data-nosnippet>256</a>
+<a href=#257 id=257 data-nosnippet>257</a>    <span class="doccomment">/// [`Self::verify`] with an optional [`xcr_crypto::PreparedKeyCache`].
+<a href=#258 id=258 data-nosnippet>258</a>    </span><span class="kw">pub fn </span>verify_cached(
+<a href=#259 id=259 data-nosnippet>259</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#260 id=260 data-nosnippet>260</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#261 id=261 data-nosnippet>261</a>        committee: <span class="kw-2">&amp;</span>QuorumCommittee,
+<a href=#262 id=262 data-nosnippet>262</a>        cache: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>xcr_crypto::PreparedKeyCache&gt;,
+<a href=#263 id=263 data-nosnippet>263</a>    ) -&gt; bool {
+<a href=#264 id=264 data-nosnippet>264</a>        <span class="kw">if </span><span class="self">self</span>.from_epoch.<span class="number">0</span>.checked_add(<span class="number">1</span>) != <span class="prelude-val">Some</span>(committee.epoch.<span class="number">0</span>)
+<a href=#265 id=265 data-nosnippet>265</a>            || <span class="self">self</span>.to_epoch &lt;= <span class="self">self</span>.from_epoch
+<a href=#266 id=266 data-nosnippet>266</a>            || <span class="self">self</span>.signatures.is_empty()
+<a href=#267 id=267 data-nosnippet>267</a>            || <span class="self">self</span>.signatures.len() &gt; committee.members().len()
+<a href=#268 id=268 data-nosnippet>268</a>        {
+<a href=#269 id=269 data-nosnippet>269</a>            <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#270 id=270 data-nosnippet>270</a>        }
+<a href=#271 id=271 data-nosnippet>271</a>        <span class="kw">let </span>message = seal_handover_message(
+<a href=#272 id=272 data-nosnippet>272</a>            chain,
+<a href=#273 id=273 data-nosnippet>273</a>            <span class="self">self</span>.from_epoch,
+<a href=#274 id=274 data-nosnippet>274</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.from_seal_id,
+<a href=#275 id=275 data-nosnippet>275</a>            <span class="self">self</span>.to_epoch,
+<a href=#276 id=276 data-nosnippet>276</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.to_seal_id,
+<a href=#277 id=277 data-nosnippet>277</a>        );
+<a href=#278 id=278 data-nosnippet>278</a>        <span class="kw">let </span><span class="kw-2">mut </span>seen = BTreeSet::new();
+<a href=#279 id=279 data-nosnippet>279</a>        <span class="kw">let </span><span class="kw-2">mut </span>weight: u128 = <span class="number">0</span>;
+<a href=#280 id=280 data-nosnippet>280</a>        <span class="kw">for </span>signed <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.signatures {
+<a href=#281 id=281 data-nosnippet>281</a>            <span class="kw">if </span>!seen.insert(signed.validator) {
+<a href=#282 id=282 data-nosnippet>282</a>                <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#283 id=283 data-nosnippet>283</a>            }
+<a href=#284 id=284 data-nosnippet>284</a>            <span class="kw">match </span>verify_member_signature_cached(
+<a href=#285 id=285 data-nosnippet>285</a>                committee,
+<a href=#286 id=286 data-nosnippet>286</a>                <span class="kw-2">&amp;</span>signed.validator,
+<a href=#287 id=287 data-nosnippet>287</a>                <span class="kw-2">&amp;</span>message,
+<a href=#288 id=288 data-nosnippet>288</a>                <span class="kw-2">&amp;</span>signed.signature,
+<a href=#289 id=289 data-nosnippet>289</a>                cache,
+<a href=#290 id=290 data-nosnippet>290</a>            ) {
+<a href=#291 id=291 data-nosnippet>291</a>                <span class="prelude-val">Some</span>(w) =&gt; weight += u128::from(w),
+<a href=#292 id=292 data-nosnippet>292</a>                <span class="prelude-val">None </span>=&gt; <span class="kw">return </span><span class="bool-val">false</span>,
+<a href=#293 id=293 data-nosnippet>293</a>            }
+<a href=#294 id=294 data-nosnippet>294</a>        }
+<a href=#295 id=295 data-nosnippet>295</a>        weight &gt;= u128::from(committee.quorum_threshold())
+<a href=#296 id=296 data-nosnippet>296</a>    }
+<a href=#297 id=297 data-nosnippet>297</a>
+<a href=#298 id=298 data-nosnippet>298</a>    <span class="doccomment">/// [`Self::verify`] additionally enforcing `to_epoch - from_epoch == checkpoint_interval`.
+<a href=#299 id=299 data-nosnippet>299</a>    </span><span class="kw">pub fn </span>verify_with_interval(
+<a href=#300 id=300 data-nosnippet>300</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#301 id=301 data-nosnippet>301</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#302 id=302 data-nosnippet>302</a>        committee: <span class="kw-2">&amp;</span>QuorumCommittee,
+<a href=#303 id=303 data-nosnippet>303</a>        checkpoint_interval: u64,
+<a href=#304 id=304 data-nosnippet>304</a>    ) -&gt; bool {
+<a href=#305 id=305 data-nosnippet>305</a>        <span class="kw">if </span>checkpoint_interval == <span class="number">0
+<a href=#306 id=306 data-nosnippet>306</a>            </span>|| <span class="self">self</span>.to_epoch.<span class="number">0</span>.checked_sub(<span class="self">self</span>.from_epoch.<span class="number">0</span>) != <span class="prelude-val">Some</span>(checkpoint_interval)
+<a href=#307 id=307 data-nosnippet>307</a>        {
+<a href=#308 id=308 data-nosnippet>308</a>            <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#309 id=309 data-nosnippet>309</a>        }
+<a href=#310 id=310 data-nosnippet>310</a>        <span class="self">self</span>.verify(chain, committee)
+<a href=#311 id=311 data-nosnippet>311</a>    }
+<a href=#312 id=312 data-nosnippet>312</a>
+<a href=#313 id=313 data-nosnippet>313</a>    <span class="doccomment">/// The members of `committee` whose handover signatures verify against their keys in it,
+<a href=#314 id=314 data-nosnippet>314</a>    /// each with its weight there. `committee` may be any committee, as for
+<a href=#315 id=315 data-nosnippet>315</a>    /// [`SealCertificate::signers_in`].
+<a href=#316 id=316 data-nosnippet>316</a>    </span><span class="kw">pub fn </span>signers_in(
+<a href=#317 id=317 data-nosnippet>317</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#318 id=318 data-nosnippet>318</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#319 id=319 data-nosnippet>319</a>        committee: <span class="kw-2">&amp;</span>QuorumCommittee,
+<a href=#320 id=320 data-nosnippet>320</a>    ) -&gt; BTreeMap&lt;Address, u64&gt; {
+<a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">let </span>message = seal_handover_message(
+<a href=#322 id=322 data-nosnippet>322</a>            chain,
+<a href=#323 id=323 data-nosnippet>323</a>            <span class="self">self</span>.from_epoch,
+<a href=#324 id=324 data-nosnippet>324</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.from_seal_id,
+<a href=#325 id=325 data-nosnippet>325</a>            <span class="self">self</span>.to_epoch,
+<a href=#326 id=326 data-nosnippet>326</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.to_seal_id,
+<a href=#327 id=327 data-nosnippet>327</a>        );
+<a href=#328 id=328 data-nosnippet>328</a>        <span class="kw">let </span><span class="kw-2">mut </span>signers = BTreeMap::new();
+<a href=#329 id=329 data-nosnippet>329</a>        <span class="kw">for </span>signed <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.signatures {
+<a href=#330 id=330 data-nosnippet>330</a>            <span class="kw">if </span>signers.contains_key(<span class="kw-2">&amp;</span>signed.validator) {
+<a href=#331 id=331 data-nosnippet>331</a>                <span class="kw">continue</span>;
+<a href=#332 id=332 data-nosnippet>332</a>            }
+<a href=#333 id=333 data-nosnippet>333</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(weight) =
+<a href=#334 id=334 data-nosnippet>334</a>                verify_member_signature(committee, <span class="kw-2">&amp;</span>signed.validator, <span class="kw-2">&amp;</span>message, <span class="kw-2">&amp;</span>signed.signature)
+<a href=#335 id=335 data-nosnippet>335</a>            {
+<a href=#336 id=336 data-nosnippet>336</a>                signers.insert(signed.validator, weight);
+<a href=#337 id=337 data-nosnippet>337</a>            }
+<a href=#338 id=338 data-nosnippet>338</a>        }
+<a href=#339 id=339 data-nosnippet>339</a>        signers
+<a href=#340 id=340 data-nosnippet>340</a>    }
+<a href=#341 id=341 data-nosnippet>341</a>
+<a href=#342 id=342 data-nosnippet>342</a>    <span class="doccomment">/// `from epoch (8) ‖ from seal id (32) ‖ to epoch (8) ‖ to seal id (32) ‖ count (2) ‖
+<a href=#343 id=343 data-nosnippet>343</a>    /// signatures`, each `validator (32) ‖ signature length (2) ‖ signature`.
+<a href=#344 id=344 data-nosnippet>344</a>    </span><span class="kw">pub fn </span>encode_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) {
+<a href=#345 id=345 data-nosnippet>345</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.from_epoch.<span class="number">0</span>.to_le_bytes());
+<a href=#346 id=346 data-nosnippet>346</a>        out.extend_from_slice(<span class="self">self</span>.from_seal_id.as_bytes());
+<a href=#347 id=347 data-nosnippet>347</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.to_epoch.<span class="number">0</span>.to_le_bytes());
+<a href=#348 id=348 data-nosnippet>348</a>        out.extend_from_slice(<span class="self">self</span>.to_seal_id.as_bytes());
+<a href=#349 id=349 data-nosnippet>349</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>(<span class="self">self</span>.signatures.len() <span class="kw">as </span>u16).to_le_bytes());
+<a href=#350 id=350 data-nosnippet>350</a>        <span class="kw">for </span>signed <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.signatures {
+<a href=#351 id=351 data-nosnippet>351</a>            out.extend_from_slice(signed.validator.as_bytes());
+<a href=#352 id=352 data-nosnippet>352</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>(signed.signature.len() <span class="kw">as </span>u16).to_le_bytes());
+<a href=#353 id=353 data-nosnippet>353</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>signed.signature);
+<a href=#354 id=354 data-nosnippet>354</a>        }
+<a href=#355 id=355 data-nosnippet>355</a>    }
+<a href=#356 id=356 data-nosnippet>356</a>
+<a href=#357 id=357 data-nosnippet>357</a>    <span class="kw">pub fn </span>encoded_len(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+<a href=#358 id=358 data-nosnippet>358</a>        <span class="number">8 </span>+ <span class="number">32
+<a href=#359 id=359 data-nosnippet>359</a>            </span>+ <span class="number">8
+<a href=#360 id=360 data-nosnippet>360</a>            </span>+ <span class="number">32
+<a href=#361 id=361 data-nosnippet>361</a>            </span>+ <span class="number">2
+<a href=#362 id=362 data-nosnippet>362</a>            </span>+ <span class="self">self
+<a href=#363 id=363 data-nosnippet>363</a>                </span>.signatures
+<a href=#364 id=364 data-nosnippet>364</a>                .iter()
+<a href=#365 id=365 data-nosnippet>365</a>                .map(|s| <span class="number">32 </span>+ <span class="number">2 </span>+ s.signature.len())
+<a href=#366 id=366 data-nosnippet>366</a>                .sum::&lt;usize&gt;()
+<a href=#367 id=367 data-nosnippet>367</a>    }
+<a href=#368 id=368 data-nosnippet>368</a>
+<a href=#369 id=369 data-nosnippet>369</a>    <span class="kw">pub fn </span>decode_from(bytes: <span class="kw-2">&amp;</span>[u8], pos: <span class="kw-2">&amp;mut </span>usize) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#370 id=370 data-nosnippet>370</a>        <span class="kw">let </span>from_epoch = EpochId(take_u64(bytes, pos)<span class="question-mark">?</span>);
+<a href=#371 id=371 data-nosnippet>371</a>        <span class="kw">let </span>from_seal_id = Hash32::from_bytes(take_array::&lt;<span class="number">32</span>&gt;(bytes, pos)<span class="question-mark">?</span>);
+<a href=#372 id=372 data-nosnippet>372</a>        <span class="kw">let </span>to_epoch = EpochId(take_u64(bytes, pos)<span class="question-mark">?</span>);
+<a href=#373 id=373 data-nosnippet>373</a>        <span class="kw">let </span>to_seal_id = Hash32::from_bytes(take_array::&lt;<span class="number">32</span>&gt;(bytes, pos)<span class="question-mark">?</span>);
+<a href=#374 id=374 data-nosnippet>374</a>        <span class="kw">if </span>to_epoch &lt;= from_epoch {
+<a href=#375 id=375 data-nosnippet>375</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#376 id=376 data-nosnippet>376</a>        }
+<a href=#377 id=377 data-nosnippet>377</a>        <span class="kw">let </span>count = take_u16(bytes, pos)<span class="question-mark">? </span><span class="kw">as </span>usize;
+<a href=#378 id=378 data-nosnippet>378</a>        <span class="kw">if </span>count == <span class="number">0 </span>|| count &gt; <span class="kw">crate</span>::COMMITTEE_DECODE_BOUND {
+<a href=#379 id=379 data-nosnippet>379</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#380 id=380 data-nosnippet>380</a>        }
+<a href=#381 id=381 data-nosnippet>381</a>        <span class="kw">let </span><span class="kw-2">mut </span>signatures = Vec::with_capacity(count);
+<a href=#382 id=382 data-nosnippet>382</a>        <span class="kw">for _ in </span><span class="number">0</span>..count {
+<a href=#383 id=383 data-nosnippet>383</a>            <span class="kw">let </span>validator = Address::from_bytes(take_array::&lt;<span class="number">32</span>&gt;(bytes, pos)<span class="question-mark">?</span>);
+<a href=#384 id=384 data-nosnippet>384</a>            <span class="kw">let </span>signature = take_signature(bytes, pos)<span class="question-mark">?</span>;
+<a href=#385 id=385 data-nosnippet>385</a>            signatures.push(HandoverSignature {
+<a href=#386 id=386 data-nosnippet>386</a>                validator,
+<a href=#387 id=387 data-nosnippet>387</a>                signature,
+<a href=#388 id=388 data-nosnippet>388</a>            });
+<a href=#389 id=389 data-nosnippet>389</a>        }
+<a href=#390 id=390 data-nosnippet>390</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{
+<a href=#391 id=391 data-nosnippet>391</a>            from_epoch,
+<a href=#392 id=392 data-nosnippet>392</a>            from_seal_id,
+<a href=#393 id=393 data-nosnippet>393</a>            to_epoch,
+<a href=#394 id=394 data-nosnippet>394</a>            to_seal_id,
+<a href=#395 id=395 data-nosnippet>395</a>            signatures,
+<a href=#396 id=396 data-nosnippet>396</a>        })
+<a href=#397 id=397 data-nosnippet>397</a>    }
+<a href=#398 id=398 data-nosnippet>398</a>}
 </code></pre></div></section></main></body></html>

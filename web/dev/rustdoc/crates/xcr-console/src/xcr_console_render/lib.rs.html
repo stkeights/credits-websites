@@ -11,18 +11,24 @@
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">mod </span>painter;
 <a href=#12 id=12 data-nosnippet>12</a><span class="kw">mod </span>palette;
 <a href=#13 id=13 data-nosnippet>13</a>
-<a href=#14 id=14 data-nosnippet>14</a><span class="kw">pub use </span>backdrop::{BackdropCache, RainField};
-<a href=#15 id=15 data-nosnippet>15</a><span class="kw">pub use </span>canvas::{
-<a href=#16 id=16 data-nosnippet>16</a>    Canvas, Cell, Rect, Span, WIDE_CONTINUATION, char_display_width, str_display_width,
+<a href=#14 id=14 data-nosnippet>14</a><span class="kw">pub use </span>xcr_console_sys::{
+<a href=#15 id=15 data-nosnippet>15</a>    is_unsafe_terminal_char, sanitize, sanitize_terminal_multiline,
+<a href=#16 id=16 data-nosnippet>16</a>    sanitize_terminal_preserve_spaces, sanitize_terminal_text,
 <a href=#17 id=17 data-nosnippet>17</a>};
-<a href=#18 id=18 data-nosnippet>18</a><span class="kw">pub use </span>format::{
-<a href=#19 id=19 data-nosnippet>19</a>    Tile, address_span_rows, amount, draw_tile_row, ellipsize, group, group_u128, sparkline,
-<a href=#20 id=20 data-nosnippet>20</a>    whole_credits, wrap_words,
-<a href=#21 id=21 data-nosnippet>21</a>};
-<a href=#22 id=22 data-nosnippet>22</a><span class="kw">pub use </span>painter::ScreenPainter;
-<a href=#23 id=23 data-nosnippet>23</a><span class="kw">pub use </span>palette::{
-<a href=#24 id=24 data-nosnippet>24</a>    BLUE, BORDER, BORDER_STRONG, DANGER, DANGER_SOFT, HERO_MUTED, HERO_TEAL, MUTED, Mode, PRIMARY,
-<a href=#25 id=25 data-nosnippet>25</a>    PRIMARY_SOFT, Rgb, SKY_BOT, SKY_MID, SKY_TOP, SUCCESS, SUCCESS_SOFT, SURFACE, SURFACE_RAISED,
-<a href=#26 id=26 data-nosnippet>26</a>    SURFACE_SUNKEN, TEAL, TEXT, Tone, WARNING, WARNING_SOFT, WHITE, backdrop_bg, lerp, mode,
+<a href=#18 id=18 data-nosnippet>18</a>
+<a href=#19 id=19 data-nosnippet>19</a><span class="kw">pub use </span>backdrop::{BackdropCache, RainField};
+<a href=#20 id=20 data-nosnippet>20</a><span class="kw">pub use </span>canvas::{
+<a href=#21 id=21 data-nosnippet>21</a>    Canvas, Cell, Rect, Span, WIDE_CONTINUATION, char_display_width, str_display_width,
+<a href=#22 id=22 data-nosnippet>22</a>};
+<a href=#23 id=23 data-nosnippet>23</a><span class="kw">pub use </span>format::{
+<a href=#24 id=24 data-nosnippet>24</a>    Tile, address_span_rows, amount, amount_compact, amount_xcr_compact, draw_tile_row, ellipsize,
+<a href=#25 id=25 data-nosnippet>25</a>    format_countdown, format_utc_timestamp, group, group_u128, sparkline, tile_inner_width,
+<a href=#26 id=26 data-nosnippet>26</a>    whole_credits, whole_credits_compact, wrap_words,
 <a href=#27 id=27 data-nosnippet>27</a>};
+<a href=#28 id=28 data-nosnippet>28</a><span class="kw">pub use </span>painter::ScreenPainter;
+<a href=#29 id=29 data-nosnippet>29</a><span class="kw">pub use </span>palette::{
+<a href=#30 id=30 data-nosnippet>30</a>    BLUE, BORDER, BORDER_STRONG, DANGER, DANGER_SOFT, HERO_MUTED, HERO_TEAL, MUTED, Mode, PRIMARY,
+<a href=#31 id=31 data-nosnippet>31</a>    PRIMARY_SOFT, Rgb, SKY_BOT, SKY_MID, SKY_TOP, SUCCESS, SUCCESS_SOFT, SURFACE, SURFACE_RAISED,
+<a href=#32 id=32 data-nosnippet>32</a>    SURFACE_SUNKEN, TEAL, TEXT, Tone, WARNING, WARNING_SOFT, WHITE, backdrop_bg, lerp, mode,
+<a href=#33 id=33 data-nosnippet>33</a>};
 </code></pre></div></section></main></body></html>

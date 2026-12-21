@@ -71,7 +71,7 @@
 <a href=#71 id=71 data-nosnippet>71</a>    <span class="kw">let </span>now = <span class="kw">crate</span>::core::now_secs();
 <a href=#72 id=72 data-nosnippet>72</a>    <span class="kw">let </span>maker = Address::from_bytes([<span class="number">0x4c</span>; <span class="number">32</span>]);
 <a href=#73 id=73 data-nosnippet>73</a>    <span class="kw">let </span>payer = Address::from_bytes([<span class="number">0x4d</span>; <span class="number">32</span>]);
-<a href=#74 id=74 data-nosnippet>74</a>    <span class="kw">let </span>xcr = |whole: u64| Amount::from_credits(whole).expect(<span class="string">"an amount"</span>);
+<a href=#74 id=74 data-nosnippet>74</a>    <span class="kw">let </span>xcr = |whole: u64| Amount::from_credits(u128::from(whole)).expect(<span class="string">"an amount"</span>);
 <a href=#75 id=75 data-nosnippet>75</a>    <span class="kw">let </span>(waiting, <span class="kw">_</span>, waiting_hash) = invoice(<span class="number">0x81</span>, <span class="number">42_000</span>, <span class="string">"Coffee and cake, table 4"</span>, <span class="number">300</span>, <span class="number">14_400</span>);
 <a href=#76 id=76 data-nosnippet>76</a>    <span class="kw">let </span>(paid, paid_pre, paid_hash) = invoice(<span class="number">0x82</span>, <span class="number">15_500</span>, <span class="string">"Bookshop order 2291"</span>, <span class="number">7_200</span>, <span class="number">3_600</span>);
 <a href=#77 id=77 data-nosnippet>77</a>    <span class="kw">let </span>(theirs, <span class="kw">_</span>, theirs_hash) = invoice(<span class="number">0x83</span>, <span class="number">120_000</span>, <span class="string">"Train ticket"</span>, <span class="number">600</span>, <span class="number">14_400</span>);

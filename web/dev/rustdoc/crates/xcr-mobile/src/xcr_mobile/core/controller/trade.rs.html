@@ -75,8 +75,8 @@
 <a href=#75 id=75 data-nosnippet>75</a>        asset_id: Hash32,
 <a href=#76 id=76 data-nosnippet>76</a>        ticker: <span class="kw-2">&amp;</span>str,
 <a href=#77 id=77 data-nosnippet>77</a>        buy_asset: bool,
-<a href=#78 id=78 data-nosnippet>78</a>        amount_in: u64,
-<a href=#79 id=79 data-nosnippet>79</a>        min_out: u64,
+<a href=#78 id=78 data-nosnippet>78</a>        amount_in: u128,
+<a href=#79 id=79 data-nosnippet>79</a>        min_out: u128,
 <a href=#80 id=80 data-nosnippet>80</a>    ) {
 <a href=#81 id=81 data-nosnippet>81</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
 <a href=#82 id=82 data-nosnippet>82</a>        <span class="kw">if </span>buy_asset
@@ -110,13 +110,13 @@
 <a href=#110 id=110 data-nosnippet>110</a>        ticker: <span class="kw-2">&amp;</span>str,
 <a href=#111 id=111 data-nosnippet>111</a>        sell_asset: bool,
 <a href=#112 id=112 data-nosnippet>112</a>        units: u64,
-<a href=#113 id=113 data-nosnippet>113</a>        price_bits: u64,
+<a href=#113 id=113 data-nosnippet>113</a>        price_bits: u128,
 <a href=#114 id=114 data-nosnippet>114</a>        immediate_or_cancel: bool,
 <a href=#115 id=115 data-nosnippet>115</a>    ) {
 <a href=#116 id=116 data-nosnippet>116</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
 <a href=#117 id=117 data-nosnippet>117</a>        <span class="kw">if </span>!sell_asset
 <a href=#118 id=118 data-nosnippet>118</a>            &amp;&amp; !<span class="self">self</span>.spendable_check(Amount::from_bits(
-<a href=#119 id=119 data-nosnippet>119</a>                units
+<a href=#119 id=119 data-nosnippet>119</a>                u128::from(units)
 <a href=#120 id=120 data-nosnippet>120</a>                    .saturating_mul(price_bits)
 <a href=#121 id=121 data-nosnippet>121</a>                    .saturating_add(MIN_BASE_FEE_BITS),
 <a href=#122 id=122 data-nosnippet>122</a>            ))
@@ -177,7 +177,7 @@
 <a href=#177 id=177 data-nosnippet>177</a>            <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="self">self</span>.ok(<span class="macro">format!</span>(
 <a href=#178 id=178 data-nosnippet>178</a>                <span class="string">"Put {} and {} {ticker} into the {ticker} pool."</span>,
 <a href=#179 id=179 data-nosnippet>179</a>                xcr.format_display(),
-<a href=#180 id=180 data-nosnippet>180</a>                xcr_primitives::group_thousands(units)
+<a href=#180 id=180 data-nosnippet>180</a>                xcr_primitives::group_thousands(u128::from(units))
 <a href=#181 id=181 data-nosnippet>181</a>            )),
 <a href=#182 id=182 data-nosnippet>182</a>            <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Couldn't add liquidity: {e}"</span>)),
 <a href=#183 id=183 data-nosnippet>183</a>        }
@@ -198,7 +198,7 @@
 <a href=#198 id=198 data-nosnippet>198</a>            <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="self">self</span>.ok(<span class="macro">format!</span>(
 <a href=#199 id=199 data-nosnippet>199</a>                <span class="string">"Took {} pool shares out of the {ticker} pool. Your part of both sides is back in \
 <a href=#200 id=200 data-nosnippet>200</a>                 your wallet."</span>,
-<a href=#201 id=201 data-nosnippet>201</a>                xcr_primitives::group_thousands(lp_shares)
+<a href=#201 id=201 data-nosnippet>201</a>                xcr_primitives::group_thousands(u128::from(lp_shares))
 <a href=#202 id=202 data-nosnippet>202</a>            )),
 <a href=#203 id=203 data-nosnippet>203</a>            <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Couldn't withdraw liquidity: {e}"</span>)),
 <a href=#204 id=204 data-nosnippet>204</a>        }

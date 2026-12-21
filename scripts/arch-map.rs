@@ -209,7 +209,7 @@ fn die(msg: &str) -> ! {
     process::exit(1);
 }
 
-fn resolve_repo_dir(env_var: &str, default_rel: &str, legacy_rel: Option<&str>) -> PathBuf {
+fn resolve_repo_dir(env_var: &str, default_rel: &str) -> PathBuf {
     if let Ok(val) = std::env::var(env_var) {
         let p = PathBuf::from(&val);
         if p.join("Cargo.toml").is_file() {
@@ -220,12 +220,6 @@ fn resolve_repo_dir(env_var: &str, default_rel: &str, legacy_rel: Option<&str>) 
     let p = PathBuf::from(default_rel);
     if p.join("Cargo.toml").is_file() {
         return p;
-    }
-    if let Some(alt) = legacy_rel {
-        let alt_p = PathBuf::from(alt);
-        if alt_p.join("Cargo.toml").is_file() {
-            return alt_p;
-        }
     }
     die(&format!(
         "could not locate repository at {default_rel} (set {env_var} to override)"
@@ -589,7 +583,12 @@ fn normalize_unsafe_policy(raw: &str) -> String {
 
 fn is_test_source_file(rel_under_src: &str) -> bool {
     for seg in rel_under_src.split('/') {
-        if seg == "tests" || seg == "benches" || seg == "test_support" {
+        if seg == "tests"
+            || seg.ends_with("_tests")
+            || seg.ends_with("_test")
+            || seg == "benches"
+            || seg == "test_support"
+        {
             return true;
         }
     }
@@ -1354,9 +1353,9 @@ fn serialize_graph_json(graph: &GraphIr) -> String {
 }
 
 fn run(check_only: bool) {
-    let protocol_dir = resolve_repo_dir("XCR_PROTOCOL_DIR", "../xcr-protocol", Some("../xcr-immutable"));
-    let core_dir = resolve_repo_dir("XCR_CORE_DIR", "../xcr-core", None);
-    let console_dir = resolve_repo_dir("XCR_CONSOLE_DIR", "../xcr-console", None);
+    let protocol_dir = resolve_repo_dir("XCR_PROTOCOL_DIR", "../xcr-protocol");
+    let core_dir = resolve_repo_dir("XCR_CORE_DIR", "../xcr-core");
+    let console_dir = resolve_repo_dir("XCR_CONSOLE_DIR", "../xcr-console");
 
     let protocol_nodes = scan_repo(RepoId::Protocol, &protocol_dir);
     let core_nodes = scan_repo(RepoId::Core, &core_dir);

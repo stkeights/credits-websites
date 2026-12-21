@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_UPGRADE_HANDOFF_LOCK_WAIT","MAINNET_CUTOVER_HANDOFF_FILE","NODE_LOCK_FILE","NODE_PID_FILE"],"enum":["LifecyclePhase","RestartReason","StartupCheckOutcome","SwapOutcome"],"fn":["should_signal_mainnet_cutover"],"struct":["CutoverHandoffSignal","NodeInstanceLock","NodeLifecycleSupervisor"]};

@@ -52,33 +52,37 @@
 <a href=#52 id=52 data-nosnippet>52</a>        update_acc: bool,
 <a href=#53 id=53 data-nosnippet>53</a>    ) {
 <a href=#54 id=54 data-nosnippet>54</a>        <span class="kw">let </span>new_h = update_acc.then(|| handle_leaf_hash(<span class="kw-2">&amp;</span>handle));
-<a href=#55 id=55 data-nosnippet>55</a>        <span class="kw">let </span>old = <span class="self">self</span>.handles.insert(handle.name.clone(), handle);
-<a href=#56 id=56 data-nosnippet>56</a>        <span class="kw">if </span>update_acc {
-<a href=#57 id=57 data-nosnippet>57</a>            <span class="kw">let </span>old_h = old.as_ref().map(handle_leaf_hash);
-<a href=#58 id=58 data-nosnippet>58</a>            <span class="self">self</span>.state_tree.replace(old_h.as_ref(), new_h);
-<a href=#59 id=59 data-nosnippet>59</a>        }
-<a href=#60 id=60 data-nosnippet>60</a>        <span class="self">self</span>.apply_account_and_burn_updates(account_updates, fee_burned, update_acc);
-<a href=#61 id=61 data-nosnippet>61</a>        <span class="self">self</span>.insert_nullifier_mem(tx_id, update_acc);
-<a href=#62 id=62 data-nosnippet>62</a>        <span class="self">self</span>.record_finalized_tx(tx_id);
-<a href=#63 id=63 data-nosnippet>63</a>    }
-<a href=#64 id=64 data-nosnippet>64</a>
-<a href=#65 id=65 data-nosnippet>65</a>    <span class="attr">#[allow(clippy::needless_pass_by_value)]
-<a href=#66 id=66 data-nosnippet>66</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>apply_release_handle(
-<a href=#67 id=67 data-nosnippet>67</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#68 id=68 data-nosnippet>68</a>        tx_id: Hash32,
-<a href=#69 id=69 data-nosnippet>69</a>        name: String,
-<a href=#70 id=70 data-nosnippet>70</a>        account_updates: Vec&lt;(Address, Amount)&gt;,
-<a href=#71 id=71 data-nosnippet>71</a>        fee_burned: Amount,
-<a href=#72 id=72 data-nosnippet>72</a>        update_acc: bool,
-<a href=#73 id=73 data-nosnippet>73</a>    ) {
-<a href=#74 id=74 data-nosnippet>74</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(old) = <span class="self">self</span>.handles.remove(<span class="kw-2">&amp;</span>name)
-<a href=#75 id=75 data-nosnippet>75</a>            &amp;&amp; update_acc
-<a href=#76 id=76 data-nosnippet>76</a>        {
-<a href=#77 id=77 data-nosnippet>77</a>            <span class="self">self</span>.state_tree.replace(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>handle_leaf_hash(<span class="kw-2">&amp;</span>old)), <span class="prelude-val">None</span>);
-<a href=#78 id=78 data-nosnippet>78</a>        }
-<a href=#79 id=79 data-nosnippet>79</a>        <span class="self">self</span>.apply_account_and_burn_updates(account_updates, fee_burned, update_acc);
-<a href=#80 id=80 data-nosnippet>80</a>        <span class="self">self</span>.insert_nullifier_mem(tx_id, update_acc);
-<a href=#81 id=81 data-nosnippet>81</a>        <span class="self">self</span>.record_finalized_tx(tx_id);
-<a href=#82 id=82 data-nosnippet>82</a>    }
-<a href=#83 id=83 data-nosnippet>83</a>}
+<a href=#55 id=55 data-nosnippet>55</a>        <span class="kw">let </span>name_key = handle.name.clone();
+<a href=#56 id=56 data-nosnippet>56</a>        <span class="kw">let </span>old = <span class="self">self</span>.handles.insert(name_key.clone(), handle);
+<a href=#57 id=57 data-nosnippet>57</a>        <span class="kw">let </span>new_ref = <span class="self">self</span>.handles.get(<span class="kw-2">&amp;</span>name_key).cloned();
+<a href=#58 id=58 data-nosnippet>58</a>        <span class="self">self</span>.adjust_handle_indices(old.as_ref(), new_ref.as_ref());
+<a href=#59 id=59 data-nosnippet>59</a>        <span class="kw">if </span>update_acc {
+<a href=#60 id=60 data-nosnippet>60</a>            <span class="kw">let </span>old_h = old.as_ref().map(handle_leaf_hash);
+<a href=#61 id=61 data-nosnippet>61</a>            <span class="self">self</span>.state_tree.replace(old_h.as_ref(), new_h);
+<a href=#62 id=62 data-nosnippet>62</a>        }
+<a href=#63 id=63 data-nosnippet>63</a>        <span class="self">self</span>.apply_account_and_burn_updates(account_updates, fee_burned, update_acc);
+<a href=#64 id=64 data-nosnippet>64</a>        <span class="self">self</span>.insert_nullifier_mem(tx_id, update_acc);
+<a href=#65 id=65 data-nosnippet>65</a>        <span class="self">self</span>.record_finalized_tx(tx_id);
+<a href=#66 id=66 data-nosnippet>66</a>    }
+<a href=#67 id=67 data-nosnippet>67</a>
+<a href=#68 id=68 data-nosnippet>68</a>    <span class="attr">#[allow(clippy::needless_pass_by_value)]
+<a href=#69 id=69 data-nosnippet>69</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>apply_release_handle(
+<a href=#70 id=70 data-nosnippet>70</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#71 id=71 data-nosnippet>71</a>        tx_id: Hash32,
+<a href=#72 id=72 data-nosnippet>72</a>        name: String,
+<a href=#73 id=73 data-nosnippet>73</a>        account_updates: Vec&lt;(Address, Amount)&gt;,
+<a href=#74 id=74 data-nosnippet>74</a>        fee_burned: Amount,
+<a href=#75 id=75 data-nosnippet>75</a>        update_acc: bool,
+<a href=#76 id=76 data-nosnippet>76</a>    ) {
+<a href=#77 id=77 data-nosnippet>77</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(old) = <span class="self">self</span>.handles.remove(<span class="kw-2">&amp;</span>name) {
+<a href=#78 id=78 data-nosnippet>78</a>            <span class="self">self</span>.adjust_handle_indices(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>old), <span class="prelude-val">None</span>);
+<a href=#79 id=79 data-nosnippet>79</a>            <span class="kw">if </span>update_acc {
+<a href=#80 id=80 data-nosnippet>80</a>                <span class="self">self</span>.state_tree.replace(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>handle_leaf_hash(<span class="kw-2">&amp;</span>old)), <span class="prelude-val">None</span>);
+<a href=#81 id=81 data-nosnippet>81</a>            }
+<a href=#82 id=82 data-nosnippet>82</a>        }
+<a href=#83 id=83 data-nosnippet>83</a>        <span class="self">self</span>.apply_account_and_burn_updates(account_updates, fee_burned, update_acc);
+<a href=#84 id=84 data-nosnippet>84</a>        <span class="self">self</span>.insert_nullifier_mem(tx_id, update_acc);
+<a href=#85 id=85 data-nosnippet>85</a>        <span class="self">self</span>.record_finalized_tx(tx_id);
+<a href=#86 id=86 data-nosnippet>86</a>    }
+<a href=#87 id=87 data-nosnippet>87</a>}
 </code></pre></div></section></main></body></html>

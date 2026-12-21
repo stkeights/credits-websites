@@ -53,7 +53,7 @@
 <a href=#53 id=53 data-nosnippet>53</a>        <span class="kw">let </span>fees = Amount::from_bits(
 <a href=#54 id=54 data-nosnippet>54</a>            settlement_fee()
 <a href=#55 id=55 data-nosnippet>55</a>                .bits()
-<a href=#56 id=56 data-nosnippet>56</a>                .saturating_mul(tab.my_bundles.max(<span class="number">1</span>) <span class="kw">as </span>u64),
+<a href=#56 id=56 data-nosnippet>56</a>                .saturating_mul(tab.my_bundles.max(<span class="number">1</span>) <span class="kw">as </span>u128),
 <a href=#57 id=57 data-nosnippet>57</a>        );
 <a href=#58 id=58 data-nosnippet>58</a>        <span class="kw">if </span>!tab.my_payments.is_empty() &amp;&amp; !<span class="self">self</span>.spendable_check(tab.my_total().saturating_add(fees))
 <a href=#59 id=59 data-nosnippet>59</a>        {

@@ -58,22 +58,22 @@
 <a href=#58 id=58 data-nosnippet>58</a>
 <a href=#59 id=59 data-nosnippet>59</a><span class="kw">use </span>xcr_primitives::BITS_PER_CREDIT;
 <a href=#60 id=60 data-nosnippet>60</a>
-<a href=#61 id=61 data-nosnippet>61</a><span class="attr">#[allow(deprecated)]
-<a href=#62 id=62 data-nosnippet>62</a></span><span class="kw">pub use </span>difficulty::<span class="kw-2">*</span>;
-<a href=#63 id=63 data-nosnippet>63</a><span class="kw">pub use </span>epoch_dag::<span class="kw-2">*</span>;
-<a href=#64 id=64 data-nosnippet>64</a><span class="kw">pub use </span>forwarding_pay::{
-<a href=#65 id=65 data-nosnippet>65</a>    BOUND_ADJUST_WINDOW_EPOCHS, BOUND_STEP_BPS, CONFIRM_DEADBAND_PPT, EDGE_RELAY_ACTIVATED,
-<a href=#66 id=66 data-nosnippet>66</a>    EPOCHS_PER_DAY, FORWARDING_PAY_SIMS_GREEN, FORWARDING_PHI_BYTES, ForwardingPhi,
-<a href=#67 id=67 data-nosnippet>67</a>    MAX_RELAY_CREDIT_PER_PAIR_PER_EPOCH, MAX_RELAY_RECEIPT_SIGNATURE_BYTES,
-<a href=#68 id=68 data-nosnippet>68</a>    MAX_RELAY_RECEIPTS_PER_BUNDLE, MIN_DISTINCT_RELAY_PEERS_DEVNET,
-<a href=#69 id=69 data-nosnippet>69</a>    MIN_DISTINCT_RELAY_PEERS_MAINNET, PHI_CEILING_GENESIS_BPS, PHI_FLOOR_GENESIS_BPS,
-<a href=#70 id=70 data-nosnippet>70</a>    PHI_FLOOR_MIN_BPS, PHI_GENESIS_BPS, PHI_HARD_CAP_BPS, RELAY_CONTEXT_DIGEST_DOMAIN,
-<a href=#71 id=71 data-nosnippet>71</a>    RELAY_RECEIPT_DIGEST_DOMAIN, RELAY_RECEIPT_DOMAIN, RELAY_RECEIPT_LEAF_DOMAIN,
-<a href=#72 id=72 data-nosnippet>72</a>    RELAY_RECEIPT_NODE_DOMAIN, RELAY_RECEIPT_ROOT_DOMAIN, ReceiptInclusionProof,
-<a href=#73 id=73 data-nosnippet>73</a>    RelayScoringOptions, RelayTrafficKind, SignedRelayReceipt, TARGET_GENESIS_MS, TARGET_MAX_MS,
-<a href=#74 id=74 data-nosnippet>74</a>    TARGET_WINDOW_EPOCHS, compute_receipt_root, compute_relay_context_digest, edge_relay_accepted,
-<a href=#75 id=75 data-nosnippet>75</a>    forwarding_weight, is_supported_relay_receipt_scheme, isqrt_u128, pin_state,
-<a href=#76 id=76 data-nosnippet>76</a>    prove_receipt_inclusion, refuse_edge_relay, score_relay_receipts,
+<a href=#61 id=61 data-nosnippet>61</a><span class="kw">pub use </span>difficulty::<span class="kw-2">*</span>;
+<a href=#62 id=62 data-nosnippet>62</a><span class="kw">pub use </span>epoch_dag::<span class="kw-2">*</span>;
+<a href=#63 id=63 data-nosnippet>63</a><span class="kw">pub use </span>forwarding_pay::{
+<a href=#64 id=64 data-nosnippet>64</a>    BOUND_ADJUST_WINDOW_EPOCHS, BOUND_STEP_BPS, CONFIRM_DEADBAND_PPT, EDGE_RELAY_ACTIVATED,
+<a href=#65 id=65 data-nosnippet>65</a>    EPOCHS_PER_DAY, FORWARDING_PAY_SIMS_GREEN, FORWARDING_PHI_BYTES, ForwardingPhi,
+<a href=#66 id=66 data-nosnippet>66</a>    MAX_RELAY_CREDIT_PER_PAIR_PER_EPOCH, MAX_RELAY_ISSUED_PER_RECEIVER_MULTIPLIER,
+<a href=#67 id=67 data-nosnippet>67</a>    MAX_RELAY_RECEIPT_SIGNATURE_BYTES, MAX_RELAY_RECEIPTS_PER_BUNDLE,
+<a href=#68 id=68 data-nosnippet>68</a>    MIN_DISTINCT_RELAY_PEERS_DEVNET, MIN_DISTINCT_RELAY_PEERS_MAINNET, PHI_CEILING_GENESIS_BPS,
+<a href=#69 id=69 data-nosnippet>69</a>    PHI_FLOOR_GENESIS_BPS, PHI_FLOOR_MIN_BPS, PHI_GENESIS_BPS, PHI_HARD_CAP_BPS,
+<a href=#70 id=70 data-nosnippet>70</a>    RELAY_CONTEXT_DIGEST_DOMAIN, RELAY_RECEIPT_DIGEST_DOMAIN, RELAY_RECEIPT_DOMAIN,
+<a href=#71 id=71 data-nosnippet>71</a>    RELAY_RECEIPT_LEAF_DOMAIN, RELAY_RECEIPT_NODE_DOMAIN, RELAY_RECEIPT_ROOT_DOMAIN,
+<a href=#72 id=72 data-nosnippet>72</a>    ReceiptInclusionProof, RelayAntiCartelPolicy, RelayScoringOptions, RelayTrafficKind,
+<a href=#73 id=73 data-nosnippet>73</a>    SignedRelayReceipt, TARGET_GENESIS_MS, TARGET_MAX_MS, TARGET_WINDOW_EPOCHS,
+<a href=#74 id=74 data-nosnippet>74</a>    compute_receipt_root, compute_relay_context_digest, edge_relay_accepted, forwarding_weight,
+<a href=#75 id=75 data-nosnippet>75</a>    is_supported_relay_receipt_scheme, isqrt_u128, pin_state, prove_receipt_inclusion,
+<a href=#76 id=76 data-nosnippet>76</a>    refuse_edge_relay, score_relay_receipts, score_relay_receipts_hardened,
 <a href=#77 id=77 data-nosnippet>77</a>    score_relay_receipts_with_keys, score_relay_receipts_with_options, split_forwarding_pool,
 <a href=#78 id=78 data-nosnippet>78</a>    split_reward_pools, verify_committed_receipt_subset, verify_receipt_inclusion,
 <a href=#79 id=79 data-nosnippet>79</a>};
@@ -89,28 +89,21 @@
 <a href=#89 id=89 data-nosnippet>89</a><span class="kw">pub use </span>vm::<span class="kw-2">*</span>;
 <a href=#90 id=90 data-nosnippet>90</a><span class="kw">pub use </span>zk_fold_vm::<span class="kw-2">*</span>;
 <a href=#91 id=91 data-nosnippet>91</a>
-<a href=#92 id=92 data-nosnippet>92</a><span class="attr">#[allow(dead_code, deprecated, unused_imports)]
-<a href=#93 id=93 data-nosnippet>93</a>#[deprecated(since = <span class="string">"0.5.8"</span>, note = <span class="string">"split into `zk_fold_vm` and `share_weight`"</span>)]
-<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">pub mod </span>weights {
-<a href=#95 id=95 data-nosnippet>95</a>    <span class="kw">pub use </span><span class="kw">super</span>::share_weight::<span class="kw-2">*</span>;
-<a href=#96 id=96 data-nosnippet>96</a>    <span class="kw">pub use </span><span class="kw">super</span>::zk_fold_vm::<span class="kw-2">*</span>;
-<a href=#97 id=97 data-nosnippet>97</a>}
-<a href=#98 id=98 data-nosnippet>98</a>
-<a href=#99 id=99 data-nosnippet>99</a><span class="doccomment">/// Initial Epoch 0 bootstrap issuance (`100 XCR` = `10^14` bits per epoch across all Share-DAG
-<a href=#100 id=100 data-nosnippet>100</a>/// workers, at 12 decimal places).
-<a href=#101 id=101 data-nosnippet>101</a></span><span class="kw">pub const </span>INITIAL_EPOCH_EMISSION_BITS: u128 = <span class="number">100 </span>* BITS_PER_CREDIT;
-<a href=#102 id=102 data-nosnippet>102</a>
-<a href=#103 id=103 data-nosnippet>103</a><span class="doccomment">/// Perpetual tail emission: `5 XCR` = `5 × 10^12` bits per epoch (2.628 M XCR a year). That is
-<a href=#104 id=104 data-nosnippet>104</a>/// about 2.1% of supply in year 10, falling slowly as supply grows (about 1% near year 60), before
-<a href=#105 id=105 data-nosnippet>105</a>/// fee burns.
-<a href=#106 id=106 data-nosnippet>106</a></span><span class="kw">pub const </span>TAIL_EPOCH_EMISSION_BITS: u128 = <span class="number">5 </span>* BITS_PER_CREDIT;
-<a href=#107 id=107 data-nosnippet>107</a>
-<a href=#108 id=108 data-nosnippet>108</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
-<a href=#109 id=109 data-nosnippet>109</a></span><span class="kw">mod </span>release_probe;
-<a href=#110 id=110 data-nosnippet>110</a>
-<a href=#111 id=111 data-nosnippet>111</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
-<a href=#112 id=112 data-nosnippet>112</a></span><span class="kw">pub use </span>release_probe::release_probe;
-<a href=#113 id=113 data-nosnippet>113</a>
-<a href=#114 id=114 data-nosnippet>114</a><span class="attr">#[cfg(test)]
-<a href=#115 id=115 data-nosnippet>115</a></span><span class="kw">mod </span>tests;
+<a href=#92 id=92 data-nosnippet>92</a><span class="doccomment">/// Initial Epoch 0 bootstrap issuance (`100 XCR` = `10^14` bits per epoch across all Share-DAG
+<a href=#93 id=93 data-nosnippet>93</a>/// workers, at 12 decimal places).
+<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">pub const </span>INITIAL_EPOCH_EMISSION_BITS: u128 = <span class="number">100 </span>* BITS_PER_CREDIT;
+<a href=#95 id=95 data-nosnippet>95</a>
+<a href=#96 id=96 data-nosnippet>96</a><span class="doccomment">/// Perpetual tail emission: `5 XCR` = `5 × 10^12` bits per epoch (2.628 M XCR a year). That is
+<a href=#97 id=97 data-nosnippet>97</a>/// about 2.1% of supply in year 10, falling slowly as supply grows (about 1% near year 60), before
+<a href=#98 id=98 data-nosnippet>98</a>/// fee burns.
+<a href=#99 id=99 data-nosnippet>99</a></span><span class="kw">pub const </span>TAIL_EPOCH_EMISSION_BITS: u128 = <span class="number">5 </span>* BITS_PER_CREDIT;
+<a href=#100 id=100 data-nosnippet>100</a>
+<a href=#101 id=101 data-nosnippet>101</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
+<a href=#102 id=102 data-nosnippet>102</a></span><span class="kw">mod </span>release_probe;
+<a href=#103 id=103 data-nosnippet>103</a>
+<a href=#104 id=104 data-nosnippet>104</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
+<a href=#105 id=105 data-nosnippet>105</a></span><span class="kw">pub use </span>release_probe::release_probe;
+<a href=#106 id=106 data-nosnippet>106</a>
+<a href=#107 id=107 data-nosnippet>107</a><span class="attr">#[cfg(test)]
+<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

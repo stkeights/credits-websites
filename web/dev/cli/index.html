@@ -108,7 +108,7 @@
 </ul>
 <p>This reference follows the <code>main</code> branch. A release can lack the newest commands; <code>xcr-cli --version</code> tells you which build you have.</p>
 <!-- gen:cli-commands -->
-<p class="ref-count">286 commands, 196 options. Generated from <code>crates/xcr-cli/src/main.rs</code>.</p>
+<p class="ref-count">290 commands, 197 options. Generated from <code>crates/xcr-cli/src/main.rs</code>.</p>
 <h2 id="wallet">Wallet and backups</h2>
 <p>Create, protect, back up and move a wallet file.</p>
 <article class="ref-item" id="cmd-init-wallet">
@@ -299,7 +299,7 @@
 <article class="ref-item" id="cmd-legacy-cancel-claim">
 <h3><code>legacy-cancel-claim</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
 <p>Vetoes and cancels a pending legacy claim in one step with zero fee, signed by your account key or WOTS+ guardian key (<code>--guardian</code>).</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--guardian</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--guardian</code></p>
 </article>
 <article class="ref-item" id="cmd-legacy-status">
 <h3><code>legacy-status</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
@@ -396,7 +396,7 @@
 <article class="ref-item" id="cmd-offline-accept">
 <h3><code>offline-accept</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
 <p>Checks and stores an incoming offline payment code (<code>--code</code>) to be settled when back online.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--code &lt;text&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--data-dir &lt;folder&gt;</code> <code>--code &lt;text&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-offline-list">
 <h3><code>offline-list</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
@@ -648,9 +648,9 @@
 <p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--challenge &lt;text&gt;</code> <code>--out &lt;file&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-verify-address-proof">
-<h3><code>verify-address-proof</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
+<h3><code>verify-address-proof</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
 <p>Checks an address proof against the challenge it should answer.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--challenge &lt;text&gt;</code> <code>--address &lt;text&gt;</code> <code>--proof &lt;text&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--challenge &lt;text&gt;</code> <code>--address &lt;text&gt;</code> <code>--proof &lt;text&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-inspect">
 <h3><code>inspect</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
@@ -759,6 +759,26 @@
 <p>Fetches a server-compressed RNS-BFV oblivious message digest (<code>--contract-id</code>, <code>--from-epoch</code>, <code>--to-epoch</code>) and decodes any matching shielded notes locally.</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--contract-id &lt;id&gt;</code> <code>--birthday-epoch &lt;number&gt;</code> <code>--from-epoch &lt;number&gt;</code> <code>--to-epoch &lt;number&gt;</code></p>
 </article>
+<article class="ref-item" id="cmd-omr-register-chunked">
+<h3><code>omr-register-chunked</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
+<p>Derives this wallet's production RNS-BFV Oblivious Message Retrieval detection key (<code>--profile</code>, <code>--max-matches</code>) and uploads its PRG-compressed <code>XOMRK2</code> hint in <code>&lt;= 512 KiB</code> chunks.</p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--scheme &lt;scheme&gt;</code> <code>--max-matches &lt;number&gt;</code></p>
+</article>
+<article class="ref-item" id="cmd-pool-omr-hint-chunked">
+<h3><code>pool-omr-hint-chunked</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
+<p>Same as <code>omr-register-chunked</code>.</p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--scheme &lt;scheme&gt;</code> <code>--max-matches &lt;number&gt;</code></p>
+</article>
+<article class="ref-item" id="cmd-omr-fetch-chunked">
+<h3><code>omr-fetch-chunked</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
+<p>Fetches and reassembles a chunked production RNS-BFV oblivious message digest (<code>--contract-id</code>, <code>--from-epoch</code>, <code>--profile</code>) and decodes any matching shielded notes locally.</p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--contract-id &lt;id&gt;</code> <code>--scheme &lt;scheme&gt;</code> <code>--birthday-epoch &lt;number&gt;</code> <code>--from-epoch &lt;number&gt;</code></p>
+</article>
+<article class="ref-item" id="cmd-pool-omr-digest-chunked">
+<h3><code>pool-omr-digest-chunked</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
+<p>Same as <code>omr-fetch-chunked</code>.</p>
+<p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--contract-id &lt;id&gt;</code> <code>--scheme &lt;scheme&gt;</code> <code>--birthday-epoch &lt;number&gt;</code> <code>--from-epoch &lt;number&gt;</code></p>
+</article>
 <article class="ref-item" id="cmd-legacy-export-executor-card">
 <h3><code>legacy-export-executor-card</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
 <p>Exports a restricted <code>xcrlegacy1_…</code> executor card. While you are alive it cannot spend, but whoever holds it can see your shielded notes; after legacy finalization it sweeps private shielded pool notes strictly into your on-chain beneficiary percentages.</p>
@@ -785,7 +805,7 @@
 <article class="ref-item" id="cmd-legacy-sweep-pool">
 <h3><code>legacy-sweep-pool</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
 <p>Uses an <code>xcrlegacy1_…</code> executor card (<code>--executor-key</code>) to sweep a finalized account's private shielded pool notes (<code>--owner</code>) into its on-chain beneficiary split.</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--viewing-key &lt;text&gt;</code> <code>--owner &lt;text&gt;</code> <code>--executor-key &lt;code&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--viewing-key &lt;text&gt;</code> <code>--owner &lt;text&gt;</code> <code>--executor-key &lt;code&gt;</code></p>
 </article>
 <h2 id="trade">Trade</h2>
 <p>The order book, liquidity pools, converting payments and bundles.</p>
@@ -1416,7 +1436,7 @@
 <article class="ref-item" id="cmd-transport-locators">
 <h3><code>transport-locators</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
 <p>Lists signed transport locator records published by nodes (optional <code>--address</code> filter).</p>
-<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--wallet &lt;file&gt;</code> <code>--address &lt;text&gt;</code></p>
+<p class="ref-opts"><span class="label">Options</span> <code>--testnet</code></p>
 </article>
 <article class="ref-item" id="cmd-submit-locality-bridge">
 <h3><code>submit-locality-bridge</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
@@ -1552,11 +1572,11 @@
 <div class="table-scroll"><table>
 <thead><tr><th scope="col">Option</th><th scope="col">Takes</th><th scope="col">Default</th><th scope="col">Used by</th></tr></thead>
 <tbody>
-<tr><td><code>--testnet</code><br><code>--practice</code><br><code>--devnet</code><br><code>--mainnet</code></td><td>nothing (a switch)</td><td>mainnet; <code>--testnet</code> or <code>--devnet</code> picks another network, and its keys. On a public network, nodes come from the wallet's own list, saved beside it (the built-in nodes only introduce it)</td><td class="num">185</td></tr>
-<tr><td><code>--network</code></td><td>network</td><td>mainnet; <code>--testnet</code> or <code>--devnet</code> picks another network, and its keys. On a public network, nodes come from the wallet's own list, saved beside it (the built-in nodes only introduce it)</td><td class="num">185</td></tr>
+<tr><td><code>--testnet</code><br><code>--practice</code><br><code>--devnet</code><br><code>--mainnet</code></td><td>nothing (a switch)</td><td>mainnet; <code>--testnet</code> or <code>--devnet</code> picks another network, and its keys. On a public network, nodes come from the wallet's own list, saved beside it (the built-in nodes only introduce it)</td><td class="num">188</td></tr>
+<tr><td><code>--network</code></td><td>network</td><td>mainnet; <code>--testnet</code> or <code>--devnet</code> picks another network, and its keys. On a public network, nodes come from the wallet's own list, saved beside it (the built-in nodes only introduce it)</td><td class="num">188</td></tr>
 <tr><td><code>--node</code></td><td>text</td><td>none</td><td class="num">0</td></tr>
 <tr><td><code>--nodes</code></td><td>ip:port,…</td><td>the <code>--node</code> address, or the practice network's seed nodes with <code>--testnet</code></td><td class="num">3</td></tr>
-<tr><td><code>--wallet</code></td><td>file</td><td><code>./credit.wallet</code></td><td class="num">182</td></tr>
+<tr><td><code>--wallet</code></td><td>file</td><td><code>./credit.wallet</code></td><td class="num">184</td></tr>
 <tr><td><code>--from-phrase</code></td><td>nothing (a switch)</td><td>none</td><td class="num">8</td></tr>
 <tr><td><code>--bundle</code></td><td>file</td><td><code>./cold_tx.bundle</code></td><td class="num">7</td></tr>
 <tr><td><code>--amount</code></td><td>XCR</td><td>the value of <code>--chips</code></td><td class="num">62</td></tr>
@@ -1570,7 +1590,7 @@
 <tr><td><code>--handle</code></td><td>text</td><td>none</td><td class="num">10</td></tr>
 <tr><td><code>--password-stdin</code></td><td>nothing (a switch)</td><td>none</td><td class="num">0</td></tr>
 <tr><td><code>--challenge</code></td><td>text</td><td>none</td><td class="num">2</td></tr>
-<tr><td><code>--address</code></td><td>text</td><td>none</td><td class="num">10</td></tr>
+<tr><td><code>--address</code></td><td>text</td><td>none</td><td class="num">9</td></tr>
 <tr><td><code>--new-wallet</code></td><td>file</td><td>none</td><td class="num">6</td></tr>
 <tr><td><code>--out</code></td><td>file</td><td>none</td><td class="num">17</td></tr>
 <tr><td><code>--year</code></td><td>year</td><td>none</td><td class="num">1</td></tr>
@@ -1591,7 +1611,7 @@
 <tr><td><code>--streams</code></td><td>number</td><td><code>24</code></td><td class="num">1</td></tr>
 <tr><td><code>--policy</code></td><td>code</td><td>none</td><td class="num">6</td></tr>
 <tr><td><code>--replaces</code></td><td>text</td><td>none</td><td class="num">4</td></tr>
-<tr><td><code>--data-dir</code></td><td>folder</td><td>none</td><td class="num">2</td></tr>
+<tr><td><code>--data-dir</code></td><td>folder</td><td>none</td><td class="num">3</td></tr>
 <tr><td><code>--source-tree-root</code></td><td>hex</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--toolchain-digest</code></td><td>hex</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--built-binary</code></td><td>file</td><td>none</td><td class="num">1</td></tr>
@@ -1601,9 +1621,9 @@
 <tr><td><code>--signatures</code></td><td>text</td><td>none</td><td class="num">3</td></tr>
 <tr><td><code>--hashlock</code><br><code>--beacon</code></td><td>hex</td><td>none</td><td class="num">5</td></tr>
 <tr><td><code>--preimage</code></td><td>hex</td><td>none</td><td class="num">1</td></tr>
-<tr><td><code>--escrow-id</code><br><code>--channel-id</code><br><code>--contract-id</code><br><code>--offer-id</code></td><td>id</td><td>none</td><td class="num">35</td></tr>
-<tr><td><code>--vault-id</code><br><code>--asset-id</code><br><code>--group-pledge-id</code><br><code>--order-id</code><br><code>--deed-id</code><br><code>--endorsement-id</code><br><code>--poll-id</code><br><code>--claim-id</code><br><code>--note-id</code><br><code>--send-id</code></td><td>id</td><td>none</td><td class="num">35</td></tr>
-<tr><td><code>--check-id</code></td><td>id</td><td>none</td><td class="num">35</td></tr>
+<tr><td><code>--escrow-id</code><br><code>--channel-id</code><br><code>--contract-id</code><br><code>--offer-id</code></td><td>id</td><td>none</td><td class="num">37</td></tr>
+<tr><td><code>--vault-id</code><br><code>--asset-id</code><br><code>--group-pledge-id</code><br><code>--order-id</code><br><code>--deed-id</code><br><code>--endorsement-id</code><br><code>--poll-id</code><br><code>--claim-id</code><br><code>--note-id</code><br><code>--send-id</code></td><td>id</td><td>none</td><td class="num">37</td></tr>
+<tr><td><code>--check-id</code></td><td>id</td><td>none</td><td class="num">37</td></tr>
 <tr><td><code>--script</code></td><td>code</td><td>none</td><td class="num">2</td></tr>
 <tr><td><code>--session-key</code></td><td>code</td><td>none</td><td class="num">2</td></tr>
 <tr><td><code>--sponsor-wallet</code></td><td>file</td><td>none</td><td class="num">1</td></tr>
@@ -1679,14 +1699,14 @@
 <tr><td><code>--admin-cookie</code></td><td>file</td><td>none</td><td class="num">5</td></tr>
 <tr><td><code>--auto-shield</code><br><code>--shield</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--consolidate</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>
-<tr><td><code>--scheme</code></td><td>scheme</td><td>none</td><td class="num">9</td></tr>
+<tr><td><code>--scheme</code></td><td>scheme</td><td>none</td><td class="num">13</td></tr>
 <tr><td><code>--use-escape</code></td><td>nothing (a switch)</td><td>none</td><td class="num">3</td></tr>
 <tr><td><code>--shake256</code></td><td>nothing (a switch)</td><td>none</td><td class="num">5</td></tr>
 <tr><td><code>--v4</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--reset-cursor</code></td><td>nothing (a switch)</td><td>none</td><td class="num">2</td></tr>
-<tr><td><code>--birthday-epoch</code><br><code>--epoch</code></td><td>number</td><td>none</td><td class="num">9</td></tr>
+<tr><td><code>--birthday-epoch</code><br><code>--epoch</code></td><td>number</td><td>none</td><td class="num">11</td></tr>
 <tr><td><code>--start-index</code></td><td>number</td><td><code>0</code></td><td class="num">4</td></tr>
-<tr><td><code>--from-epoch</code></td><td>number</td><td>none</td><td class="num">4</td></tr>
+<tr><td><code>--from-epoch</code></td><td>number</td><td>none</td><td class="num">6</td></tr>
 <tr><td><code>--to-epoch</code></td><td>number</td><td>none</td><td class="num">2</td></tr>
 <tr><td><code>--committee-root</code></td><td>hex</td><td>none</td><td class="num">0</td></tr>
 <tr><td><code>--state-root</code></td><td>hex</td><td>none</td><td class="num">1</td></tr>
@@ -1701,7 +1721,8 @@
 <tr><td><code>--position</code></td><td>number</td><td>none</td><td class="num">5</td></tr>
 <tr><td><code>--active-era</code></td><td>number</td><td>none</td><td class="num">2</td></tr>
 <tr><td><code>--request-file</code></td><td>file</td><td>none</td><td class="num">5</td></tr>
-<tr><td><code>--max-matches</code></td><td>number</td><td><code>64</code></td><td class="num">1</td></tr>
+<tr><td><code>--max-matches</code></td><td>number</td><td><code>64</code></td><td class="num">3</td></tr>
+<tr><td><code>--profile</code></td><td>profile</td><td>none</td><td class="num">0</td></tr>
 <tr><td><code>--locktime</code></td><td>number</td><td>none</td><td class="num">1</td></tr>
 <tr><td><code>--allow-unchecked</code></td><td>nothing (a switch)</td><td>none</td><td class="num">2</td></tr>
 <tr><td><code>--cross-target-attested</code></td><td>nothing (a switch)</td><td>none</td><td class="num">1</td></tr>

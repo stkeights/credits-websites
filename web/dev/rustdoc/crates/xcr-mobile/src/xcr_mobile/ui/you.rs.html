@@ -199,7 +199,7 @@
 <a href=#199 id=199 data-nosnippet>199</a>        <span class="comment">// The network settles shared changes once a minute (its "epoch"); the row counts
 <a href=#200 id=200 data-nosnippet>200</a>        // those minutes in plain words, as desktop's Node screen does (DESIGN.md §1.5,
 <a href=#201 id=201 data-nosnippet>201</a>        // GETTING_STARTED "What takes longer").
-<a href=#202 id=202 data-nosnippet>202</a>        </span><span class="kw">let </span>minute = <span class="kw">crate</span>::core::group_thousands(snap.epoch);
+<a href=#202 id=202 data-nosnippet>202</a>        </span><span class="kw">let </span>minute = <span class="kw">crate</span>::core::group_thousands(u128::from(snap.epoch));
 <a href=#203 id=203 data-nosnippet>203</a>        <span class="kw">for </span>(title, value, icon) <span class="kw">in </span>[
 <a href=#204 id=204 data-nosnippet>204</a>            (<span class="string">"Last update"</span>, synced.as_str(), Icon::Refresh),
 <a href=#205 id=205 data-nosnippet>205</a>            (<span class="string">"Network minute"</span>, minute.as_str(), Icon::Timer),

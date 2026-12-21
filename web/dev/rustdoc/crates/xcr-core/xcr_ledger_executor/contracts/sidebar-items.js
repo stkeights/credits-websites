@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["execute_contract_rpc_at","execute_contract_rpc_with_rules","limited_key_states","settle_milestone_pledges"],"mod":["swaps"]};
+window.SIDEBAR_ITEMS = {"fn":["covenant_oracle_price_bits","execute_contract_rpc_at","execute_dtn_offline_voucher","execute_spend_script_vault_with_oracle_price","limited_key_states","settle_milestone_pledges"],"mod":["swaps"]};

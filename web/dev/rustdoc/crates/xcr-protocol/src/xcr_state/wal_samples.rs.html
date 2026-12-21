@@ -191,188 +191,229 @@
 <a href=#191 id=191 data-nosnippet>191</a>            .collect()
 <a href=#192 id=192 data-nosnippet>192</a>    }
 <a href=#193 id=193 data-nosnippet>193</a>
-<a href=#194 id=194 data-nosnippet>194</a>    <span class="doccomment">/// Orders the decoder accepts: an open order has a price, and an open bid's cost fits.
-<a href=#195 id=195 data-nosnippet>195</a>    </span><span class="kw">pub fn </span>orders(<span class="kw-2">&amp;mut </span><span class="self">self</span>, n: usize) -&gt; Vec&lt;StoredOrder&gt; {
-<a href=#196 id=196 data-nosnippet>196</a>        (<span class="number">0</span>..n)
-<a href=#197 id=197 data-nosnippet>197</a>            .map(|<span class="kw">_</span>| StoredOrder {
-<a href=#198 id=198 data-nosnippet>198</a>                order_id: <span class="self">self</span>.hash(),
-<a href=#199 id=199 data-nosnippet>199</a>                seq_priority: <span class="self">self</span>.u64(),
-<a href=#200 id=200 data-nosnippet>200</a>                maker: <span class="self">self</span>.addr(),
-<a href=#201 id=201 data-nosnippet>201</a>                asset_id: <span class="self">self</span>.hash(),
-<a href=#202 id=202 data-nosnippet>202</a>                is_sell_asset: <span class="self">self</span>.flag(),
-<a href=#203 id=203 data-nosnippet>203</a>                remaining_units: <span class="self">self</span>.u64() % <span class="number">1_000_000</span>,
-<a href=#204 id=204 data-nosnippet>204</a>                price_bits_per_unit: <span class="number">1 </span>+ u128::from(<span class="self">self</span>.u64() % <span class="number">1_000_000_000</span>),
-<a href=#205 id=205 data-nosnippet>205</a>                escrowed_xcr: <span class="self">self</span>.amt(),
-<a href=#206 id=206 data-nosnippet>206</a>                closed: <span class="self">self</span>.flag(),
-<a href=#207 id=207 data-nosnippet>207</a>            })
-<a href=#208 id=208 data-nosnippet>208</a>            .collect()
-<a href=#209 id=209 data-nosnippet>209</a>    }
-<a href=#210 id=210 data-nosnippet>210</a>
-<a href=#211 id=211 data-nosnippet>211</a>    <span class="kw">pub fn </span>hashes(<span class="kw-2">&amp;mut </span><span class="self">self</span>, n: usize) -&gt; Vec&lt;Hash32&gt; {
-<a href=#212 id=212 data-nosnippet>212</a>        (<span class="number">0</span>..n).map(|<span class="kw">_</span>| <span class="self">self</span>.hash()).collect()
-<a href=#213 id=213 data-nosnippet>213</a>    }
-<a href=#214 id=214 data-nosnippet>214</a>
-<a href=#215 id=215 data-nosnippet>215</a>    <span class="kw">pub fn </span>addrs(<span class="kw-2">&amp;mut </span><span class="self">self</span>, n: usize) -&gt; Vec&lt;Address&gt; {
-<a href=#216 id=216 data-nosnippet>216</a>        (<span class="number">0</span>..n).map(|<span class="kw">_</span>| <span class="self">self</span>.addr()).collect()
-<a href=#217 id=217 data-nosnippet>217</a>    }
-<a href=#218 id=218 data-nosnippet>218</a>
-<a href=#219 id=219 data-nosnippet>219</a>    <span class="kw">fn </span>poll(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; StoredPoll {
-<a href=#220 id=220 data-nosnippet>220</a>        StoredPoll {
-<a href=#221 id=221 data-nosnippet>221</a>            poll_id: <span class="self">self</span>.hash(),
-<a href=#222 id=222 data-nosnippet>222</a>            proposer: <span class="self">self</span>.addr(),
-<a href=#223 id=223 data-nosnippet>223</a>            title: <span class="self">self</span>.text(<span class="number">1</span>, <span class="number">48</span>),
-<a href=#224 id=224 data-nosnippet>224</a>            param_key: <span class="self">self</span>.text(<span class="number">1</span>, <span class="number">40</span>),
-<a href=#225 id=225 data-nosnippet>225</a>            param_value: <span class="self">self</span>.u64(),
-<a href=#226 id=226 data-nosnippet>226</a>            deadline_unix: <span class="self">self</span>.u64(),
-<a href=#227 id=227 data-nosnippet>227</a>            votes: (<span class="number">0</span>..<span class="self">self</span>.few())
-<a href=#228 id=228 data-nosnippet>228</a>                .map(|<span class="kw">_</span>| (<span class="self">self</span>.addr(), <span class="self">self</span>.u8() % <span class="number">3</span>))
-<a href=#229 id=229 data-nosnippet>229</a>                .collect(),
-<a href=#230 id=230 data-nosnippet>230</a>        }
-<a href=#231 id=231 data-nosnippet>231</a>    }
-<a href=#232 id=232 data-nosnippet>232</a>}
-<a href=#233 id=233 data-nosnippet>233</a>
-<a href=#234 id=234 data-nosnippet>234</a><span class="kw">type </span>Build = <span class="kw">fn</span>(<span class="kw-2">&amp;mut </span>Maker) -&gt; WalRecord;
-<a href=#235 id=235 data-nosnippet>235</a>
-<a href=#236 id=236 data-nosnippet>236</a><span class="doccomment">/// Every kind of record: its name, how to build it, and its optional parts in the order the
-<a href=#237 id=237 data-nosnippet>237</a>/// builder asks for them.
-<a href=#238 id=238 data-nosnippet>238</a></span><span class="kw">const </span>KINDS: <span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>str, Build, <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>str])] = <span class="kw-2">&amp;</span>[
-<a href=#239 id=239 data-nosnippet>239</a>    (<span class="string">"PublishKeyBundle"</span>, key_bundle, <span class="kw-2">&amp;</span>[]),
-<a href=#240 id=240 data-nosnippet>240</a>    (<span class="string">"UpsertPocket"</span>, account, <span class="kw-2">&amp;</span>[]),
-<a href=#241 id=241 data-nosnippet>241</a>    (<span class="string">"RecordFastFinality"</span>, fast_finality, <span class="kw-2">&amp;</span>[<span class="string">"nullifier"</span>]),
-<a href=#242 id=242 data-nosnippet>242</a>    (<span class="string">"RecordEpochSettlement"</span>, epoch_settlement, <span class="kw-2">&amp;</span>[]),
-<a href=#243 id=243 data-nosnippet>243</a>    (<span class="string">"UpsertVault"</span>, vault, <span class="kw-2">&amp;</span>[]),
-<a href=#244 id=244 data-nosnippet>244</a>    (<span class="string">"ClaimStealthUtxo"</span>, claim_stealth, <span class="kw-2">&amp;</span>[]),
-<a href=#245 id=245 data-nosnippet>245</a>    (<span class="string">"KeepStealthRemainder"</span>, keep_remainder, <span class="kw-2">&amp;</span>[]),
-<a href=#246 id=246 data-nosnippet>246</a>    (<span class="string">"UpsertHtlc"</span>, htlc, <span class="kw-2">&amp;</span>[<span class="string">"preimage"</span>]),
-<a href=#247 id=247 data-nosnippet>247</a>    (<span class="string">"UpsertPayChan"</span>, paychan, <span class="kw-2">&amp;</span>[]),
-<a href=#248 id=248 data-nosnippet>248</a>    (<span class="string">"SettleCheck"</span>, settle_check, <span class="kw-2">&amp;</span>[<span class="string">"auto_onboard"</span>]),
-<a href=#249 id=249 data-nosnippet>249</a>    (<span class="string">"UpsertScriptVault"</span>, script_vault, <span class="kw-2">&amp;</span>[]),
-<a href=#250 id=250 data-nosnippet>250</a>    (<span class="string">"UpsertSessionState"</span>, session_state, <span class="kw-2">&amp;</span>[]),
-<a href=#251 id=251 data-nosnippet>251</a>    (<span class="string">"UpsertToken"</span>, token, <span class="kw-2">&amp;</span>[<span class="string">"asset"</span>]),
-<a href=#252 id=252 data-nosnippet>252</a>    (<span class="string">"UpsertGroupPledge"</span>, group_pledge, <span class="kw-2">&amp;</span>[]),
-<a href=#253 id=253 data-nosnippet>253</a>    (<span class="string">"UpsertOrderBook"</span>, order_book, <span class="kw-2">&amp;</span>[]),
-<a href=#254 id=254 data-nosnippet>254</a>    (<span class="string">"UpsertHandle"</span>, handle, <span class="kw-2">&amp;</span>[]),
-<a href=#255 id=255 data-nosnippet>255</a>    (<span class="string">"UpsertLaneOrBundle"</span>, lane_or_bundle, <span class="kw-2">&amp;</span>[<span class="string">"lane"</span>]),
-<a href=#256 id=256 data-nosnippet>256</a>    (
-<a href=#257 id=257 data-nosnippet>257</a>        <span class="string">"UpsertDeedOrEndorsement"</span>,
-<a href=#258 id=258 data-nosnippet>258</a>        deed_or_endorsement,
-<a href=#259 id=259 data-nosnippet>259</a>        <span class="kw-2">&amp;</span>[<span class="string">"deed"</span>, <span class="string">"endorsement"</span>],
-<a href=#260 id=260 data-nosnippet>260</a>    ),
-<a href=#261 id=261 data-nosnippet>261</a>    (
-<a href=#262 id=262 data-nosnippet>262</a>        <span class="string">"UpsertGovOrShield"</span>,
-<a href=#263 id=263 data-nosnippet>263</a>        gov_or_shield,
-<a href=#264 id=264 data-nosnippet>264</a>        <span class="kw-2">&amp;</span>[<span class="string">"poll"</span>, <span class="string">"delegate"</span>, <span class="string">"shield"</span>],
-<a href=#265 id=265 data-nosnippet>265</a>    ),
-<a href=#266 id=266 data-nosnippet>266</a>    (<span class="string">"UpsertLiquidityPool"</span>, liquidity_pool, <span class="kw-2">&amp;</span>[<span class="string">"pool"</span>]),
+<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">pub fn </span>lp_shares(<span class="kw-2">&amp;mut </span><span class="self">self</span>, n: usize) -&gt; Vec&lt;(Address, Hash32, u128)&gt; {
+<a href=#195 id=195 data-nosnippet>195</a>        (<span class="number">0</span>..n)
+<a href=#196 id=196 data-nosnippet>196</a>            .map(|<span class="kw">_</span>| (<span class="self">self</span>.addr(), <span class="self">self</span>.hash(), <span class="self">self</span>.u128()))
+<a href=#197 id=197 data-nosnippet>197</a>            .collect()
+<a href=#198 id=198 data-nosnippet>198</a>    }
+<a href=#199 id=199 data-nosnippet>199</a>
+<a href=#200 id=200 data-nosnippet>200</a>    <span class="doccomment">/// Orders the decoder accepts: an open order has a price, and an open bid's cost fits.
+<a href=#201 id=201 data-nosnippet>201</a>    </span><span class="kw">pub fn </span>orders(<span class="kw-2">&amp;mut </span><span class="self">self</span>, n: usize) -&gt; Vec&lt;StoredOrder&gt; {
+<a href=#202 id=202 data-nosnippet>202</a>        (<span class="number">0</span>..n)
+<a href=#203 id=203 data-nosnippet>203</a>            .map(|<span class="kw">_</span>| StoredOrder {
+<a href=#204 id=204 data-nosnippet>204</a>                order_id: <span class="self">self</span>.hash(),
+<a href=#205 id=205 data-nosnippet>205</a>                seq_priority: <span class="self">self</span>.u64(),
+<a href=#206 id=206 data-nosnippet>206</a>                maker: <span class="self">self</span>.addr(),
+<a href=#207 id=207 data-nosnippet>207</a>                asset_id: <span class="self">self</span>.hash(),
+<a href=#208 id=208 data-nosnippet>208</a>                is_sell_asset: <span class="self">self</span>.flag(),
+<a href=#209 id=209 data-nosnippet>209</a>                remaining_units: <span class="self">self</span>.u64() % <span class="number">1_000_000</span>,
+<a href=#210 id=210 data-nosnippet>210</a>                price_bits_per_unit: <span class="number">1 </span>+ u128::from(<span class="self">self</span>.u64() % <span class="number">1_000_000_000</span>),
+<a href=#211 id=211 data-nosnippet>211</a>                escrowed_xcr: <span class="self">self</span>.amt(),
+<a href=#212 id=212 data-nosnippet>212</a>                closed: <span class="self">self</span>.flag(),
+<a href=#213 id=213 data-nosnippet>213</a>            })
+<a href=#214 id=214 data-nosnippet>214</a>            .collect()
+<a href=#215 id=215 data-nosnippet>215</a>    }
+<a href=#216 id=216 data-nosnippet>216</a>
+<a href=#217 id=217 data-nosnippet>217</a>    <span class="kw">pub fn </span>hashes(<span class="kw-2">&amp;mut </span><span class="self">self</span>, n: usize) -&gt; Vec&lt;Hash32&gt; {
+<a href=#218 id=218 data-nosnippet>218</a>        (<span class="number">0</span>..n).map(|<span class="kw">_</span>| <span class="self">self</span>.hash()).collect()
+<a href=#219 id=219 data-nosnippet>219</a>    }
+<a href=#220 id=220 data-nosnippet>220</a>
+<a href=#221 id=221 data-nosnippet>221</a>    <span class="kw">pub fn </span>addrs(<span class="kw-2">&amp;mut </span><span class="self">self</span>, n: usize) -&gt; Vec&lt;Address&gt; {
+<a href=#222 id=222 data-nosnippet>222</a>        (<span class="number">0</span>..n).map(|<span class="kw">_</span>| <span class="self">self</span>.addr()).collect()
+<a href=#223 id=223 data-nosnippet>223</a>    }
+<a href=#224 id=224 data-nosnippet>224</a>
+<a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">fn </span>poll(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; StoredPoll {
+<a href=#226 id=226 data-nosnippet>226</a>        StoredPoll {
+<a href=#227 id=227 data-nosnippet>227</a>            poll_id: <span class="self">self</span>.hash(),
+<a href=#228 id=228 data-nosnippet>228</a>            proposer: <span class="self">self</span>.addr(),
+<a href=#229 id=229 data-nosnippet>229</a>            title: <span class="self">self</span>.text(<span class="number">1</span>, <span class="number">48</span>),
+<a href=#230 id=230 data-nosnippet>230</a>            param_key: <span class="self">self</span>.text(<span class="number">1</span>, <span class="number">40</span>),
+<a href=#231 id=231 data-nosnippet>231</a>            param_value: <span class="self">self</span>.u64(),
+<a href=#232 id=232 data-nosnippet>232</a>            deadline_unix: <span class="self">self</span>.u64(),
+<a href=#233 id=233 data-nosnippet>233</a>            votes: (<span class="number">0</span>..<span class="self">self</span>.few())
+<a href=#234 id=234 data-nosnippet>234</a>                .map(|<span class="kw">_</span>| (<span class="self">self</span>.addr(), <span class="self">self</span>.u8() % <span class="number">3</span>))
+<a href=#235 id=235 data-nosnippet>235</a>                .collect(),
+<a href=#236 id=236 data-nosnippet>236</a>        }
+<a href=#237 id=237 data-nosnippet>237</a>    }
+<a href=#238 id=238 data-nosnippet>238</a>}
+<a href=#239 id=239 data-nosnippet>239</a>
+<a href=#240 id=240 data-nosnippet>240</a><span class="kw">type </span>Build = <span class="kw">fn</span>(<span class="kw-2">&amp;mut </span>Maker) -&gt; WalRecord;
+<a href=#241 id=241 data-nosnippet>241</a>
+<a href=#242 id=242 data-nosnippet>242</a><span class="doccomment">/// Every kind of record: its name, how to build it, and its optional parts in the order the
+<a href=#243 id=243 data-nosnippet>243</a>/// builder asks for them.
+<a href=#244 id=244 data-nosnippet>244</a></span><span class="kw">const </span>KINDS: <span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>str, Build, <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>str])] = <span class="kw-2">&amp;</span>[
+<a href=#245 id=245 data-nosnippet>245</a>    (<span class="string">"PublishKeyBundle"</span>, key_bundle, <span class="kw-2">&amp;</span>[]),
+<a href=#246 id=246 data-nosnippet>246</a>    (<span class="string">"UpsertPocket"</span>, account, <span class="kw-2">&amp;</span>[]),
+<a href=#247 id=247 data-nosnippet>247</a>    (<span class="string">"RecordFastFinality"</span>, fast_finality, <span class="kw-2">&amp;</span>[<span class="string">"nullifier"</span>]),
+<a href=#248 id=248 data-nosnippet>248</a>    (<span class="string">"RecordEpochSettlement"</span>, epoch_settlement, <span class="kw-2">&amp;</span>[]),
+<a href=#249 id=249 data-nosnippet>249</a>    (<span class="string">"UpsertVault"</span>, vault, <span class="kw-2">&amp;</span>[]),
+<a href=#250 id=250 data-nosnippet>250</a>    (<span class="string">"ClaimStealthUtxo"</span>, claim_stealth, <span class="kw-2">&amp;</span>[]),
+<a href=#251 id=251 data-nosnippet>251</a>    (<span class="string">"KeepStealthRemainder"</span>, keep_remainder, <span class="kw-2">&amp;</span>[]),
+<a href=#252 id=252 data-nosnippet>252</a>    (<span class="string">"UpsertHtlc"</span>, htlc, <span class="kw-2">&amp;</span>[<span class="string">"preimage"</span>]),
+<a href=#253 id=253 data-nosnippet>253</a>    (<span class="string">"UpsertPayChan"</span>, paychan, <span class="kw-2">&amp;</span>[]),
+<a href=#254 id=254 data-nosnippet>254</a>    (<span class="string">"SettleCheck"</span>, settle_check, <span class="kw-2">&amp;</span>[<span class="string">"auto_onboard"</span>]),
+<a href=#255 id=255 data-nosnippet>255</a>    (<span class="string">"UpsertScriptVault"</span>, script_vault, <span class="kw-2">&amp;</span>[]),
+<a href=#256 id=256 data-nosnippet>256</a>    (<span class="string">"UpsertSessionState"</span>, session_state, <span class="kw-2">&amp;</span>[]),
+<a href=#257 id=257 data-nosnippet>257</a>    (<span class="string">"UpsertToken"</span>, token, <span class="kw-2">&amp;</span>[<span class="string">"asset"</span>]),
+<a href=#258 id=258 data-nosnippet>258</a>    (<span class="string">"UpsertGroupPledge"</span>, group_pledge, <span class="kw-2">&amp;</span>[]),
+<a href=#259 id=259 data-nosnippet>259</a>    (<span class="string">"UpsertOrderBook"</span>, order_book, <span class="kw-2">&amp;</span>[]),
+<a href=#260 id=260 data-nosnippet>260</a>    (<span class="string">"UpsertHandle"</span>, handle, <span class="kw-2">&amp;</span>[]),
+<a href=#261 id=261 data-nosnippet>261</a>    (<span class="string">"UpsertLaneOrBundle"</span>, lane_or_bundle, <span class="kw-2">&amp;</span>[<span class="string">"lane"</span>]),
+<a href=#262 id=262 data-nosnippet>262</a>    (
+<a href=#263 id=263 data-nosnippet>263</a>        <span class="string">"UpsertDeedOrEndorsement"</span>,
+<a href=#264 id=264 data-nosnippet>264</a>        deed_or_endorsement,
+<a href=#265 id=265 data-nosnippet>265</a>        <span class="kw-2">&amp;</span>[<span class="string">"deed"</span>, <span class="string">"endorsement"</span>],
+<a href=#266 id=266 data-nosnippet>266</a>    ),
 <a href=#267 id=267 data-nosnippet>267</a>    (
-<a href=#268 id=268 data-nosnippet>268</a>        <span class="string">"UpsertPriceOrFreeTransfer"</span>,
-<a href=#269 id=269 data-nosnippet>269</a>        price_or_free_transfer,
-<a href=#270 id=270 data-nosnippet>270</a>        <span class="kw-2">&amp;</span>[<span class="string">"oracle_report"</span>, <span class="string">"free_slot"</span>],
+<a href=#268 id=268 data-nosnippet>268</a>        <span class="string">"UpsertGovOrShield"</span>,
+<a href=#269 id=269 data-nosnippet>269</a>        gov_or_shield,
+<a href=#270 id=270 data-nosnippet>270</a>        <span class="kw-2">&amp;</span>[<span class="string">"poll"</span>, <span class="string">"delegate"</span>, <span class="string">"shield"</span>],
 <a href=#271 id=271 data-nosnippet>271</a>    ),
-<a href=#272 id=272 data-nosnippet>272</a>    (
-<a href=#273 id=273 data-nosnippet>273</a>        <span class="string">"UpsertHeldGiftOrBurn"</span>,
-<a href=#274 id=274 data-nosnippet>274</a>        held_gift_or_burn,
-<a href=#275 id=275 data-nosnippet>275</a>        <span class="kw-2">&amp;</span>[<span class="string">"held_payment"</span>, <span class="string">"drop"</span>, <span class="string">"auto_onboard"</span>, <span class="string">"asset_supply"</span>],
-<a href=#276 id=276 data-nosnippet>276</a>    ),
-<a href=#277 id=277 data-nosnippet>277</a>    (
-<a href=#278 id=278 data-nosnippet>278</a>        <span class="string">"UpsertRestrictedKey"</span>,
-<a href=#279 id=279 data-nosnippet>279</a>        restricted_key,
-<a href=#280 id=280 data-nosnippet>280</a>        <span class="kw-2">&amp;</span>[<span class="string">"proxy_bind"</span>, <span class="string">"poll"</span>],
-<a href=#281 id=281 data-nosnippet>281</a>    ),
-<a href=#282 id=282 data-nosnippet>282</a>    (<span class="string">"UpsertPqPool"</span>, pq_pool, <span class="kw-2">&amp;</span>[]),
-<a href=#283 id=283 data-nosnippet>283</a>    (<span class="string">"RecordSpentNullifiers"</span>, spent_nullifiers, <span class="kw-2">&amp;</span>[]),
-<a href=#284 id=284 data-nosnippet>284</a>    (
-<a href=#285 id=285 data-nosnippet>285</a>        <span class="string">"UpsertOfflineAllowance"</span>,
-<a href=#286 id=286 data-nosnippet>286</a>        offline_allowance,
-<a href=#287 id=287 data-nosnippet>287</a>        <span class="kw-2">&amp;</span>[<span class="string">"auto_onboard"</span>],
-<a href=#288 id=288 data-nosnippet>288</a>    ),
-<a href=#289 id=289 data-nosnippet>289</a>    (<span class="string">"UpsertGuardianKey"</span>, guardian_key, <span class="kw-2">&amp;</span>[]),
-<a href=#290 id=290 data-nosnippet>290</a>    (<span class="string">"UpsertLimitedKeyLimits"</span>, limited_key_limits, <span class="kw-2">&amp;</span>[]),
-<a href=#291 id=291 data-nosnippet>291</a>    (<span class="string">"LimitedKeySpendNote"</span>, limited_key_spend, <span class="kw-2">&amp;</span>[]),
-<a href=#292 id=292 data-nosnippet>292</a>    (<span class="string">"UpsertCancellableSend"</span>, cancellable_send, <span class="kw-2">&amp;</span>[]),
-<a href=#293 id=293 data-nosnippet>293</a>    (
-<a href=#294 id=294 data-nosnippet>294</a>        <span class="string">"UpsertLegacyState"</span>,
-<a href=#295 id=295 data-nosnippet>295</a>        legacy_state,
-<a href=#296 id=296 data-nosnippet>296</a>        <span class="kw-2">&amp;</span>[<span class="string">"claim_started"</span>, <span class="string">"finalized"</span>, <span class="string">"policy"</span>],
-<a href=#297 id=297 data-nosnippet>297</a>    ),
-<a href=#298 id=298 data-nosnippet>298</a>    (<span class="string">"UpsertVaultState"</span>, vault_state, <span class="kw-2">&amp;</span>[<span class="string">"tx_id"</span>]),
-<a href=#299 id=299 data-nosnippet>299</a>    (<span class="string">"Archive.Archive"</span>, archive_batch, <span class="kw-2">&amp;</span>[]),
-<a href=#300 id=300 data-nosnippet>300</a>    (<span class="string">"Archive.Revive"</span>, archive_revive, <span class="kw-2">&amp;</span>[]),
-<a href=#301 id=301 data-nosnippet>301</a>    (<span class="string">"Archive.Snapshot"</span>, archive_snapshot, <span class="kw-2">&amp;</span>[]),
-<a href=#302 id=302 data-nosnippet>302</a>    (<span class="string">"UpsertTradeKey"</span>, trade_key, <span class="kw-2">&amp;</span>[]),
-<a href=#303 id=303 data-nosnippet>303</a>    (<span class="string">"UpsertCopilot"</span>, copilot, <span class="kw-2">&amp;</span>[<span class="string">"current"</span>, <span class="string">"pending"</span>]),
-<a href=#304 id=304 data-nosnippet>304</a>    (<span class="string">"UpsertMilestonePledge"</span>, milestone_pledge, <span class="kw-2">&amp;</span>[]),
-<a href=#305 id=305 data-nosnippet>305</a>    (<span class="string">"OpenSeal"</span>, open_seal, <span class="kw-2">&amp;</span>[]),
-<a href=#306 id=306 data-nosnippet>306</a>    (<span class="string">"ReleaseHandle"</span>, release_handle, <span class="kw-2">&amp;</span>[]),
-<a href=#307 id=307 data-nosnippet>307</a>    (<span class="string">"UpsertEstateEscrow"</span>, estate_escrow, <span class="kw-2">&amp;</span>[]),
-<a href=#308 id=308 data-nosnippet>308</a>    (<span class="string">"SetKeyRecord"</span>, key_record, <span class="kw-2">&amp;</span>[<span class="string">"tx_id"</span>, <span class="string">"escape_root"</span>]),
-<a href=#309 id=309 data-nosnippet>309</a>    (<span class="string">"RecordSealCompute"</span>, seal_compute, <span class="kw-2">&amp;</span>[]),
-<a href=#310 id=310 data-nosnippet>310</a>    (<span class="string">"RestoreReleaseHandover"</span>, restore_release_handover, <span class="kw-2">&amp;</span>[]),
-<a href=#311 id=311 data-nosnippet>311</a>    (<span class="string">"SetPqPoolFastState"</span>, pool_fast_state, <span class="kw-2">&amp;</span>[]),
-<a href=#312 id=312 data-nosnippet>312</a>    (<span class="string">"SetSignalTally"</span>, signal_tally, <span class="kw-2">&amp;</span>[]),
-<a href=#313 id=313 data-nosnippet>313</a>    (<span class="string">"SetHolderTally"</span>, holder_tally, <span class="kw-2">&amp;</span>[]),
-<a href=#314 id=314 data-nosnippet>314</a>    (<span class="string">"SetFeeYear"</span>, trailing_fee_ems, <span class="kw-2">&amp;</span>[]),
-<a href=#315 id=315 data-nosnippet>315</a>    (
-<a href=#316 id=316 data-nosnippet>316</a>        <span class="string">"UpsertRecurringMandate"</span>,
-<a href=#317 id=317 data-nosnippet>317</a>        recurring_mandate,
-<a href=#318 id=318 data-nosnippet>318</a>        <span class="kw-2">&amp;</span>[<span class="string">"last_pulled"</span>, <span class="string">"escrowed_pull"</span>],
-<a href=#319 id=319 data-nosnippet>319</a>    ),
-<a href=#320 id=320 data-nosnippet>320</a>    (<span class="string">"SetWorkRate"</span>, work_rate, <span class="kw-2">&amp;</span>[]),
-<a href=#321 id=321 data-nosnippet>321</a>    (<span class="string">"SetForwardingPhi"</span>, forwarding_phi, <span class="kw-2">&amp;</span>[]),
-<a href=#322 id=322 data-nosnippet>322</a>    (<span class="string">"SnapshotPqPool"</span>, snapshot_pq_pool, <span class="kw-2">&amp;</span>[]),
-<a href=#323 id=323 data-nosnippet>323</a>    (<span class="string">"RecordPayoutRoot"</span>, record_payout_root, <span class="kw-2">&amp;</span>[]),
-<a href=#324 id=324 data-nosnippet>324</a>    (<span class="string">"RecordArchivedBatchRoot"</span>, record_archived_batch_root, <span class="kw-2">&amp;</span>[]),
-<a href=#325 id=325 data-nosnippet>325</a>    (<span class="string">"RecordExtensionEntry"</span>, record_extension_entry, <span class="kw-2">&amp;</span>[]),
-<a href=#326 id=326 data-nosnippet>326</a>    (<span class="string">"RecordHolderTallyRoot"</span>, record_holder_tally_root, <span class="kw-2">&amp;</span>[]),
-<a href=#327 id=327 data-nosnippet>327</a>    (<span class="string">"UpsertSwapOffer"</span>, upsert_swap_offer, <span class="kw-2">&amp;</span>[]),
-<a href=#328 id=328 data-nosnippet>328</a>    (<span class="string">"RemoveSwapOffer"</span>, remove_swap_offer, <span class="kw-2">&amp;</span>[]),
-<a href=#329 id=329 data-nosnippet>329</a>    (<span class="string">"SetExtensionLocked"</span>, set_extension_locked, <span class="kw-2">&amp;</span>[]),
-<a href=#330 id=330 data-nosnippet>330</a>    (<span class="string">"Archive.StateSnapshot"</span>, archive_state_snapshot, <span class="kw-2">&amp;</span>[]),
-<a href=#331 id=331 data-nosnippet>331</a>    (<span class="string">"SetPqPoolMeta"</span>, set_pq_pool_meta, <span class="kw-2">&amp;</span>[]),
-<a href=#332 id=332 data-nosnippet>332</a>    (<span class="string">"UpsertLiquidityPoolV2"</span>, liquidity_pool_v2, <span class="kw-2">&amp;</span>[<span class="string">"pool"</span>]),
-<a href=#333 id=333 data-nosnippet>333</a>    (<span class="string">"SetStateBondLock"</span>, set_state_bond_lock, <span class="kw-2">&amp;</span>[]),
-<a href=#334 id=334 data-nosnippet>334</a>    (<span class="string">"SetCompactedLegacies"</span>, set_compacted_legacies, <span class="kw-2">&amp;</span>[]),
-<a href=#335 id=335 data-nosnippet>335</a>];
-<a href=#336 id=336 data-nosnippet>336</a>
-<a href=#337 id=337 data-nosnippet>337</a><span class="doccomment">/// Every sample: each kind at each size, each optional part alone, and the extra cases.
-<a href=#338 id=338 data-nosnippet>338</a></span><span class="kw">pub fn </span>all() -&gt; Vec&lt;Sample&gt; {
-<a href=#339 id=339 data-nosnippet>339</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::new();
-<a href=#340 id=340 data-nosnippet>340</a>    <span class="kw">for </span>(index, (name, build, parts)) <span class="kw">in </span>KINDS.iter().enumerate() {
-<a href=#341 id=341 data-nosnippet>341</a>        <span class="kw">let </span>seed = <span class="number">1_000 </span>* (index <span class="kw">as </span>u64 + <span class="number">1</span>);
-<a href=#342 id=342 data-nosnippet>342</a>        <span class="kw">for </span>(m, mode) <span class="kw">in </span>MODES.into_iter().enumerate() {
-<a href=#343 id=343 data-nosnippet>343</a>            out.push(Sample {
-<a href=#344 id=344 data-nosnippet>344</a>                name: (<span class="kw-2">*</span>name).to_owned(),
-<a href=#345 id=345 data-nosnippet>345</a>                mode: [<span class="string">"smallest"</span>, <span class="string">"typical"</span>, <span class="string">"largest"</span>][m],
-<a href=#346 id=346 data-nosnippet>346</a>                record: build(<span class="kw-2">&amp;mut </span>Maker::new(seed + m <span class="kw">as </span>u64, mode)),
-<a href=#347 id=347 data-nosnippet>347</a>            });
-<a href=#348 id=348 data-nosnippet>348</a>        }
-<a href=#349 id=349 data-nosnippet>349</a>        <span class="kw">if </span>parts.len() &gt; <span class="number">1 </span>{
-<a href=#350 id=350 data-nosnippet>350</a>            <span class="kw">for </span>(bit, part) <span class="kw">in </span>parts.iter().enumerate() {
-<a href=#351 id=351 data-nosnippet>351</a>                <span class="kw">let </span><span class="kw-2">mut </span>maker = Maker::new(seed + <span class="number">10 </span>+ bit <span class="kw">as </span>u64, SampleMode::Typical);
-<a href=#352 id=352 data-nosnippet>352</a>                maker.present = <span class="number">1 </span>&lt;&lt; bit;
-<a href=#353 id=353 data-nosnippet>353</a>                out.push(Sample {
-<a href=#354 id=354 data-nosnippet>354</a>                    name: <span class="macro">format!</span>(<span class="string">"{name}.only_{part}"</span>),
-<a href=#355 id=355 data-nosnippet>355</a>                    mode: <span class="string">"edge"</span>,
-<a href=#356 id=356 data-nosnippet>356</a>                    record: build(<span class="kw-2">&amp;mut </span>maker),
-<a href=#357 id=357 data-nosnippet>357</a>                });
-<a href=#358 id=358 data-nosnippet>358</a>            }
-<a href=#359 id=359 data-nosnippet>359</a>        }
-<a href=#360 id=360 data-nosnippet>360</a>    }
-<a href=#361 id=361 data-nosnippet>361</a>    out.extend(extra::edge_cases());
-<a href=#362 id=362 data-nosnippet>362</a>    out
-<a href=#363 id=363 data-nosnippet>363</a>}
-<a href=#364 id=364 data-nosnippet>364</a>
-<a href=#365 id=365 data-nosnippet>365</a><span class="comment">// xcr-rename: keep-begin (deprecated aliases for renamed items; docs/NAMING_MIGRATION.md)
-<a href=#366 id=366 data-nosnippet>366</a></span><span class="attr">#[allow(dead_code, clippy::too_many_arguments)]
-<a href=#367 id=367 data-nosnippet>367</a></span><span class="kw">impl </span>Maker {
-<a href=#368 id=368 data-nosnippet>368</a>    <span class="attr">#[deprecated(
-<a href=#369 id=369 data-nosnippet>369</a>        since = <span class="string">"0.5.8"</span>,
-<a href=#370 id=370 data-nosnippet>370</a>        note = <span class="string">"renamed to `accounts` (docs/NAMING_MIGRATION.md)"
-<a href=#371 id=371 data-nosnippet>371</a>    </span>)]
-<a href=#372 id=372 data-nosnippet>372</a>    #[inline]
-<a href=#373 id=373 data-nosnippet>373</a>    </span><span class="kw">pub fn </span>pockets(<span class="kw-2">&amp;mut </span><span class="self">self</span>, n: usize) -&gt; Vec&lt;(Address, Amount)&gt; {
-<a href=#374 id=374 data-nosnippet>374</a>        <span class="self">Self</span>::accounts(<span class="self">self</span>, n)
-<a href=#375 id=375 data-nosnippet>375</a>    }
-<a href=#376 id=376 data-nosnippet>376</a>}
-<a href=#377 id=377 data-nosnippet>377</a><span class="comment">// xcr-rename: keep-end
-</span></code></pre></div></section></main></body></html>
+<a href=#272 id=272 data-nosnippet>272</a>    (<span class="string">"UpsertLiquidityPool"</span>, liquidity_pool, <span class="kw-2">&amp;</span>[<span class="string">"pool"</span>]),
+<a href=#273 id=273 data-nosnippet>273</a>    (
+<a href=#274 id=274 data-nosnippet>274</a>        <span class="string">"UpsertPriceOrFreeTransfer"</span>,
+<a href=#275 id=275 data-nosnippet>275</a>        price_or_free_transfer,
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="kw-2">&amp;</span>[<span class="string">"oracle_report"</span>, <span class="string">"free_slot"</span>],
+<a href=#277 id=277 data-nosnippet>277</a>    ),
+<a href=#278 id=278 data-nosnippet>278</a>    (
+<a href=#279 id=279 data-nosnippet>279</a>        <span class="string">"UpsertHeldGiftOrBurn"</span>,
+<a href=#280 id=280 data-nosnippet>280</a>        held_gift_or_burn,
+<a href=#281 id=281 data-nosnippet>281</a>        <span class="kw-2">&amp;</span>[<span class="string">"held_payment"</span>, <span class="string">"drop"</span>, <span class="string">"auto_onboard"</span>, <span class="string">"asset_supply"</span>],
+<a href=#282 id=282 data-nosnippet>282</a>    ),
+<a href=#283 id=283 data-nosnippet>283</a>    (
+<a href=#284 id=284 data-nosnippet>284</a>        <span class="string">"UpsertRestrictedKey"</span>,
+<a href=#285 id=285 data-nosnippet>285</a>        restricted_key,
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw-2">&amp;</span>[<span class="string">"proxy_bind"</span>, <span class="string">"poll"</span>],
+<a href=#287 id=287 data-nosnippet>287</a>    ),
+<a href=#288 id=288 data-nosnippet>288</a>    (<span class="string">"UpsertPqPool"</span>, pq_pool, <span class="kw-2">&amp;</span>[]),
+<a href=#289 id=289 data-nosnippet>289</a>    (<span class="string">"RecordSpentNullifiers"</span>, spent_nullifiers, <span class="kw-2">&amp;</span>[]),
+<a href=#290 id=290 data-nosnippet>290</a>    (
+<a href=#291 id=291 data-nosnippet>291</a>        <span class="string">"UpsertOfflineAllowance"</span>,
+<a href=#292 id=292 data-nosnippet>292</a>        offline_allowance,
+<a href=#293 id=293 data-nosnippet>293</a>        <span class="kw-2">&amp;</span>[<span class="string">"auto_onboard"</span>],
+<a href=#294 id=294 data-nosnippet>294</a>    ),
+<a href=#295 id=295 data-nosnippet>295</a>    (<span class="string">"UpsertGuardianKey"</span>, guardian_key, <span class="kw-2">&amp;</span>[]),
+<a href=#296 id=296 data-nosnippet>296</a>    (<span class="string">"UpsertLimitedKeyLimits"</span>, limited_key_limits, <span class="kw-2">&amp;</span>[]),
+<a href=#297 id=297 data-nosnippet>297</a>    (<span class="string">"LimitedKeySpendNote"</span>, limited_key_spend, <span class="kw-2">&amp;</span>[]),
+<a href=#298 id=298 data-nosnippet>298</a>    (<span class="string">"UpsertCancellableSend"</span>, cancellable_send, <span class="kw-2">&amp;</span>[]),
+<a href=#299 id=299 data-nosnippet>299</a>    (
+<a href=#300 id=300 data-nosnippet>300</a>        <span class="string">"UpsertLegacyState"</span>,
+<a href=#301 id=301 data-nosnippet>301</a>        legacy_state,
+<a href=#302 id=302 data-nosnippet>302</a>        <span class="kw-2">&amp;</span>[<span class="string">"claim_started"</span>, <span class="string">"finalized"</span>, <span class="string">"policy"</span>],
+<a href=#303 id=303 data-nosnippet>303</a>    ),
+<a href=#304 id=304 data-nosnippet>304</a>    (<span class="string">"UpsertVaultState"</span>, vault_state, <span class="kw-2">&amp;</span>[<span class="string">"tx_id"</span>]),
+<a href=#305 id=305 data-nosnippet>305</a>    (<span class="string">"Archive.Archive"</span>, archive_batch, <span class="kw-2">&amp;</span>[]),
+<a href=#306 id=306 data-nosnippet>306</a>    (<span class="string">"Archive.Revive"</span>, archive_revive, <span class="kw-2">&amp;</span>[]),
+<a href=#307 id=307 data-nosnippet>307</a>    (<span class="string">"Archive.Snapshot"</span>, archive_snapshot, <span class="kw-2">&amp;</span>[]),
+<a href=#308 id=308 data-nosnippet>308</a>    (<span class="string">"UpsertTradeKey"</span>, trade_key, <span class="kw-2">&amp;</span>[]),
+<a href=#309 id=309 data-nosnippet>309</a>    (<span class="string">"UpsertCopilot"</span>, copilot, <span class="kw-2">&amp;</span>[<span class="string">"current"</span>, <span class="string">"pending"</span>]),
+<a href=#310 id=310 data-nosnippet>310</a>    (<span class="string">"UpsertMilestonePledge"</span>, milestone_pledge, <span class="kw-2">&amp;</span>[]),
+<a href=#311 id=311 data-nosnippet>311</a>    (<span class="string">"OpenSeal"</span>, open_seal, <span class="kw-2">&amp;</span>[]),
+<a href=#312 id=312 data-nosnippet>312</a>    (<span class="string">"ReleaseHandle"</span>, release_handle, <span class="kw-2">&amp;</span>[]),
+<a href=#313 id=313 data-nosnippet>313</a>    (<span class="string">"UpsertEstateEscrow"</span>, estate_escrow, <span class="kw-2">&amp;</span>[]),
+<a href=#314 id=314 data-nosnippet>314</a>    (<span class="string">"SetKeyRecord"</span>, key_record, <span class="kw-2">&amp;</span>[<span class="string">"tx_id"</span>, <span class="string">"escape_root"</span>]),
+<a href=#315 id=315 data-nosnippet>315</a>    (<span class="string">"RecordSealCompute"</span>, seal_compute, <span class="kw-2">&amp;</span>[]),
+<a href=#316 id=316 data-nosnippet>316</a>    (<span class="string">"RestoreReleaseHandover"</span>, restore_release_handover, <span class="kw-2">&amp;</span>[]),
+<a href=#317 id=317 data-nosnippet>317</a>    (<span class="string">"SetPqPoolFastState"</span>, pool_fast_state, <span class="kw-2">&amp;</span>[]),
+<a href=#318 id=318 data-nosnippet>318</a>    (<span class="string">"SetSignalTally"</span>, signal_tally, <span class="kw-2">&amp;</span>[]),
+<a href=#319 id=319 data-nosnippet>319</a>    (<span class="string">"SetHolderTally"</span>, holder_tally, <span class="kw-2">&amp;</span>[]),
+<a href=#320 id=320 data-nosnippet>320</a>    (<span class="string">"SetFeeYear"</span>, trailing_fee_ems, <span class="kw-2">&amp;</span>[]),
+<a href=#321 id=321 data-nosnippet>321</a>    (
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="string">"UpsertRecurringMandate"</span>,
+<a href=#323 id=323 data-nosnippet>323</a>        recurring_mandate,
+<a href=#324 id=324 data-nosnippet>324</a>        <span class="kw-2">&amp;</span>[<span class="string">"last_pulled"</span>, <span class="string">"escrowed_pull"</span>],
+<a href=#325 id=325 data-nosnippet>325</a>    ),
+<a href=#326 id=326 data-nosnippet>326</a>    (<span class="string">"SetWorkRate"</span>, work_rate, <span class="kw-2">&amp;</span>[]),
+<a href=#327 id=327 data-nosnippet>327</a>    (<span class="string">"SetForwardingPhi"</span>, forwarding_phi, <span class="kw-2">&amp;</span>[]),
+<a href=#328 id=328 data-nosnippet>328</a>    (<span class="string">"SnapshotPqPool"</span>, snapshot_pq_pool, <span class="kw-2">&amp;</span>[]),
+<a href=#329 id=329 data-nosnippet>329</a>    (<span class="string">"RecordPayoutRoot"</span>, record_payout_root, <span class="kw-2">&amp;</span>[]),
+<a href=#330 id=330 data-nosnippet>330</a>    (<span class="string">"RecordArchivedBatchRoot"</span>, record_archived_batch_root, <span class="kw-2">&amp;</span>[]),
+<a href=#331 id=331 data-nosnippet>331</a>    (<span class="string">"RecordExtensionEntry"</span>, record_extension_entry, <span class="kw-2">&amp;</span>[]),
+<a href=#332 id=332 data-nosnippet>332</a>    (<span class="string">"RecordHolderTallyRoot"</span>, record_holder_tally_root, <span class="kw-2">&amp;</span>[]),
+<a href=#333 id=333 data-nosnippet>333</a>    (<span class="string">"UpsertSwapOffer"</span>, upsert_swap_offer, <span class="kw-2">&amp;</span>[]),
+<a href=#334 id=334 data-nosnippet>334</a>    (<span class="string">"RemoveSwapOffer"</span>, remove_swap_offer, <span class="kw-2">&amp;</span>[]),
+<a href=#335 id=335 data-nosnippet>335</a>    (<span class="string">"SetExtensionLocked"</span>, set_extension_locked, <span class="kw-2">&amp;</span>[]),
+<a href=#336 id=336 data-nosnippet>336</a>    (<span class="string">"Archive.StateSnapshot"</span>, archive_state_snapshot, <span class="kw-2">&amp;</span>[]),
+<a href=#337 id=337 data-nosnippet>337</a>    (<span class="string">"SetPqPoolMeta"</span>, set_pq_pool_meta, <span class="kw-2">&amp;</span>[]),
+<a href=#338 id=338 data-nosnippet>338</a>    (<span class="string">"UpsertLiquidityPoolV2"</span>, liquidity_pool_v2, <span class="kw-2">&amp;</span>[<span class="string">"pool"</span>]),
+<a href=#339 id=339 data-nosnippet>339</a>    (<span class="string">"SetStateBondLock"</span>, set_state_bond_lock, <span class="kw-2">&amp;</span>[]),
+<a href=#340 id=340 data-nosnippet>340</a>    (<span class="string">"SetCompactedLegacies"</span>, set_compacted_legacies, <span class="kw-2">&amp;</span>[]),
+<a href=#341 id=341 data-nosnippet>341</a>    (<span class="string">"SetEpochDifficulty"</span>, set_epoch_difficulty, <span class="kw-2">&amp;</span>[]),
+<a href=#342 id=342 data-nosnippet>342</a>    (<span class="string">"SetLaneFeeMarket"</span>, set_lane_fee_market, <span class="kw-2">&amp;</span>[]),
+<a href=#343 id=343 data-nosnippet>343</a>    (<span class="string">"RestoreFinalizedTxOrder"</span>, restore_finalized_tx_order, <span class="kw-2">&amp;</span>[]),
+<a href=#344 id=344 data-nosnippet>344</a>    (
+<a href=#345 id=345 data-nosnippet>345</a>        <span class="string">"RecordPqPoolEraNullifiers"</span>,
+<a href=#346 id=346 data-nosnippet>346</a>        record_pq_pool_era_nullifiers,
+<a href=#347 id=347 data-nosnippet>347</a>        <span class="kw-2">&amp;</span>[],
+<a href=#348 id=348 data-nosnippet>348</a>    ),
+<a href=#349 id=349 data-nosnippet>349</a>    (<span class="string">"SetDustSweptDripped"</span>, set_dust_swept_dripped, <span class="kw-2">&amp;</span>[]),
+<a href=#350 id=350 data-nosnippet>350</a>    (<span class="string">"SetPqPoolSunset"</span>, set_pq_pool_sunset, <span class="kw-2">&amp;</span>[]),
+<a href=#351 id=351 data-nosnippet>351</a>    (
+<a href=#352 id=352 data-nosnippet>352</a>        <span class="string">"SetPqPoolBackupFrontier384"</span>,
+<a href=#353 id=353 data-nosnippet>353</a>        set_pq_pool_backup_frontier_384,
+<a href=#354 id=354 data-nosnippet>354</a>        <span class="kw-2">&amp;</span>[],
+<a href=#355 id=355 data-nosnippet>355</a>    ),
+<a href=#356 id=356 data-nosnippet>356</a>    (<span class="string">"SetRevivedAccountNonces"</span>, set_revived_account_nonces, <span class="kw-2">&amp;</span>[]),
+<a href=#357 id=357 data-nosnippet>357</a>    (<span class="string">"ArchiveRootOnly"</span>, archive_root_only, <span class="kw-2">&amp;</span>[]),
+<a href=#358 id=358 data-nosnippet>358</a>    (<span class="string">"ReviveRootOnly"</span>, revive_root_only, <span class="kw-2">&amp;</span>[]),
+<a href=#359 id=359 data-nosnippet>359</a>    (
+<a href=#360 id=360 data-nosnippet>360</a>        <span class="string">"SetStateBondLockWithOwner"</span>,
+<a href=#361 id=361 data-nosnippet>361</a>        set_state_bond_lock_with_owner,
+<a href=#362 id=362 data-nosnippet>362</a>        <span class="kw-2">&amp;</span>[],
+<a href=#363 id=363 data-nosnippet>363</a>    ),
+<a href=#364 id=364 data-nosnippet>364</a>    (
+<a href=#365 id=365 data-nosnippet>365</a>        <span class="string">"UpsertAgentQuotaPolicy"</span>,
+<a href=#366 id=366 data-nosnippet>366</a>        upsert_agent_quota_policy,
+<a href=#367 id=367 data-nosnippet>367</a>        <span class="kw-2">&amp;</span>[<span class="string">"tx_id"</span>, <span class="string">"expiry_epoch"</span>],
+<a href=#368 id=368 data-nosnippet>368</a>    ),
+<a href=#369 id=369 data-nosnippet>369</a>    (
+<a href=#370 id=370 data-nosnippet>370</a>        <span class="string">"RecordAgentQuotaSpend"</span>,
+<a href=#371 id=371 data-nosnippet>371</a>        record_agent_quota_spend,
+<a href=#372 id=372 data-nosnippet>372</a>        <span class="kw-2">&amp;</span>[<span class="string">"tx_id"</span>],
+<a href=#373 id=373 data-nosnippet>373</a>    ),
+<a href=#374 id=374 data-nosnippet>374</a>    (
+<a href=#375 id=375 data-nosnippet>375</a>        <span class="string">"SetHolderProposalSnapshot"</span>,
+<a href=#376 id=376 data-nosnippet>376</a>        set_holder_proposal_snapshot,
+<a href=#377 id=377 data-nosnippet>377</a>        <span class="kw-2">&amp;</span>[],
+<a href=#378 id=378 data-nosnippet>378</a>    ),
+<a href=#379 id=379 data-nosnippet>379</a>    (<span class="string">"SetCrossShardLocked"</span>, set_cross_shard_locked, <span class="kw-2">&amp;</span>[]),
+<a href=#380 id=380 data-nosnippet>380</a>    (<span class="string">"RecordHolderSignal"</span>, record_holder_signal, <span class="kw-2">&amp;</span>[]),
+<a href=#381 id=381 data-nosnippet>381</a>    (<span class="string">"SetPqPoolLiveRoot"</span>, set_pq_pool_live_root, <span class="kw-2">&amp;</span>[]),
+<a href=#382 id=382 data-nosnippet>382</a>    (<span class="string">"CompactSettledLegacy"</span>, compact_settled_legacy, <span class="kw-2">&amp;</span>[]),
+<a href=#383 id=383 data-nosnippet>383</a>    (
+<a href=#384 id=384 data-nosnippet>384</a>        <span class="string">"PruneFreeTransfersBeforeDay"</span>,
+<a href=#385 id=385 data-nosnippet>385</a>        prune_free_transfers_before_day,
+<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw-2">&amp;</span>[],
+<a href=#387 id=387 data-nosnippet>387</a>    ),
+<a href=#388 id=388 data-nosnippet>388</a>    (<span class="string">"CompactRetiredEra"</span>, compact_retired_era, <span class="kw-2">&amp;</span>[]),
+<a href=#389 id=389 data-nosnippet>389</a>    (<span class="string">"SetPqPoolCleanFrontier"</span>, set_pq_pool_clean_frontier, <span class="kw-2">&amp;</span>[]),
+<a href=#390 id=390 data-nosnippet>390</a>];
+<a href=#391 id=391 data-nosnippet>391</a>
+<a href=#392 id=392 data-nosnippet>392</a><span class="doccomment">/// Every sample: each kind at each size, each optional part alone, and the extra cases.
+<a href=#393 id=393 data-nosnippet>393</a></span><span class="kw">pub fn </span>all() -&gt; Vec&lt;Sample&gt; {
+<a href=#394 id=394 data-nosnippet>394</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::new();
+<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">for </span>(index, (name, build, parts)) <span class="kw">in </span>KINDS.iter().enumerate() {
+<a href=#396 id=396 data-nosnippet>396</a>        <span class="kw">let </span>seed = <span class="number">1_000 </span>* (index <span class="kw">as </span>u64 + <span class="number">1</span>);
+<a href=#397 id=397 data-nosnippet>397</a>        <span class="kw">for </span>(m, mode) <span class="kw">in </span>MODES.into_iter().enumerate() {
+<a href=#398 id=398 data-nosnippet>398</a>            out.push(Sample {
+<a href=#399 id=399 data-nosnippet>399</a>                name: (<span class="kw-2">*</span>name).to_owned(),
+<a href=#400 id=400 data-nosnippet>400</a>                mode: [<span class="string">"smallest"</span>, <span class="string">"typical"</span>, <span class="string">"largest"</span>][m],
+<a href=#401 id=401 data-nosnippet>401</a>                record: build(<span class="kw-2">&amp;mut </span>Maker::new(seed + m <span class="kw">as </span>u64, mode)),
+<a href=#402 id=402 data-nosnippet>402</a>            });
+<a href=#403 id=403 data-nosnippet>403</a>        }
+<a href=#404 id=404 data-nosnippet>404</a>        <span class="kw">if </span>parts.len() &gt; <span class="number">1 </span>{
+<a href=#405 id=405 data-nosnippet>405</a>            <span class="kw">for </span>(bit, part) <span class="kw">in </span>parts.iter().enumerate() {
+<a href=#406 id=406 data-nosnippet>406</a>                <span class="kw">let </span><span class="kw-2">mut </span>maker = Maker::new(seed + <span class="number">10 </span>+ bit <span class="kw">as </span>u64, SampleMode::Typical);
+<a href=#407 id=407 data-nosnippet>407</a>                maker.present = <span class="number">1 </span>&lt;&lt; bit;
+<a href=#408 id=408 data-nosnippet>408</a>                out.push(Sample {
+<a href=#409 id=409 data-nosnippet>409</a>                    name: <span class="macro">format!</span>(<span class="string">"{name}.only_{part}"</span>),
+<a href=#410 id=410 data-nosnippet>410</a>                    mode: <span class="string">"edge"</span>,
+<a href=#411 id=411 data-nosnippet>411</a>                    record: build(<span class="kw-2">&amp;mut </span>maker),
+<a href=#412 id=412 data-nosnippet>412</a>                });
+<a href=#413 id=413 data-nosnippet>413</a>            }
+<a href=#414 id=414 data-nosnippet>414</a>        }
+<a href=#415 id=415 data-nosnippet>415</a>    }
+<a href=#416 id=416 data-nosnippet>416</a>    out.extend(extra::edge_cases());
+<a href=#417 id=417 data-nosnippet>417</a>    out
+<a href=#418 id=418 data-nosnippet>418</a>}
+</code></pre></div></section></main></body></html>

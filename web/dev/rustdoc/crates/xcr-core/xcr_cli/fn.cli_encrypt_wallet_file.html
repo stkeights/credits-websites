@@ -3,7 +3,7 @@
     new_password: &amp;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.unit.html">()</a>, <a class="struct" href="https://doc.rust-lang.org/1.100.0/core/io/error/struct.Error.html" title="struct core::io::error::Error">Error</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Encrypts the wallet file <code>wallet</code> under <code>new_password</code>, or changes its password.</p>
 <p>A two-slot file keeps both slots: only the slot <code>wallet</code>’s passphrase opens is sealed again,
-so a decoy in the other slot keeps opening (<a href="../xcr_sdk/duress_policy/fn.reseal_slot.html" title="fn xcr_sdk::duress_policy::reseal_slot"><code>xcr_sdk::reseal_slot</code></a>). Any other file (plain,
+so a decoy in the other slot keeps opening ([<code>xcr_sdk::reseal_slot</code>]). Any other file (plain,
 one-slot, or older) becomes a two-slot <code>XCRENC06</code> file with random bytes in the other slot,
 the same shape every wallet file has. Written through a temporary file and a rename.</p>
 </div></details></section></div></main></body></html>

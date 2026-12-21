@@ -77,7 +77,7 @@
 <a href=#77 id=77 data-nosnippet>77</a>    })
 <a href=#78 id=78 data-nosnippet>78</a>}
 <a href=#79 id=79 data-nosnippet>79</a>
-<a href=#80 id=80 data-nosnippet>80</a><span class="doccomment">/// Parses `?amount=&lt;decimal XCR&gt;` or `?chips=&lt;u64&gt;`.
+<a href=#80 id=80 data-nosnippet>80</a><span class="doccomment">/// Parses `?amount=&lt;decimal XCR&gt;` or `?chips=&lt;u128&gt;`.
 <a href=#81 id=81 data-nosnippet>81</a>///
 <a href=#82 id=82 data-nosnippet>82</a>/// Returns `Ok(None)` if neither parameter is present, `Ok(Some(amt))` when valid, and `Err(...)`
 <a href=#83 id=83 data-nosnippet>83</a>/// when a parameter is present but malformed or overflows `Amount` (never falling back to zero).
@@ -90,7 +90,7 @@
 <a href=#90 id=90 data-nosnippet>90</a>    }
 <a href=#91 id=91 data-nosnippet>91</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(chips_str) = query_param(query, <span class="string">"chips"</span>) {
 <a href=#92 id=92 data-nosnippet>92</a>        <span class="kw">let </span>chips = chips_str
-<a href=#93 id=93 data-nosnippet>93</a>            .parse::&lt;u64&gt;()
+<a href=#93 id=93 data-nosnippet>93</a>            .parse::&lt;u128&gt;()
 <a href=#94 id=94 data-nosnippet>94</a>            .map_err(|<span class="kw">_</span>| <span class="string">"invalid or overflowing chips amount"</span>)<span class="question-mark">?</span>;
 <a href=#95 id=95 data-nosnippet>95</a>        <span class="kw">return </span>Amount::from_chips(chips)
 <a href=#96 id=96 data-nosnippet>96</a>            .map(<span class="prelude-val">Some</span>)
@@ -99,7 +99,7 @@
 <a href=#99 id=99 data-nosnippet>99</a>    <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>)
 <a href=#100 id=100 data-nosnippet>100</a>}
 <a href=#101 id=101 data-nosnippet>101</a>
-<a href=#102 id=102 data-nosnippet>102</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>parse_amount_or_chips(query: <span class="kw-2">&amp;</span>str, default_chips: u64) -&gt; <span class="prelude-ty">Option</span>&lt;Amount&gt; {
+<a href=#102 id=102 data-nosnippet>102</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>parse_amount_or_chips(query: <span class="kw-2">&amp;</span>str, default_chips: u128) -&gt; <span class="prelude-ty">Option</span>&lt;Amount&gt; {
 <a href=#103 id=103 data-nosnippet>103</a>    <span class="kw">match </span>parse_explicit_amount_or_chips(query) {
 <a href=#104 id=104 data-nosnippet>104</a>        <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(amt)) =&gt; <span class="prelude-val">Some</span>(amt),
 <a href=#105 id=105 data-nosnippet>105</a>        <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>) =&gt; Amount::from_chips(default_chips),
@@ -119,11 +119,11 @@
 <a href=#119 id=119 data-nosnippet>119</a>            Amount::from_chips(<span class="number">250</span>)
 <a href=#120 id=120 data-nosnippet>120</a>        );
 <a href=#121 id=121 data-nosnippet>121</a>        <span class="macro">assert_eq!</span>(
-<a href=#122 id=122 data-nosnippet>122</a>            parse_amount_or_chips(<span class="string">"chips=18446744073709551615"</span>, <span class="number">100</span>),
+<a href=#122 id=122 data-nosnippet>122</a>            parse_amount_or_chips(<span class="string">"chips=340282366920938463463374607431768211455"</span>, <span class="number">100</span>),
 <a href=#123 id=123 data-nosnippet>123</a>            <span class="prelude-val">None
 <a href=#124 id=124 data-nosnippet>124</a>        </span>);
 <a href=#125 id=125 data-nosnippet>125</a>        <span class="macro">assert_eq!</span>(
-<a href=#126 id=126 data-nosnippet>126</a>            parse_amount_or_chips(<span class="string">"chips=99999999999999999999999"</span>, <span class="number">100</span>),
+<a href=#126 id=126 data-nosnippet>126</a>            parse_amount_or_chips(<span class="string">"chips=999999999999999999999999999999999999999"</span>, <span class="number">100</span>),
 <a href=#127 id=127 data-nosnippet>127</a>            <span class="prelude-val">None
 <a href=#128 id=128 data-nosnippet>128</a>        </span>);
 <a href=#129 id=129 data-nosnippet>129</a>        <span class="macro">assert_eq!</span>(parse_amount_or_chips(<span class="string">"amount=notanumber"</span>, <span class="number">100</span>), <span class="prelude-val">None</span>);

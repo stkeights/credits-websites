@@ -89,7 +89,7 @@
 <a href=#89 id=89 data-nosnippet>89</a>    ex: <span class="kw-2">&amp;</span>ExchangeSnapshot,
 <a href=#90 id=90 data-nosnippet>90</a>    pay: <span class="kw-2">&amp;</span>Hash32,
 <a href=#91 id=91 data-nosnippet>91</a>    payout: Payout,
-<a href=#92 id=92 data-nosnippet>92</a>    out_amount: u64,
+<a href=#92 id=92 data-nosnippet>92</a>    out_amount: u128,
 <a href=#93 id=93 data-nosnippet>93</a>    slippage_bps: u64,
 <a href=#94 id=94 data-nosnippet>94</a>) -&gt; <span class="prelude-ty">Option</span>&lt;ConvertingQuote&gt; {
 <a href=#95 id=95 data-nosnippet>95</a>    <span class="kw">let </span>bids = levels(ex.sorted_bids(pay));
@@ -221,8 +221,8 @@
 <a href=#221 id=221 data-nosnippet>221</a>        }
 <a href=#222 id=222 data-nosnippet>222</a>    });
 <a href=#223 id=223 data-nosnippet>223</a>
-<a href=#224 id=224 data-nosnippet>224</a>    <span class="kw">let </span>out_amount = <span class="kw">if </span>out.is_some() {
-<a href=#225 id=225 data-nosnippet>225</a>        st.out_amount.trim().parse::&lt;u64&gt;().ok()
+<a href=#224 id=224 data-nosnippet>224</a>    <span class="kw">let </span>out_amount: <span class="prelude-ty">Option</span>&lt;u128&gt; = <span class="kw">if </span>out.is_some() {
+<a href=#225 id=225 data-nosnippet>225</a>        st.out_amount.trim().parse::&lt;u128&gt;().ok()
 <a href=#226 id=226 data-nosnippet>226</a>    } <span class="kw">else </span>{
 <a href=#227 id=227 data-nosnippet>227</a>        parse_decimal_xcr(st.out_amount.trim()).map(Amount::bits)
 <a href=#228 id=228 data-nosnippet>228</a>    }
@@ -273,7 +273,7 @@
 <a href=#273 id=273 data-nosnippet>273</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
 <a href=#274 id=274 data-nosnippet>274</a>    <span class="kw">use </span>xcr_primitives::Address;
 <a href=#275 id=275 data-nosnippet>275</a>
-<a href=#276 id=276 data-nosnippet>276</a>    <span class="kw">fn </span>row(asset: u8, sell: bool, units: u64, price: u64) -&gt; OrderbookRow {
+<a href=#276 id=276 data-nosnippet>276</a>    <span class="kw">fn </span>row(asset: u8, sell: bool, units: u64, price: u128) -&gt; OrderbookRow {
 <a href=#277 id=277 data-nosnippet>277</a>        OrderbookRow {
 <a href=#278 id=278 data-nosnippet>278</a>            order_id: Hash32([price <span class="kw">as </span>u8 ^ units <span class="kw">as </span>u8 ^ asset; <span class="number">32</span>]),
 <a href=#279 id=279 data-nosnippet>279</a>            maker: Address::default(),
@@ -281,7 +281,7 @@
 <a href=#281 id=281 data-nosnippet>281</a>            is_sell_asset: sell,
 <a href=#282 id=282 data-nosnippet>282</a>            remaining_units: units,
 <a href=#283 id=283 data-nosnippet>283</a>            price_bits_per_unit: price,
-<a href=#284 id=284 data-nosnippet>284</a>            escrowed_xcr: Amount::from_bits(units * price),
+<a href=#284 id=284 data-nosnippet>284</a>            escrowed_xcr: Amount::from_bits(u128::from(units) * price),
 <a href=#285 id=285 data-nosnippet>285</a>        }
 <a href=#286 id=286 data-nosnippet>286</a>    }
 <a href=#287 id=287 data-nosnippet>287</a>
@@ -297,59 +297,75 @@
 <a href=#297 id=297 data-nosnippet>297</a>    }
 <a href=#298 id=298 data-nosnippet>298</a>
 <a href=#299 id=299 data-nosnippet>299</a>    <span class="kw">fn </span>market() -&gt; ExchangeSnapshot {
-<a href=#300 id=300 data-nosnippet>300</a>        <span class="kw">let </span><span class="kw-2">mut </span>ex = ExchangeSnapshot {
-<a href=#301 id=301 data-nosnippet>301</a>            assets: <span class="macro">vec!</span>[asset(<span class="number">1</span>, <span class="string">"USDX"</span>, <span class="number">100</span>), asset(<span class="number">2</span>, <span class="string">"USDY"</span>, <span class="number">0</span>)],
-<a href=#302 id=302 data-nosnippet>302</a>            orders: <span class="macro">vec!</span>[row(<span class="number">1</span>, <span class="bool-val">false</span>, <span class="number">50</span>, <span class="number">500_000</span>), row(<span class="number">2</span>, <span class="bool-val">true</span>, <span class="number">50</span>, <span class="number">250_000</span>)],
-<a href=#303 id=303 data-nosnippet>303</a>            ..ExchangeSnapshot::default()
-<a href=#304 id=304 data-nosnippet>304</a>        };
-<a href=#305 id=305 data-nosnippet>305</a>        ex.rebuild_derived_caches();
-<a href=#306 id=306 data-nosnippet>306</a>        ex
-<a href=#307 id=307 data-nosnippet>307</a>    }
-<a href=#308 id=308 data-nosnippet>308</a>
-<a href=#309 id=309 data-nosnippet>309</a>    <span class="attr">#[test]
-<a href=#310 id=310 data-nosnippet>310</a>    </span><span class="kw">fn </span>quotes_from_the_cached_book_and_reviews_the_signed_limits() {
-<a href=#311 id=311 data-nosnippet>311</a>        <span class="kw">let </span>ex = market();
-<a href=#312 id=312 data-nosnippet>312</a>        <span class="kw">let </span>usdx = <span class="kw-2">&amp;</span>ex.assets[<span class="number">0</span>];
-<a href=#313 id=313 data-nosnippet>313</a>        <span class="comment">// They get 5.00 XCR: 10 USDX at 0.50, plus 1% room = 11 USDX.
-<a href=#314 id=314 data-nosnippet>314</a>        </span><span class="kw">let </span>q = quote(<span class="kw-2">&amp;</span>ex, <span class="kw-2">&amp;</span>usdx.asset_id, Payout::Xcr, <span class="number">5_000_000</span>, <span class="number">100</span>).unwrap();
-<a href=#315 id=315 data-nosnippet>315</a>        <span class="macro">assert_eq!</span>((q.needed_in_units, q.max_in_units), (<span class="number">10</span>, <span class="number">11</span>));
-<a href=#316 id=316 data-nosnippet>316</a>        <span class="comment">// They get 8 USDY (2.00 XCR): 4 USDX.
-<a href=#317 id=317 data-nosnippet>317</a>        </span><span class="kw">let </span>q2 = quote(<span class="kw-2">&amp;</span>ex, <span class="kw-2">&amp;</span>usdx.asset_id, Payout::Token(Hash32([<span class="number">2</span>; <span class="number">32</span>])), <span class="number">8</span>, <span class="number">0</span>).unwrap();
-<a href=#318 id=318 data-nosnippet>318</a>        <span class="macro">assert_eq!</span>(q2.max_in_units, <span class="number">4</span>);
-<a href=#319 id=319 data-nosnippet>319</a>        <span class="macro">assert!</span>(quote(<span class="kw-2">&amp;</span>ex, <span class="kw-2">&amp;</span>usdx.asset_id, Payout::Same, <span class="number">8</span>, <span class="number">0</span>).is_none());
-<a href=#320 id=320 data-nosnippet>320</a>
-<a href=#321 id=321 data-nosnippet>321</a>        <span class="comment">// The review shows the figures and sends exactly the quoted limits on confirm.
-<a href=#322 id=322 data-nosnippet>322</a>        </span><span class="kw">use </span>egui_kittest::Harness;
-<a href=#323 id=323 data-nosnippet>323</a>        <span class="kw">use </span>egui_kittest::kittest::Queryable;
-<a href=#324 id=324 data-nosnippet>324</a>        <span class="kw">let </span>(tx, rx) = std::sync::mpsc::channel();
-<a href=#325 id=325 data-nosnippet>325</a>        <span class="kw">let </span>pal = xcr_ui::Palette::light();
-<a href=#326 id=326 data-nosnippet>326</a>        <span class="kw">let </span><span class="kw-2">mut </span>h = Harness::builder()
-<a href=#327 id=327 data-nosnippet>327</a>            .with_size(egui::vec2(<span class="number">800.0</span>, <span class="number">700.0</span>))
-<a href=#328 id=328 data-nosnippet>328</a>            .build(<span class="kw">move </span>|ctx| {
-<a href=#329 id=329 data-nosnippet>329</a>                <span class="kw">if </span><span class="kw">crate</span>::kit::fonts_ready(ctx) {
-<a href=#330 id=330 data-nosnippet>330</a>                    review::show(ctx, <span class="kw-2">&amp;</span>pal, <span class="kw-2">&amp;</span>tx);
-<a href=#331 id=331 data-nosnippet>331</a>                }
-<a href=#332 id=332 data-nosnippet>332</a>            });
-<a href=#333 id=333 data-nosnippet>333</a>        review::request(<span class="kw-2">&amp;</span>h.ctx, review(usdx, <span class="prelude-val">None</span>, <span class="string">"@maya"</span>, <span class="kw-2">&amp;</span>q));
-<a href=#334 id=334 data-nosnippet>334</a>        h.run();
-<a href=#335 id=335 data-nosnippet>335</a>        <span class="macro">assert!</span>(h.query_by_label(<span class="string">"Exactly 5.00 XCR"</span>).is_some());
-<a href=#336 id=336 data-nosnippet>336</a>        <span class="macro">assert!</span>(h.query_by_label(<span class="string">"11 USDX"</span>).is_some());
-<a href=#337 id=337 data-nosnippet>337</a>        <span class="macro">assert!</span>(rx.try_recv().is_err(), <span class="string">"nothing is sent before confirming"</span>);
-<a href=#338 id=338 data-nosnippet>338</a>        h.get_by_label(<span class="string">"Pay 5.00 XCR"</span>).click();
-<a href=#339 id=339 data-nosnippet>339</a>        h.run();
-<a href=#340 id=340 data-nosnippet>340</a>        <span class="kw">match </span>rx.try_recv() {
-<a href=#341 id=341 data-nosnippet>341</a>            <span class="prelude-val">Ok</span>(UserCommand::PayConverting {
-<a href=#342 id=342 data-nosnippet>342</a>                to,
-<a href=#343 id=343 data-nosnippet>343</a>                max_in_units,
-<a href=#344 id=344 data-nosnippet>344</a>                out_asset_id,
-<a href=#345 id=345 data-nosnippet>345</a>                min_out,
-<a href=#346 id=346 data-nosnippet>346</a>                ..
-<a href=#347 id=347 data-nosnippet>347</a>            }) =&gt; {
-<a href=#348 id=348 data-nosnippet>348</a>                <span class="macro">assert_eq!</span>(to, <span class="string">"@maya"</span>);
-<a href=#349 id=349 data-nosnippet>349</a>                <span class="macro">assert_eq!</span>((max_in_units, out_asset_id, min_out), (<span class="number">11</span>, <span class="prelude-val">None</span>, <span class="number">5_000_000</span>));
-<a href=#350 id=350 data-nosnippet>350</a>            }
-<a href=#351 id=351 data-nosnippet>351</a>            <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"expected the converting payment"</span>),
-<a href=#352 id=352 data-nosnippet>352</a>        }
-<a href=#353 id=353 data-nosnippet>353</a>    }
-<a href=#354 id=354 data-nosnippet>354</a>}
+<a href=#300 id=300 data-nosnippet>300</a>        <span class="kw">let </span>m = xcr_primitives::BITS_PER_CREDIT / <span class="number">1_000_000</span>;
+<a href=#301 id=301 data-nosnippet>301</a>        <span class="kw">let </span><span class="kw-2">mut </span>ex = ExchangeSnapshot {
+<a href=#302 id=302 data-nosnippet>302</a>            assets: <span class="macro">vec!</span>[asset(<span class="number">1</span>, <span class="string">"USDX"</span>, <span class="number">100</span>), asset(<span class="number">2</span>, <span class="string">"USDY"</span>, <span class="number">0</span>)],
+<a href=#303 id=303 data-nosnippet>303</a>            orders: <span class="macro">vec!</span>[
+<a href=#304 id=304 data-nosnippet>304</a>                row(<span class="number">1</span>, <span class="bool-val">false</span>, <span class="number">50</span>, <span class="number">500_000 </span>* m),
+<a href=#305 id=305 data-nosnippet>305</a>                row(<span class="number">2</span>, <span class="bool-val">true</span>, <span class="number">50</span>, <span class="number">250_000 </span>* m),
+<a href=#306 id=306 data-nosnippet>306</a>            ],
+<a href=#307 id=307 data-nosnippet>307</a>            ..ExchangeSnapshot::default()
+<a href=#308 id=308 data-nosnippet>308</a>        };
+<a href=#309 id=309 data-nosnippet>309</a>        ex.rebuild_derived_caches();
+<a href=#310 id=310 data-nosnippet>310</a>        ex
+<a href=#311 id=311 data-nosnippet>311</a>    }
+<a href=#312 id=312 data-nosnippet>312</a>
+<a href=#313 id=313 data-nosnippet>313</a>    <span class="attr">#[test]
+<a href=#314 id=314 data-nosnippet>314</a>    </span><span class="kw">fn </span>quotes_from_the_cached_book_and_reviews_the_signed_limits() {
+<a href=#315 id=315 data-nosnippet>315</a>        <span class="kw">let </span>ex = market();
+<a href=#316 id=316 data-nosnippet>316</a>        <span class="kw">let </span>usdx = <span class="kw-2">&amp;</span>ex.assets[<span class="number">0</span>];
+<a href=#317 id=317 data-nosnippet>317</a>        <span class="kw">let </span>five_xcr = <span class="number">5 </span>* xcr_primitives::BITS_PER_CREDIT;
+<a href=#318 id=318 data-nosnippet>318</a>        <span class="comment">// They get 5.00 XCR: 10 USDX at 0.50, plus 1% room = 11 USDX.
+<a href=#319 id=319 data-nosnippet>319</a>        </span><span class="kw">let </span>q = quote(<span class="kw-2">&amp;</span>ex, <span class="kw-2">&amp;</span>usdx.asset_id, Payout::Xcr, five_xcr, <span class="number">100</span>).unwrap();
+<a href=#320 id=320 data-nosnippet>320</a>        <span class="macro">assert_eq!</span>((q.needed_in_units, q.max_in_units), (<span class="number">10</span>, <span class="number">11</span>));
+<a href=#321 id=321 data-nosnippet>321</a>        <span class="comment">// They get 8 USDY (2.00 XCR): 4 USDX.
+<a href=#322 id=322 data-nosnippet>322</a>        </span><span class="kw">let </span>q2 = quote(<span class="kw-2">&amp;</span>ex, <span class="kw-2">&amp;</span>usdx.asset_id, Payout::Token(Hash32([<span class="number">2</span>; <span class="number">32</span>])), <span class="number">8</span>, <span class="number">0</span>).unwrap();
+<a href=#323 id=323 data-nosnippet>323</a>        <span class="macro">assert_eq!</span>(q2.max_in_units, <span class="number">4</span>);
+<a href=#324 id=324 data-nosnippet>324</a>        <span class="macro">assert!</span>(quote(<span class="kw-2">&amp;</span>ex, <span class="kw-2">&amp;</span>usdx.asset_id, Payout::Same, <span class="number">8</span>, <span class="number">0</span>).is_none());
+<a href=#325 id=325 data-nosnippet>325</a>
+<a href=#326 id=326 data-nosnippet>326</a>        <span class="comment">// Amounts above the legacy 18.45M XCR u64::MAX bits cap work cleanly in u128!
+<a href=#327 id=327 data-nosnippet>327</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>deep_ex = market();
+<a href=#328 id=328 data-nosnippet>328</a>        deep_ex.orders[<span class="number">0</span>].remaining_units = <span class="number">100_000_000</span>;
+<a href=#329 id=329 data-nosnippet>329</a>        deep_ex.orders[<span class="number">0</span>].escrowed_xcr = Amount::from_credits(<span class="number">50_000_000</span>).unwrap();
+<a href=#330 id=330 data-nosnippet>330</a>        deep_ex.rebuild_derived_caches();
+<a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">let </span>huge_xcr = <span class="number">25_000_000 </span>* xcr_primitives::BITS_PER_CREDIT;
+<a href=#332 id=332 data-nosnippet>332</a>        <span class="macro">assert!</span>(huge_xcr &gt; u128::from(u64::MAX));
+<a href=#333 id=333 data-nosnippet>333</a>        <span class="kw">let </span>q_big = quote(<span class="kw-2">&amp;</span>deep_ex, <span class="kw-2">&amp;</span>usdx.asset_id, Payout::Xcr, huge_xcr, <span class="number">0</span>).unwrap();
+<a href=#334 id=334 data-nosnippet>334</a>        <span class="macro">assert_eq!</span>(q_big.min_out, huge_xcr);
+<a href=#335 id=335 data-nosnippet>335</a>        <span class="macro">assert_eq!</span>(q_big.max_in_units, <span class="number">50_000_000</span>);
+<a href=#336 id=336 data-nosnippet>336</a>
+<a href=#337 id=337 data-nosnippet>337</a>        <span class="comment">// The review shows the figures and sends exactly the quoted limits on confirm.
+<a href=#338 id=338 data-nosnippet>338</a>        </span><span class="kw">use </span>egui_kittest::Harness;
+<a href=#339 id=339 data-nosnippet>339</a>        <span class="kw">use </span>egui_kittest::kittest::Queryable;
+<a href=#340 id=340 data-nosnippet>340</a>        <span class="kw">let </span>(tx, rx) = std::sync::mpsc::channel();
+<a href=#341 id=341 data-nosnippet>341</a>        <span class="kw">let </span>pal = xcr_ui::Palette::light();
+<a href=#342 id=342 data-nosnippet>342</a>        <span class="kw">let </span><span class="kw-2">mut </span>h = Harness::builder()
+<a href=#343 id=343 data-nosnippet>343</a>            .with_size(egui::vec2(<span class="number">800.0</span>, <span class="number">700.0</span>))
+<a href=#344 id=344 data-nosnippet>344</a>            .build(<span class="kw">move </span>|ctx| {
+<a href=#345 id=345 data-nosnippet>345</a>                <span class="kw">if </span><span class="kw">crate</span>::kit::fonts_ready(ctx) {
+<a href=#346 id=346 data-nosnippet>346</a>                    review::show(ctx, <span class="kw-2">&amp;</span>pal, <span class="kw-2">&amp;</span>tx);
+<a href=#347 id=347 data-nosnippet>347</a>                }
+<a href=#348 id=348 data-nosnippet>348</a>            });
+<a href=#349 id=349 data-nosnippet>349</a>        review::request(<span class="kw-2">&amp;</span>h.ctx, review(usdx, <span class="prelude-val">None</span>, <span class="string">"@maya"</span>, <span class="kw-2">&amp;</span>q));
+<a href=#350 id=350 data-nosnippet>350</a>        h.run();
+<a href=#351 id=351 data-nosnippet>351</a>        <span class="macro">assert!</span>(h.query_by_label(<span class="string">"Exactly 5.00 XCR"</span>).is_some());
+<a href=#352 id=352 data-nosnippet>352</a>        <span class="macro">assert!</span>(h.query_by_label(<span class="string">"11 USDX"</span>).is_some());
+<a href=#353 id=353 data-nosnippet>353</a>        <span class="macro">assert!</span>(rx.try_recv().is_err(), <span class="string">"nothing is sent before confirming"</span>);
+<a href=#354 id=354 data-nosnippet>354</a>        h.get_by_label(<span class="string">"Pay 5.00 XCR"</span>).click();
+<a href=#355 id=355 data-nosnippet>355</a>        h.run();
+<a href=#356 id=356 data-nosnippet>356</a>        <span class="kw">match </span>rx.try_recv() {
+<a href=#357 id=357 data-nosnippet>357</a>            <span class="prelude-val">Ok</span>(UserCommand::PayConverting {
+<a href=#358 id=358 data-nosnippet>358</a>                to,
+<a href=#359 id=359 data-nosnippet>359</a>                max_in_units,
+<a href=#360 id=360 data-nosnippet>360</a>                out_asset_id,
+<a href=#361 id=361 data-nosnippet>361</a>                min_out,
+<a href=#362 id=362 data-nosnippet>362</a>                ..
+<a href=#363 id=363 data-nosnippet>363</a>            }) =&gt; {
+<a href=#364 id=364 data-nosnippet>364</a>                <span class="macro">assert_eq!</span>(to, <span class="string">"@maya"</span>);
+<a href=#365 id=365 data-nosnippet>365</a>                <span class="macro">assert_eq!</span>((max_in_units, out_asset_id, min_out), (<span class="number">11</span>, <span class="prelude-val">None</span>, five_xcr));
+<a href=#366 id=366 data-nosnippet>366</a>            }
+<a href=#367 id=367 data-nosnippet>367</a>            <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"expected the converting payment"</span>),
+<a href=#368 id=368 data-nosnippet>368</a>        }
+<a href=#369 id=369 data-nosnippet>369</a>    }
+<a href=#370 id=370 data-nosnippet>370</a>}
 </code></pre></div></section></main></body></html>

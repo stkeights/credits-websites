@@ -65,7 +65,7 @@
 <a href=#65 id=65 data-nosnippet>65</a>    <span class="kw">pub </span>asset_id: Hash32,
 <a href=#66 id=66 data-nosnippet>66</a>    <span class="kw">pub </span>is_sell_asset: bool,
 <a href=#67 id=67 data-nosnippet>67</a>    <span class="kw">pub </span>remaining_units: u64,
-<a href=#68 id=68 data-nosnippet>68</a>    <span class="kw">pub </span>price_bits_per_unit: u64,
+<a href=#68 id=68 data-nosnippet>68</a>    <span class="kw">pub </span>price_bits_per_unit: u128,
 <a href=#69 id=69 data-nosnippet>69</a>    <span class="kw">pub </span>escrowed_xcr: Amount,
 <a href=#70 id=70 data-nosnippet>70</a>}
 <a href=#71 id=71 data-nosnippet>71</a>
@@ -95,7 +95,7 @@
 <a href=#95 id=95 data-nosnippet>95</a>    <span class="doccomment">/// The market price at which the bot stopped because its orders no longer fit its limits.
 <a href=#96 id=96 data-nosnippet>96</a>    /// It places no order until the person changes the limits or stops it: no price feed moves
 <a href=#97 id=97 data-nosnippet>97</a>    /// them (GETTING_STARTED, "Trade-only keys have limits you set").
-<a href=#98 id=98 data-nosnippet>98</a>    </span><span class="kw">pub </span>stopped_at_price: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#98 id=98 data-nosnippet>98</a>    </span><span class="kw">pub </span>stopped_at_price: <span class="prelude-ty">Option</span>&lt;u128&gt;,
 <a href=#99 id=99 data-nosnippet>99</a>}
 <a href=#100 id=100 data-nosnippet>100</a>
 <a href=#101 id=101 data-nosnippet>101</a><span class="kw">impl </span>Default <span class="kw">for </span>SpreadBotConfig {
@@ -128,7 +128,7 @@
 <a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">pub </span>spread_bot: SpreadBotConfig,
 <a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">pub </span>asks_by_asset: std::collections::HashMap&lt;Hash32, Vec&lt;OrderbookRow&gt;&gt;,
 <a href=#130 id=130 data-nosnippet>130</a>    <span class="kw">pub </span>bids_by_asset: std::collections::HashMap&lt;Hash32, Vec&lt;OrderbookRow&gt;&gt;,
-<a href=#131 id=131 data-nosnippet>131</a>    <span class="kw">pub </span>mid_prices: std::collections::HashMap&lt;Hash32, u64&gt;,
+<a href=#131 id=131 data-nosnippet>131</a>    <span class="kw">pub </span>mid_prices: std::collections::HashMap&lt;Hash32, u128&gt;,
 <a href=#132 id=132 data-nosnippet>132</a>}
 <a href=#133 id=133 data-nosnippet>133</a>
 <a href=#134 id=134 data-nosnippet>134</a><span class="kw">impl </span>ExchangeSnapshot {
@@ -194,7 +194,7 @@
 <a href=#194 id=194 data-nosnippet>194</a>                .map(|o| o.price_bits_per_unit);
 <a href=#195 id=195 data-nosnippet>195</a>            <span class="kw">let </span>pool = <span class="self">self
 <a href=#196 id=196 data-nosnippet>196</a>                </span>.pool_for(<span class="kw-2">&amp;</span>aid)
-<a href=#197 id=197 data-nosnippet>197</a>                .map(|p| (p.reserve_xcr.bits(), p.reserve_asset));
+<a href=#197 id=197 data-nosnippet>197</a>                .map(|p| (p.reserve_xcr.bits(), u128::from(p.reserve_asset)));
 <a href=#198 id=198 data-nosnippet>198</a>            <span class="kw">let </span>mid = reference_mid_price(best_ask, best_bid, pool);
 <a href=#199 id=199 data-nosnippet>199</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(m) = mid {
 <a href=#200 id=200 data-nosnippet>200</a>                <span class="self">self</span>.mid_prices.insert(aid, m);
@@ -232,7 +232,7 @@
 <a href=#232 id=232 data-nosnippet>232</a>    }
 <a href=#233 id=233 data-nosnippet>233</a>
 <a href=#234 id=234 data-nosnippet>234</a>    <span class="doccomment">/// Returns cached reference mid-price (`bits per 1 asset unit`) in `O(1)` (`0` allocations per frame).
-<a href=#235 id=235 data-nosnippet>235</a>    </span><span class="kw">pub fn </span>mid_price_bits(<span class="kw-2">&amp;</span><span class="self">self</span>, asset_id: <span class="kw-2">&amp;</span>Hash32) -&gt; <span class="prelude-ty">Option</span>&lt;u64&gt; {
+<a href=#235 id=235 data-nosnippet>235</a>    </span><span class="kw">pub fn </span>mid_price_bits(<span class="kw-2">&amp;</span><span class="self">self</span>, asset_id: <span class="kw-2">&amp;</span>Hash32) -&gt; <span class="prelude-ty">Option</span>&lt;u128&gt; {
 <a href=#236 id=236 data-nosnippet>236</a>        <span class="self">self</span>.mid_prices.get(asset_id).copied()
 <a href=#237 id=237 data-nosnippet>237</a>    }
 <a href=#238 id=238 data-nosnippet>238</a>
@@ -242,12 +242,12 @@
 <a href=#242 id=242 data-nosnippet>242</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
 <a href=#243 id=243 data-nosnippet>243</a>        asset_id: <span class="kw-2">&amp;</span>Hash32,
 <a href=#244 id=244 data-nosnippet>244</a>        is_buy_asset: bool,
-<a href=#245 id=245 data-nosnippet>245</a>        amount_in_bits_or_units: u64,
+<a href=#245 id=245 data-nosnippet>245</a>        amount_in_bits_or_units: u128,
 <a href=#246 id=246 data-nosnippet>246</a>        slippage_bps: u64,
 <a href=#247 id=247 data-nosnippet>247</a>    ) -&gt; BestPricePreview {
 <a href=#248 id=248 data-nosnippet>248</a>        <span class="kw">let </span>pool = <span class="self">self
 <a href=#249 id=249 data-nosnippet>249</a>            </span>.pool_for(asset_id)
-<a href=#250 id=250 data-nosnippet>250</a>            .map(|p| (p.reserve_xcr.bits(), p.reserve_asset));
+<a href=#250 id=250 data-nosnippet>250</a>            .map(|p| (p.reserve_xcr.bits(), u128::from(p.reserve_asset)));
 <a href=#251 id=251 data-nosnippet>251</a>        <span class="kw">let </span>level = |o: <span class="kw-2">&amp;</span>OrderbookRow| BookLevel {
 <a href=#252 id=252 data-nosnippet>252</a>            price_bits_per_unit: o.price_bits_per_unit,
 <a href=#253 id=253 data-nosnippet>253</a>            remaining_units: o.remaining_units,

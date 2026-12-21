@@ -30,8 +30,8 @@
 <a href=#30 id=30 data-nosnippet>30</a>
 <a href=#31 id=31 data-nosnippet>31</a>  function formatXcr(bits) {
 <a href=#32 id=32 data-nosnippet>32</a>    const b = BigInt(bits);
-<a href=#33 id=33 data-nosnippet>33</a>    const frac = String(b % 1000000n).padStart(6, '0').replace(/0+$/, '');
-<a href=#34 id=34 data-nosnippet>34</a>    return (b / 1000000n).toString() + (frac ? '.' + frac.padEnd(2, '0') : '.00');
+<a href=#33 id=33 data-nosnippet>33</a>    const frac = String(b % 1000000000000n).padStart(12, '0').replace(/0+$/, '');
+<a href=#34 id=34 data-nosnippet>34</a>    return (b / 1000000000000n).toString() + (frac ? '.' + frac.padEnd(2, '0') : '.00');
 <a href=#35 id=35 data-nosnippet>35</a>  }
 <a href=#36 id=36 data-nosnippet>36</a>
 <a href=#37 id=37 data-nosnippet>37</a>  function mountButton(el) {

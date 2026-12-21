@@ -288,7 +288,7 @@
 <a href=#288 id=288 data-nosnippet>288</a>
 <a href=#289 id=289 data-nosnippet>289</a><span class="doccomment">/// Saves this device's name and number. `false` if it couldn't be written.
 <a href=#290 id=290 data-nosnippet>290</a></span><span class="kw">pub fn </span>save_setup(path: <span class="kw-2">&amp;</span>Path, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], setup: <span class="kw-2">&amp;</span>TillSetup) -&gt; bool {
-<a href=#291 id=291 data-nosnippet>291</a>    <span class="kw">let </span>number = u64::from(setup.lane().unwrap_or(<span class="number">0</span>));
+<a href=#291 id=291 data-nosnippet>291</a>    <span class="kw">let </span>number = u128::from(setup.lane().unwrap_or(<span class="number">0</span>));
 <a href=#292 id=292 data-nosnippet>292</a>    append(
 <a href=#293 id=293 data-nosnippet>293</a>        path,
 <a href=#294 id=294 data-nosnippet>294</a>        seed,
@@ -348,26 +348,27 @@
 <a href=#348 id=348 data-nosnippet>348</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>demo_tills(me: Address, mode: ActiveNetworkMode) -&gt; TillsView {
 <a href=#349 id=349 data-nosnippet>349</a>    <span class="comment">// A time on Thu 3 Dec 2026, UTC.
 <a href=#350 id=350 data-nosnippet>350</a>    </span><span class="kw">const </span>DAY: u64 = <span class="number">1_796_256_000</span>;
-<a href=#351 id=351 data-nosnippet>351</a>    <span class="kw">let </span>paid = |at: u64, bits: u64, label: <span class="kw-2">&amp;</span>str, refunded: u64| PaidIn {
-<a href=#352 id=352 data-nosnippet>352</a>        at_unix: DAY + at,
-<a href=#353 id=353 data-nosnippet>353</a>        amount: Amount::from_bits(bits),
-<a href=#354 id=354 data-nosnippet>354</a>        label: label.into(),
-<a href=#355 id=355 data-nosnippet>355</a>        refunded: Amount::from_bits(refunded),
-<a href=#356 id=356 data-nosnippet>356</a>    };
-<a href=#357 id=357 data-nosnippet>357</a>    TillsView {
-<a href=#358 id=358 data-nosnippet>358</a>        loaded_for: <span class="prelude-val">Some</span>((me, mode)),
-<a href=#359 id=359 data-nosnippet>359</a>        setup: TillSetup {
-<a href=#360 id=360 data-nosnippet>360</a>            name: String::from(<span class="string">"Front counter"</span>),
-<a href=#361 id=361 data-nosnippet>361</a>            number: <span class="prelude-val">Some</span>(<span class="number">2</span>),
-<a href=#362 id=362 data-nosnippet>362</a>        },
-<a href=#363 id=363 data-nosnippet>363</a>        paid_in: <span class="macro">vec!</span>[
-<a href=#364 id=364 data-nosnippet>364</a>            paid(<span class="number">14 </span>* <span class="number">3_600 </span>+ <span class="number">12 </span>* <span class="number">60</span>, <span class="number">4_950_000</span>, <span class="string">"Front counter"</span>, <span class="number">0</span>),
-<a href=#365 id=365 data-nosnippet>365</a>            paid(<span class="number">13 </span>* <span class="number">3_600 </span>+ <span class="number">40 </span>* <span class="number">60</span>, <span class="number">18_000_000</span>, <span class="string">"Order 17"</span>, <span class="number">6_000_000</span>),
-<a href=#366 id=366 data-nosnippet>366</a>            paid(<span class="number">11 </span>* <span class="number">3_600 </span>+ <span class="number">5 </span>* <span class="number">60</span>, <span class="number">2_500_000</span>, <span class="string">""</span>, <span class="number">0</span>),
-<a href=#367 id=367 data-nosnippet>367</a>        ],
-<a href=#368 id=368 data-nosnippet>368</a>    }
-<a href=#369 id=369 data-nosnippet>369</a>}
-<a href=#370 id=370 data-nosnippet>370</a>
-<a href=#371 id=371 data-nosnippet>371</a><span class="attr">#[cfg(test)]
-<a href=#372 id=372 data-nosnippet>372</a></span><span class="kw">mod </span>tests;
+<a href=#351 id=351 data-nosnippet>351</a>    <span class="kw">let </span>m = xcr_primitives::BITS_PER_CREDIT / <span class="number">1_000_000</span>;
+<a href=#352 id=352 data-nosnippet>352</a>    <span class="kw">let </span>paid = |at: u64, micros: u128, label: <span class="kw-2">&amp;</span>str, refunded: u128| PaidIn {
+<a href=#353 id=353 data-nosnippet>353</a>        at_unix: DAY + at,
+<a href=#354 id=354 data-nosnippet>354</a>        amount: Amount::from_bits(micros * m),
+<a href=#355 id=355 data-nosnippet>355</a>        label: label.into(),
+<a href=#356 id=356 data-nosnippet>356</a>        refunded: Amount::from_bits(refunded * m),
+<a href=#357 id=357 data-nosnippet>357</a>    };
+<a href=#358 id=358 data-nosnippet>358</a>    TillsView {
+<a href=#359 id=359 data-nosnippet>359</a>        loaded_for: <span class="prelude-val">Some</span>((me, mode)),
+<a href=#360 id=360 data-nosnippet>360</a>        setup: TillSetup {
+<a href=#361 id=361 data-nosnippet>361</a>            name: String::from(<span class="string">"Front counter"</span>),
+<a href=#362 id=362 data-nosnippet>362</a>            number: <span class="prelude-val">Some</span>(<span class="number">2</span>),
+<a href=#363 id=363 data-nosnippet>363</a>        },
+<a href=#364 id=364 data-nosnippet>364</a>        paid_in: <span class="macro">vec!</span>[
+<a href=#365 id=365 data-nosnippet>365</a>            paid(<span class="number">14 </span>* <span class="number">3_600 </span>+ <span class="number">12 </span>* <span class="number">60</span>, <span class="number">4_950_000</span>, <span class="string">"Front counter"</span>, <span class="number">0</span>),
+<a href=#366 id=366 data-nosnippet>366</a>            paid(<span class="number">13 </span>* <span class="number">3_600 </span>+ <span class="number">40 </span>* <span class="number">60</span>, <span class="number">18_000_000</span>, <span class="string">"Order 17"</span>, <span class="number">6_000_000</span>),
+<a href=#367 id=367 data-nosnippet>367</a>            paid(<span class="number">11 </span>* <span class="number">3_600 </span>+ <span class="number">5 </span>* <span class="number">60</span>, <span class="number">2_500_000</span>, <span class="string">""</span>, <span class="number">0</span>),
+<a href=#368 id=368 data-nosnippet>368</a>        ],
+<a href=#369 id=369 data-nosnippet>369</a>    }
+<a href=#370 id=370 data-nosnippet>370</a>}
+<a href=#371 id=371 data-nosnippet>371</a>
+<a href=#372 id=372 data-nosnippet>372</a><span class="attr">#[cfg(test)]
+<a href=#373 id=373 data-nosnippet>373</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

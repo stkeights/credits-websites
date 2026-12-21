@@ -155,150 +155,139 @@
 <a href=#155 id=155 data-nosnippet>155</a>    words.join(<span class="string">" "</span>)
 <a href=#156 id=156 data-nosnippet>156</a>}
 <a href=#157 id=157 data-nosnippet>157</a>
-<a href=#158 id=158 data-nosnippet>158</a><span class="doccomment">/// Alias for [`encode_mnemonic_24`].
-<a href=#159 id=159 data-nosnippet>159</a></span><span class="kw">pub fn </span>encode_seed_words(seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; String {
-<a href=#160 id=160 data-nosnippet>160</a>    encode_mnemonic_24(seed)
-<a href=#161 id=161 data-nosnippet>161</a>}
-<a href=#162 id=162 data-nosnippet>162</a>
-<a href=#163 id=163 data-nosnippet>163</a><span class="doccomment">/// Formats a numbered 4x6 printable recovery card for terminal or paper backup.
-<a href=#164 id=164 data-nosnippet>164</a></span><span class="kw">pub fn </span>format_backup_card_24(seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; String {
-<a href=#165 id=165 data-nosnippet>165</a>    <span class="kw">let </span>phrase = encode_mnemonic_24(seed);
-<a href=#166 id=166 data-nosnippet>166</a>    <span class="kw">let </span>list: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = phrase.split_whitespace().collect();
-<a href=#167 id=167 data-nosnippet>167</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = String::new();
-<a href=#168 id=168 data-nosnippet>168</a>    <span class="kw">for </span>row <span class="kw">in </span><span class="number">0</span>..<span class="number">6 </span>{
-<a href=#169 id=169 data-nosnippet>169</a>        <span class="kw">let </span><span class="kw-2">mut </span>line = String::new();
-<a href=#170 id=170 data-nosnippet>170</a>        <span class="kw">for </span>col <span class="kw">in </span><span class="number">0</span>..<span class="number">4 </span>{
-<a href=#171 id=171 data-nosnippet>171</a>            <span class="kw">let </span>idx = row + col * <span class="number">6</span>;
-<a href=#172 id=172 data-nosnippet>172</a>            line.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{:&gt;2}. {:&lt;12}"</span>, idx + <span class="number">1</span>, list[idx]));
-<a href=#173 id=173 data-nosnippet>173</a>        }
-<a href=#174 id=174 data-nosnippet>174</a>        out.push_str(line.trim_end());
-<a href=#175 id=175 data-nosnippet>175</a>        out.push(<span class="string">'\n'</span>);
-<a href=#176 id=176 data-nosnippet>176</a>    }
-<a href=#177 id=177 data-nosnippet>177</a>    out
-<a href=#178 id=178 data-nosnippet>178</a>}
-<a href=#179 id=179 data-nosnippet>179</a>
-<a href=#180 id=180 data-nosnippet>180</a><span class="doccomment">/// Decodes and verifies a 24-word recovery phrase back into the exact 32-byte master seed.
-<a href=#181 id=181 data-nosnippet>181</a></span><span class="kw">pub fn </span>decode_mnemonic_24(phrase: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;[u8; <span class="number">32</span>], MnemonicError&gt; {
-<a href=#182 id=182 data-nosnippet>182</a>    <span class="kw">let </span>tokens: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = phrase
-<a href=#183 id=183 data-nosnippet>183</a>        .split(|c: char| c.is_whitespace() || c == <span class="string">','</span>)
-<a href=#184 id=184 data-nosnippet>184</a>        .filter(|t| !t.is_empty())
-<a href=#185 id=185 data-nosnippet>185</a>        .collect();
-<a href=#186 id=186 data-nosnippet>186</a>    <span class="kw">if </span>tokens.len() != MNEMONIC_WORD_COUNT {
-<a href=#187 id=187 data-nosnippet>187</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(MnemonicError::WrongWordCount {
-<a href=#188 id=188 data-nosnippet>188</a>            expected: MNEMONIC_WORD_COUNT,
-<a href=#189 id=189 data-nosnippet>189</a>            actual: tokens.len(),
-<a href=#190 id=190 data-nosnippet>190</a>        });
-<a href=#191 id=191 data-nosnippet>191</a>    }
-<a href=#192 id=192 data-nosnippet>192</a>
-<a href=#193 id=193 data-nosnippet>193</a>    <span class="kw">let </span><span class="kw-2">mut </span>bytes33 = [<span class="number">0u8</span>; <span class="number">33</span>];
-<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">for </span>(w_idx, <span class="kw-2">&amp;</span>tok) <span class="kw">in </span>tokens.iter().enumerate() {
-<a href=#195 id=195 data-nosnippet>195</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(val) = lookup_word(tok) <span class="kw">else </span>{
-<a href=#196 id=196 data-nosnippet>196</a>            zeroize_bytes(<span class="kw-2">&amp;mut </span>bytes33);
-<a href=#197 id=197 data-nosnippet>197</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(MnemonicError::UnknownWord {
-<a href=#198 id=198 data-nosnippet>198</a>                index: w_idx,
-<a href=#199 id=199 data-nosnippet>199</a>                word: tok.to_owned(),
-<a href=#200 id=200 data-nosnippet>200</a>            });
-<a href=#201 id=201 data-nosnippet>201</a>        };
-<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw">let </span>bit_pos = w_idx * <span class="number">11</span>;
-<a href=#203 id=203 data-nosnippet>203</a>        <span class="kw">for </span>b <span class="kw">in </span><span class="number">0</span>..<span class="number">11usize </span>{
-<a href=#204 id=204 data-nosnippet>204</a>            <span class="kw">let </span>bit = ((val &gt;&gt; (<span class="number">10 </span>- b)) &amp; <span class="number">1</span>) <span class="kw">as </span>u8;
-<a href=#205 id=205 data-nosnippet>205</a>            <span class="kw">let </span>cur = bit_pos + b;
-<a href=#206 id=206 data-nosnippet>206</a>            bytes33[cur &gt;&gt; <span class="number">3</span>] |= bit &lt;&lt; (<span class="number">7 </span>- (cur &amp; <span class="number">7</span>));
-<a href=#207 id=207 data-nosnippet>207</a>        }
-<a href=#208 id=208 data-nosnippet>208</a>    }
+<a href=#158 id=158 data-nosnippet>158</a><span class="doccomment">/// Formats a numbered 4x6 printable recovery card for terminal or paper backup.
+<a href=#159 id=159 data-nosnippet>159</a></span><span class="kw">pub fn </span>format_backup_card_24(seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; String {
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">let </span>phrase = encode_mnemonic_24(seed);
+<a href=#161 id=161 data-nosnippet>161</a>    <span class="kw">let </span>list: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = phrase.split_whitespace().collect();
+<a href=#162 id=162 data-nosnippet>162</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = String::new();
+<a href=#163 id=163 data-nosnippet>163</a>    <span class="kw">for </span>row <span class="kw">in </span><span class="number">0</span>..<span class="number">6 </span>{
+<a href=#164 id=164 data-nosnippet>164</a>        <span class="kw">let </span><span class="kw-2">mut </span>line = String::new();
+<a href=#165 id=165 data-nosnippet>165</a>        <span class="kw">for </span>col <span class="kw">in </span><span class="number">0</span>..<span class="number">4 </span>{
+<a href=#166 id=166 data-nosnippet>166</a>            <span class="kw">let </span>idx = row + col * <span class="number">6</span>;
+<a href=#167 id=167 data-nosnippet>167</a>            line.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{:&gt;2}. {:&lt;12}"</span>, idx + <span class="number">1</span>, list[idx]));
+<a href=#168 id=168 data-nosnippet>168</a>        }
+<a href=#169 id=169 data-nosnippet>169</a>        out.push_str(line.trim_end());
+<a href=#170 id=170 data-nosnippet>170</a>        out.push(<span class="string">'\n'</span>);
+<a href=#171 id=171 data-nosnippet>171</a>    }
+<a href=#172 id=172 data-nosnippet>172</a>    out
+<a href=#173 id=173 data-nosnippet>173</a>}
+<a href=#174 id=174 data-nosnippet>174</a>
+<a href=#175 id=175 data-nosnippet>175</a><span class="doccomment">/// Decodes and verifies a 24-word recovery phrase back into the exact 32-byte master seed.
+<a href=#176 id=176 data-nosnippet>176</a></span><span class="kw">pub fn </span>decode_mnemonic_24(phrase: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;[u8; <span class="number">32</span>], MnemonicError&gt; {
+<a href=#177 id=177 data-nosnippet>177</a>    <span class="kw">let </span>tokens: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = phrase
+<a href=#178 id=178 data-nosnippet>178</a>        .split(|c: char| c.is_whitespace() || c == <span class="string">','</span>)
+<a href=#179 id=179 data-nosnippet>179</a>        .filter(|t| !t.is_empty())
+<a href=#180 id=180 data-nosnippet>180</a>        .collect();
+<a href=#181 id=181 data-nosnippet>181</a>    <span class="kw">if </span>tokens.len() != MNEMONIC_WORD_COUNT {
+<a href=#182 id=182 data-nosnippet>182</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(MnemonicError::WrongWordCount {
+<a href=#183 id=183 data-nosnippet>183</a>            expected: MNEMONIC_WORD_COUNT,
+<a href=#184 id=184 data-nosnippet>184</a>            actual: tokens.len(),
+<a href=#185 id=185 data-nosnippet>185</a>        });
+<a href=#186 id=186 data-nosnippet>186</a>    }
+<a href=#187 id=187 data-nosnippet>187</a>
+<a href=#188 id=188 data-nosnippet>188</a>    <span class="kw">let </span><span class="kw-2">mut </span>bytes33 = [<span class="number">0u8</span>; <span class="number">33</span>];
+<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">for </span>(w_idx, <span class="kw-2">&amp;</span>tok) <span class="kw">in </span>tokens.iter().enumerate() {
+<a href=#190 id=190 data-nosnippet>190</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(val) = lookup_word(tok) <span class="kw">else </span>{
+<a href=#191 id=191 data-nosnippet>191</a>            zeroize_bytes(<span class="kw-2">&amp;mut </span>bytes33);
+<a href=#192 id=192 data-nosnippet>192</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(MnemonicError::UnknownWord {
+<a href=#193 id=193 data-nosnippet>193</a>                index: w_idx,
+<a href=#194 id=194 data-nosnippet>194</a>                word: tok.to_owned(),
+<a href=#195 id=195 data-nosnippet>195</a>            });
+<a href=#196 id=196 data-nosnippet>196</a>        };
+<a href=#197 id=197 data-nosnippet>197</a>        <span class="kw">let </span>bit_pos = w_idx * <span class="number">11</span>;
+<a href=#198 id=198 data-nosnippet>198</a>        <span class="kw">for </span>b <span class="kw">in </span><span class="number">0</span>..<span class="number">11usize </span>{
+<a href=#199 id=199 data-nosnippet>199</a>            <span class="kw">let </span>bit = ((val &gt;&gt; (<span class="number">10 </span>- b)) &amp; <span class="number">1</span>) <span class="kw">as </span>u8;
+<a href=#200 id=200 data-nosnippet>200</a>            <span class="kw">let </span>cur = bit_pos + b;
+<a href=#201 id=201 data-nosnippet>201</a>            bytes33[cur &gt;&gt; <span class="number">3</span>] |= bit &lt;&lt; (<span class="number">7 </span>- (cur &amp; <span class="number">7</span>));
+<a href=#202 id=202 data-nosnippet>202</a>        }
+<a href=#203 id=203 data-nosnippet>203</a>    }
+<a href=#204 id=204 data-nosnippet>204</a>
+<a href=#205 id=205 data-nosnippet>205</a>    <span class="kw">let </span><span class="kw-2">mut </span>seed = [<span class="number">0u8</span>; <span class="number">32</span>];
+<a href=#206 id=206 data-nosnippet>206</a>    seed.copy_from_slice(<span class="kw-2">&amp;</span>bytes33[..<span class="number">32</span>]);
+<a href=#207 id=207 data-nosnippet>207</a>    <span class="kw">let </span>actual_checksum = bytes33[<span class="number">32</span>];
+<a href=#208 id=208 data-nosnippet>208</a>    zeroize_bytes(<span class="kw-2">&amp;mut </span>bytes33);
 <a href=#209 id=209 data-nosnippet>209</a>
-<a href=#210 id=210 data-nosnippet>210</a>    <span class="kw">let </span><span class="kw-2">mut </span>seed = [<span class="number">0u8</span>; <span class="number">32</span>];
-<a href=#211 id=211 data-nosnippet>211</a>    seed.copy_from_slice(<span class="kw-2">&amp;</span>bytes33[..<span class="number">32</span>]);
-<a href=#212 id=212 data-nosnippet>212</a>    <span class="kw">let </span>actual_checksum = bytes33[<span class="number">32</span>];
-<a href=#213 id=213 data-nosnippet>213</a>    zeroize_bytes(<span class="kw-2">&amp;mut </span>bytes33);
-<a href=#214 id=214 data-nosnippet>214</a>
-<a href=#215 id=215 data-nosnippet>215</a>    <span class="kw">let </span>expected_checksum = sha256(<span class="kw-2">&amp;</span>seed)[<span class="number">0</span>];
-<a href=#216 id=216 data-nosnippet>216</a>    <span class="kw">if </span>actual_checksum != expected_checksum {
-<a href=#217 id=217 data-nosnippet>217</a>        zeroize_bytes(<span class="kw-2">&amp;mut </span>seed);
-<a href=#218 id=218 data-nosnippet>218</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(MnemonicError::ChecksumMismatch);
-<a href=#219 id=219 data-nosnippet>219</a>    }
-<a href=#220 id=220 data-nosnippet>220</a>    <span class="prelude-val">Ok</span>(seed)
-<a href=#221 id=221 data-nosnippet>221</a>}
+<a href=#210 id=210 data-nosnippet>210</a>    <span class="kw">let </span>expected_checksum = sha256(<span class="kw-2">&amp;</span>seed)[<span class="number">0</span>];
+<a href=#211 id=211 data-nosnippet>211</a>    <span class="kw">if </span>actual_checksum != expected_checksum {
+<a href=#212 id=212 data-nosnippet>212</a>        zeroize_bytes(<span class="kw-2">&amp;mut </span>seed);
+<a href=#213 id=213 data-nosnippet>213</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(MnemonicError::ChecksumMismatch);
+<a href=#214 id=214 data-nosnippet>214</a>    }
+<a href=#215 id=215 data-nosnippet>215</a>    <span class="prelude-val">Ok</span>(seed)
+<a href=#216 id=216 data-nosnippet>216</a>}
+<a href=#217 id=217 data-nosnippet>217</a>
+<a href=#218 id=218 data-nosnippet>218</a><span class="attr">#[cfg(test)]
+<a href=#219 id=219 data-nosnippet>219</a></span><span class="kw">mod </span>tests {
+<a href=#220 id=220 data-nosnippet>220</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#221 id=221 data-nosnippet>221</a>    <span class="kw">use </span>alloc::collections::BTreeSet;
 <a href=#222 id=222 data-nosnippet>222</a>
-<a href=#223 id=223 data-nosnippet>223</a><span class="doccomment">/// Alias for [`decode_mnemonic_24`].
-<a href=#224 id=224 data-nosnippet>224</a></span><span class="kw">pub fn </span>decode_seed_words(phrase: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;[u8; <span class="number">32</span>], MnemonicError&gt; {
-<a href=#225 id=225 data-nosnippet>225</a>    decode_mnemonic_24(phrase)
-<a href=#226 id=226 data-nosnippet>226</a>}
-<a href=#227 id=227 data-nosnippet>227</a>
-<a href=#228 id=228 data-nosnippet>228</a><span class="attr">#[cfg(test)]
-<a href=#229 id=229 data-nosnippet>229</a></span><span class="kw">mod </span>tests {
-<a href=#230 id=230 data-nosnippet>230</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#231 id=231 data-nosnippet>231</a>    <span class="kw">use </span>alloc::collections::BTreeSet;
-<a href=#232 id=232 data-nosnippet>232</a>
-<a href=#233 id=233 data-nosnippet>233</a>    <span class="attr">#[test]
-<a href=#234 id=234 data-nosnippet>234</a>    </span><span class="kw">fn </span>all_2048_words_are_strictly_unique_and_bijective() {
-<a href=#235 id=235 data-nosnippet>235</a>        <span class="kw">let </span><span class="kw-2">mut </span>set = BTreeSet::new();
-<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">for </span>idx <span class="kw">in </span><span class="number">0</span>..<span class="number">2048u16 </span>{
-<a href=#237 id=237 data-nosnippet>237</a>            <span class="kw">let </span>w = word_at(idx);
-<a href=#238 id=238 data-nosnippet>238</a>            <span class="macro">assert!</span>(set.insert(w.clone()), <span class="string">"collision on word '{w}'"</span>);
-<a href=#239 id=239 data-nosnippet>239</a>            <span class="macro">assert_eq!</span>(lookup_word(<span class="kw-2">&amp;</span>w), <span class="prelude-val">Some</span>(idx), <span class="string">"roundtrip failed for '{w}'"</span>);
-<a href=#240 id=240 data-nosnippet>240</a>            <span class="macro">assert!</span>(is_valid_word(<span class="kw-2">&amp;</span>w.to_ascii_uppercase()));
-<a href=#241 id=241 data-nosnippet>241</a>        }
-<a href=#242 id=242 data-nosnippet>242</a>        <span class="macro">assert_eq!</span>(set.len(), MNEMONIC_WORDLIST_SIZE);
-<a href=#243 id=243 data-nosnippet>243</a>        <span class="macro">assert!</span>(!is_valid_word(<span class="string">"notaword"</span>));
-<a href=#244 id=244 data-nosnippet>244</a>        <span class="macro">assert!</span>(!is_valid_word(<span class="string">""</span>));
-<a href=#245 id=245 data-nosnippet>245</a>    }
-<a href=#246 id=246 data-nosnippet>246</a>
-<a href=#247 id=247 data-nosnippet>247</a>    <span class="attr">#[test]
-<a href=#248 id=248 data-nosnippet>248</a>    </span><span class="kw">fn </span>mnemonic_24_roundtrip_and_checksum_tamper_rejection() {
-<a href=#249 id=249 data-nosnippet>249</a>        <span class="kw">let </span>seed = [<span class="number">0x7Au8</span>; <span class="number">32</span>];
-<a href=#250 id=250 data-nosnippet>250</a>        <span class="kw">let </span>phrase = encode_seed_words(<span class="kw-2">&amp;</span>seed);
-<a href=#251 id=251 data-nosnippet>251</a>        <span class="macro">assert_eq!</span>(phrase, encode_mnemonic_24(<span class="kw-2">&amp;</span>seed));
-<a href=#252 id=252 data-nosnippet>252</a>        <span class="macro">assert_eq!</span>(phrase.split_whitespace().count(), <span class="number">24</span>);
-<a href=#253 id=253 data-nosnippet>253</a>        <span class="macro">assert_eq!</span>(decode_seed_words(<span class="kw-2">&amp;</span>phrase).unwrap(), seed);
-<a href=#254 id=254 data-nosnippet>254</a>        <span class="macro">assert_eq!</span>(
-<a href=#255 id=255 data-nosnippet>255</a>            decode_mnemonic_24(<span class="kw-2">&amp;</span>phrase.to_ascii_uppercase().replace(<span class="string">' '</span>, <span class="string">", "</span>)).unwrap(),
-<a href=#256 id=256 data-nosnippet>256</a>            seed
-<a href=#257 id=257 data-nosnippet>257</a>        );
-<a href=#258 id=258 data-nosnippet>258</a>
-<a href=#259 id=259 data-nosnippet>259</a>        <span class="comment">// Golden check for all-zero seed:
-<a href=#260 id=260 data-nosnippet>260</a>        </span><span class="kw">let </span>zero_phrase = encode_mnemonic_24(<span class="kw-2">&amp;</span>[<span class="number">0u8</span>; <span class="number">32</span>]);
-<a href=#261 id=261 data-nosnippet>261</a>        <span class="kw">let </span>zero_words: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = zero_phrase.split_whitespace().collect();
-<a href=#262 id=262 data-nosnippet>262</a>        <span class="macro">assert_eq!</span>(zero_words[<span class="number">0</span>], <span class="string">"amber"</span>);
-<a href=#263 id=263 data-nosnippet>263</a>        <span class="comment">// sha256([0; 32])[0] == 0x66 (102), so last 11 bits are 000_0110_0110 = 102 -&gt; root 3 ("apple"), suffix 6 ("bolt")
-<a href=#264 id=264 data-nosnippet>264</a>        </span><span class="macro">assert_eq!</span>(zero_words[<span class="number">23</span>], <span class="string">"applebolt"</span>);
-<a href=#265 id=265 data-nosnippet>265</a>        <span class="macro">assert_eq!</span>(decode_mnemonic_24(<span class="kw-2">&amp;</span>zero_phrase).unwrap(), [<span class="number">0u8</span>; <span class="number">32</span>]);
-<a href=#266 id=266 data-nosnippet>266</a>
-<a href=#267 id=267 data-nosnippet>267</a>        <span class="comment">// Swapping word 0 and word 1 triggers ChecksumMismatch:
-<a href=#268 id=268 data-nosnippet>268</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>words: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = phrase.split_whitespace().collect();
-<a href=#269 id=269 data-nosnippet>269</a>        words.swap(<span class="number">0</span>, <span class="number">1</span>);
-<a href=#270 id=270 data-nosnippet>270</a>        <span class="kw">let </span>tampered = words.join(<span class="string">" "</span>);
-<a href=#271 id=271 data-nosnippet>271</a>        <span class="macro">assert_eq!</span>(
-<a href=#272 id=272 data-nosnippet>272</a>            decode_mnemonic_24(<span class="kw-2">&amp;</span>tampered),
-<a href=#273 id=273 data-nosnippet>273</a>            <span class="prelude-val">Err</span>(MnemonicError::ChecksumMismatch)
-<a href=#274 id=274 data-nosnippet>274</a>        );
-<a href=#275 id=275 data-nosnippet>275</a>
-<a href=#276 id=276 data-nosnippet>276</a>        <span class="comment">// Wrong word count and unknown word errors:
-<a href=#277 id=277 data-nosnippet>277</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#278 id=278 data-nosnippet>278</a>            decode_mnemonic_24(<span class="string">"amber anchor"</span>),
-<a href=#279 id=279 data-nosnippet>279</a>            <span class="prelude-val">Err</span>(MnemonicError::WrongWordCount {
-<a href=#280 id=280 data-nosnippet>280</a>                expected: <span class="number">24</span>,
-<a href=#281 id=281 data-nosnippet>281</a>                actual: <span class="number">2
-<a href=#282 id=282 data-nosnippet>282</a>            </span>})
-<a href=#283 id=283 data-nosnippet>283</a>        );
-<a href=#284 id=284 data-nosnippet>284</a>        <span class="kw">let </span><span class="kw-2">mut </span>bad_words = zero_words;
-<a href=#285 id=285 data-nosnippet>285</a>        bad_words[<span class="number">5</span>] = <span class="string">"bogusword"</span>;
-<a href=#286 id=286 data-nosnippet>286</a>        <span class="macro">assert_eq!</span>(
-<a href=#287 id=287 data-nosnippet>287</a>            decode_mnemonic_24(<span class="kw-2">&amp;</span>bad_words.join(<span class="string">" "</span>)),
-<a href=#288 id=288 data-nosnippet>288</a>            <span class="prelude-val">Err</span>(MnemonicError::UnknownWord {
-<a href=#289 id=289 data-nosnippet>289</a>                index: <span class="number">5</span>,
-<a href=#290 id=290 data-nosnippet>290</a>                word: <span class="string">"bogusword"</span>.to_owned(),
-<a href=#291 id=291 data-nosnippet>291</a>            })
-<a href=#292 id=292 data-nosnippet>292</a>        );
-<a href=#293 id=293 data-nosnippet>293</a>    }
-<a href=#294 id=294 data-nosnippet>294</a>
-<a href=#295 id=295 data-nosnippet>295</a>    <span class="attr">#[test]
-<a href=#296 id=296 data-nosnippet>296</a>    </span><span class="kw">fn </span>backup_card_has_6_rows_and_all_24_numbered_words() {
-<a href=#297 id=297 data-nosnippet>297</a>        <span class="kw">let </span>seed = [<span class="number">0x42u8</span>; <span class="number">32</span>];
-<a href=#298 id=298 data-nosnippet>298</a>        <span class="kw">let </span>card = format_backup_card_24(<span class="kw-2">&amp;</span>seed);
-<a href=#299 id=299 data-nosnippet>299</a>        <span class="macro">assert_eq!</span>(card.lines().count(), <span class="number">6</span>);
-<a href=#300 id=300 data-nosnippet>300</a>        <span class="macro">assert!</span>(card.contains(<span class="string">" 1. "</span>));
-<a href=#301 id=301 data-nosnippet>301</a>        <span class="macro">assert!</span>(card.contains(<span class="string">"24. "</span>));
-<a href=#302 id=302 data-nosnippet>302</a>    }
-<a href=#303 id=303 data-nosnippet>303</a>}
+<a href=#223 id=223 data-nosnippet>223</a>    <span class="attr">#[test]
+<a href=#224 id=224 data-nosnippet>224</a>    </span><span class="kw">fn </span>all_2048_words_are_strictly_unique_and_bijective() {
+<a href=#225 id=225 data-nosnippet>225</a>        <span class="kw">let </span><span class="kw-2">mut </span>set = BTreeSet::new();
+<a href=#226 id=226 data-nosnippet>226</a>        <span class="kw">for </span>idx <span class="kw">in </span><span class="number">0</span>..<span class="number">2048u16 </span>{
+<a href=#227 id=227 data-nosnippet>227</a>            <span class="kw">let </span>w = word_at(idx);
+<a href=#228 id=228 data-nosnippet>228</a>            <span class="macro">assert!</span>(set.insert(w.clone()), <span class="string">"collision on word '{w}'"</span>);
+<a href=#229 id=229 data-nosnippet>229</a>            <span class="macro">assert_eq!</span>(lookup_word(<span class="kw-2">&amp;</span>w), <span class="prelude-val">Some</span>(idx), <span class="string">"roundtrip failed for '{w}'"</span>);
+<a href=#230 id=230 data-nosnippet>230</a>            <span class="macro">assert!</span>(is_valid_word(<span class="kw-2">&amp;</span>w.to_ascii_uppercase()));
+<a href=#231 id=231 data-nosnippet>231</a>        }
+<a href=#232 id=232 data-nosnippet>232</a>        <span class="macro">assert_eq!</span>(set.len(), MNEMONIC_WORDLIST_SIZE);
+<a href=#233 id=233 data-nosnippet>233</a>        <span class="macro">assert!</span>(!is_valid_word(<span class="string">"notaword"</span>));
+<a href=#234 id=234 data-nosnippet>234</a>        <span class="macro">assert!</span>(!is_valid_word(<span class="string">""</span>));
+<a href=#235 id=235 data-nosnippet>235</a>    }
+<a href=#236 id=236 data-nosnippet>236</a>
+<a href=#237 id=237 data-nosnippet>237</a>    <span class="attr">#[test]
+<a href=#238 id=238 data-nosnippet>238</a>    </span><span class="kw">fn </span>mnemonic_24_roundtrip_and_checksum_tamper_rejection() {
+<a href=#239 id=239 data-nosnippet>239</a>        <span class="kw">let </span>seed = [<span class="number">0x7Au8</span>; <span class="number">32</span>];
+<a href=#240 id=240 data-nosnippet>240</a>        <span class="kw">let </span>phrase = encode_mnemonic_24(<span class="kw-2">&amp;</span>seed);
+<a href=#241 id=241 data-nosnippet>241</a>        <span class="macro">assert_eq!</span>(phrase.split_whitespace().count(), <span class="number">24</span>);
+<a href=#242 id=242 data-nosnippet>242</a>        <span class="macro">assert_eq!</span>(decode_mnemonic_24(<span class="kw-2">&amp;</span>phrase).unwrap(), seed);
+<a href=#243 id=243 data-nosnippet>243</a>        <span class="macro">assert_eq!</span>(
+<a href=#244 id=244 data-nosnippet>244</a>            decode_mnemonic_24(<span class="kw-2">&amp;</span>phrase.to_ascii_uppercase().replace(<span class="string">' '</span>, <span class="string">", "</span>)).unwrap(),
+<a href=#245 id=245 data-nosnippet>245</a>            seed
+<a href=#246 id=246 data-nosnippet>246</a>        );
+<a href=#247 id=247 data-nosnippet>247</a>
+<a href=#248 id=248 data-nosnippet>248</a>        <span class="comment">// Golden check for all-zero seed:
+<a href=#249 id=249 data-nosnippet>249</a>        </span><span class="kw">let </span>zero_phrase = encode_mnemonic_24(<span class="kw-2">&amp;</span>[<span class="number">0u8</span>; <span class="number">32</span>]);
+<a href=#250 id=250 data-nosnippet>250</a>        <span class="kw">let </span>zero_words: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = zero_phrase.split_whitespace().collect();
+<a href=#251 id=251 data-nosnippet>251</a>        <span class="macro">assert_eq!</span>(zero_words[<span class="number">0</span>], <span class="string">"amber"</span>);
+<a href=#252 id=252 data-nosnippet>252</a>        <span class="comment">// sha256([0; 32])[0] == 0x66 (102), so last 11 bits are 000_0110_0110 = 102 -&gt; root 3 ("apple"), suffix 6 ("bolt")
+<a href=#253 id=253 data-nosnippet>253</a>        </span><span class="macro">assert_eq!</span>(zero_words[<span class="number">23</span>], <span class="string">"applebolt"</span>);
+<a href=#254 id=254 data-nosnippet>254</a>        <span class="macro">assert_eq!</span>(decode_mnemonic_24(<span class="kw-2">&amp;</span>zero_phrase).unwrap(), [<span class="number">0u8</span>; <span class="number">32</span>]);
+<a href=#255 id=255 data-nosnippet>255</a>
+<a href=#256 id=256 data-nosnippet>256</a>        <span class="comment">// Swapping word 0 and word 1 triggers ChecksumMismatch:
+<a href=#257 id=257 data-nosnippet>257</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>words: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = phrase.split_whitespace().collect();
+<a href=#258 id=258 data-nosnippet>258</a>        words.swap(<span class="number">0</span>, <span class="number">1</span>);
+<a href=#259 id=259 data-nosnippet>259</a>        <span class="kw">let </span>tampered = words.join(<span class="string">" "</span>);
+<a href=#260 id=260 data-nosnippet>260</a>        <span class="macro">assert_eq!</span>(
+<a href=#261 id=261 data-nosnippet>261</a>            decode_mnemonic_24(<span class="kw-2">&amp;</span>tampered),
+<a href=#262 id=262 data-nosnippet>262</a>            <span class="prelude-val">Err</span>(MnemonicError::ChecksumMismatch)
+<a href=#263 id=263 data-nosnippet>263</a>        );
+<a href=#264 id=264 data-nosnippet>264</a>
+<a href=#265 id=265 data-nosnippet>265</a>        <span class="comment">// Wrong word count and unknown word errors:
+<a href=#266 id=266 data-nosnippet>266</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#267 id=267 data-nosnippet>267</a>            decode_mnemonic_24(<span class="string">"amber anchor"</span>),
+<a href=#268 id=268 data-nosnippet>268</a>            <span class="prelude-val">Err</span>(MnemonicError::WrongWordCount {
+<a href=#269 id=269 data-nosnippet>269</a>                expected: <span class="number">24</span>,
+<a href=#270 id=270 data-nosnippet>270</a>                actual: <span class="number">2
+<a href=#271 id=271 data-nosnippet>271</a>            </span>})
+<a href=#272 id=272 data-nosnippet>272</a>        );
+<a href=#273 id=273 data-nosnippet>273</a>        <span class="kw">let </span><span class="kw-2">mut </span>bad_words = zero_words;
+<a href=#274 id=274 data-nosnippet>274</a>        bad_words[<span class="number">5</span>] = <span class="string">"bogusword"</span>;
+<a href=#275 id=275 data-nosnippet>275</a>        <span class="macro">assert_eq!</span>(
+<a href=#276 id=276 data-nosnippet>276</a>            decode_mnemonic_24(<span class="kw-2">&amp;</span>bad_words.join(<span class="string">" "</span>)),
+<a href=#277 id=277 data-nosnippet>277</a>            <span class="prelude-val">Err</span>(MnemonicError::UnknownWord {
+<a href=#278 id=278 data-nosnippet>278</a>                index: <span class="number">5</span>,
+<a href=#279 id=279 data-nosnippet>279</a>                word: <span class="string">"bogusword"</span>.to_owned(),
+<a href=#280 id=280 data-nosnippet>280</a>            })
+<a href=#281 id=281 data-nosnippet>281</a>        );
+<a href=#282 id=282 data-nosnippet>282</a>    }
+<a href=#283 id=283 data-nosnippet>283</a>
+<a href=#284 id=284 data-nosnippet>284</a>    <span class="attr">#[test]
+<a href=#285 id=285 data-nosnippet>285</a>    </span><span class="kw">fn </span>backup_card_has_6_rows_and_all_24_numbered_words() {
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">let </span>seed = [<span class="number">0x42u8</span>; <span class="number">32</span>];
+<a href=#287 id=287 data-nosnippet>287</a>        <span class="kw">let </span>card = format_backup_card_24(<span class="kw-2">&amp;</span>seed);
+<a href=#288 id=288 data-nosnippet>288</a>        <span class="macro">assert_eq!</span>(card.lines().count(), <span class="number">6</span>);
+<a href=#289 id=289 data-nosnippet>289</a>        <span class="macro">assert!</span>(card.contains(<span class="string">" 1. "</span>));
+<a href=#290 id=290 data-nosnippet>290</a>        <span class="macro">assert!</span>(card.contains(<span class="string">"24. "</span>));
+<a href=#291 id=291 data-nosnippet>291</a>    }
+<a href=#292 id=292 data-nosnippet>292</a>}
 </code></pre></div></section></main></body></html>

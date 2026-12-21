@@ -165,7 +165,7 @@
 <a href=#165 id=165 data-nosnippet>165</a>        <span class="kw">let </span>snap = read_state(state);
 <a href=#166 id=166 data-nosnippet>166</a>        <span class="kw">if </span>!is_sell_asset {
 <a href=#167 id=167 data-nosnippet>167</a>            <span class="kw">let </span>need = Amount::from_bits(
-<a href=#168 id=168 data-nosnippet>168</a>                units
+<a href=#168 id=168 data-nosnippet>168</a>                u128::from(units)
 <a href=#169 id=169 data-nosnippet>169</a>                    .saturating_mul(price_bits_per_unit)
 <a href=#170 id=170 data-nosnippet>170</a>                    .saturating_add(MIN_BASE_FEE_BITS),
 <a href=#171 id=171 data-nosnippet>171</a>            );
@@ -332,13 +332,13 @@
 <a href=#332 id=332 data-nosnippet>332</a>                <span class="kw">let </span>done = <span class="kw">if </span>is_remove {
 <a href=#333 id=333 data-nosnippet>333</a>                    <span class="macro">format!</span>(
 <a href=#334 id=334 data-nosnippet>334</a>                        <span class="string">"Took {} pool shares out of the {ticker} pool. Your part of both sides is back in your wallet."</span>,
-<a href=#335 id=335 data-nosnippet>335</a>                        xcr_primitives::group_thousands(units_or_lp)
+<a href=#335 id=335 data-nosnippet>335</a>                        xcr_primitives::group_thousands(u128::from(units_or_lp))
 <a href=#336 id=336 data-nosnippet>336</a>                    )
 <a href=#337 id=337 data-nosnippet>337</a>                } <span class="kw">else </span>{
 <a href=#338 id=338 data-nosnippet>338</a>                    <span class="macro">format!</span>(
 <a href=#339 id=339 data-nosnippet>339</a>                        <span class="string">"Put {} and {} {ticker} into the {ticker} pool."</span>,
 <a href=#340 id=340 data-nosnippet>340</a>                        xcr_amt.format_display(),
-<a href=#341 id=341 data-nosnippet>341</a>                        xcr_primitives::group_thousands(units_or_lp)
+<a href=#341 id=341 data-nosnippet>341</a>                        xcr_primitives::group_thousands(u128::from(units_or_lp))
 <a href=#342 id=342 data-nosnippet>342</a>                    )
 <a href=#343 id=343 data-nosnippet>343</a>                };
 <a href=#344 id=344 data-nosnippet>344</a>                mutate_state(state, |st| set_toast(st, done, <span class="bool-val">true</span>));
@@ -402,7 +402,7 @@
 <a href=#402 id=402 data-nosnippet>402</a>                contract_id: minted_asset_id,
 <a href=#403 id=403 data-nosnippet>403</a>                ..
 <a href=#404 id=404 data-nosnippet>404</a>            }) =&gt; {
-<a href=#405 id=405 data-nosnippet>405</a>                <span class="kw">let </span>supply = xcr_primitives::group_thousands(total_supply);
+<a href=#405 id=405 data-nosnippet>405</a>                <span class="kw">let </span>supply = xcr_primitives::group_thousands(u128::from(total_supply));
 <a href=#406 id=406 data-nosnippet>406</a>                <span class="kw">let </span><span class="kw-2">mut </span>final_msg = <span class="macro">format!</span>(<span class="string">"Made {supply} {ticker}. They're all in your wallet."</span>);
 <a href=#407 id=407 data-nosnippet>407</a>                <span class="kw">let </span><span class="kw-2">mut </span>toast_ok = <span class="bool-val">true</span>;
 <a href=#408 id=408 data-nosnippet>408</a>                <span class="kw">if </span>!pool_xcr.is_zero() &amp;&amp; pool_units &gt; <span class="number">0 </span>&amp;&amp; pool_units &lt;= total_supply {
@@ -420,7 +420,7 @@
 <a href=#420 id=420 data-nosnippet>420</a>                            final_msg = <span class="macro">format!</span>(
 <a href=#421 id=421 data-nosnippet>421</a>                                <span class="string">"Made {supply} {ticker} and opened its pool with {} and {} {ticker}."</span>,
 <a href=#422 id=422 data-nosnippet>422</a>                                pool_xcr.format_display(),
-<a href=#423 id=423 data-nosnippet>423</a>                                xcr_primitives::group_thousands(pool_units)
+<a href=#423 id=423 data-nosnippet>423</a>                                xcr_primitives::group_thousands(u128::from(pool_units))
 <a href=#424 id=424 data-nosnippet>424</a>                            );
 <a href=#425 id=425 data-nosnippet>425</a>                        }
 <a href=#426 id=426 data-nosnippet>426</a>                        <span class="prelude-val">Ok</span>(NodeRpcResponse::ContractReceipt { message, .. })

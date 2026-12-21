@@ -4,5 +4,6 @@
 with deterministic tie-breaking (minimum order imbalance, then exact integer midpoint, then
 <code>order_id</code> ascending) and pro-rata fills at the marginal price level.</p>
 <p>Order-permutation invariant: any permutation of <code>orders</code> produces bit-for-bit identical output,
-eliminating intra-epoch front-running and sandwich MEV.</p>
+eliminating intra-epoch front-running and sandwich MEV. Enforces checked <code>u128</code> notional
+arithmetic across order admission, clearing, and per-fill settlement (<code>[H-07]</code>).</p>
 </div></details></section></div></main></body></html>

@@ -32,14 +32,14 @@
 <a href=#32 id=32 data-nosnippet>32</a>//                            :::::::::::                                                         //
 <a href=#33 id=33 data-nosnippet>33</a>// ============================================================================================== //
 <a href=#34 id=34 data-nosnippet>34</a>
-<a href=#35 id=35 data-nosnippet>35</a></span><span class="doccomment">//! **Metered cheques** (`xcr_sdk::metered_checks` has the rules).
+<a href=#35 id=35 data-nosnippet>35</a></span><span class="doccomment">//! **Metered cheques** (`xcr_contracts::metered_cheques` has the rules).
 <a href=#36 id=36 data-nosnippet>36</a>//!
 <a href=#37 id=37 data-nosnippet>37</a>//! A metered cheque lets its payee take money from the drawer's Account once, before the
 <a href=#38 id=38 data-nosnippet>38</a>//! cheque expires, up to the latest running total the cheque's meter key signed and never
 <a href=#39 id=39 data-nosnippet>39</a>//! above the cheque's ceiling. [`NodeRpcRequest::CashOrCancelMeteredCheck`] cashes one (the
 <a href=#40 id=40 data-nosnippet>40</a>//! payee signs) or cancels one (the drawer signs).
 <a href=#41 id=41 data-nosnippet>41</a>//!
-<a href=#42 id=42 data-nosnippet>42</a>//! It is the plain cheque's operation (`crate::checks`) with one more condition, and it keeps the plain cheque's
+<a href=#42 id=42 data-nosnippet>42</a>//! It is the plain cheque's operation (`crate::cheques`) with one more condition, and it keeps the plain cheque's
 <a href=#43 id=43 data-nosnippet>43</a>//! bookkeeping: the drawer pays the amount and the network's fee on top, a cancel costs the
 <a href=#44 id=44 data-nosnippet>44</a>//! drawer the network's minimum fee, and both are recorded with the same record (`WalRecord::SettleCheck`), which puts
 <a href=#45 id=45 data-nosnippet>45</a>//! the cheque's id among the spent ids so that it is cashed or cancelled once.
@@ -77,7 +77,7 @@
 <a href=#77 id=77 data-nosnippet>77</a><span class="kw">use </span>xcr_wire_protocol::rpc::{NodeRpcRequest, NodeRpcResponse};
 <a href=#78 id=78 data-nosnippet>78</a>
 <a href=#79 id=79 data-nosnippet>79</a><span class="kw">use </span><span class="kw">crate</span>::staged_ledger::{archive_stub_record, credit_account_or_archived};
-<a href=#80 id=80 data-nosnippet>80</a><span class="kw">use crate</span>::{Change, Ctx, Outcome, charge_split, debit_balance_checked, reject};
+<a href=#80 id=80 data-nosnippet>80</a><span class="kw">use crate</span>::{Change, Ctx, Outcome, charge_split, debit_balance_checked, reject, weight_min_fee};
 <a href=#81 id=81 data-nosnippet>81</a>
 <a href=#82 id=82 data-nosnippet>82</a><span class="doccomment">/// `CashOrCancelMeteredCheck`: the payee cashes the cheque up to the meter's signed reading,
 <a href=#83 id=83 data-nosnippet>83</a>/// or the drawer cancels it.
@@ -87,7 +87,7 @@
 <a href=#87 id=87 data-nosnippet>87</a>    state: <span class="kw-2">&amp;</span>LedgerState,
 <a href=#88 id=88 data-nosnippet>88</a>    ctx: <span class="kw-2">&amp;</span>Ctx,
 <a href=#89 id=89 data-nosnippet>89</a>) -&gt; Outcome {
-<a href=#90 id=90 data-nosnippet>90</a>    <span class="kw">let </span>min_fee = ctx.min_fee;
+<a href=#90 id=90 data-nosnippet>90</a>    <span class="kw">let </span>min_fee = weight_min_fee(req, ctx);
 <a href=#91 id=91 data-nosnippet>91</a>    <span class="kw">let </span>NodeRpcRequest::CashOrCancelMeteredCheck {
 <a href=#92 id=92 data-nosnippet>92</a>        is_cancel,
 <a href=#93 id=93 data-nosnippet>93</a>        check_bytes,

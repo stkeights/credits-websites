@@ -158,7 +158,7 @@
 <a href=#158 id=158 data-nosnippet>158</a>    <span class="kw">let </span>found = tab
 <a href=#159 id=159 data-nosnippet>159</a>        .entry(entry)
 <a href=#160 id=160 data-nosnippet>160</a>        .ok_or(<span class="string">"That entry isn't on this computer."</span>)<span class="question-mark">?</span>;
-<a href=#161 id=161 data-nosnippet>161</a>    <span class="kw">let </span>me = xcr_sdk::account_keypair(seed).address();
+<a href=#161 id=161 data-nosnippet>161</a>    <span class="kw">let </span>me = xcr_wallet::key_change::resolve_active_account_for_seed(seed).<span class="number">0</span>;
 <a href=#162 id=162 data-nosnippet>162</a>    <span class="kw">if </span>!found.missing_signers().is_ok_and(|m| m.contains(<span class="kw-2">&amp;</span>me)) {
 <a href=#163 id=163 data-nosnippet>163</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(String::from(<span class="string">"That entry isn't waiting for you."</span>));
 <a href=#164 id=164 data-nosnippet>164</a>    }

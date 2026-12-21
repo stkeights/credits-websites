@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["MIN_SHADOW_SEALS","SHADOW_SEALS","SHADOW_SILENCE"],"enum":["ShadowVerdict"],"fn":["network_from_name","required_shadow_seals","run_shadow_replay","shadow_checkpoint_line","shadow_replay_command"],"struct":["ShadowRun"]};
+window.SIDEBAR_ITEMS = {"constant":["MIN_SHADOW_SEALS","SHADOW_SEALS","SHADOW_SILENCE"],"enum":["ShadowVerdict"],"fn":["network_from_name","required_shadow_seals","run_shadow_replay","shadow_checkpoint_line","shadow_replay_command","verify_shadow_network_rules"],"struct":["ShadowRun"]};

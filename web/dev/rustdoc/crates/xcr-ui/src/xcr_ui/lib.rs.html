@@ -67,29 +67,32 @@
 <a href=#67 id=67 data-nosnippet>67</a><span class="kw">mod </span>typography;
 <a href=#68 id=68 data-nosnippet>68</a>
 <a href=#69 id=69 data-nosnippet>69</a><span class="kw">pub use </span>brand::{
-<a href=#70 id=70 data-nosnippet>70</a>    GRADIENT_DIM, MARK_INNER, MARK_OUTER, MARK_STRETCH, address_chunks, address_groups, gradient,
-<a href=#71 id=71 data-nosnippet>71</a>    gradient_circle, gradient_rounded, gradient_stops, lerp, logo, mark, paint_logo, paint_mark,
-<a href=#72 id=72 data-nosnippet>72</a>    qr, sanitize_display, token_color,
+<a href=#70 id=70 data-nosnippet>70</a>    GRADIENT_DIM, MARK_INNER, MARK_OUTER, MARK_STRETCH, QR_QUIET_MODULES, address_chunks,
+<a href=#71 id=71 data-nosnippet>71</a>    address_groups, gradient, gradient_circle, gradient_rounded, gradient_stops, lerp, logo, mark,
+<a href=#72 id=72 data-nosnippet>72</a>    paint_logo, paint_mark, qr, qr_with_mark, sanitize_display, token_color,
 <a href=#73 id=73 data-nosnippet>73</a>};
 <a href=#74 id=74 data-nosnippet>74</a><span class="kw">pub use </span>components::{
 <a href=#75 id=75 data-nosnippet>75</a>    ActivityKind, ActivityRow, AmountInput, AmountInputResponse, Avatar, BalanceCard,
-<a href=#76 id=76 data-nosnippet>76</a>    BalanceCardResponse, Banner, BannerResponse, Button, ButtonKind, Card, CardResponse, Change,
-<a href=#77 id=77 data-nosnippet>77</a>    EmptyState, ListRow, QuickAction, Review, SegmentedControl, StatTile, StatusChip, Step,
-<a href=#78 id=78 data-nosnippet>78</a>    Stepper, TextField, Theme, Toast, Trend, day_header, icon_button, link_button, review_content,
-<a href=#79 id=79 data-nosnippet>79</a>    section_header, sheet_handle, skeleton_block, skeleton_row, skeleton_text,
-<a href=#80 id=80 data-nosnippet>80</a>};
-<a href=#81 id=81 data-nosnippet>81</a><span class="kw">pub use </span>fonts::{font_definitions, install_fonts};
-<a href=#82 id=82 data-nosnippet>82</a><span class="kw">pub use </span>icons::{FAMILY_ICONS, FAMILY_ICONS_FILL, Icon, IconStyle};
-<a href=#83 id=83 data-nosnippet>83</a><span class="kw">pub use </span>notices::{BUNDLED_ASSETS, BundledAsset};
-<a href=#84 id=84 data-nosnippet>84</a><span class="kw">pub use </span>tokens::{
-<a href=#85 id=85 data-nosnippet>85</a>    ACCENT_CTA, BANNER_BLUE, BANNER_TEAL, BRAND_BLUE, BRAND_TEAL, Density, ON_ACCENT_CTA,
-<a href=#86 id=86 data-nosnippet>86</a>    ON_GRADIENT, Palette, Tone, motion, radius, space,
-<a href=#87 id=87 data-nosnippet>87</a>};
-<a href=#88 id=88 data-nosnippet>88</a><span class="kw">pub use </span>typography::{FAMILY_MEDIUM, FAMILY_SEMIBOLD, TextRole, Weight, mono};
-<a href=#89 id=89 data-nosnippet>89</a>
-<a href=#90 id=90 data-nosnippet>90</a><span class="doccomment">/// Pre-rendered 256x256 PNG Credits mark for window and taskbar icons (`xcr-desktop`).
-<a href=#91 id=91 data-nosnippet>91</a></span><span class="kw">pub const </span>APP_ICON_256_PNG: <span class="kw-2">&amp;</span>[u8] = <span class="macro">include_bytes!</span>(<span class="string">"../assets/credits-256.png"</span>);
+<a href=#76 id=76 data-nosnippet>76</a>    BalanceCardResponse, Banner, BannerResponse, BottomSheet, BottomSheetResponse, Button,
+<a href=#77 id=77 data-nosnippet>77</a>    ButtonKind, Card, CardResponse, Change, CopyButton, CopyButtonResponse, Divider, EmptyState,
+<a href=#78 id=78 data-nosnippet>78</a>    HoldButton, HoldButtonResponse, KeyValueRow, ListRow, Modal, ModalResponse, ProgressBar,
+<a href=#79 id=79 data-nosnippet>79</a>    QuickAction, Review, SegmentedControl, Spinner, StatTile, StatusChip, Step, Stepper, Switch,
+<a href=#80 id=80 data-nosnippet>80</a>    TextField, Theme, Toast, ToastHost, ToastMessage, Trend, day_header, divider, icon_button,
+<a href=#81 id=81 data-nosnippet>81</a>    link_button, review_content, row_divider, section_header, sheet_handle, skeleton_block,
+<a href=#82 id=82 data-nosnippet>82</a>    skeleton_row, skeleton_text,
+<a href=#83 id=83 data-nosnippet>83</a>};
+<a href=#84 id=84 data-nosnippet>84</a><span class="kw">pub use </span>fonts::{font_definitions, install_fonts};
+<a href=#85 id=85 data-nosnippet>85</a><span class="kw">pub use </span>icons::{FAMILY_ICONS, FAMILY_ICONS_FILL, Icon, IconStyle};
+<a href=#86 id=86 data-nosnippet>86</a><span class="kw">pub use </span>notices::{BUNDLED_ASSETS, BundledAsset};
+<a href=#87 id=87 data-nosnippet>87</a><span class="kw">pub use </span>tokens::{
+<a href=#88 id=88 data-nosnippet>88</a>    ACCENT_CTA, BANNER_BLUE, BANNER_TEAL, BRAND_BLUE, BRAND_TEAL, Density, ON_ACCENT_CTA,
+<a href=#89 id=89 data-nosnippet>89</a>    ON_GRADIENT, Palette, Tone, motion, radius, space,
+<a href=#90 id=90 data-nosnippet>90</a>};
+<a href=#91 id=91 data-nosnippet>91</a><span class="kw">pub use </span>typography::{FAMILY_MEDIUM, FAMILY_SEMIBOLD, TextRole, Weight, mono};
 <a href=#92 id=92 data-nosnippet>92</a>
-<a href=#93 id=93 data-nosnippet>93</a><span class="attr">#[cfg(test)]
-<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">mod </span>tests;
+<a href=#93 id=93 data-nosnippet>93</a><span class="doccomment">/// Pre-rendered 256x256 PNG Credits mark for window and taskbar icons (`xcr-desktop`).
+<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">pub const </span>APP_ICON_256_PNG: <span class="kw-2">&amp;</span>[u8] = <span class="macro">include_bytes!</span>(<span class="string">"../assets/credits-256.png"</span>);
+<a href=#95 id=95 data-nosnippet>95</a>
+<a href=#96 id=96 data-nosnippet>96</a><span class="attr">#[cfg(test)]
+<a href=#97 id=97 data-nosnippet>97</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

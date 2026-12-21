@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["execute_amm_pools_rpc_at","is_amm_pool_request"]};
+window.SIDEBAR_ITEMS = {"enum":["PoolCurve"],"fn":["execute_amm_pools_rpc_at","execute_pool_liquidity_with_curve","execute_swap_stableswap","is_amm_pool_request","stableswap_swap_digest"],"mod":["fee_market","oracle_feeds"]};

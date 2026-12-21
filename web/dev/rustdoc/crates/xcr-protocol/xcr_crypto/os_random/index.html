@@ -4,7 +4,7 @@
 <li><code>[SAFE-LOCAL]</code>: Local OS entropy wrapper used off-chain for keys, nonces, and blinding;
 safe to refine locally while preserving the no-weaker-fallback OS RNG security contract.</li>
 </ul>
-<p>Freeze-adjacent contract (SHOULD S-C7): every secret draw goes through <a href="../../xcr_csprng/index.html" title="mod xcr_csprng"><code>xcr_csprng</code></a>
+<p>Freeze-adjacent contract (SHOULD S-C7): every secret draw goes through [<code>xcr_csprng</code>]
 (<a href="../constant.OS_RNG_CONTRACT.html" title="constant xcr_crypto::OS_RNG_CONTRACT"><code>xcr_csprng::OS_RNG_CONTRACT</code></a>); there is no clock / PID / path / <code>getrandom</code>-crate fallback.</p>
 </div></details><h2 id="constants" class="section-header">Constants<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.OS_RNG_CONTRACT.html" title="constant xcr_crypto::os_random::OS_RNG_CONTRACT">OS_<wbr>RNG_<wbr>CONTRACT</a></dt><dd>Re-export of the freeze-adjacent contract string pinned in release / constitution probes.
 Freeze-adjacent OS RNG contract (SHOULD S-C7): secrets only from this crate; crypto wipe via

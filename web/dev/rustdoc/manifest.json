@@ -1,16 +1,16 @@
 {
-    "generated_at":  "2026-12-19T23:34:36Z",
+    "generated_at":  "2026-12-21T19:41:47Z",
     "rustc_version":  "rustc 1.100.0 (0ef1bc386 2026-11-09)",
     "total_repos":  10,
     "total_crates":  50,
-    "total_files":  19172,
-    "total_bytes":  256125833,
+    "total_files":  24299,
+    "total_bytes":  322670016,
     "repos":  [
                   {
                       "name":  "xcr-protocol",
                       "crate_count":  14,
-                      "file_count":  7552,
-                      "size_bytes":  99434788,
+                      "file_count":  9328,
+                      "size_bytes":  117696769,
                       "crates":  [
                                      {
                                          "name":  "xcr-primitives",
@@ -62,20 +62,6 @@
                                          "summary":  "Fair-launch Proof of Network Compute (PoNC) CPU VM and pool-free Epoch Share-DAG."
                                      },
                                      {
-                                         "name":  "xcr-contracts",
-                                         "version":  "0.5.7",
-                                         "ident":  "xcr_contracts",
-                                         "path":  "crates/xcr-protocol/xcr_contracts/index.html",
-                                         "summary":  "Layer-1 contract rules for Credits (XCR): types, signing digests and signature checks, with no access to the operating system."
-                                     },
-                                     {
-                                         "name":  "xcr-bulletproofs",
-                                         "version":  "0.5.7",
-                                         "ident":  "xcr_bulletproofs",
-                                         "path":  "crates/xcr-protocol/xcr_bulletproofs/index.html",
-                                         "summary":  "Pedersen commitments, Borromean and logarithmic Inner-Product Bulletproof range proofs, confidential transfer balance proofs, and ISO-20022 encrypted receipts."
-                                     },
-                                     {
                                          "name":  "xcr-stark",
                                          "version":  "0.5.7",
                                          "ident":  "xcr_stark",
@@ -88,6 +74,20 @@
                                          "ident":  "xcr_stark_circuits",
                                          "path":  "crates/xcr-protocol/xcr_stark_circuits/index.html",
                                          "summary":  "Application STARK circuits for Credits (XCR): quantum-safe shielded pool, association-set proofs of innocence, holder signals, and proof of reserves."
+                                     },
+                                     {
+                                         "name":  "xcr-contracts",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_contracts",
+                                         "path":  "crates/xcr-protocol/xcr_contracts/index.html",
+                                         "summary":  "Layer-1 contract rules for Credits (XCR): types, signing digests and signature checks, with no access to the operating system."
+                                     },
+                                     {
+                                         "name":  "xcr-bulletproofs",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_bulletproofs",
+                                         "path":  "crates/xcr-protocol/xcr_bulletproofs/index.html",
+                                         "summary":  "Pedersen commitments, Borromean and logarithmic Inner-Product Bulletproof range proofs, confidential transfer balance proofs, and ISO-20022 encrypted receipts."
                                      },
                                      {
                                          "name":  "xcr-epoch-kernel",
@@ -115,8 +115,8 @@
                   {
                       "name":  "xcr-core",
                       "crate_count":  18,
-                      "file_count":  7937,
-                      "size_bytes":  90823452,
+                      "file_count":  10703,
+                      "size_bytes":  129258659,
                       "crates":  [
                                      {
                                          "name":  "xcr-net-socket",
@@ -235,22 +235,22 @@
                                          "version":  "0.5.7",
                                          "ident":  "xcr_sim",
                                          "path":  "crates/xcr-core/xcr_sim/index.html",
-                                         "summary":  "Deterministic long-horizon simulations of the Credits (XCR) economic and permanent rules over 1,000 years and more (docs/TESTING.md §5)."
+                                         "summary":  "Deterministic long-horizon simulations of the Credits (XCR) economic and permanent rules over 1,000 years and more (docs/TESTING.md Ã‚Â§5)."
                                      },
                                      {
                                          "name":  "xcr-testnet",
                                          "version":  "0.5.7",
                                          "ident":  "xcr_testnet",
                                          "path":  "crates/xcr-core/xcr_testnet/index.html",
-                                         "summary":  "Network tests for Credits (XCR): a private network of real node processes on one machine, with a relay that adds latency, loss and partitions (docs/TESTING.md §3 and §4)."
+                                         "summary":  "Network tests for Credits (XCR): a private network of real node processes on one machine, with a relay that adds latency, loss and partitions (docs/TESTING.md Ã‚Â§3 and Ã‚Â§4)."
                                      }
                                  ]
                   },
                   {
                       "name":  "xcr-console",
                       "crate_count":  6,
-                      "file_count":  467,
-                      "size_bytes":  6448147,
+                      "file_count":  896,
+                      "size_bytes":  13042329,
                       "crates":  [
                                      {
                                          "name":  "xcr-console-sys",
@@ -264,7 +264,7 @@
                                          "version":  "0.5.7",
                                          "ident":  "xcr_console_render",
                                          "path":  "crates/xcr-console/xcr_console_render/index.html",
-                                         "summary":  "60-FPS double-buffered differential terminal renderer, website theme palette, and ∀ rain backdrop for Credits Console."
+                                         "summary":  "60-FPS double-buffered differential terminal renderer, website theme palette, and Ã¢Ë†â‚¬ rain backdrop for Credits Console."
                                      },
                                      {
                                          "name":  "xcr-console-node",
@@ -300,7 +300,7 @@
                       "name":  "xcr-keys",
                       "crate_count":  1,
                       "file_count":  66,
-                      "size_bytes":  2025291,
+                      "size_bytes":  2025433,
                       "crates":  [
                                      {
                                          "name":  "xcr-operator-keys",
@@ -314,8 +314,8 @@
                   {
                       "name":  "xcr-ui",
                       "crate_count":  2,
-                      "file_count":  651,
-                      "size_bytes":  9540365,
+                      "file_count":  704,
+                      "size_bytes":  10382230,
                       "crates":  [
                                      {
                                          "name":  "xcr-ui",
@@ -336,8 +336,8 @@
                   {
                       "name":  "xcr-desktop",
                       "crate_count":  1,
-                      "file_count":  271,
-                      "size_bytes":  9956606,
+                      "file_count":  281,
+                      "size_bytes":  10625282,
                       "crates":  [
                                      {
                                          "name":  "xcr-desktop",
@@ -351,8 +351,8 @@
                   {
                       "name":  "xcr-mobile",
                       "crate_count":  1,
-                      "file_count":  985,
-                      "size_bytes":  19593101,
+                      "file_count":  1032,
+                      "size_bytes":  20850531,
                       "crates":  [
                                      {
                                          "name":  "xcr-mobile",
@@ -366,8 +366,8 @@
                   {
                       "name":  "xcr-gateway",
                       "crate_count":  5,
-                      "file_count":  791,
-                      "size_bytes":  10686946,
+                      "file_count":  817,
+                      "size_bytes":  10883170,
                       "crates":  [
                                      {
                                          "name":  "xcr-http-kit",
@@ -409,8 +409,8 @@
                   {
                       "name":  "xcr-web-wallet",
                       "crate_count":  1,
-                      "file_count":  385,
-                      "size_bytes":  5576540,
+                      "file_count":  387,
+                      "size_bytes":  5735583,
                       "crates":  [
                                      {
                                          "name":  "xcr-web-wallet",
@@ -424,8 +424,8 @@
                   {
                       "name":  "xcr-explorer",
                       "crate_count":  1,
-                      "file_count":  67,
-                      "size_bytes":  2040597,
+                      "file_count":  85,
+                      "size_bytes":  2170030,
                       "crates":  [
                                      {
                                          "name":  "xcr-explorer",

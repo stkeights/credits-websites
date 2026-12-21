@@ -176,7 +176,7 @@
 <a href=#176 id=176 data-nosnippet>176</a>        <span class="kw">return</span>;
 <a href=#177 id=177 data-nosnippet>177</a>    }
 <a href=#178 id=178 data-nosnippet>178</a>    <span class="kw">let </span>total = tab.my_total();
-<a href=#179 id=179 data-nosnippet>179</a>    <span class="kw">let </span>fees = Amount::from_bits(fee().bits().saturating_mul(tab.my_bundles.max(<span class="number">1</span>) <span class="kw">as </span>u64));
+<a href=#179 id=179 data-nosnippet>179</a>    <span class="kw">let </span>fees = Amount::from_bits(fee().bits().saturating_mul(tab.my_bundles.max(<span class="number">1</span>) <span class="kw">as </span>u128));
 <a href=#180 id=180 data-nosnippet>180</a>    <span class="kw">let </span>paid_before = tab.my_unconfirmed().count() &gt; <span class="number">0</span>;
 <a href=#181 id=181 data-nosnippet>181</a>    ui.add_space(space::XS);
 <a href=#182 id=182 data-nosnippet>182</a>    <span class="comment">// Core's limit, said plainly: one payment can only ever spend from one wallet.

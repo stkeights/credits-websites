@@ -34,9 +34,9 @@
 <a href=#34 id=34 data-nosnippet>34</a>
 <a href=#35 id=35 data-nosnippet>35</a></span><span class="doccomment">//! Upgrade legitimacy + compute-weight freeze pins (`docs/UPGRADES.md` §3 / §11; freeze C6).
 <a href=#36 id=36 data-nosnippet>36</a>//!
-<a href=#37 id=37 data-nosnippet>37</a>//! Enabling [`ProtocolRules::recursive_zk_fold_enabled`] later may only **fill** the already-capped
-<a href=#38 id=38 data-nosnippet>38</a>//! RecursiveZk work class (`max_zk_work_share_bps`); it must not redefine CPU weight or the 85% /
-<a href=#39 id=39 data-nosnippet>39</a>//! 30-day legitimacy thresholds.
+<a href=#37 id=37 data-nosnippet>37</a>//! [`crate::rules::ProtocolRules::recursive_zk_fold_enabled`] ships enabled at Mainnet Genesis (`C-01`), bounded
+<a href=#38 id=38 data-nosnippet>38</a>//! strictly by `max_zk_work_share_bps` (`30%`), without redefining CPU weight or the 85% / 30-day
+<a href=#39 id=39 data-nosnippet>39</a>//! legitimacy thresholds.
 <a href=#40 id=40 data-nosnippet>40</a>
 <a href=#41 id=41 data-nosnippet>41</a></span><span class="kw">use </span><span class="kw">crate</span>::genesis_beacon::NetworkProfile;
 <a href=#42 id=42 data-nosnippet>42</a><span class="kw">use </span><span class="kw">crate</span>::governance::{
@@ -75,12 +75,12 @@
 <a href=#75 id=75 data-nosnippet>75</a>    ]
 <a href=#76 id=76 data-nosnippet>76</a>}
 <a href=#77 id=77 data-nosnippet>77</a>
-<a href=#78 id=78 data-nosnippet>78</a><span class="doccomment">/// Mainnet genesis rules: RecursiveZk disabled at genesis (`[E-01]`) and class capped at
-<a href=#79 id=79 data-nosnippet>79</a>/// `MAINNET_MAX_ZK_WORK_SHARE_BPS`.
+<a href=#78 id=78 data-nosnippet>78</a><span class="doccomment">/// Mainnet genesis rules: RecursiveZk ships enabled at genesis (`C-01`) with real cryptographic
+<a href=#79 id=79 data-nosnippet>79</a>/// verification and class strictly capped at `MAINNET_MAX_ZK_WORK_SHARE_BPS` (30%).
 <a href=#80 id=80 data-nosnippet>80</a></span><span class="kw">pub fn </span>mainnet_recursive_zk_class_is_capped() -&gt; bool {
 <a href=#81 id=81 data-nosnippet>81</a>    <span class="kw">let </span>schedule = RuleSchedule::for_network(NetworkProfile::Mainnet);
 <a href=#82 id=82 data-nosnippet>82</a>    <span class="kw">let </span>rules = schedule.rules_at(EpochId(<span class="number">0</span>));
-<a href=#83 id=83 data-nosnippet>83</a>    !rules.recursive_zk_fold_enabled &amp;&amp; rules.max_zk_work_share_bps == MAINNET_MAX_ZK_WORK_SHARE_BPS
+<a href=#83 id=83 data-nosnippet>83</a>    rules.recursive_zk_fold_enabled &amp;&amp; rules.max_zk_work_share_bps == MAINNET_MAX_ZK_WORK_SHARE_BPS
 <a href=#84 id=84 data-nosnippet>84</a>}
 <a href=#85 id=85 data-nosnippet>85</a>
 <a href=#86 id=86 data-nosnippet>86</a><span class="attr">#[cfg(test)]

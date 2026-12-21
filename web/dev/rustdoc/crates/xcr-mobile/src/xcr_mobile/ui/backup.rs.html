@@ -267,61 +267,76 @@
 <a href=#267 id=267 data-nosnippet>267</a>        .collect()
 <a href=#268 id=268 data-nosnippet>268</a>}
 <a href=#269 id=269 data-nosnippet>269</a>
-<a href=#270 id=270 data-nosnippet>270</a><span class="doccomment">/// The recovery words, numbered, in three columns.
-<a href=#271 id=271 data-nosnippet>271</a></span><span class="kw">pub fn </span>word_grid(ui: <span class="kw-2">&amp;mut </span>Ui, pal: <span class="kw-2">&amp;</span>Palette, words: <span class="kw-2">&amp;</span>str) {
-<a href=#272 id=272 data-nosnippet>272</a>    pal.well().show(ui, |ui| {
-<a href=#273 id=273 data-nosnippet>273</a>        ui.set_width(ui.available_width());
-<a href=#274 id=274 data-nosnippet>274</a>        <span class="kw">let </span>col_w = (ui.available_width() - <span class="number">16.0</span>) / <span class="number">3.0</span>;
-<a href=#275 id=275 data-nosnippet>275</a>        egui::Grid::new(<span class="string">"words"</span>)
-<a href=#276 id=276 data-nosnippet>276</a>            .num_columns(<span class="number">3</span>)
-<a href=#277 id=277 data-nosnippet>277</a>            .min_col_width(col_w)
-<a href=#278 id=278 data-nosnippet>278</a>            .spacing([<span class="number">8.0</span>, <span class="number">10.0</span>])
-<a href=#279 id=279 data-nosnippet>279</a>            .show(ui, |ui| {
-<a href=#280 id=280 data-nosnippet>280</a>                <span class="kw">for </span>(i, w) <span class="kw">in </span>words.split_whitespace().enumerate() {
-<a href=#281 id=281 data-nosnippet>281</a>                    ui.horizontal(|ui| {
-<a href=#282 id=282 data-nosnippet>282</a>                        ui.spacing_mut().item_spacing.x = <span class="number">4.0</span>;
-<a href=#283 id=283 data-nosnippet>283</a>                        ui.label(
-<a href=#284 id=284 data-nosnippet>284</a>                            egui::RichText::new(<span class="macro">format!</span>(<span class="string">"{:&gt;2}"</span>, i + <span class="number">1</span>))
-<a href=#285 id=285 data-nosnippet>285</a>                                .font(xcr_ui::mono(<span class="number">12.0</span>))
-<a href=#286 id=286 data-nosnippet>286</a>                                .color(pal.text_faint),
-<a href=#287 id=287 data-nosnippet>287</a>                        );
-<a href=#288 id=288 data-nosnippet>288</a>                        ui.label(
-<a href=#289 id=289 data-nosnippet>289</a>                            egui::RichText::new(w)
-<a href=#290 id=290 data-nosnippet>290</a>                                .font(xcr_ui::mono(<span class="number">15.0</span>))
-<a href=#291 id=291 data-nosnippet>291</a>                                .color(pal.text),
-<a href=#292 id=292 data-nosnippet>292</a>                        );
-<a href=#293 id=293 data-nosnippet>293</a>                    });
-<a href=#294 id=294 data-nosnippet>294</a>                    <span class="kw">if </span>i % <span class="number">3 </span>== <span class="number">2 </span>{
-<a href=#295 id=295 data-nosnippet>295</a>                        ui.end_row();
-<a href=#296 id=296 data-nosnippet>296</a>                    }
-<a href=#297 id=297 data-nosnippet>297</a>                }
-<a href=#298 id=298 data-nosnippet>298</a>            });
-<a href=#299 id=299 data-nosnippet>299</a>    });
-<a href=#300 id=300 data-nosnippet>300</a>}
-<a href=#301 id=301 data-nosnippet>301</a>
-<a href=#302 id=302 data-nosnippet>302</a><span class="attr">#[cfg(test)]
-<a href=#303 id=303 data-nosnippet>303</a></span><span class="kw">mod </span>tests {
-<a href=#304 id=304 data-nosnippet>304</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#305 id=305 data-nosnippet>305</a>
-<a href=#306 id=306 data-nosnippet>306</a>    <span class="attr">#[test]
-<a href=#307 id=307 data-nosnippet>307</a>    </span><span class="kw">fn </span>the_check_asks_three_words_each_with_the_right_one_among_four() {
-<a href=#308 id=308 data-nosnippet>308</a>        <span class="kw">let </span>bytes: Vec&lt;u8&gt; = (<span class="number">0</span>..<span class="number">32_u8</span>)
-<a href=#309 id=309 data-nosnippet>309</a>            .map(|i| i.wrapping_mul(<span class="number">37</span>).wrapping_add(<span class="number">11</span>))
-<a href=#310 id=310 data-nosnippet>310</a>            .collect();
-<a href=#311 id=311 data-nosnippet>311</a>        <span class="kw">let </span>words = xcr_sdk::encode_mnemonic_24(bytes.as_slice().try_into().unwrap());
-<a href=#312 id=312 data-nosnippet>312</a>        <span class="kw">let </span>list: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = words.split_whitespace().collect();
-<a href=#313 id=313 data-nosnippet>313</a>        <span class="kw">for </span>seed <span class="kw">in </span>[<span class="number">1_u64</span>, <span class="number">42</span>, <span class="number">0xdead_beef</span>] {
-<a href=#314 id=314 data-nosnippet>314</a>            <span class="kw">let </span>q = quiz(<span class="kw-2">&amp;</span>words, seed);
-<a href=#315 id=315 data-nosnippet>315</a>            <span class="macro">assert_eq!</span>(q.len(), QUESTIONS);
-<a href=#316 id=316 data-nosnippet>316</a>            <span class="kw">for </span>(pos, choices) <span class="kw">in </span><span class="kw-2">&amp;</span>q {
-<a href=#317 id=317 data-nosnippet>317</a>                <span class="macro">assert_eq!</span>(choices.len(), <span class="number">4</span>);
-<a href=#318 id=318 data-nosnippet>318</a>                <span class="macro">assert!</span>(choices.iter().any(|c| c == list[<span class="kw-2">*</span>pos]));
-<a href=#319 id=319 data-nosnippet>319</a>                <span class="kw">let </span><span class="kw-2">mut </span>d = choices.clone();
-<a href=#320 id=320 data-nosnippet>320</a>                d.sort();
-<a href=#321 id=321 data-nosnippet>321</a>                d.dedup();
-<a href=#322 id=322 data-nosnippet>322</a>                <span class="macro">assert_eq!</span>(d.len(), <span class="number">4</span>, <span class="string">"choices repeat"</span>);
-<a href=#323 id=323 data-nosnippet>323</a>            }
-<a href=#324 id=324 data-nosnippet>324</a>        }
-<a href=#325 id=325 data-nosnippet>325</a>    }
-<a href=#326 id=326 data-nosnippet>326</a>}
+<a href=#270 id=270 data-nosnippet>270</a><span class="doccomment">/// Chooses the recovery-word grid column count so words never clip at narrow widths or large
+<a href=#271 id=271 data-nosnippet>271</a>/// Dynamic Type / font scales (≥ 1.5×).
+<a href=#272 id=272 data-nosnippet>272</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>word_grid_columns(avail_width: f32, zoom: f32) -&gt; usize {
+<a href=#273 id=273 data-nosnippet>273</a>    <span class="kw">if </span>zoom &gt;= <span class="number">1.75 </span>|| avail_width &lt; <span class="number">220.0 </span>{
+<a href=#274 id=274 data-nosnippet>274</a>        <span class="number">1
+<a href=#275 id=275 data-nosnippet>275</a>    </span>} <span class="kw">else if </span>zoom &gt;= <span class="number">1.4 </span>|| avail_width &lt; <span class="number">320.0 </span>{
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="number">2
+<a href=#277 id=277 data-nosnippet>277</a>    </span>} <span class="kw">else </span>{
+<a href=#278 id=278 data-nosnippet>278</a>        <span class="number">3
+<a href=#279 id=279 data-nosnippet>279</a>    </span>}
+<a href=#280 id=280 data-nosnippet>280</a>}
+<a href=#281 id=281 data-nosnippet>281</a>
+<a href=#282 id=282 data-nosnippet>282</a><span class="doccomment">/// The recovery words, numbered, in a responsive 1-, 2- or 3-column grid.
+<a href=#283 id=283 data-nosnippet>283</a></span><span class="kw">pub fn </span>word_grid(ui: <span class="kw-2">&amp;mut </span>Ui, pal: <span class="kw-2">&amp;</span>Palette, words: <span class="kw-2">&amp;</span>str) {
+<a href=#284 id=284 data-nosnippet>284</a>    pal.well().show(ui, |ui| {
+<a href=#285 id=285 data-nosnippet>285</a>        ui.set_width(ui.available_width());
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">let </span>cols = word_grid_columns(ui.available_width(), ui.ctx().zoom_factor());
+<a href=#287 id=287 data-nosnippet>287</a>        <span class="kw">let </span>gap = <span class="number">8.0</span>;
+<a href=#288 id=288 data-nosnippet>288</a>        <span class="kw">let </span>col_w = ((ui.available_width() - gap * (cols.saturating_sub(<span class="number">1</span>) <span class="kw">as </span>f32)) / cols <span class="kw">as </span>f32)
+<a href=#289 id=289 data-nosnippet>289</a>            .max(<span class="number">96.0</span>);
+<a href=#290 id=290 data-nosnippet>290</a>        egui::Grid::new((<span class="string">"words"</span>, cols))
+<a href=#291 id=291 data-nosnippet>291</a>            .num_columns(cols)
+<a href=#292 id=292 data-nosnippet>292</a>            .min_col_width(col_w)
+<a href=#293 id=293 data-nosnippet>293</a>            .spacing([gap, <span class="number">10.0</span>])
+<a href=#294 id=294 data-nosnippet>294</a>            .show(ui, |ui| {
+<a href=#295 id=295 data-nosnippet>295</a>                <span class="kw">for </span>(i, w) <span class="kw">in </span>words.split_whitespace().enumerate() {
+<a href=#296 id=296 data-nosnippet>296</a>                    ui.horizontal(|ui| {
+<a href=#297 id=297 data-nosnippet>297</a>                        ui.spacing_mut().item_spacing.x = <span class="number">4.0</span>;
+<a href=#298 id=298 data-nosnippet>298</a>                        ui.label(
+<a href=#299 id=299 data-nosnippet>299</a>                            egui::RichText::new(<span class="macro">format!</span>(<span class="string">"{:&gt;2}"</span>, i + <span class="number">1</span>))
+<a href=#300 id=300 data-nosnippet>300</a>                                .font(xcr_ui::mono(<span class="number">12.0</span>))
+<a href=#301 id=301 data-nosnippet>301</a>                                .color(pal.text_faint),
+<a href=#302 id=302 data-nosnippet>302</a>                        );
+<a href=#303 id=303 data-nosnippet>303</a>                        ui.label(
+<a href=#304 id=304 data-nosnippet>304</a>                            egui::RichText::new(w)
+<a href=#305 id=305 data-nosnippet>305</a>                                .font(xcr_ui::mono(<span class="number">15.0</span>))
+<a href=#306 id=306 data-nosnippet>306</a>                                .color(pal.text),
+<a href=#307 id=307 data-nosnippet>307</a>                        );
+<a href=#308 id=308 data-nosnippet>308</a>                    });
+<a href=#309 id=309 data-nosnippet>309</a>                    <span class="kw">if </span>i % cols == cols - <span class="number">1 </span>{
+<a href=#310 id=310 data-nosnippet>310</a>                        ui.end_row();
+<a href=#311 id=311 data-nosnippet>311</a>                    }
+<a href=#312 id=312 data-nosnippet>312</a>                }
+<a href=#313 id=313 data-nosnippet>313</a>            });
+<a href=#314 id=314 data-nosnippet>314</a>    });
+<a href=#315 id=315 data-nosnippet>315</a>}
+<a href=#316 id=316 data-nosnippet>316</a>
+<a href=#317 id=317 data-nosnippet>317</a><span class="attr">#[cfg(test)]
+<a href=#318 id=318 data-nosnippet>318</a></span><span class="kw">mod </span>tests {
+<a href=#319 id=319 data-nosnippet>319</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#320 id=320 data-nosnippet>320</a>
+<a href=#321 id=321 data-nosnippet>321</a>    <span class="attr">#[test]
+<a href=#322 id=322 data-nosnippet>322</a>    </span><span class="kw">fn </span>the_check_asks_three_words_each_with_the_right_one_among_four() {
+<a href=#323 id=323 data-nosnippet>323</a>        <span class="kw">let </span>bytes: Vec&lt;u8&gt; = (<span class="number">0</span>..<span class="number">32_u8</span>)
+<a href=#324 id=324 data-nosnippet>324</a>            .map(|i| i.wrapping_mul(<span class="number">37</span>).wrapping_add(<span class="number">11</span>))
+<a href=#325 id=325 data-nosnippet>325</a>            .collect();
+<a href=#326 id=326 data-nosnippet>326</a>        <span class="kw">let </span>words = xcr_sdk::encode_mnemonic_24(bytes.as_slice().try_into().unwrap());
+<a href=#327 id=327 data-nosnippet>327</a>        <span class="kw">let </span>list: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = words.split_whitespace().collect();
+<a href=#328 id=328 data-nosnippet>328</a>        <span class="kw">for </span>seed <span class="kw">in </span>[<span class="number">1_u64</span>, <span class="number">42</span>, <span class="number">0xdead_beef</span>] {
+<a href=#329 id=329 data-nosnippet>329</a>            <span class="kw">let </span>q = quiz(<span class="kw-2">&amp;</span>words, seed);
+<a href=#330 id=330 data-nosnippet>330</a>            <span class="macro">assert_eq!</span>(q.len(), QUESTIONS);
+<a href=#331 id=331 data-nosnippet>331</a>            <span class="kw">for </span>(pos, choices) <span class="kw">in </span><span class="kw-2">&amp;</span>q {
+<a href=#332 id=332 data-nosnippet>332</a>                <span class="macro">assert_eq!</span>(choices.len(), <span class="number">4</span>);
+<a href=#333 id=333 data-nosnippet>333</a>                <span class="macro">assert!</span>(choices.iter().any(|c| c == list[<span class="kw-2">*</span>pos]));
+<a href=#334 id=334 data-nosnippet>334</a>                <span class="kw">let </span><span class="kw-2">mut </span>d = choices.clone();
+<a href=#335 id=335 data-nosnippet>335</a>                d.sort();
+<a href=#336 id=336 data-nosnippet>336</a>                d.dedup();
+<a href=#337 id=337 data-nosnippet>337</a>                <span class="macro">assert_eq!</span>(d.len(), <span class="number">4</span>, <span class="string">"choices repeat"</span>);
+<a href=#338 id=338 data-nosnippet>338</a>            }
+<a href=#339 id=339 data-nosnippet>339</a>        }
+<a href=#340 id=340 data-nosnippet>340</a>    }
+<a href=#341 id=341 data-nosnippet>341</a>}
 </code></pre></div></section></main></body></html>

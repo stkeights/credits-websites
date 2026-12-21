@@ -58,10 +58,10 @@
 <a href=#58 id=58 data-nosnippet>58</a><span class="doccomment">/// The token a co-pilot hands back with a request to undo `send_id`: only the owner's wallet
 <a href=#59 id=59 data-nosnippet>59</a>/// can make it, and only someone who read the owner's note has it.
 <a href=#60 id=60 data-nosnippet>60</a></span><span class="kw">pub fn </span>undo_token(owner_seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], send_id: <span class="kw-2">&amp;</span>Hash32) -&gt; [u8; UNDO_TOKEN_BYTES] {
-<a href=#61 id=61 data-nosnippet>61</a>    <span class="kw">let </span>secret = domain_hash(<span class="string">"XCR.COPILOT.UNDO_SECRET.V1"</span>, <span class="kw-2">&amp;</span>[owner_seed]).<span class="number">0</span>;
-<a href=#62 id=62 data-nosnippet>62</a>    <span class="kw">let </span>h = domain_hash(<span class="string">"XCR.COPILOT.UNDO_TOKEN.V1"</span>, <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>secret, send_id.as_bytes()]).<span class="number">0</span>;
-<a href=#63 id=63 data-nosnippet>63</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = [<span class="number">0u8</span>; UNDO_TOKEN_BYTES];
-<a href=#64 id=64 data-nosnippet>64</a>    out.copy_from_slice(<span class="kw-2">&amp;</span>h[..UNDO_TOKEN_BYTES]);
+<a href=#61 id=61 data-nosnippet>61</a>    <span class="kw">let </span><span class="kw-2">mut </span>full = derive_copilot_undo_token(owner_seed, send_id);
+<a href=#62 id=62 data-nosnippet>62</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = [<span class="number">0u8</span>; UNDO_TOKEN_BYTES];
+<a href=#63 id=63 data-nosnippet>63</a>    out.copy_from_slice(<span class="kw-2">&amp;</span>full[..UNDO_TOKEN_BYTES]);
+<a href=#64 id=64 data-nosnippet>64</a>    xcr_secrets::wipe_bytes(<span class="kw-2">&amp;mut </span>full);
 <a href=#65 id=65 data-nosnippet>65</a>    out
 <a href=#66 id=66 data-nosnippet>66</a>}
 <a href=#67 id=67 data-nosnippet>67</a>

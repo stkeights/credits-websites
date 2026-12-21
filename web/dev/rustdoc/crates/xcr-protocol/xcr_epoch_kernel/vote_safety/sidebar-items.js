@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["VoteSafetyError"],"struct":["DagVoteRequest","DagVoteSafetyGuard","PersistedDagVertex","PersistedDagVote","PersistedSealVote","SealVoteRequest","SealVoteSafetyGuard"],"trait":["DurableVoteJournal"]};
+window.SIDEBAR_ITEMS = {"enum":["VoteSafetyError"],"struct":["DagVoteRequest","DagVoteSafetyGuard","PersistedDagVertex","PersistedDagVote","PersistedSealProposal","PersistedSealVote","SealProposalRequest","SealVoteRequest","SealVoteSafetyGuard"],"trait":["DurableVoteJournal"]};

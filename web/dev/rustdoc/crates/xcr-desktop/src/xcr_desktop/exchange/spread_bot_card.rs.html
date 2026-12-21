@@ -218,7 +218,7 @@
 <a href=#218 id=218 data-nosnippet>218</a>    pal: <span class="kw-2">&amp;</span>ThemePalette,
 <a href=#219 id=219 data-nosnippet>219</a>    asset: <span class="kw-2">&amp;</span>MarketAssetInfo,
 <a href=#220 id=220 data-nosnippet>220</a>    ex_ui: <span class="kw-2">&amp;mut </span>ExchangeUiState,
-<a href=#221 id=221 data-nosnippet>221</a>    mid: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#221 id=221 data-nosnippet>221</a>    mid: <span class="prelude-ty">Option</span>&lt;u128&gt;,
 <a href=#222 id=222 data-nosnippet>222</a>) -&gt; <span class="prelude-ty">Result</span>&lt;TradeKeyBand, String&gt; {
 <a href=#223 id=223 data-nosnippet>223</a>    <span class="kw">let </span>per = <span class="kw-2">&amp;</span>asset.ticker;
 <a href=#224 id=224 data-nosnippet>224</a>    <span class="kw">let </span>units = ex_ui.bot_units_per_side;
@@ -279,7 +279,7 @@
 <a href=#279 id=279 data-nosnippet>279</a>    ex_ui: <span class="kw-2">&amp;</span>ExchangeUiState,
 <a href=#280 id=280 data-nosnippet>280</a>    asset: <span class="kw-2">&amp;</span>MarketAssetInfo,
 <a href=#281 id=281 data-nosnippet>281</a>    band: TradeKeyBand,
-<a href=#282 id=282 data-nosnippet>282</a>    mid: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#282 id=282 data-nosnippet>282</a>    mid: <span class="prelude-ty">Option</span>&lt;u128&gt;,
 <a href=#283 id=283 data-nosnippet>283</a>    max_budget: xcr_primitives::Amount,
 <a href=#284 id=284 data-nosnippet>284</a>) -&gt; Review {
 <a href=#285 id=285 data-nosnippet>285</a>    <span class="kw">let </span>per = asset.ticker.as_str();
@@ -305,7 +305,7 @@
 <a href=#305 id=305 data-nosnippet>305</a>        <span class="string">"Order size"</span>,
 <a href=#306 id=306 data-nosnippet>306</a>        <span class="macro">format!</span>(
 <a href=#307 id=307 data-nosnippet>307</a>            <span class="string">"{} {per}"</span>,
-<a href=#308 id=308 data-nosnippet>308</a>            xcr_primitives::group_thousands(ex_ui.bot_units_per_side)
+<a href=#308 id=308 data-nosnippet>308</a>            xcr_primitives::group_thousands(u128::from(ex_ui.bot_units_per_side))
 <a href=#309 id=309 data-nosnippet>309</a>        ),
 <a href=#310 id=310 data-nosnippet>310</a>    )
 <a href=#311 id=311 data-nosnippet>311</a>    .line(<span class="string">"Most XCR it can use"</span>, max_budget.format_display());

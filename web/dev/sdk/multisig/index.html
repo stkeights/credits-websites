@@ -115,10 +115,25 @@
 <pre class="sig"><code>pub fn policy_from_uri(uri: &amp;str) -&gt; Option&lt;MultisigPolicy&gt;</code></pre>
 <p>Parses an <code>xcrmsig1_</code> policy (canonical encoding only).</p>
 </article>
+<article class="ref-item" id="multisig_sign_cold_transfer_with_keypair">
+<h3><code>xcr_sdk::multisig_sign_cold_transfer_with_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn multisig_sign_cold_transfer_with_keypair(chain: &amp;ChainDomain, policy: &amp;MultisigPolicy, member_kp: &amp;mut Keypair, unsigned: &amp;UnsignedColdTransfer) -&gt; Result&lt;MultisigShare, &amp;'static str&gt;</code></pre>
+<p>Signs <code>unsigned</code>, for the network <code>chain</code>, as one member of <code>policy</code>, using that member's active keypair <code>member_kp</code> (supporting rotated <code>SLH-DSA-256s</code> <code>0x07</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and Genesis <code>Hybrid65</code> members).</p>
+</article>
 <article class="ref-item" id="multisig_sign_cold_transfer">
 <h3><code>xcr_sdk::multisig_sign_cold_transfer</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn multisig_sign_cold_transfer(chain: &amp;ChainDomain, policy: &amp;MultisigPolicy, member_master_seed: &amp;[u8; 32], unsigned: &amp;UnsignedColdTransfer) -&gt; Result&lt;MultisigShare, &amp;'static str&gt;</code></pre>
 <p>Signs <code>unsigned</code>, for the network <code>chain</code>, as one member of <code>policy</code>, using that member's wallet master seed.</p>
+</article>
+<article class="ref-item" id="multisig_sign_cold_request_with_keypair">
+<h3><code>xcr_sdk::multisig_sign_cold_request_with_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn multisig_sign_cold_request_with_keypair(chain: &amp;ChainDomain, policy: &amp;MultisigPolicy, member_master_seed: &amp;[u8; 32], member_kp: &amp;mut Keypair, request: &amp;ColdSignRequest, contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, MultisigShare), &amp;'static str&gt;</code></pre>
+<p>Checks a cold request the way a single-key cold wallet does (<code>ColdSignRequest::review</code>: an <code>xcrunsigned2_</code> request must pay the recipient it names) and signs its transfer as one member of <code>policy</code> using that member's active keypair <code>member_kp</code> (supporting rotated <code>SLH-DSA-256s</code> members).</p>
+</article>
+<article class="ref-item" id="multisig_sign_cold_request_with_keypair_allow_unchecked">
+<h3><code>xcr_sdk::multisig_sign_cold_request_with_keypair_allow_unchecked</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn multisig_sign_cold_request_with_keypair_allow_unchecked(chain: &amp;ChainDomain, policy: &amp;MultisigPolicy, member_master_seed: &amp;[u8; 32], member_kp: &amp;mut Keypair, request: &amp;ColdSignRequest, contacts: Option&lt;&amp;LocalHandleBook&gt;) -&gt; Result&lt;(ColdReview, MultisigShare), &amp;'static str&gt;</code></pre>
+<p>Explicit opt-in variant of <code>multisig_sign_cold_request_with_keypair</code> that also allows signing legacy unchecked <code>xcrunsigned1_</code> transfer requests after explicit user confirmation (<code>16 H-03</code>).</p>
 </article>
 <article class="ref-item" id="multisig_sign_cold_request">
 <h3><code>xcr_sdk::multisig_sign_cold_request</code> <span class="chip">fn</span></h3>

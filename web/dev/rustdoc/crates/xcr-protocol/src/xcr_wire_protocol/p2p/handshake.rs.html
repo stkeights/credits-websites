@@ -39,7 +39,7 @@
 <a href=#39 id=39 data-nosnippet>39</a>
 <a href=#40 id=40 data-nosnippet>40</a><span class="doccomment">/// Unencrypted outer control packets carried on `ChannelTag::P2pHandshake`.
 <a href=#41 id=41 data-nosnippet>41</a>///
-<a href=#42 id=42 data-nosnippet>42</a>/// The four handshake flights (`xcr_crypto::aead`, handshake version 3; `HandshakeInit::WIRE_LEN =
+<a href=#42 id=42 data-nosnippet>42</a>/// The four handshake flights (`xcr_crypto::hybrid_handshake`, handshake version 3; `HandshakeInit::WIRE_LEN =
 <a href=#43 id=43 data-nosnippet>43</a>/// 1,251`, `HandshakeResp::WIRE_LEN = 1,122`, `HandshakeAuth::WIRE_LEN = 5,438`) each have a tag
 <a href=#44 id=44 data-nosnippet>44</a>/// of their own. Tags `1` and `2` were the two flights of handshake version 1, and tag `4` was
 <a href=#45 id=45 data-nosnippet>45</a>/// flight 1 without a return-routability cookie; they are retired and never parsed, so a peer

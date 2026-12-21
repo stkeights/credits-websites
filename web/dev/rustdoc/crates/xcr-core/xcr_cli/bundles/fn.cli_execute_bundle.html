@@ -5,4 +5,7 @@
     salt: [<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">16</a>],
     node_addr: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/net/socket_addr/enum.SocketAddr.html" title="enum core::net::socket_addr::SocketAddr">SocketAddr</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;NodeRpcResponse, <a class="struct" href="https://doc.rust-lang.org/1.100.0/core/io/error/struct.Error.html" title="struct core::io::error::Error">Error</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Parses <code>--batch "xcr:&lt;to&gt;:&lt;dec&gt;;asset:&lt;aid&gt;:&lt;to&gt;:&lt;units&gt;;buy:&lt;aid&gt;:&lt;units&gt;:&lt;max_price&gt;;sell:&lt;aid&gt;:&lt;units&gt;:&lt;min_price&gt;"</code>.</p>
+<p>Supports full <code>u128</code> token prices (<code>BundleOpV2</code>, removing the <code>u64::MAX</code> 18.44M XCR cap;
+<code>[S5-M1]</code>) and honors <code>&lt;wallet&gt;.accountbinding</code> for rotated accounts (<code>SLH-DSA-256s</code> <code>0x07</code>,
+<code>[S5-E5]</code>).</p>
 </div></details></section></div></main></body></html>

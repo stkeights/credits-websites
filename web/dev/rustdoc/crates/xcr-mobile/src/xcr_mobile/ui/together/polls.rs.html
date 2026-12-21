@@ -97,7 +97,7 @@
 <a href=#97 id=97 data-nosnippet>97</a>                    .color(pal.text_muted),
 <a href=#98 id=98 data-nosnippet>98</a>            );
 <a href=#99 id=99 data-nosnippet>99</a>            <span class="kw">let </span>total = p.yes.saturating_add(p.no).saturating_add(p.abstain).max(<span class="number">1</span>);
-<a href=#100 id=100 data-nosnippet>100</a>            <span class="kw">let </span>pct = |v: u64| (v <span class="kw">as </span>f64 * <span class="number">100.0 </span>/ total <span class="kw">as </span>f64).round() <span class="kw">as </span>u64;
+<a href=#100 id=100 data-nosnippet>100</a>            <span class="kw">let </span>pct = |v: u128| (v <span class="kw">as </span>f64 * <span class="number">100.0 </span>/ total <span class="kw">as </span>f64).round() <span class="kw">as </span>u64;
 <a href=#101 id=101 data-nosnippet>101</a>            ui.label(
 <a href=#102 id=102 data-nosnippet>102</a>                RichText::new(<span class="macro">format!</span>(
 <a href=#103 id=103 data-nosnippet>103</a>                    <span class="string">"Yes {}% · No {}% · Abstain {}%"</span>,

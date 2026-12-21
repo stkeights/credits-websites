@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["UDP_SOCKET_BUFFER_CASCADE"],"fn":["bind_dual_stack_udp","configure_udp_buffers","is_loopback_addr","is_socket_bound_loopback","received_strictly_on_loopback"]};
+window.SIDEBAR_ITEMS = {"constant":["UDP_SOCKET_BUFFER_CASCADE"],"fn":["bind_dual_stack_udp","bind_dual_stack_udp_with_status","configure_udp_buffers","detect_local_non_loopback_ips","is_loopback_addr","is_socket_bound_loopback","received_strictly_on_loopback","resolve_local_lan_addrs","supports_dual_stack_ipv6_udp"]};

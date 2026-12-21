@@ -145,8 +145,8 @@
 <a href=#145 id=145 data-nosnippet>145</a>            t = pay.ticker
 <a href=#146 id=146 data-nosnippet>146</a>        ),
 <a href=#147 id=147 data-nosnippet>147</a>    );
-<a href=#148 id=148 data-nosnippet>148</a>    <span class="kw">let </span>out_amount = <span class="kw">if </span>out.is_some() {
-<a href=#149 id=149 data-nosnippet>149</a>        st.amount.trim().parse::&lt;u64&gt;().ok()
+<a href=#148 id=148 data-nosnippet>148</a>    <span class="kw">let </span>out_amount: <span class="prelude-ty">Option</span>&lt;u128&gt; = <span class="kw">if </span>out.is_some() {
+<a href=#149 id=149 data-nosnippet>149</a>        st.amount.trim().parse::&lt;u128&gt;().ok()
 <a href=#150 id=150 data-nosnippet>150</a>    } <span class="kw">else </span>{
 <a href=#151 id=151 data-nosnippet>151</a>        parse_decimal_xcr(st.amount.trim()).map(Amount::bits)
 <a href=#152 id=152 data-nosnippet>152</a>    }
@@ -267,38 +267,54 @@
 <a href=#267 id=267 data-nosnippet>267</a>    </span><span class="kw">fn </span>review_signs_the_quoted_limits_and_shows_both_sides() {
 <a href=#268 id=268 data-nosnippet>268</a>        <span class="kw">let </span>snap = demo_snapshot(Appearance::Light);
 <a href=#269 id=269 data-nosnippet>269</a>        <span class="kw">let </span>sun = snap.market.assets[<span class="number">0</span>].clone();
-<a href=#270 id=270 data-nosnippet>270</a>        <span class="comment">// SUN bids from 0.048 XCR: exactly 5.00 XCR needs 105 SUN, plus 1% room = 107.
-<a href=#271 id=271 data-nosnippet>271</a>        </span><span class="kw">let </span>q = snap
-<a href=#272 id=272 data-nosnippet>272</a>            .market
-<a href=#273 id=273 data-nosnippet>273</a>            .quote_converting_payment(<span class="kw-2">&amp;</span>sun.asset_id, <span class="prelude-val">None</span>, <span class="number">5_000_000</span>, <span class="number">100</span>)
-<a href=#274 id=274 data-nosnippet>274</a>            .unwrap();
-<a href=#275 id=275 data-nosnippet>275</a>        <span class="macro">assert_eq!</span>((q.needed_in_units, q.max_in_units), (<span class="number">105</span>, <span class="number">107</span>));
-<a href=#276 id=276 data-nosnippet>276</a>        <span class="kw">let </span>r = review(<span class="kw-2">&amp;</span>snap, <span class="kw-2">&amp;</span>sun, <span class="prelude-val">None</span>, <span class="string">"@maya.xcr"</span>, <span class="kw-2">&amp;</span>q);
-<a href=#277 id=277 data-nosnippet>277</a>        <span class="macro">assert_eq!</span>(r.hero.as_deref(), <span class="prelude-val">Some</span>(<span class="string">"5.00 XCR"</span>));
-<a href=#278 id=278 data-nosnippet>278</a>        <span class="macro">assert!</span>(
-<a href=#279 id=279 data-nosnippet>279</a>            r.lines
-<a href=#280 id=280 data-nosnippet>280</a>                .contains(<span class="kw-2">&amp;</span>(<span class="string">"You pay (at most)"</span>.into(), <span class="string">"107 SUN"</span>.into()))
-<a href=#281 id=281 data-nosnippet>281</a>        );
-<a href=#282 id=282 data-nosnippet>282</a>        <span class="macro">assert!</span>(
-<a href=#283 id=283 data-nosnippet>283</a>            r.lines
-<a href=#284 id=284 data-nosnippet>284</a>                .contains(<span class="kw-2">&amp;</span>(<span class="string">"They receive"</span>.into(), <span class="string">"Exactly 5.00 XCR"</span>.into()))
-<a href=#285 id=285 data-nosnippet>285</a>        );
-<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">match </span>r.command {
-<a href=#287 id=287 data-nosnippet>287</a>            <span class="prelude-val">Some</span>(Command::PayConverting {
-<a href=#288 id=288 data-nosnippet>288</a>                <span class="kw-2">ref </span>to,
-<a href=#289 id=289 data-nosnippet>289</a>                max_in_units,
-<a href=#290 id=290 data-nosnippet>290</a>                out_asset_id,
-<a href=#291 id=291 data-nosnippet>291</a>                min_out,
-<a href=#292 id=292 data-nosnippet>292</a>                ..
-<a href=#293 id=293 data-nosnippet>293</a>            }) =&gt; {
-<a href=#294 id=294 data-nosnippet>294</a>                <span class="macro">assert_eq!</span>(to, <span class="string">"@maya.xcr"</span>);
-<a href=#295 id=295 data-nosnippet>295</a>                <span class="macro">assert_eq!</span>(
-<a href=#296 id=296 data-nosnippet>296</a>                    (max_in_units, out_asset_id, min_out),
-<a href=#297 id=297 data-nosnippet>297</a>                    (<span class="number">107</span>, <span class="prelude-val">None</span>, <span class="number">5_000_000</span>)
-<a href=#298 id=298 data-nosnippet>298</a>                );
-<a href=#299 id=299 data-nosnippet>299</a>            }
-<a href=#300 id=300 data-nosnippet>300</a>            <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"expected a converting payment"</span>),
-<a href=#301 id=301 data-nosnippet>301</a>        }
-<a href=#302 id=302 data-nosnippet>302</a>    }
-<a href=#303 id=303 data-nosnippet>303</a>}
+<a href=#270 id=270 data-nosnippet>270</a>        <span class="kw">let </span>five_xcr = <span class="number">5 </span>* xcr_primitives::BITS_PER_CREDIT;
+<a href=#271 id=271 data-nosnippet>271</a>        <span class="comment">// SUN bids from 0.048 XCR: exactly 5.00 XCR needs 105 SUN, plus 1% room = 107.
+<a href=#272 id=272 data-nosnippet>272</a>        </span><span class="kw">let </span>q = snap
+<a href=#273 id=273 data-nosnippet>273</a>            .market
+<a href=#274 id=274 data-nosnippet>274</a>            .quote_converting_payment(<span class="kw-2">&amp;</span>sun.asset_id, <span class="prelude-val">None</span>, five_xcr, <span class="number">100</span>)
+<a href=#275 id=275 data-nosnippet>275</a>            .unwrap();
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="macro">assert_eq!</span>((q.needed_in_units, q.max_in_units), (<span class="number">105</span>, <span class="number">107</span>));
+<a href=#277 id=277 data-nosnippet>277</a>
+<a href=#278 id=278 data-nosnippet>278</a>        <span class="comment">// Amounts above the legacy 18.45M XCR u64::MAX bits cap quote cleanly in u128!
+<a href=#279 id=279 data-nosnippet>279</a>        </span><span class="kw">let </span>huge_xcr = <span class="number">25_000_000 </span>* xcr_primitives::BITS_PER_CREDIT;
+<a href=#280 id=280 data-nosnippet>280</a>        <span class="macro">assert!</span>(huge_xcr &gt; u128::from(u64::MAX));
+<a href=#281 id=281 data-nosnippet>281</a>        <span class="kw">let </span><span class="kw-2">mut </span>deep_orders = snap.market.orders.clone();
+<a href=#282 id=282 data-nosnippet>282</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(bid) = deep_orders.iter_mut().find(|o| !o.is_sell_asset) {
+<a href=#283 id=283 data-nosnippet>283</a>            bid.remaining_units = <span class="number">1_000_000_000</span>;
+<a href=#284 id=284 data-nosnippet>284</a>            bid.escrowed_xcr = Amount::from_credits(<span class="number">100_000_000</span>).unwrap();
+<a href=#285 id=285 data-nosnippet>285</a>        }
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">let </span>deep_market = <span class="kw">crate</span>::core::market::MarketSnapshot::new(
+<a href=#287 id=287 data-nosnippet>287</a>            snap.market.assets.clone(),
+<a href=#288 id=288 data-nosnippet>288</a>            snap.market.pools.clone(),
+<a href=#289 id=289 data-nosnippet>289</a>            deep_orders,
+<a href=#290 id=290 data-nosnippet>290</a>        );
+<a href=#291 id=291 data-nosnippet>291</a>        <span class="kw">let </span>q_big = deep_market
+<a href=#292 id=292 data-nosnippet>292</a>            .quote_converting_payment(<span class="kw-2">&amp;</span>sun.asset_id, <span class="prelude-val">None</span>, huge_xcr, <span class="number">0</span>)
+<a href=#293 id=293 data-nosnippet>293</a>            .unwrap();
+<a href=#294 id=294 data-nosnippet>294</a>        <span class="macro">assert_eq!</span>(q_big.min_out, huge_xcr);
+<a href=#295 id=295 data-nosnippet>295</a>        <span class="kw">let </span>r = review(<span class="kw-2">&amp;</span>snap, <span class="kw-2">&amp;</span>sun, <span class="prelude-val">None</span>, <span class="string">"@maya.xcr"</span>, <span class="kw-2">&amp;</span>q);
+<a href=#296 id=296 data-nosnippet>296</a>        <span class="macro">assert_eq!</span>(r.hero.as_deref(), <span class="prelude-val">Some</span>(<span class="string">"5.00 XCR"</span>));
+<a href=#297 id=297 data-nosnippet>297</a>        <span class="macro">assert!</span>(
+<a href=#298 id=298 data-nosnippet>298</a>            r.lines
+<a href=#299 id=299 data-nosnippet>299</a>                .contains(<span class="kw-2">&amp;</span>(<span class="string">"You pay (at most)"</span>.into(), <span class="string">"107 SUN"</span>.into()))
+<a href=#300 id=300 data-nosnippet>300</a>        );
+<a href=#301 id=301 data-nosnippet>301</a>        <span class="macro">assert!</span>(
+<a href=#302 id=302 data-nosnippet>302</a>            r.lines
+<a href=#303 id=303 data-nosnippet>303</a>                .contains(<span class="kw-2">&amp;</span>(<span class="string">"They receive"</span>.into(), <span class="string">"Exactly 5.00 XCR"</span>.into()))
+<a href=#304 id=304 data-nosnippet>304</a>        );
+<a href=#305 id=305 data-nosnippet>305</a>        <span class="kw">match </span>r.command {
+<a href=#306 id=306 data-nosnippet>306</a>            <span class="prelude-val">Some</span>(Command::PayConverting {
+<a href=#307 id=307 data-nosnippet>307</a>                <span class="kw-2">ref </span>to,
+<a href=#308 id=308 data-nosnippet>308</a>                max_in_units,
+<a href=#309 id=309 data-nosnippet>309</a>                out_asset_id,
+<a href=#310 id=310 data-nosnippet>310</a>                min_out,
+<a href=#311 id=311 data-nosnippet>311</a>                ..
+<a href=#312 id=312 data-nosnippet>312</a>            }) =&gt; {
+<a href=#313 id=313 data-nosnippet>313</a>                <span class="macro">assert_eq!</span>(to, <span class="string">"@maya.xcr"</span>);
+<a href=#314 id=314 data-nosnippet>314</a>                <span class="macro">assert_eq!</span>((max_in_units, out_asset_id, min_out), (<span class="number">107</span>, <span class="prelude-val">None</span>, five_xcr));
+<a href=#315 id=315 data-nosnippet>315</a>            }
+<a href=#316 id=316 data-nosnippet>316</a>            <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"expected a converting payment"</span>),
+<a href=#317 id=317 data-nosnippet>317</a>        }
+<a href=#318 id=318 data-nosnippet>318</a>    }
+<a href=#319 id=319 data-nosnippet>319</a>}
 </code></pre></div></section></main></body></html>

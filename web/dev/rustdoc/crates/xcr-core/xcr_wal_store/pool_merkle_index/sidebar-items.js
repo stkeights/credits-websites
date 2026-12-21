@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["POOL_ERA_CAP","POOL_MERKLE_DEPTH"],"fn":["leaf_count_from_mmr_nodes","mmr_idx","mmr_size"],"type":["EraPoolWitness"]};

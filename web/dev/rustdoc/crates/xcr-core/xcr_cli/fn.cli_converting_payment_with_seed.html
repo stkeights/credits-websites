@@ -4,7 +4,7 @@
     in_asset_id: Hash32,
     max_in_units: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
     out_asset_id: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;Hash32&gt;,
-    min_out_amount_or_units: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
+    min_out_amount_or_units: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u128.html">u128</a>,
     salt: [<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">16</a>],
     node_addr: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/net/socket_addr/enum.SocketAddr.html" title="enum core::net::socket_addr::SocketAddr">SocketAddr</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;NodeRpcResponse, <a class="struct" href="https://doc.rust-lang.org/1.100.0/core/io/error/struct.Error.html" title="struct core::io::error::Error">Error</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Pays <code>recipient_str</code> (<code>@handle</code> or <code>address:…</code>) with up to <code>max_in_units</code> of <code>in_asset_id</code>,

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["burn_receipts","drops","free_transfers","held_payments"]};

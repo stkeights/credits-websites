@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["MAX_PRICE_REPORT_FUTURE_SKEW_SECS","MAX_PRICE_REPORT_PAST_SKEW_SECS"],"fn":["local_currency_payment","pools_and_prices","submit_report"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_PRICE_REPORT_FUTURE_SKEW_SECS","MAX_PRICE_REPORT_PAST_SKEW_SECS"],"fn":["encode_local_currency_salt_with_deadline","local_currency_payment","local_currency_payment_v3","pools_and_prices","pools_and_prices_at","submit_report"]};

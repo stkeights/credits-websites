@@ -42,7 +42,7 @@
 <a href=#42 id=42 data-nosnippet>42</a>};
 <a href=#43 id=43 data-nosnippet>43</a><span class="kw">use </span>xcr_crypto::{PublicKey, SignatureScheme, chain_domain_hash};
 <a href=#44 id=44 data-nosnippet>44</a><span class="kw">use </span>xcr_primitives::{Amount, ChainDomain, FeeSplit, Hash32};
-<a href=#45 id=45 data-nosnippet>45</a><span class="kw">use </span>xcr_state::{LedgerState, WalRecord};
+<a href=#45 id=45 data-nosnippet>45</a><span class="kw">use </span>xcr_state::{LedgerState, LedgerUndoLog, WalRecord};
 <a href=#46 id=46 data-nosnippet>46</a><span class="kw">use </span>xcr_wire_protocol::rpc::NodeRpcRequest;
 <a href=#47 id=47 data-nosnippet>47</a>
 <a href=#48 id=48 data-nosnippet>48</a><span class="kw">use </span><span class="kw">crate</span>::staged_ledger::{StagedLedger, checked_quote_bits_u128};
@@ -280,116 +280,176 @@
 <a href=#280 id=280 data-nosnippet>280</a>    ))
 <a href=#281 id=281 data-nosnippet>281</a>}
 <a href=#282 id=282 data-nosnippet>282</a>
-<a href=#283 id=283 data-nosnippet>283</a><span class="doccomment">/// Executes a bounded (`1..=8` ops, non-nested) [`AtomicOpBundle`] (`OP_ATOMIC_BUNDLE = 0x0103`)
-<a href=#284 id=284 data-nosnippet>284</a>/// all-or-nothing (`[E-07]`, `[E-04]`):
-<a href=#285 id=285 data-nosnippet>285</a>/// - Verifies structural bounds, expiry epoch, replay nullifier, and suite-agile signature via
-<a href=#286 id=286 data-nosnippet>286</a>///   [`AtomicOpBundle::verify_sig_in`] (accepting `SLH-DSA-256s` `0x07` up to `36,864 B`).
-<a href=#287 id=287 data-nosnippet>287</a>/// - Executes every inner operation against a staged ledger view; if ANY op fails or cumulative
-<a href=#288 id=288 data-nosnippet>288</a>///   fees exceed `bundle.max_fee_bits`, the entire bundle rejects cleanly with zero writes.
-<a href=#289 id=289 data-nosnippet>289</a></span><span class="kw">pub fn </span>execute_atomic_op_bundle(
-<a href=#290 id=290 data-nosnippet>290</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#291 id=291 data-nosnippet>291</a>    bundle: <span class="kw-2">&amp;</span>AtomicOpBundle,
-<a href=#292 id=292 data-nosnippet>292</a>    sender_pubkey: <span class="kw-2">&amp;</span>PublicKey,
-<a href=#293 id=293 data-nosnippet>293</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
-<a href=#294 id=294 data-nosnippet>294</a>    state: <span class="kw-2">&amp;</span>LedgerState,
-<a href=#295 id=295 data-nosnippet>295</a>    ctx: <span class="kw-2">&amp;</span>Ctx,
-<a href=#296 id=296 data-nosnippet>296</a>) -&gt; Outcome {
-<a href=#297 id=297 data-nosnippet>297</a>    <span class="kw">let </span>bundle_id = bundle.signing_digest(chain);
-<a href=#298 id=298 data-nosnippet>298</a>    <span class="kw">if </span>bundle.validate().is_err() {
-<a href=#299 id=299 data-nosnippet>299</a>        <span class="kw">return </span>reject(state, bundle_id, <span class="string">"invalid AtomicOpBundle structure"</span>);
-<a href=#300 id=300 data-nosnippet>300</a>    }
-<a href=#301 id=301 data-nosnippet>301</a>    <span class="kw">let </span>nullifier = atomic_bundle_nullifier(chain, <span class="kw-2">&amp;</span>bundle_id);
-<a href=#302 id=302 data-nosnippet>302</a>    <span class="kw">if </span>state.spent_nullifiers.contains(<span class="kw-2">&amp;</span>nullifier) {
-<a href=#303 id=303 data-nosnippet>303</a>        <span class="kw">return </span>already_done(
-<a href=#304 id=304 data-nosnippet>304</a>            state,
-<a href=#305 id=305 data-nosnippet>305</a>            bundle_id,
-<a href=#306 id=306 data-nosnippet>306</a>            Amount::ZERO,
-<a href=#307 id=307 data-nosnippet>307</a>            <span class="string">"AtomicOpBundle already settled"</span>,
-<a href=#308 id=308 data-nosnippet>308</a>        );
-<a href=#309 id=309 data-nosnippet>309</a>    }
-<a href=#310 id=310 data-nosnippet>310</a>    <span class="kw">let </span>current_epoch = state.seal_clock().map_or(state.latest_epoch, |c| c.epoch);
-<a href=#311 id=311 data-nosnippet>311</a>    <span class="kw">if </span>bundle.expiry_epoch &lt; current_epoch.<span class="number">0 </span>{
-<a href=#312 id=312 data-nosnippet>312</a>        <span class="kw">return </span>reject(state, bundle_id, <span class="string">"AtomicOpBundle expired"</span>);
-<a href=#313 id=313 data-nosnippet>313</a>    }
-<a href=#314 id=314 data-nosnippet>314</a>    <span class="kw">if </span>!bundle.verify_sig_in(state, chain, sender_pubkey, signature_bytes) {
-<a href=#315 id=315 data-nosnippet>315</a>        <span class="kw">return </span>reject(state, bundle_id, <span class="string">"invalid AtomicOpBundle signature"</span>);
-<a href=#316 id=316 data-nosnippet>316</a>    }
-<a href=#317 id=317 data-nosnippet>317</a>
-<a href=#318 id=318 data-nosnippet>318</a>    <span class="kw">let </span><span class="kw-2">mut </span>scratch = state.clone();
-<a href=#319 id=319 data-nosnippet>319</a>    <span class="kw">let </span><span class="kw-2">mut </span>all_records: Vec&lt;WalRecord&gt; = Vec::new();
-<a href=#320 id=320 data-nosnippet>320</a>    <span class="kw">let </span><span class="kw-2">mut </span>all_fees: Vec&lt;FeeSplit&gt; = Vec::new();
-<a href=#321 id=321 data-nosnippet>321</a>    <span class="kw">let </span><span class="kw-2">mut </span>total_fee_bits: u128 = <span class="number">0</span>;
-<a href=#322 id=322 data-nosnippet>322</a>
-<a href=#323 id=323 data-nosnippet>323</a>    <span class="kw">for </span>op <span class="kw">in </span><span class="kw-2">&amp;</span>bundle.ops {
-<a href=#324 id=324 data-nosnippet>324</a>        <span class="kw">if </span>!<span class="kw">crate</span>::consensus_dispatch::is_contract_opcode(op.opcode) {
-<a href=#325 id=325 data-nosnippet>325</a>            <span class="kw">return </span>reject(
-<a href=#326 id=326 data-nosnippet>326</a>                state,
-<a href=#327 id=327 data-nosnippet>327</a>                bundle_id,
-<a href=#328 id=328 data-nosnippet>328</a>                <span class="string">"reverted: unsupported opcode inside AtomicOpBundle"</span>,
-<a href=#329 id=329 data-nosnippet>329</a>            );
-<a href=#330 id=330 data-nosnippet>330</a>        }
-<a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(req) = NodeRpcRequest::decode(<span class="kw-2">&amp;</span>op.payload) <span class="kw">else </span>{
-<a href=#332 id=332 data-nosnippet>332</a>            <span class="kw">return </span>reject(
-<a href=#333 id=333 data-nosnippet>333</a>                state,
-<a href=#334 id=334 data-nosnippet>334</a>                bundle_id,
-<a href=#335 id=335 data-nosnippet>335</a>                <span class="string">"reverted: malformed inner request inside AtomicOpBundle"</span>,
-<a href=#336 id=336 data-nosnippet>336</a>            );
-<a href=#337 id=337 data-nosnippet>337</a>        };
-<a href=#338 id=338 data-nosnippet>338</a>        <span class="kw">if </span>!<span class="kw">crate</span>::consensus_dispatch::opcode_matches_request(op.opcode, <span class="kw-2">&amp;</span>req) {
-<a href=#339 id=339 data-nosnippet>339</a>            <span class="kw">return </span>reject(
-<a href=#340 id=340 data-nosnippet>340</a>                state,
-<a href=#341 id=341 data-nosnippet>341</a>                bundle_id,
-<a href=#342 id=342 data-nosnippet>342</a>                <span class="string">"reverted: inner opcode/payload mismatch inside AtomicOpBundle"</span>,
-<a href=#343 id=343 data-nosnippet>343</a>            );
-<a href=#344 id=344 data-nosnippet>344</a>        }
-<a href=#345 id=345 data-nosnippet>345</a>        <span class="kw">let </span>outcome = execute(chain, <span class="kw-2">&amp;</span>req, <span class="kw-2">&amp;</span>scratch, ctx)
-<a href=#346 id=346 data-nosnippet>346</a>            .or_else(|| {
-<a href=#347 id=347 data-nosnippet>347</a>                <span class="kw">crate</span>::inheritance::execute_at_epoch(chain, <span class="kw-2">&amp;</span>req, <span class="kw-2">&amp;</span>scratch, ctx, current_epoch)
-<a href=#348 id=348 data-nosnippet>348</a>            })
-<a href=#349 id=349 data-nosnippet>349</a>            .or_else(|| {
-<a href=#350 id=350 data-nosnippet>350</a>                <span class="kw">crate</span>::key_rotation::execute_at_epoch(chain, <span class="kw-2">&amp;</span>req, <span class="kw-2">&amp;</span>scratch, ctx, current_epoch)
-<a href=#351 id=351 data-nosnippet>351</a>            });
-<a href=#352 id=352 data-nosnippet>352</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(Outcome::Write(change)) = outcome <span class="kw">else </span>{
+<a href=#283 id=283 data-nosnippet>283</a><span class="doccomment">/// Computes the outer weight-scaled minimum fee floor for an [`AtomicOpBundle`] (`A3-HIGH-10`):
+<a href=#284 id=284 data-nosnippet>284</a>/// `ceil(max(encoded_bundle + 37 + sig_len, 1) / 512) * ctx.min_fee`.
+<a href=#285 id=285 data-nosnippet>285</a></span><span class="kw">pub fn </span>atomic_bundle_weight_min_fee(
+<a href=#286 id=286 data-nosnippet>286</a>    bundle: <span class="kw-2">&amp;</span>AtomicOpBundle,
+<a href=#287 id=287 data-nosnippet>287</a>    signature_len: usize,
+<a href=#288 id=288 data-nosnippet>288</a>    ctx: <span class="kw-2">&amp;</span>Ctx,
+<a href=#289 id=289 data-nosnippet>289</a>) -&gt; Amount {
+<a href=#290 id=290 data-nosnippet>290</a>    <span class="kw">let </span>inner_len = bundle.encode().map_or(<span class="number">0</span>, |b| b.len());
+<a href=#291 id=291 data-nosnippet>291</a>    <span class="kw">let </span>total_len = inner_len
+<a href=#292 id=292 data-nosnippet>292</a>        .saturating_add(<span class="number">37</span>)
+<a href=#293 id=293 data-nosnippet>293</a>        .saturating_add(signature_len)
+<a href=#294 id=294 data-nosnippet>294</a>        .max(<span class="number">1</span>);
+<a href=#295 id=295 data-nosnippet>295</a>    <span class="kw">let </span>weight_units = (total_len <span class="kw">as </span>u64).div_ceil(<span class="number">512</span>).max(<span class="number">1</span>);
+<a href=#296 id=296 data-nosnippet>296</a>    Amount::from_bits(ctx.min_fee.bits().saturating_mul(u128::from(weight_units)))
+<a href=#297 id=297 data-nosnippet>297</a>}
+<a href=#298 id=298 data-nosnippet>298</a>
+<a href=#299 id=299 data-nosnippet>299</a><span class="doccomment">/// Executes a bounded (`1..=8` ops, non-nested) [`AtomicOpBundle`] (`OP_ATOMIC_BUNDLE = 0x0103`)
+<a href=#300 id=300 data-nosnippet>300</a>/// all-or-nothing (`[E-07]`, `[E-04]`, `A3-HIGH-10`):
+<a href=#301 id=301 data-nosnippet>301</a>/// - Verifies structural bounds, expiry epoch, outer weight-scaled fee floor, replay nullifier,
+<a href=#302 id=302 data-nosnippet>302</a>///   and suite-agile signature via [`AtomicOpBundle::verify_sig_in`] (accepting `SLH-DSA-256s`
+<a href=#303 id=303 data-nosnippet>303</a>///   `0x07` up to `36,864 B`).
+<a href=#304 id=304 data-nosnippet>304</a>/// - Executes every inner operation in-place against `state` under an `O(mutations)`
+<a href=#305 id=305 data-nosnippet>305</a>///   [`LedgerUndoLog`] checkpoint (ZERO `O(|State|)` full-state clone!) and unconditionally rolls
+<a href=#306 id=306 data-nosnippet>306</a>///   back the temporary staging mutations before returning `Outcome`, so callers always observe
+<a href=#307 id=307 data-nosnippet>307</a>///   an untouched `state` on both failure and success.
+<a href=#308 id=308 data-nosnippet>308</a></span><span class="kw">pub fn </span>execute_atomic_op_bundle(
+<a href=#309 id=309 data-nosnippet>309</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#310 id=310 data-nosnippet>310</a>    bundle: <span class="kw-2">&amp;</span>AtomicOpBundle,
+<a href=#311 id=311 data-nosnippet>311</a>    sender_pubkey: <span class="kw-2">&amp;</span>PublicKey,
+<a href=#312 id=312 data-nosnippet>312</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
+<a href=#313 id=313 data-nosnippet>313</a>    state: <span class="kw-2">&amp;mut </span>LedgerState,
+<a href=#314 id=314 data-nosnippet>314</a>    ctx: <span class="kw-2">&amp;</span>Ctx,
+<a href=#315 id=315 data-nosnippet>315</a>) -&gt; Outcome {
+<a href=#316 id=316 data-nosnippet>316</a>    <span class="kw">let </span>bundle_id = bundle.signing_digest(chain);
+<a href=#317 id=317 data-nosnippet>317</a>    <span class="kw">if </span>bundle.validate().is_err() {
+<a href=#318 id=318 data-nosnippet>318</a>        <span class="kw">return </span>reject(state, bundle_id, <span class="string">"invalid AtomicOpBundle structure"</span>);
+<a href=#319 id=319 data-nosnippet>319</a>    }
+<a href=#320 id=320 data-nosnippet>320</a>    <span class="kw">let </span>nullifier = atomic_bundle_nullifier(chain, <span class="kw-2">&amp;</span>bundle_id);
+<a href=#321 id=321 data-nosnippet>321</a>    <span class="kw">if </span>state.spent_nullifiers.contains(<span class="kw-2">&amp;</span>nullifier) {
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw">return </span>already_done(
+<a href=#323 id=323 data-nosnippet>323</a>            state,
+<a href=#324 id=324 data-nosnippet>324</a>            bundle_id,
+<a href=#325 id=325 data-nosnippet>325</a>            Amount::ZERO,
+<a href=#326 id=326 data-nosnippet>326</a>            <span class="string">"AtomicOpBundle already settled"</span>,
+<a href=#327 id=327 data-nosnippet>327</a>        );
+<a href=#328 id=328 data-nosnippet>328</a>    }
+<a href=#329 id=329 data-nosnippet>329</a>    <span class="kw">let </span>current_epoch = state.seal_clock().map_or(state.latest_epoch, |c| c.epoch);
+<a href=#330 id=330 data-nosnippet>330</a>    <span class="kw">if </span>bundle.expiry_epoch &lt; current_epoch.<span class="number">0 </span>{
+<a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">return </span>reject(state, bundle_id, <span class="string">"AtomicOpBundle expired"</span>);
+<a href=#332 id=332 data-nosnippet>332</a>    }
+<a href=#333 id=333 data-nosnippet>333</a>    <span class="kw">let </span>outer_min_fee = atomic_bundle_weight_min_fee(bundle, signature_bytes.len(), ctx);
+<a href=#334 id=334 data-nosnippet>334</a>    <span class="kw">if </span>bundle.max_fee_bits &lt; outer_min_fee.bits() {
+<a href=#335 id=335 data-nosnippet>335</a>        <span class="kw">return </span>reject(
+<a href=#336 id=336 data-nosnippet>336</a>            state,
+<a href=#337 id=337 data-nosnippet>337</a>            bundle_id,
+<a href=#338 id=338 data-nosnippet>338</a>            <span class="string">"AtomicOpBundle max_fee_bits below outer weight-scaled minimum fee"</span>,
+<a href=#339 id=339 data-nosnippet>339</a>        );
+<a href=#340 id=340 data-nosnippet>340</a>    }
+<a href=#341 id=341 data-nosnippet>341</a>    <span class="kw">if </span>!bundle.verify_sig_in(state, chain, sender_pubkey, signature_bytes) {
+<a href=#342 id=342 data-nosnippet>342</a>        <span class="kw">return </span>reject(state, bundle_id, <span class="string">"invalid AtomicOpBundle signature"</span>);
+<a href=#343 id=343 data-nosnippet>343</a>    }
+<a href=#344 id=344 data-nosnippet>344</a>
+<a href=#345 id=345 data-nosnippet>345</a>    <span class="kw">let </span><span class="kw-2">mut </span>undo = LedgerUndoLog::begin(state);
+<a href=#346 id=346 data-nosnippet>346</a>    <span class="kw">let </span><span class="kw-2">mut </span>all_records: Vec&lt;WalRecord&gt; = Vec::new();
+<a href=#347 id=347 data-nosnippet>347</a>    <span class="kw">let </span><span class="kw-2">mut </span>all_fees: Vec&lt;FeeSplit&gt; = Vec::new();
+<a href=#348 id=348 data-nosnippet>348</a>    <span class="kw">let </span><span class="kw-2">mut </span>total_fee_bits: u128 = <span class="number">0</span>;
+<a href=#349 id=349 data-nosnippet>349</a>
+<a href=#350 id=350 data-nosnippet>350</a>    <span class="kw">for </span>op <span class="kw">in </span><span class="kw-2">&amp;</span>bundle.ops {
+<a href=#351 id=351 data-nosnippet>351</a>        <span class="kw">if </span>!<span class="kw">crate</span>::consensus_dispatch::is_contract_opcode(op.opcode) {
+<a href=#352 id=352 data-nosnippet>352</a>            undo.rollback(state);
 <a href=#353 id=353 data-nosnippet>353</a>            <span class="kw">return </span>reject(
 <a href=#354 id=354 data-nosnippet>354</a>                state,
 <a href=#355 id=355 data-nosnippet>355</a>                bundle_id,
-<a href=#356 id=356 data-nosnippet>356</a>                <span class="string">"reverted: inner AtomicOpBundle operation did not succeed"</span>,
+<a href=#356 id=356 data-nosnippet>356</a>                <span class="string">"reverted: unsupported opcode inside AtomicOpBundle"</span>,
 <a href=#357 id=357 data-nosnippet>357</a>            );
-<a href=#358 id=358 data-nosnippet>358</a>        };
-<a href=#359 id=359 data-nosnippet>359</a>        <span class="kw">for </span>f <span class="kw">in </span><span class="kw-2">&amp;</span>change.fees {
-<a href=#360 id=360 data-nosnippet>360</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(next_total) = total_fee_bits.checked_add(f.total.bits()) <span class="kw">else </span>{
-<a href=#361 id=361 data-nosnippet>361</a>                <span class="kw">return </span>reject(state, bundle_id, <span class="string">"reverted: AtomicOpBundle fee overflow"</span>);
-<a href=#362 id=362 data-nosnippet>362</a>            };
-<a href=#363 id=363 data-nosnippet>363</a>            total_fee_bits = next_total;
-<a href=#364 id=364 data-nosnippet>364</a>        }
-<a href=#365 id=365 data-nosnippet>365</a>        <span class="kw">if </span>total_fee_bits &gt; bundle.max_fee_bits {
-<a href=#366 id=366 data-nosnippet>366</a>            <span class="kw">return </span>reject(
-<a href=#367 id=367 data-nosnippet>367</a>                state,
-<a href=#368 id=368 data-nosnippet>368</a>                bundle_id,
-<a href=#369 id=369 data-nosnippet>369</a>                <span class="string">"reverted: AtomicOpBundle fees exceeded max_fee_bits"</span>,
-<a href=#370 id=370 data-nosnippet>370</a>            );
-<a href=#371 id=371 data-nosnippet>371</a>        }
-<a href=#372 id=372 data-nosnippet>372</a>        <span class="kw">for </span>rec <span class="kw">in </span><span class="kw-2">&amp;</span>change.records {
-<a href=#373 id=373 data-nosnippet>373</a>            scratch.apply_in_memory(rec.clone(), <span class="bool-val">false</span>);
+<a href=#358 id=358 data-nosnippet>358</a>        }
+<a href=#359 id=359 data-nosnippet>359</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(req) = NodeRpcRequest::decode(<span class="kw-2">&amp;</span>op.payload) <span class="kw">else </span>{
+<a href=#360 id=360 data-nosnippet>360</a>            undo.rollback(state);
+<a href=#361 id=361 data-nosnippet>361</a>            <span class="kw">return </span>reject(
+<a href=#362 id=362 data-nosnippet>362</a>                state,
+<a href=#363 id=363 data-nosnippet>363</a>                bundle_id,
+<a href=#364 id=364 data-nosnippet>364</a>                <span class="string">"reverted: malformed inner request inside AtomicOpBundle"</span>,
+<a href=#365 id=365 data-nosnippet>365</a>            );
+<a href=#366 id=366 data-nosnippet>366</a>        };
+<a href=#367 id=367 data-nosnippet>367</a>        <span class="kw">if </span>!<span class="kw">crate</span>::consensus_dispatch::opcode_matches_request(op.opcode, <span class="kw-2">&amp;</span>req) {
+<a href=#368 id=368 data-nosnippet>368</a>            undo.rollback(state);
+<a href=#369 id=369 data-nosnippet>369</a>            <span class="kw">return </span>reject(
+<a href=#370 id=370 data-nosnippet>370</a>                state,
+<a href=#371 id=371 data-nosnippet>371</a>                bundle_id,
+<a href=#372 id=372 data-nosnippet>372</a>                <span class="string">"reverted: inner opcode/payload mismatch inside AtomicOpBundle"</span>,
+<a href=#373 id=373 data-nosnippet>373</a>            );
 <a href=#374 id=374 data-nosnippet>374</a>        }
-<a href=#375 id=375 data-nosnippet>375</a>        all_records.extend(change.records);
-<a href=#376 id=376 data-nosnippet>376</a>        all_fees.extend(change.fees);
-<a href=#377 id=377 data-nosnippet>377</a>    }
-<a href=#378 id=378 data-nosnippet>378</a>
-<a href=#379 id=379 data-nosnippet>379</a>    all_records.push(WalRecord::RecordSpentNullifiers {
-<a href=#380 id=380 data-nosnippet>380</a>        nullifiers: <span class="macro">vec!</span>[nullifier],
-<a href=#381 id=381 data-nosnippet>381</a>    });
-<a href=#382 id=382 data-nosnippet>382</a>    Outcome::Write(Change {
-<a href=#383 id=383 data-nosnippet>383</a>        records: all_records,
-<a href=#384 id=384 data-nosnippet>384</a>        fees: all_fees,
-<a href=#385 id=385 data-nosnippet>385</a>        reply: <span class="kw">crate</span>::Reply::Receipt {
-<a href=#386 id=386 data-nosnippet>386</a>            contract_id: bundle_id,
-<a href=#387 id=387 data-nosnippet>387</a>            amount: Amount::from_bits(total_fee_bits),
-<a href=#388 id=388 data-nosnippet>388</a>            message: <span class="macro">format!</span>(
-<a href=#389 id=389 data-nosnippet>389</a>                <span class="string">"AtomicOpBundle settled all {} ops atomically"</span>,
-<a href=#390 id=390 data-nosnippet>390</a>                bundle.ops.len()
-<a href=#391 id=391 data-nosnippet>391</a>            ),
-<a href=#392 id=392 data-nosnippet>392</a>        },
-<a href=#393 id=393 data-nosnippet>393</a>    })
-<a href=#394 id=394 data-nosnippet>394</a>}
+<a href=#375 id=375 data-nosnippet>375</a>        <span class="kw">let </span>outcome = execute(chain, <span class="kw-2">&amp;</span>req, state, ctx)
+<a href=#376 id=376 data-nosnippet>376</a>            .or_else(|| {
+<a href=#377 id=377 data-nosnippet>377</a>                <span class="kw">crate</span>::inheritance::execute_at_epoch(chain, <span class="kw-2">&amp;</span>req, state, ctx, current_epoch)
+<a href=#378 id=378 data-nosnippet>378</a>            })
+<a href=#379 id=379 data-nosnippet>379</a>            .or_else(|| {
+<a href=#380 id=380 data-nosnippet>380</a>                <span class="kw">crate</span>::key_rotation::execute_at_epoch(chain, <span class="kw-2">&amp;</span>req, state, ctx, current_epoch)
+<a href=#381 id=381 data-nosnippet>381</a>            });
+<a href=#382 id=382 data-nosnippet>382</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(Outcome::Write(change)) = outcome <span class="kw">else </span>{
+<a href=#383 id=383 data-nosnippet>383</a>            undo.rollback(state);
+<a href=#384 id=384 data-nosnippet>384</a>            <span class="kw">return </span>reject(
+<a href=#385 id=385 data-nosnippet>385</a>                state,
+<a href=#386 id=386 data-nosnippet>386</a>                bundle_id,
+<a href=#387 id=387 data-nosnippet>387</a>                <span class="string">"reverted: inner AtomicOpBundle operation did not succeed"</span>,
+<a href=#388 id=388 data-nosnippet>388</a>            );
+<a href=#389 id=389 data-nosnippet>389</a>        };
+<a href=#390 id=390 data-nosnippet>390</a>        <span class="kw">for </span>f <span class="kw">in </span><span class="kw-2">&amp;</span>change.fees {
+<a href=#391 id=391 data-nosnippet>391</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(next_total) = total_fee_bits.checked_add(f.total.bits()) <span class="kw">else </span>{
+<a href=#392 id=392 data-nosnippet>392</a>                undo.rollback(state);
+<a href=#393 id=393 data-nosnippet>393</a>                <span class="kw">return </span>reject(state, bundle_id, <span class="string">"reverted: AtomicOpBundle fee overflow"</span>);
+<a href=#394 id=394 data-nosnippet>394</a>            };
+<a href=#395 id=395 data-nosnippet>395</a>            total_fee_bits = next_total;
+<a href=#396 id=396 data-nosnippet>396</a>        }
+<a href=#397 id=397 data-nosnippet>397</a>        <span class="kw">if </span>total_fee_bits &gt; bundle.max_fee_bits {
+<a href=#398 id=398 data-nosnippet>398</a>            undo.rollback(state);
+<a href=#399 id=399 data-nosnippet>399</a>            <span class="kw">return </span>reject(
+<a href=#400 id=400 data-nosnippet>400</a>                state,
+<a href=#401 id=401 data-nosnippet>401</a>                bundle_id,
+<a href=#402 id=402 data-nosnippet>402</a>                <span class="string">"reverted: AtomicOpBundle fees exceeded max_fee_bits"</span>,
+<a href=#403 id=403 data-nosnippet>403</a>            );
+<a href=#404 id=404 data-nosnippet>404</a>        }
+<a href=#405 id=405 data-nosnippet>405</a>        <span class="kw">for </span>rec <span class="kw">in </span><span class="kw-2">&amp;</span>change.records {
+<a href=#406 id=406 data-nosnippet>406</a>            undo.apply_in_memory(state, rec.clone(), <span class="bool-val">false</span>);
+<a href=#407 id=407 data-nosnippet>407</a>        }
+<a href=#408 id=408 data-nosnippet>408</a>        all_records.extend(change.records);
+<a href=#409 id=409 data-nosnippet>409</a>        all_fees.extend(change.fees);
+<a href=#410 id=410 data-nosnippet>410</a>    }
+<a href=#411 id=411 data-nosnippet>411</a>
+<a href=#412 id=412 data-nosnippet>412</a>    <span class="comment">// Enforce the outer bundle weight/fee floor by charging any shortfall from `bundle.sender`
+<a href=#413 id=413 data-nosnippet>413</a>    // against its post-inner balance (`A3-HIGH-10`).
+<a href=#414 id=414 data-nosnippet>414</a>    </span><span class="kw">let </span>outer_shortfall_bits = outer_min_fee.bits().saturating_sub(total_fee_bits);
+<a href=#415 id=415 data-nosnippet>415</a>    <span class="kw">if </span>outer_shortfall_bits &gt; <span class="number">0 </span>{
+<a href=#416 id=416 data-nosnippet>416</a>        <span class="kw">let </span>shortfall = Amount::from_bits(outer_shortfall_bits);
+<a href=#417 id=417 data-nosnippet>417</a>        <span class="kw">let </span>new_sender_bal = <span class="kw">match </span>debit_balance_checked(state, <span class="kw-2">&amp;</span>bundle.sender, shortfall) {
+<a href=#418 id=418 data-nosnippet>418</a>            <span class="prelude-val">Ok</span>(b) =&gt; b,
+<a href=#419 id=419 data-nosnippet>419</a>            <span class="prelude-val">Err</span>(err) =&gt; {
+<a href=#420 id=420 data-nosnippet>420</a>                undo.rollback(state);
+<a href=#421 id=421 data-nosnippet>421</a>                <span class="kw">return </span>reject(state, bundle_id, err);
+<a href=#422 id=422 data-nosnippet>422</a>            }
+<a href=#423 id=423 data-nosnippet>423</a>        };
+<a href=#424 id=424 data-nosnippet>424</a>        <span class="kw">let </span>fs = charge_split(ctx.legacy_supply_floor_bps, shortfall);
+<a href=#425 id=425 data-nosnippet>425</a>        all_records.push(WalRecord::UpsertLaneOrBundle {
+<a href=#426 id=426 data-nosnippet>426</a>            tx_id: nullifier,
+<a href=#427 id=427 data-nosnippet>427</a>            lane_update: <span class="prelude-val">None</span>,
+<a href=#428 id=428 data-nosnippet>428</a>            order_updates: Vec::new(),
+<a href=#429 id=429 data-nosnippet>429</a>            asset_updates: Vec::new(),
+<a href=#430 id=430 data-nosnippet>430</a>            account_updates: <span class="macro">vec!</span>[(bundle.sender, new_sender_bal)],
+<a href=#431 id=431 data-nosnippet>431</a>            fee_burned: fs.burned,
+<a href=#432 id=432 data-nosnippet>432</a>        });
+<a href=#433 id=433 data-nosnippet>433</a>        all_fees.push(fs);
+<a href=#434 id=434 data-nosnippet>434</a>        total_fee_bits = total_fee_bits.saturating_add(outer_shortfall_bits);
+<a href=#435 id=435 data-nosnippet>435</a>    } <span class="kw">else </span>{
+<a href=#436 id=436 data-nosnippet>436</a>        all_records.push(WalRecord::RecordSpentNullifiers {
+<a href=#437 id=437 data-nosnippet>437</a>            nullifiers: <span class="macro">vec!</span>[nullifier],
+<a href=#438 id=438 data-nosnippet>438</a>        });
+<a href=#439 id=439 data-nosnippet>439</a>    }
+<a href=#440 id=440 data-nosnippet>440</a>
+<a href=#441 id=441 data-nosnippet>441</a>    undo.rollback(state);
+<a href=#442 id=442 data-nosnippet>442</a>    Outcome::Write(Change {
+<a href=#443 id=443 data-nosnippet>443</a>        records: all_records,
+<a href=#444 id=444 data-nosnippet>444</a>        fees: all_fees,
+<a href=#445 id=445 data-nosnippet>445</a>        reply: <span class="kw">crate</span>::Reply::Receipt {
+<a href=#446 id=446 data-nosnippet>446</a>            contract_id: bundle_id,
+<a href=#447 id=447 data-nosnippet>447</a>            amount: Amount::from_bits(total_fee_bits),
+<a href=#448 id=448 data-nosnippet>448</a>            message: <span class="macro">format!</span>(
+<a href=#449 id=449 data-nosnippet>449</a>                <span class="string">"AtomicOpBundle settled all {} ops atomically"</span>,
+<a href=#450 id=450 data-nosnippet>450</a>                bundle.ops.len()
+<a href=#451 id=451 data-nosnippet>451</a>            ),
+<a href=#452 id=452 data-nosnippet>452</a>        },
+<a href=#453 id=453 data-nosnippet>453</a>    })
+<a href=#454 id=454 data-nosnippet>454</a>}
 </code></pre></div></section></main></body></html>

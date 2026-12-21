@@ -173,7 +173,7 @@
 <a href=#173 id=173 data-nosnippet>173</a>    }
 <a href=#174 id=174 data-nosnippet>174</a>
 <a href=#175 id=175 data-nosnippet>175</a>    <span class="doccomment">/// Signs a cold transfer request from a multisig account as one member (this wallet),
-<a href=#176 id=176 data-nosnippet>176</a>    /// returning the `xcrshare1_` member signature for the combiner and the review
+<a href=#176 id=176 data-nosnippet>176</a>    /// returning the `xcrmsigshare1_` member signature for the combiner and the review
 <a href=#177 id=177 data-nosnippet>177</a>    /// (`docs/QUANTUM_READINESS.md` item 10).
 <a href=#178 id=178 data-nosnippet>178</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>handle_multisig_sign(<span class="kw-2">&amp;</span><span class="self">self</span>, policy_uri: <span class="kw-2">&amp;</span>str, request_text: <span class="kw-2">&amp;</span>str) -&gt; String {
 <a href=#179 id=179 data-nosnippet>179</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="kw-2">ref </span>seed) = <span class="self">self</span>.unlocked_seed <span class="kw">else </span>{
@@ -221,7 +221,7 @@
 <a href=#221 id=221 data-nosnippet>221</a>            std::process::id(),
 <a href=#222 id=222 data-nosnippet>222</a>            <span class="kw-2">&amp;</span>xcr_primitives::Hash32(xcr_crypto::os_random_32()).to_hex()[..<span class="number">8</span>]
 <a href=#223 id=223 data-nosnippet>223</a>        ));
-<a href=#224 id=224 data-nosnippet>224</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>dir).unwrap();
+<a href=#224 id=224 data-nosnippet>224</a>        xcr_sdk::owner_only::ensure_owner_only_dir(<span class="kw-2">&amp;</span>dir).unwrap();
 <a href=#225 id=225 data-nosnippet>225</a>        <span class="kw">let </span>node: SocketAddr = <span class="string">"127.0.0.1:1"</span>.parse().unwrap();
 <a href=#226 id=226 data-nosnippet>226</a>        <span class="kw">let </span>gw = LiveWalletGateway::open(
 <a href=#227 id=227 data-nosnippet>227</a>            <span class="kw-2">&amp;</span>dir.join(<span class="string">"cold.wallet"</span>),
@@ -241,7 +241,7 @@
 <a href=#241 id=241 data-nosnippet>241</a>            <span class="number">3</span>,
 <a href=#242 id=242 data-nosnippet>242</a>            shop,
 <a href=#243 id=243 data-nosnippet>243</a>            Amount::from_chips(<span class="number">1_250</span>).unwrap(),
-<a href=#244 id=244 data-nosnippet>244</a>            Amount::from_bits(<span class="number">500</span>),
+<a href=#244 id=244 data-nosnippet>244</a>            Amount::from_bits(xcr_primitives::MIN_BASE_FEE_BITS),
 <a href=#245 id=245 data-nosnippet>245</a>            <span class="string">"table 4"</span>,
 <a href=#246 id=246 data-nosnippet>246</a>            [<span class="number">0x11</span>; <span class="number">32</span>],
 <a href=#247 id=247 data-nosnippet>247</a>        )
@@ -267,26 +267,33 @@
 <a href=#267 id=267 data-nosnippet>267</a>            <span class="macro">assert!</span>(json.contains(<span class="string">r#""signed_uri":"xcrsigned2_"#</span>), <span class="string">"{json}"</span>);
 <a href=#268 id=268 data-nosnippet>268</a>        }
 <a href=#269 id=269 data-nosnippet>269</a>
-<a href=#270 id=270 data-nosnippet>270</a>        <span class="kw">let </span>old = gw.handle_cold_sign(<span class="kw-2">&amp;</span>req.transfer.to_uri());
-<a href=#271 id=271 data-nosnippet>271</a>        <span class="macro">assert!</span>(old.contains(<span class="string">r#""ok":true"#</span>), <span class="string">"{old}"</span>);
-<a href=#272 id=272 data-nosnippet>272</a>        <span class="macro">assert!</span>(old.contains(<span class="string">r#""recipient_checked":false"#</span>), <span class="string">"{old}"</span>);
-<a href=#273 id=273 data-nosnippet>273</a>        <span class="macro">assert!</span>(old.contains(<span class="string">"Recipient not checked"</span>), <span class="string">"{old}"</span>);
-<a href=#274 id=274 data-nosnippet>274</a>
-<a href=#275 id=275 data-nosnippet>275</a>        <span class="kw">let </span>other = gw.handle_cold_sign(<span class="kw-2">&amp;</span>request(Address::from_bytes([<span class="number">9</span>; <span class="number">32</span>])).to_uri());
-<a href=#276 id=276 data-nosnippet>276</a>        <span class="macro">assert!</span>(other.contains(<span class="string">r#""ok":false"#</span>), <span class="string">"{other}"</span>);
-<a href=#277 id=277 data-nosnippet>277</a>
-<a href=#278 id=278 data-nosnippet>278</a>        <span class="kw">let </span>partial = gw.handle_cold_sign(<span class="kw-2">&amp;</span>req.to_qr_parts()[<span class="number">0</span>]);
-<a href=#279 id=279 data-nosnippet>279</a>        <span class="macro">assert!</span>(partial.contains(<span class="string">"incomplete"</span>), <span class="string">"{partial}"</span>);
-<a href=#280 id=280 data-nosnippet>280</a>
-<a href=#281 id=281 data-nosnippet>281</a>        <span class="comment">// Review-only endpoint decodes the request without producing a signature.
-<a href=#282 id=282 data-nosnippet>282</a>        </span><span class="kw">let </span>rev = gw.handle_cold_review(<span class="kw-2">&amp;</span>req.to_uri());
-<a href=#283 id=283 data-nosnippet>283</a>        <span class="macro">assert!</span>(rev.contains(<span class="string">r#""ok":true"#</span>), <span class="string">"{rev}"</span>);
-<a href=#284 id=284 data-nosnippet>284</a>        <span class="macro">assert!</span>(rev.contains(<span class="string">r#""recipient_checked":true"#</span>), <span class="string">"{rev}"</span>);
-<a href=#285 id=285 data-nosnippet>285</a>        <span class="macro">assert!</span>(!rev.contains(<span class="string">"signed_uri"</span>), <span class="string">"{rev}"</span>);
-<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">let </span>rev_other = gw.handle_cold_review(<span class="kw-2">&amp;</span>request(Address::from_bytes([<span class="number">9</span>; <span class="number">32</span>])).to_uri());
-<a href=#287 id=287 data-nosnippet>287</a>        <span class="macro">assert!</span>(rev_other.contains(<span class="string">r#""ok":false"#</span>), <span class="string">"{rev_other}"</span>);
-<a href=#288 id=288 data-nosnippet>288</a>
-<a href=#289 id=289 data-nosnippet>289</a>        <span class="kw">let _ </span>= std::fs::remove_dir_all(<span class="kw-2">&amp;</span>dir);
-<a href=#290 id=290 data-nosnippet>290</a>    }
-<a href=#291 id=291 data-nosnippet>291</a>}
+<a href=#270 id=270 data-nosnippet>270</a>        <span class="comment">// Legacy unchecked `xcrunsigned1_` requests are refused by default to prevent blind
+<a href=#271 id=271 data-nosnippet>271</a>        // signing (`16 H-03`), while review still surfaces the unchecked-recipient warning.
+<a href=#272 id=272 data-nosnippet>272</a>        </span><span class="kw">let </span>old = gw.handle_cold_sign(<span class="kw-2">&amp;</span>req.transfer.to_uri());
+<a href=#273 id=273 data-nosnippet>273</a>        <span class="macro">assert!</span>(old.contains(<span class="string">r#""ok":false"#</span>), <span class="string">"{old}"</span>);
+<a href=#274 id=274 data-nosnippet>274</a>        <span class="kw">let </span>old_rev = gw.handle_cold_review(<span class="kw-2">&amp;</span>req.transfer.to_uri());
+<a href=#275 id=275 data-nosnippet>275</a>        <span class="macro">assert!</span>(old_rev.contains(<span class="string">r#""ok":true"#</span>), <span class="string">"{old_rev}"</span>);
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="macro">assert!</span>(
+<a href=#277 id=277 data-nosnippet>277</a>            old_rev.contains(<span class="string">r#""recipient_checked":false"#</span>),
+<a href=#278 id=278 data-nosnippet>278</a>            <span class="string">"{old_rev}"
+<a href=#279 id=279 data-nosnippet>279</a>        </span>);
+<a href=#280 id=280 data-nosnippet>280</a>        <span class="macro">assert!</span>(old_rev.contains(<span class="string">"Recipient not checked"</span>), <span class="string">"{old_rev}"</span>);
+<a href=#281 id=281 data-nosnippet>281</a>
+<a href=#282 id=282 data-nosnippet>282</a>        <span class="kw">let </span>other = gw.handle_cold_sign(<span class="kw-2">&amp;</span>request(Address::from_bytes([<span class="number">9</span>; <span class="number">32</span>])).to_uri());
+<a href=#283 id=283 data-nosnippet>283</a>        <span class="macro">assert!</span>(other.contains(<span class="string">r#""ok":false"#</span>), <span class="string">"{other}"</span>);
+<a href=#284 id=284 data-nosnippet>284</a>
+<a href=#285 id=285 data-nosnippet>285</a>        <span class="kw">let </span>partial = gw.handle_cold_sign(<span class="kw-2">&amp;</span>req.to_qr_parts()[<span class="number">0</span>]);
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="macro">assert!</span>(partial.contains(<span class="string">"incomplete"</span>), <span class="string">"{partial}"</span>);
+<a href=#287 id=287 data-nosnippet>287</a>
+<a href=#288 id=288 data-nosnippet>288</a>        <span class="comment">// Review-only endpoint decodes the request without producing a signature.
+<a href=#289 id=289 data-nosnippet>289</a>        </span><span class="kw">let </span>rev = gw.handle_cold_review(<span class="kw-2">&amp;</span>req.to_uri());
+<a href=#290 id=290 data-nosnippet>290</a>        <span class="macro">assert!</span>(rev.contains(<span class="string">r#""ok":true"#</span>), <span class="string">"{rev}"</span>);
+<a href=#291 id=291 data-nosnippet>291</a>        <span class="macro">assert!</span>(rev.contains(<span class="string">r#""recipient_checked":true"#</span>), <span class="string">"{rev}"</span>);
+<a href=#292 id=292 data-nosnippet>292</a>        <span class="macro">assert!</span>(!rev.contains(<span class="string">"signed_uri"</span>), <span class="string">"{rev}"</span>);
+<a href=#293 id=293 data-nosnippet>293</a>        <span class="kw">let </span>rev_other = gw.handle_cold_review(<span class="kw-2">&amp;</span>request(Address::from_bytes([<span class="number">9</span>; <span class="number">32</span>])).to_uri());
+<a href=#294 id=294 data-nosnippet>294</a>        <span class="macro">assert!</span>(rev_other.contains(<span class="string">r#""ok":false"#</span>), <span class="string">"{rev_other}"</span>);
+<a href=#295 id=295 data-nosnippet>295</a>
+<a href=#296 id=296 data-nosnippet>296</a>        <span class="kw">let _ </span>= std::fs::remove_dir_all(<span class="kw-2">&amp;</span>dir);
+<a href=#297 id=297 data-nosnippet>297</a>    }
+<a href=#298 id=298 data-nosnippet>298</a>}
 </code></pre></div></section></main></body></html>

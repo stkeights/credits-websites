@@ -121,7 +121,7 @@ fn main() {
 <tr><td><a href="account_registration/"><code>account_registration</code></a></td><td>Opening an Account: only an account's own key may open it, signing over the address, daily limit, test-network starting grant and <code>ChainDomain</code>.</td><td class="num">4</td></tr>
 <tr><td><a href="address_check/"><code>address_check</code></a></td><td>Look-alike address protection: is a recipient known, new, or made to look like one the wallet knows?</td><td class="num">8</td></tr>
 <tr><td><a href="admin_cookie/"><code>admin_cookie</code></a></td><td>Owner-only 256-bit loopback authentication cookie (<code>admin.cookie</code>) for local daemon lifecycle and release-seeding RPCs.</td><td class="num">14</td></tr>
-<tr><td><a href="amm_pools/"><code>amm_pools</code></a></td><td>Liquidity pools: adding and removing liquidity and constant-product swaps.</td><td class="num">32</td></tr>
+<tr><td><a href="amm_pools/"><code>amm_pools</code></a></td><td>Liquidity pools: adding and removing liquidity and constant-product swaps.</td><td class="num">33</td></tr>
 <tr><td><a href="atomic_swap_offers/"><code>atomic_swap_offers</code></a></td><td>Swap offers for atomic swaps with Bitcoin, Litecoin and Lightning, and when each counter-asset opens on mainnet.</td><td class="num">5</td></tr>
 <tr><td><a href="bolt11_swap/"><code>bolt11_swap</code></a></td><td>Lightning invoices and Bitcoin/Litecoin P2WSH scripts for cross-chain swaps with XCR.</td><td class="num">6</td></tr>
 <tr><td><a href="bundle_plans/"><code>bundle_plans</code></a></td><td>Plans a bundle (up to 16 steps that all happen or none do) in the wallet, before anything is signed.</td><td class="num">11</td></tr>
@@ -147,7 +147,7 @@ fn main() {
 <tr><td><a href="fors_leaf_store/"><code>fors_leaf_store</code></a></td><td>Crash-safe on-disk usage counter (<code>XCR_FORS_USED_SIGS_V1</code>) for hash-based FORS few-time escape keys, persisting reservations before signing so lifetime limits are never exceeded.</td><td class="num">4</td></tr>
 <tr><td><a href="free_transfers/"><code>free_transfers</code></a></td><td>The free daily transfers every funded wallet gets.</td><td class="num">10</td></tr>
 <tr><td><a href="group_pledges/"><code>group_pledges</code></a></td><td>Group pledges: all-or-nothing funding towards a goal.</td><td class="num">7</td></tr>
-<tr><td><a href="group_tabs/"><code>group_tabs</code></a></td><td>Group tabs (<code>xcrgroup1_</code>): shared expenses as co-signed IOUs, settled with bundles.</td><td class="num">33</td></tr>
+<tr><td><a href="group_tabs/"><code>group_tabs</code></a></td><td>Group tabs (<code>xcrgroup1_</code>): shared expenses as co-signed IOUs, settled with bundles.</td><td class="num">34</td></tr>
 <tr><td><a href="guardian_keys/"><code>guardian_keys</code></a></td><td>Registering a fresh Safety Vault guardian key, a quantum-safe key whose one-time signatures can each be used once.</td><td class="num">10</td></tr>
 <tr><td><a href="handles/"><code>handles</code></a></td><td>Paying a readable name: <code>.well-known/xcr-pay.json</code> lookups and the local address book.</td><td class="num">30</td></tr>
 <tr><td><a href="held_payments/"><code>held_payments</code></a></td><td>Time-bound held payments that a recipient can claim or the sender can reclaim after the deadline.</td><td class="num">6</td></tr>
@@ -167,7 +167,7 @@ fn main() {
 <tr><td><a href="milestone_pledges/"><code>milestone_pledges</code></a></td><td>Milestone pledges: a pot released in stages, which backers holding more than half of it can stop and have refunded.</td><td class="num">26</td></tr>
 <tr><td><a href="mnemonic/"><code>mnemonic</code></a></td><td>The 24 recovery words.</td><td class="num">11</td></tr>
 <tr><td><a href="multipart_qr/"><code>multipart_qr</code></a></td><td>Long codes, such as quantum-safe signed payments, in numbered parts that fit QR codes and text messages.</td><td class="num">11</td></tr>
-<tr><td><a href="multisig/"><code>multisig</code></a></td><td>k-of-n multisig wallets over the cold-transfer flow.</td><td class="num">9</td></tr>
+<tr><td><a href="multisig/"><code>multisig</code></a></td><td>k-of-n multisig wallets over the cold-transfer flow.</td><td class="num">12</td></tr>
 <tr><td><a href="node_update/"><code>node_update</code></a></td><td>Post-quantum signed multi-platform node release manifests (<code>XCR_NODE_RELEASE_V1</code>), <code>32 KiB</code> binary Merkle chunk proofs for P2P swarm distribution and deterministic canary rollout schedules.</td><td class="num">29</td></tr>
 <tr><td><a href="offline_allowance/"><code>offline_allowance</code></a></td><td>Offline allowances: a small amount set aside while online that a phone can spend in person with no internet.</td><td class="num">19</td></tr>
 <tr><td><a href="oracle_feeds/"><code>oracle_feeds</code></a></td><td>Reference prices: signed price reports and their trimmed median.</td><td class="num">19</td></tr>

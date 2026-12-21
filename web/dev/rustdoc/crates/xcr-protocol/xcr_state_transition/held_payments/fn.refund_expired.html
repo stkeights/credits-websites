@@ -7,7 +7,7 @@ its sender. <code>time_unix</code> is a seal’s time, so every node refunds the
 same point in the order, after the operations the seal lists: a claim in the same seal
 still wins.</p>
 <p>The refund is recorded under the id the sender’s own take-back would have had
-(<a href="../../xcr_contracts/held_payments/fn.held_payment_claim_digest.html" title="fn xcr_contracts::held_payments::held_payment_claim_digest"><code>held_payment_claim_digest</code></a> of the payment and its sender), so a take-back sent later is
+([<code>held_payment_claim_digest</code>] of the payment and its sender), so a take-back sent later is
 answered as already done instead of paying twice. A payment whose sender has no Account to be
 refunded into, or whose refund would overflow it, stays held. Payments that never expire
 (<code>expiry_unix == u64::MAX</code>, an inheritance share waiting for its heir) are never due.

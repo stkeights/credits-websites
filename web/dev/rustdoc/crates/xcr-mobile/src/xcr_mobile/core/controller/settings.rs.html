@@ -79,48 +79,63 @@
 <a href=#79 id=79 data-nosnippet>79</a>        <span class="comment">// Each network has its own keys and address; the seed's lock is released before
 <a href=#80 id=80 data-nosnippet>80</a>        // the state's is taken.
 <a href=#81 id=81 data-nosnippet>81</a>        </span>tell_core_network(n);
-<a href=#82 id=82 data-nosnippet>82</a>        <span class="kw">let </span>switched = <span class="self">self</span>.seed.lock().unwrap().as_mut().map(|s| {
-<a href=#83 id=83 data-nosnippet>83</a>            s.set_network(n.profile());
-<a href=#84 id=84 data-nosnippet>84</a>            UnlockedSeed::new(ZeroizingSeed::new(<span class="kw-2">*</span>s.master()), n.profile())
-<a href=#85 id=85 data-nosnippet>85</a>        });
-<a href=#86 id=86 data-nosnippet>86</a>        mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |st| {
-<a href=#87 id=87 data-nosnippet>87</a>            safety::reset_network_scoped_state(<span class="kw-2">&amp;</span><span class="self">self</span>.paths, st, n, switched.as_ref());
-<a href=#88 id=88 data-nosnippet>88</a>        });
-<a href=#89 id=89 data-nosnippet>89</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(s) = switched {
-<a href=#90 id=90 data-nosnippet>90</a>            <span class="self">self</span>.publish_stealth_address(<span class="kw-2">*</span>s.as_bytes());
-<a href=#91 id=91 data-nosnippet>91</a>            <span class="self">self</span>.load_lightning(s.as_bytes());
-<a href=#92 id=92 data-nosnippet>92</a>        }
-<a href=#93 id=93 data-nosnippet>93</a>        <span class="self">self</span>.save_settings();
-<a href=#94 id=94 data-nosnippet>94</a>        <span class="self">self</span>.load_home_node();
-<a href=#95 id=95 data-nosnippet>95</a>        <span class="kw">let _ </span>= <span class="self">self</span>.poke.send(());
-<a href=#96 id=96 data-nosnippet>96</a>    }
-<a href=#97 id=97 data-nosnippet>97</a>
-<a href=#98 id=98 data-nosnippet>98</a>    <span class="doccomment">/// Registers `handle` for this wallet and remembers it for the network in use.
-<a href=#99 id=99 data-nosnippet>99</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>claim_handle(<span class="kw-2">&amp;</span><span class="self">self</span>, handle: <span class="kw-2">&amp;</span>str) {
-<a href=#100 id=100 data-nosnippet>100</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#101 id=101 data-nosnippet>101</a>        <span class="kw">match </span>cli_register_handle_with_seed(<span class="kw-2">&amp;</span>seed, handle, <span class="self">self</span>.endpoint()) {
-<a href=#102 id=102 data-nosnippet>102</a>            <span class="prelude-val">Ok</span>((shown, NodeRpcResponse::ContractReceipt { accepted: <span class="bool-val">true</span>, .. })) =&gt; {
-<a href=#103 id=103 data-nosnippet>103</a>                <span class="kw">let </span>net = mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |st| {
-<a href=#104 id=104 data-nosnippet>104</a>                    st.handle = shown.clone();
-<a href=#105 id=105 data-nosnippet>105</a>                    st.network
-<a href=#106 id=106 data-nosnippet>106</a>                });
-<a href=#107 id=107 data-nosnippet>107</a>                save_network_handle(<span class="kw-2">&amp;</span><span class="self">self</span>.paths, net, <span class="kw-2">&amp;</span>shown);
-<a href=#108 id=108 data-nosnippet>108</a>                <span class="self">self</span>.save_settings();
-<a href=#109 id=109 data-nosnippet>109</a>                <span class="self">self</span>.ok(<span class="macro">format!</span>(<span class="string">"{shown} is yours"</span>));
-<a href=#110 id=110 data-nosnippet>110</a>            }
-<a href=#111 id=111 data-nosnippet>111</a>            <span class="prelude-val">Ok</span>((<span class="kw">_</span>, NodeRpcResponse::ContractReceipt { message, .. })) =&gt; <span class="self">self</span>.fail(message),
-<a href=#112 id=112 data-nosnippet>112</a>            <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="self">self</span>.fail(<span class="string">"Unexpected reply from node."</span>),
-<a href=#113 id=113 data-nosnippet>113</a>            <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(network_error(<span class="kw-2">&amp;</span>e)),
-<a href=#114 id=114 data-nosnippet>114</a>        }
-<a href=#115 id=115 data-nosnippet>115</a>    }
-<a href=#116 id=116 data-nosnippet>116</a>
-<a href=#117 id=117 data-nosnippet>117</a>    <span class="doccomment">/// Wakes the poller, which fetches balances and the market now.
-<a href=#118 id=118 data-nosnippet>118</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>refresh(<span class="kw-2">&amp;</span><span class="self">self</span>) {
-<a href=#119 id=119 data-nosnippet>119</a>        <span class="kw">let _ </span>= <span class="self">self</span>.poke.send(());
-<a href=#120 id=120 data-nosnippet>120</a>    }
-<a href=#121 id=121 data-nosnippet>121</a>
-<a href=#122 id=122 data-nosnippet>122</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>dismiss_toast(<span class="kw-2">&amp;</span><span class="self">self</span>) {
-<a href=#123 id=123 data-nosnippet>123</a>        mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |st| st.toast = <span class="prelude-val">None</span>);
-<a href=#124 id=124 data-nosnippet>124</a>    }
-<a href=#125 id=125 data-nosnippet>125</a>}
+<a href=#82 id=82 data-nosnippet>82</a>        <span class="comment">// Persist the target network before publishing `st.network` so a restart immediately
+<a href=#83 id=83 data-nosnippet>83</a>        // after observing the switch never reads the previous network from disk.
+<a href=#84 id=84 data-nosnippet>84</a>        </span>{
+<a href=#85 id=85 data-nosnippet>85</a>            <span class="kw">let </span>st = read(<span class="kw-2">&amp;</span><span class="self">self</span>.state);
+<a href=#86 id=86 data-nosnippet>86</a>            <span class="kw">crate</span>::core::storage::Settings {
+<a href=#87 id=87 data-nosnippet>87</a>                appearance: st.appearance,
+<a href=#88 id=88 data-nosnippet>88</a>                hide_figures: st.hide_figures,
+<a href=#89 id=89 data-nosnippet>89</a>                network: n,
+<a href=#90 id=90 data-nosnippet>90</a>                handle: st.handle.clone(),
+<a href=#91 id=91 data-nosnippet>91</a>                backup_confirmed: st.backup_confirmed,
+<a href=#92 id=92 data-nosnippet>92</a>                device_bound: st.device_bound,
+<a href=#93 id=93 data-nosnippet>93</a>                biometric_unlock: st.biometric_unlock,
+<a href=#94 id=94 data-nosnippet>94</a>            }
+<a href=#95 id=95 data-nosnippet>95</a>            .save(<span class="kw-2">&amp;</span><span class="self">self</span>.paths);
+<a href=#96 id=96 data-nosnippet>96</a>        }
+<a href=#97 id=97 data-nosnippet>97</a>        <span class="kw">let </span>switched = <span class="self">self</span>.seed.lock().unwrap().as_mut().map(|s| {
+<a href=#98 id=98 data-nosnippet>98</a>            s.set_network(n.profile());
+<a href=#99 id=99 data-nosnippet>99</a>            UnlockedSeed::new(ZeroizingSeed::new(<span class="kw-2">*</span>s.master()), n.profile())
+<a href=#100 id=100 data-nosnippet>100</a>        });
+<a href=#101 id=101 data-nosnippet>101</a>        mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |st| {
+<a href=#102 id=102 data-nosnippet>102</a>            safety::reset_network_scoped_state(<span class="kw-2">&amp;</span><span class="self">self</span>.paths, st, n, switched.as_ref());
+<a href=#103 id=103 data-nosnippet>103</a>        });
+<a href=#104 id=104 data-nosnippet>104</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(s) = switched {
+<a href=#105 id=105 data-nosnippet>105</a>            <span class="self">self</span>.publish_stealth_address(<span class="kw-2">*</span>s.as_bytes());
+<a href=#106 id=106 data-nosnippet>106</a>            <span class="self">self</span>.load_lightning(s.as_bytes());
+<a href=#107 id=107 data-nosnippet>107</a>        }
+<a href=#108 id=108 data-nosnippet>108</a>        <span class="self">self</span>.save_settings();
+<a href=#109 id=109 data-nosnippet>109</a>        <span class="self">self</span>.load_home_node();
+<a href=#110 id=110 data-nosnippet>110</a>        <span class="kw">let _ </span>= <span class="self">self</span>.poke.send(());
+<a href=#111 id=111 data-nosnippet>111</a>    }
+<a href=#112 id=112 data-nosnippet>112</a>
+<a href=#113 id=113 data-nosnippet>113</a>    <span class="doccomment">/// Registers `handle` for this wallet and remembers it for the network in use.
+<a href=#114 id=114 data-nosnippet>114</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>claim_handle(<span class="kw-2">&amp;</span><span class="self">self</span>, handle: <span class="kw-2">&amp;</span>str) {
+<a href=#115 id=115 data-nosnippet>115</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#116 id=116 data-nosnippet>116</a>        <span class="kw">match </span>cli_register_handle_with_seed(<span class="kw-2">&amp;</span>seed, handle, <span class="self">self</span>.endpoint()) {
+<a href=#117 id=117 data-nosnippet>117</a>            <span class="prelude-val">Ok</span>((shown, NodeRpcResponse::ContractReceipt { accepted: <span class="bool-val">true</span>, .. })) =&gt; {
+<a href=#118 id=118 data-nosnippet>118</a>                <span class="kw">let </span>net = mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |st| {
+<a href=#119 id=119 data-nosnippet>119</a>                    st.handle = shown.clone();
+<a href=#120 id=120 data-nosnippet>120</a>                    st.network
+<a href=#121 id=121 data-nosnippet>121</a>                });
+<a href=#122 id=122 data-nosnippet>122</a>                save_network_handle(<span class="kw-2">&amp;</span><span class="self">self</span>.paths, net, <span class="kw-2">&amp;</span>shown);
+<a href=#123 id=123 data-nosnippet>123</a>                <span class="self">self</span>.save_settings();
+<a href=#124 id=124 data-nosnippet>124</a>                <span class="self">self</span>.ok(<span class="macro">format!</span>(<span class="string">"{shown} is yours"</span>));
+<a href=#125 id=125 data-nosnippet>125</a>            }
+<a href=#126 id=126 data-nosnippet>126</a>            <span class="prelude-val">Ok</span>((<span class="kw">_</span>, NodeRpcResponse::ContractReceipt { message, .. })) =&gt; <span class="self">self</span>.fail(message),
+<a href=#127 id=127 data-nosnippet>127</a>            <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="self">self</span>.fail(<span class="string">"Unexpected reply from node."</span>),
+<a href=#128 id=128 data-nosnippet>128</a>            <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(network_error(<span class="kw-2">&amp;</span>e)),
+<a href=#129 id=129 data-nosnippet>129</a>        }
+<a href=#130 id=130 data-nosnippet>130</a>    }
+<a href=#131 id=131 data-nosnippet>131</a>
+<a href=#132 id=132 data-nosnippet>132</a>    <span class="doccomment">/// Wakes the poller, which fetches balances and the market now.
+<a href=#133 id=133 data-nosnippet>133</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>refresh(<span class="kw-2">&amp;</span><span class="self">self</span>) {
+<a href=#134 id=134 data-nosnippet>134</a>        <span class="kw">let _ </span>= <span class="self">self</span>.poke.send(());
+<a href=#135 id=135 data-nosnippet>135</a>    }
+<a href=#136 id=136 data-nosnippet>136</a>
+<a href=#137 id=137 data-nosnippet>137</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>dismiss_toast(<span class="kw-2">&amp;</span><span class="self">self</span>) {
+<a href=#138 id=138 data-nosnippet>138</a>        mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |st| st.toast = <span class="prelude-val">None</span>);
+<a href=#139 id=139 data-nosnippet>139</a>    }
+<a href=#140 id=140 data-nosnippet>140</a>}
 </code></pre></div></section></main></body></html>

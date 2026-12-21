@@ -64,8 +64,8 @@
 <a href=#64 id=64 data-nosnippet>64</a>}
 <a href=#65 id=65 data-nosnippet>65</a>
 <a href=#66 id=66 data-nosnippet>66</a><span class="kw">impl </span>PoolView {
-<a href=#67 id=67 data-nosnippet>67</a>    <span class="kw">fn </span>reserves(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; (u64, u64) {
-<a href=#68 id=68 data-nosnippet>68</a>        (<span class="self">self</span>.reserve_xcr.bits(), <span class="self">self</span>.reserve_asset)
+<a href=#67 id=67 data-nosnippet>67</a>    <span class="kw">fn </span>reserves(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; (u128, u128) {
+<a href=#68 id=68 data-nosnippet>68</a>        (<span class="self">self</span>.reserve_xcr.bits(), u128::from(<span class="self">self</span>.reserve_asset))
 <a href=#69 id=69 data-nosnippet>69</a>    }
 <a href=#70 id=70 data-nosnippet>70</a>}
 <a href=#71 id=71 data-nosnippet>71</a>
@@ -76,7 +76,7 @@
 <a href=#76 id=76 data-nosnippet>76</a>    <span class="kw">pub </span>asset_id: Hash32,
 <a href=#77 id=77 data-nosnippet>77</a>    <span class="kw">pub </span>is_sell_asset: bool,
 <a href=#78 id=78 data-nosnippet>78</a>    <span class="kw">pub </span>remaining_units: u64,
-<a href=#79 id=79 data-nosnippet>79</a>    <span class="kw">pub </span>price_bits_per_unit: u64,
+<a href=#79 id=79 data-nosnippet>79</a>    <span class="kw">pub </span>price_bits_per_unit: u128,
 <a href=#80 id=80 data-nosnippet>80</a>    <span class="kw">pub </span>escrowed_xcr: Amount,
 <a href=#81 id=81 data-nosnippet>81</a>}
 <a href=#82 id=82 data-nosnippet>82</a>
@@ -100,7 +100,7 @@
 <a href=#100 id=100 data-nosnippet>100</a>    </span><span class="kw">pub </span>feeds: Vec&lt;(String, u64, u32, u64)&gt;,
 <a href=#101 id=101 data-nosnippet>101</a>    asks: HashMap&lt;Hash32, Vec&lt;OrderRow&gt;&gt;,
 <a href=#102 id=102 data-nosnippet>102</a>    bids: HashMap&lt;Hash32, Vec&lt;OrderRow&gt;&gt;,
-<a href=#103 id=103 data-nosnippet>103</a>    mids: HashMap&lt;Hash32, u64&gt;,
+<a href=#103 id=103 data-nosnippet>103</a>    mids: HashMap&lt;Hash32, u128&gt;,
 <a href=#104 id=104 data-nosnippet>104</a>}
 <a href=#105 id=105 data-nosnippet>105</a>
 <a href=#106 id=106 data-nosnippet>106</a><span class="kw">impl </span>MarketSnapshot {
@@ -167,7 +167,7 @@
 <a href=#167 id=167 data-nosnippet>167</a>    }
 <a href=#168 id=168 data-nosnippet>168</a>
 <a href=#169 id=169 data-nosnippet>169</a>    <span class="doccomment">/// Reference price in bits per whole asset unit.
-<a href=#170 id=170 data-nosnippet>170</a>    </span><span class="kw">pub fn </span>mid_price_bits(<span class="kw-2">&amp;</span><span class="self">self</span>, id: <span class="kw-2">&amp;</span>Hash32) -&gt; <span class="prelude-ty">Option</span>&lt;u64&gt; {
+<a href=#170 id=170 data-nosnippet>170</a>    </span><span class="kw">pub fn </span>mid_price_bits(<span class="kw-2">&amp;</span><span class="self">self</span>, id: <span class="kw-2">&amp;</span>Hash32) -&gt; <span class="prelude-ty">Option</span>&lt;u128&gt; {
 <a href=#171 id=171 data-nosnippet>171</a>        <span class="self">self</span>.mids.get(id).copied()
 <a href=#172 id=172 data-nosnippet>172</a>    }
 <a href=#173 id=173 data-nosnippet>173</a>
@@ -176,7 +176,7 @@
 <a href=#176 id=176 data-nosnippet>176</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
 <a href=#177 id=177 data-nosnippet>177</a>        id: <span class="kw-2">&amp;</span>Hash32,
 <a href=#178 id=178 data-nosnippet>178</a>        buy_asset: bool,
-<a href=#179 id=179 data-nosnippet>179</a>        amount_in: u64,
+<a href=#179 id=179 data-nosnippet>179</a>        amount_in: u128,
 <a href=#180 id=180 data-nosnippet>180</a>        slippage_bps: u64,
 <a href=#181 id=181 data-nosnippet>181</a>    ) -&gt; BestPriceQuote {
 <a href=#182 id=182 data-nosnippet>182</a>        xcr_sdk::quote_best_price_swap(
@@ -195,7 +195,7 @@
 <a href=#195 id=195 data-nosnippet>195</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
 <a href=#196 id=196 data-nosnippet>196</a>        pay: <span class="kw-2">&amp;</span>Hash32,
 <a href=#197 id=197 data-nosnippet>197</a>        out: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>Hash32&gt;,
-<a href=#198 id=198 data-nosnippet>198</a>        out_amount: u64,
+<a href=#198 id=198 data-nosnippet>198</a>        out_amount: u128,
 <a href=#199 id=199 data-nosnippet>199</a>        slippage_bps: u64,
 <a href=#200 id=200 data-nosnippet>200</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;ConvertingQuote&gt; {
 <a href=#201 id=201 data-nosnippet>201</a>        <span class="kw">let </span>bids: Vec&lt;BookLevel&gt; = <span class="self">self</span>.bids(pay).iter().map(OrderRow::level).collect();
@@ -205,7 +205,7 @@
 <a href=#205 id=205 data-nosnippet>205</a>    }
 <a href=#206 id=206 data-nosnippet>206</a>
 <a href=#207 id=207 data-nosnippet>207</a>    <span class="doccomment">/// Asset units that match `xcr_bits` at the pool's current ratio, for adding liquidity.
-<a href=#208 id=208 data-nosnippet>208</a>    </span><span class="kw">pub fn </span>pool_matching_units(<span class="kw-2">&amp;</span><span class="self">self</span>, id: <span class="kw-2">&amp;</span>Hash32, xcr_bits: u64) -&gt; <span class="prelude-ty">Option</span>&lt;u64&gt; {
+<a href=#208 id=208 data-nosnippet>208</a>    </span><span class="kw">pub fn </span>pool_matching_units(<span class="kw-2">&amp;</span><span class="self">self</span>, id: <span class="kw-2">&amp;</span>Hash32, xcr_bits: u128) -&gt; <span class="prelude-ty">Option</span>&lt;u128&gt; {
 <a href=#209 id=209 data-nosnippet>209</a>        xcr_sdk::pool_matching_units(<span class="self">self</span>.pool(id)<span class="question-mark">?</span>.reserves(), xcr_bits)
 <a href=#210 id=210 data-nosnippet>210</a>    }
 <a href=#211 id=211 data-nosnippet>211</a>}
@@ -284,7 +284,7 @@
 <a href=#284 id=284 data-nosnippet>284</a>        Hash32([b; <span class="number">32</span>])
 <a href=#285 id=285 data-nosnippet>285</a>    }
 <a href=#286 id=286 data-nosnippet>286</a>
-<a href=#287 id=287 data-nosnippet>287</a>    <span class="kw">fn </span>order(asset: u8, sell: bool, units: u64, price: u64) -&gt; OrderRow {
+<a href=#287 id=287 data-nosnippet>287</a>    <span class="kw">fn </span>order(asset: u8, sell: bool, units: u64, price: u128) -&gt; OrderRow {
 <a href=#288 id=288 data-nosnippet>288</a>        OrderRow {
 <a href=#289 id=289 data-nosnippet>289</a>            order_id: Hash32([units <span class="kw">as </span>u8 ^ price <span class="kw">as </span>u8; <span class="number">32</span>]),
 <a href=#290 id=290 data-nosnippet>290</a>            maker: Address::default(),
@@ -292,7 +292,7 @@
 <a href=#292 id=292 data-nosnippet>292</a>            is_sell_asset: sell,
 <a href=#293 id=293 data-nosnippet>293</a>            remaining_units: units,
 <a href=#294 id=294 data-nosnippet>294</a>            price_bits_per_unit: price,
-<a href=#295 id=295 data-nosnippet>295</a>            escrowed_xcr: Amount::from_bits(units * price),
+<a href=#295 id=295 data-nosnippet>295</a>            escrowed_xcr: Amount::from_bits(u128::from(units).saturating_mul(price)),
 <a href=#296 id=296 data-nosnippet>296</a>        }
 <a href=#297 id=297 data-nosnippet>297</a>    }
 <a href=#298 id=298 data-nosnippet>298</a>

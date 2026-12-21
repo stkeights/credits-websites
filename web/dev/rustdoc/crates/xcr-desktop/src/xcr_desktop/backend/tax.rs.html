@@ -233,62 +233,100 @@
 <a href=#233 id=233 data-nosnippet>233</a>/// payments the history gained in the last few minutes. `dir` is the wallet's data folder (the
 <a href=#234 id=234 data-nosnippet>234</a>/// decoy session's while it is open), so a decoy prices only its own payments, in its own
 <a href=#235 id=235 data-nosnippet>235</a>/// folder.
-<a href=#236 id=236 data-nosnippet>236</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>stamp_new_payments(
-<a href=#237 id=237 data-nosnippet>237</a>    dir: <span class="kw-2">&amp;</span>Path,
-<a href=#238 id=238 data-nosnippet>238</a>    addr: Address,
-<a href=#239 id=239 data-nosnippet>239</a>    mode: ActiveNetworkMode,
-<a href=#240 id=240 data-nosnippet>240</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#241 id=241 data-nosnippet>241</a>    feeds: <span class="kw-2">&amp;</span>[prices::Feed],
-<a href=#242 id=242 data-nosnippet>242</a>) {
-<a href=#243 id=243 data-nosnippet>243</a>    <span class="kw">let </span>now = now_secs();
-<a href=#244 id=244 data-nosnippet>244</a>    <span class="comment">// Without a fresh price there is nothing to write down, and the payments stay unseen
-<a href=#245 id=245 data-nosnippet>245</a>    // until one arrives within the window.
-<a href=#246 id=246 data-nosnippet>246</a>    </span><span class="kw">if </span>prices::fresh(feeds, now).is_empty() {
-<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">return</span>;
-<a href=#248 id=248 data-nosnippet>248</a>    }
-<a href=#249 id=249 data-nosnippet>249</a>    <span class="kw">let </span>history = with_book(dir, addr, mode, |b| b.history_path().to_owned());
-<a href=#250 id=250 data-nosnippet>250</a>    <span class="kw">let </span><span class="prelude-val">Ok</span>(meta) = std::fs::metadata(<span class="kw-2">&amp;</span>history) <span class="kw">else </span>{
-<a href=#251 id=251 data-nosnippet>251</a>        <span class="kw">return</span>;
-<a href=#252 id=252 data-nosnippet>252</a>    };
-<a href=#253 id=253 data-nosnippet>253</a>    <span class="kw">let </span>mark = (meta.len(), meta.modified().ok());
-<a href=#254 id=254 data-nosnippet>254</a>    {
-<a href=#255 id=255 data-nosnippet>255</a>        <span class="kw">let </span>seen = STAMPED.lock().unwrap();
-<a href=#256 id=256 data-nosnippet>256</a>        <span class="kw">if </span>seen.as_ref().and_then(|m| m.get(<span class="kw-2">&amp;</span>history)) == <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>mark) {
-<a href=#257 id=257 data-nosnippet>257</a>            <span class="kw">return</span>;
-<a href=#258 id=258 data-nosnippet>258</a>        }
-<a href=#259 id=259 data-nosnippet>259</a>    }
-<a href=#260 id=260 data-nosnippet>260</a>    <span class="kw">let </span>path = price_book_file(dir, <span class="kw-2">&amp;</span>addr, mode_net_tag(mode));
-<a href=#261 id=261 data-nosnippet>261</a>    <span class="kw">let </span>entries = with_book(dir, addr, mode, |b| b.entries(seed));
-<a href=#262 id=262 data-nosnippet>262</a>    <span class="kw">let </span><span class="kw-2">mut </span>book = PriceBook::load(<span class="kw-2">&amp;</span>path, seed);
-<a href=#263 id=263 data-nosnippet>263</a>    <span class="kw">if </span>book.stamp(<span class="kw-2">&amp;</span>entries, feeds, now) {
-<a href=#264 id=264 data-nosnippet>264</a>        book.prune(<span class="kw-2">&amp;</span>entries);
-<a href=#265 id=265 data-nosnippet>265</a>        <span class="kw">if </span>book.save(<span class="kw-2">&amp;</span>path, seed).is_err() {
-<a href=#266 id=266 data-nosnippet>266</a>            <span class="kw">return</span>;
-<a href=#267 id=267 data-nosnippet>267</a>        }
-<a href=#268 id=268 data-nosnippet>268</a>    }
-<a href=#269 id=269 data-nosnippet>269</a>    STAMPED
-<a href=#270 id=270 data-nosnippet>270</a>        .lock()
-<a href=#271 id=271 data-nosnippet>271</a>        .unwrap()
-<a href=#272 id=272 data-nosnippet>272</a>        .get_or_insert_with(HashMap::new)
-<a href=#273 id=273 data-nosnippet>273</a>        .insert(history, mark);
-<a href=#274 id=274 data-nosnippet>274</a>}
-<a href=#275 id=275 data-nosnippet>275</a>
-<a href=#276 id=276 data-nosnippet>276</a><span class="doccomment">/// Core's plain CSV of this wallet's history (`xcr_sdk::tax_csv`), every year or one, without
-<a href=#277 id=277 data-nosnippet>277</a>/// prices, with a cash link's reference replaced by the words "Cash link" (the link spends
-<a href=#278 id=278 data-nosnippet>278</a>/// the money). The tax report's "Save every year, without prices".
-<a href=#279 id=279 data-nosnippet>279</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>plain_csv(
-<a href=#280 id=280 data-nosnippet>280</a>    dir: <span class="kw-2">&amp;</span>Path,
-<a href=#281 id=281 data-nosnippet>281</a>    state: <span class="kw-2">&amp;</span><span class="kw">super</span>::SharedUiState,
-<a href=#282 id=282 data-nosnippet>282</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#283 id=283 data-nosnippet>283</a>    year: <span class="prelude-ty">Option</span>&lt;i64&gt;,
-<a href=#284 id=284 data-nosnippet>284</a>) -&gt; String {
-<a href=#285 id=285 data-nosnippet>285</a>    <span class="kw">let </span>snap = read_state(state);
-<a href=#286 id=286 data-nosnippet>286</a>    <span class="kw">let </span><span class="kw-2">mut </span>entries = with_book(dir, snap.account_address, snap.active_mode, |b| {
-<a href=#287 id=287 data-nosnippet>287</a>        b.entries(seed)
-<a href=#288 id=288 data-nosnippet>288</a>    });
-<a href=#289 id=289 data-nosnippet>289</a>    <span class="kw">for </span>e <span class="kw">in </span><span class="kw-2">&amp;mut </span>entries {
-<a href=#290 id=290 data-nosnippet>290</a>        e.reference = report::shown_reference(<span class="kw-2">&amp;</span>e.reference);
-<a href=#291 id=291 data-nosnippet>291</a>    }
-<a href=#292 id=292 data-nosnippet>292</a>    xcr_sdk::tax_csv(<span class="kw-2">&amp;</span>entries, year)
-<a href=#293 id=293 data-nosnippet>293</a>}
+<a href=#236 id=236 data-nosnippet>236</a>/// Combined size and newest mtime across legacy monolithic `&lt;history&gt;` and rolling V3
+<a href=#237 id=237 data-nosnippet>237</a>/// `&lt;history&gt;.seg.*` files (`EncryptedSegmentedLog`).
+<a href=#238 id=238 data-nosnippet>238</a></span><span class="kw">fn </span>history_mark(history: <span class="kw-2">&amp;</span>Path) -&gt; <span class="prelude-ty">Option</span>&lt;(u64, <span class="prelude-ty">Option</span>&lt;std::time::SystemTime&gt;)&gt; {
+<a href=#239 id=239 data-nosnippet>239</a>    <span class="kw">let </span><span class="kw-2">mut </span>total_len = <span class="number">0u64</span>;
+<a href=#240 id=240 data-nosnippet>240</a>    <span class="kw">let </span><span class="kw-2">mut </span>newest: <span class="prelude-ty">Option</span>&lt;std::time::SystemTime&gt; = <span class="prelude-val">None</span>;
+<a href=#241 id=241 data-nosnippet>241</a>    <span class="kw">let </span><span class="kw-2">mut </span>found = <span class="bool-val">false</span>;
+<a href=#242 id=242 data-nosnippet>242</a>    <span class="kw">if let </span><span class="prelude-val">Ok</span>(meta) = std::fs::metadata(history) {
+<a href=#243 id=243 data-nosnippet>243</a>        total_len = total_len.saturating_add(meta.len());
+<a href=#244 id=244 data-nosnippet>244</a>        newest = meta.modified().ok();
+<a href=#245 id=245 data-nosnippet>245</a>        found = <span class="bool-val">true</span>;
+<a href=#246 id=246 data-nosnippet>246</a>    }
+<a href=#247 id=247 data-nosnippet>247</a>    <span class="kw">if let </span>(<span class="prelude-val">Some</span>(parent), <span class="prelude-val">Some</span>(base_name)) = (
+<a href=#248 id=248 data-nosnippet>248</a>        history.parent(),
+<a href=#249 id=249 data-nosnippet>249</a>        history.file_name().and_then(|s| s.to_str()),
+<a href=#250 id=250 data-nosnippet>250</a>    ) {
+<a href=#251 id=251 data-nosnippet>251</a>        <span class="kw">let </span>prefix = <span class="macro">format!</span>(<span class="string">"{base_name}.seg."</span>);
+<a href=#252 id=252 data-nosnippet>252</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(rd) = std::fs::read_dir(parent) {
+<a href=#253 id=253 data-nosnippet>253</a>            <span class="kw">for </span>ent <span class="kw">in </span>rd.flatten() {
+<a href=#254 id=254 data-nosnippet>254</a>                <span class="kw">if </span>ent
+<a href=#255 id=255 data-nosnippet>255</a>                    .file_name()
+<a href=#256 id=256 data-nosnippet>256</a>                    .to_str()
+<a href=#257 id=257 data-nosnippet>257</a>                    .is_some_and(|n| n.starts_with(<span class="kw-2">&amp;</span>prefix))
+<a href=#258 id=258 data-nosnippet>258</a>                    &amp;&amp; <span class="kw">let </span><span class="prelude-val">Ok</span>(meta) = ent.metadata()
+<a href=#259 id=259 data-nosnippet>259</a>                {
+<a href=#260 id=260 data-nosnippet>260</a>                    total_len = total_len.saturating_add(meta.len());
+<a href=#261 id=261 data-nosnippet>261</a>                    <span class="kw">if let </span><span class="prelude-val">Ok</span>(mt) = meta.modified() {
+<a href=#262 id=262 data-nosnippet>262</a>                        newest = <span class="prelude-val">Some</span>(<span class="kw">match </span>newest {
+<a href=#263 id=263 data-nosnippet>263</a>                            <span class="prelude-val">Some</span>(cur) <span class="kw">if </span>cur &gt;= mt =&gt; cur,
+<a href=#264 id=264 data-nosnippet>264</a>                            <span class="kw">_ </span>=&gt; mt,
+<a href=#265 id=265 data-nosnippet>265</a>                        });
+<a href=#266 id=266 data-nosnippet>266</a>                    }
+<a href=#267 id=267 data-nosnippet>267</a>                    found = <span class="bool-val">true</span>;
+<a href=#268 id=268 data-nosnippet>268</a>                }
+<a href=#269 id=269 data-nosnippet>269</a>            }
+<a href=#270 id=270 data-nosnippet>270</a>        }
+<a href=#271 id=271 data-nosnippet>271</a>    }
+<a href=#272 id=272 data-nosnippet>272</a>    found.then_some((total_len, newest))
+<a href=#273 id=273 data-nosnippet>273</a>}
+<a href=#274 id=274 data-nosnippet>274</a>
+<a href=#275 id=275 data-nosnippet>275</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>stamp_new_payments(
+<a href=#276 id=276 data-nosnippet>276</a>    dir: <span class="kw-2">&amp;</span>Path,
+<a href=#277 id=277 data-nosnippet>277</a>    addr: Address,
+<a href=#278 id=278 data-nosnippet>278</a>    mode: ActiveNetworkMode,
+<a href=#279 id=279 data-nosnippet>279</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#280 id=280 data-nosnippet>280</a>    feeds: <span class="kw-2">&amp;</span>[prices::Feed],
+<a href=#281 id=281 data-nosnippet>281</a>) {
+<a href=#282 id=282 data-nosnippet>282</a>    <span class="kw">let </span>now = now_secs();
+<a href=#283 id=283 data-nosnippet>283</a>    <span class="comment">// Without a fresh price there is nothing to write down, and the payments stay unseen
+<a href=#284 id=284 data-nosnippet>284</a>    // until one arrives within the window.
+<a href=#285 id=285 data-nosnippet>285</a>    </span><span class="kw">if </span>prices::fresh(feeds, now).is_empty() {
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">return</span>;
+<a href=#287 id=287 data-nosnippet>287</a>    }
+<a href=#288 id=288 data-nosnippet>288</a>    <span class="kw">let </span>history = with_book(dir, addr, mode, |b| b.history_path().to_owned());
+<a href=#289 id=289 data-nosnippet>289</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(mark) = history_mark(<span class="kw-2">&amp;</span>history) <span class="kw">else </span>{
+<a href=#290 id=290 data-nosnippet>290</a>        <span class="kw">return</span>;
+<a href=#291 id=291 data-nosnippet>291</a>    };
+<a href=#292 id=292 data-nosnippet>292</a>    {
+<a href=#293 id=293 data-nosnippet>293</a>        <span class="kw">let </span>seen = STAMPED.lock().unwrap();
+<a href=#294 id=294 data-nosnippet>294</a>        <span class="kw">if </span>seen.as_ref().and_then(|m| m.get(<span class="kw-2">&amp;</span>history)) == <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>mark) {
+<a href=#295 id=295 data-nosnippet>295</a>            <span class="kw">return</span>;
+<a href=#296 id=296 data-nosnippet>296</a>        }
+<a href=#297 id=297 data-nosnippet>297</a>    }
+<a href=#298 id=298 data-nosnippet>298</a>    <span class="kw">let </span>path = price_book_file(dir, <span class="kw-2">&amp;</span>addr, mode_net_tag(mode));
+<a href=#299 id=299 data-nosnippet>299</a>    <span class="kw">let </span>entries = with_book(dir, addr, mode, |b| b.entries(seed));
+<a href=#300 id=300 data-nosnippet>300</a>    <span class="kw">let </span><span class="kw-2">mut </span>book = PriceBook::load(<span class="kw-2">&amp;</span>path, seed);
+<a href=#301 id=301 data-nosnippet>301</a>    <span class="kw">if </span>book.stamp(<span class="kw-2">&amp;</span>entries, feeds, now) {
+<a href=#302 id=302 data-nosnippet>302</a>        book.prune(<span class="kw-2">&amp;</span>entries);
+<a href=#303 id=303 data-nosnippet>303</a>        <span class="kw">if </span>book.save(<span class="kw-2">&amp;</span>path, seed).is_err() {
+<a href=#304 id=304 data-nosnippet>304</a>            <span class="kw">return</span>;
+<a href=#305 id=305 data-nosnippet>305</a>        }
+<a href=#306 id=306 data-nosnippet>306</a>    }
+<a href=#307 id=307 data-nosnippet>307</a>    STAMPED
+<a href=#308 id=308 data-nosnippet>308</a>        .lock()
+<a href=#309 id=309 data-nosnippet>309</a>        .unwrap()
+<a href=#310 id=310 data-nosnippet>310</a>        .get_or_insert_with(HashMap::new)
+<a href=#311 id=311 data-nosnippet>311</a>        .insert(history, mark);
+<a href=#312 id=312 data-nosnippet>312</a>}
+<a href=#313 id=313 data-nosnippet>313</a>
+<a href=#314 id=314 data-nosnippet>314</a><span class="doccomment">/// Core's plain CSV of this wallet's history (`xcr_sdk::tax_csv`), every year or one, without
+<a href=#315 id=315 data-nosnippet>315</a>/// prices, with a cash link's reference replaced by the words "Cash link" (the link spends
+<a href=#316 id=316 data-nosnippet>316</a>/// the money). The tax report's "Save every year, without prices".
+<a href=#317 id=317 data-nosnippet>317</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>plain_csv(
+<a href=#318 id=318 data-nosnippet>318</a>    dir: <span class="kw-2">&amp;</span>Path,
+<a href=#319 id=319 data-nosnippet>319</a>    state: <span class="kw-2">&amp;</span><span class="kw">super</span>::SharedUiState,
+<a href=#320 id=320 data-nosnippet>320</a>    seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#321 id=321 data-nosnippet>321</a>    year: <span class="prelude-ty">Option</span>&lt;i64&gt;,
+<a href=#322 id=322 data-nosnippet>322</a>) -&gt; String {
+<a href=#323 id=323 data-nosnippet>323</a>    <span class="kw">let </span>snap = read_state(state);
+<a href=#324 id=324 data-nosnippet>324</a>    <span class="kw">let </span><span class="kw-2">mut </span>entries = with_book(dir, snap.account_address, snap.active_mode, |b| {
+<a href=#325 id=325 data-nosnippet>325</a>        b.entries(seed)
+<a href=#326 id=326 data-nosnippet>326</a>    });
+<a href=#327 id=327 data-nosnippet>327</a>    <span class="kw">for </span>e <span class="kw">in </span><span class="kw-2">&amp;mut </span>entries {
+<a href=#328 id=328 data-nosnippet>328</a>        e.reference = report::shown_reference(<span class="kw-2">&amp;</span>e.reference);
+<a href=#329 id=329 data-nosnippet>329</a>    }
+<a href=#330 id=330 data-nosnippet>330</a>    xcr_sdk::tax_csv(<span class="kw-2">&amp;</span>entries, year)
+<a href=#331 id=331 data-nosnippet>331</a>}
 </code></pre></div></section></main></body></html>

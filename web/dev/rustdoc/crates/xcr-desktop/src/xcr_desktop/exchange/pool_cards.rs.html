@@ -72,7 +72,7 @@
 <a href=#72 id=72 data-nosnippet>72</a>                        <span class="string">"In the pool: {} and {} · {} shares"</span>,
 <a href=#73 id=73 data-nosnippet>73</a>                        snap.display_amount(pool.reserve_xcr),
 <a href=#74 id=74 data-nosnippet>74</a>                        format_units(pool.reserve_asset, <span class="kw-2">&amp;</span>asset.ticker, snap.hide_figures),
-<a href=#75 id=75 data-nosnippet>75</a>                        xcr_primitives::group_thousands(pool.total_lp_shares)
+<a href=#75 id=75 data-nosnippet>75</a>                        xcr_primitives::group_thousands(u128::from(pool.total_lp_shares))
 <a href=#76 id=76 data-nosnippet>76</a>                    ))
 <a href=#77 id=77 data-nosnippet>77</a>                    .small(),
 <a href=#78 id=78 data-nosnippet>78</a>                );

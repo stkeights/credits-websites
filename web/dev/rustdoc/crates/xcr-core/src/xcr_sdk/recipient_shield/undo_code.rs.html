@@ -51,7 +51,7 @@
 <a href=#51 id=51 data-nosnippet>51</a>}
 <a href=#52 id=52 data-nosnippet>52</a>
 <a href=#53 id=53 data-nosnippet>53</a><span class="kw">impl </span>UndoCode {
-<a href=#54 id=54 data-nosnippet>54</a>    <span class="kw">pub const </span>PREFIX: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str = <span class="string">"xcrundo1_"</span>;
+<a href=#54 id=54 data-nosnippet>54</a>    <span class="kw">pub const </span>PREFIX: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str = xcr_crypto::COPILOT_UNDO_PREFIX;
 <a href=#55 id=55 data-nosnippet>55</a>
 <a href=#56 id=56 data-nosnippet>56</a>    <span class="doccomment">/// The owner signs the cancel of `send_id`.
 <a href=#57 id=57 data-nosnippet>57</a>    </span><span class="kw">pub fn </span>sign(chain: <span class="kw-2">&amp;</span>ChainDomain, owner_seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], send_id: <span class="kw-2">&amp;</span>Hash32) -&gt; <span class="self">Self </span>{
@@ -94,18 +94,20 @@
 <a href=#94 id=94 data-nosnippet>94</a>        <span class="kw">let </span>scheme = SignatureScheme::from_u8(<span class="kw-2">*</span>raw.get(<span class="number">64</span>)<span class="question-mark">?</span>)<span class="question-mark">?</span>;
 <a href=#95 id=95 data-nosnippet>95</a>        <span class="kw">let </span>merkle_root = Hash32::from_bytes(raw.get(<span class="number">65</span>..<span class="number">97</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
 <a href=#96 id=96 data-nosnippet>96</a>        <span class="kw">let </span>sig_len = u32::from_le_bytes(raw.get(<span class="number">97</span>..<span class="number">101</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>) <span class="kw">as </span>usize;
-<a href=#97 id=97 data-nosnippet>97</a>        <span class="kw">if </span>sig_len &gt; xcr_crypto::HYBRID_SIGNATURE_WITH_KEY_BYTES || <span class="number">101 </span>+ sig_len != raw.len() {
-<a href=#98 id=98 data-nosnippet>98</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#99 id=99 data-nosnippet>99</a>        }
-<a href=#100 id=100 data-nosnippet>100</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{
-<a href=#101 id=101 data-nosnippet>101</a>            send_id,
-<a href=#102 id=102 data-nosnippet>102</a>            sender,
-<a href=#103 id=103 data-nosnippet>103</a>            sender_pubkey: PublicKey {
-<a href=#104 id=104 data-nosnippet>104</a>                scheme,
-<a href=#105 id=105 data-nosnippet>105</a>                merkle_root,
-<a href=#106 id=106 data-nosnippet>106</a>            },
-<a href=#107 id=107 data-nosnippet>107</a>            sig: raw[<span class="number">101</span>..].to_vec(),
-<a href=#108 id=108 data-nosnippet>108</a>        })
-<a href=#109 id=109 data-nosnippet>109</a>    }
-<a href=#110 id=110 data-nosnippet>110</a>}
+<a href=#97 id=97 data-nosnippet>97</a>        <span class="kw">if </span>sig_len &gt; xcr_crypto::MAX_AGILE_SIG_BYTES
+<a href=#98 id=98 data-nosnippet>98</a>            || <span class="number">101usize</span>.checked_add(sig_len) != <span class="prelude-val">Some</span>(raw.len())
+<a href=#99 id=99 data-nosnippet>99</a>        {
+<a href=#100 id=100 data-nosnippet>100</a>            <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#101 id=101 data-nosnippet>101</a>        }
+<a href=#102 id=102 data-nosnippet>102</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{
+<a href=#103 id=103 data-nosnippet>103</a>            send_id,
+<a href=#104 id=104 data-nosnippet>104</a>            sender,
+<a href=#105 id=105 data-nosnippet>105</a>            sender_pubkey: PublicKey {
+<a href=#106 id=106 data-nosnippet>106</a>                scheme,
+<a href=#107 id=107 data-nosnippet>107</a>                merkle_root,
+<a href=#108 id=108 data-nosnippet>108</a>            },
+<a href=#109 id=109 data-nosnippet>109</a>            sig: raw[<span class="number">101</span>..].to_vec(),
+<a href=#110 id=110 data-nosnippet>110</a>        })
+<a href=#111 id=111 data-nosnippet>111</a>    }
+<a href=#112 id=112 data-nosnippet>112</a>}
 </code></pre></div></section></main></body></html>

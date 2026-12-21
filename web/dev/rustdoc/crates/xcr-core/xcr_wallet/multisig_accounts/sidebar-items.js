@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["cli_multisig_combine","cli_multisig_create","cli_multisig_review_and_sign","cli_multisig_sign","cli_multisig_sign_with_seed"]};
+window.SIDEBAR_ITEMS = {"fn":["cli_multisig_combine","cli_multisig_create","cli_multisig_review_and_sign","cli_multisig_review_and_sign_allow_unchecked","cli_multisig_sign","cli_multisig_sign_allow_unchecked","cli_multisig_sign_with_seed","cli_multisig_sign_with_seed_allow_unchecked"]};

@@ -44,6 +44,7 @@ export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel
 
 // Close the narrow-screen navigation menu on Escape or click outside, returning focus to summary.
 (function initNetMenu() {
+  if (typeof document === "undefined") return;
   const menu = $("details.net-menu");
   if (!menu) return;
   document.addEventListener("keydown", (ev) => {

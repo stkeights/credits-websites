@@ -91,12 +91,12 @@
 <a href=#91 id=91 data-nosnippet>91</a>}
 <a href=#92 id=92 data-nosnippet>92</a>
 <a href=#93 id=93 data-nosnippet>93</a><span class="doccomment">/// An XCR amount split for display; the format lives in `xcr_primitives::Amount::display_parts`.
-<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">pub fn </span>xcr_parts(bits: u64) -&gt; (String, String) {
+<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">pub fn </span>xcr_parts(bits: u128) -&gt; (String, String) {
 <a href=#95 id=95 data-nosnippet>95</a>    xcr_primitives::Amount::from_bits(bits).display_parts()
 <a href=#96 id=96 data-nosnippet>96</a>}
 <a href=#97 id=97 data-nosnippet>97</a>
-<a href=#98 id=98 data-nosnippet>98</a><span class="doccomment">/// Formats bits (`1 XCR = 1_000_000 bits`) as `1,284.52 XCR`, honouring hide-figures.
-<a href=#99 id=99 data-nosnippet>99</a></span><span class="kw">pub fn </span>format_xcr_bits(bits: u64, hide: bool) -&gt; String {
+<a href=#98 id=98 data-nosnippet>98</a><span class="doccomment">/// Formats bits (`1 XCR = BITS_PER_CREDIT bits`) as `1,284.52 XCR`, honouring hide-figures.
+<a href=#99 id=99 data-nosnippet>99</a></span><span class="kw">pub fn </span>format_xcr_bits(bits: u128, hide: bool) -&gt; String {
 <a href=#100 id=100 data-nosnippet>100</a>    <span class="kw">if </span>hide {
 <a href=#101 id=101 data-nosnippet>101</a>        <span class="kw">return </span>String::from(<span class="string">"•••• XCR"</span>);
 <a href=#102 id=102 data-nosnippet>102</a>    }
@@ -105,7 +105,7 @@
 <a href=#105 id=105 data-nosnippet>105</a>}
 <a href=#106 id=106 data-nosnippet>106</a>
 <a href=#107 id=107 data-nosnippet>107</a><span class="doccomment">/// The same without the unit, for input boxes and inline maths.
-<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">pub fn </span>plain_xcr(bits: u64) -&gt; String {
+<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">pub fn </span>plain_xcr(bits: u128) -&gt; String {
 <a href=#109 id=109 data-nosnippet>109</a>    <span class="kw">let </span>(w, f) = xcr_parts(bits);
 <a href=#110 id=110 data-nosnippet>110</a>    <span class="kw">let </span>f = f.trim_end_matches(<span class="string">'0'</span>).trim_end_matches(<span class="string">'.'</span>);
 <a href=#111 id=111 data-nosnippet>111</a>    <span class="macro">format!</span>(<span class="string">"{}{f}"</span>, w.replace(<span class="string">','</span>, <span class="string">""</span>))
@@ -116,7 +116,7 @@
 <a href=#116 id=116 data-nosnippet>116</a>    <span class="kw">if </span>hide {
 <a href=#117 id=117 data-nosnippet>117</a>        <span class="macro">format!</span>(<span class="string">"•••• {ticker}"</span>)
 <a href=#118 id=118 data-nosnippet>118</a>    } <span class="kw">else </span>{
-<a href=#119 id=119 data-nosnippet>119</a>        <span class="macro">format!</span>(<span class="string">"{} {ticker}"</span>, group_thousands(units))
+<a href=#119 id=119 data-nosnippet>119</a>        <span class="macro">format!</span>(<span class="string">"{} {ticker}"</span>, group_thousands(u128::from(units)))
 <a href=#120 id=120 data-nosnippet>120</a>    }
 <a href=#121 id=121 data-nosnippet>121</a>}
 <a href=#122 id=122 data-nosnippet>122</a>
@@ -126,17 +126,18 @@
 <a href=#126 id=126 data-nosnippet>126</a>
 <a href=#127 id=127 data-nosnippet>127</a>    <span class="attr">#[test]
 <a href=#128 id=128 data-nosnippet>128</a>    </span><span class="kw">fn </span>amounts_read_like_money() {
-<a href=#129 id=129 data-nosnippet>129</a>        <span class="macro">assert_eq!</span>(format_xcr_bits(<span class="number">1_284_520_000</span>, <span class="bool-val">false</span>), <span class="string">"1,284.52 XCR"</span>);
-<a href=#130 id=130 data-nosnippet>130</a>        <span class="macro">assert_eq!</span>(format_xcr_bits(<span class="number">5_000_000</span>, <span class="bool-val">false</span>), <span class="string">"5.00 XCR"</span>);
-<a href=#131 id=131 data-nosnippet>131</a>        <span class="macro">assert_eq!</span>(format_xcr_bits(<span class="number">1_234_567</span>, <span class="bool-val">false</span>), <span class="string">"1.234567 XCR"</span>);
-<a href=#132 id=132 data-nosnippet>132</a>        <span class="macro">assert_eq!</span>(format_xcr_bits(<span class="number">0</span>, <span class="bool-val">false</span>), <span class="string">"0.00 XCR"</span>);
-<a href=#133 id=133 data-nosnippet>133</a>        <span class="macro">assert_eq!</span>(
-<a href=#134 id=134 data-nosnippet>134</a>            format_xcr_bits(<span class="number">1_000_000_000_000</span>, <span class="bool-val">false</span>),
-<a href=#135 id=135 data-nosnippet>135</a>            <span class="string">"1,000,000.00 XCR"
-<a href=#136 id=136 data-nosnippet>136</a>        </span>);
-<a href=#137 id=137 data-nosnippet>137</a>        <span class="macro">assert_eq!</span>(format_units(<span class="number">250_000</span>, <span class="string">"SUN"</span>, <span class="bool-val">false</span>), <span class="string">"250,000 SUN"</span>);
-<a href=#138 id=138 data-nosnippet>138</a>        <span class="macro">assert_eq!</span>(plain_xcr(<span class="number">1_284_520_000</span>), <span class="string">"1284.52"</span>);
-<a href=#139 id=139 data-nosnippet>139</a>        <span class="macro">assert_eq!</span>(plain_xcr(<span class="number">5_000_000</span>), <span class="string">"5"</span>);
-<a href=#140 id=140 data-nosnippet>140</a>    }
-<a href=#141 id=141 data-nosnippet>141</a>}
+<a href=#129 id=129 data-nosnippet>129</a>        <span class="kw">let </span>m = xcr_primitives::BITS_PER_CREDIT / <span class="number">1_000_000</span>;
+<a href=#130 id=130 data-nosnippet>130</a>        <span class="macro">assert_eq!</span>(format_xcr_bits(<span class="number">1_284_520_000 </span>* m, <span class="bool-val">false</span>), <span class="string">"1,284.52 XCR"</span>);
+<a href=#131 id=131 data-nosnippet>131</a>        <span class="macro">assert_eq!</span>(format_xcr_bits(<span class="number">5_000_000 </span>* m, <span class="bool-val">false</span>), <span class="string">"5.00 XCR"</span>);
+<a href=#132 id=132 data-nosnippet>132</a>        <span class="macro">assert_eq!</span>(format_xcr_bits(<span class="number">1_234_567 </span>* m, <span class="bool-val">false</span>), <span class="string">"1.234567 XCR"</span>);
+<a href=#133 id=133 data-nosnippet>133</a>        <span class="macro">assert_eq!</span>(format_xcr_bits(<span class="number">0</span>, <span class="bool-val">false</span>), <span class="string">"0.00 XCR"</span>);
+<a href=#134 id=134 data-nosnippet>134</a>        <span class="macro">assert_eq!</span>(
+<a href=#135 id=135 data-nosnippet>135</a>            format_xcr_bits(<span class="number">1_000_000 </span>* xcr_primitives::BITS_PER_CREDIT, <span class="bool-val">false</span>),
+<a href=#136 id=136 data-nosnippet>136</a>            <span class="string">"1,000,000.00 XCR"
+<a href=#137 id=137 data-nosnippet>137</a>        </span>);
+<a href=#138 id=138 data-nosnippet>138</a>        <span class="macro">assert_eq!</span>(format_units(<span class="number">250_000</span>, <span class="string">"SUN"</span>, <span class="bool-val">false</span>), <span class="string">"250,000 SUN"</span>);
+<a href=#139 id=139 data-nosnippet>139</a>        <span class="macro">assert_eq!</span>(plain_xcr(<span class="number">1_284_520_000 </span>* m), <span class="string">"1284.52"</span>);
+<a href=#140 id=140 data-nosnippet>140</a>        <span class="macro">assert_eq!</span>(plain_xcr(<span class="number">5_000_000 </span>* m), <span class="string">"5"</span>);
+<a href=#141 id=141 data-nosnippet>141</a>    }
+<a href=#142 id=142 data-nosnippet>142</a>}
 </code></pre></div></section></main></body></html>

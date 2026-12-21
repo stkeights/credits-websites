@@ -21,7 +21,7 @@
 <a href=#21 id=21 data-nosnippet>21</a>
 <a href=#22 id=22 data-nosnippet>22</a><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 <a href=#23 id=23 data-nosnippet>23</a></span><span class="kw">struct </span>Invoice {
-<a href=#24 id=24 data-nosnippet>24</a>    expected_bits: u64,
+<a href=#24 id=24 data-nosnippet>24</a>    expected_bits: u128,
 <a href=#25 id=25 data-nosnippet>25</a>    expires_unix: <span class="prelude-ty">Option</span>&lt;u64&gt;,
 <a href=#26 id=26 data-nosnippet>26</a>    created_unix: u64,
 <a href=#27 id=27 data-nosnippet>27</a>}
@@ -79,7 +79,7 @@
 <a href=#79 id=79 data-nosnippet>79</a>                <span class="kw">else </span>{
 <a href=#80 id=80 data-nosnippet>80</a>                    <span class="kw">continue</span>;
 <a href=#81 id=81 data-nosnippet>81</a>                };
-<a href=#82 id=82 data-nosnippet>82</a>                <span class="kw">let </span><span class="prelude-val">Ok</span>(expected_bits) = bits_s.parse::&lt;u64&gt;() <span class="kw">else </span>{
+<a href=#82 id=82 data-nosnippet>82</a>                <span class="kw">let </span><span class="prelude-val">Ok</span>(expected_bits) = bits_s.parse::&lt;u128&gt;() <span class="kw">else </span>{
 <a href=#83 id=83 data-nosnippet>83</a>                    <span class="kw">continue</span>;
 <a href=#84 id=84 data-nosnippet>84</a>                };
 <a href=#85 id=85 data-nosnippet>85</a>                <span class="kw">if </span>expected_bits == <span class="number">0 </span>|| !is_valid_invoice_token(token) {
@@ -141,7 +141,7 @@
 <a href=#141 id=141 data-nosnippet>141</a>    </span><span class="kw">pub fn </span>register(
 <a href=#142 id=142 data-nosnippet>142</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
 <a href=#143 id=143 data-nosnippet>143</a>        invoice: <span class="kw-2">&amp;</span>str,
-<a href=#144 id=144 data-nosnippet>144</a>        expected_bits: u64,
+<a href=#144 id=144 data-nosnippet>144</a>        expected_bits: u128,
 <a href=#145 id=145 data-nosnippet>145</a>        expires_unix: <span class="prelude-ty">Option</span>&lt;u64&gt;,
 <a href=#146 id=146 data-nosnippet>146</a>        now_unix: u64,
 <a href=#147 id=147 data-nosnippet>147</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str&gt; {
@@ -178,13 +178,13 @@
 <a href=#178 id=178 data-nosnippet>178</a>    }
 <a href=#179 id=179 data-nosnippet>179</a>
 <a href=#180 id=180 data-nosnippet>180</a>    <span class="doccomment">/// The price of `invoice`, if it is open.
-<a href=#181 id=181 data-nosnippet>181</a>    </span><span class="kw">pub fn </span>expected(<span class="kw-2">&amp;</span><span class="self">self</span>, invoice: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;u64&gt; {
+<a href=#181 id=181 data-nosnippet>181</a>    </span><span class="kw">pub fn </span>expected(<span class="kw-2">&amp;</span><span class="self">self</span>, invoice: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;u128&gt; {
 <a href=#182 id=182 data-nosnippet>182</a>        <span class="self">self</span>.map.get(invoice).map(|i| i.expected_bits)
 <a href=#183 id=183 data-nosnippet>183</a>    }
 <a href=#184 id=184 data-nosnippet>184</a>
 <a href=#185 id=185 data-nosnippet>185</a>    <span class="doccomment">/// The open invoice a payment's memo names, with its price. Wallets write the reference
 <a href=#186 id=186 data-nosnippet>186</a>    /// alone, as `&lt;reference&gt;: &lt;memo&gt;`, or this gateway as `&lt;reference&gt; (fee covered)`.
-<a href=#187 id=187 data-nosnippet>187</a>    </span><span class="kw">pub fn </span>named_by(<span class="kw-2">&amp;</span><span class="self">self</span>, memo: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;(<span class="kw-2">&amp;</span>str, u64)&gt; {
+<a href=#187 id=187 data-nosnippet>187</a>    </span><span class="kw">pub fn </span>named_by(<span class="kw-2">&amp;</span><span class="self">self</span>, memo: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;(<span class="kw-2">&amp;</span>str, u128)&gt; {
 <a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>token = memo_invoice_token(memo)<span class="question-mark">?</span>;
 <a href=#189 id=189 data-nosnippet>189</a>        <span class="self">self</span>.map
 <a href=#190 id=190 data-nosnippet>190</a>            .get_key_value(token)
@@ -259,7 +259,7 @@
 <a href=#259 id=259 data-nosnippet>259</a>    </span><span class="kw">fn </span>open_invoices_persist_durably_across_restarts() {
 <a href=#260 id=260 data-nosnippet>260</a>        <span class="kw">let </span>dir = std::env::temp_dir().join(<span class="macro">format!</span>(<span class="string">"xcr-invoices-persist-{}"</span>, std::process::id()));
 <a href=#261 id=261 data-nosnippet>261</a>        <span class="kw">let _ </span>= fs::remove_dir_all(<span class="kw-2">&amp;</span>dir);
-<a href=#262 id=262 data-nosnippet>262</a>        fs::create_dir_all(<span class="kw-2">&amp;</span>dir).unwrap();
+<a href=#262 id=262 data-nosnippet>262</a>        xcr_sdk::owner_only::ensure_owner_only_dir(<span class="kw-2">&amp;</span>dir).unwrap();
 <a href=#263 id=263 data-nosnippet>263</a>        <span class="kw">let </span>path = dir.join(<span class="string">"shop.invoices"</span>);
 <a href=#264 id=264 data-nosnippet>264</a>
 <a href=#265 id=265 data-nosnippet>265</a>        <span class="kw">let </span><span class="kw-2">mut </span>book = Invoices::open(path.clone(), <span class="number">1_000</span>);

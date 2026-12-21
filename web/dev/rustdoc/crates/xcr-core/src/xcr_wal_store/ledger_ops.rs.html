@@ -67,59 +67,65 @@
 <a href=#67 id=67 data-nosnippet>67</a>        out
 <a href=#68 id=68 data-nosnippet>68</a>    }
 <a href=#69 id=69 data-nosnippet>69</a>
-<a href=#70 id=70 data-nosnippet>70</a>    <span class="doccomment">/// Compacts the hot accounts of `addresses` into one dormant archive tree, durably
-<a href=#71 id=71 data-nosnippet>71</a>    /// ([`xcr_state::LedgerState::archive_plan`]). `None` if none of them had a hot account.
-<a href=#72 id=72 data-nosnippet>72</a>    </span><span class="kw">pub fn </span>archive_accounts(
-<a href=#73 id=73 data-nosnippet>73</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#74 id=74 data-nosnippet>74</a>        addresses: <span class="kw-2">&amp;</span>[Address],
-<a href=#75 id=75 data-nosnippet>75</a>        current_epoch: EpochId,
-<a href=#76 id=76 data-nosnippet>76</a>        evict_key_bundles: bool,
-<a href=#77 id=77 data-nosnippet>77</a>    ) -&gt; io::Result&lt;<span class="prelude-ty">Option</span>&lt;ArchivedBatch&gt;&gt; {
-<a href=#78 id=78 data-nosnippet>78</a>        <span class="kw">let </span><span class="prelude-val">Some</span>((record, batch)) = <span class="self">self
-<a href=#79 id=79 data-nosnippet>79</a>            </span>.archive_plan(addresses, current_epoch, evict_key_bundles)
-<a href=#80 id=80 data-nosnippet>80</a>            .map_err(|why| io::Error::new(io::ErrorKind::InvalidInput, why))<span class="question-mark">?
-<a href=#81 id=81 data-nosnippet>81</a>        </span><span class="kw">else </span>{
-<a href=#82 id=82 data-nosnippet>82</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
-<a href=#83 id=83 data-nosnippet>83</a>        };
-<a href=#84 id=84 data-nosnippet>84</a>        <span class="self">self</span>.append(record)<span class="question-mark">?</span>;
-<a href=#85 id=85 data-nosnippet>85</a>        <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(batch))
-<a href=#86 id=86 data-nosnippet>86</a>    }
-<a href=#87 id=87 data-nosnippet>87</a>
-<a href=#88 id=88 data-nosnippet>88</a>    <span class="doccomment">/// Wakes an archived account, durably ([`xcr_state::LedgerState::revival_records`]),
-<a href=#89 id=89 data-nosnippet>89</a>    /// decrementing `unreplenished_archived_bits` and publishing `key_bundle` atomically in a
-<a href=#90 id=90 data-nosnippet>90</a>    /// single WAL batch (`Boundary Audit P0.2`).
-<a href=#91 id=91 data-nosnippet>91</a>    </span><span class="kw">pub fn </span>revive_archived_account(
-<a href=#92 id=92 data-nosnippet>92</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#93 id=93 data-nosnippet>93</a>        archive_root: Hash32,
-<a href=#94 id=94 data-nosnippet>94</a>        leaf: <span class="kw-2">&amp;</span>ArchivedAccountLeaf,
-<a href=#95 id=95 data-nosnippet>95</a>        proof: <span class="kw-2">&amp;</span>ArchiveInclusionProof,
-<a href=#96 id=96 data-nosnippet>96</a>        key_bundle: <span class="prelude-ty">Option</span>&lt;HybridKeyBundle&gt;,
-<a href=#97 id=97 data-nosnippet>97</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), RevivalError&gt; {
-<a href=#98 id=98 data-nosnippet>98</a>        <span class="kw">let </span>records = <span class="self">self
-<a href=#99 id=99 data-nosnippet>99</a>            </span>.engine
-<a href=#100 id=100 data-nosnippet>100</a>            .state()
-<a href=#101 id=101 data-nosnippet>101</a>            .revival_records(archive_root, leaf, proof, key_bundle)<span class="question-mark">?</span>;
-<a href=#102 id=102 data-nosnippet>102</a>        <span class="self">self</span>.append_batch(records)
-<a href=#103 id=103 data-nosnippet>103</a>            .map_err(|e| RevivalError::StorageIo(e.to_string()))
-<a href=#104 id=104 data-nosnippet>104</a>    }
-<a href=#105 id=105 data-nosnippet>105</a>
-<a href=#106 id=106 data-nosnippet>106</a>    <span class="doccomment">/// Durably upserts `state` for `owner` via [`WalRecord::UpsertLegacyState`].
-<a href=#107 id=107 data-nosnippet>107</a>    </span><span class="kw">pub fn </span>upsert_legacy_state(
-<a href=#108 id=108 data-nosnippet>108</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#109 id=109 data-nosnippet>109</a>        owner: Address,
-<a href=#110 id=110 data-nosnippet>110</a>        state: StoredLegacyState,
-<a href=#111 id=111 data-nosnippet>111</a>    ) -&gt; io::Result&lt;u64&gt; {
-<a href=#112 id=112 data-nosnippet>112</a>        <span class="self">self</span>.append(WalRecord::UpsertLegacyState { owner, state })
-<a href=#113 id=113 data-nosnippet>113</a>    }
-<a href=#114 id=114 data-nosnippet>114</a>
-<a href=#115 id=115 data-nosnippet>115</a>    <span class="doccomment">/// Durably records a standalone heartbeat for `owner` at `epoch`
-<a href=#116 id=116 data-nosnippet>116</a>    /// ([`xcr_state::LedgerState::legacy_heartbeat_record`]). Returns whether one was recorded.
-<a href=#117 id=117 data-nosnippet>117</a>    </span><span class="kw">pub fn </span>record_legacy_heartbeat(<span class="kw-2">&amp;mut </span><span class="self">self</span>, owner: <span class="kw-2">&amp;</span>Address, epoch: u64) -&gt; io::Result&lt;bool&gt; {
-<a href=#118 id=118 data-nosnippet>118</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(record) = <span class="self">self</span>.legacy_heartbeat_record(owner, epoch) <span class="kw">else </span>{
-<a href=#119 id=119 data-nosnippet>119</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="bool-val">false</span>);
-<a href=#120 id=120 data-nosnippet>120</a>        };
-<a href=#121 id=121 data-nosnippet>121</a>        <span class="self">self</span>.append(record)<span class="question-mark">?</span>;
-<a href=#122 id=122 data-nosnippet>122</a>        <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>)
-<a href=#123 id=123 data-nosnippet>123</a>    }
-<a href=#124 id=124 data-nosnippet>124</a>}
+<a href=#70 id=70 data-nosnippet>70</a>    <span class="doccomment">/// Compacts the hot (or cold-evicted) accounts of `addresses` into one dormant archive tree,
+<a href=#71 id=71 data-nosnippet>71</a>    /// durably ([`xcr_state::LedgerState::archive_plan`]). Automatically promotes any cold-evicted
+<a href=#72 id=72 data-nosnippet>72</a>    /// target accounts before planning and tombstones archived accounts in [`crate::DiskStateStore`]
+<a href=#73 id=73 data-nosnippet>73</a>    /// on commit so compaction can never resurrect them (`C-C01`). `None` if none of them existed.
+<a href=#74 id=74 data-nosnippet>74</a>    </span><span class="kw">pub fn </span>archive_accounts(
+<a href=#75 id=75 data-nosnippet>75</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#76 id=76 data-nosnippet>76</a>        addresses: <span class="kw-2">&amp;</span>[Address],
+<a href=#77 id=77 data-nosnippet>77</a>        current_epoch: EpochId,
+<a href=#78 id=78 data-nosnippet>78</a>        evict_key_bundles: bool,
+<a href=#79 id=79 data-nosnippet>79</a>    ) -&gt; io::Result&lt;<span class="prelude-ty">Option</span>&lt;ArchivedBatch&gt;&gt; {
+<a href=#80 id=80 data-nosnippet>80</a>        <span class="self">self</span>.promote_cold_accounts_if_needed(addresses)<span class="question-mark">?</span>;
+<a href=#81 id=81 data-nosnippet>81</a>        <span class="kw">let </span><span class="prelude-val">Some</span>((record, batch)) = <span class="self">self
+<a href=#82 id=82 data-nosnippet>82</a>            </span>.archive_plan(addresses, current_epoch, evict_key_bundles)
+<a href=#83 id=83 data-nosnippet>83</a>            .map_err(|why| io::Error::new(io::ErrorKind::InvalidInput, why))<span class="question-mark">?
+<a href=#84 id=84 data-nosnippet>84</a>        </span><span class="kw">else </span>{
+<a href=#85 id=85 data-nosnippet>85</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#86 id=86 data-nosnippet>86</a>        };
+<a href=#87 id=87 data-nosnippet>87</a>        <span class="self">self</span>.append(record)<span class="question-mark">?</span>;
+<a href=#88 id=88 data-nosnippet>88</a>        <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(batch))
+<a href=#89 id=89 data-nosnippet>89</a>    }
+<a href=#90 id=90 data-nosnippet>90</a>
+<a href=#91 id=91 data-nosnippet>91</a>    <span class="doccomment">/// Wakes an archived account, durably ([`xcr_state::LedgerState::revival_records`]),
+<a href=#92 id=92 data-nosnippet>92</a>    /// promoting any cold-evicted account at `leaf.address` first (`C-C01`), decrementing
+<a href=#93 id=93 data-nosnippet>93</a>    /// `unreplenished_archived_bits`, and publishing `key_bundle` atomically in a single WAL batch
+<a href=#94 id=94 data-nosnippet>94</a>    /// (`Boundary Audit P0.2`).
+<a href=#95 id=95 data-nosnippet>95</a>    </span><span class="kw">pub fn </span>revive_archived_account(
+<a href=#96 id=96 data-nosnippet>96</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#97 id=97 data-nosnippet>97</a>        archive_root: Hash32,
+<a href=#98 id=98 data-nosnippet>98</a>        leaf: <span class="kw-2">&amp;</span>ArchivedAccountLeaf,
+<a href=#99 id=99 data-nosnippet>99</a>        proof: <span class="kw-2">&amp;</span>ArchiveInclusionProof,
+<a href=#100 id=100 data-nosnippet>100</a>        key_bundle: <span class="prelude-ty">Option</span>&lt;HybridKeyBundle&gt;,
+<a href=#101 id=101 data-nosnippet>101</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), RevivalError&gt; {
+<a href=#102 id=102 data-nosnippet>102</a>        <span class="self">self</span>.promote_cold_account_if_needed(<span class="kw-2">&amp;</span>leaf.address)
+<a href=#103 id=103 data-nosnippet>103</a>            .map_err(|e| RevivalError::StorageIo(e.to_string()))<span class="question-mark">?</span>;
+<a href=#104 id=104 data-nosnippet>104</a>        <span class="kw">let </span>records = <span class="self">self
+<a href=#105 id=105 data-nosnippet>105</a>            </span>.engine
+<a href=#106 id=106 data-nosnippet>106</a>            .state()
+<a href=#107 id=107 data-nosnippet>107</a>            .revival_records(archive_root, leaf, proof, key_bundle)<span class="question-mark">?</span>;
+<a href=#108 id=108 data-nosnippet>108</a>        <span class="self">self</span>.append_batch(records)
+<a href=#109 id=109 data-nosnippet>109</a>            .map_err(|e| RevivalError::StorageIo(e.to_string()))
+<a href=#110 id=110 data-nosnippet>110</a>    }
+<a href=#111 id=111 data-nosnippet>111</a>
+<a href=#112 id=112 data-nosnippet>112</a>    <span class="doccomment">/// Durably upserts `state` for `owner` via [`WalRecord::UpsertLegacyState`].
+<a href=#113 id=113 data-nosnippet>113</a>    </span><span class="kw">pub fn </span>upsert_legacy_state(
+<a href=#114 id=114 data-nosnippet>114</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#115 id=115 data-nosnippet>115</a>        owner: Address,
+<a href=#116 id=116 data-nosnippet>116</a>        state: StoredLegacyState,
+<a href=#117 id=117 data-nosnippet>117</a>    ) -&gt; io::Result&lt;u64&gt; {
+<a href=#118 id=118 data-nosnippet>118</a>        <span class="self">self</span>.append(WalRecord::UpsertLegacyState { owner, state })
+<a href=#119 id=119 data-nosnippet>119</a>    }
+<a href=#120 id=120 data-nosnippet>120</a>
+<a href=#121 id=121 data-nosnippet>121</a>    <span class="doccomment">/// Durably records a standalone heartbeat for `owner` at `epoch`
+<a href=#122 id=122 data-nosnippet>122</a>    /// ([`xcr_state::LedgerState::legacy_heartbeat_record`]). Returns whether one was recorded.
+<a href=#123 id=123 data-nosnippet>123</a>    </span><span class="kw">pub fn </span>record_legacy_heartbeat(<span class="kw-2">&amp;mut </span><span class="self">self</span>, owner: <span class="kw-2">&amp;</span>Address, epoch: u64) -&gt; io::Result&lt;bool&gt; {
+<a href=#124 id=124 data-nosnippet>124</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(record) = <span class="self">self</span>.legacy_heartbeat_record(owner, epoch) <span class="kw">else </span>{
+<a href=#125 id=125 data-nosnippet>125</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="bool-val">false</span>);
+<a href=#126 id=126 data-nosnippet>126</a>        };
+<a href=#127 id=127 data-nosnippet>127</a>        <span class="self">self</span>.append(record)<span class="question-mark">?</span>;
+<a href=#128 id=128 data-nosnippet>128</a>        <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>)
+<a href=#129 id=129 data-nosnippet>129</a>    }
+<a href=#130 id=130 data-nosnippet>130</a>}
 </code></pre></div></section></main></body></html>

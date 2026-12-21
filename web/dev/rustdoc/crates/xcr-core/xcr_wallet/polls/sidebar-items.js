@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["cli_create_poll","cli_list_polls","cli_poll_delegate","cli_poll_vote"]};
+window.SIDEBAR_ITEMS = {"fn":["cli_build_and_submit_holder_signal","cli_build_holder_signal","cli_build_holder_signal_with_seed","cli_create_poll","cli_get_holder_tally","cli_get_holder_tally_for_version","cli_list_polls","cli_poll_delegate","cli_poll_vote","cli_submit_holder_signal","parse_holder_choice"],"struct":["BuiltHolderSignal"]};

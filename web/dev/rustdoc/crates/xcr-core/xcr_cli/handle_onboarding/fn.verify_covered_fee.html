@@ -6,4 +6,7 @@
     max_fee: Amount,
     signature_bytes: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Verifies a self-contained <code>sign_covered_fee</code> signature over <code>covered_fee_digest(chain, sponsored_tx_id, max_fee)</code>.</p>
+<p>Supports both genesis accounts (<code>sponsor_pubkey.to_address() == *sponsor</code>) and rotated
+post-quantum sponsors (<code>SLH-DSA-256s</code> / <code>HybridMlDsa87</code>, <code>MD-18</code>). Callers with ledger state
+MUST additionally enforce <code>may_act(state, sponsor, sponsor_pubkey)</code>.</p>
 </div></details></section></div></main></body></html>

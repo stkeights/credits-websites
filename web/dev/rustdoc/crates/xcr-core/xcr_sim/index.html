@@ -7,7 +7,7 @@ locally without affecting Mainnet consensus, wire protocols, or persisted custod
 <p>The simulator steps the network’s money one epoch at a time with the same functions the node
 settles epochs with: the issuance curve ([<code>EpochShareDag::phase1_epoch_emission</code>]), the fee
 split ([<code>FeeSplit::compute</code>]) and the Security Endurance Pool drip
-([<code>SecurityEndurancePool::drip_for_epoch</code>]). Fee demand comes from a <a href="enum.Scenario.html" title="enum xcr_sim::Scenario"><code>Scenario</code></a>: silence,
+([<code>SecurityEndurancePool::release_for_epoch</code>]). Fee demand comes from a <a href="enum.Scenario.html" title="enum xcr_sim::Scenario"><code>Scenario</code></a>: silence,
 steady use, growth, boom and bust, and demand heavy enough that the burn outruns issuance.
 With a supply floor (<a href="struct.Economy.html#method.with_supply_floor" title="associated function xcr_sim::Economy::with_supply_floor"><code>Economy::with_supply_floor</code></a>) each epoch’s fees are split with the
 legacy supply floor ([<code>FeeSplit::compute_with_legacy_supply_floor</code>]): while

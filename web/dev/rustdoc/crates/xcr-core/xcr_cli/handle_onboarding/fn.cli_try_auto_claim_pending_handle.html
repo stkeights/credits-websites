@@ -6,8 +6,8 @@
 <li>If no pending handle exists, returns <code>Ok(None)</code>.</li>
 <li>If the handle is already owned on-chain by this wallet, clears <code>&lt;wallet&gt;.pending_handle</code> and
 returns <code>Ok(None)</code>.</li>
-<li>If the wallet’s <code>Account</code> balance covers <code>registration_fee_for_handle(&amp;norm) + MIN_BASE_FEE_BITS</code>,
-registers the handle via <a href="../fn.cli_register_handle.html" title="fn xcr_cli::cli_register_handle"><code>cli_register_handle</code></a> and clears <code>&lt;wallet&gt;.pending_handle</code> when
-accepted.</li>
+<li>Queries the node’s live epoch to compute the exact consensus Dutch-decay / density handle fee
+(<code>20 HIGH-11</code>), checks balance against <code>fee + MIN_BASE_FEE_BITS</code>, registers via
+<a href="../fn.cli_register_handle.html" title="fn xcr_cli::cli_register_handle"><code>cli_register_handle</code></a>, and clears <code>&lt;wallet&gt;.pending_handle</code> when accepted.</li>
 </ul>
 </div></details></section></div></main></body></html>

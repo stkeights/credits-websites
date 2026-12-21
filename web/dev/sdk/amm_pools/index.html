@@ -217,6 +217,11 @@
 <h3><code>xcr_sdk::pool_liquidity_digest</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn pool_liquidity_digest(chain: &amp;ChainDomain, is_remove: bool, provider: &amp;Address, asset_id: &amp;Hash32, xcr_amount: Amount, asset_units_or_lp_shares: u64, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
 </article>
+<article class="ref-item" id="pool_liquidity_with_curve_digest_u128">
+<h3><code>xcr_sdk::amm_pools::pool_liquidity_with_curve_digest_u128</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn pool_liquidity_with_curve_digest_u128(chain: &amp;ChainDomain, is_remove: bool, provider: &amp;Address, asset_id: &amp;Hash32, xcr_amount: Amount, asset_units_or_lp_shares: u128, curve_kind: u8, stableswap_amp: u64, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>Canonical curve-authenticated liquidity signing digest for <code>NodeRpcRequest::PoolLiquidityWithCurve</code> (tag 103, <code>RA2-CRIT-04</code>), unconditionally committing to <code>curve_kind</code>, <code>stableswap_amp</code>, and the full 16-byte <code>u128</code> <code>asset_units_or_lp_shares</code> under dedicated domain <code>&quot;XCR.POOL.LIQUIDITY_CURVE.V1&quot;</code>.</p>
+</article>
 <article class="ref-item" id="pool_liquidity_digest_v2">
 <h3><code>xcr_sdk::amm_pools::pool_liquidity_digest_v2</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn pool_liquidity_digest_v2(chain: &amp;ChainDomain, is_remove: bool, provider: &amp;Address, asset_id: &amp;Hash32, xcr_amount: Amount, asset_units_or_lp_shares: u64, min_token_out: u64, deadline_unix: u64, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>

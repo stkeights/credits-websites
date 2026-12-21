@@ -107,7 +107,7 @@
 <a href=#107 id=107 data-nosnippet>107</a>        .flatten()
 <a href=#108 id=108 data-nosnippet>108</a>        .map(Hash32)
 <a href=#109 id=109 data-nosnippet>109</a>        .ok_or(CodeError::Damaged)<span class="question-mark">?</span>;
-<a href=#110 id=110 data-nosnippet>110</a>    <span class="kw">let </span>bits: u64 = (!bits.starts_with(<span class="string">'+'</span>))
+<a href=#110 id=110 data-nosnippet>110</a>    <span class="kw">let </span>bits: u128 = (!bits.starts_with(<span class="string">'+'</span>))
 <a href=#111 id=111 data-nosnippet>111</a>        .then(|| bits.parse().ok())
 <a href=#112 id=112 data-nosnippet>112</a>        .flatten()
 <a href=#113 id=113 data-nosnippet>113</a>        .filter(|b| <span class="kw-2">*</span>b &gt; <span class="number">0</span>)

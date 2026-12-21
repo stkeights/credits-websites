@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["EAGER_GOSSIP_FANOUT","GOSSIP_SKETCH_INTERVAL"],"fn":["build_sketch","compute_short_id","derive_link_sketch_keys","diff_incoming_sketch","resolve_requested_short_ids","siphash24"],"struct":["GossipSketchTracker"]};
+window.SIDEBAR_ITEMS = {"constant":["EAGER_GOSSIP_FANOUT","GOSSIP_SKETCH_INTERVAL","MAX_LAZY_SKETCH_PEERS_PER_TICK"],"fn":["build_sketch","compute_short_id","derive_link_sketch_keys","diff_incoming_sketch","resolve_requested_short_ids","siphash24"],"struct":["GossipSketchTracker"]};

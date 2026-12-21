@@ -76,21 +76,21 @@
 <a href=#76 id=76 data-nosnippet>76</a>    expand_bitcoin_compact_target, min_genesis_seal_time_unix, mine_bitcoin_header_for_test,
 <a href=#77 id=77 data-nosnippet>77</a>    mine_bitcoin_header_with_merkle_for_test, verify_bitcoin_header_pow,
 <a href=#78 id=78 data-nosnippet>78</a>    verify_btc_merkle_inclusion, verify_btc_tx_inclusion, verify_mainnet_genesis_chain,
-<a href=#79 id=79 data-nosnippet>79</a>};
-<a href=#80 id=80 data-nosnippet>80</a><span class="kw">pub use </span>seal_bft::{
-<a href=#81 id=81 data-nosnippet>81</a>    HandoverCertificate, HandoverSignature, HandoverVote, MAX_PROPOSAL_ROUNDS_AHEAD,
-<a href=#82 id=82 data-nosnippet>82</a>    MAX_SEAL_SIGNATURE_BYTES, SealAction, SealCertificate, SealEngine, SealEquivocation,
-<a href=#83 id=83 data-nosnippet>83</a>    SealPrecommit, SealProposal, SealSafetyState, SealStep, SealTimeouts, SealVote, SealVoteKind,
-<a href=#84 id=84 data-nosnippet>84</a>    VOTE_TAG_V3, seal_handover_message, seal_proposal_message, seal_vote_message,
-<a href=#85 id=85 data-nosnippet>85</a>    seal_vote_signing_bytes,
-<a href=#86 id=86 data-nosnippet>86</a>};
-<a href=#87 id=87 data-nosnippet>87</a>
-<a href=#88 id=88 data-nosnippet>88</a><span class="kw">pub use </span>bft_median_clock::{
-<a href=#89 id=89 data-nosnippet>89</a>    ConsensusClock, MAX_CLOCK_STEP_PER_EPOCH_SECS, ValidatorTimeSample, weighted_median_unix,
-<a href=#90 id=90 data-nosnippet>90</a>};
-<a href=#91 id=91 data-nosnippet>91</a><span class="kw">pub use </span>compute_price::hashes_per_credit;
-<a href=#92 id=92 data-nosnippet>92</a><span class="attr">#[allow(deprecated)]
-<a href=#93 id=93 data-nosnippet>93</a></span><span class="kw">pub use </span>epoch_state_machine::{EpochLifecycleEngine, EpochTransitionReport};
+<a href=#79 id=79 data-nosnippet>79</a>    verify_mainnet_genesis_chain_with_crossing,
+<a href=#80 id=80 data-nosnippet>80</a>};
+<a href=#81 id=81 data-nosnippet>81</a><span class="kw">pub use </span>seal_bft::{
+<a href=#82 id=82 data-nosnippet>82</a>    HandoverCertificate, HandoverSignature, HandoverVote, MAX_PROPOSAL_ROUNDS_AHEAD,
+<a href=#83 id=83 data-nosnippet>83</a>    MAX_SEAL_SIGNATURE_BYTES, PolkaCertificate, SealAction, SealCertificate, SealEngine,
+<a href=#84 id=84 data-nosnippet>84</a>    SealEquivocation, SealPolkaVote, SealPrecommit, SealProposal, SealSafetyState, SealStep,
+<a href=#85 id=85 data-nosnippet>85</a>    SealTimeouts, SealVote, SealVoteKind, VOTE_TAG_V3, seal_handover_message,
+<a href=#86 id=86 data-nosnippet>86</a>    seal_proposal_message, seal_vote_message, seal_vote_signing_bytes,
+<a href=#87 id=87 data-nosnippet>87</a>};
+<a href=#88 id=88 data-nosnippet>88</a>
+<a href=#89 id=89 data-nosnippet>89</a><span class="kw">pub use </span>bft_median_clock::{
+<a href=#90 id=90 data-nosnippet>90</a>    ConsensusClock, MAX_CLOCK_STEP_PER_EPOCH_SECS, ValidatorTimeSample, weighted_median_unix,
+<a href=#91 id=91 data-nosnippet>91</a>};
+<a href=#92 id=92 data-nosnippet>92</a><span class="kw">pub use </span>compute_price::hashes_per_credit;
+<a href=#93 id=93 data-nosnippet>93</a><span class="kw">pub use </span>epoch_state_machine::EpochTransitionReport;
 <a href=#94 id=94 data-nosnippet>94</a><span class="kw">pub use </span>fee_floor::{
 <a href=#95 id=95 data-nosnippet>95</a>    FEE_FLOOR_MIN_BITS, FeeVector4D, LOW_UTILISATION_PPT, MultidimensionalFeeMarket,
 <a href=#96 id=96 data-nosnippet>96</a>    TxResourceUsage, VerifyComputeClass, local_contention_multiplier, step_fee_floor,
@@ -103,11 +103,11 @@
 <a href=#103 id=103 data-nosnippet>103</a><span class="kw">pub use </span>governance::{
 <a href=#104 id=104 data-nosnippet>104</a>    DEFAULT_ACTIVATION_GRACE_EPOCHS, DEFAULT_SIGNALING_WINDOW_EPOCHS, DEFAULT_ZOMBIE_VERSION_LAG,
 <a href=#105 id=105 data-nosnippet>105</a>    FREE_TRANSFER_CAP_BPS_MAX, FREE_TRANSFER_CAP_BPS_MIN, ORACLE_DEVIATION_BPS_MAX,
-<a href=#106 id=106 data-nosnippet>106</a>    ORACLE_DEVIATION_BPS_MIN, ProposalState, RISK_STEWARD_MAX_DELTA_BPS,
-<a href=#107 id=107 data-nosnippet>107</a>    STORAGE_DEPOSIT_PER_BYTE_MAX, STORAGE_DEPOSIT_PER_BYTE_MIN, SUPERMAJORITY_COMPUTE_BPS,
-<a href=#108 id=108 data-nosnippet>108</a>    TARGET_WEIGHT_PER_EPOCH_MAX, TARGET_WEIGHT_PER_EPOCH_MIN, TunableParams,
-<a href=#109 id=109 data-nosnippet>109</a>    UpgradeGovernanceEngine, UpgradeProposal, VDF_ITERATIONS_MAX, VDF_ITERATIONS_MIN,
-<a href=#110 id=110 data-nosnippet>110</a>    compute_bps_u128, effective_governance_weight,
+<a href=#106 id=106 data-nosnippet>106</a>    ORACLE_DEVIATION_BPS_MIN, ProposalState, RISK_STEWARD_COOLDOWN_EPOCHS,
+<a href=#107 id=107 data-nosnippet>107</a>    RISK_STEWARD_MAX_DELTA_BPS, STORAGE_DEPOSIT_PER_BYTE_MAX, STORAGE_DEPOSIT_PER_BYTE_MIN,
+<a href=#108 id=108 data-nosnippet>108</a>    SUPERMAJORITY_COMPUTE_BPS, TARGET_WEIGHT_PER_EPOCH_MAX, TARGET_WEIGHT_PER_EPOCH_MIN,
+<a href=#109 id=109 data-nosnippet>109</a>    TunableParams, UpgradeGovernanceEngine, UpgradeProposal, VDF_ITERATIONS_MAX,
+<a href=#110 id=110 data-nosnippet>110</a>    VDF_ITERATIONS_MIN, compute_bps_u128, effective_governance_weight,
 <a href=#111 id=111 data-nosnippet>111</a>};
 <a href=#112 id=112 data-nosnippet>112</a><span class="kw">pub use </span>holder_consent::{
 <a href=#113 id=113 data-nosnippet>113</a>    AggregatedHolderTally, CensorshipEvidenceBundle, HOLDER_REFUSAL_BPS, HOLDER_SIGNAL_OP_DOMAIN,
@@ -118,97 +118,78 @@
 <a href=#118 id=118 data-nosnippet>118</a>};
 <a href=#119 id=119 data-nosnippet>119</a><span class="kw">pub use </span>rules::{
 <a href=#120 id=120 data-nosnippet>120</a>    Activation, BOOTSTRAP_SUNSET_EPOCHS, COMMITTEE_DECODE_BOUND, CancelWindowRules,
-<a href=#121 id=121 data-nosnippet>121</a>    DEFAULT_FAST_PATH_LANE_CAPACITY, DEFAULT_SEAL_LANE_CAPACITY, DEFAULT_SHIELDED_LANE_CAPACITY,
-<a href=#122 id=122 data-nosnippet>122</a>    HEIR_CLAIM_WINDOW_EPOCHS, HandleExpiryRules, KeyRotationRules, LAUNCH_EQUAL_SEAT_EPOCHS,
-<a href=#123 id=123 data-nosnippet>123</a>    LegacyWindowRules, MAINNET_GENESIS_CPU_ZERO_BITS, MAX_BOOTSTRAP_SUNSET_EPOCHS,
-<a href=#124 id=124 data-nosnippet>124</a>    PRACTICE_RULES_V2_EPOCH, ProtocolRules, RuleEntry, RuleSchedule, SHIELDED_DEPOSITS_CLOSED,
-<a href=#125 id=125 data-nosnippet>125</a>    SIGNAL_VERSION_MAX, SIGNAL_VERSION_SHIFT, SignalTallyRow, SignalledDeploymentStatus,
-<a href=#126 id=126 data-nosnippet>126</a>    StateHygieneRules, is_core_module, signalled_protocol_version,
-<a href=#127 id=127 data-nosnippet>127</a>};
-<a href=#128 id=128 data-nosnippet>128</a><span class="kw">pub use </span>seed_delay_freeze::{
-<a href=#129 id=129 data-nosnippet>129</a>    PIN_DELAYED_OUTPUT, PIN_PRE_DELAY, SEED_PRE_VDF_DOMAIN, SEED_VDF_STEP_DOMAIN,
-<a href=#130 id=130 data-nosnippet>130</a>    pin_vector <span class="kw">as </span>seed_delay_pin_vector, seed_delay_digests_match_pins, undelayed_contrast_digest,
-<a href=#131 id=131 data-nosnippet>131</a>};
-<a href=#132 id=132 data-nosnippet>132</a><span class="kw">pub use </span>sequential_seed_delay::{
-<a href=#133 id=133 data-nosnippet>133</a>    DEFAULT_SEED_VDF_ITERATIONS, MAINNET_SEED_VDF_CHECKPOINTS, MAINNET_SEED_VDF_ITERATIONS,
-<a href=#134 id=134 data-nosnippet>134</a>    SEED_VDF_CHECKPOINT_STRIDE, VdfSeedProof, combine_vrf_reveals, prove_ungrindable_epoch_seed,
-<a href=#135 id=135 data-nosnippet>135</a>    verify_ungrindable_epoch_seed, verify_ungrindable_epoch_seed_exact,
-<a href=#136 id=136 data-nosnippet>136</a>};
-<a href=#137 id=137 data-nosnippet>137</a><span class="kw">pub use </span>sharding::{
-<a href=#138 id=138 data-nosnippet>138</a>    AblaController, CrossShardReceipt, DEFAULT_SHARD_SPLIT_SUSTAINED_EPOCHS, DisputeFraudWitness,
-<a href=#139 id=139 data-nosnippet>139</a>    MAX_SHARD_COUNT, MIN_SAFE_VALIDATORS_PER_SHARD, SHARD_AUTO_SPLIT_UTILIZATION_BPS,
-<a href=#140 id=140 data-nosnippet>140</a>    ScaledLaneCapacities, ShardBalanceVector, ShardConfig, ShardSettlementRoot,
-<a href=#141 id=141 data-nosnippet>141</a>    ShardSplitController, ShardedFastPathCluster, WaveExecutionSummary,
-<a href=#142 id=142 data-nosnippet>142</a>    assign_validators_to_shards, auto_split_shard_count, compute_shard_merkle_root, partition_safe,
-<a href=#143 id=143 data-nosnippet>143</a>    scaled_lane_capacities, scaled_lane_capacities_for_rules, utilization_exceeds_split_threshold,
-<a href=#144 id=144 data-nosnippet>144</a>};
-<a href=#145 id=145 data-nosnippet>145</a><span class="kw">pub use </span>upgrade_weight_freeze::{
-<a href=#146 id=146 data-nosnippet>146</a>    AUTHORS_TO_HALF, MAINNET_MAX_ZK_WORK_SHARE_BPS, MAX_AUTHOR_SHARE_BPS,
-<a href=#147 id=147 data-nosnippet>147</a>    mainnet_recursive_zk_class_is_capped, pin_vector <span class="kw">as </span>upgrade_weight_pin_vector,
-<a href=#148 id=148 data-nosnippet>148</a>};
-<a href=#149 id=149 data-nosnippet>149</a><span class="kw">pub use </span>work_credit::{
-<a href=#150 id=150 data-nosnippet>150</a>    EquivocationPenalty, INACTIVITY_LEAK_START_EPOCHS, MAX_CORRELATION_JAIL_EPOCHS,
-<a href=#151 id=151 data-nosnippet>151</a>    MAX_WORK_PER_CREDIT_MICROS, MAX_WORK_PER_CREDIT_MICROS_U128, REPORTER_BOUNTY_BPS,
-<a href=#152 id=152 data-nosnippet>152</a>    WorkCreditRecord, WorkPerCreditEma, WorkPerCreditEma128, apply_inactivity_leak_weight,
-<a href=#153 id=153 data-nosnippet>153</a>    compute_correlation_jail_epochs,
-<a href=#154 id=154 data-nosnippet>154</a>};
-<a href=#155 id=155 data-nosnippet>155</a>
-<a href=#156 id=156 data-nosnippet>156</a><span class="kw">use </span>alloc::collections::{BTreeMap, BTreeSet};
-<a href=#157 id=157 data-nosnippet>157</a>
-<a href=#158 id=158 data-nosnippet>158</a><span class="kw">use </span>xcr_crypto::{
-<a href=#159 id=159 data-nosnippet>159</a>    HybridKeyBundle, Keypair, PublicKey, Signature, SignatureScheme, SpendSignatureError,
-<a href=#160 id=160 data-nosnippet>160</a>    chain_domain_hash, domain_hash, verify_account_spend,
-<a href=#161 id=161 data-nosnippet>161</a>};
-<a href=#162 id=162 data-nosnippet>162</a><span class="kw">use </span>xcr_ponc::{EpochSettlement, EpochShareDag};
-<a href=#163 id=163 data-nosnippet>163</a><span class="kw">use </span>xcr_primitives::{
-<a href=#164 id=164 data-nosnippet>164</a>    AccountError, AccountState, Address, Amount, ChainDomain, DynamicFeeController, EpochId,
-<a href=#165 id=165 data-nosnippet>165</a>    FeeSplit, Hash32, Transaction, TransactionKind,
-<a href=#166 id=166 data-nosnippet>166</a>};
-<a href=#167 id=167 data-nosnippet>167</a>
-<a href=#168 id=168 data-nosnippet>168</a><span class="kw">mod </span>bft_dag;
-<a href=#169 id=169 data-nosnippet>169</a><span class="kw">mod </span>committee;
-<a href=#170 id=170 data-nosnippet>170</a><span class="kw">mod </span>fast_path;
-<a href=#171 id=171 data-nosnippet>171</a><span class="kw">mod </span>signing_digest;
-<a href=#172 id=172 data-nosnippet>172</a>
-<a href=#173 id=173 data-nosnippet>173</a><span class="kw">pub use </span>bft_dag::<span class="kw-2">*</span>;
-<a href=#174 id=174 data-nosnippet>174</a><span class="kw">pub use </span>committee::<span class="kw-2">*</span>;
-<a href=#175 id=175 data-nosnippet>175</a><span class="kw">pub use </span>fast_path::<span class="kw-2">*</span>;
-<a href=#176 id=176 data-nosnippet>176</a><span class="kw">pub use </span>signing_digest::<span class="kw-2">*</span>;
-<a href=#177 id=177 data-nosnippet>177</a>
-<a href=#178 id=178 data-nosnippet>178</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
-<a href=#179 id=179 data-nosnippet>179</a></span><span class="kw">mod </span>release_probe;
-<a href=#180 id=180 data-nosnippet>180</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
-<a href=#181 id=181 data-nosnippet>181</a></span><span class="kw">pub use </span>release_probe::release_probe;
-<a href=#182 id=182 data-nosnippet>182</a>
-<a href=#183 id=183 data-nosnippet>183</a><span class="attr">#[allow(dead_code, deprecated, unused_imports)]
-<a href=#184 id=184 data-nosnippet>184</a>#[deprecated(
-<a href=#185 id=185 data-nosnippet>185</a>    since = <span class="string">"0.5.8"</span>,
-<a href=#186 id=186 data-nosnippet>186</a>    note = <span class="string">"split into `bft_median_clock` and `sequential_seed_delay`"
-<a href=#187 id=187 data-nosnippet>187</a></span>)]
-<a href=#188 id=188 data-nosnippet>188</a></span><span class="kw">pub mod </span>consensus_clock {
-<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">pub use </span><span class="kw">super</span>::bft_median_clock::<span class="kw-2">*</span>;
-<a href=#190 id=190 data-nosnippet>190</a>    <span class="kw">pub use </span><span class="kw">super</span>::sequential_seed_delay::<span class="kw-2">*</span>;
-<a href=#191 id=191 data-nosnippet>191</a>}
-<a href=#192 id=192 data-nosnippet>192</a>
-<a href=#193 id=193 data-nosnippet>193</a><span class="attr">#[allow(dead_code, deprecated, unused_imports)]
-<a href=#194 id=194 data-nosnippet>194</a>#[deprecated(
-<a href=#195 id=195 data-nosnippet>195</a>    since = <span class="string">"0.5.8"</span>,
-<a href=#196 id=196 data-nosnippet>196</a>    note = <span class="string">"split into `genesis_beacon` and `epoch_state_machine`"
-<a href=#197 id=197 data-nosnippet>197</a></span>)]
-<a href=#198 id=198 data-nosnippet>198</a></span><span class="kw">pub mod </span>lifecycle {
-<a href=#199 id=199 data-nosnippet>199</a>    <span class="kw">pub use </span><span class="kw">super</span>::epoch_state_machine::<span class="kw-2">*</span>;
-<a href=#200 id=200 data-nosnippet>200</a>    <span class="kw">pub use </span><span class="kw">super</span>::genesis_beacon::<span class="kw-2">*</span>;
-<a href=#201 id=201 data-nosnippet>201</a>}
-<a href=#202 id=202 data-nosnippet>202</a>
-<a href=#203 id=203 data-nosnippet>203</a><span class="attr">#[cfg(test)]
-<a href=#204 id=204 data-nosnippet>204</a></span><span class="kw">mod </span>robustness_tests;
-<a href=#205 id=205 data-nosnippet>205</a><span class="attr">#[cfg(test)]
-<a href=#206 id=206 data-nosnippet>206</a></span><span class="kw">mod </span>tests;
-<a href=#207 id=207 data-nosnippet>207</a>
-<a href=#208 id=208 data-nosnippet>208</a><span class="comment">// xcr-rename: keep-begin (deprecated aliases for renamed items; docs/NAMING_MIGRATION.md)
-<a href=#209 id=209 data-nosnippet>209</a></span><span class="attr">#[allow(deprecated)]
-<a href=#210 id=210 data-nosnippet>210</a></span><span class="kw">pub use </span>rules::PRACTICE_SUPPLY_FLOOR_EPOCH;
-<a href=#211 id=211 data-nosnippet>211</a><span class="attr">#[allow(deprecated)]
-<a href=#212 id=212 data-nosnippet>212</a></span><span class="kw">pub use </span>work_credit::EndogenousThermodynamicIndex;
-<a href=#213 id=213 data-nosnippet>213</a><span class="comment">// xcr-rename: keep-end
-</span></code></pre></div></section></main></body></html>
+<a href=#121 id=121 data-nosnippet>121</a>    DEFAULT_FAST_PATH_LANE_CAPACITY, DEFAULT_RETIRED_ERA_NULLIFIER_GRACE_EPOCHS,
+<a href=#122 id=122 data-nosnippet>122</a>    DEFAULT_SEAL_LANE_CAPACITY, DEFAULT_SHIELDED_LANE_CAPACITY,
+<a href=#123 id=123 data-nosnippet>123</a>    DEVNET_RETIRED_ERA_NULLIFIER_GRACE_EPOCHS, HEIR_CLAIM_WINDOW_EPOCHS, HandleExpiryRules,
+<a href=#124 id=124 data-nosnippet>124</a>    KeyRotationRules, LAUNCH_EQUAL_SEAT_EPOCHS, LegacyWindowRules, MAINNET_GENESIS_CPU_ZERO_BITS,
+<a href=#125 id=125 data-nosnippet>125</a>    MAX_BOOTSTRAP_SUNSET_EPOCHS, PRACTICE_RULES_V2_EPOCH, PausableModule, ProtocolRules, RuleEntry,
+<a href=#126 id=126 data-nosnippet>126</a>    RuleSchedule, SHIELDED_DEPOSITS_CLOSED, SIGNAL_VERSION_MAX, SIGNAL_VERSION_SHIFT,
+<a href=#127 id=127 data-nosnippet>127</a>    SignalTallyRow, SignalledDeploymentStatus, StateHygieneRules, decode_signal_version_relative,
+<a href=#128 id=128 data-nosnippet>128</a>    encode_signal_version_relative, is_core_module, signalled_protocol_version,
+<a href=#129 id=129 data-nosnippet>129</a>    signalled_protocol_version_at,
+<a href=#130 id=130 data-nosnippet>130</a>};
+<a href=#131 id=131 data-nosnippet>131</a><span class="kw">pub use </span>seed_delay_freeze::{
+<a href=#132 id=132 data-nosnippet>132</a>    PIN_DELAYED_OUTPUT, PIN_PRE_DELAY, SEED_PRE_VDF_DOMAIN, SEED_VDF_STEP_DOMAIN,
+<a href=#133 id=133 data-nosnippet>133</a>    pin_vector <span class="kw">as </span>seed_delay_pin_vector, seed_delay_digests_match_pins, undelayed_contrast_digest,
+<a href=#134 id=134 data-nosnippet>134</a>};
+<a href=#135 id=135 data-nosnippet>135</a><span class="kw">pub use </span>sequential_seed_delay::{
+<a href=#136 id=136 data-nosnippet>136</a>    DEFAULT_SEED_VDF_ITERATIONS, MAINNET_SEED_VDF_CHECKPOINTS, MAINNET_SEED_VDF_ITERATIONS,
+<a href=#137 id=137 data-nosnippet>137</a>    MAX_SEED_VDF_ITERATIONS, SEED_VDF_CHECKPOINT_STRIDE, VdfSeedProof, combine_vrf_reveals,
+<a href=#138 id=138 data-nosnippet>138</a>    committed_seed_after_delay, committed_seed_after_delay_for_network,
+<a href=#139 id=139 data-nosnippet>139</a>    committed_seed_after_mainnet_delay, prove_ungrindable_epoch_seed,
+<a href=#140 id=140 data-nosnippet>140</a>    seed_vdf_iterations_for_network, verify_ungrindable_epoch_seed,
+<a href=#141 id=141 data-nosnippet>141</a>    verify_ungrindable_epoch_seed_exact,
+<a href=#142 id=142 data-nosnippet>142</a>};
+<a href=#143 id=143 data-nosnippet>143</a><span class="kw">pub use </span>sharding::{
+<a href=#144 id=144 data-nosnippet>144</a>    AblaController, CrossShardReceipt, DEFAULT_SHARD_SPLIT_SUSTAINED_EPOCHS, DisputeFraudWitness,
+<a href=#145 id=145 data-nosnippet>145</a>    MAX_SHARD_COUNT, MIN_SAFE_VALIDATORS_PER_SHARD, SHARD_AUTO_MERGE_UTILIZATION_BPS,
+<a href=#146 id=146 data-nosnippet>146</a>    SHARD_AUTO_SPLIT_UTILIZATION_BPS, ScaledLaneCapacities, ShardBalanceVector, ShardConfig,
+<a href=#147 id=147 data-nosnippet>147</a>    ShardSettlementRoot, ShardSplitController, ShardedFastPathCluster, WaveExecutionSummary,
+<a href=#148 id=148 data-nosnippet>148</a>    assign_validators_to_shards, auto_merge_shard_count, auto_split_shard_count,
+<a href=#149 id=149 data-nosnippet>149</a>    auto_split_shard_count_with_min_validators, compute_shard_merkle_root, partition_safe,
+<a href=#150 id=150 data-nosnippet>150</a>    scaled_lane_capacities, scaled_lane_capacities_for_rules, utilization_below_merge_threshold,
+<a href=#151 id=151 data-nosnippet>151</a>    utilization_exceeds_split_threshold,
+<a href=#152 id=152 data-nosnippet>152</a>};
+<a href=#153 id=153 data-nosnippet>153</a><span class="kw">pub use </span>upgrade_weight_freeze::{
+<a href=#154 id=154 data-nosnippet>154</a>    AUTHORS_TO_HALF, MAINNET_MAX_ZK_WORK_SHARE_BPS, MAX_AUTHOR_SHARE_BPS,
+<a href=#155 id=155 data-nosnippet>155</a>    mainnet_recursive_zk_class_is_capped, pin_vector <span class="kw">as </span>upgrade_weight_pin_vector,
+<a href=#156 id=156 data-nosnippet>156</a>};
+<a href=#157 id=157 data-nosnippet>157</a><span class="kw">pub use </span>work_credit::{
+<a href=#158 id=158 data-nosnippet>158</a>    EquivocationPenalty, INACTIVITY_LEAK_START_EPOCHS, MAX_CORRELATION_JAIL_EPOCHS,
+<a href=#159 id=159 data-nosnippet>159</a>    MAX_WORK_PER_CREDIT_MICROS, MAX_WORK_PER_CREDIT_MICROS_U128, REPORTER_BOUNTY_BPS,
+<a href=#160 id=160 data-nosnippet>160</a>    WorkCreditRecord, WorkPerCreditEma, WorkPerCreditEma128, apply_inactivity_leak_weight,
+<a href=#161 id=161 data-nosnippet>161</a>    compute_correlation_jail_epochs,
+<a href=#162 id=162 data-nosnippet>162</a>};
+<a href=#163 id=163 data-nosnippet>163</a>
+<a href=#164 id=164 data-nosnippet>164</a><span class="kw">use </span>alloc::collections::{BTreeMap, BTreeSet};
+<a href=#165 id=165 data-nosnippet>165</a>
+<a href=#166 id=166 data-nosnippet>166</a><span class="kw">use </span>xcr_crypto::{
+<a href=#167 id=167 data-nosnippet>167</a>    HybridKeyBundle, Keypair, PublicKey, Signature, SignatureScheme, SpendSignatureError,
+<a href=#168 id=168 data-nosnippet>168</a>    chain_domain_hash, domain_hash, verify_account_spend,
+<a href=#169 id=169 data-nosnippet>169</a>};
+<a href=#170 id=170 data-nosnippet>170</a><span class="kw">use </span>xcr_ponc::{EpochSettlement, EpochShareDag};
+<a href=#171 id=171 data-nosnippet>171</a><span class="kw">use </span>xcr_primitives::{
+<a href=#172 id=172 data-nosnippet>172</a>    AccountError, AccountState, Address, Amount, ChainDomain, DynamicFeeController, EpochId,
+<a href=#173 id=173 data-nosnippet>173</a>    FeeSplit, Hash32, Transaction, TransactionKind,
+<a href=#174 id=174 data-nosnippet>174</a>};
+<a href=#175 id=175 data-nosnippet>175</a>
+<a href=#176 id=176 data-nosnippet>176</a><span class="kw">mod </span>bft_dag;
+<a href=#177 id=177 data-nosnippet>177</a><span class="kw">mod </span>committee;
+<a href=#178 id=178 data-nosnippet>178</a><span class="kw">mod </span>fast_path;
+<a href=#179 id=179 data-nosnippet>179</a><span class="kw">mod </span>signing_digest;
+<a href=#180 id=180 data-nosnippet>180</a>
+<a href=#181 id=181 data-nosnippet>181</a><span class="kw">pub use </span>bft_dag::<span class="kw-2">*</span>;
+<a href=#182 id=182 data-nosnippet>182</a><span class="kw">pub use </span>committee::<span class="kw-2">*</span>;
+<a href=#183 id=183 data-nosnippet>183</a><span class="kw">pub use </span>fast_path::<span class="kw-2">*</span>;
+<a href=#184 id=184 data-nosnippet>184</a><span class="kw">pub use </span>signing_digest::<span class="kw-2">*</span>;
+<a href=#185 id=185 data-nosnippet>185</a>
+<a href=#186 id=186 data-nosnippet>186</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
+<a href=#187 id=187 data-nosnippet>187</a></span><span class="kw">mod </span>release_probe;
+<a href=#188 id=188 data-nosnippet>188</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
+<a href=#189 id=189 data-nosnippet>189</a></span><span class="kw">pub use </span>release_probe::release_probe;
+<a href=#190 id=190 data-nosnippet>190</a>
+<a href=#191 id=191 data-nosnippet>191</a><span class="attr">#[cfg(test)]
+<a href=#192 id=192 data-nosnippet>192</a></span><span class="kw">mod </span>robustness_tests;
+<a href=#193 id=193 data-nosnippet>193</a><span class="attr">#[cfg(test)]
+<a href=#194 id=194 data-nosnippet>194</a></span><span class="kw">mod </span>tests;
+</code></pre></div></section></main></body></html>

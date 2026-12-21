@@ -94,57 +94,59 @@
 <a href=#94 id=94 data-nosnippet>94</a>/// (WAL Audit H-3). Returns the build number the binary reports, which the caller compares with
 <a href=#95 id=95 data-nosnippet>95</a>/// the signed manifest's.
 <a href=#96 id=96 data-nosnippet>96</a></span><span class="kw">pub fn </span>run_preflight_self_check(staged_bin: <span class="kw-2">&amp;</span>Path) -&gt; <span class="prelude-ty">Result</span>&lt;u64, String&gt; {
-<a href=#97 id=97 data-nosnippet>97</a>    run_preflight_self_check_banner(staged_bin).map(|(build, <span class="kw">_</span>)| build)
+<a href=#97 id=97 data-nosnippet>97</a>    run_preflight_self_check_banner(staged_bin).map(|(<span class="kw">_</span>, build, <span class="kw">_</span>)| build)
 <a href=#98 id=98 data-nosnippet>98</a>}
 <a href=#99 id=99 data-nosnippet>99</a>
-<a href=#100 id=100 data-nosnippet>100</a><span class="doccomment">/// Runs `&lt;staged_bin&gt; --self-check` and returns `(reported_build, captured_stdout)` so the
-<a href=#101 id=101 data-nosnippet>101</a>/// verbatim `SELF_CHECK_OK` banner can be supplied to `authorize_binary_swap` (Gate 4).
-<a href=#102 id=102 data-nosnippet>102</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>run_preflight_self_check_banner(staged_bin: <span class="kw-2">&amp;</span>Path) -&gt; <span class="prelude-ty">Result</span>&lt;(u64, String), String&gt; {
-<a href=#103 id=103 data-nosnippet>103</a>    <span class="attr">#[cfg(unix)]
-<a href=#104 id=104 data-nosnippet>104</a>    </span>{
-<a href=#105 id=105 data-nosnippet>105</a>        <span class="kw">use </span>std::os::unix::fs::PermissionsExt;
-<a href=#106 id=106 data-nosnippet>106</a>        fs::set_permissions(staged_bin, fs::Permissions::from_mode(<span class="number">0o755</span>))
-<a href=#107 id=107 data-nosnippet>107</a>            .map_err(|e| <span class="macro">format!</span>(<span class="string">"chmod +x {} failed: {e}"</span>, staged_bin.display()))<span class="question-mark">?</span>;
-<a href=#108 id=108 data-nosnippet>108</a>    }
-<a href=#109 id=109 data-nosnippet>109</a>    <span class="kw">let </span>out = <span class="kw">super</span>::constitution::run_bounded_raw(
-<a href=#110 id=110 data-nosnippet>110</a>        staged_bin,
-<a href=#111 id=111 data-nosnippet>111</a>        <span class="kw-2">&amp;</span>[SELF_CHECK_FLAG],
-<a href=#112 id=112 data-nosnippet>112</a>        Duration::from_secs(<span class="number">5</span>),
-<a href=#113 id=113 data-nosnippet>113</a>        <span class="kw">super</span>::constitution::MAX_CHILD_STDOUT_BYTES,
-<a href=#114 id=114 data-nosnippet>114</a>        <span class="kw">super</span>::constitution::MAX_CHILD_STDERR_BYTES,
-<a href=#115 id=115 data-nosnippet>115</a>    )
-<a href=#116 id=116 data-nosnippet>116</a>    .map_err(|e| {
-<a href=#117 id=117 data-nosnippet>117</a>        <span class="kw">if </span>e.contains(<span class="string">"took longer than"</span>) {
-<a href=#118 id=118 data-nosnippet>118</a>            <span class="macro">format!</span>(
-<a href=#119 id=119 data-nosnippet>119</a>                <span class="string">"staged binary {} timed out (&gt; 5s) during --self-check"</span>,
-<a href=#120 id=120 data-nosnippet>120</a>                staged_bin.display()
-<a href=#121 id=121 data-nosnippet>121</a>            )
-<a href=#122 id=122 data-nosnippet>122</a>        } <span class="kw">else </span>{
-<a href=#123 id=123 data-nosnippet>123</a>            <span class="macro">format!</span>(
-<a href=#124 id=124 data-nosnippet>124</a>                <span class="string">"failed running {} {SELF_CHECK_FLAG}: {e}"</span>,
-<a href=#125 id=125 data-nosnippet>125</a>                staged_bin.display()
-<a href=#126 id=126 data-nosnippet>126</a>            )
-<a href=#127 id=127 data-nosnippet>127</a>        }
-<a href=#128 id=128 data-nosnippet>128</a>    })<span class="question-mark">?</span>;
-<a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">if </span>!out.status.success() {
-<a href=#130 id=130 data-nosnippet>130</a>        <span class="kw">let </span>stderr = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stderr);
-<a href=#131 id=131 data-nosnippet>131</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(
-<a href=#132 id=132 data-nosnippet>132</a>            <span class="string">"staged binary failed --self-check ({}): {}"</span>,
-<a href=#133 id=133 data-nosnippet>133</a>            out.status,
-<a href=#134 id=134 data-nosnippet>134</a>            stderr.trim()
-<a href=#135 id=135 data-nosnippet>135</a>        ));
-<a href=#136 id=136 data-nosnippet>136</a>    }
-<a href=#137 id=137 data-nosnippet>137</a>    <span class="kw">let </span>stdout = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout).into_owned();
-<a href=#138 id=138 data-nosnippet>138</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>((_version, build)) = parse_self_check_ok(<span class="kw-2">&amp;</span>stdout) {
-<a href=#139 id=139 data-nosnippet>139</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>((build, stdout));
-<a href=#140 id=140 data-nosnippet>140</a>    }
-<a href=#141 id=141 data-nosnippet>141</a>    <span class="kw">match </span>stdout.lines().find(|l| l.starts_with(SELF_CHECK_OK_PREFIX)) {
-<a href=#142 id=142 data-nosnippet>142</a>        <span class="prelude-val">Some</span>(line) =&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(
-<a href=#143 id=143 data-nosnippet>143</a>            <span class="string">"staged binary's SELF_CHECK_OK banner names no build: {line}"
-<a href=#144 id=144 data-nosnippet>144</a>        </span>)),
-<a href=#145 id=145 data-nosnippet>145</a>        <span class="prelude-val">None </span>=&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(
-<a href=#146 id=146 data-nosnippet>146</a>            <span class="string">"staged binary missing SELF_CHECK_OK banner: {stdout}"
-<a href=#147 id=147 data-nosnippet>147</a>        </span>)),
-<a href=#148 id=148 data-nosnippet>148</a>    }
-<a href=#149 id=149 data-nosnippet>149</a>}
+<a href=#100 id=100 data-nosnippet>100</a><span class="doccomment">/// Runs `&lt;staged_bin&gt; --self-check` and returns `(reported_version, reported_build, captured_stdout)`
+<a href=#101 id=101 data-nosnippet>101</a>/// so the verbatim `SELF_CHECK_OK` banner can be supplied to `authorize_binary_swap` (Gate 4).
+<a href=#102 id=102 data-nosnippet>102</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>run_preflight_self_check_banner(
+<a href=#103 id=103 data-nosnippet>103</a>    staged_bin: <span class="kw-2">&amp;</span>Path,
+<a href=#104 id=104 data-nosnippet>104</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(String, u64, String), String&gt; {
+<a href=#105 id=105 data-nosnippet>105</a>    <span class="attr">#[cfg(unix)]
+<a href=#106 id=106 data-nosnippet>106</a>    </span>{
+<a href=#107 id=107 data-nosnippet>107</a>        <span class="kw">use </span>std::os::unix::fs::PermissionsExt;
+<a href=#108 id=108 data-nosnippet>108</a>        fs::set_permissions(staged_bin, fs::Permissions::from_mode(<span class="number">0o755</span>))
+<a href=#109 id=109 data-nosnippet>109</a>            .map_err(|e| <span class="macro">format!</span>(<span class="string">"chmod +x {} failed: {e}"</span>, staged_bin.display()))<span class="question-mark">?</span>;
+<a href=#110 id=110 data-nosnippet>110</a>    }
+<a href=#111 id=111 data-nosnippet>111</a>    <span class="kw">let </span>out = <span class="kw">super</span>::constitution::run_bounded_raw(
+<a href=#112 id=112 data-nosnippet>112</a>        staged_bin,
+<a href=#113 id=113 data-nosnippet>113</a>        <span class="kw-2">&amp;</span>[SELF_CHECK_FLAG],
+<a href=#114 id=114 data-nosnippet>114</a>        Duration::from_secs(<span class="number">5</span>),
+<a href=#115 id=115 data-nosnippet>115</a>        <span class="kw">super</span>::constitution::MAX_CHILD_STDOUT_BYTES,
+<a href=#116 id=116 data-nosnippet>116</a>        <span class="kw">super</span>::constitution::MAX_CHILD_STDERR_BYTES,
+<a href=#117 id=117 data-nosnippet>117</a>    )
+<a href=#118 id=118 data-nosnippet>118</a>    .map_err(|e| {
+<a href=#119 id=119 data-nosnippet>119</a>        <span class="kw">if </span>e.contains(<span class="string">"took longer than"</span>) {
+<a href=#120 id=120 data-nosnippet>120</a>            <span class="macro">format!</span>(
+<a href=#121 id=121 data-nosnippet>121</a>                <span class="string">"staged binary {} timed out (&gt; 5s) during --self-check"</span>,
+<a href=#122 id=122 data-nosnippet>122</a>                staged_bin.display()
+<a href=#123 id=123 data-nosnippet>123</a>            )
+<a href=#124 id=124 data-nosnippet>124</a>        } <span class="kw">else </span>{
+<a href=#125 id=125 data-nosnippet>125</a>            <span class="macro">format!</span>(
+<a href=#126 id=126 data-nosnippet>126</a>                <span class="string">"failed running {} {SELF_CHECK_FLAG}: {e}"</span>,
+<a href=#127 id=127 data-nosnippet>127</a>                staged_bin.display()
+<a href=#128 id=128 data-nosnippet>128</a>            )
+<a href=#129 id=129 data-nosnippet>129</a>        }
+<a href=#130 id=130 data-nosnippet>130</a>    })<span class="question-mark">?</span>;
+<a href=#131 id=131 data-nosnippet>131</a>    <span class="kw">if </span>!out.status.success() {
+<a href=#132 id=132 data-nosnippet>132</a>        <span class="kw">let </span>stderr = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stderr);
+<a href=#133 id=133 data-nosnippet>133</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(
+<a href=#134 id=134 data-nosnippet>134</a>            <span class="string">"staged binary failed --self-check ({}): {}"</span>,
+<a href=#135 id=135 data-nosnippet>135</a>            out.status,
+<a href=#136 id=136 data-nosnippet>136</a>            stderr.trim()
+<a href=#137 id=137 data-nosnippet>137</a>        ));
+<a href=#138 id=138 data-nosnippet>138</a>    }
+<a href=#139 id=139 data-nosnippet>139</a>    <span class="kw">let </span>stdout = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout).into_owned();
+<a href=#140 id=140 data-nosnippet>140</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>((version, build)) = parse_self_check_ok(<span class="kw-2">&amp;</span>stdout) {
+<a href=#141 id=141 data-nosnippet>141</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>((version, build, stdout));
+<a href=#142 id=142 data-nosnippet>142</a>    }
+<a href=#143 id=143 data-nosnippet>143</a>    <span class="kw">match </span>stdout.lines().find(|l| l.starts_with(SELF_CHECK_OK_PREFIX)) {
+<a href=#144 id=144 data-nosnippet>144</a>        <span class="prelude-val">Some</span>(line) =&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(
+<a href=#145 id=145 data-nosnippet>145</a>            <span class="string">"staged binary's SELF_CHECK_OK banner names no build: {line}"
+<a href=#146 id=146 data-nosnippet>146</a>        </span>)),
+<a href=#147 id=147 data-nosnippet>147</a>        <span class="prelude-val">None </span>=&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(
+<a href=#148 id=148 data-nosnippet>148</a>            <span class="string">"staged binary missing SELF_CHECK_OK banner: {stdout}"
+<a href=#149 id=149 data-nosnippet>149</a>        </span>)),
+<a href=#150 id=150 data-nosnippet>150</a>    }
+<a href=#151 id=151 data-nosnippet>151</a>}
 </code></pre></div></section></main></body></html>

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["open_unique_sibling_tmp","release_probe","rename_durably","replace_file_durably","sibling_tmp_path","sync_dir","sync_parent_dir","unique_sibling_tmp_path","write_synced"]};
+window.SIDEBAR_ITEMS = {"fn":["append_synced_write_through","linux_o_nofollow_for_arch","open_unique_sibling_tmp","release_probe","rename_durably","rename_running_executable_durably","replace_file_durably","sibling_tmp_path","sync_dir","sync_file_strict","sync_parent_dir","sync_path_strict","unique_sibling_tmp_path","write_synced"]};

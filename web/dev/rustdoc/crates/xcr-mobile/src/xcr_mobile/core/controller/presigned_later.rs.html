@@ -49,7 +49,7 @@
 <a href=#49 id=49 data-nosnippet>49</a>    sign_lane_advance,
 <a href=#50 id=50 data-nosnippet>50</a>};
 <a href=#51 id=51 data-nosnippet>51</a><span class="kw">use </span>xcr_wallet::community::receipt_result;
-<a href=#52 id=52 data-nosnippet>52</a><span class="kw">use </span>xcr_wallet::{cli_resolve_account_address, payments::read_presigned_any};
+<a href=#52 id=52 data-nosnippet>52</a><span class="kw">use </span>xcr_wallet::{cli_resolve_account_address_for_wallet, payments::read_presigned_any};
 <a href=#53 id=53 data-nosnippet>53</a>
 <a href=#54 id=54 data-nosnippet>54</a><span class="kw">use super</span>::{Worker, fee, mutate, network_error, now_secs, read};
 <a href=#55 id=55 data-nosnippet>55</a>
@@ -161,212 +161,217 @@
 <a href=#161 id=161 data-nosnippet>161</a>                <span class="kw">if </span>not_before_unix &lt;= now_secs() {
 <a href=#162 id=162 data-nosnippet>162</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"Pick a date that is still to come."</span>);
 <a href=#163 id=163 data-nosnippet>163</a>                }
-<a href=#164 id=164 data-nosnippet>164</a>                <span class="kw">let </span><span class="prelude-val">Ok</span>(sender) = cli_resolve_account_address(<span class="kw-2">&amp;</span>from, ep) <span class="kw">else </span>{
-<a href=#165 id=165 data-nosnippet>165</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Couldn't find `{}` on the network."</span>, from.trim()));
-<a href=#166 id=166 data-nosnippet>166</a>                };
-<a href=#167 id=167 data-nosnippet>167</a>                <span class="kw">let </span><span class="prelude-val">Ok</span>(recipient) = cli_resolve_account_address(<span class="kw-2">&amp;</span>to, ep) <span class="kw">else </span>{
-<a href=#168 id=168 data-nosnippet>168</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(
-<a href=#169 id=169 data-nosnippet>169</a>                        <span class="string">"Couldn't find `{}` on the network. A pre-signed transfer goes to a \
-<a href=#170 id=170 data-nosnippet>170</a>                         public address (address:…) or an @handle."</span>,
-<a href=#171 id=171 data-nosnippet>171</a>                        to.trim()
-<a href=#172 id=172 data-nosnippet>172</a>                    ));
-<a href=#173 id=173 data-nosnippet>173</a>                };
-<a href=#174 id=174 data-nosnippet>174</a>                <span class="comment">// A fresh lane, so the transfer stays valid however the wallet pays meanwhile.
-<a href=#175 id=175 data-nosnippet>175</a>                </span><span class="kw">let </span>r = xcr_crypto::os_random_32();
-<a href=#176 id=176 data-nosnippet>176</a>                <span class="kw">let </span>lane_id = <span class="number">1 </span>+ u32::from_le_bytes([r[<span class="number">0</span>], r[<span class="number">1</span>], r[<span class="number">2</span>], r[<span class="number">3</span>]]) % MAX_LANE_ID;
-<a href=#177 id=177 data-nosnippet>177</a>                <span class="kw">let </span>lane_seq = <span class="kw">match </span>rpc_call(
-<a href=#178 id=178 data-nosnippet>178</a>                    ep,
-<a href=#179 id=179 data-nosnippet>179</a>                    <span class="kw-2">&amp;</span>NodeRpcRequest::GetDeedsAndEndorsements {
-<a href=#180 id=180 data-nosnippet>180</a>                        owner_or_subject: <span class="prelude-val">Some</span>(sender),
-<a href=#181 id=181 data-nosnippet>181</a>                        lane_id,
-<a href=#182 id=182 data-nosnippet>182</a>                    },
-<a href=#183 id=183 data-nosnippet>183</a>                    RPC_TIMEOUT,
-<a href=#184 id=184 data-nosnippet>184</a>                ) {
-<a href=#185 id=185 data-nosnippet>185</a>                    <span class="prelude-val">Ok</span>(NodeRpcResponse::LaneAndDeedSnapshot { next_lane_seq, .. }) =&gt; next_lane_seq,
-<a href=#186 id=186 data-nosnippet>186</a>                    <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"The network gave an unexpected answer. Try again."</span>),
-<a href=#187 id=187 data-nosnippet>187</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(network_error(<span class="kw-2">&amp;</span>e)),
-<a href=#188 id=188 data-nosnippet>188</a>                };
-<a href=#189 id=189 data-nosnippet>189</a>                <span class="kw">let </span>t = PresignedTransferV2 {
-<a href=#190 id=190 data-nosnippet>190</a>                    sender,
-<a href=#191 id=191 data-nosnippet>191</a>                    recipient,
-<a href=#192 id=192 data-nosnippet>192</a>                    lane_id,
-<a href=#193 id=193 data-nosnippet>193</a>                    lane_seq,
-<a href=#194 id=194 data-nosnippet>194</a>                    amount,
-<a href=#195 id=195 data-nosnippet>195</a>                    fee: fee(),
-<a href=#196 id=196 data-nosnippet>196</a>                    not_before_unix,
-<a href=#197 id=197 data-nosnippet>197</a>                };
-<a href=#198 id=198 data-nosnippet>198</a>                mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |s| {
-<a href=#199 id=199 data-nosnippet>199</a>                    s.presigned_later = LaterView {
-<a href=#200 id=200 data-nosnippet>200</a>                        unsigned: t.to_uri(),
-<a href=#201 id=201 data-nosnippet>201</a>                        signed: String::new(),
-<a href=#202 id=202 data-nosnippet>202</a>                    };
-<a href=#203 id=203 data-nosnippet>203</a>                });
-<a href=#204 id=204 data-nosnippet>204</a>                <span class="self">self</span>.ok(<span class="string">"Prepared. Sign it on the wallet it's from."</span>);
-<a href=#205 id=205 data-nosnippet>205</a>            }
-<a href=#206 id=206 data-nosnippet>206</a>
-<a href=#207 id=207 data-nosnippet>207</a>            LaterCommand::Sign { unsigned } =&gt; {
-<a href=#208 id=208 data-nosnippet>208</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#209 id=209 data-nosnippet>209</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(t) = PresignedTransferV2::from_uri(<span class="kw-2">&amp;</span>unsigned) <span class="kw">else </span>{
-<a href=#210 id=210 data-nosnippet>210</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"That isn't a prepared transfer with a date."</span>);
-<a href=#211 id=211 data-nosnippet>211</a>                };
-<a href=#212 id=212 data-nosnippet>212</a>                <span class="comment">// Signing is what authorises the payment; anyone can send it afterwards.
-<a href=#213 id=213 data-nosnippet>213</a>                </span><span class="kw">let </span>shield = xcr_wallet::recipient_shield::ShieldTo::address(t.recipient);
-<a href=#214 id=214 data-nosnippet>214</a>                <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = xcr_wallet::recipient_shield::gate(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>shield, t.amount) {
-<a href=#215 id=215 data-nosnippet>215</a>                    <span class="kw">return </span><span class="self">self</span>.fail(plain(<span class="kw-2">&amp;</span>e.to_string(), <span class="prelude-val">None</span>));
-<a href=#216 id=216 data-nosnippet>216</a>                }
-<a href=#217 id=217 data-nosnippet>217</a>                <span class="kw">match </span>t.sign_offline(<span class="kw-2">&amp;</span>chain, <span class="kw-2">&amp;</span>seed) {
-<a href=#218 id=218 data-nosnippet>218</a>                    <span class="prelude-val">Ok</span>((pk, sig)) =&gt; {
-<a href=#219 id=219 data-nosnippet>219</a>                        <span class="kw">let </span>code = t.signed_code(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>sig);
-<a href=#220 id=220 data-nosnippet>220</a>                        mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |s| {
-<a href=#221 id=221 data-nosnippet>221</a>                            s.presigned_later = LaterView {
-<a href=#222 id=222 data-nosnippet>222</a>                                unsigned: String::new(),
-<a href=#223 id=223 data-nosnippet>223</a>                                signed: code,
-<a href=#224 id=224 data-nosnippet>224</a>                            };
-<a href=#225 id=225 data-nosnippet>225</a>                        });
-<a href=#226 id=226 data-nosnippet>226</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(
-<a href=#227 id=227 data-nosnippet>227</a>                            <span class="string">"Signed. It can be sent from {}."</span>,
-<a href=#228 id=228 data-nosnippet>228</a>                            format_utc_minute(t.not_before_unix)
-<a href=#229 id=229 data-nosnippet>229</a>                        ));
-<a href=#230 id=230 data-nosnippet>230</a>                    }
-<a href=#231 id=231 data-nosnippet>231</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(plain(e, <span class="prelude-val">None</span>)),
-<a href=#232 id=232 data-nosnippet>232</a>                }
-<a href=#233 id=233 data-nosnippet>233</a>            }
-<a href=#234 id=234 data-nosnippet>234</a>
-<a href=#235 id=235 data-nosnippet>235</a>            LaterCommand::Send { signed } =&gt; {
-<a href=#236 id=236 data-nosnippet>236</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(s) = SignedPresignedTransferV2::parse(<span class="kw-2">&amp;</span>chain, <span class="kw-2">&amp;</span>signed) <span class="kw">else </span>{
-<a href=#237 id=237 data-nosnippet>237</a>                    <span class="kw">return </span><span class="self">self
-<a href=#238 id=238 data-nosnippet>238</a>                        </span>.fail(<span class="string">"That isn't a signed transfer, or its signature doesn't match."</span>);
-<a href=#239 id=239 data-nosnippet>239</a>                };
-<a href=#240 id=240 data-nosnippet>240</a>                <span class="kw">let </span>t = <span class="kw-2">&amp;</span>s.transfer;
-<a href=#241 id=241 data-nosnippet>241</a>                <span class="kw">let </span>res = rpc_call(
-<a href=#242 id=242 data-nosnippet>242</a>                    ep,
-<a href=#243 id=243 data-nosnippet>243</a>                    <span class="kw-2">&amp;</span>NodeRpcRequest::ParallelLanePayV2 {
-<a href=#244 id=244 data-nosnippet>244</a>                        tx_id: t.signing_digest(<span class="kw-2">&amp;</span>chain),
-<a href=#245 id=245 data-nosnippet>245</a>                        sender: t.sender,
-<a href=#246 id=246 data-nosnippet>246</a>                        sender_pubkey: s.pubkey,
-<a href=#247 id=247 data-nosnippet>247</a>                        recipient: t.recipient,
-<a href=#248 id=248 data-nosnippet>248</a>                        lane_id: t.lane_id,
-<a href=#249 id=249 data-nosnippet>249</a>                        lane_seq: t.lane_seq,
-<a href=#250 id=250 data-nosnippet>250</a>                        amount: t.amount,
-<a href=#251 id=251 data-nosnippet>251</a>                        fee: t.fee,
-<a href=#252 id=252 data-nosnippet>252</a>                        not_before_unix: t.not_before_unix,
-<a href=#253 id=253 data-nosnippet>253</a>                        signature_bytes: s.sig.clone(),
-<a href=#254 id=254 data-nosnippet>254</a>                    },
-<a href=#255 id=255 data-nosnippet>255</a>                    RPC_TIMEOUT,
-<a href=#256 id=256 data-nosnippet>256</a>                );
-<a href=#257 id=257 data-nosnippet>257</a>                <span class="kw">match </span>receipt_result(res.map_err(|e| std::io::Error::other(network_error(<span class="kw-2">&amp;</span>e)))) {
-<a href=#258 id=258 data-nosnippet>258</a>                    <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; {
-<a href=#259 id=259 data-nosnippet>259</a>                        <span class="kw">let </span>shown = read(<span class="kw-2">&amp;</span><span class="self">self</span>.state).show(t.amount);
-<a href=#260 id=260 data-nosnippet>260</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(<span class="string">"Sent {shown} to {}."</span>, t.recipient.short_hex()));
-<a href=#261 id=261 data-nosnippet>261</a>                    }
-<a href=#262 id=262 data-nosnippet>262</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(plain(<span class="kw-2">&amp;</span>e, <span class="prelude-val">Some</span>(t))),
-<a href=#263 id=263 data-nosnippet>263</a>                }
-<a href=#264 id=264 data-nosnippet>264</a>            }
-<a href=#265 id=265 data-nosnippet>265</a>
-<a href=#266 id=266 data-nosnippet>266</a>            LaterCommand::CancelUpTo { code } =&gt; {
-<a href=#267 id=267 data-nosnippet>267</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#268 id=268 data-nosnippet>268</a>                <span class="kw">let </span><span class="prelude-val">Some</span>((sender, lane_id, lane_seq)) = lane_of(<span class="kw-2">&amp;</span>code) <span class="kw">else </span>{
-<a href=#269 id=269 data-nosnippet>269</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"That isn't a pre-signed transfer."</span>);
-<a href=#270 id=270 data-nosnippet>270</a>                };
-<a href=#271 id=271 data-nosnippet>271</a>                <span class="kw">if </span>sender != read(<span class="kw-2">&amp;</span><span class="self">self</span>.state).address {
-<a href=#272 id=272 data-nosnippet>272</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"Only the wallet a transfer is from can cancel it."</span>);
-<a href=#273 id=273 data-nosnippet>273</a>                }
-<a href=#274 id=274 data-nosnippet>274</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(new_seq) = lane_seq.checked_add(<span class="number">1</span>) <span class="kw">else </span>{
-<a href=#275 id=275 data-nosnippet>275</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"This transfer's lane can't be moved any further."</span>);
-<a href=#276 id=276 data-nosnippet>276</a>                };
-<a href=#277 id=277 data-nosnippet>277</a>                <span class="kw">if </span>!<span class="self">self</span>.spendable_check(fee()) {
-<a href=#278 id=278 data-nosnippet>278</a>                    <span class="kw">return</span>;
-<a href=#279 id=279 data-nosnippet>279</a>                }
-<a href=#280 id=280 data-nosnippet>280</a>                <span class="kw">let </span>(me, pk, tx_id, signature_bytes) =
-<a href=#281 id=281 data-nosnippet>281</a>                    <span class="kw">match </span>sign_lane_advance(<span class="kw-2">&amp;</span>chain, <span class="kw-2">&amp;</span>seed, lane_id, new_seq, fee()) {
-<a href=#282 id=282 data-nosnippet>282</a>                        <span class="prelude-val">Ok</span>(x) =&gt; x,
-<a href=#283 id=283 data-nosnippet>283</a>                        <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(plain(e, <span class="prelude-val">None</span>)),
-<a href=#284 id=284 data-nosnippet>284</a>                    };
-<a href=#285 id=285 data-nosnippet>285</a>                <span class="kw">let </span>res = rpc_call(
-<a href=#286 id=286 data-nosnippet>286</a>                    ep,
-<a href=#287 id=287 data-nosnippet>287</a>                    <span class="kw-2">&amp;</span>NodeRpcRequest::LaneAdvance {
-<a href=#288 id=288 data-nosnippet>288</a>                        tx_id,
-<a href=#289 id=289 data-nosnippet>289</a>                        sender: me,
-<a href=#290 id=290 data-nosnippet>290</a>                        sender_pubkey: pk,
-<a href=#291 id=291 data-nosnippet>291</a>                        lane_id,
-<a href=#292 id=292 data-nosnippet>292</a>                        new_seq,
-<a href=#293 id=293 data-nosnippet>293</a>                        fee: fee(),
-<a href=#294 id=294 data-nosnippet>294</a>                        signature_bytes,
-<a href=#295 id=295 data-nosnippet>295</a>                    },
-<a href=#296 id=296 data-nosnippet>296</a>                    RPC_TIMEOUT,
-<a href=#297 id=297 data-nosnippet>297</a>                );
-<a href=#298 id=298 data-nosnippet>298</a>                <span class="kw">match </span>receipt_result(res.map_err(|e| std::io::Error::other(network_error(<span class="kw-2">&amp;</span>e)))) {
-<a href=#299 id=299 data-nosnippet>299</a>                    <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="self">self</span>.ok(
-<a href=#300 id=300 data-nosnippet>300</a>                        <span class="string">"Cancelled. That transfer, and any unsent one signed before it on its \
-<a href=#301 id=301 data-nosnippet>301</a>                         lane, can never be sent."</span>,
-<a href=#302 id=302 data-nosnippet>302</a>                    ),
-<a href=#303 id=303 data-nosnippet>303</a>                    <span class="prelude-val">Err</span>(e) <span class="kw">if </span>e.contains(<span class="string">"already"</span>) || e.contains(<span class="string">"forward"</span>) =&gt; {
-<a href=#304 id=304 data-nosnippet>304</a>                        <span class="self">self</span>.fail(<span class="string">"Nothing to cancel: that transfer was already sent or cancelled."</span>)
-<a href=#305 id=305 data-nosnippet>305</a>                    }
-<a href=#306 id=306 data-nosnippet>306</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(plain(<span class="kw-2">&amp;</span>e, <span class="prelude-val">None</span>)),
-<a href=#307 id=307 data-nosnippet>307</a>                }
-<a href=#308 id=308 data-nosnippet>308</a>            }
-<a href=#309 id=309 data-nosnippet>309</a>        }
-<a href=#310 id=310 data-nosnippet>310</a>    }
-<a href=#311 id=311 data-nosnippet>311</a>}
-<a href=#312 id=312 data-nosnippet>312</a>
-<a href=#313 id=313 data-nosnippet>313</a><span class="attr">#[cfg(test)]
-<a href=#314 id=314 data-nosnippet>314</a></span><span class="kw">mod </span>tests {
-<a href=#315 id=315 data-nosnippet>315</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#316 id=316 data-nosnippet>316</a>
-<a href=#317 id=317 data-nosnippet>317</a>    <span class="attr">#[test]
-<a href=#318 id=318 data-nosnippet>318</a>    </span><span class="kw">fn </span>the_lane_of_either_kind_of_code_is_found() {
-<a href=#319 id=319 data-nosnippet>319</a>        <span class="kw">let </span>t = PresignedTransferV2 {
-<a href=#320 id=320 data-nosnippet>320</a>            sender: Address::from_bytes([<span class="number">1</span>; <span class="number">32</span>]),
-<a href=#321 id=321 data-nosnippet>321</a>            recipient: Address::from_bytes([<span class="number">2</span>; <span class="number">32</span>]),
-<a href=#322 id=322 data-nosnippet>322</a>            lane_id: <span class="number">42</span>,
-<a href=#323 id=323 data-nosnippet>323</a>            lane_seq: <span class="number">7</span>,
-<a href=#324 id=324 data-nosnippet>324</a>            amount: Amount::from_credits(<span class="number">3</span>).unwrap(),
-<a href=#325 id=325 data-nosnippet>325</a>            fee: fee(),
-<a href=#326 id=326 data-nosnippet>326</a>            not_before_unix: <span class="number">1_900_000_000</span>,
-<a href=#327 id=327 data-nosnippet>327</a>        };
-<a href=#328 id=328 data-nosnippet>328</a>        <span class="kw">let </span>want = <span class="prelude-val">Some</span>((t.sender, <span class="number">42</span>, <span class="number">7</span>));
-<a href=#329 id=329 data-nosnippet>329</a>        <span class="macro">assert_eq!</span>(lane_of(<span class="kw-2">&amp;</span>t.to_uri()), want);
-<a href=#330 id=330 data-nosnippet>330</a>        <span class="kw">let </span>seed = [<span class="number">0x61</span>; <span class="number">32</span>];
-<a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">let </span>mine = PresignedTransferV2 {
-<a href=#332 id=332 data-nosnippet>332</a>            sender: xcr_sdk::account_keypair(<span class="kw-2">&amp;</span>seed).address(),
-<a href=#333 id=333 data-nosnippet>333</a>            ..t.clone()
-<a href=#334 id=334 data-nosnippet>334</a>        };
-<a href=#335 id=335 data-nosnippet>335</a>        <span class="kw">let </span>chain = <span class="kw">crate</span>::core::net::Network::Testnet.profile().chain_domain();
-<a href=#336 id=336 data-nosnippet>336</a>        <span class="kw">let </span>(pk, sig) = mine.sign_offline(<span class="kw-2">&amp;</span>chain, <span class="kw-2">&amp;</span>seed).unwrap();
-<a href=#337 id=337 data-nosnippet>337</a>        <span class="macro">assert_eq!</span>(
-<a href=#338 id=338 data-nosnippet>338</a>            lane_of(<span class="kw-2">&amp;</span>mine.signed_code(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>sig)),
-<a href=#339 id=339 data-nosnippet>339</a>            <span class="prelude-val">Some</span>((mine.sender, <span class="number">42</span>, <span class="number">7</span>))
-<a href=#340 id=340 data-nosnippet>340</a>        );
-<a href=#341 id=341 data-nosnippet>341</a>        <span class="kw">let </span>v1 = xcr_sdk::PresignedTransfer {
-<a href=#342 id=342 data-nosnippet>342</a>            sender: t.sender,
-<a href=#343 id=343 data-nosnippet>343</a>            recipient: t.recipient,
-<a href=#344 id=344 data-nosnippet>344</a>            lane_id: <span class="number">9</span>,
-<a href=#345 id=345 data-nosnippet>345</a>            lane_seq: <span class="number">3</span>,
-<a href=#346 id=346 data-nosnippet>346</a>            amount: t.amount,
-<a href=#347 id=347 data-nosnippet>347</a>            fee: t.fee,
-<a href=#348 id=348 data-nosnippet>348</a>        };
-<a href=#349 id=349 data-nosnippet>349</a>        <span class="macro">assert_eq!</span>(lane_of(<span class="kw-2">&amp;</span>v1.to_uri()), <span class="prelude-val">Some</span>((t.sender, <span class="number">9</span>, <span class="number">3</span>)));
-<a href=#350 id=350 data-nosnippet>350</a>        <span class="macro">assert_eq!</span>(lane_of(<span class="string">"xcrpresigned2_zz"</span>), <span class="prelude-val">None</span>);
-<a href=#351 id=351 data-nosnippet>351</a>    }
-<a href=#352 id=352 data-nosnippet>352</a>
-<a href=#353 id=353 data-nosnippet>353</a>    <span class="attr">#[test]
-<a href=#354 id=354 data-nosnippet>354</a>    </span><span class="kw">fn </span>a_too_early_refusal_names_the_date() {
-<a href=#355 id=355 data-nosnippet>355</a>        <span class="kw">let </span>t = PresignedTransferV2 {
-<a href=#356 id=356 data-nosnippet>356</a>            sender: Address::from_bytes([<span class="number">1</span>; <span class="number">32</span>]),
-<a href=#357 id=357 data-nosnippet>357</a>            recipient: Address::from_bytes([<span class="number">2</span>; <span class="number">32</span>]),
-<a href=#358 id=358 data-nosnippet>358</a>            lane_id: <span class="number">1</span>,
-<a href=#359 id=359 data-nosnippet>359</a>            lane_seq: <span class="number">0</span>,
-<a href=#360 id=360 data-nosnippet>360</a>            amount: Amount::from_credits(<span class="number">1</span>).unwrap(),
-<a href=#361 id=361 data-nosnippet>361</a>            fee: fee(),
-<a href=#362 id=362 data-nosnippet>362</a>            not_before_unix: <span class="number">1_900_000_000</span>,
-<a href=#363 id=363 data-nosnippet>363</a>        };
-<a href=#364 id=364 data-nosnippet>364</a>        <span class="kw">let </span>why = xcr_sdk::check_lane_pay_not_before(t.not_before_unix, <span class="number">1_800_000_000</span>)
-<a href=#365 id=365 data-nosnippet>365</a>            .unwrap_err()
-<a href=#366 id=366 data-nosnippet>366</a>            .to_string();
-<a href=#367 id=367 data-nosnippet>367</a>        <span class="kw">let </span>said = plain(<span class="kw-2">&amp;</span>why, <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>t));
-<a href=#368 id=368 data-nosnippet>368</a>        <span class="macro">assert!</span>(said.contains(<span class="kw-2">&amp;</span>format_utc_minute(<span class="number">1_900_000_000</span>)), <span class="string">"{said}"</span>);
-<a href=#369 id=369 data-nosnippet>369</a>        <span class="macro">assert_eq!</span>(plain(<span class="string">"no such pocket"</span>, <span class="prelude-val">None</span>), <span class="string">"No such pocket."</span>);
-<a href=#370 id=370 data-nosnippet>370</a>    }
-<a href=#371 id=371 data-nosnippet>371</a>}
+<a href=#164 id=164 data-nosnippet>164</a>                <span class="kw">let </span>pin_wallet = <span class="self">self</span>.handle_pin_wallet_path();
+<a href=#165 id=165 data-nosnippet>165</a>                <span class="kw">let </span><span class="prelude-val">Ok</span>(sender) =
+<a href=#166 id=166 data-nosnippet>166</a>                    cli_resolve_account_address_for_wallet(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>pin_wallet), <span class="kw-2">&amp;</span>from, ep)
+<a href=#167 id=167 data-nosnippet>167</a>                <span class="kw">else </span>{
+<a href=#168 id=168 data-nosnippet>168</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Couldn't find `{}` on the network."</span>, from.trim()));
+<a href=#169 id=169 data-nosnippet>169</a>                };
+<a href=#170 id=170 data-nosnippet>170</a>                <span class="kw">let </span><span class="prelude-val">Ok</span>(recipient) =
+<a href=#171 id=171 data-nosnippet>171</a>                    cli_resolve_account_address_for_wallet(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>pin_wallet), <span class="kw-2">&amp;</span>to, ep)
+<a href=#172 id=172 data-nosnippet>172</a>                <span class="kw">else </span>{
+<a href=#173 id=173 data-nosnippet>173</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(
+<a href=#174 id=174 data-nosnippet>174</a>                        <span class="string">"Couldn't find `{}` on the network. A pre-signed transfer goes to a \
+<a href=#175 id=175 data-nosnippet>175</a>                         public address (address:…) or an @handle."</span>,
+<a href=#176 id=176 data-nosnippet>176</a>                        to.trim()
+<a href=#177 id=177 data-nosnippet>177</a>                    ));
+<a href=#178 id=178 data-nosnippet>178</a>                };
+<a href=#179 id=179 data-nosnippet>179</a>                <span class="comment">// A fresh lane, so the transfer stays valid however the wallet pays meanwhile.
+<a href=#180 id=180 data-nosnippet>180</a>                </span><span class="kw">let </span>r = xcr_crypto::os_random_32();
+<a href=#181 id=181 data-nosnippet>181</a>                <span class="kw">let </span>lane_id = <span class="number">1 </span>+ u32::from_le_bytes([r[<span class="number">0</span>], r[<span class="number">1</span>], r[<span class="number">2</span>], r[<span class="number">3</span>]]) % MAX_LANE_ID;
+<a href=#182 id=182 data-nosnippet>182</a>                <span class="kw">let </span>lane_seq = <span class="kw">match </span>rpc_call(
+<a href=#183 id=183 data-nosnippet>183</a>                    ep,
+<a href=#184 id=184 data-nosnippet>184</a>                    <span class="kw-2">&amp;</span>NodeRpcRequest::GetDeedsAndEndorsements {
+<a href=#185 id=185 data-nosnippet>185</a>                        owner_or_subject: <span class="prelude-val">Some</span>(sender),
+<a href=#186 id=186 data-nosnippet>186</a>                        lane_id,
+<a href=#187 id=187 data-nosnippet>187</a>                    },
+<a href=#188 id=188 data-nosnippet>188</a>                    RPC_TIMEOUT,
+<a href=#189 id=189 data-nosnippet>189</a>                ) {
+<a href=#190 id=190 data-nosnippet>190</a>                    <span class="prelude-val">Ok</span>(NodeRpcResponse::LaneAndDeedSnapshot { next_lane_seq, .. }) =&gt; next_lane_seq,
+<a href=#191 id=191 data-nosnippet>191</a>                    <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"The network gave an unexpected answer. Try again."</span>),
+<a href=#192 id=192 data-nosnippet>192</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(network_error(<span class="kw-2">&amp;</span>e)),
+<a href=#193 id=193 data-nosnippet>193</a>                };
+<a href=#194 id=194 data-nosnippet>194</a>                <span class="kw">let </span>t = PresignedTransferV2 {
+<a href=#195 id=195 data-nosnippet>195</a>                    sender,
+<a href=#196 id=196 data-nosnippet>196</a>                    recipient,
+<a href=#197 id=197 data-nosnippet>197</a>                    lane_id,
+<a href=#198 id=198 data-nosnippet>198</a>                    lane_seq,
+<a href=#199 id=199 data-nosnippet>199</a>                    amount,
+<a href=#200 id=200 data-nosnippet>200</a>                    fee: fee(),
+<a href=#201 id=201 data-nosnippet>201</a>                    not_before_unix,
+<a href=#202 id=202 data-nosnippet>202</a>                };
+<a href=#203 id=203 data-nosnippet>203</a>                mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |s| {
+<a href=#204 id=204 data-nosnippet>204</a>                    s.presigned_later = LaterView {
+<a href=#205 id=205 data-nosnippet>205</a>                        unsigned: t.to_uri(),
+<a href=#206 id=206 data-nosnippet>206</a>                        signed: String::new(),
+<a href=#207 id=207 data-nosnippet>207</a>                    };
+<a href=#208 id=208 data-nosnippet>208</a>                });
+<a href=#209 id=209 data-nosnippet>209</a>                <span class="self">self</span>.ok(<span class="string">"Prepared. Sign it on the wallet it's from."</span>);
+<a href=#210 id=210 data-nosnippet>210</a>            }
+<a href=#211 id=211 data-nosnippet>211</a>
+<a href=#212 id=212 data-nosnippet>212</a>            LaterCommand::Sign { unsigned } =&gt; {
+<a href=#213 id=213 data-nosnippet>213</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#214 id=214 data-nosnippet>214</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(t) = PresignedTransferV2::from_uri(<span class="kw-2">&amp;</span>unsigned) <span class="kw">else </span>{
+<a href=#215 id=215 data-nosnippet>215</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"That isn't a prepared transfer with a date."</span>);
+<a href=#216 id=216 data-nosnippet>216</a>                };
+<a href=#217 id=217 data-nosnippet>217</a>                <span class="comment">// Signing is what authorises the payment; anyone can send it afterwards.
+<a href=#218 id=218 data-nosnippet>218</a>                </span><span class="kw">let </span>shield = xcr_wallet::recipient_shield::ShieldTo::address(t.recipient);
+<a href=#219 id=219 data-nosnippet>219</a>                <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = xcr_wallet::recipient_shield::gate(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>shield, t.amount) {
+<a href=#220 id=220 data-nosnippet>220</a>                    <span class="kw">return </span><span class="self">self</span>.fail(plain(<span class="kw-2">&amp;</span>e.to_string(), <span class="prelude-val">None</span>));
+<a href=#221 id=221 data-nosnippet>221</a>                }
+<a href=#222 id=222 data-nosnippet>222</a>                <span class="kw">match </span>t.sign_offline(<span class="kw-2">&amp;</span>chain, <span class="kw-2">&amp;</span>seed) {
+<a href=#223 id=223 data-nosnippet>223</a>                    <span class="prelude-val">Ok</span>((pk, sig)) =&gt; {
+<a href=#224 id=224 data-nosnippet>224</a>                        <span class="kw">let </span>code = t.signed_code(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>sig);
+<a href=#225 id=225 data-nosnippet>225</a>                        mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |s| {
+<a href=#226 id=226 data-nosnippet>226</a>                            s.presigned_later = LaterView {
+<a href=#227 id=227 data-nosnippet>227</a>                                unsigned: String::new(),
+<a href=#228 id=228 data-nosnippet>228</a>                                signed: code,
+<a href=#229 id=229 data-nosnippet>229</a>                            };
+<a href=#230 id=230 data-nosnippet>230</a>                        });
+<a href=#231 id=231 data-nosnippet>231</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(
+<a href=#232 id=232 data-nosnippet>232</a>                            <span class="string">"Signed. It can be sent from {}."</span>,
+<a href=#233 id=233 data-nosnippet>233</a>                            format_utc_minute(t.not_before_unix)
+<a href=#234 id=234 data-nosnippet>234</a>                        ));
+<a href=#235 id=235 data-nosnippet>235</a>                    }
+<a href=#236 id=236 data-nosnippet>236</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(plain(e, <span class="prelude-val">None</span>)),
+<a href=#237 id=237 data-nosnippet>237</a>                }
+<a href=#238 id=238 data-nosnippet>238</a>            }
+<a href=#239 id=239 data-nosnippet>239</a>
+<a href=#240 id=240 data-nosnippet>240</a>            LaterCommand::Send { signed } =&gt; {
+<a href=#241 id=241 data-nosnippet>241</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(s) = SignedPresignedTransferV2::parse(<span class="kw-2">&amp;</span>chain, <span class="kw-2">&amp;</span>signed) <span class="kw">else </span>{
+<a href=#242 id=242 data-nosnippet>242</a>                    <span class="kw">return </span><span class="self">self
+<a href=#243 id=243 data-nosnippet>243</a>                        </span>.fail(<span class="string">"That isn't a signed transfer, or its signature doesn't match."</span>);
+<a href=#244 id=244 data-nosnippet>244</a>                };
+<a href=#245 id=245 data-nosnippet>245</a>                <span class="kw">let </span>t = <span class="kw-2">&amp;</span>s.transfer;
+<a href=#246 id=246 data-nosnippet>246</a>                <span class="kw">let </span>res = rpc_call(
+<a href=#247 id=247 data-nosnippet>247</a>                    ep,
+<a href=#248 id=248 data-nosnippet>248</a>                    <span class="kw-2">&amp;</span>NodeRpcRequest::ParallelLanePayV2 {
+<a href=#249 id=249 data-nosnippet>249</a>                        tx_id: t.signing_digest(<span class="kw-2">&amp;</span>chain),
+<a href=#250 id=250 data-nosnippet>250</a>                        sender: t.sender,
+<a href=#251 id=251 data-nosnippet>251</a>                        sender_pubkey: s.pubkey,
+<a href=#252 id=252 data-nosnippet>252</a>                        recipient: t.recipient,
+<a href=#253 id=253 data-nosnippet>253</a>                        lane_id: t.lane_id,
+<a href=#254 id=254 data-nosnippet>254</a>                        lane_seq: t.lane_seq,
+<a href=#255 id=255 data-nosnippet>255</a>                        amount: t.amount,
+<a href=#256 id=256 data-nosnippet>256</a>                        fee: t.fee,
+<a href=#257 id=257 data-nosnippet>257</a>                        not_before_unix: t.not_before_unix,
+<a href=#258 id=258 data-nosnippet>258</a>                        signature_bytes: s.sig.clone(),
+<a href=#259 id=259 data-nosnippet>259</a>                    },
+<a href=#260 id=260 data-nosnippet>260</a>                    RPC_TIMEOUT,
+<a href=#261 id=261 data-nosnippet>261</a>                );
+<a href=#262 id=262 data-nosnippet>262</a>                <span class="kw">match </span>receipt_result(res.map_err(|e| std::io::Error::other(network_error(<span class="kw-2">&amp;</span>e)))) {
+<a href=#263 id=263 data-nosnippet>263</a>                    <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; {
+<a href=#264 id=264 data-nosnippet>264</a>                        <span class="kw">let </span>shown = read(<span class="kw-2">&amp;</span><span class="self">self</span>.state).show(t.amount);
+<a href=#265 id=265 data-nosnippet>265</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(<span class="string">"Sent {shown} to {}."</span>, t.recipient.short_hex()));
+<a href=#266 id=266 data-nosnippet>266</a>                    }
+<a href=#267 id=267 data-nosnippet>267</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(plain(<span class="kw-2">&amp;</span>e, <span class="prelude-val">Some</span>(t))),
+<a href=#268 id=268 data-nosnippet>268</a>                }
+<a href=#269 id=269 data-nosnippet>269</a>            }
+<a href=#270 id=270 data-nosnippet>270</a>
+<a href=#271 id=271 data-nosnippet>271</a>            LaterCommand::CancelUpTo { code } =&gt; {
+<a href=#272 id=272 data-nosnippet>272</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#273 id=273 data-nosnippet>273</a>                <span class="kw">let </span><span class="prelude-val">Some</span>((sender, lane_id, lane_seq)) = lane_of(<span class="kw-2">&amp;</span>code) <span class="kw">else </span>{
+<a href=#274 id=274 data-nosnippet>274</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"That isn't a pre-signed transfer."</span>);
+<a href=#275 id=275 data-nosnippet>275</a>                };
+<a href=#276 id=276 data-nosnippet>276</a>                <span class="kw">if </span>sender != read(<span class="kw-2">&amp;</span><span class="self">self</span>.state).address {
+<a href=#277 id=277 data-nosnippet>277</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"Only the wallet a transfer is from can cancel it."</span>);
+<a href=#278 id=278 data-nosnippet>278</a>                }
+<a href=#279 id=279 data-nosnippet>279</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(new_seq) = lane_seq.checked_add(<span class="number">1</span>) <span class="kw">else </span>{
+<a href=#280 id=280 data-nosnippet>280</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="string">"This transfer's lane can't be moved any further."</span>);
+<a href=#281 id=281 data-nosnippet>281</a>                };
+<a href=#282 id=282 data-nosnippet>282</a>                <span class="kw">if </span>!<span class="self">self</span>.spendable_check(fee()) {
+<a href=#283 id=283 data-nosnippet>283</a>                    <span class="kw">return</span>;
+<a href=#284 id=284 data-nosnippet>284</a>                }
+<a href=#285 id=285 data-nosnippet>285</a>                <span class="kw">let </span>(me, pk, tx_id, signature_bytes) =
+<a href=#286 id=286 data-nosnippet>286</a>                    <span class="kw">match </span>sign_lane_advance(<span class="kw-2">&amp;</span>chain, <span class="kw-2">&amp;</span>seed, lane_id, new_seq, fee()) {
+<a href=#287 id=287 data-nosnippet>287</a>                        <span class="prelude-val">Ok</span>(x) =&gt; x,
+<a href=#288 id=288 data-nosnippet>288</a>                        <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(plain(e, <span class="prelude-val">None</span>)),
+<a href=#289 id=289 data-nosnippet>289</a>                    };
+<a href=#290 id=290 data-nosnippet>290</a>                <span class="kw">let </span>res = rpc_call(
+<a href=#291 id=291 data-nosnippet>291</a>                    ep,
+<a href=#292 id=292 data-nosnippet>292</a>                    <span class="kw-2">&amp;</span>NodeRpcRequest::LaneAdvance {
+<a href=#293 id=293 data-nosnippet>293</a>                        tx_id,
+<a href=#294 id=294 data-nosnippet>294</a>                        sender: me,
+<a href=#295 id=295 data-nosnippet>295</a>                        sender_pubkey: pk,
+<a href=#296 id=296 data-nosnippet>296</a>                        lane_id,
+<a href=#297 id=297 data-nosnippet>297</a>                        new_seq,
+<a href=#298 id=298 data-nosnippet>298</a>                        fee: fee(),
+<a href=#299 id=299 data-nosnippet>299</a>                        signature_bytes,
+<a href=#300 id=300 data-nosnippet>300</a>                    },
+<a href=#301 id=301 data-nosnippet>301</a>                    RPC_TIMEOUT,
+<a href=#302 id=302 data-nosnippet>302</a>                );
+<a href=#303 id=303 data-nosnippet>303</a>                <span class="kw">match </span>receipt_result(res.map_err(|e| std::io::Error::other(network_error(<span class="kw-2">&amp;</span>e)))) {
+<a href=#304 id=304 data-nosnippet>304</a>                    <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="self">self</span>.ok(
+<a href=#305 id=305 data-nosnippet>305</a>                        <span class="string">"Cancelled. That transfer, and any unsent one signed before it on its \
+<a href=#306 id=306 data-nosnippet>306</a>                         lane, can never be sent."</span>,
+<a href=#307 id=307 data-nosnippet>307</a>                    ),
+<a href=#308 id=308 data-nosnippet>308</a>                    <span class="prelude-val">Err</span>(e) <span class="kw">if </span>e.contains(<span class="string">"already"</span>) || e.contains(<span class="string">"forward"</span>) =&gt; {
+<a href=#309 id=309 data-nosnippet>309</a>                        <span class="self">self</span>.fail(<span class="string">"Nothing to cancel: that transfer was already sent or cancelled."</span>)
+<a href=#310 id=310 data-nosnippet>310</a>                    }
+<a href=#311 id=311 data-nosnippet>311</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(plain(<span class="kw-2">&amp;</span>e, <span class="prelude-val">None</span>)),
+<a href=#312 id=312 data-nosnippet>312</a>                }
+<a href=#313 id=313 data-nosnippet>313</a>            }
+<a href=#314 id=314 data-nosnippet>314</a>        }
+<a href=#315 id=315 data-nosnippet>315</a>    }
+<a href=#316 id=316 data-nosnippet>316</a>}
+<a href=#317 id=317 data-nosnippet>317</a>
+<a href=#318 id=318 data-nosnippet>318</a><span class="attr">#[cfg(test)]
+<a href=#319 id=319 data-nosnippet>319</a></span><span class="kw">mod </span>tests {
+<a href=#320 id=320 data-nosnippet>320</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#321 id=321 data-nosnippet>321</a>
+<a href=#322 id=322 data-nosnippet>322</a>    <span class="attr">#[test]
+<a href=#323 id=323 data-nosnippet>323</a>    </span><span class="kw">fn </span>the_lane_of_either_kind_of_code_is_found() {
+<a href=#324 id=324 data-nosnippet>324</a>        <span class="kw">let </span>t = PresignedTransferV2 {
+<a href=#325 id=325 data-nosnippet>325</a>            sender: Address::from_bytes([<span class="number">1</span>; <span class="number">32</span>]),
+<a href=#326 id=326 data-nosnippet>326</a>            recipient: Address::from_bytes([<span class="number">2</span>; <span class="number">32</span>]),
+<a href=#327 id=327 data-nosnippet>327</a>            lane_id: <span class="number">42</span>,
+<a href=#328 id=328 data-nosnippet>328</a>            lane_seq: <span class="number">7</span>,
+<a href=#329 id=329 data-nosnippet>329</a>            amount: Amount::from_credits(<span class="number">3</span>).unwrap(),
+<a href=#330 id=330 data-nosnippet>330</a>            fee: fee(),
+<a href=#331 id=331 data-nosnippet>331</a>            not_before_unix: <span class="number">1_900_000_000</span>,
+<a href=#332 id=332 data-nosnippet>332</a>        };
+<a href=#333 id=333 data-nosnippet>333</a>        <span class="kw">let </span>want = <span class="prelude-val">Some</span>((t.sender, <span class="number">42</span>, <span class="number">7</span>));
+<a href=#334 id=334 data-nosnippet>334</a>        <span class="macro">assert_eq!</span>(lane_of(<span class="kw-2">&amp;</span>t.to_uri()), want);
+<a href=#335 id=335 data-nosnippet>335</a>        <span class="kw">let </span>seed = [<span class="number">0x61</span>; <span class="number">32</span>];
+<a href=#336 id=336 data-nosnippet>336</a>        <span class="kw">let </span>mine = PresignedTransferV2 {
+<a href=#337 id=337 data-nosnippet>337</a>            sender: xcr_sdk::account_keypair(<span class="kw-2">&amp;</span>seed).address(),
+<a href=#338 id=338 data-nosnippet>338</a>            ..t.clone()
+<a href=#339 id=339 data-nosnippet>339</a>        };
+<a href=#340 id=340 data-nosnippet>340</a>        <span class="kw">let </span>chain = <span class="kw">crate</span>::core::net::Network::Testnet.profile().chain_domain();
+<a href=#341 id=341 data-nosnippet>341</a>        <span class="kw">let </span>(pk, sig) = mine.sign_offline(<span class="kw-2">&amp;</span>chain, <span class="kw-2">&amp;</span>seed).unwrap();
+<a href=#342 id=342 data-nosnippet>342</a>        <span class="macro">assert_eq!</span>(
+<a href=#343 id=343 data-nosnippet>343</a>            lane_of(<span class="kw-2">&amp;</span>mine.signed_code(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>sig)),
+<a href=#344 id=344 data-nosnippet>344</a>            <span class="prelude-val">Some</span>((mine.sender, <span class="number">42</span>, <span class="number">7</span>))
+<a href=#345 id=345 data-nosnippet>345</a>        );
+<a href=#346 id=346 data-nosnippet>346</a>        <span class="kw">let </span>v1 = xcr_sdk::PresignedTransfer {
+<a href=#347 id=347 data-nosnippet>347</a>            sender: t.sender,
+<a href=#348 id=348 data-nosnippet>348</a>            recipient: t.recipient,
+<a href=#349 id=349 data-nosnippet>349</a>            lane_id: <span class="number">9</span>,
+<a href=#350 id=350 data-nosnippet>350</a>            lane_seq: <span class="number">3</span>,
+<a href=#351 id=351 data-nosnippet>351</a>            amount: t.amount,
+<a href=#352 id=352 data-nosnippet>352</a>            fee: t.fee,
+<a href=#353 id=353 data-nosnippet>353</a>        };
+<a href=#354 id=354 data-nosnippet>354</a>        <span class="macro">assert_eq!</span>(lane_of(<span class="kw-2">&amp;</span>v1.to_uri()), <span class="prelude-val">Some</span>((t.sender, <span class="number">9</span>, <span class="number">3</span>)));
+<a href=#355 id=355 data-nosnippet>355</a>        <span class="macro">assert_eq!</span>(lane_of(<span class="string">"xcrpresigned2_zz"</span>), <span class="prelude-val">None</span>);
+<a href=#356 id=356 data-nosnippet>356</a>    }
+<a href=#357 id=357 data-nosnippet>357</a>
+<a href=#358 id=358 data-nosnippet>358</a>    <span class="attr">#[test]
+<a href=#359 id=359 data-nosnippet>359</a>    </span><span class="kw">fn </span>a_too_early_refusal_names_the_date() {
+<a href=#360 id=360 data-nosnippet>360</a>        <span class="kw">let </span>t = PresignedTransferV2 {
+<a href=#361 id=361 data-nosnippet>361</a>            sender: Address::from_bytes([<span class="number">1</span>; <span class="number">32</span>]),
+<a href=#362 id=362 data-nosnippet>362</a>            recipient: Address::from_bytes([<span class="number">2</span>; <span class="number">32</span>]),
+<a href=#363 id=363 data-nosnippet>363</a>            lane_id: <span class="number">1</span>,
+<a href=#364 id=364 data-nosnippet>364</a>            lane_seq: <span class="number">0</span>,
+<a href=#365 id=365 data-nosnippet>365</a>            amount: Amount::from_credits(<span class="number">1</span>).unwrap(),
+<a href=#366 id=366 data-nosnippet>366</a>            fee: fee(),
+<a href=#367 id=367 data-nosnippet>367</a>            not_before_unix: <span class="number">1_900_000_000</span>,
+<a href=#368 id=368 data-nosnippet>368</a>        };
+<a href=#369 id=369 data-nosnippet>369</a>        <span class="kw">let </span>why = xcr_sdk::check_lane_pay_not_before(t.not_before_unix, <span class="number">1_800_000_000</span>)
+<a href=#370 id=370 data-nosnippet>370</a>            .unwrap_err()
+<a href=#371 id=371 data-nosnippet>371</a>            .to_string();
+<a href=#372 id=372 data-nosnippet>372</a>        <span class="kw">let </span>said = plain(<span class="kw-2">&amp;</span>why, <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>t));
+<a href=#373 id=373 data-nosnippet>373</a>        <span class="macro">assert!</span>(said.contains(<span class="kw-2">&amp;</span>format_utc_minute(<span class="number">1_900_000_000</span>)), <span class="string">"{said}"</span>);
+<a href=#374 id=374 data-nosnippet>374</a>        <span class="macro">assert_eq!</span>(plain(<span class="string">"no such pocket"</span>, <span class="prelude-val">None</span>), <span class="string">"No such pocket."</span>);
+<a href=#375 id=375 data-nosnippet>375</a>    }
+<a href=#376 id=376 data-nosnippet>376</a>}
 </code></pre></div></section></main></body></html>

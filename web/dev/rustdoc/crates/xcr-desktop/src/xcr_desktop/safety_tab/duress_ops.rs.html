@@ -120,13 +120,13 @@
 <a href=#120 id=120 data-nosnippet>120</a>
 <a href=#121 id=121 data-nosnippet>121</a><span class="doccomment">/// The open wallet's own slot, if `password` opens it. In the decoy, the wallet open is the
 <a href=#122 id=122 data-nosnippet>122</a>/// decoy: its password is the duress PIN that opened it, and the real wallet's password is
-<a href=#123 id=123 data-nosnippet>123</a>/// refused, as a real wallet refuses its duress PIN ([`DuressError::NotTheWallet`] reads the
+<a href=#123 id=123 data-nosnippet>123</a>/// refused, as a real wallet refuses its duress PIN ([`DuressError::WrongPassword`] reads the
 <a href=#124 id=124 data-nosnippet>124</a>/// same as a wrong password). Opening tries both slots whatever the password, as core's does.
 <a href=#125 id=125 data-nosnippet>125</a></span><span class="kw">fn </span>open_own(raw: <span class="kw-2">&amp;</span>[u8], session: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>], password: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;OpenedWallet, String&gt; {
 <a href=#126 id=126 data-nosnippet>126</a>    <span class="kw">let </span>opened =
 <a href=#127 id=127 data-nosnippet>127</a>        open_paired_wallet(raw, password).map_err(|<span class="kw">_</span>| DuressError::WrongPassword.to_string())<span class="question-mark">?</span>;
 <a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">if </span>opened.seed.as_bytes() != session {
-<a href=#129 id=129 data-nosnippet>129</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(DuressError::NotTheWallet.to_string());
+<a href=#129 id=129 data-nosnippet>129</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(DuressError::WrongPassword.to_string());
 <a href=#130 id=130 data-nosnippet>130</a>    }
 <a href=#131 id=131 data-nosnippet>131</a>    <span class="prelude-val">Ok</span>(opened)
 <a href=#132 id=132 data-nosnippet>132</a>}

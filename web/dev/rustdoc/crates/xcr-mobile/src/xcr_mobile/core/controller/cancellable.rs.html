@@ -160,49 +160,52 @@
 <a href=#160 id=160 data-nosnippet>160</a>                            CancellableBook::remember_made(<span class="kw-2">&amp;</span>book, <span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>signed);
 <a href=#161 id=161 data-nosnippet>161</a>                            <span class="self">self</span>.remember_paid(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>to);
 <a href=#162 id=162 data-nosnippet>162</a>                            <span class="comment">// The scam shield knows them from now on, as after any payment.
-<a href=#163 id=163 data-nosnippet>163</a>                            </span>xcr_wallet::recipient_shield::remember_paid(
+<a href=#163 id=163 data-nosnippet>163</a>                            </span><span class="kw">let </span>shield_note = <span class="kw">match </span>xcr_wallet::recipient_shield::remember_paid(
 <a href=#164 id=164 data-nosnippet>164</a>                                <span class="kw-2">&amp;</span>seed,
 <a href=#165 id=165 data-nosnippet>165</a>                                <span class="kw-2">&amp;</span>xcr_wallet::recipient_shield::ShieldTo::both(<span class="kw-2">&amp;</span>to, recipient),
-<a href=#166 id=166 data-nosnippet>166</a>                            );
-<a href=#167 id=167 data-nosnippet>167</a>                            <span class="self">self</span>.books.current(<span class="kw-2">&amp;</span><span class="self">self</span>.paths.data(), <span class="kw-2">&amp;</span><span class="self">self</span>.state, |b| {
-<a href=#168 id=168 data-nosnippet>168</a>                                b.record(
-<a href=#169 id=169 data-nosnippet>169</a>                                    <span class="kw-2">&amp;</span>seed,
-<a href=#170 id=170 data-nosnippet>170</a>                                    xcr_sdk::KIND_SENT,
-<a href=#171 id=171 data-nosnippet>171</a>                                    amount,
-<a href=#172 id=172 data-nosnippet>172</a>                                    to.trim(),
-<a href=#173 id=173 data-nosnippet>173</a>                                    <span class="macro">format!</span>(<span class="string">"cancellable for {}"</span>, window_label(window_secs)),
-<a href=#174 id=174 data-nosnippet>174</a>                                );
-<a href=#175 id=175 data-nosnippet>175</a>                            });
-<a href=#176 id=176 data-nosnippet>176</a>                            <span class="kw">let </span>shown = read(<span class="kw-2">&amp;</span><span class="self">self</span>.state).show(amount);
-<a href=#177 id=177 data-nosnippet>177</a>                            <span class="self">self</span>.ok_with_undo(
-<a href=#178 id=178 data-nosnippet>178</a>                                <span class="macro">format!</span>(
-<a href=#179 id=179 data-nosnippet>179</a>                                    <span class="string">"Sent {shown}. You can cancel it for {}: Undo here, or under Pending payments on Pay."</span>,
-<a href=#180 id=180 data-nosnippet>180</a>                                    window_label(window_secs)
-<a href=#181 id=181 data-nosnippet>181</a>                                ),
-<a href=#182 id=182 data-nosnippet>182</a>                                <span class="kw">crate</span>::core::Undo::CancelSend(signed.send_id),
-<a href=#183 id=183 data-nosnippet>183</a>                            );
-<a href=#184 id=184 data-nosnippet>184</a>                        }
-<a href=#185 id=185 data-nosnippet>185</a>                        <span class="prelude-val">Err</span>(why) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(why),
-<a href=#186 id=186 data-nosnippet>186</a>                    },
-<a href=#187 id=187 data-nosnippet>187</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(network_error(<span class="kw-2">&amp;</span>e)),
-<a href=#188 id=188 data-nosnippet>188</a>                }
-<a href=#189 id=189 data-nosnippet>189</a>            }
-<a href=#190 id=190 data-nosnippet>190</a>            CancellableCommand::Cancel(send_id) =&gt; {
-<a href=#191 id=191 data-nosnippet>191</a>                <span class="kw">match </span>receipt_message(cancel_send_with_seed(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>send_id, ep)) {
-<a href=#192 id=192 data-nosnippet>192</a>                    <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="self">self</span>.ok(<span class="string">"Cancelled. The money is back in your wallet."</span>),
-<a href=#193 id=193 data-nosnippet>193</a>                    <span class="prelude-val">Err</span>(why) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Couldn't cancel: {why}"</span>)),
-<a href=#194 id=194 data-nosnippet>194</a>                }
-<a href=#195 id=195 data-nosnippet>195</a>            }
-<a href=#196 id=196 data-nosnippet>196</a>            CancellableCommand::SetThreshold(t) =&gt; {
-<a href=#197 id=197 data-nosnippet>197</a>                CancellableBook::set_threshold(<span class="kw-2">&amp;</span>book, <span class="kw-2">&amp;</span>seed, t);
-<a href=#198 id=198 data-nosnippet>198</a>                mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |st| st.cancellable.threshold = t);
-<a href=#199 id=199 data-nosnippet>199</a>                <span class="kw">let </span>shown = read(<span class="kw-2">&amp;</span><span class="self">self</span>.state).show(t);
-<a href=#200 id=200 data-nosnippet>200</a>                <span class="self">self</span>.ok(<span class="macro">format!</span>(
-<a href=#201 id=201 data-nosnippet>201</a>                    <span class="string">"First payments to someone new above {shown} will offer a cancel window."
-<a href=#202 id=202 data-nosnippet>202</a>                </span>));
-<a href=#203 id=203 data-nosnippet>203</a>            }
-<a href=#204 id=204 data-nosnippet>204</a>        }
-<a href=#205 id=205 data-nosnippet>205</a>        refresh(<span class="kw-2">&amp;</span><span class="self">self</span>.state, <span class="kw-2">&amp;</span><span class="self">self</span>.paths, me, <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>seed), ep);
-<a href=#206 id=206 data-nosnippet>206</a>    }
-<a href=#207 id=207 data-nosnippet>207</a>}
+<a href=#166 id=166 data-nosnippet>166</a>                            ) {
+<a href=#167 id=167 data-nosnippet>167</a>                                <span class="prelude-val">Ok</span>(()) =&gt; String::new(),
+<a href=#168 id=168 data-nosnippet>168</a>                                <span class="prelude-val">Err</span>(e) =&gt; <span class="macro">format!</span>(<span class="string">" Couldn't update your scam-shield book ({e})."</span>),
+<a href=#169 id=169 data-nosnippet>169</a>                            };
+<a href=#170 id=170 data-nosnippet>170</a>                            <span class="self">self</span>.books.current(<span class="kw-2">&amp;</span><span class="self">self</span>.paths.data(), <span class="kw-2">&amp;</span><span class="self">self</span>.state, |b| {
+<a href=#171 id=171 data-nosnippet>171</a>                                b.record(
+<a href=#172 id=172 data-nosnippet>172</a>                                    <span class="kw-2">&amp;</span>seed,
+<a href=#173 id=173 data-nosnippet>173</a>                                    xcr_sdk::KIND_SENT,
+<a href=#174 id=174 data-nosnippet>174</a>                                    amount,
+<a href=#175 id=175 data-nosnippet>175</a>                                    to.trim(),
+<a href=#176 id=176 data-nosnippet>176</a>                                    <span class="macro">format!</span>(<span class="string">"cancellable for {}"</span>, window_label(window_secs)),
+<a href=#177 id=177 data-nosnippet>177</a>                                );
+<a href=#178 id=178 data-nosnippet>178</a>                            });
+<a href=#179 id=179 data-nosnippet>179</a>                            <span class="kw">let </span>shown = read(<span class="kw-2">&amp;</span><span class="self">self</span>.state).show(amount);
+<a href=#180 id=180 data-nosnippet>180</a>                            <span class="self">self</span>.ok_with_undo(
+<a href=#181 id=181 data-nosnippet>181</a>                                <span class="macro">format!</span>(
+<a href=#182 id=182 data-nosnippet>182</a>                                    <span class="string">"Sent {shown}. You can cancel it for {}: Undo here, or under Pending payments on Pay.{shield_note}"</span>,
+<a href=#183 id=183 data-nosnippet>183</a>                                    window_label(window_secs)
+<a href=#184 id=184 data-nosnippet>184</a>                                ),
+<a href=#185 id=185 data-nosnippet>185</a>                                <span class="kw">crate</span>::core::Undo::CancelSend(signed.send_id),
+<a href=#186 id=186 data-nosnippet>186</a>                            );
+<a href=#187 id=187 data-nosnippet>187</a>                        }
+<a href=#188 id=188 data-nosnippet>188</a>                        <span class="prelude-val">Err</span>(why) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(why),
+<a href=#189 id=189 data-nosnippet>189</a>                    },
+<a href=#190 id=190 data-nosnippet>190</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(network_error(<span class="kw-2">&amp;</span>e)),
+<a href=#191 id=191 data-nosnippet>191</a>                }
+<a href=#192 id=192 data-nosnippet>192</a>            }
+<a href=#193 id=193 data-nosnippet>193</a>            CancellableCommand::Cancel(send_id) =&gt; {
+<a href=#194 id=194 data-nosnippet>194</a>                <span class="kw">match </span>receipt_message(cancel_send_with_seed(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>send_id, ep)) {
+<a href=#195 id=195 data-nosnippet>195</a>                    <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="self">self</span>.ok(<span class="string">"Cancelled. The money is back in your wallet."</span>),
+<a href=#196 id=196 data-nosnippet>196</a>                    <span class="prelude-val">Err</span>(why) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Couldn't cancel: {why}"</span>)),
+<a href=#197 id=197 data-nosnippet>197</a>                }
+<a href=#198 id=198 data-nosnippet>198</a>            }
+<a href=#199 id=199 data-nosnippet>199</a>            CancellableCommand::SetThreshold(t) =&gt; {
+<a href=#200 id=200 data-nosnippet>200</a>                CancellableBook::set_threshold(<span class="kw-2">&amp;</span>book, <span class="kw-2">&amp;</span>seed, t);
+<a href=#201 id=201 data-nosnippet>201</a>                mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |st| st.cancellable.threshold = t);
+<a href=#202 id=202 data-nosnippet>202</a>                <span class="kw">let </span>shown = read(<span class="kw-2">&amp;</span><span class="self">self</span>.state).show(t);
+<a href=#203 id=203 data-nosnippet>203</a>                <span class="self">self</span>.ok(<span class="macro">format!</span>(
+<a href=#204 id=204 data-nosnippet>204</a>                    <span class="string">"First payments to someone new above {shown} will offer a cancel window."
+<a href=#205 id=205 data-nosnippet>205</a>                </span>));
+<a href=#206 id=206 data-nosnippet>206</a>            }
+<a href=#207 id=207 data-nosnippet>207</a>        }
+<a href=#208 id=208 data-nosnippet>208</a>        refresh(<span class="kw-2">&amp;</span><span class="self">self</span>.state, <span class="kw-2">&amp;</span><span class="self">self</span>.paths, me, <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>seed), ep);
+<a href=#209 id=209 data-nosnippet>209</a>    }
+<a href=#210 id=210 data-nosnippet>210</a>}
 </code></pre></div></section></main></body></html>

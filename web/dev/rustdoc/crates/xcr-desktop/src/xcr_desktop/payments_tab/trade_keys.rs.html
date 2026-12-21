@@ -61,8 +61,8 @@
 <a href=#61 id=61 data-nosnippet>61</a><span class="doccomment">/// Network fees a new trading key may spend, as multiples of the smallest fee. Enough for an
 <a href=#62 id=62 data-nosnippet>62</a>/// order at a busy moment, and for a few dozen orders a day; the owner can change both under
 <a href=#63 id=63 data-nosnippet>63</a>/// "More limits".
-<a href=#64 id=64 data-nosnippet>64</a></span><span class="kw">const </span>FEE_PER_ORDER_DEFAULT: u64 = <span class="number">4</span>;
-<a href=#65 id=65 data-nosnippet>65</a><span class="kw">const </span>FEE_PER_DAY_DEFAULT: u64 = <span class="number">100</span>;
+<a href=#64 id=64 data-nosnippet>64</a></span><span class="kw">const </span>FEE_PER_ORDER_DEFAULT: u128 = <span class="number">4</span>;
+<a href=#65 id=65 data-nosnippet>65</a><span class="kw">const </span>FEE_PER_DAY_DEFAULT: u128 = <span class="number">100</span>;
 <a href=#66 id=66 data-nosnippet>66</a>
 <a href=#67 id=67 data-nosnippet>67</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">struct </span>TradeKeyState {
 <a href=#68 id=68 data-nosnippet>68</a>    <span class="kw">pub</span>(<span class="kw">super</span>) kind: usize,
@@ -80,14 +80,14 @@
 <a href=#80 id=80 data-nosnippet>80</a>}
 <a href=#81 id=81 data-nosnippet>81</a>
 <a href=#82 id=82 data-nosnippet>82</a><span class="doccomment">/// An amount of bits without its unit, as typed into a form ("0.000004").
-<a href=#83 id=83 data-nosnippet>83</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>plain(bits: u64) -&gt; String {
+<a href=#83 id=83 data-nosnippet>83</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>plain(bits: u128) -&gt; String {
 <a href=#84 id=84 data-nosnippet>84</a>    <span class="kw">let </span>(w, f) = Amount::from_bits(bits).display_parts();
 <a href=#85 id=85 data-nosnippet>85</a>    <span class="kw">let </span>f = f.trim_end_matches(<span class="string">'0'</span>).trim_end_matches(<span class="string">'.'</span>);
 <a href=#86 id=86 data-nosnippet>86</a>    <span class="macro">format!</span>(<span class="string">"{}{f}"</span>, w.replace(<span class="string">','</span>, <span class="string">""</span>))
 <a href=#87 id=87 data-nosnippet>87</a>}
 <a href=#88 id=88 data-nosnippet>88</a>
 <a href=#89 id=89 data-nosnippet>89</a><span class="doccomment">/// A price per unit, in XCR.
-<a href=#90 id=90 data-nosnippet>90</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>price(bits: u64) -&gt; String {
+<a href=#90 id=90 data-nosnippet>90</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>price(bits: u128) -&gt; String {
 <a href=#91 id=91 data-nosnippet>91</a>    Amount::from_bits(bits).format_display()
 <a href=#92 id=92 data-nosnippet>92</a>}
 <a href=#93 id=93 data-nosnippet>93</a>
@@ -297,7 +297,7 @@
 <a href=#297 id=297 data-nosnippet>297</a>    delegate: String,
 <a href=#298 id=298 data-nosnippet>298</a>    band: TradeKeyBand,
 <a href=#299 id=299 data-nosnippet>299</a>    per: <span class="kw-2">&amp;</span>str,
-<a href=#300 id=300 data-nosnippet>300</a>    mid: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#300 id=300 data-nosnippet>300</a>    mid: <span class="prelude-ty">Option</span>&lt;u128&gt;,
 <a href=#301 id=301 data-nosnippet>301</a>) -&gt; Review {
 <a href=#302 id=302 data-nosnippet>302</a>    <span class="kw">let </span>r = Review::new(
 <a href=#303 id=303 data-nosnippet>303</a>        <span class="string">"You're setting up a trading key"</span>,
@@ -323,7 +323,7 @@
 <a href=#323 id=323 data-nosnippet>323</a>    _snap: <span class="kw-2">&amp;</span>UiSnapshot,
 <a href=#324 id=324 data-nosnippet>324</a>    band: <span class="kw-2">&amp;</span>TradeKeyBand,
 <a href=#325 id=325 data-nosnippet>325</a>    per: <span class="kw-2">&amp;</span>str,
-<a href=#326 id=326 data-nosnippet>326</a>    mid: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#326 id=326 data-nosnippet>326</a>    mid: <span class="prelude-ty">Option</span>&lt;u128&gt;,
 <a href=#327 id=327 data-nosnippet>327</a>) -&gt; Review {
 <a href=#328 id=328 data-nosnippet>328</a>    <span class="kw">let </span>buys = <span class="kw">if </span>band.max_buy_price_bits == <span class="number">0 </span>{
 <a href=#329 id=329 data-nosnippet>329</a>        String::from(<span class="string">"Never"</span>)

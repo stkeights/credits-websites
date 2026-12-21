@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["BoundaryConstraint"],"trait":["Air"],"type":["Boundary"]};
+window.SIDEBAR_ITEMS = {"struct":["BoundaryConstraint"],"trait":["Air"]};

@@ -51,93 +51,96 @@
 <a href=#51 id=51 data-nosnippet>51</a>    u64::try_from((era * <span class="number">146_097 </span>+ doe - <span class="number">719_468</span>) * <span class="number">86_400</span>).unwrap_or(<span class="number">0</span>)
 <a href=#52 id=52 data-nosnippet>52</a>}
 <a href=#53 id=53 data-nosnippet>53</a>
-<a href=#54 id=54 data-nosnippet>54</a><span class="kw">fn </span>xcr(whole: u64, frac_bits: u64) -&gt; Amount {
-<a href=#55 id=55 data-nosnippet>55</a>    Amount::from_bits(whole * <span class="number">1_000_000 </span>+ frac_bits)
-<a href=#56 id=56 data-nosnippet>56</a>}
-<a href=#57 id=57 data-nosnippet>57</a>
-<a href=#58 id=58 data-nosnippet>58</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>demo_tax(me: Address, network: Network) -&gt; TaxView {
-<a href=#59 id=59 data-nosnippet>59</a>    <span class="kw">let </span>year = xcr_sdk::current_utc_year();
-<a href=#60 id=60 data-nosnippet>60</a>    <span class="kw">let </span>now = <span class="kw">super</span>::<span class="kw">super</span>::now_secs();
-<a href=#61 id=61 data-nosnippet>61</a>    <span class="kw">let </span>start = year_start(year);
-<a href=#62 id=62 data-nosnippet>62</a>    <span class="comment">// Spread over the part of the year gone so far, so every payment is in this year.
-<a href=#63 id=63 data-nosnippet>63</a>    </span><span class="kw">let </span>at = |tenth: u64| start + now.saturating_sub(start) * tenth / <span class="number">10</span>;
-<a href=#64 id=64 data-nosnippet>64</a>    <span class="kw">let </span>entry = |ts, kind: <span class="kw-2">&amp;</span>str, amount, reference: <span class="kw-2">&amp;</span>str, memo: <span class="kw-2">&amp;</span>str| ActivityEntry {
-<a href=#65 id=65 data-nosnippet>65</a>        timestamp_unix: ts,
-<a href=#66 id=66 data-nosnippet>66</a>        kind: kind.into(),
-<a href=#67 id=67 data-nosnippet>67</a>        amount,
-<a href=#68 id=68 data-nosnippet>68</a>        reference: reference.into(),
-<a href=#69 id=69 data-nosnippet>69</a>        memo: memo.into(),
-<a href=#70 id=70 data-nosnippet>70</a>    };
-<a href=#71 id=71 data-nosnippet>71</a>    <span class="kw">let </span>history = <span class="macro">vec!</span>[
-<a href=#72 id=72 data-nosnippet>72</a>        entry(
-<a href=#73 id=73 data-nosnippet>73</a>            year_start(year - <span class="number">1</span>) + <span class="number">200 </span>* <span class="number">86_400</span>,
-<a href=#74 id=74 data-nosnippet>74</a>            xcr_sdk::KIND_RECEIVED,
-<a href=#75 id=75 data-nosnippet>75</a>            xcr(<span class="number">5</span>, <span class="number">0</span>),
-<a href=#76 id=76 data-nosnippet>76</a>            <span class="string">"Incoming payment or reward"</span>,
-<a href=#77 id=77 data-nosnippet>77</a>            <span class="string">""</span>,
-<a href=#78 id=78 data-nosnippet>78</a>        ),
-<a href=#79 id=79 data-nosnippet>79</a>        entry(
-<a href=#80 id=80 data-nosnippet>80</a>            at(<span class="number">1</span>),
-<a href=#81 id=81 data-nosnippet>81</a>            xcr_sdk::KIND_RECEIVED,
-<a href=#82 id=82 data-nosnippet>82</a>            xcr(<span class="number">120</span>, <span class="number">0</span>),
-<a href=#83 id=83 data-nosnippet>83</a>            <span class="string">"Incoming payment or reward"</span>,
-<a href=#84 id=84 data-nosnippet>84</a>            <span class="string">""</span>,
-<a href=#85 id=85 data-nosnippet>85</a>        ),
-<a href=#86 id=86 data-nosnippet>86</a>        entry(
-<a href=#87 id=87 data-nosnippet>87</a>            at(<span class="number">2</span>),
-<a href=#88 id=88 data-nosnippet>88</a>            xcr_sdk::KIND_RECEIVED,
-<a href=#89 id=89 data-nosnippet>89</a>            xcr(<span class="number">40</span>, <span class="number">0</span>),
-<a href=#90 id=90 data-nosnippet>90</a>            <span class="string">"Private payment"</span>,
-<a href=#91 id=91 data-nosnippet>91</a>            <span class="string">"Rent share"</span>,
-<a href=#92 id=92 data-nosnippet>92</a>        ),
-<a href=#93 id=93 data-nosnippet>93</a>        entry(at(<span class="number">4</span>), xcr_sdk::KIND_SENT, xcr(<span class="number">50</span>, <span class="number">0</span>), <span class="string">"@jon"</span>, <span class="string">"Bike"</span>),
-<a href=#94 id=94 data-nosnippet>94</a>        entry(
-<a href=#95 id=95 data-nosnippet>95</a>            at(<span class="number">4</span>) + <span class="number">20</span>,
-<a href=#96 id=96 data-nosnippet>96</a>            xcr_sdk::KIND_FEE_OR_OTHER,
-<a href=#97 id=97 data-nosnippet>97</a>            xcr(<span class="number">0</span>, <span class="number">2_000</span>),
-<a href=#98 id=98 data-nosnippet>98</a>            <span class="string">"Network fee, or a payment made elsewhere"</span>,
-<a href=#99 id=99 data-nosnippet>99</a>            <span class="string">""</span>,
-<a href=#100 id=100 data-nosnippet>100</a>        ),
-<a href=#101 id=101 data-nosnippet>101</a>        entry(
-<a href=#102 id=102 data-nosnippet>102</a>            at(<span class="number">6</span>),
-<a href=#103 id=103 data-nosnippet>103</a>            xcr_sdk::KIND_RECEIVED,
-<a href=#104 id=104 data-nosnippet>104</a>            xcr(<span class="number">25</span>, <span class="number">500_000</span>),
-<a href=#105 id=105 data-nosnippet>105</a>            <span class="string">"Incoming payment or reward"</span>,
-<a href=#106 id=106 data-nosnippet>106</a>            <span class="string">""</span>,
-<a href=#107 id=107 data-nosnippet>107</a>        ),
-<a href=#108 id=108 data-nosnippet>108</a>        entry(
-<a href=#109 id=109 data-nosnippet>109</a>            at(<span class="number">8</span>),
-<a href=#110 id=110 data-nosnippet>110</a>            xcr_sdk::KIND_SENT,
-<a href=#111 id=111 data-nosnippet>111</a>            xcr(<span class="number">30</span>, <span class="number">0</span>),
-<a href=#112 id=112 data-nosnippet>112</a>            <span class="string">"@maya"</span>,
-<a href=#113 id=113 data-nosnippet>113</a>            <span class="string">"Concert tickets"</span>,
-<a href=#114 id=114 data-nosnippet>114</a>        ),
-<a href=#115 id=115 data-nosnippet>115</a>    ];
-<a href=#116 id=116 data-nosnippet>116</a>    <span class="kw">let </span><span class="kw-2">mut </span>book = PriceBook::default();
-<a href=#117 id=117 data-nosnippet>117</a>    <span class="kw">for </span>(i, dollars_micros) <span class="kw">in </span>[
-<a href=#118 id=118 data-nosnippet>118</a>        (<span class="number">1</span>, <span class="number">2_100_000</span>),
-<a href=#119 id=119 data-nosnippet>119</a>        (<span class="number">2</span>, <span class="number">2_350_000</span>),
-<a href=#120 id=120 data-nosnippet>120</a>        (<span class="number">3</span>, <span class="number">2_800_000</span>),
-<a href=#121 id=121 data-nosnippet>121</a>        (<span class="number">4</span>, <span class="number">2_800_000</span>),
-<a href=#122 id=122 data-nosnippet>122</a>    ] {
-<a href=#123 id=123 data-nosnippet>123</a>        <span class="kw">let </span>e = <span class="kw-2">&amp;</span>history[i];
-<a href=#124 id=124 data-nosnippet>124</a>        <span class="kw">let </span>feeds = [(
-<a href=#125 id=125 data-nosnippet>125</a>            <span class="string">"USD/XCR"</span>.to_owned(),
-<a href=#126 id=126 data-nosnippet>126</a>            dollars_micros,
-<a href=#127 id=127 data-nosnippet>127</a>            <span class="number">7</span>,
-<a href=#128 id=128 data-nosnippet>128</a>            e.timestamp_unix - <span class="number">120</span>,
-<a href=#129 id=129 data-nosnippet>129</a>        )];
-<a href=#130 id=130 data-nosnippet>130</a>        book.stamp(std::slice::from_ref(e), <span class="kw-2">&amp;</span>feeds, e.timestamp_unix + <span class="number">5</span>);
-<a href=#131 id=131 data-nosnippet>131</a>    }
-<a href=#132 id=132 data-nosnippet>132</a>    book.set_entered(<span class="kw-2">&amp;</span>report::entry_key(<span class="kw-2">&amp;</span>history[<span class="number">6</span>]), <span class="string">"USD"</span>, <span class="prelude-val">Some</span>(<span class="number">2_600_000</span>));
-<a href=#133 id=133 data-nosnippet>133</a>    book.currency = <span class="prelude-val">Some</span>(<span class="string">"USD"</span>.into());
-<a href=#134 id=134 data-nosnippet>134</a>    <span class="kw">let </span>built = report::build(<span class="kw-2">&amp;</span>history, <span class="kw-2">&amp;</span>book, year, <span class="string">"USD"</span>, Method::Fifo);
-<a href=#135 id=135 data-nosnippet>135</a>    TaxView {
-<a href=#136 id=136 data-nosnippet>136</a>        loaded: <span class="bool-val">true</span>,
-<a href=#137 id=137 data-nosnippet>137</a>        owner: <span class="prelude-val">Some</span>((me, network)),
-<a href=#138 id=138 data-nosnippet>138</a>        years: report::years(<span class="kw-2">&amp;</span>history, year),
-<a href=#139 id=139 data-nosnippet>139</a>        report: <span class="prelude-val">Some</span>(built),
-<a href=#140 id=140 data-nosnippet>140</a>        currency_chosen: <span class="bool-val">true</span>,
-<a href=#141 id=141 data-nosnippet>141</a>    }
-<a href=#142 id=142 data-nosnippet>142</a>}
+<a href=#54 id=54 data-nosnippet>54</a><span class="kw">fn </span>xcr(whole: u64, frac_micros: u64) -&gt; Amount {
+<a href=#55 id=55 data-nosnippet>55</a>    <span class="kw">let </span>per_micro = xcr_primitives::BITS_PER_CREDIT / <span class="number">1_000_000</span>;
+<a href=#56 id=56 data-nosnippet>56</a>    Amount::from_bits(
+<a href=#57 id=57 data-nosnippet>57</a>        u128::from(whole) * xcr_primitives::BITS_PER_CREDIT + u128::from(frac_micros) * per_micro,
+<a href=#58 id=58 data-nosnippet>58</a>    )
+<a href=#59 id=59 data-nosnippet>59</a>}
+<a href=#60 id=60 data-nosnippet>60</a>
+<a href=#61 id=61 data-nosnippet>61</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>demo_tax(me: Address, network: Network) -&gt; TaxView {
+<a href=#62 id=62 data-nosnippet>62</a>    <span class="kw">let </span>year = xcr_sdk::current_utc_year();
+<a href=#63 id=63 data-nosnippet>63</a>    <span class="kw">let </span>now = <span class="kw">super</span>::<span class="kw">super</span>::now_secs();
+<a href=#64 id=64 data-nosnippet>64</a>    <span class="kw">let </span>start = year_start(year);
+<a href=#65 id=65 data-nosnippet>65</a>    <span class="comment">// Spread over the part of the year gone so far, so every payment is in this year.
+<a href=#66 id=66 data-nosnippet>66</a>    </span><span class="kw">let </span>at = |tenth: u64| start + now.saturating_sub(start) * tenth / <span class="number">10</span>;
+<a href=#67 id=67 data-nosnippet>67</a>    <span class="kw">let </span>entry = |ts, kind: <span class="kw-2">&amp;</span>str, amount, reference: <span class="kw-2">&amp;</span>str, memo: <span class="kw-2">&amp;</span>str| ActivityEntry {
+<a href=#68 id=68 data-nosnippet>68</a>        timestamp_unix: ts,
+<a href=#69 id=69 data-nosnippet>69</a>        kind: kind.into(),
+<a href=#70 id=70 data-nosnippet>70</a>        amount,
+<a href=#71 id=71 data-nosnippet>71</a>        reference: reference.into(),
+<a href=#72 id=72 data-nosnippet>72</a>        memo: memo.into(),
+<a href=#73 id=73 data-nosnippet>73</a>    };
+<a href=#74 id=74 data-nosnippet>74</a>    <span class="kw">let </span>history = <span class="macro">vec!</span>[
+<a href=#75 id=75 data-nosnippet>75</a>        entry(
+<a href=#76 id=76 data-nosnippet>76</a>            year_start(year - <span class="number">1</span>) + <span class="number">200 </span>* <span class="number">86_400</span>,
+<a href=#77 id=77 data-nosnippet>77</a>            xcr_sdk::KIND_RECEIVED,
+<a href=#78 id=78 data-nosnippet>78</a>            xcr(<span class="number">5</span>, <span class="number">0</span>),
+<a href=#79 id=79 data-nosnippet>79</a>            <span class="string">"Incoming payment or reward"</span>,
+<a href=#80 id=80 data-nosnippet>80</a>            <span class="string">""</span>,
+<a href=#81 id=81 data-nosnippet>81</a>        ),
+<a href=#82 id=82 data-nosnippet>82</a>        entry(
+<a href=#83 id=83 data-nosnippet>83</a>            at(<span class="number">1</span>),
+<a href=#84 id=84 data-nosnippet>84</a>            xcr_sdk::KIND_RECEIVED,
+<a href=#85 id=85 data-nosnippet>85</a>            xcr(<span class="number">120</span>, <span class="number">0</span>),
+<a href=#86 id=86 data-nosnippet>86</a>            <span class="string">"Incoming payment or reward"</span>,
+<a href=#87 id=87 data-nosnippet>87</a>            <span class="string">""</span>,
+<a href=#88 id=88 data-nosnippet>88</a>        ),
+<a href=#89 id=89 data-nosnippet>89</a>        entry(
+<a href=#90 id=90 data-nosnippet>90</a>            at(<span class="number">2</span>),
+<a href=#91 id=91 data-nosnippet>91</a>            xcr_sdk::KIND_RECEIVED,
+<a href=#92 id=92 data-nosnippet>92</a>            xcr(<span class="number">40</span>, <span class="number">0</span>),
+<a href=#93 id=93 data-nosnippet>93</a>            <span class="string">"Private payment"</span>,
+<a href=#94 id=94 data-nosnippet>94</a>            <span class="string">"Rent share"</span>,
+<a href=#95 id=95 data-nosnippet>95</a>        ),
+<a href=#96 id=96 data-nosnippet>96</a>        entry(at(<span class="number">4</span>), xcr_sdk::KIND_SENT, xcr(<span class="number">50</span>, <span class="number">0</span>), <span class="string">"@jon"</span>, <span class="string">"Bike"</span>),
+<a href=#97 id=97 data-nosnippet>97</a>        entry(
+<a href=#98 id=98 data-nosnippet>98</a>            at(<span class="number">4</span>) + <span class="number">20</span>,
+<a href=#99 id=99 data-nosnippet>99</a>            xcr_sdk::KIND_FEE_OR_OTHER,
+<a href=#100 id=100 data-nosnippet>100</a>            xcr(<span class="number">0</span>, <span class="number">2_000</span>),
+<a href=#101 id=101 data-nosnippet>101</a>            <span class="string">"Network fee, or a payment made elsewhere"</span>,
+<a href=#102 id=102 data-nosnippet>102</a>            <span class="string">""</span>,
+<a href=#103 id=103 data-nosnippet>103</a>        ),
+<a href=#104 id=104 data-nosnippet>104</a>        entry(
+<a href=#105 id=105 data-nosnippet>105</a>            at(<span class="number">6</span>),
+<a href=#106 id=106 data-nosnippet>106</a>            xcr_sdk::KIND_RECEIVED,
+<a href=#107 id=107 data-nosnippet>107</a>            xcr(<span class="number">25</span>, <span class="number">500_000</span>),
+<a href=#108 id=108 data-nosnippet>108</a>            <span class="string">"Incoming payment or reward"</span>,
+<a href=#109 id=109 data-nosnippet>109</a>            <span class="string">""</span>,
+<a href=#110 id=110 data-nosnippet>110</a>        ),
+<a href=#111 id=111 data-nosnippet>111</a>        entry(
+<a href=#112 id=112 data-nosnippet>112</a>            at(<span class="number">8</span>),
+<a href=#113 id=113 data-nosnippet>113</a>            xcr_sdk::KIND_SENT,
+<a href=#114 id=114 data-nosnippet>114</a>            xcr(<span class="number">30</span>, <span class="number">0</span>),
+<a href=#115 id=115 data-nosnippet>115</a>            <span class="string">"@maya"</span>,
+<a href=#116 id=116 data-nosnippet>116</a>            <span class="string">"Concert tickets"</span>,
+<a href=#117 id=117 data-nosnippet>117</a>        ),
+<a href=#118 id=118 data-nosnippet>118</a>    ];
+<a href=#119 id=119 data-nosnippet>119</a>    <span class="kw">let </span><span class="kw-2">mut </span>book = PriceBook::default();
+<a href=#120 id=120 data-nosnippet>120</a>    <span class="kw">for </span>(i, dollars_micros) <span class="kw">in </span>[
+<a href=#121 id=121 data-nosnippet>121</a>        (<span class="number">1</span>, <span class="number">2_100_000</span>),
+<a href=#122 id=122 data-nosnippet>122</a>        (<span class="number">2</span>, <span class="number">2_350_000</span>),
+<a href=#123 id=123 data-nosnippet>123</a>        (<span class="number">3</span>, <span class="number">2_800_000</span>),
+<a href=#124 id=124 data-nosnippet>124</a>        (<span class="number">4</span>, <span class="number">2_800_000</span>),
+<a href=#125 id=125 data-nosnippet>125</a>    ] {
+<a href=#126 id=126 data-nosnippet>126</a>        <span class="kw">let </span>e = <span class="kw-2">&amp;</span>history[i];
+<a href=#127 id=127 data-nosnippet>127</a>        <span class="kw">let </span>feeds = [(
+<a href=#128 id=128 data-nosnippet>128</a>            <span class="string">"USD/XCR"</span>.to_owned(),
+<a href=#129 id=129 data-nosnippet>129</a>            dollars_micros,
+<a href=#130 id=130 data-nosnippet>130</a>            <span class="number">7</span>,
+<a href=#131 id=131 data-nosnippet>131</a>            e.timestamp_unix - <span class="number">120</span>,
+<a href=#132 id=132 data-nosnippet>132</a>        )];
+<a href=#133 id=133 data-nosnippet>133</a>        book.stamp(std::slice::from_ref(e), <span class="kw-2">&amp;</span>feeds, e.timestamp_unix + <span class="number">5</span>);
+<a href=#134 id=134 data-nosnippet>134</a>    }
+<a href=#135 id=135 data-nosnippet>135</a>    book.set_entered(<span class="kw-2">&amp;</span>report::entry_key(<span class="kw-2">&amp;</span>history[<span class="number">6</span>]), <span class="string">"USD"</span>, <span class="prelude-val">Some</span>(<span class="number">2_600_000</span>));
+<a href=#136 id=136 data-nosnippet>136</a>    book.currency = <span class="prelude-val">Some</span>(<span class="string">"USD"</span>.into());
+<a href=#137 id=137 data-nosnippet>137</a>    <span class="kw">let </span>built = report::build(<span class="kw-2">&amp;</span>history, <span class="kw-2">&amp;</span>book, year, <span class="string">"USD"</span>, Method::Fifo);
+<a href=#138 id=138 data-nosnippet>138</a>    TaxView {
+<a href=#139 id=139 data-nosnippet>139</a>        loaded: <span class="bool-val">true</span>,
+<a href=#140 id=140 data-nosnippet>140</a>        owner: <span class="prelude-val">Some</span>((me, network)),
+<a href=#141 id=141 data-nosnippet>141</a>        years: report::years(<span class="kw-2">&amp;</span>history, year),
+<a href=#142 id=142 data-nosnippet>142</a>        report: <span class="prelude-val">Some</span>(built),
+<a href=#143 id=143 data-nosnippet>143</a>        currency_chosen: <span class="bool-val">true</span>,
+<a href=#144 id=144 data-nosnippet>144</a>    }
+<a href=#145 id=145 data-nosnippet>145</a>}
 </code></pre></div></section></main></body></html>

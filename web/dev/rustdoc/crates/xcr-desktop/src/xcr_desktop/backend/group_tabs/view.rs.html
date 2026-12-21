@@ -388,7 +388,7 @@
 <a href=#388 id=388 data-nosnippet>388</a>            };
 <a href=#389 id=389 data-nosnippet>389</a>        }
 <a href=#390 id=390 data-nosnippet>390</a>    };
-<a href=#391 id=391 data-nosnippet>391</a>    <span class="kw">let </span>me = xcr_sdk::account_keypair(seed).address();
+<a href=#391 id=391 data-nosnippet>391</a>    <span class="kw">let </span>me = xcr_wallet::key_change::resolve_active_account_for_seed(seed).<span class="number">0</span>;
 <a href=#392 id=392 data-nosnippet>392</a>    <span class="kw">let </span>tabs = book
 <a href=#393 id=393 data-nosnippet>393</a>        .tabs
 <a href=#394 id=394 data-nosnippet>394</a>        .iter()
@@ -423,14 +423,14 @@
 <a href=#423 id=423 data-nosnippet>423</a>        n <span class="kw">if </span>n &gt; <span class="number">0 </span>=&gt; <span class="string">"+"</span>,
 <a href=#424 id=424 data-nosnippet>424</a>        <span class="kw">_ </span>=&gt; <span class="string">"−"</span>,
 <a href=#425 id=425 data-nosnippet>425</a>    };
-<a href=#426 id=426 data-nosnippet>426</a>    <span class="kw">match </span>u64::try_from(net_bits.unsigned_abs()) {
-<a href=#427 id=427 data-nosnippet>427</a>        <span class="prelude-val">Ok</span>(bits) =&gt; <span class="macro">format!</span>(<span class="string">"{sign}{}"</span>, Amount::from_bits(bits).format_display()),
-<a href=#428 id=428 data-nosnippet>428</a>        <span class="prelude-val">Err</span>(<span class="kw">_</span>) =&gt; <span class="macro">format!</span>(<span class="string">"{sign}{} bits"</span>, net_bits.unsigned_abs()),
-<a href=#429 id=429 data-nosnippet>429</a>    }
+<a href=#426 id=426 data-nosnippet>426</a>    <span class="macro">format!</span>(
+<a href=#427 id=427 data-nosnippet>427</a>        <span class="string">"{sign}{}"</span>,
+<a href=#428 id=428 data-nosnippet>428</a>        Amount::from_bits(net_bits.unsigned_abs()).format_display()
+<a href=#429 id=429 data-nosnippet>429</a>    )
 <a href=#430 id=430 data-nosnippet>430</a>}
 <a href=#431 id=431 data-nosnippet>431</a>
 <a href=#432 id=432 data-nosnippet>432</a><span class="doccomment">/// The size of a balance as an amount (balances beyond every XCR there is show as the most).
 <a href=#433 id=433 data-nosnippet>433</a></span><span class="kw">pub fn </span>magnitude(net_bits: i128) -&gt; Amount {
-<a href=#434 id=434 data-nosnippet>434</a>    Amount::from_bits(u64::try_from(net_bits.unsigned_abs()).unwrap_or(u64::MAX))
+<a href=#434 id=434 data-nosnippet>434</a>    Amount::from_bits(net_bits.unsigned_abs())
 <a href=#435 id=435 data-nosnippet>435</a>}
 </code></pre></div></section></main></body></html>

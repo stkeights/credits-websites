@@ -94,7 +94,7 @@
 <h3><code>xcr_sdk::TabError</code> <span class="chip">enum</span></h3>
 <pre class="sig"><code>pub enum TabError</code></pre>
 <p>Why a group, entry, ledger or settlement was refused.</p>
-<details class="members"><summary>Variants and methods (32)</summary><ul>
+<details class="members"><summary>Variants and methods (33)</summary><ul>
 <li><code>BadCode</code><br><span class="muted">The text isn't a well-formed code of the expected kind.</span></li>
 <li><code>BadName</code><br><span class="muted">A group or member name is empty, too long or has control characters.</span></li>
 <li><code>BadMemo</code><br><span class="muted">The memo is too long or has control characters.</span></li>
@@ -116,6 +116,7 @@
 <li><code>SettlementBundleMismatch</code><br><span class="muted">A settlement entry whose Bundle, as its payer signed it, doesn't have the id the entry names, or doesn't pay the recipient exactly the entry's amount.</span></li>
 <li><code>WrongSigner</code><br><span class="muted">A signature from someone who is neither the payer nor a debtor of the entry.</span></li>
 <li><code>BadSignature</code><br><span class="muted">A signature that doesn't verify for its signer.</span></li>
+<li><code>RotatedKeyUnverified</code><br><span class="muted">A rotated-account signature whose active public key was not verified against an authenticated key record (offline self-asserted <code>(account, pubkey)</code> pairs fail closed).</span></li>
 <li><code>DuplicateSignature</code><br><span class="muted">Two signatures from the same signer.</span></li>
 <li><code>MissingSignature</code><br><span class="muted">The payer or a debtor hasn't signed yet.</span></li>
 <li><code>NotAParty</code><br><span class="muted">The wallet is neither the payer nor a debtor of the entry.</span></li>
@@ -218,9 +219,12 @@
 <h3><code>xcr_sdk::ExpenseSignature</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ExpenseSignature</code></pre>
 <p>One member's signature on an entry's digest. It verifies from the public key alone, with no chain state, so it can be checked offline.</p>
-<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub account: Option&lt;Address&gt;</code><br><span class="muted">Canonical rotated account address when signed by a rotated PQ keypair whose derived address differs from the member's canonical address (<code>None</code> for unrotated accounts).</span></li>
 <li><code>pub pubkey: PublicKey</code></li>
 <li><code>pub sig: Vec&lt;u8&gt;</code></li>
+<li><code>pub fn new(pubkey: PublicKey, sig: Vec&lt;u8&gt;) -&gt; Self</code><br><span class="muted">Constructs an unrotated expense signature where <code>pubkey.to_address()</code> is the signer.</span></li>
+<li><code>pub fn for_account(account: Address, pubkey: PublicKey, sig: Vec&lt;u8&gt;) -&gt; Self</code><br><span class="muted">Constructs an expense signature for canonical <code>account</code> (storing <code>account: Some(account)</code> only when <code>account != pubkey.to_address()</code> so unrotated wire bytes stay bit-identical).</span></li>
 <li><code>pub fn signer(&amp;self) -&gt; Address</code><br><span class="muted">The address that signed.</span></li>
 </ul></details>
 </article>
@@ -228,18 +232,23 @@
 <h3><code>xcr_sdk::SignedExpense</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct SignedExpense</code></pre>
 <p>An entry with the signatures collected so far.</p>
-<details class="members"><summary>Public fields and methods (13)</summary><ul>
+<details class="members"><summary>Public fields and methods (18)</summary><ul>
 <li><code>pub expense: Expense</code></li>
 <li><code>pub fn new(expense: Expense) -&gt; Self</code><br><span class="muted">The entry with no signatures yet.</span></li>
 <li><code>pub fn id(&amp;self) -&gt; Hash32</code></li>
 <li><code>pub fn signatures(&amp;self) -&gt; &amp;[ExpenseSignature]</code></li>
-<li><code>pub fn add_signature(&amp;mut self, s: ExpenseSignature) -&gt; Result&lt;bool, TabError&gt;</code><br><span class="muted">Adds a signature after checking it. <code>Ok(false)</code> if that signer had already signed.</span></li>
+<li><code>pub fn add_signature(&amp;mut self, s: ExpenseSignature) -&gt; Result&lt;bool, TabError&gt;</code><br><span class="muted">Adds an unrotated signature after checking it offline. <code>Ok(false)</code> if that signer had already signed. Refuses rotated-account signatures; use <code>Self::add_signature_with_keys</code>.</span></li>
+<li><code>pub fn add_signature_with_keys(&amp;mut self, s: ExpenseSignature, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;bool, TabError&gt;</code><br><span class="muted">Adds a signature after verifying it against <code>active_keys</code> (which MUST pin <code>active_keys[signer] == s.pubkey</code> for any rotated-account signature).</span></li>
 <li><code>pub fn sign(&amp;mut self, seed: &amp;[u8; 32]) -&gt; Result&lt;bool, TabError&gt;</code><br><span class="muted">Signs with the wallet's account key and adds the signature.</span></li>
-<li><code>pub fn merge(&amp;mut self, other: &amp;SignedExpense) -&gt; Result&lt;usize, TabError&gt;</code><br><span class="muted">Takes in the signatures another copy of the same entry has, and returns how many were new.</span></li>
+<li><code>pub fn sign_with_keypair(&amp;mut self, account: Address, kp: &amp;mut Keypair) -&gt; Result&lt;bool, TabError&gt;</code><br><span class="muted">Signs with an explicit canonical <code>account</code> and active keypair <code>kp</code> (supporting rotated <code>SLH-DSA-256s</code> accounts) and adds the signature.</span></li>
+<li><code>pub fn merge(&amp;mut self, other: &amp;SignedExpense) -&gt; Result&lt;usize, TabError&gt;</code><br><span class="muted">Takes in the signatures another copy of the same entry has, and returns how many were new. Fails closed on rotated-account signatures; use <code>Self::merge_with_keys</code>.</span></li>
+<li><code>pub fn merge_with_keys(&amp;mut self, other: &amp;SignedExpense, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;usize, TabError&gt;</code><br><span class="muted">Takes in the signatures another copy of the same entry has, verifying any rotated-account signatures against <code>active_keys</code>.</span></li>
 <li><code>pub fn missing_signers(&amp;self) -&gt; Result&lt;Vec&lt;Address&gt;, TabError&gt;</code><br><span class="muted">Who still has to sign, in ascending address order.</span></li>
 <li><code>pub fn is_complete(&amp;self) -&gt; bool</code><br><span class="muted">Whether the payer and every debtor have signed.</span></li>
-<li><code>pub fn verify_partial(&amp;self, group: &amp;Group) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Checks everything except that all signatures are present: the entry is for <code>group</code>, is well-formed, names only members, and every signature on it is from the payer or a debtor, is valid, and appears once.</span></li>
-<li><code>pub fn verify(&amp;self, group: &amp;Group) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Checks the entry in full: <code>verify_partial</code>, and the payer and every debtor have signed.</span></li>
+<li><code>pub fn verify_partial(&amp;self, group: &amp;Group) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Checks everything except that all signatures are present: the entry is for <code>group</code>, is well-formed, names only members, and every signature on it is from the payer or a debtor, is valid, and appears once. Fails closed on rotated-account signatures; use <code>Self::verify_partial_with_keys</code> with authenticated active keys.</span></li>
+<li><code>pub fn verify_partial_with_keys(&amp;self, group: &amp;Group, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Like <code>Self::verify_partial</code>, verifying rotated-account signatures against <code>active_keys</code> (<code>active_keys[signer] == s.pubkey</code>).</span></li>
+<li><code>pub fn verify(&amp;self, group: &amp;Group) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Checks the entry in full offline: <code>verify_partial</code>, and the payer and every debtor have signed. Fails closed on rotated-account signatures; use <code>Self::verify_with_keys</code>.</span></li>
+<li><code>pub fn verify_with_keys(&amp;self, group: &amp;Group, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Checks the entry in full using authenticated on-chain <code>active_keys</code> for rotated members.</span></li>
 <li><code>pub fn to_code(&amp;self) -&gt; String</code><br><span class="muted">The entry and its signatures so far as one code. What it decodes to is checked with <code>verify</code> or <code>verify_partial</code> before use.</span></li>
 <li><code>pub fn from_code(code: &amp;str) -&gt; Result&lt;Self, TabError&gt;</code></li>
 </ul></details>
@@ -248,11 +257,12 @@
 <h3><code>xcr_sdk::Countersignature</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct Countersignature</code></pre>
 <p>One member's signature on one entry, as a code short enough to send back by itself.</p>
-<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
 <li><code>pub group_id: Hash32</code></li>
 <li><code>pub entry_id: Hash32</code></li>
 <li><code>pub signature: ExpenseSignature</code></li>
 <li><code>pub fn sign(seed: &amp;[u8; 32], expense: &amp;Expense) -&gt; Result&lt;Self, TabError&gt;</code><br><span class="muted">Signs <code>expense</code> with the wallet's account key.</span></li>
+<li><code>pub fn sign_with_keypair(account: Address, kp: &amp;mut Keypair, expense: &amp;Expense) -&gt; Result&lt;Self, TabError&gt;</code><br><span class="muted">Signs <code>expense</code> with an explicit canonical <code>account</code> and active keypair <code>kp</code> (supporting rotated <code>SLH-DSA-256s</code> accounts).</span></li>
 <li><code>pub fn to_code(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_code(code: &amp;str) -&gt; Result&lt;Self, TabError&gt;</code></li>
 </ul></details>
@@ -270,14 +280,16 @@
 <h3><code>xcr_sdk::TabLedger</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct TabLedger</code></pre>
 <p>A group's fully signed entries folded into net balances.</p>
-<details class="members"><summary>Public fields and methods (11)</summary><ul>
+<details class="members"><summary>Public fields and methods (13)</summary><ul>
 <li><code>pub fn new(group: Group) -&gt; Self</code></li>
-<li><code>pub fn fold&lt;'a&gt;(group: Group, entries: impl IntoIterator&lt;Item = &amp;'a SignedExpense&gt;) -&gt; Result&lt;Self, TabError&gt;</code><br><span class="muted">Folds <code>entries</code> into a new ledger, stopping at the first one that is refused.</span></li>
+<li><code>pub fn fold&lt;'a&gt;(group: Group, entries: impl IntoIterator&lt;Item = &amp;'a SignedExpense&gt;) -&gt; Result&lt;Self, TabError&gt;</code><br><span class="muted">Folds <code>entries</code> into a new ledger offline, stopping at the first one that is refused. Fails closed on rotated-account signatures; use <code>Self::fold_with_keys</code>.</span></li>
+<li><code>pub fn fold_with_keys&lt;'a&gt;(group: Group, entries: impl IntoIterator&lt;Item = &amp;'a SignedExpense&gt;, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;Self, TabError&gt;</code><br><span class="muted">Folds <code>entries</code> into a new ledger verifying rotated-account signatures against <code>active_keys</code>.</span></li>
 <li><code>pub fn group(&amp;self) -&gt; &amp;Group</code></li>
 <li><code>pub fn len(&amp;self) -&gt; usize</code><br><span class="muted">How many entries are in the ledger.</span></li>
 <li><code>pub fn is_empty(&amp;self) -&gt; bool</code></li>
 <li><code>pub fn contains(&amp;self, entry_id: &amp;Hash32) -&gt; bool</code></li>
-<li><code>pub fn apply(&amp;mut self, entry: &amp;SignedExpense) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Verifies <code>entry</code> in full and adds it. Refused, leaving the ledger unchanged, if it isn't for this group, names a non-member, lacks or has a bad signature, is already in the ledger, reuses its payer's sequence number, or would overflow a balance.</span></li>
+<li><code>pub fn apply(&amp;mut self, entry: &amp;SignedExpense) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Verifies <code>entry</code> in full offline and adds it. Fails closed on rotated-account signatures; use <code>Self::apply_with_keys</code> when rotated members have verified on-chain <code>active_keys</code>.</span></li>
+<li><code>pub fn apply_with_keys(&amp;mut self, entry: &amp;SignedExpense, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;(), TabError&gt;</code><br><span class="muted">Verifies <code>entry</code> in full against authenticated <code>active_keys</code> and adds it.</span></li>
 <li><code>pub fn balance_of(&amp;self, member: &amp;Address) -&gt; i128</code><br><span class="muted">One member's net position, in bits: positive if they are owed, negative if they owe.</span></li>
 <li><code>pub fn balances(&amp;self) -&gt; Vec&lt;Balance&gt;</code><br><span class="muted">Every member's net position, in ascending address order. Sums to zero.</span></li>
 <li><code>pub fn state_id(&amp;self) -&gt; Hash32</code><br><span class="muted">A hash of which entries are in the ledger. Two devices with the same entries get the same value, whatever order they applied them in.</span></li>
@@ -316,7 +328,7 @@
 <h3><code>xcr_sdk::SettlementBundle</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct SettlementBundle</code></pre>
 <p>One member's settlement payments as one all-or-nothing Bundle for that member to sign.</p>
-<details class="members"><summary>Public fields and methods (9)</summary><ul>
+<details class="members"><summary>Public fields and methods (10)</summary><ul>
 <li><code>pub payer: Address</code><br><span class="muted">The member who signs and pays.</span></li>
 <li><code>pub part: u32</code><br><span class="muted">0 for the payer's first Bundle; higher only if they pay more than 16 people.</span></li>
 <li><code>pub transfers: Vec&lt;SettlementTransfer&gt;</code><br><span class="muted">The payments, in ascending recipient order: 1 to 16 of them, all from <code>payer</code>.</span></li>
@@ -325,6 +337,7 @@
 <li><code>pub fn max_xcr_debit(&amp;self, fee: Amount) -&gt; Result&lt;Amount, TabError&gt;</code><br><span class="muted">The most the Bundle may take from the payer, fee included: the <code>max_xcr_debit</code> to sign.</span></li>
 <li><code>pub fn salt(&amp;self, group_id: &amp;Hash32, state_id: &amp;Hash32) -&gt; [u8; 16]</code><br><span class="muted">The Bundle's salt, from the group, the ledger state being settled (<code>TabLedger::state_id</code>), the payer and the part. The same settlement therefore always signs to the same Bundle id, and the node refuses an id it has already finalised: paying the same state twice by mistake fails instead of paying double.</span></li>
 <li><code>pub fn terms(&amp;self, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;BundleTerms, TabError&gt;</code><br><span class="muted">The terms <code>sign</code> signs with this fee and salt: what a settlement entry carries so the recipient can check the payment (<code>Expense::check_settlement_bundle</code>).</span></li>
+<li><code>pub fn sign_with_keypair(&amp;self, chain: &amp;ChainDomain, account: Address, kp: &amp;mut xcr_crypto::Keypair, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;SignedBundle, TabError&gt;</code><br><span class="muted">Signs the Bundle with an explicit canonical <code>account</code> and active keypair <code>kp</code> (supporting rotated <code>SLH-DSA-256s</code> <code>0x07</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and Genesis <code>Hybrid65</code> accounts). Refused if <code>account</code> is not <code>self.payer</code> or <code>self.transfers</code> is empty / exceeds <code>MAX_BUNDLE_STEPS</code>.</span></li>
 <li><code>pub fn sign(&amp;self, chain: &amp;ChainDomain, seed: &amp;[u8; 32], fee: Amount, salt: [u8; 16]) -&gt; Result&lt;SignedBundle, TabError&gt;</code><br><span class="muted">Signs the Bundle with the payer's wallet. Refused if <code>seed</code> is another member's.</span></li>
 </ul></details>
 </article>
@@ -342,17 +355,20 @@
 <h3><code>xcr_sdk::GroupTab</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct GroupTab</code></pre>
 <p>One group on one device: its roster and every entry the device has seen, fully signed or still waiting for signatures.</p>
-<details class="members"><summary>Public fields and methods (10)</summary><ul>
+<details class="members"><summary>Public fields and methods (13)</summary><ul>
 <li><code>pub group: Group</code></li>
 <li><code>pub fn new(group: Group) -&gt; Self</code></li>
 <li><code>pub fn entries(&amp;self) -&gt; &amp;[SignedExpense]</code><br><span class="muted">Every entry, in order of time, then id.</span></li>
 <li><code>pub fn entry(&amp;self, id: &amp;Hash32) -&gt; Option&lt;&amp;SignedExpense&gt;</code></li>
 <li><code>pub fn pending(&amp;self) -&gt; Vec&lt;&amp;SignedExpense&gt;</code><br><span class="muted">Entries still waiting for a signature. They don't count towards any balance.</span></li>
-<li><code>pub fn record(&amp;mut self, entry: &amp;SignedExpense) -&gt; Result&lt;Recorded, TabError&gt;</code><br><span class="muted">Records an entry, or the signatures a known entry has gained. The entry is checked against the roster and its signatures verified first; it need not be complete.</span></li>
-<li><code>pub fn countersign(&amp;mut self, c: &amp;Countersignature) -&gt; Result&lt;Recorded, TabError&gt;</code><br><span class="muted">Adds a member's countersignature to the entry it names.</span></li>
+<li><code>pub fn record(&amp;mut self, entry: &amp;SignedExpense) -&gt; Result&lt;Recorded, TabError&gt;</code><br><span class="muted">Records an unrotated entry, or the signatures a known entry has gained. Fails closed on rotated-account signatures; use <code>Self::record_with_keys</code> with authenticated active keys.</span></li>
+<li><code>pub fn record_with_keys(&amp;mut self, entry: &amp;SignedExpense, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;Recorded, TabError&gt;</code><br><span class="muted">Records an entry (or merges new signatures), verifying any rotated-account signatures against <code>active_keys</code>.</span></li>
+<li><code>pub fn countersign(&amp;mut self, c: &amp;Countersignature) -&gt; Result&lt;Recorded, TabError&gt;</code><br><span class="muted">Adds an unrotated member's countersignature to the entry it names. Fails closed on rotated-account signatures; use <code>Self::countersign_with_keys</code>.</span></li>
+<li><code>pub fn countersign_with_keys(&amp;mut self, c: &amp;Countersignature, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;Recorded, TabError&gt;</code><br><span class="muted">Adds a member's countersignature to the entry it names, verifying any rotated-account signature against <code>active_keys</code>.</span></li>
 <li><code>pub fn discard_pending(&amp;mut self, id: &amp;Hash32) -&gt; bool</code><br><span class="muted">Forgets an entry that never gathered all its signatures. A fully signed entry is an agreement between its signers and is never removed. Returns whether one was removed.</span></li>
 <li><code>pub fn next_seq(&amp;self, payer: &amp;Address) -&gt; Result&lt;u64, TabError&gt;</code><br><span class="muted">The next unused sequence number for <code>payer</code>, counting entries still waiting for signatures.</span></li>
 <li><code>pub fn ledger(&amp;self) -&gt; Result&lt;TabLedger, TabError&gt;</code><br><span class="muted">The ledger of this group's fully signed entries.</span></li>
+<li><code>pub fn ledger_with_keys(&amp;self, active_keys: &amp;BTreeMap&lt;Address, PublicKey&gt;) -&gt; Result&lt;TabLedger, TabError&gt;</code><br><span class="muted">The ledger of this group's fully signed entries, re-verifying every rotated-account signature strictly against <code>active_keys</code>.</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="GroupTabBook">
@@ -381,6 +397,11 @@
 <h3><code>xcr_sdk::group_tabs::join_code_parts</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn join_code_parts(text: &amp;str) -&gt; Vec&lt;String&gt;</code></pre>
 <p>Reads pasted or scanned text holding whole codes, <code>xcrpart1_</code> parts of codes, or both, separated by whitespace, and returns the whole codes in the order they completed. Parts of a code that never completes are left out.</p>
+</article>
+<article class="ref-item" id="sign_expense_with_keypair">
+<h3><code>xcr_sdk::sign_expense_with_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_expense_with_keypair(account: Address, kp: &amp;mut Keypair, expense: &amp;Expense) -&gt; Result&lt;ExpenseSignature, TabError&gt;</code></pre>
+<p>Signs <code>expense</code> with an explicit canonical <code>account</code> and active keypair <code>kp</code> (supporting rotated <code>SLH-DSA-256s</code> <code>0x07</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and Genesis <code>Hybrid65</code> accounts). The account must be the expense's payer or one of its debtors.</p>
 </article>
 <article class="ref-item" id="sign_expense">
 <h3><code>xcr_sdk::sign_expense</code> <span class="chip">fn</span></h3>

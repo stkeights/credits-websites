@@ -40,7 +40,7 @@
 <a href=#40 id=40 data-nosnippet>40</a>//! - **This wallet's own** payments signed to send later (core's relayed payments,
 <a href=#41 id=41 data-nosnippet>41</a>//!   `xcr_wallet::offline`). Core keeps their codes in the wallet's offline record, sends them
 <a href=#42 id=42 data-nosnippet>42</a>//!   from it by itself (`OfflineAction::Refresh`, with its own tries and waits) and says where
-<a href=#43 id=43 data-nosnippet>43</a>//!   each stands; the outbox shows that ([`track_own`]) and never sends them on its own.
+<a href=#43 id=43 data-nosnippet>43</a>//!   each stands; the outbox shows that (`track_own`) and never sends them on its own.
 <a href=#44 id=44 data-nosnippet>44</a>//! - **Someone else's** signed code (`xcrrelay1_…` or `xcroffline1_…`) this phone was given to
 <a href=#45 id=45 data-nosnippet>45</a>//!   pass on. The code is kept here, in full, until the network has it.
 <a href=#46 id=46 data-nosnippet>46</a>//!
@@ -49,7 +49,7 @@
 <a href=#49 id=49 data-nosnippet>49</a>//! folder. It is encrypted for the wallet's seed and written atomically.
 <a href=#50 id=50 data-nosnippet>50</a>//!
 <a href=#51 id=51 data-nosnippet>51</a>//! Sending is done once per item each time the phone sees a working node, then with longer
-<a href=#52 id=52 data-nosnippet>52</a>//! and longer waits, and never more than [`MAX_TRIES`] times by itself: after that the item
+<a href=#52 id=52 data-nosnippet>52</a>//! and longer waits, and never more than `MAX_TRIES` times by itself: after that the item
 <a href=#53 id=53 data-nosnippet>53</a>//! says so and waits for the person ("Try again" or "Remove"). An item the network already has
 <a href=#54 id=54 data-nosnippet>54</a>//! is marked done, never sent twice.
 <a href=#55 id=55 data-nosnippet>55</a>
@@ -259,7 +259,7 @@
 <a href=#259 id=259 data-nosnippet>259</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(parent) = path.parent()
 <a href=#260 id=260 data-nosnippet>260</a>        &amp;&amp; !parent.as_os_str().is_empty()
 <a href=#261 id=261 data-nosnippet>261</a>    {
-<a href=#262 id=262 data-nosnippet>262</a>        fs::create_dir_all(parent)<span class="question-mark">?</span>;
+<a href=#262 id=262 data-nosnippet>262</a>        xcr_secrets::ensure_owner_only_dir(parent)<span class="question-mark">?</span>;
 <a href=#263 id=263 data-nosnippet>263</a>    }
 <a href=#264 id=264 data-nosnippet>264</a>    <span class="kw">let </span>sealed = seal_for_wallet(
 <a href=#265 id=265 data-nosnippet>265</a>        seed,

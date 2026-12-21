@@ -40,7 +40,7 @@
 <a href=#40 id=40 data-nosnippet>40</a>//! is picked up immediately. [`set_reduce_motion`] passes the system's "reduce motion" setting
 <a href=#41 id=41 data-nosnippet>41</a>//! to every component.
 <a href=#42 id=42 data-nosnippet>42</a>
-<a href=#43 id=43 data-nosnippet>43</a></span><span class="kw">use </span>egui::{Id, TextStyle, Theme <span class="kw">as </span>EguiTheme, ThemePreference, Vec2};
+<a href=#43 id=43 data-nosnippet>43</a></span><span class="kw">use </span>egui::{Id, Theme <span class="kw">as </span>EguiTheme, ThemePreference};
 <a href=#44 id=44 data-nosnippet>44</a>
 <a href=#45 id=45 data-nosnippet>45</a><span class="kw">use </span><span class="kw">crate</span>::core::Appearance;
 <a href=#46 id=46 data-nosnippet>46</a>
@@ -62,93 +62,101 @@
 <a href=#62 id=62 data-nosnippet>62</a><span class="kw">pub const </span>CAPTION: f32 = TextRole::Caption.size();
 <a href=#63 id=63 data-nosnippet>63</a>
 <a href=#64 id=64 data-nosnippet>64</a><span class="kw">const </span>REDUCE_MOTION: <span class="kw-2">&amp;</span>str = <span class="string">"xcr-mobile-reduce-motion"</span>;
-<a href=#65 id=65 data-nosnippet>65</a>
-<a href=#66 id=66 data-nosnippet>66</a><span class="doccomment">/// The colours for the theme egui is currently showing.
-<a href=#67 id=67 data-nosnippet>67</a></span><span class="kw">pub fn </span>palette(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; Palette {
-<a href=#68 id=68 data-nosnippet>68</a>    Palette::of(ctx)
-<a href=#69 id=69 data-nosnippet>69</a>}
-<a href=#70 id=70 data-nosnippet>70</a>
-<a href=#71 id=71 data-nosnippet>71</a><span class="doccomment">/// The component theme for the theme egui is showing: phone density, and the system's
-<a href=#72 id=72 data-nosnippet>72</a>/// reduce-motion setting.
-<a href=#73 id=73 data-nosnippet>73</a></span><span class="kw">pub fn </span>kit(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; Theme {
-<a href=#74 id=74 data-nosnippet>74</a>    Theme::new(Palette::of(ctx), Density::Phone).with_reduce_motion(reduce_motion(ctx))
-<a href=#75 id=75 data-nosnippet>75</a>}
-<a href=#76 id=76 data-nosnippet>76</a>
-<a href=#77 id=77 data-nosnippet>77</a><span class="doccomment">/// Whether the system asks for less motion (set by the runner from the platform).
-<a href=#78 id=78 data-nosnippet>78</a></span><span class="kw">pub fn </span>reduce_motion(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; bool {
-<a href=#79 id=79 data-nosnippet>79</a>    ctx.data(|d| d.get_temp::&lt;bool&gt;(Id::new(REDUCE_MOTION)))
-<a href=#80 id=80 data-nosnippet>80</a>        .unwrap_or(<span class="bool-val">false</span>)
-<a href=#81 id=81 data-nosnippet>81</a>}
-<a href=#82 id=82 data-nosnippet>82</a>
-<a href=#83 id=83 data-nosnippet>83</a><span class="doccomment">/// Passes the system's reduce-motion setting on: components stop animating and egui's own
-<a href=#84 id=84 data-nosnippet>84</a>/// animations finish at once.
-<a href=#85 id=85 data-nosnippet>85</a></span><span class="kw">pub fn </span>set_reduce_motion(ctx: <span class="kw-2">&amp;</span>egui::Context, reduce: bool) {
-<a href=#86 id=86 data-nosnippet>86</a>    <span class="kw">if </span>reduce == reduce_motion(ctx) {
-<a href=#87 id=87 data-nosnippet>87</a>        <span class="kw">return</span>;
-<a href=#88 id=88 data-nosnippet>88</a>    }
-<a href=#89 id=89 data-nosnippet>89</a>    ctx.data_mut(|d| d.insert_temp(Id::new(REDUCE_MOTION), reduce));
-<a href=#90 id=90 data-nosnippet>90</a>    <span class="kw">let </span>time = <span class="kw">if </span>reduce { <span class="number">0.0 </span>} <span class="kw">else </span>{ xcr_ui::motion::BASE };
-<a href=#91 id=91 data-nosnippet>91</a>    <span class="kw">for </span>t <span class="kw">in </span>[EguiTheme::Light, EguiTheme::Dark] {
-<a href=#92 id=92 data-nosnippet>92</a>        ctx.style_mut_of(t, |s| s.animation_time = time);
-<a href=#93 id=93 data-nosnippet>93</a>    }
-<a href=#94 id=94 data-nosnippet>94</a>}
-<a href=#95 id=95 data-nosnippet>95</a>
-<a href=#96 id=96 data-nosnippet>96</a><span class="kw">const </span>INSTALLED: <span class="kw-2">&amp;</span>str = <span class="string">"xcr-mobile-theme-installed"</span>;
+<a href=#65 id=65 data-nosnippet>65</a><span class="kw">const </span>SYSTEM_DARK: <span class="kw-2">&amp;</span>str = <span class="string">"xcr-mobile-system-dark"</span>;
+<a href=#66 id=66 data-nosnippet>66</a><span class="kw">const </span>UTC_OFFSET_SECS: <span class="kw-2">&amp;</span>str = <span class="string">"xcr-mobile-utc-offset"</span>;
+<a href=#67 id=67 data-nosnippet>67</a>
+<a href=#68 id=68 data-nosnippet>68</a><span class="doccomment">/// The colours for the theme egui is currently showing.
+<a href=#69 id=69 data-nosnippet>69</a></span><span class="kw">pub fn </span>palette(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; Palette {
+<a href=#70 id=70 data-nosnippet>70</a>    Palette::of(ctx)
+<a href=#71 id=71 data-nosnippet>71</a>}
+<a href=#72 id=72 data-nosnippet>72</a>
+<a href=#73 id=73 data-nosnippet>73</a><span class="doccomment">/// The component theme for the theme egui is showing: phone density, and the system's
+<a href=#74 id=74 data-nosnippet>74</a>/// reduce-motion setting.
+<a href=#75 id=75 data-nosnippet>75</a></span><span class="kw">pub fn </span>kit(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; Theme {
+<a href=#76 id=76 data-nosnippet>76</a>    Theme::new(Palette::of(ctx), Density::Phone).with_reduce_motion(reduce_motion(ctx))
+<a href=#77 id=77 data-nosnippet>77</a>}
+<a href=#78 id=78 data-nosnippet>78</a>
+<a href=#79 id=79 data-nosnippet>79</a><span class="doccomment">/// Whether the system asks for less motion (set by the runner from the platform).
+<a href=#80 id=80 data-nosnippet>80</a></span><span class="kw">pub fn </span>reduce_motion(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; bool {
+<a href=#81 id=81 data-nosnippet>81</a>    ctx.data(|d| d.get_temp::&lt;bool&gt;(Id::new(REDUCE_MOTION)))
+<a href=#82 id=82 data-nosnippet>82</a>        .unwrap_or(<span class="bool-val">false</span>)
+<a href=#83 id=83 data-nosnippet>83</a>}
+<a href=#84 id=84 data-nosnippet>84</a>
+<a href=#85 id=85 data-nosnippet>85</a><span class="doccomment">/// Passes the system's reduce-motion setting on: components stop animating and egui's own
+<a href=#86 id=86 data-nosnippet>86</a>/// animations finish at once.
+<a href=#87 id=87 data-nosnippet>87</a></span><span class="kw">pub fn </span>set_reduce_motion(ctx: <span class="kw-2">&amp;</span>egui::Context, reduce: bool) {
+<a href=#88 id=88 data-nosnippet>88</a>    <span class="kw">if </span>reduce == reduce_motion(ctx) {
+<a href=#89 id=89 data-nosnippet>89</a>        <span class="kw">return</span>;
+<a href=#90 id=90 data-nosnippet>90</a>    }
+<a href=#91 id=91 data-nosnippet>91</a>    ctx.data_mut(|d| d.insert_temp(Id::new(REDUCE_MOTION), reduce));
+<a href=#92 id=92 data-nosnippet>92</a>    <span class="kw">let </span>time = <span class="kw">if </span>reduce { <span class="number">0.0 </span>} <span class="kw">else </span>{ xcr_ui::motion::BASE };
+<a href=#93 id=93 data-nosnippet>93</a>    <span class="kw">for </span>t <span class="kw">in </span>[EguiTheme::Light, EguiTheme::Dark] {
+<a href=#94 id=94 data-nosnippet>94</a>        ctx.style_mut_of(t, |s| s.animation_time = time);
+<a href=#95 id=95 data-nosnippet>95</a>    }
+<a href=#96 id=96 data-nosnippet>96</a>}
 <a href=#97 id=97 data-nosnippet>97</a>
-<a href=#98 id=98 data-nosnippet>98</a><span class="doccomment">/// Whether [`install`] ran on this context.
-<a href=#99 id=99 data-nosnippet>99</a></span><span class="kw">pub fn </span>installed(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; bool {
-<a href=#100 id=100 data-nosnippet>100</a>    ctx.data(|d| d.get_temp::&lt;bool&gt;(Id::new(INSTALLED)))
-<a href=#101 id=101 data-nosnippet>101</a>        .unwrap_or(<span class="bool-val">false</span>)
-<a href=#102 id=102 data-nosnippet>102</a>}
-<a href=#103 id=103 data-nosnippet>103</a>
-<a href=#104 id=104 data-nosnippet>104</a><span class="doccomment">/// Installs both the light and the dark style and the Credits fonts, once per context. The
-<a href=#105 id=105 data-nosnippet>105</a>/// fonts are usable from the context's next frame.
-<a href=#106 id=106 data-nosnippet>106</a></span><span class="kw">pub fn </span>install(ctx: <span class="kw-2">&amp;</span>egui::Context) {
-<a href=#107 id=107 data-nosnippet>107</a>    <span class="kw">if </span>installed(ctx) {
-<a href=#108 id=108 data-nosnippet>108</a>        <span class="kw">return</span>;
-<a href=#109 id=109 data-nosnippet>109</a>    }
-<a href=#110 id=110 data-nosnippet>110</a>    ctx.data_mut(|d| d.insert_temp(Id::new(INSTALLED), <span class="bool-val">true</span>));
-<a href=#111 id=111 data-nosnippet>111</a>    xcr_ui::install_fonts(ctx);
-<a href=#112 id=112 data-nosnippet>112</a>    ctx.set_style_of(EguiTheme::Light, style(Palette::light()));
-<a href=#113 id=113 data-nosnippet>113</a>    ctx.set_style_of(EguiTheme::Dark, style(Palette::dark()));
-<a href=#114 id=114 data-nosnippet>114</a>    <span class="comment">// Where the OS doesn't report a theme (Android NativeActivity), start light.
-<a href=#115 id=115 data-nosnippet>115</a>    </span>ctx.options_mut(|o| o.fallback_theme = EguiTheme::Light);
-<a href=#116 id=116 data-nosnippet>116</a>}
-<a href=#117 id=117 data-nosnippet>117</a>
-<a href=#118 id=118 data-nosnippet>118</a><span class="kw">pub fn </span>set_appearance(ctx: <span class="kw-2">&amp;</span>egui::Context, appearance: Appearance) {
-<a href=#119 id=119 data-nosnippet>119</a>    ctx.set_theme(<span class="kw">match </span>appearance {
-<a href=#120 id=120 data-nosnippet>120</a>        Appearance::System =&gt; ThemePreference::System,
-<a href=#121 id=121 data-nosnippet>121</a>        Appearance::Light =&gt; ThemePreference::Light,
-<a href=#122 id=122 data-nosnippet>122</a>        Appearance::Dark =&gt; ThemePreference::Dark,
-<a href=#123 id=123 data-nosnippet>123</a>    });
-<a href=#124 id=124 data-nosnippet>124</a>}
-<a href=#125 id=125 data-nosnippet>125</a>
-<a href=#126 id=126 data-nosnippet>126</a><span class="kw">fn </span>style(pal: Palette) -&gt; egui::Style {
-<a href=#127 id=127 data-nosnippet>127</a>    <span class="kw">let </span><span class="kw-2">mut </span>style = egui::Style::default();
-<a href=#128 id=128 data-nosnippet>128</a>    style.spacing.item_spacing = Vec2::new(SPACE_S, SPACE_S);
-<a href=#129 id=129 data-nosnippet>129</a>    style.spacing.button_padding = Vec2::new(SPACE_L, SPACE_M);
-<a href=#130 id=130 data-nosnippet>130</a>    style.spacing.interact_size = Vec2::new(TOUCH, TOUCH);
-<a href=#131 id=131 data-nosnippet>131</a>    style.spacing.icon_width = <span class="number">22.0</span>;
-<a href=#132 id=132 data-nosnippet>132</a>    style.spacing.icon_width_inner = <span class="number">12.0</span>;
-<a href=#133 id=133 data-nosnippet>133</a>    style.spacing.scroll.floating = <span class="bool-val">true</span>;
-<a href=#134 id=134 data-nosnippet>134</a>    style.spacing.scroll.bar_width = <span class="number">4.0</span>;
-<a href=#135 id=135 data-nosnippet>135</a>    style.spacing.combo_height = <span class="number">320.0</span>;
-<a href=#136 id=136 data-nosnippet>136</a>    style.animation_time = xcr_ui::motion::BASE;
-<a href=#137 id=137 data-nosnippet>137</a>
-<a href=#138 id=138 data-nosnippet>138</a>    <span class="kw">for </span>(s, font) <span class="kw">in </span>[
-<a href=#139 id=139 data-nosnippet>139</a>        (TextStyle::Heading, TextRole::Title2.font()),
-<a href=#140 id=140 data-nosnippet>140</a>        (TextStyle::Body, TextRole::Body.font()),
-<a href=#141 id=141 data-nosnippet>141</a>        (
-<a href=#142 id=142 data-nosnippet>142</a>            TextStyle::Button,
-<a href=#143 id=143 data-nosnippet>143</a>            TextRole::Body.font_weighted(xcr_ui::Weight::Semibold),
-<a href=#144 id=144 data-nosnippet>144</a>        ),
-<a href=#145 id=145 data-nosnippet>145</a>        (TextStyle::Monospace, xcr_ui::mono(SUBHEAD)),
-<a href=#146 id=146 data-nosnippet>146</a>        (TextStyle::Small, TextRole::Caption.font()),
-<a href=#147 id=147 data-nosnippet>147</a>    ] {
-<a href=#148 id=148 data-nosnippet>148</a>        style.text_styles.insert(s, font);
-<a href=#149 id=149 data-nosnippet>149</a>    }
+<a href=#98 id=98 data-nosnippet>98</a><span class="kw">const </span>INSTALLED: <span class="kw-2">&amp;</span>str = <span class="string">"xcr-mobile-theme-installed"</span>;
+<a href=#99 id=99 data-nosnippet>99</a>
+<a href=#100 id=100 data-nosnippet>100</a><span class="doccomment">/// Whether [`install`] ran on this context.
+<a href=#101 id=101 data-nosnippet>101</a></span><span class="kw">pub fn </span>installed(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; bool {
+<a href=#102 id=102 data-nosnippet>102</a>    ctx.data(|d| d.get_temp::&lt;bool&gt;(Id::new(INSTALLED)))
+<a href=#103 id=103 data-nosnippet>103</a>        .unwrap_or(<span class="bool-val">false</span>)
+<a href=#104 id=104 data-nosnippet>104</a>}
+<a href=#105 id=105 data-nosnippet>105</a>
+<a href=#106 id=106 data-nosnippet>106</a><span class="doccomment">/// Installs both the light and the dark style and the Credits fonts, once per context. The
+<a href=#107 id=107 data-nosnippet>107</a>/// fonts are usable from the context's next frame.
+<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">pub fn </span>install(ctx: <span class="kw-2">&amp;</span>egui::Context) {
+<a href=#109 id=109 data-nosnippet>109</a>    <span class="kw">if </span>installed(ctx) {
+<a href=#110 id=110 data-nosnippet>110</a>        <span class="kw">return</span>;
+<a href=#111 id=111 data-nosnippet>111</a>    }
+<a href=#112 id=112 data-nosnippet>112</a>    ctx.data_mut(|d| d.insert_temp(Id::new(INSTALLED), <span class="bool-val">true</span>));
+<a href=#113 id=113 data-nosnippet>113</a>    xcr_ui::install_fonts(ctx);
+<a href=#114 id=114 data-nosnippet>114</a>    ctx.set_style_of(EguiTheme::Light, style(Palette::light()));
+<a href=#115 id=115 data-nosnippet>115</a>    ctx.set_style_of(EguiTheme::Dark, style(Palette::dark()));
+<a href=#116 id=116 data-nosnippet>116</a>    <span class="comment">// Where the OS doesn't report a theme (Android NativeActivity), start light.
+<a href=#117 id=117 data-nosnippet>117</a>    </span>ctx.options_mut(|o| o.fallback_theme = EguiTheme::Light);
+<a href=#118 id=118 data-nosnippet>118</a>}
+<a href=#119 id=119 data-nosnippet>119</a>
+<a href=#120 id=120 data-nosnippet>120</a><span class="doccomment">/// Records the OS dark-mode preference when the platform queries it directly (Android
+<a href=#121 id=121 data-nosnippet>121</a>/// `Configuration.UI_MODE_NIGHT_MASK`). Used as `fallback_theme` when winit cannot detect it.
+<a href=#122 id=122 data-nosnippet>122</a></span><span class="kw">pub fn </span>set_system_dark_mode(ctx: <span class="kw-2">&amp;</span>egui::Context, dark: <span class="prelude-ty">Option</span>&lt;bool&gt;) {
+<a href=#123 id=123 data-nosnippet>123</a>    <span class="kw">let </span>prev = ctx.data(|d| d.get_temp::&lt;<span class="prelude-ty">Option</span>&lt;bool&gt;&gt;(Id::new(SYSTEM_DARK)));
+<a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">if </span>prev == <span class="prelude-val">Some</span>(dark) {
+<a href=#125 id=125 data-nosnippet>125</a>        <span class="kw">return</span>;
+<a href=#126 id=126 data-nosnippet>126</a>    }
+<a href=#127 id=127 data-nosnippet>127</a>    ctx.data_mut(|d| d.insert_temp(Id::new(SYSTEM_DARK), dark));
+<a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(is_dark) = dark {
+<a href=#129 id=129 data-nosnippet>129</a>        ctx.options_mut(|o| {
+<a href=#130 id=130 data-nosnippet>130</a>            o.fallback_theme = <span class="kw">if </span>is_dark {
+<a href=#131 id=131 data-nosnippet>131</a>                EguiTheme::Dark
+<a href=#132 id=132 data-nosnippet>132</a>            } <span class="kw">else </span>{
+<a href=#133 id=133 data-nosnippet>133</a>                EguiTheme::Light
+<a href=#134 id=134 data-nosnippet>134</a>            };
+<a href=#135 id=135 data-nosnippet>135</a>        });
+<a href=#136 id=136 data-nosnippet>136</a>    }
+<a href=#137 id=137 data-nosnippet>137</a>}
+<a href=#138 id=138 data-nosnippet>138</a>
+<a href=#139 id=139 data-nosnippet>139</a><span class="doccomment">/// Records the device's local UTC offset in seconds (e.g. `-18000` for UTC-5). `None` falls
+<a href=#140 id=140 data-nosnippet>140</a>/// back to UTC.
+<a href=#141 id=141 data-nosnippet>141</a></span><span class="kw">pub fn </span>set_utc_offset_secs(ctx: <span class="kw-2">&amp;</span>egui::Context, offset: <span class="prelude-ty">Option</span>&lt;i32&gt;) {
+<a href=#142 id=142 data-nosnippet>142</a>    ctx.data_mut(|d| d.insert_temp(Id::new(UTC_OFFSET_SECS), offset));
+<a href=#143 id=143 data-nosnippet>143</a>}
+<a href=#144 id=144 data-nosnippet>144</a>
+<a href=#145 id=145 data-nosnippet>145</a><span class="doccomment">/// The device's local UTC offset in seconds, if known; `None` displays UTC.
+<a href=#146 id=146 data-nosnippet>146</a></span><span class="kw">pub fn </span>utc_offset_secs(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; <span class="prelude-ty">Option</span>&lt;i32&gt; {
+<a href=#147 id=147 data-nosnippet>147</a>    ctx.data(|d| d.get_temp::&lt;<span class="prelude-ty">Option</span>&lt;i32&gt;&gt;(Id::new(UTC_OFFSET_SECS)))
+<a href=#148 id=148 data-nosnippet>148</a>        .flatten()
+<a href=#149 id=149 data-nosnippet>149</a>}
 <a href=#150 id=150 data-nosnippet>150</a>
-<a href=#151 id=151 data-nosnippet>151</a>    style.visuals = Theme::new(pal, Density::Phone).visuals();
-<a href=#152 id=152 data-nosnippet>152</a>    style
-<a href=#153 id=153 data-nosnippet>153</a>}
+<a href=#151 id=151 data-nosnippet>151</a><span class="kw">pub fn </span>set_appearance(ctx: <span class="kw-2">&amp;</span>egui::Context, appearance: Appearance) {
+<a href=#152 id=152 data-nosnippet>152</a>    ctx.set_theme(<span class="kw">match </span>appearance {
+<a href=#153 id=153 data-nosnippet>153</a>        Appearance::System =&gt; ThemePreference::System,
+<a href=#154 id=154 data-nosnippet>154</a>        Appearance::Light =&gt; ThemePreference::Light,
+<a href=#155 id=155 data-nosnippet>155</a>        Appearance::Dark =&gt; ThemePreference::Dark,
+<a href=#156 id=156 data-nosnippet>156</a>    });
+<a href=#157 id=157 data-nosnippet>157</a>}
+<a href=#158 id=158 data-nosnippet>158</a>
+<a href=#159 id=159 data-nosnippet>159</a><span class="kw">fn </span>style(pal: Palette) -&gt; egui::Style {
+<a href=#160 id=160 data-nosnippet>160</a>    Theme::new(pal, Density::Phone).style(Density::Phone)
+<a href=#161 id=161 data-nosnippet>161</a>}
 </code></pre></div></section></main></body></html>
