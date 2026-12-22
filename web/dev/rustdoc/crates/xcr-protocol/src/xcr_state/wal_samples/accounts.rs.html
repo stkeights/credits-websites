@@ -853,4 +853,13 @@
 <a href=#853 id=853 data-nosnippet>853</a>        frontier: m.s.bytes(len),
 <a href=#854 id=854 data-nosnippet>854</a>    }
 <a href=#855 id=855 data-nosnippet>855</a>}
+<a href=#856 id=856 data-nosnippet>856</a>
+<a href=#857 id=857 data-nosnippet>857</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>append_pq_pool_fast_frozen(m: <span class="kw-2">&amp;mut </span>Maker) -&gt; WalRecord {
+<a href=#858 id=858 data-nosnippet>858</a>    <span class="kw">let </span>n = m.pick(<span class="number">0</span>, <span class="number">2</span>, <span class="number">4</span>);
+<a href=#859 id=859 data-nosnippet>859</a>    WalRecord::AppendPqPoolFastFrozen {
+<a href=#860 id=860 data-nosnippet>860</a>        frozen: (<span class="number">0</span>..n)
+<a href=#861 id=861 data-nosnippet>861</a>            .map(|<span class="kw">_</span>| (m.hash(), EpochId(m.u64()), m.hash()))
+<a href=#862 id=862 data-nosnippet>862</a>            .collect(),
+<a href=#863 id=863 data-nosnippet>863</a>    }
+<a href=#864 id=864 data-nosnippet>864</a>}
 </code></pre></div></section></main></body></html>

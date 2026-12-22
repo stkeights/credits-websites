@@ -94,7 +94,7 @@
 <h3><code>xcr_sdk::merchant_checkout::FeeCoverRequest</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct FeeCoverRequest</code></pre>
 <p>A customer's payment, signed with a one-off limited key, waiting for someone to cover its fee.</p>
-<details class="members"><summary>Public fields and methods (17)</summary><ul>
+<details class="members"><summary>Public fields and methods (23)</summary><ul>
 <li><code>pub grant: LimitedKeyGrant</code><br><span class="muted">Public grant (no secret): limit = <code>amount</code>, payable only to <code>recipient</code>.</span></li>
 <li><code>pub recipient: Address</code></li>
 <li><code>pub amount: Amount</code></li>
@@ -105,13 +105,19 @@
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub fn build(chain: &amp;ChainDomain, owner_seed: &amp;[u8; 32], recipient: Address, amount: Amount, invoice: &amp;str, now_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Signs a payment of <code>amount</code> to <code>recipient</code> that only settles if someone covers its fee (binding <code>DEFAULT_FEE_COVER_CAP_BITS</code> as <code>fee_cap</code>).</span></li>
 <li><code>pub fn build_with_fee_cap(chain: &amp;ChainDomain, owner_seed: &amp;[u8; 32], recipient: Address, amount: Amount, fee_cap: Amount, invoice: &amp;str, now_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Like <code>Self::build</code>, binding an explicit <code>fee_cap</code> into <code>limited_key_spend_digest</code>.</span></li>
+<li><code>pub fn build_for_account(chain: &amp;ChainDomain, owner: Address, owner_kp: &amp;mut Keypair, recipient: Address, amount: Amount, fee_cap: Amount, invoice: &amp;str, now_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Signs a covered-fee payment for an explicit canonical <code>owner</code> and active signing keypair <code>owner_kp</code> (supporting rotated <code>SLH-DSA-256s</code> <code>0x07</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and Genesis <code>Hybrid65</code> accounts with an explicit weight-scaled <code>fee_cap</code>; <code>DA-C4-05</code>).</span></li>
 <li><code>pub fn payer(&amp;self) -&gt; Address</code><br><span class="muted">Who is paying.</span></li>
 <li><code>pub fn spend_id(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code></li>
 <li><code>pub fn check(&amp;self, chain: &amp;ChainDomain, now_unix: u64) -&gt; Result&lt;(), &amp;'static str&gt;</code><br><span class="muted">Checks everything a fee coverer relies on before signing: the grant is the payer's, its limit is exactly this payment to exactly this recipient (so nothing else can be drawn from it), it hasn't expired, and the payment is signed by its key.</span></li>
+<li><code>pub fn check_in(&amp;self, keys: &amp;dyn AccountKeys, chain: &amp;ChainDomain, now_unix: u64) -&gt; Result&lt;(), &amp;'static str&gt;</code><br><span class="muted"><code>Self::check</code>, verifying the payer's grant signature against ledger <code>keys</code> (supporting rotated <code>SLH-DSA-256s</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and <code>HybridMultisig</code> accounts; <code>DA-C4-05</code>).</span></li>
+<li><code>pub fn peek_payer_and_pubkey_from_bytes(raw: &amp;[u8]) -&gt; Option&lt;(Address, PublicKey)&gt;</code><br><span class="muted">Peeks the <code>(payer, payer_pubkey)</code> header from raw <code>Self::to_bytes</code> without running full signature verification so a wallet or gateway can fetch <code>GetKeyRecord(payer)</code> when the payer's account has rotated (<code>DA-C4-05</code>).</span></li>
+<li><code>pub fn peek_payer_and_pubkey_from_code(code: &amp;str) -&gt; Option&lt;(Address, PublicKey)&gt;</code><br><span class="muted">Peeks <code>(payer, payer_pubkey)</code> from an <code>xcrfeecover1_…</code> code (<code>DA-C4-05</code>).</span></li>
 <li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
 <li><code>pub fn from_bytes(chain: &amp;ChainDomain, raw: &amp;[u8]) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub fn from_bytes_in(keys: &amp;dyn AccountKeys, chain: &amp;ChainDomain, raw: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>Self::from_bytes</code>, verifying the payer's grant against ledger <code>keys</code> (<code>DA-C4-05</code>).</span></li>
 <li><code>pub fn to_code(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_code(chain: &amp;ChainDomain, code: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub fn from_code_in(keys: &amp;dyn AccountKeys, chain: &amp;ChainDomain, code: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>Self::from_code</code>, verifying the payer's grant against ledger <code>keys</code> (<code>DA-C4-05</code>).</span></li>
 </ul></details>
 </article>
 <article class="ref-item" id="PayButtonAction">

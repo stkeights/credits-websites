@@ -181,53 +181,54 @@
 <a href=#181 id=181 data-nosnippet>181</a>};
 <a href=#182 id=182 data-nosnippet>182</a><span class="kw">pub use </span>invoices::<span class="kw-2">*</span>;
 <a href=#183 id=183 data-nosnippet>183</a><span class="kw">pub use </span>key_change::{
-<a href=#184 id=184 data-nosnippet>184</a>    account_binding_path_for_network, active_account_for_wallet,
+<a href=#184 id=184 data-nosnippet>184</a>    MapAccountKeys, SingleAccountKeys, account_binding_path_for_network, active_account_for_wallet,
 <a href=#185 id=185 data-nosnippet>185</a>    active_account_for_wallet_on_network, cli_active_account_address, cli_replace_escape_key,
 <a href=#186 id=186 data-nosnippet>186</a>    cli_replace_escape_key_shake256, cli_replace_escape_key_with_suite,
 <a href=#187 id=187 data-nosnippet>187</a>    load_any_rotated_account_binding_for_network, register_active_account_wallet,
 <a href=#188 id=188 data-nosnippet>188</a>    register_active_account_wallet_for_network, resolve_active_account_for_seed,
-<a href=#189 id=189 data-nosnippet>189</a>};
-<a href=#190 id=190 data-nosnippet>190</a><span class="kw">pub use </span>lanes::<span class="kw-2">*</span>;
-<a href=#191 id=191 data-nosnippet>191</a><span class="kw">pub use </span>metered_cheques::<span class="kw-2">*</span>;
-<a href=#192 id=192 data-nosnippet>192</a><span class="kw">pub use </span>milestone_pledges::<span class="kw-2">*</span>;
-<a href=#193 id=193 data-nosnippet>193</a><span class="kw">pub use </span>multisig_accounts::<span class="kw-2">*</span>;
-<a href=#194 id=194 data-nosnippet>194</a><span class="kw">pub use </span>node_rpc::<span class="kw-2">*</span>;
-<a href=#195 id=195 data-nosnippet>195</a><span class="kw">pub use </span>oracle_feeds::<span class="kw-2">*</span>;
-<a href=#196 id=196 data-nosnippet>196</a><span class="kw">pub use </span>paychan::<span class="kw-2">*</span>;
-<a href=#197 id=197 data-nosnippet>197</a><span class="kw">pub use </span>payouts::<span class="kw-2">*</span>;
-<a href=#198 id=198 data-nosnippet>198</a><span class="kw">pub use </span>polls::<span class="kw-2">*</span>;
-<a href=#199 id=199 data-nosnippet>199</a><span class="kw">pub use </span>pools::<span class="kw-2">*</span>;
-<a href=#200 id=200 data-nosnippet>200</a><span class="kw">pub use </span>presigned::<span class="kw-2">*</span>;
-<a href=#201 id=201 data-nosnippet>201</a><span class="kw">pub use </span>raw_lane_export::<span class="kw-2">*</span>;
-<a href=#202 id=202 data-nosnippet>202</a><span class="kw">pub use </span>restricted::<span class="kw-2">*</span>;
-<a href=#203 id=203 data-nosnippet>203</a><span class="kw">pub use </span>safe_send::<span class="kw-2">*</span>;
-<a href=#204 id=204 data-nosnippet>204</a><span class="kw">pub use </span>session_keys::<span class="kw-2">*</span>;
-<a href=#205 id=205 data-nosnippet>205</a><span class="kw">pub use </span>shielded_pool_engine::ShieldedPoolEngine;
-<a href=#206 id=206 data-nosnippet>206</a><span class="kw">pub use </span>stage2::<span class="kw-2">*</span>;
-<a href=#207 id=207 data-nosnippet>207</a><span class="kw">pub use </span>stealth::<span class="kw-2">*</span>;
-<a href=#208 id=208 data-nosnippet>208</a><span class="kw">pub use </span>stealth_sync_engine::{
-<a href=#209 id=209 data-nosnippet>209</a>    MAX_STEALTH_SCAN_PAGES, PendingStealthAnnouncement, StealthSyncEngine,
-<a href=#210 id=210 data-nosnippet>210</a>    load_pending_stealth_announcements, record_pending_stealth_announcement,
-<a href=#211 id=211 data-nosnippet>211</a>    remove_pending_stealth_announcement, replay_pending_stealth_announcements_at,
-<a href=#212 id=212 data-nosnippet>212</a>};
-<a href=#213 id=213 data-nosnippet>213</a><span class="kw">pub use </span>subscriptions::<span class="kw-2">*</span>;
-<a href=#214 id=214 data-nosnippet>214</a><span class="kw">pub use </span>swap_schedule::{CounterLock, SwapChain, refuse_unsafe_counter_lock};
-<a href=#215 id=215 data-nosnippet>215</a><span class="kw">pub use </span>tokens::{
-<a href=#216 id=216 data-nosnippet>216</a>    cli_issue_token, cli_issue_token_with_seed, cli_list_tokens, cli_send_token,
-<a href=#217 id=217 data-nosnippet>217</a>    cli_send_token_with_seed,
-<a href=#218 id=218 data-nosnippet>218</a>};
-<a href=#219 id=219 data-nosnippet>219</a><span class="kw">pub use </span>trading::<span class="kw-2">*</span>;
-<a href=#220 id=220 data-nosnippet>220</a><span class="kw">pub use </span>transfers::<span class="kw-2">*</span>;
-<a href=#221 id=221 data-nosnippet>221</a><span class="kw">pub use </span>vault_session::{
-<a href=#222 id=222 data-nosnippet>222</a>    ActiveAccount, GenesisOwnerKeypair, SidecarKind, SidecarScope, WalletContext, WalletSession,
-<a href=#223 id=223 data-nosnippet>223</a>    WalletVault,
-<a href=#224 id=224 data-nosnippet>224</a>};
-<a href=#225 id=225 data-nosnippet>225</a><span class="kw">pub use </span>vouchers::<span class="kw-2">*</span>;
-<a href=#226 id=226 data-nosnippet>226</a><span class="kw">pub use </span>wallet_file::<span class="kw-2">*</span>;
-<a href=#227 id=227 data-nosnippet>227</a><span class="kw">pub use </span>wallet_http::{
-<a href=#228 id=228 data-nosnippet>228</a>    Http402PaidResource, fetch_http402_challenge, fetch_http402_challenge_with_policy,
-<a href=#229 id=229 data-nosnippet>229</a>    pay_http402_resource, pay_http402_resource_with_policy,
-<a href=#230 id=230 data-nosnippet>230</a>};
-<a href=#231 id=231 data-nosnippet>231</a><span class="kw">pub use </span>watch_only::<span class="kw-2">*</span>;
-<a href=#232 id=232 data-nosnippet>232</a><span class="kw">pub use </span>xcr_p2p::{ContractWaitPolicy, RpcTransport};
+<a href=#189 id=189 data-nosnippet>189</a>    rpc_account_keys_for,
+<a href=#190 id=190 data-nosnippet>190</a>};
+<a href=#191 id=191 data-nosnippet>191</a><span class="kw">pub use </span>lanes::<span class="kw-2">*</span>;
+<a href=#192 id=192 data-nosnippet>192</a><span class="kw">pub use </span>metered_cheques::<span class="kw-2">*</span>;
+<a href=#193 id=193 data-nosnippet>193</a><span class="kw">pub use </span>milestone_pledges::<span class="kw-2">*</span>;
+<a href=#194 id=194 data-nosnippet>194</a><span class="kw">pub use </span>multisig_accounts::<span class="kw-2">*</span>;
+<a href=#195 id=195 data-nosnippet>195</a><span class="kw">pub use </span>node_rpc::<span class="kw-2">*</span>;
+<a href=#196 id=196 data-nosnippet>196</a><span class="kw">pub use </span>oracle_feeds::<span class="kw-2">*</span>;
+<a href=#197 id=197 data-nosnippet>197</a><span class="kw">pub use </span>paychan::<span class="kw-2">*</span>;
+<a href=#198 id=198 data-nosnippet>198</a><span class="kw">pub use </span>payouts::<span class="kw-2">*</span>;
+<a href=#199 id=199 data-nosnippet>199</a><span class="kw">pub use </span>polls::<span class="kw-2">*</span>;
+<a href=#200 id=200 data-nosnippet>200</a><span class="kw">pub use </span>pools::<span class="kw-2">*</span>;
+<a href=#201 id=201 data-nosnippet>201</a><span class="kw">pub use </span>presigned::<span class="kw-2">*</span>;
+<a href=#202 id=202 data-nosnippet>202</a><span class="kw">pub use </span>raw_lane_export::<span class="kw-2">*</span>;
+<a href=#203 id=203 data-nosnippet>203</a><span class="kw">pub use </span>restricted::<span class="kw-2">*</span>;
+<a href=#204 id=204 data-nosnippet>204</a><span class="kw">pub use </span>safe_send::<span class="kw-2">*</span>;
+<a href=#205 id=205 data-nosnippet>205</a><span class="kw">pub use </span>session_keys::<span class="kw-2">*</span>;
+<a href=#206 id=206 data-nosnippet>206</a><span class="kw">pub use </span>shielded_pool_engine::ShieldedPoolEngine;
+<a href=#207 id=207 data-nosnippet>207</a><span class="kw">pub use </span>stage2::<span class="kw-2">*</span>;
+<a href=#208 id=208 data-nosnippet>208</a><span class="kw">pub use </span>stealth::<span class="kw-2">*</span>;
+<a href=#209 id=209 data-nosnippet>209</a><span class="kw">pub use </span>stealth_sync_engine::{
+<a href=#210 id=210 data-nosnippet>210</a>    MAX_STEALTH_SCAN_PAGES, PendingStealthAnnouncement, StealthSyncEngine,
+<a href=#211 id=211 data-nosnippet>211</a>    load_pending_stealth_announcements, record_pending_stealth_announcement,
+<a href=#212 id=212 data-nosnippet>212</a>    remove_pending_stealth_announcement, replay_pending_stealth_announcements_at,
+<a href=#213 id=213 data-nosnippet>213</a>};
+<a href=#214 id=214 data-nosnippet>214</a><span class="kw">pub use </span>subscriptions::<span class="kw-2">*</span>;
+<a href=#215 id=215 data-nosnippet>215</a><span class="kw">pub use </span>swap_schedule::{CounterLock, SwapChain, refuse_unsafe_counter_lock};
+<a href=#216 id=216 data-nosnippet>216</a><span class="kw">pub use </span>tokens::{
+<a href=#217 id=217 data-nosnippet>217</a>    cli_issue_token, cli_issue_token_with_seed, cli_list_tokens, cli_send_token,
+<a href=#218 id=218 data-nosnippet>218</a>    cli_send_token_with_seed,
+<a href=#219 id=219 data-nosnippet>219</a>};
+<a href=#220 id=220 data-nosnippet>220</a><span class="kw">pub use </span>trading::<span class="kw-2">*</span>;
+<a href=#221 id=221 data-nosnippet>221</a><span class="kw">pub use </span>transfers::<span class="kw-2">*</span>;
+<a href=#222 id=222 data-nosnippet>222</a><span class="kw">pub use </span>vault_session::{
+<a href=#223 id=223 data-nosnippet>223</a>    ActiveAccount, GenesisOwnerKeypair, SidecarKind, SidecarScope, WalletContext, WalletSession,
+<a href=#224 id=224 data-nosnippet>224</a>    WalletVault,
+<a href=#225 id=225 data-nosnippet>225</a>};
+<a href=#226 id=226 data-nosnippet>226</a><span class="kw">pub use </span>vouchers::<span class="kw-2">*</span>;
+<a href=#227 id=227 data-nosnippet>227</a><span class="kw">pub use </span>wallet_file::<span class="kw-2">*</span>;
+<a href=#228 id=228 data-nosnippet>228</a><span class="kw">pub use </span>wallet_http::{
+<a href=#229 id=229 data-nosnippet>229</a>    Http402PaidResource, fetch_http402_challenge, fetch_http402_challenge_with_policy,
+<a href=#230 id=230 data-nosnippet>230</a>    pay_http402_resource, pay_http402_resource_with_policy,
+<a href=#231 id=231 data-nosnippet>231</a>};
+<a href=#232 id=232 data-nosnippet>232</a><span class="kw">pub use </span>watch_only::<span class="kw-2">*</span>;
+<a href=#233 id=233 data-nosnippet>233</a><span class="kw">pub use </span>xcr_p2p::{ContractWaitPolicy, RpcTransport};
 </code></pre></div></section></main></body></html>

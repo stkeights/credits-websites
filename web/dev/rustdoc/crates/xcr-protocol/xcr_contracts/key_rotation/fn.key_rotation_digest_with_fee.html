@@ -2,8 +2,8 @@
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
     account: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>,
     generation: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
-    previous_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
-    new_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
+    previous_pubkey: &amp;PublicKey,
+    new_pubkey: &amp;PublicKey,
     effective_epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
     max_fee: <a class="struct" href="../../xcr_primitives/amount/struct.Amount.html" title="struct xcr_primitives::amount::Amount">Amount</a>,
 ) -&gt; <a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Rotation signing digest binding an explicit <code>max_fee</code> cap.</p>

@@ -5,7 +5,7 @@
 checksum, or <code>XCRWCH01</code> <code>.watch</code> file byte format breaks existing cold-treasury watch-only
 audit setups.</li>
 </ul>
-<p>Pairs an <code>Account</code> address and 33-byte public key with the <a href="../../xcr_crypto/stealth/struct.StealthViewKey.html" title="struct xcr_crypto::stealth::StealthViewKey"><code>StealthViewKey</code></a>
+<p>Pairs an <code>Account</code> address and 33-byte public key with the [<code>StealthViewKey</code>]
 (<code>X25519</code> + <code>ML-KEM-768</code> scanning keys + spend-key commitment + outgoing viewing key). Contains
 <strong>zero</strong> spending secret material: an auditor, accounting server, or online treasury dashboard
 holding a <a href="struct.WatchOnlyDescriptor.html" title="struct xcr_contracts::watch_uri::WatchOnlyDescriptor"><code>WatchOnlyDescriptor</code></a> can verify <code>Account</code> balances, scan incoming private stealth

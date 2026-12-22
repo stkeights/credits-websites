@@ -9,7 +9,7 @@ Credits has four domains, each with one job. They share one look (see [`DESIGN.m
 | **xcr-credits.com** | Everyday people | What Credits is, why it's safe, download the apps, get help |
 | **xcr-credits.org** | Everyone who wants to know the project | Whitepaper, how it works, privacy, safety, governance and upgrades, roadmap, security, licence, brand |
 | **xcr-credits.dev** | Developers and merchants | Quick start, CLI, SDK and RPC reference, accepting payments, running a node |
-| **xcr-credits.net** | Node operators and the curious | Block explorer, live network status, seed nodes and validators, node releases |
+| **xcr-credits.net** | Node operators and the curious | Block explorer, live aggregate network status, node participation guides, node releases |
 
 ## Shared rules
 
@@ -73,13 +73,13 @@ Primary action: **Start building**.
 
 Primary action: **Explore the network**.
 
-- **Home:** live stat tiles from the network snapshot (latest epoch, validators online, supply) and network health.
+- **Home:** live stat tiles from the network snapshot (latest epoch, confirmed transactions, supply, burned fees, consensus sync state, ledger state root) and network health.
 - **Explorer:** network totals and the latest epoch. Lookups by transaction, address or `@handle` need a public gateway and are labelled as not available until one exists.
-- **Status:** aggregate network health, epoch age, online validators and peers from the snapshot.
+- **Status:** aggregate network health, latest epoch, confirmed transactions, supply, burned fees, consensus sync state and ledger state root from the snapshot.
 - **Validators and nodes:** how nodes participate and how to run a node (individual validator IP addresses are not published).
 - **Releases:** node and CLI releases with checksums, and how each release is signed.
 
-The site reads the `explorer.json` snapshot that `xcr-explorer` publishes about every 10 minutes; it switches to a public gateway when one exists. `web/net/README.md` lists what the network doesn't publish yet.
+The site reads the `explorer.json` snapshot that `xcr-explorer` publishes about every 30 minutes; it switches to a public gateway when one exists. `web/net/README.md` lists what the network doesn't publish yet.
 
 ## Publishing
 

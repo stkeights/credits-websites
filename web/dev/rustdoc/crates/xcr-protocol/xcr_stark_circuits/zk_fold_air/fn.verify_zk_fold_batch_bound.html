@@ -3,7 +3,7 @@
     envelope_bytes: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
     worker: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">32</a>],
     signal_bits: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
-    release_digest: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>&gt;,
+    release_digest: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;Hash32&gt;,
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Fully share-bound verifier companion to <a href="fn.prove_zk_fold_batch_bound.html" title="fn xcr_stark_circuits::zk_fold_air::prove_zk_fold_batch_bound"><code>prove_zk_fold_batch_bound</code></a>, enforcing exact
 <code>(worker, signal_bits, release_digest)</code> transcript binding under <a href="constant.ZK_FOLD_WORKER_DOMAIN.html" title="constant xcr_stark_circuits::zk_fold_air::ZK_FOLD_WORKER_DOMAIN"><code>ZK_FOLD_WORKER_DOMAIN</code></a>,
 non-zero inputs, <code>1 &lt;= verified_tx_count &lt;= MAX_ZK_FOLD_STARK_STEPS</code>, proof byte cap,

@@ -94,11 +94,6 @@
 <pre class="sig"><code>pub fn linux_o_nofollow_for_arch(arch: &amp;str) -&gt; Option&lt;i32&gt;</code></pre>
 <p>Returns the Linux/Android <code>O_NOFOLLOW</code> open flag for a Rust <code>target_arch</code> name (<code>13 C-03</code>).</p>
 </article>
-<article class="ref-item" id="unix_o_nonblock">
-<h3><code>xcr_sdk::owner_only::unix_o_nonblock</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub const fn unix_o_nonblock() -&gt; Option&lt;i32&gt;</code></pre>
-<p>Platform <code>O_NONBLOCK</code> flag for <code>OpenOptionsExt::custom_flags</code> on Unix so opening a path that was raced with a FIFO never hangs.</p>
-</article>
 <article class="ref-item" id="create_owner_only_dir">
 <h3><code>xcr_sdk::owner_only::create_owner_only_dir</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn create_owner_only_dir(dir: &amp;Path) -&gt; io::Result&lt;()&gt;</code></pre>

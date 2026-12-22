@@ -53,7 +53,7 @@
 <a href=#53 id=53 data-nosnippet>53</a>    decode_batch_auction_order_wire, decode_signed_batch_auction_order,
 <a href=#54 id=54 data-nosnippet>54</a>    encode_batch_auction_order_wire, encode_signed_batch_auction_order,
 <a href=#55 id=55 data-nosnippet>55</a>};
-<a href=#56 id=56 data-nosnippet>56</a><span class="kw">use </span>xcr_crypto::{PublicKey, chain_domain_hash, verify_agile_signature_bytes};
+<a href=#56 id=56 data-nosnippet>56</a><span class="kw">use </span>xcr_crypto::{PublicKey, chain_domain_hash, verify_agile_account_signature_bytes};
 <a href=#57 id=57 data-nosnippet>57</a><span class="kw">use </span>xcr_primitives::{Address, Amount, ChainDomain, EpochId, Hash32};
 <a href=#58 id=58 data-nosnippet>58</a><span class="kw">use </span>xcr_state::{LedgerState, StoredOrder, WalRecord};
 <a href=#59 id=59 data-nosnippet>59</a><span class="kw">use </span>xcr_wire_protocol::rpc::{NodeRpcRequest, NodeRpcResponse};
@@ -525,7 +525,7 @@
 <a href=#525 id=525 data-nosnippet>525</a>        );
 <a href=#526 id=526 data-nosnippet>526</a>    };
 <a href=#527 id=527 data-nosnippet>527</a>    <span class="kw">if </span>!may_act(state, owner, owner_pubkey)
-<a href=#528 id=528 data-nosnippet>528</a>        || verify_agile_signature_bytes(
+<a href=#528 id=528 data-nosnippet>528</a>        || verify_agile_account_signature_bytes(
 <a href=#529 id=529 data-nosnippet>529</a>            owner_pubkey,
 <a href=#530 id=530 data-nosnippet>530</a>            expected_commit_id.as_bytes(),
 <a href=#531 id=531 data-nosnippet>531</a>            signature_bytes,
@@ -727,7 +727,7 @@
 <a href=#727 id=727 data-nosnippet>727</a>        <span class="kw">return </span><span class="bool-val">false</span>;
 <a href=#728 id=728 data-nosnippet>728</a>    }
 <a href=#729 id=729 data-nosnippet>729</a>    <span class="kw">let </span>digest = batch_auction_order_digest(chain, asset_id, auction_id, <span class="kw-2">&amp;</span>signed.order);
-<a href=#730 id=730 data-nosnippet>730</a>    verify_agile_signature_bytes(
+<a href=#730 id=730 data-nosnippet>730</a>    verify_agile_account_signature_bytes(
 <a href=#731 id=731 data-nosnippet>731</a>        <span class="kw-2">&amp;</span>signed.owner_pubkey,
 <a href=#732 id=732 data-nosnippet>732</a>        digest.as_bytes(),
 <a href=#733 id=733 data-nosnippet>733</a>        <span class="kw-2">&amp;</span>signed.signature_bytes,

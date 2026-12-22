@@ -15,7 +15,7 @@
     network: NetworkProfile,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="../struct.WalletSession.html" title="struct xcr_cli::WalletSession">WalletSession</a>, <a class="struct" href="https://doc.rust-lang.org/1.100.0/core/io/error/struct.Error.html" title="struct core::io::error::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>Opens <strong>untrusted / imported</strong> wallet bytes strictly under <code>xcr-sdk</code>’s DoS-bounded KDF work
 ceilings (<code>UNTRUSTED_MAX_KDF_WORK_FACTOR</code>, <code>MAX_KEYSTORE_SLOTS</code>) via
-[<code>open_untrusted_wallet_bytes</code>] / [<code>open_untrusted_keystore_v6</code>], returning an in-memory
+<a href="../../xcr_secrets/keystore_v6/fn.open_untrusted_wallet_bytes.html" title="fn xcr_secrets::keystore_v6::open_untrusted_wallet_bytes"><code>open_untrusted_wallet_bytes</code></a> / <a href="../../xcr_secrets/keystore_v6/fn.open_untrusted_keystore_v6.html" title="fn xcr_secrets::keystore_v6::open_untrusted_keystore_v6"><code>open_untrusted_keystore_v6</code></a>, returning an in-memory
 <a href="../struct.WalletSession.html" title="struct xcr_cli::WalletSession"><code>WalletSession</code></a> on <code>network</code>.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.open_untrusted_file" class="method"><h4 class="code-header">pub fn <a href="#method.open_untrusted_file" class="fn">open_untrusted_file</a>(
     path: &amp;<a class="struct" href="https://doc.rust-lang.org/1.100.0/std/path/struct.Path.html" title="struct std::path::Path">Path</a>,

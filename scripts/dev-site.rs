@@ -470,6 +470,52 @@ const CLI_DOCS: &[(&str, &str, &str, bool)] = &[
     ("node-release-seed", "maint", "Verifies a local <code>xcr-console</code> node binary against a signed <code>XCR_NODE_RELEASE_V1</code> manifest (<code>--manifest</code>, <code>--bundle</code>) and seeds its <code>32 KiB</code> Merkle-proved chunks into one or more nodes so the P2P swarm distributes the update without a central server.", false),
     ("bench", "maint", "Measures payment throughput against your own test nodes (<code>--nodes</code>, <code>--txs</code>, <code>--streams</code>). Don't point it at public nodes.", false),
     ("attack-audit", "maint", "Sends deliberately invalid transactions to your own test nodes and checks every one is refused. Don't point it at public nodes.", false),
+    ("export-watch-key", "wallet", "Exports a read-only <code>xcrwatch1:…</code> watch-only audit descriptor (optional <code>--handle</code>, <code>--out</code>) so an auditor or treasury monitor can verify public and private stealth balances and memos with zero spending keys on disk.", false),
+    ("import-watch-key", "wallet", "Saves a <code>xcrwatch1:…</code> watch-only audit descriptor (read from stdin <code>-</code>, an owner-only file, or hidden prompt) into a local watch file with zero spending keys.", false),
+    ("watch-balance", "records", "Queries a watch-only descriptor file's public account balance and unspent stealth outputs with memos (pass <code>--certified</code> with <code>--checkpoint-file</code> or <code>--committee-root</code> to verify against Suite <code>0x04</code> recursive checkpoints).", false),
+    ("watch-tax-export", "records", "Exports a watch-only treasury audit CSV from an <code>xcrwatch1:</code> watch file without any spending keys on disk (supports <code>--certified</code> checkpoint verification).", false),
+    ("guardian", "wallet", "Manages the wallet's Safety Vault guardian via subcommands: <code>status</code> (generation, remaining WOTS+ leaves and rotation readiness), <code>register</code> (stateless <code>SLH-DSA-256s</code> by default, or <code>--legacy-wots</code>), <code>rotate</code> (zero-gap proactive upgrade), and <code>authorize</code> (signs a vault recovery or cancel authorization).", false),
+    ("guardian-status", "wallet", "Same as <code>guardian status</code>: shows on-chain Safety Vault guardian status, generation, remaining one-time signatures and zero-gap rotation guidance.", false),
+    ("guardian-register", "wallet", "Same as <code>guardian register</code>: registers a stateless post-quantum Safety Vault guardian (<code>--stateless</code>, <code>--scheme</code>) or a legacy stateful WOTS+ guardian (<code>--legacy-wots</code>).", false),
+    ("guardian-rotate", "wallet", "Same as <code>guardian rotate</code>: proactively rotates the Safety Vault guardian to stateless <code>SLH-DSA-256s</code> with zero unprotected gap.", false),
+    ("guardian-authorize", "wallet", "Same as <code>guardian authorize</code>: signs a Safety Vault recovery or cancellation authorization (<code>--memo</code>) with the active guardian key.", false),
+    ("revive-account", "wallet", "Revives an archived <code>RootOnly</code> account on chain by presenting its archived account leaf (<code>--leaf-hex</code> or <code>--leaf-file</code>) and Merkle inclusion proof (<code>--proof-hex</code> or <code>--proof-file</code>) against <code>--archive-root</code>.", false),
+    ("multisig-escape", "wallet", "Registers or executes a threshold post-quantum multisig escape policy via <code>register</code> (<code>--policy</code>, <code>--signer-wallets</code>, <code>--escape-policy-file</code>) and <code>rotate</code> (<code>--account</code>, <code>--previous-pubkey</code>, <code>--generation</code>, <code>--effective-epoch</code>, <code>--escape-shares-file</code>).", false),
+    ("reserves-build", "records", "Builds a private Proof of Reserves report from a customer liabilities CSV (<code>--liabilities</code>, <code>--label</code>, one or more <code>--wallet</code> files, optional <code>--pad</code>), writing a publishable report (<code>--out</code>) and per-customer inclusion proofs (<code>--entries-out</code>).", false),
+    ("reserves-verify", "records", "Verifies a published Proof of Reserves report (<code>--report</code> file or URL) against live on-chain balances, and optionally checks your own customer inclusion entry (<code>--entry</code>, <code>--customer-id</code>, <code>--balance</code>).", false),
+    ("pay-with-receipt", "pay", "Pays a recipient (<code>--to</code>, <code>--amount</code>) and creates an off-chain payment receipt, optionally embedding Travel Rule / IVMS101 details (<code>--travel-rule</code>) and a private return address (<code>--return-address</code>) for refunds.", false),
+    ("receipt-accept", "pay", "Verifies an incoming payment receipt (<code>--receipt</code> code or file) against the node and saves it to the wallet's encrypted receipt book.", false),
+    ("receipts", "records", "Lists saved payment receipts from this wallet's encrypted local receipt book, with optional IVMS101 Travel Rule JSON (<code>--ivms101</code>). Reads only local files.", false),
+    ("refund", "pay", "Sends a private refund (<code>--amount</code>) back to the payer's return address recorded on an accepted receipt (<code>--receipt</code> 64-hex ID).", false),
+    ("cash-link-create", "pay", "Locks <code>--amount</code> into a shareable PIN cash link (<code>https://…/claim#k=…</code> and <code>xcrcash1_…</code>, optionally protected with <code>--pin -</code> or <code>--pin-file</code> and <code>--expires-in</code>) for someone who may not have a wallet yet.", false),
+    ("cash-link-show", "pay", "Inspects a cash link (<code>--link -</code> or owner-only file, optional <code>--pin</code>/<code>--pin-file</code>) and checks its live funding and claim state on chain.", false),
+    ("cash-link-claim", "pay", "Claims a PIN cash link (<code>--link -</code> or owner-only file, plus <code>--pin</code>/<code>--pin-file</code> if protected) into this wallet.", false),
+    ("cash-link-list", "pay", "Lists cash links created by this wallet and whether each is waiting, claimed or expired.", false),
+    ("cash-link-take-back", "pay", "Reclaims expired, unclaimed cash links back into this wallet (a specific <code>--claim-id</code>, or every expired link this wallet created).", false),
+    ("dtn-voucher", "pay", "Signs or claims delay-tolerant networking (DTN) offline vouchers for intermittent-connectivity relays: <code>sign</code> works offline (<code>--to</code>, <code>--amount</code>, <code>--from-epoch</code>, <code>--until-epoch</code>, <code>--max-hops</code>) and <code>claim</code> settles a voucher on chain (<code>--voucher-file</code>, <code>--hop-count</code>).", false),
+    ("pool-pay-clean", "private", "Builds an unbroadcast shielded-pool payment (<code>--to</code>, <code>--amount</code>, <code>--out</code>) spending only notes proven to belong to a clean association set (<code>--clean-set</code>) with zero-knowledge Proofs of Innocence.", false),
+    ("pool-accept-clean", "private", "Verifies every Proof of Innocence on a clean shielded payment (<code>--payment</code>) against your accepted clean sets or roots (<code>--clean-set</code>, <code>--clean-root</code>) and submits it to the network.", false),
+    ("pool-carry-forward", "private", "For clean-set publishers: verifies an accepted clean payment (<code>--payment</code>), adds its outputs to <code>--clean-set</code> so recipients and change can prove clean again, and prints the new root. Needs no wallet.", false),
+    ("legacy-revive", "private", "Sweeps a finalized account's shielded pool notes with an <code>xcrlegacy1_…</code> executor card (<code>--owner</code>, <code>--executor-key -|@file</code>), or revives a retired-era shielded note into the active era from a request file (<code>--request-file</code>).", false),
+    ("stableswap-pool", "trade", "Adds or removes liquidity on a curve-aware AMM pool (<code>add</code> or <code>remove</code>, <code>--asset-id</code>, <code>--units</code>, <code>--amount</code>) using either a StableSwap amplification curve (<code>--amp</code>) or <code>--constant-product</code>.", false),
+    ("pool-liquidity-curve", "trade", "Same as <code>stableswap-pool</code>.", false),
+    ("stableswap", "trade", "Swaps against a StableSwap liquidity pool (<code>--pool-key</code>, <code>--buy</code> or <code>--sell</code>, <code>--amount-in</code> or <code>--amount</code>) with a mandatory slippage floor (<code>--min-units</code>).", false),
+    ("batch-auction", "trade", "Participates in MEV-resistant commit–reveal uniform-price batch auctions via <code>commit</code>, <code>reveal</code>, <code>sign-order</code> (offline order signing) and <code>clear</code> (clears signed orders for <code>--asset-id</code> and <code>--auction-id</code>).", false),
+    ("atomic-bundle", "trade", "Submits a single-signature atomic multi-operation bundle (1 to 8 <code>--op &lt;opcode&gt;:&lt;payload_hex&gt;</code> steps with <code>--nonce</code>, <code>--expiry-epoch</code> and <code>--max-fee-bits</code>) where every step succeeds together or none apply.", false),
+    ("mandate-create", "keys", "Creates a bounded on-chain recurring pull mandate (<code>&lt;payee&gt; &lt;max_xcr&gt; &lt;period_secs&gt; &lt;expires_unix&gt;</code> or <code>--to</code>, <code>--amount</code>, <code>--period-secs</code>, <code>--expires-unix</code>, optional <code>--undo-secs</code>) that lets a payee pull at most the per-period ceiling with an undo escrow window.", false),
+    ("mandate-pull", "keys", "As the payee: pulls up to the period ceiling from an active recurring mandate (<code>&lt;mandate_id_hex&gt; &lt;amount_xcr&gt;</code>, or <code>0</code> to release a matured escrowed pull).", false),
+    ("mandate-undo", "keys", "As the payer: reverses a recent recurring mandate pull while it is still inside its undo escrow window (<code>&lt;mandate_id_hex&gt;</code>).", false),
+    ("mandate-cancel", "keys", "Cancels an active recurring mandate on chain immediately (<code>&lt;mandate_id_hex&gt;</code>) so no further pulls can occur.", false),
+    ("mandate-list", "keys", "Lists on-chain recurring mandates for this wallet or a given address/<code>@handle</code>, showing ceilings, periods, undo windows and escrowed pulls.", false),
+    ("agent-quota", "keys", "Manages consensus-enforced AI-agent spending quota policies via <code>set</code> (<code>--agent-pubkey</code>, <code>--max-epoch-bits</code>, <code>--max-tx-bits</code>, optional <code>--allowlist</code> and <code>--expiry-epoch</code>), <code>revoke</code>, and <code>spend</code> (<code>--owner</code>, <code>--to</code>, <code>--amount</code>, <code>--epoch</code>).", false),
+    ("swap-maker", "chains", "Runs an automated non-custodial HTTP RFQ quote and atomic-swap responder between XCR and Bitcoin Lightning (<code>--bind</code>, <code>--sats-per-xcr</code>, <code>--max-per-swap-xcr</code>, <code>--min-spread-bps</code>, <code>--lnd-rest</code> + <code>--macaroon-file</code>; <code>--simulate-ln</code> on devnet/testnet only).", false),
+    ("htlc-claim-spv", "chains", "Claims a cross-chain XCR HTLC (<code>--escrow-id</code>, <code>--preimage -|@file</code>) by supplying a Bitcoin SPV header-and-merkle claim witness (<code>--witness-file</code>) and raw Bitcoin transaction (<code>--raw-btc-tx-file</code>).", false),
+    ("fee-market-4d", "node", "Queries the node's live 4-dimensional resource fee market (compute, bandwidth, state-growth and verification prices plus state bond per byte, with optional <code>--account</code> or <code>--object-id</code> bond lookup).", false),
+    ("claim-cross-shard-receipt", "node", "Claims a finalized cross-shard transfer receipt on <code>--dest-shard</code> by presenting its canonical receipt bytes (<code>--receipt-file</code>), inclusion proof (<code>--proof-file</code>) and <code>--source-root</code>.", false),
+    ("register-extension-rollup", "node", "Registers a ZK extension rollup on chain (<code>--extension-id</code>, <code>--state-root</code>, <code>--verifier-suite</code>, optional <code>--bond</code>, or canonical <code>--entry-file</code>).", false),
+    ("submit-extension-batch-da", "node", "Submits an extension rollup state-transition batch with validity proof (<code>--proof-file</code>), 2D data-availability commitment (<code>--da-blob-root</code>, <code>--da-shred-count</code>) and cell samples (<code>--matrix-k</code>, <code>--da-samples-file</code>), plus optional <code>--withdrawal</code> payouts.", false),
+    ("release-verify", "maint", "Verifies a signed desktop or archive release manifest (<code>--manifest</code> or positional file, optional binary/archive file, <code>--pubkey</code>, <code>--authority</code>, <code>--target</code>) offline against the pinned or specified release authority.", false),
+    ("node-release-verify", "maint", "Verifies a signed post-quantum <code>XCR_NODE_RELEASE_V1</code> node release manifest and optional binary/chunk Merkle root (<code>--manifest</code>, <code>--binary</code>, <code>--target</code>, <code>--pubkey</code>, <code>--authority</code>) offline.", false),
 ];
 
 /// Where several flags set the same value, the ones each command actually means.
@@ -645,20 +691,27 @@ const HTTP_PARAM_HINTS: &[(&str, &str, &[&str], &[&str])] = &[
     ),
 ];
 
-/// Gateway HTTP endpoints (live wallet mode). Endpoints for integrations get a description;
-/// the rest serve the gateway's own wallet page.
+/// Gateway HTTP endpoints (live wallet mode). Public integration endpoints get a row in the
+/// reference table; internal operator/desk endpoints are listed beneath it.
 const HTTP_DOCS: &[(&str, &str, &str)] = &[
     ("GET", "/embed/xcr-checkout.js", "The pay button script. Put it on a page with a <code>.xcr-pay-button</code> element."),
-    ("GET", "/api/invoice-uri", "A payment request to this wallet: <code>{\"uri\",\"invoice\"}</code>. An invoice on the public address needs the shop's signed checkout intent (<code>invoice</code>, <code>amount_bits</code>, <code>expires</code>, <code>sig</code>; <a href=\"../accept-payments/#pay-buttons\">pay buttons</a>): <code>403</code> if it is missing, altered or expired, <code>409</code> if the invoice is already open at another price. The wallet address takes <code>amount</code> instead. <code>cover=1</code> offers to pay the customer's network fee."),
+    ("GET", "/embed/xcr-micropass.js", "The <code>&lt;xcr-micropass&gt;</code> web component script. Embed it on a page so visitors' wallets can pay tiny <code>HTTP 402</code> challenges within a per-site budget with no login or cookies."),
+    ("GET", "/api/invoice-uri", "A payment request to this wallet: <code>{\"uri\",\"invoice\"}</code>. An invoice on the public address needs the shop's signed checkout intent (<code>invoice</code>, <code>amount_bits</code>, <code>expires</code>, <code>sig</code>; <a href=\"../accept-payments/#pay-buttons\">pay buttons</a>): <code>403</code> if it is missing, altered or expired, <code>409</code> if the invoice is already open at another price. The operator address takes <code>amount</code> instead. <code>cover=1</code> offers to pay the customer's network fee."),
     ("GET", "/api/qr.svg", "A QR code (SVG) for <code>data</code>, or for this wallet's receiving code if it's left out."),
     ("GET", "/api/checkout-status", "Whether a payment for the reference <code>inv</code> has arrived (its memo is the reference, or starts with it and <code>: </code>): <code>{\"paid\":true,\"amount\",\"invoice\"}</code> or <code>{\"paid\":false}</code>. It is paid only once what arrived reaches the invoice's signed price; the page passes the same checkout intent, so an invoice is still known after the gateway restarts."),
-    ("GET", "/api/pay-button", "A pay button (<code>xcr-pay-button-v1</code> JSON) that pays <code>amount</code> to this shop's wallet with <code>label</code> as the note, plus a 1.00 XCR tip choice. On the public <code>--http</code> address <code>?to=</code> is refused with <code>403</code> so nobody can rewrite where your pay button sends money; the loopback wallet address accepts <code>to</code>."),
+    ("GET", "/api/pay-button", "A pay button (<code>xcr-pay-button-v1</code> JSON) that pays <code>amount</code> to this shop's wallet with <code>label</code> as the note, plus a 1.00 XCR tip choice. On the public <code>--http</code> address <code>?to=</code> is refused with <code>403</code> so nobody can rewrite where your pay button sends money; the loopback operator address accepts <code>to</code>."),
     ("GET", "/.well-known/xcr-pay.json", "This wallet's receiving address, so wallets can pay <code>user@your-host</code>."),
-    ("POST", "/rpc", "JSON-RPC 2.0, on the loopback wallet address (<code>--wallet-http</code>) only, authenticated with <code>Authorization: Bearer &lt;operator-token&gt;</code>. See the methods above."),
+    ("POST", "/rpc", "JSON-RPC 2.0, on the loopback operator address (<code>--admin-http</code>, alias <code>--wallet-http</code>) only, authenticated with <code>Authorization: Bearer &lt;operator-token&gt;</code>. See the methods above."),
     ("POST", "/api/cover-fee", "Takes a customer's <code>xcrfeecover1_…</code> request (the request body), adds the shop's fee and submits the payment. Only payments to this wallet are covered."),
-    ("POST", "/mcp", "Model Context Protocol (<code>MCP 2025-03-26</code> JSON-RPC 2.0) server for AI agents: <code>initialize</code>, <code>ping</code>, <code>tools/list</code> and <code>tools/call</code> over a scoped agent budget. On the loopback wallet address (<code>--wallet-http</code>) only, authenticated with the operator token or the MCP-only <code>&lt;wallet&gt;.agent-token</code>."),
+    ("POST", "/mcp", "Model Context Protocol (<code>MCP 2025-03-26</code> JSON-RPC 2.0) server for AI agents: <code>initialize</code>, <code>ping</code>, <code>tools/list</code> and <code>tools/call</code> over a scoped agent budget. On the loopback operator address (<code>--admin-http</code>, alias <code>--wallet-http</code>) only, authenticated with the operator token or the MCP-only <code>&lt;wallet&gt;.agent-token</code>."),
     ("GET", "/api/402/challenge", "Issues a single-use <code>HTTP 402 Payment Required</code> challenge (<code>WWW-Authenticate: XCR-402 …</code>) for <code>resource</code> at <code>amount</code> or <code>chips</code>."),
     ("GET", "/api/402/verify", "Verifies and redeems a single-use <code>Authorization: XCR-402 …</code> (or <code>X-XCR-Payment</code>) receipt once the matching payment has settled."),
+    ("GET", "/api/402/stream/challenge", "Issues a metered payment-channel <code>HTTP 402</code> stream challenge (<code>WWW-Authenticate: XCR-402-Stream …</code>) describing the per-unit price, voucher interval, credit window and upstream terms for <code>resource</code> (configured with <code>--stream</code>)."),
+    ("POST", "/api/402/stream/open", "Opens a metered payment-channel stream session from a JSON open request (channel ID, resource name and opening voucher) and returns the <code>session</code> ID."),
+    ("GET", "/api/402/stream", "Streams the paid upstream response over HTTP/1.1 chunked transfer encoding for an open <code>session</code> (also accepts <code>POST /api/402/stream</code> to forward a request body such as an AI inference prompt), pausing if voucher credit runs out."),
+    ("POST", "/api/402/stream/voucher", "Advances a running stream <code>session</code> by submitting the next signed cumulative payment-channel voucher (<code>xcrchan1_…</code>) in the request body."),
+    ("GET", "/api/402/stream/status", "Returns live metered accounting for a stream <code>session</code>: delivered units, paid bits, remaining credit and settlement state."),
+    ("POST", "/api/402/stream/close", "Closes a metered stream <code>session</code> cleanly and settles the highest accepted payment-channel voucher on chain."),
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -1223,6 +1276,8 @@ struct CliCmd {
     vars: BTreeSet<String>,
     /// Text of the handler (for flag hints that appear in messages).
     text: String,
+    /// Dedicated flags parsed by early-dispatched commands outside `main`'s shared `CliOpts` loop.
+    extra_flags: Vec<(String, String)>,
 }
 
 struct Cli {
@@ -1320,6 +1375,7 @@ fn parse_cli() -> Cli {
                             let ident: String = l[j..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
                             let rest = &l[j + ident.len()..];
                             if known.contains(&ident)
+                                && !ident.ends_with("_given")
                                 && (rest.starts_with(" = ") || rest == " =" || rest.starts_with(".push("))
                             {
                                 var = ident.clone();
@@ -1409,6 +1465,7 @@ fn parse_cli() -> Cli {
     }
 
     let mut cmds = Vec::new();
+    let mut seen_cmds: BTreeSet<String> = BTreeSet::new();
     for (names, text) in arms {
         let (body, vars) = if let Some(i) = text.find("cmd_") {
             let fname: String = text[i..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
@@ -1457,10 +1514,604 @@ fn parse_cli() -> Cli {
             vars.insert("use_testnet".into());
         }
         for n in names {
-            cmds.push(CliCmd { name: n, vars: vars.clone(), text: body.clone() });
+            if seen_cmds.insert(n.clone()) {
+                cmds.push(CliCmd { name: n, vars: vars.clone(), text: body.clone(), extra_flags: Vec::new() });
+            }
         }
     }
+
+    // Early-dispatched subcommands intercepted before `CliOpts` in `run_cli_main`:
+    // `merchant_cli`, `cash_link_cli`, `innocence_cli`, `commands::main_command`
+    // (`wallet`, `bolt11_swaps`, `subscriptions`, `guardian`, `stage2`), and
+    // `release-verify` / `node-release-verify`.
+    parse_early_cli_commands(pre, &opts, &mut seen_cmds, &mut cmds);
+
     Cli { opts, defaults, cmds }
+}
+
+fn parse_const_str_array(src: &str, name: &str) -> Vec<String> {
+    let pat = format!("const {name}:");
+    let at = src.find(&pat).unwrap_or_else(|| die(&format!("xcr-cli: no {pat}")));
+    let open = at + src[at..].find("= [").unwrap_or_else(|| die(&format!("xcr-cli: no array for {name}")));
+    let close = open + src[open..].find("];").unwrap_or_else(|| die(&format!("xcr-cli: unterminated {name}")));
+    quoted_with_prefix(&src[open..close], "")
+}
+
+fn is_network_or_help_flag(f: &str) -> bool {
+    matches!(f, "--help" | "-h" | "--testnet" | "--practice" | "--devnet" | "--mainnet" | "--network")
+}
+
+fn is_flag_pattern_line(t: &str) -> bool {
+    let rest = if let Some(r) = t.strip_prefix("flag @ (\"--") {
+        r
+    } else if let Some(r) = t.strip_prefix("flag @(\"--") {
+        r
+    } else if let Some(r) = t.strip_prefix("\"--") {
+        r
+    } else {
+        return false;
+    };
+    let Some(q) = rest.find('"') else { return false };
+    let flag_tail = &rest[..q];
+    if flag_tail.is_empty() || !flag_tail.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') {
+        return false;
+    }
+    let after = rest[q + 1..].trim_start();
+    after.starts_with("=>") || after.starts_with('|') || after.starts_with("if ") || after.is_empty()
+}
+
+/// Extracts `(primary_flag, takes_value)` pairs from a subcommand option parser body.
+fn parse_flag_arms(body: &str) -> Vec<(String, bool)> {
+    let lines: Vec<&str> = body.lines().collect();
+    let mut out: Vec<(String, bool)> = Vec::new();
+    let mut k = 0;
+    let mut in_value_dispatch = false;
+    let mut value_dispatch_indent = 0usize;
+    while k < lines.len() {
+        let raw = lines[k];
+        let ind = raw.len() - raw.trim_start().len();
+        let t = raw.trim();
+        if in_value_dispatch && ind <= value_dispatch_indent && t.starts_with('}') {
+            in_value_dispatch = false;
+            k += 1;
+            continue;
+        }
+        if is_flag_pattern_line(t) {
+            let start_ind = ind;
+            let mut header = String::new();
+            while k < lines.len() {
+                let l = lines[k].trim();
+                header.push(' ');
+                header.push_str(l);
+                k += 1;
+                if l.contains("=>") {
+                    break;
+                }
+            }
+            let head_part = header.split("=>").next().unwrap_or("");
+            let flags = quoted_with_prefix(head_part, "--");
+            if flags.is_empty() {
+                continue;
+            }
+            let body_start = k;
+            let mut arm_body = header.split_once("=>").map_or("", |(_, b)| b).to_owned();
+            if !arm_body.trim().ends_with(',') {
+                while k < lines.len() {
+                    let lr = lines[k];
+                    let li = lr.len() - lr.trim_start().len();
+                    let lt = lr.trim();
+                    if li == start_ind
+                        && (is_flag_pattern_line(lt)
+                            || lt.starts_with("other")
+                            || lt.starts_with("_ =>")
+                            || lt.starts_with("arg "))
+                    {
+                        break;
+                    }
+                    if li < start_ind && lt.starts_with('}') {
+                        break;
+                    }
+                    arm_body.push('\n');
+                    arm_body.push_str(lr);
+                    k += 1;
+                }
+            }
+            if head_part.contains("flag @") && arm_body.contains("match flag {") {
+                in_value_dispatch = true;
+                value_dispatch_indent = start_ind;
+                k = body_start;
+                continue;
+            }
+            let primary = if flags.iter().any(|f| f == "--signed-order-hex") {
+                "--signed-order-hex".to_owned()
+            } else {
+                flags[0].clone()
+            };
+            if is_network_or_help_flag(&primary) {
+                continue;
+            }
+            let takes_val = in_value_dispatch
+                || header.contains("args.len()")
+                || header.contains("rest.len()")
+                || arm_body.contains("req_val(")
+                || arm_body.contains("i += 2")
+                || arm_body.contains(".get(i + 1)");
+            if !out.iter().any(|(f, _)| f == &primary) {
+                out.push((primary, takes_val));
+            }
+        } else {
+            k += 1;
+        }
+    }
+    out
+}
+
+fn early_flag_hint(flag: &str) -> &'static str {
+    match flag {
+        "--bind" => "ip:port",
+        "--lnd-rest" => "host:port",
+        "--report" => "file|url",
+        "--liabilities" | "--entries-out" | "--travel-rule" | "--pin-file"
+        | "--clean-set" | "--payment" | "--macaroon-file" | "--shutdown-file"
+        | "--orders-file" | "--binary" => "file",
+        f if f.ends_with("-file") => "file",
+        "--balance" | "--max-per-swap-xcr" | "--max-total-inventory-xcr" => "XCR",
+        "--account" => "address",
+        "--link" | "--entry" | "--receipt" | "--pin" | "--salt" => "code",
+        "--expires-in" => "duration",
+        "--host" => "host",
+        "--customer-id" => "id",
+        "--op" => "opcode:hex",
+        "--signer-wallets" => "file,…",
+        "--verifier-suite" | "--proof-suite" => "suite",
+        "--withdrawal" => "addr:asset:XCR",
+        "--archive-root" | "--pool-key" | "--commit-id" | "--auction-id"
+        | "--clean-root" | "--source-root" | "--expected-prev-block"
+        | "--agent-pubkey" | "--previous-pubkey" | "--extension-id"
+        | "--prev-state-root" | "--new-state-root" | "--da-blob-root"
+        | "--object-id" | "--authority" | "--mandate-id" => "hex",
+        f if f.ends_with("-hex") => "hex",
+        "--pad" | "--rounds" | "--sats-per-xcr" | "--min-spread-bps"
+        | "--htlc-timelock-secs" | "--max-requests" | "--undo-secs"
+        | "--period-secs" | "--expires-unix" | "--fee-bits" | "--bond-bits"
+        | "--amp" | "--amount-in" | "--wave" | "--nonce" | "--expiry-epoch"
+        | "--max-epoch-bits" | "--max-tx-bits" | "--until-epoch" | "--max-hops"
+        | "--hop-count" | "--generation" | "--effective-epoch" | "--dest-shard"
+        | "--batch-nonce" | "--da-shred-count" | "--matrix-k" => "number",
+        _ => "text",
+    }
+}
+
+fn push_early_cmd(
+    name: String,
+    flags: &[(String, bool)],
+    needs_node: bool,
+    needs_wallet: bool,
+    uses_password_stdin: bool,
+    opts: &[CliOpt],
+    seen_cmds: &mut BTreeSet<String>,
+    cmds: &mut Vec<CliCmd>,
+) {
+    if !seen_cmds.insert(name.clone()) {
+        return;
+    }
+    let mut vars = BTreeSet::new();
+    let mut text = String::new();
+    let mut extra_flags: Vec<(String, String)> = Vec::new();
+    vars.insert("use_testnet".into());
+    if needs_node {
+        vars.insert("node_addr".into());
+    }
+    if needs_wallet {
+        vars.insert("wallet_path".into());
+    }
+    if uses_password_stdin {
+        vars.insert("password_stdin".into());
+    }
+    for (flag, takes_val) in flags {
+        if is_network_or_help_flag(flag) {
+            continue;
+        }
+        if let Some(opt) = opts.iter().find(|o| o.flags.iter().any(|f| f == flag)) {
+            if opt.var == "node_addr" && !needs_node {
+                continue;
+            }
+            if opt.var == "wallet_path" && !needs_wallet {
+                continue;
+            }
+            vars.insert(opt.var.clone());
+            text.push_str(flag);
+            text.push(' ');
+        } else if !extra_flags.iter().any(|(f, _)| f == flag) {
+            let hint = if *takes_val { early_flag_hint(flag).to_owned() } else { String::new() };
+            extra_flags.push((flag.clone(), hint));
+        }
+    }
+    cmds.push(CliCmd { name, vars, text, extra_flags });
+}
+
+fn collapse_dot_whitespace(src: &str) -> String {
+    let mut out = String::with_capacity(src.len());
+    let mut chars = src.char_indices().peekable();
+    while let Some((idx, ch)) = chars.next() {
+        if ch.is_ascii_whitespace() {
+            let mut look = chars.clone();
+            let mut next_non_ws = None;
+            while let Some((nidx, nch)) = look.next() {
+                if !nch.is_ascii_whitespace() {
+                    next_non_ws = Some((nidx, nch));
+                    break;
+                }
+            }
+            if let Some((dot_idx, '.')) = next_non_ws {
+                while chars.peek().is_some_and(|&(p, _)| p < dot_idx) {
+                    chars.next();
+                }
+                continue;
+            }
+            let _ = idx;
+        }
+        out.push(ch);
+    }
+    out
+}
+
+/// Parses early-dispatched modules (`merchant_cli.rs`, `cash_link_cli.rs`, `innocence_cli.rs`)
+/// that declare `const COMMANDS`, parse options into `struct Opts`, and dispatch `match cmd` to
+/// per-command handler functions.
+fn parse_standalone_early_module(
+    path: &str,
+    opts: &[CliOpt],
+    seen_cmds: &mut BTreeSet<String>,
+    cmds: &mut Vec<CliCmd>,
+) {
+    let src = read(path);
+    let expected = parse_const_str_array(&src, "COMMANDS");
+    let parse_body = fn_body(&src, "fn parse(").unwrap_or_else(|| die(&format!("{path}: no fn parse")));
+    let val_split = parse_body.find("let v = args").unwrap_or(parse_body.len());
+
+    // Map each flag in `Opts::parse` to `(flag, takes_val, field_name)`.
+    let mut flag_fields: Vec<(String, bool, String)> = Vec::new();
+    let lines: Vec<&str> = parse_body.lines().collect();
+    let mut offset = 0usize;
+    let mut k = 0usize;
+    while k < lines.len() {
+        let line = lines[k];
+        let line_off = offset;
+        offset += line.len() + 1;
+        let t = line.trim();
+        if is_flag_pattern_line(t) {
+            let start_ind = line.len() - line.trim_start().len();
+            let head = t.split("=>").next().unwrap_or("");
+            let flags = quoted_with_prefix(head, "--");
+            let mut arm = t.split_once("=>").map_or("", |(_, b)| b).to_owned();
+            if !arm.trim().ends_with(',') {
+                let mut j = k + 1;
+                while j < lines.len() {
+                    let lr = lines[j];
+                    let li = lr.len() - lr.trim_start().len();
+                    let lt = lr.trim();
+                    if li == start_ind && (is_flag_pattern_line(lt) || lt.starts_with("other") || lt.starts_with("_ =>")) {
+                        break;
+                    }
+                    if li < start_ind && lt.starts_with('}') {
+                        break;
+                    }
+                    arm.push('\n');
+                    arm.push_str(lr);
+                    j += 1;
+                }
+            }
+            let takes_val = line_off >= val_split;
+            let compact_arm = collapse_dot_whitespace(&arm);
+            for f in flags {
+                if is_network_or_help_flag(&f) || matches!(f.as_str(), "--node" | "--wallet" | "--password-stdin") {
+                    continue;
+                }
+                let field = if f == "--pin-file" {
+                    "pin".to_owned()
+                } else if let Some(p) = compact_arm.find("o.") {
+                    compact_arm[p + 2..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect()
+                } else {
+                    String::new()
+                };
+                if !field.is_empty() && !flag_fields.iter().any(|(x, _, _)| x == &f) {
+                    flag_fields.push((f, takes_val, field));
+                }
+            }
+        }
+        k += 1;
+    }
+
+    let main_body = fn_body(&src, "pub fn main_command(")
+        .unwrap_or_else(|| die(&format!("{path}: no pub fn main_command")));
+    let m_at = main_body.find("match cmd {").unwrap_or_else(|| die(&format!("{path}: no match cmd")));
+    let m_open = m_at + main_body[m_at..].find('{').unwrap();
+    let m_block = &main_body[m_open..=block_end(main_body, m_open)];
+    let arms = match_arms(m_block, arm_indent(m_block, "\"", 8), "\"");
+
+    let mut found = BTreeSet::new();
+    for (head, arm) in arms {
+        let names = quoted_with_prefix(&head, "");
+        let rhs = arm.split_once("=>").map_or("", |(_, r)| r).trim();
+        let fname: String = rhs.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+        let body = fn_body(&src, &format!("fn {fname}("))
+            .unwrap_or_else(|| die(&format!("{path}: no fn {fname}")));
+        let compact_body = collapse_dot_whitespace(body);
+        let needs_node = compact_body.contains("resolved_node(")
+            || compact_body.contains("o.node(")
+            || compact_body.contains("views(");
+        let needs_wallet = compact_body.contains("o.unlock(")
+            || compact_body.contains("o.wallet(")
+            || compact_body.contains("wallet_files");
+        let mut cmd_flags: Vec<(String, bool)> = Vec::new();
+        for (f, takes_val, field) in &flag_fields {
+            let used = compact_body.contains(&format!("o.{field}"))
+                || (field == "clean_sets" && compact_body.contains("o.clean_set("));
+            if used {
+                cmd_flags.push((f.clone(), *takes_val));
+            }
+        }
+        for name in names {
+            found.insert(name.clone());
+            push_early_cmd(name, &cmd_flags, needs_node, needs_wallet, needs_wallet, opts, seen_cmds, cmds);
+        }
+    }
+    for exp in expected {
+        if !found.contains(&exp) {
+            die(&format!("{path}: COMMANDS entry `{exp}` missing from match cmd"));
+        }
+    }
+}
+
+fn parse_early_cli_commands(
+    main_pre: &str,
+    opts: &[CliOpt],
+    seen_cmds: &mut BTreeSet<String>,
+    cmds: &mut Vec<CliCmd>,
+) {
+    // 1–3. Standalone early modules: `merchant_cli`, `cash_link_cli`, `innocence_cli`.
+    for path in [
+        "crates/xcr-cli/src/merchant_cli.rs",
+        "crates/xcr-cli/src/cash_link_cli.rs",
+        "crates/xcr-cli/src/innocence_cli.rs",
+    ] {
+        parse_standalone_early_module(path, opts, seen_cmds, cmds);
+    }
+
+    // 4a. Watch-only audit commands (`commands/wallet.rs::WATCH_COMMANDS`).
+    {
+        let src = read("crates/xcr-cli/src/commands/wallet.rs");
+        let expected = parse_const_str_array(&src, "WATCH_COMMANDS");
+        let run_body = fn_body(&src, "fn run_watch_cli(")
+            .unwrap_or_else(|| die("commands/wallet.rs: no fn run_watch_cli"));
+        let m_at = run_body.find("match cmd {").unwrap_or_else(|| die("commands/wallet.rs: no match cmd"));
+        let m_open = m_at + run_body[m_at..].find('{').unwrap();
+        let m_block = &run_body[m_open..=block_end(run_body, m_open)];
+        let arms = match_arms(m_block, arm_indent(m_block, "\"", 8), "\"");
+        let mut found = BTreeSet::new();
+        for (head, arm) in arms {
+            for name in quoted_with_prefix(&head, "") {
+                found.insert(name.clone());
+                let needs_node = has_ident(&arm, "call_with_peer_failover");
+                let needs_wallet = has_ident(&arm, "wallet_path");
+                let uses_stdin = arm.contains("&input") || arm.contains("input.wallet(");
+                let mut f: Vec<(String, bool)> = Vec::new();
+                if has_ident(&arm, "node_list") {
+                    f.push(("--nodes".into(), true));
+                }
+                if has_ident(&arm, "handle_hint") {
+                    f.push(("--handle".into(), true));
+                }
+                if has_ident(&arm, "out_path") {
+                    f.push(("--out".into(), true));
+                }
+                if has_ident(&arm, "viewing_uri") {
+                    f.push(("--viewing-key".into(), true));
+                }
+                if has_ident(&arm, "rotated_account") {
+                    f.push(("--account".into(), true));
+                }
+                if has_ident(&arm, "certified") {
+                    f.push(("--certified".into(), false));
+                    f.push(("--checkpoint-file".into(), true));
+                    f.push(("--committee-root".into(), true));
+                    f.push(("--state-root".into(), true));
+                    f.push(("--from-epoch".into(), true));
+                    f.push(("--min-quorum".into(), true));
+                }
+                push_early_cmd(name, &f, needs_node, needs_wallet, uses_stdin, opts, seen_cmds, cmds);
+            }
+        }
+        for exp in expected {
+            if !found.contains(&exp) {
+                die(&format!("commands/wallet.rs: WATCH_COMMANDS entry `{exp}` missing"));
+            }
+        }
+    }
+
+    // 4b. Automated non-custodial swap-maker (`commands/bolt11_swaps.rs`).
+    {
+        let src = read("crates/xcr-cli/src/commands/bolt11_swaps.rs");
+        let main_body = fn_body(&src, "fn main_command(")
+            .unwrap_or_else(|| die("commands/bolt11_swaps.rs: no fn main_command"));
+        let names = quoted_with_prefix(main_body.lines().find(|l| l.contains("!=")).unwrap_or(""), "");
+        let parse_body = fn_body(&src, "pub(crate) fn parse(")
+            .unwrap_or_else(|| die("commands/bolt11_swaps.rs: no SwapMakerCliArgs::parse"));
+        let flags = parse_flag_arms(parse_body);
+        for name in names {
+            push_early_cmd(name, &flags, true, true, true, opts, seen_cmds, cmds);
+        }
+    }
+
+    // 4c. Bounded on-chain recurring mandates (`commands/subscriptions.rs::MANDATE_COMMANDS`).
+    {
+        let src = read("crates/xcr-cli/src/commands/subscriptions.rs");
+        let expected = parse_const_str_array(&src, "MANDATE_COMMANDS");
+        let parse_body = fn_body(&src, "pub(crate) fn parse(")
+            .unwrap_or_else(|| die("commands/subscriptions.rs: no MandateCliCommand::parse"));
+        let m_at = parse_body
+            .find("let action = match cmd {")
+            .unwrap_or_else(|| die("commands/subscriptions.rs: no action match"));
+        let m_open = m_at + parse_body[m_at..].find('{').unwrap();
+        let m_block = &parse_body[m_open..=block_end(parse_body, m_open)];
+        let arms = match_arms(m_block, arm_indent(m_block, "\"", 12), "\"");
+        let mut found = BTreeSet::new();
+        for (head, arm) in arms {
+            for name in quoted_with_prefix(&head, "") {
+                found.insert(name.clone());
+                let mut f = vec![("--nodes".to_owned(), true)];
+                if arm.contains("flag_payee") {
+                    f.push(("--to".into(), true));
+                }
+                if arm.contains("flag_amount") {
+                    f.push(("--amount".into(), true));
+                }
+                if arm.contains("flag_period_secs") {
+                    f.push(("--period-secs".into(), true));
+                }
+                if arm.contains("flag_expires_unix") {
+                    f.push(("--expires-unix".into(), true));
+                }
+                if arm.contains("undo_secs_opt") {
+                    f.push(("--undo-secs".into(), true));
+                }
+                if arm.contains("flag_mandate_id") {
+                    f.push(("--mandate-id".into(), true));
+                }
+                if arm.contains("flag_address") {
+                    f.push(("--address".into(), true));
+                    f.push(("--handle".into(), true));
+                }
+                push_early_cmd(name, &f, true, true, true, opts, seen_cmds, cmds);
+            }
+        }
+        for exp in expected {
+            if !found.contains(&exp) {
+                die(&format!("commands/subscriptions.rs: MANDATE_COMMANDS entry `{exp}` missing"));
+            }
+        }
+    }
+
+    // 4d. Vault guardian commands (`commands/guardian.rs`).
+    {
+        let src = read("crates/xcr-cli/src/commands/guardian.rs");
+        let parse_body = fn_body(&src, "pub(crate) fn parse(")
+            .unwrap_or_else(|| die("commands/guardian.rs: no GuardianCliArgs::parse"));
+        let all_flags = parse_flag_arms(parse_body);
+        let m_at = parse_body.find("match first {").unwrap_or_else(|| die("commands/guardian.rs: no match first"));
+        let m_open = m_at + parse_body[m_at..].find('{').unwrap();
+        let m_block = &parse_body[m_open..=block_end(parse_body, m_open)];
+        let arms = match_arms(m_block, arm_indent(m_block, "\"", 12), "\"");
+        for (head, _) in arms {
+            for name in quoted_with_prefix(&head, "") {
+                let flags: Vec<(String, bool)> = all_flags
+                    .iter()
+                    .filter(|(fl, _)| match name.as_str() {
+                        "guardian" => true,
+                        "guardian-status" => !matches!(fl.as_str(), "--stateless" | "--legacy-wots" | "--scheme" | "--memo"),
+                        "guardian-register" => fl != "--memo",
+                        "guardian-rotate" => !matches!(fl.as_str(), "--stateless" | "--legacy-wots" | "--memo"),
+                        "guardian-authorize" => !matches!(fl.as_str(), "--legacy-wots" | "--scheme"),
+                        _ => true,
+                    })
+                    .cloned()
+                    .collect();
+                push_early_cmd(name, &flags, true, true, true, opts, seen_cmds, cmds);
+            }
+        }
+    }
+
+    // 4e. Stage-2 protocol, archival revival & 4D fee-market commands (`commands/stage2.rs`).
+    {
+        let src = read("crates/xcr-cli/src/commands/stage2.rs");
+        let expected = parse_const_str_array(&src, "STAGE2_COMMANDS");
+        let parse_dispatch = fn_body(&src, "pub(crate) fn parse(")
+            .unwrap_or_else(|| die("commands/stage2.rs: no Stage2CliArgs::parse"));
+        let exec_body = fn_body(&src, "fn execute_stage2_cli(")
+            .unwrap_or_else(|| die("commands/stage2.rs: no execute_stage2_cli"));
+        let exec_m_at = exec_body
+            .find("match parsed.action {")
+            .unwrap_or_else(|| die("commands/stage2.rs: no action dispatch"));
+        let exec_open = exec_m_at + exec_body[exec_m_at..].find('{').unwrap();
+        let exec_block = &exec_body[exec_open..=block_end(exec_body, exec_open)];
+        let exec_arms = match_arms(exec_block, arm_indent(exec_block, "Stage2Action::", 8), "Stage2Action::");
+
+        let m_at = parse_dispatch.find("match cmd {").unwrap_or_else(|| die("commands/stage2.rs: no match cmd"));
+        let m_open = m_at + parse_dispatch[m_at..].find('{').unwrap();
+        let m_block = &parse_dispatch[m_open..=block_end(parse_dispatch, m_open)];
+        let arms = match_arms(m_block, arm_indent(m_block, "\"", 12), "\"");
+        let mut found = BTreeSet::new();
+        for (head, arm) in arms {
+            let names = quoted_with_prefix(&head, "");
+            let rhs = arm.split_once("=>").map_or("", |(_, r)| r).trim();
+            let fname: String = rhs.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+            let pbody = fn_body(&src, &format!("fn {fname}("))
+                .unwrap_or_else(|| die(&format!("commands/stage2.rs: no fn {fname}")));
+            let mut flags = parse_flag_arms(pbody);
+            // Collect all `Stage2Action::Variant` names built by this parser to determine wallet/RPC use.
+            let mut variants = BTreeSet::new();
+            let mut s = 0;
+            while let Some(p) = pbody[s..].find("Stage2Action::") {
+                let start = s + p + "Stage2Action::".len();
+                let v: String = pbody[start..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+                if !v.is_empty() && v != "Help" {
+                    variants.insert(v);
+                }
+                s = start;
+            }
+            let mut needs_node = false;
+            let mut needs_wallet = false;
+            let mut uses_stdin = false;
+            for v in &variants {
+                let prefix = format!("Stage2Action::{v}");
+                for (eh, eb) in &exec_arms {
+                    if eh.trim().starts_with(&prefix) {
+                        if eb.contains("call_rpc") || eb.contains("call_with_peer_failover") {
+                            needs_node = true;
+                        }
+                        if eb.contains("open_wallet(") {
+                            needs_wallet = true;
+                        }
+                        if eb.contains("open_wallet(") || eb.contains("&input") {
+                            uses_stdin = true;
+                        }
+                    }
+                }
+            }
+            if needs_node {
+                flags.push(("--nodes".into(), true));
+            }
+            for name in names {
+                found.insert(name.clone());
+                push_early_cmd(name, &flags, needs_node, needs_wallet, uses_stdin, opts, seen_cmds, cmds);
+            }
+        }
+        for exp in expected {
+            if !found.contains(&exp) {
+                die(&format!("commands/stage2.rs: STAGE2_COMMANDS entry `{exp}` missing"));
+            }
+        }
+    }
+
+    // 5. Offline release manifest verifiers (`release-verify`, `node-release-verify`).
+    {
+        let call_at = main_pre
+            .find("run_release_verify_cli(")
+            .unwrap_or_else(|| die("xcr-cli: no run_release_verify_cli dispatch"));
+        let m_at = main_pre[..call_at]
+            .rfind("matches!(cmd,")
+            .unwrap_or_else(|| die("xcr-cli: no matches!(cmd, ...) for release verify"));
+        let m_end = m_at + main_pre[m_at..].find(')').unwrap_or_else(|| die("xcr-cli: unterminated release verify matches!"));
+        let names = quoted_with_prefix(&main_pre[m_at..m_end], "");
+        let rel_src = read("crates/xcr-cli/src/commands/release.rs");
+        let rel_body = fn_body(&rel_src, "fn run_release_verify_cli(")
+            .unwrap_or_else(|| die("commands/release.rs: no fn run_release_verify_cli"));
+        let flags = parse_flag_arms(rel_body);
+        for name in names {
+            push_early_cmd(name, &flags, false, false, false, opts, seen_cmds, cmds);
+        }
+    }
 }
 
 fn value_hint(flag: &str, var: &str) -> &'static str {
@@ -1549,6 +2200,11 @@ fn cli_flags_for(cli: &Cli, cmd: &CliCmd) -> Vec<(String, String)> {
             }
         }
     }
+    for (f, v) in &cmd.extra_flags {
+        if !out.iter().any(|(x, _)| x == f) {
+            out.push((f.clone(), v.clone()));
+        }
+    }
     out
 }
 
@@ -1571,7 +2227,7 @@ fn gen_cli(cli: &Cli, search: &mut Vec<SearchEntry>) -> (String, String) {
     }
 
     let mut html = String::new();
-    let _ = writeln!(html, "<p class=\"ref-count\">{} commands, {} options. Generated from <code>crates/xcr-cli/src/main.rs</code>.</p>", cli.cmds.len(), cli.opts.iter().map(|o| o.flags.len()).sum::<usize>());
+    let _ = writeln!(html, "<p class=\"ref-count\">{} commands, {} shared options. Generated from <code>crates/xcr-cli/src/main.rs</code> and its subcommand modules.</p>", cli.cmds.len(), cli.opts.iter().map(|o| o.flags.len()).sum::<usize>());
     for (gid, gtitle, gdesc) in CLI_GROUPS {
         let _ = writeln!(html, "<h2 id=\"{gid}\">{}</h2>\n<p>{}</p>", esc(gtitle), esc(gdesc));
         search.push(SearchEntry::new(gtitle, &format!("cli/#{gid}"), "CLI reference", gdesc));
@@ -1616,8 +2272,8 @@ fn gen_cli(cli: &Cli, search: &mut Vec<SearchEntry>) -> (String, String) {
         let users = cli.cmds.iter().filter(|c| c.vars.contains(&o.var)).count();
         let takes = if o.takes_value { value_hint(&o.flags[0], &o.var) } else { "nothing (a switch)" };
         let default = match o.var.as_str() {
-            "use_testnet" => "mainnet; <code>--testnet</code> or <code>--devnet</code> picks another network, and its keys. On a public network, nodes come from the wallet's own list, saved beside it (the built-in nodes only introduce it)".to_owned(),
-            "node_list" => "the <code>--node</code> address, or the practice network's seed nodes with <code>--testnet</code>".to_owned(),
+            "use_testnet" => "mainnet; <code>--testnet</code>, <code>--devnet</code> or <code>--network</code> picks another network and its keys. On a public network, peers come from zero-seed autonomous discovery (LAN broadcast, BitTorrent Mainline DHT and the persisted <code>peers.txt</code> saved beside the wallet), with optional <code>--nodes</code> or <code>XCR_SEED_PEERS</code> overrides".to_owned(),
+            "node_list" => "the <code>--node</code> address, or on a public network peers discovered autonomously via LAN broadcast, BitTorrent Mainline DHT and persisted <code>peers.txt</code> (optionally overridden with <code>--nodes</code> or <code>XCR_SEED_PEERS</code>)".to_owned(),
             "amount_override" => "the value of <code>--chips</code>".to_owned(),
             "dex_sell" => if o.flags[0] == "--sell" { "on".to_owned() } else { "off".to_owned() },
             v => cli.defaults.get(v).map(|d| format!("<code>{}</code>", esc(d))).unwrap_or_else(|| "none".into()),
@@ -1756,7 +2412,7 @@ fn gen_http(search: &mut Vec<SearchEntry>) -> String {
     let open = at + src[at..].find('{').unwrap();
     let block = &src[open..=block_end(&src, open)];
     let arms = match_arms(block, arm_indent(block, "(\"", 12), "(\"");
-    let mut routes: Vec<(String, String, Vec<String>)> = Vec::new();
+    let mut routes: Vec<(String, String, Vec<String>, Vec<String>)> = Vec::new();
     for (head, body) in &arms {
         let q = quoted_with_prefix(head, "");
         if q.len() < 2 {
@@ -1792,7 +2448,13 @@ fn gen_http(search: &mut Vec<SearchEntry>) -> String {
                 }
             }
         }
-        routes.push((q[0].clone(), q[1].clone(), params));
+        let mut extra_methods = Vec::new();
+        for pair in q[2..].chunks_exact(2) {
+            if pair[1] == q[1] && !extra_methods.contains(&pair[0]) {
+                extra_methods.push(pair[0].clone());
+            }
+        }
+        routes.push((q[0].clone(), q[1].clone(), params, extra_methods));
     }
     for (m, p, _, _) in HTTP_PARAM_HINTS {
         if !routes.iter().any(|r| r.0 == *m && r.1 == *p) {
@@ -1804,13 +2466,68 @@ fn gen_http(search: &mut Vec<SearchEntry>) -> String {
             die(&format!("HTTP_DOCS: {m} {p} is no longer served by the gateway"));
         }
     }
+
+    // Verify dynamic pre-match routes dispatched before `match (method, path)` in `headless_gateway.rs`:
+    // 1. Keyless store-and-forward transaction relay (`/api/relay` & `/api/relay-status` in `xcr-tx-broadcaster`).
+    if !src.contains("path.starts_with(\"/api/relay\")") {
+        die(&format!("{route_file}: pre-match `/api/relay` dispatch no longer present"));
+    }
+    let relay_src = read("crates/xcr-tx-broadcaster/src/tx_broadcaster.rs");
+    for (rm, rp) in [("POST", "/api/relay"), ("GET", "/api/relay-status")] {
+        if !relay_src.contains(&format!("(\"{rm}\", \"{rp}\")")) {
+            die(&format!("tx_broadcaster.rs: `{rm} {rp}` is no longer served"));
+        }
+    }
+    // 2. Paid HTTP-402 reverse proxy (`--proxy-upstream`, `--proxy-prefix`, default `/proxy/*` in `xcr-http402`).
+    if !src.contains("is_paid_proxy_route") || !src.contains("handle_paid_proxy_request") {
+        die(&format!("{route_file}: pre-match paid reverse-proxy dispatch no longer present"));
+    }
+    let proxy_src = read("crates/xcr-http402/src/reverse_proxy.rs");
+    for hdr in ["X-Credits-Stream-Voucher", "X-Credits-Paid-Bits", "X-Credits-Payment-Id", "X-Credits-Payment-Mode"] {
+        if !proxy_src.contains(&format!("\"{hdr}\"")) {
+            die(&format!("reverse_proxy.rs: header `{hdr}` no longer defined"));
+        }
+    }
+
     let mut html = String::new();
     html.push_str("<div class=\"table-scroll\"><table>\n<thead><tr><th scope=\"col\">Endpoint</th><th scope=\"col\">Query</th><th scope=\"col\">What it's for</th></tr></thead>\n<tbody>\n");
     for (m, p, desc) in HTTP_DOCS {
         let r = routes.iter().find(|r| r.0 == *m && r.1 == *p).unwrap();
         let q: Vec<String> = r.2.iter().map(|x| format!("<code>{x}</code>")).collect();
         let id = format!("http-{}", slug(&format!("{m} {p}")));
-        let _ = writeln!(html, "<tr id=\"{id}\"><td><code>{m}&nbsp;{p}</code></td><td>{}</td><td>{desc}</td></tr>", if q.is_empty() { "–".into() } else { q.join(" ") });
+        let mut endpoint_cell = format!("<code>{m}&nbsp;{p}</code>");
+        for em in &r.3 {
+            let _ = write!(endpoint_cell, "<br><code>{em}&nbsp;{p}</code>");
+        }
+        let _ = writeln!(html, "<tr id=\"{id}\"><td>{endpoint_cell}</td><td>{}</td><td>{desc}</td></tr>", if q.is_empty() { "–".into() } else { q.join(" ") });
+        search.push(SearchEntry::new(&format!("{m} {p}"), &format!("rpc/#{id}"), "Gateway endpoint", &strip_tags(desc)));
+    }
+    // Dynamic pre-match routes: keyless transaction relay and paid HTTP-402 reverse proxy.
+    let pre_match_rows: &[(&str, &str, &str, &str, &str)] = &[
+        (
+            "http-post-api-relay",
+            "POST",
+            "/api/relay",
+            "–",
+            "Keyless store-and-forward transaction broadcaster (also served standalone via <code>xcr-gateway --relay</code>). Accepts up to 16 whitespace-separated signed <code>xcrrelay1_…</code> or <code>xcroffline1_…</code> codes or multipart QR/SMS parts (raw body or URL-encoded <code>Body=</code> form field, up to 256 KiB), verifies every signature locally before forwarding to the node, and queues retries on transient node errors.",
+        ),
+        (
+            "http-get-api-relay-status",
+            "GET",
+            "/api/relay-status",
+            "<code>id</code>",
+            "Checks whether a 64-hex relayed transaction or offline payment ID is settled, held (conflicting offline allowance spend), or still queued for retry: <code>{\"id\",\"settled\",\"held\",\"queued\"}</code>.",
+        ),
+        (
+            "http-any-proxy",
+            "ANY",
+            "/proxy/*",
+            "forwarded",
+            "Dynamic paid <code>HTTP 402</code> reverse proxy on the public <code>--http</code> listener when started with <code>--proxy-upstream http://HOST:PORT[/BASE]</code> (mount prefix configurable via <code>--proxy-prefix</code>, default <code>/proxy</code>; pricing via <code>--price-bits</code> and repeatable <code>--proxy-route /PATH=BITS</code>). Unpaid calls receive <code>402 Payment Required</code> (<code>WWW-Authenticate: XCR-402 …</code>). Clients pay per request with <code>Authorization: XCR-402 …</code> / <code>X-XCR-Payment</code> or over a payment channel with <code>X-Credits-Stream-Voucher: xcrchan1_…</code>. Incoming <code>Authorization</code> and <code>X-Credits-*</code> headers are stripped before forwarding and replaced with trusted <code>X-Credits-Paid-Bits</code>, <code>X-Credits-Payment-Id</code> and <code>X-Credits-Payment-Mode</code> (<code>fast-transfer</code> or <code>payment-channel</code>) headers.",
+        ),
+    ];
+    for (id, m, p, query_cell, desc) in pre_match_rows {
+        let _ = writeln!(html, "<tr id=\"{id}\"><td><code>{m}&nbsp;{p}</code></td><td>{query_cell}</td><td>{desc}</td></tr>");
         search.push(SearchEntry::new(&format!("{m} {p}"), &format!("rpc/#{id}"), "Gateway endpoint", &strip_tags(desc)));
     }
     html.push_str("</tbody>\n</table></div>\n");
@@ -1819,6 +2536,10 @@ fn gen_http(search: &mut Vec<SearchEntry>) -> String {
         .filter(|r| !HTTP_DOCS.iter().any(|d| d.0 == r.0 && d.1 == r.1) && r.0 != "OPTIONS")
         .map(|r| format!("<code>{}&nbsp;{}</code>", r.0, r.1))
         .collect();
+    let _ = writeln!(
+        html,
+        "<p>Paid reverse-proxy routes mounted under <code>--proxy-prefix</code> (default <code>/proxy/*</code>) and relay routes (<code>/api/relay</code>, <code>/api/relay-status</code>) are dispatched ahead of the static route table; reserved gateway paths (<code>/rpc</code>, <code>/mcp</code>, <code>/api/*</code>, <code>/embed/*</code>, <code>/.well-known/*</code>) are never hijacked by the proxy.</p>"
+    );
     let _ = writeln!(
         html,
         "<p>Headless <code>xcr-gateway</code> also serves these internal and operator endpoints (not a stable integration API; they may change): {}. Loopback browser wallet UI routes (<code>GET /</code>, <code>/micropass</code>) live in <code>xcr-web-wallet</code>.</p>",

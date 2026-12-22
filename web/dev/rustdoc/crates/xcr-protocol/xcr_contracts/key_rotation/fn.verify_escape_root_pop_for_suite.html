@@ -2,7 +2,7 @@
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
     account: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>,
     escape_root: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
-    expected_suite: <a class="enum" href="../../xcr_crypto/fors/enum.ForsHashSuite.html" title="enum xcr_crypto::fors::ForsHashSuite">ForsHashSuite</a>,
+    expected_suite: ForsHashSuite,
     pop_sig_bytes: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Like <a href="fn.verify_escape_root_pop.html" title="fn xcr_contracts::key_rotation::verify_escape_root_pop"><code>verify_escape_root_pop</code></a>, additionally requiring that the FORS signature’s wire suite
 matches <code>expected_suite</code> (so a SHA-256 V1 PoP cannot satisfy a <code>ForsShake256Root</code> member or

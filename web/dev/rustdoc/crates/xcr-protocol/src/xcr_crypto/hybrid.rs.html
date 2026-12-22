@@ -703,11 +703,22 @@
 <a href=#703 id=703 data-nosnippet>703</a>                <span class="prelude-val">Err</span>(SpendSignatureError::Invalid)
 <a href=#704 id=704 data-nosnippet>704</a>            }
 <a href=#705 id=705 data-nosnippet>705</a>        }
-<a href=#706 id=706 data-nosnippet>706</a>        <span class="prelude-val">None </span>=&gt; <span class="kw">match </span>signature.hybrid_key_bundle() {
-<a href=#707 id=707 data-nosnippet>707</a>            <span class="prelude-val">None </span>=&gt; <span class="prelude-val">Err</span>(SpendSignatureError::KeyBundleRequired),
-<a href=#708 id=708 data-nosnippet>708</a>            <span class="prelude-val">Some</span>(embedded) <span class="kw">if </span>public_key.verify(message, signature) =&gt; <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(embedded)),
-<a href=#709 id=709 data-nosnippet>709</a>            <span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; <span class="prelude-val">Err</span>(SpendSignatureError::Invalid),
-<a href=#710 id=710 data-nosnippet>710</a>        },
-<a href=#711 id=711 data-nosnippet>711</a>    }
-<a href=#712 id=712 data-nosnippet>712</a>}
+<a href=#706 id=706 data-nosnippet>706</a>        <span class="prelude-val">None </span>=&gt; <span class="kw">match </span>signature {
+<a href=#707 id=707 data-nosnippet>707</a>            <span class="kw">crate</span>::Signature::Hybrid {
+<a href=#708 id=708 data-nosnippet>708</a>                key_bundle: <span class="prelude-val">None</span>, ..
+<a href=#709 id=709 data-nosnippet>709</a>            } =&gt; <span class="prelude-val">Err</span>(SpendSignatureError::KeyBundleRequired),
+<a href=#710 id=710 data-nosnippet>710</a>            <span class="kw">crate</span>::Signature::Hybrid {
+<a href=#711 id=711 data-nosnippet>711</a>                key_bundle: <span class="prelude-val">Some</span>(embedded),
+<a href=#712 id=712 data-nosnippet>712</a>                ..
+<a href=#713 id=713 data-nosnippet>713</a>            } =&gt; {
+<a href=#714 id=714 data-nosnippet>714</a>                <span class="kw">if </span>public_key.verify(message, signature) {
+<a href=#715 id=715 data-nosnippet>715</a>                    <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(embedded))
+<a href=#716 id=716 data-nosnippet>716</a>                } <span class="kw">else </span>{
+<a href=#717 id=717 data-nosnippet>717</a>                    <span class="prelude-val">Err</span>(SpendSignatureError::Invalid)
+<a href=#718 id=718 data-nosnippet>718</a>                }
+<a href=#719 id=719 data-nosnippet>719</a>            }
+<a href=#720 id=720 data-nosnippet>720</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(SpendSignatureError::Invalid),
+<a href=#721 id=721 data-nosnippet>721</a>        },
+<a href=#722 id=722 data-nosnippet>722</a>    }
+<a href=#723 id=723 data-nosnippet>723</a>}
 </code></pre></div></section></main></body></html>

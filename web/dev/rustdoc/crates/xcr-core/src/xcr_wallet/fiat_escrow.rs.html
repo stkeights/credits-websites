@@ -50,7 +50,7 @@
 <a href=#50 id=50 data-nosnippet>50</a>
 <a href=#51 id=51 data-nosnippet>51</a><span class="kw">use </span><span class="kw">crate</span>::atomic_swaps::{
 <a href=#52 id=52 data-nosnippet>52</a>    AtomicSwapSnapshot, HtlcView, OFFER_LIFETIME_SECS, Rpc, map_wire_htlcs,
-<a href=#53 id=53 data-nosnippet>53</a>    partition_raw_swap_offers,
+<a href=#53 id=53 data-nosnippet>53</a>    partition_raw_swap_offers_via_rpc,
 <a href=#54 id=54 data-nosnippet>54</a>};
 <a href=#55 id=55 data-nosnippet>55</a><span class="kw">use </span><span class="kw">crate</span>::cli_post_swap_offer_with_seed;
 <a href=#56 id=56 data-nosnippet>56</a><span class="kw">use </span><span class="kw">crate</span>::node_rpc::rpc_call;
@@ -765,7 +765,7 @@
 <a href=#765 id=765 data-nosnippet>765</a>    <span class="kw">pub fn </span>fetch(owner: Address, rpc: <span class="kw-2">&amp;mut </span>Rpc&lt;<span class="lifetime">'_</span>&gt;) -&gt; <span class="self">Self </span>{
 <a href=#766 id=766 data-nosnippet>766</a>        <span class="kw">let </span>offers = <span class="kw">match </span>rpc(<span class="kw-2">&amp;</span>NodeRpcRequest::GetSwapOffers) {
 <a href=#767 id=767 data-nosnippet>767</a>            <span class="prelude-val">Ok</span>(NodeRpcResponse::SwapOfferList { offers }) =&gt; {
-<a href=#768 id=768 data-nosnippet>768</a>                <span class="prelude-val">Some</span>(partition_raw_swap_offers(offers))
+<a href=#768 id=768 data-nosnippet>768</a>                <span class="prelude-val">Some</span>(partition_raw_swap_offers_via_rpc(offers, rpc))
 <a href=#769 id=769 data-nosnippet>769</a>            }
 <a href=#770 id=770 data-nosnippet>770</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
 <a href=#771 id=771 data-nosnippet>771</a>        };

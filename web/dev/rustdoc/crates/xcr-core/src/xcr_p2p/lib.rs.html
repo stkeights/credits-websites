@@ -138,93 +138,94 @@
 <a href=#138 id=138 data-nosnippet>138</a>    MANDATORY_BOOTSTRAP_SHARD, MAX_DHT_FRONTIER, MAX_DHT_FRONTIER_PER_SUBNET, MAX_DHT_SHARDS,
 <a href=#139 id=139 data-nosnippet>139</a>    MAX_PERSISTED_DHT_ROUTERS, MAX_TARGET_SHARD_ANNOUNCERS, MIN_ADAPTIVE_DHT_SHARDS,
 <a href=#140 id=140 data-nosnippet>140</a>    MIN_TARGET_SHARD_ANNOUNCERS, XCR_DHT_ROUTERS_ENV, active_dht_utc_days,
-<a href=#141 id=141 data-nosnippet>141</a>    adaptive_dht_shard_count, configured_mainline_dht_routers, dht_shard_count,
-<a href=#142 id=142 data-nosnippet>142</a>    dyadic_cold_bootstrap_query_plan, dyadic_dht_infohash, dyadic_shard_for_node,
-<a href=#143 id=143 data-nosnippet>143</a>    dyadic_tier_shard_count, encode_get_peers_bep32, encode_get_peers_response_dual,
-<a href=#144 id=144 data-nosnippet>144</a>    find_and_announce_dyadic_dht_peers, find_and_announce_dyadic_dht_peers_at,
-<a href=#145 id=145 data-nosnippet>145</a>    find_and_announce_mainline_dht_peers, find_and_announce_mainline_dht_peers_with_config,
-<a href=#146 id=146 data-nosnippet>146</a>    load_dht_routers, network_dht_infohash, network_dht_shard_infohash,
-<a href=#147 id=147 data-nosnippet>147</a>    network_dht_shard_infohash_for_count, parse_dht_router_list, save_dht_routers,
-<a href=#148 id=148 data-nosnippet>148</a>    select_adaptive_bootstrap_shard_plan, select_bootstrap_shard_plan,
+<a href=#141 id=141 data-nosnippet>141</a>    adaptive_dht_shard_count, configured_mainline_dht_routers, decode_dht_routers,
+<a href=#142 id=142 data-nosnippet>142</a>    decode_dht_routers_allow_loopback, dht_shard_count, dyadic_cold_bootstrap_query_plan,
+<a href=#143 id=143 data-nosnippet>143</a>    dyadic_dht_infohash, dyadic_shard_for_node, dyadic_tier_shard_count, encode_dht_routers,
+<a href=#144 id=144 data-nosnippet>144</a>    encode_get_peers_bep32, encode_get_peers_response_dual, find_and_announce_dyadic_dht_peers,
+<a href=#145 id=145 data-nosnippet>145</a>    find_and_announce_dyadic_dht_peers_at, find_and_announce_mainline_dht_peers,
+<a href=#146 id=146 data-nosnippet>146</a>    find_and_announce_mainline_dht_peers_with_config, load_dht_routers, network_dht_infohash,
+<a href=#147 id=147 data-nosnippet>147</a>    network_dht_shard_infohash, network_dht_shard_infohash_for_count, parse_dht_router_list,
+<a href=#148 id=148 data-nosnippet>148</a>    save_dht_routers, select_adaptive_bootstrap_shard_plan, select_bootstrap_shard_plan,
 <a href=#149 id=149 data-nosnippet>149</a>    select_dyadic_announce_targets, should_announce_dyadic_tier, should_announce_to_dht,
-<a href=#150 id=150 data-nosnippet>150</a>};
-<a href=#151 id=151 data-nosnippet>151</a><span class="kw">pub use </span>nat_detector::{
-<a href=#152 id=152 data-nosnippet>152</a>    MAX_NAT_OBSERVATIONS, NAT_OBSERVATION_WINDOW, NAT_QUORUM_MIN_PEERS, NatDetector, NatTopology,
-<a href=#153 id=153 data-nosnippet>153</a>};
-<a href=#154 id=154 data-nosnippet>154</a><span class="kw">pub use </span>p2p::{
-<a href=#155 id=155 data-nosnippet>155</a>    GOSSIP_SKETCH_KIND_CONTRACT_OPS, GOSSIP_SKETCH_KIND_SHARES, MAX_EPOCH_SEAL_SHARES,
-<a href=#156 id=156 data-nosnippet>156</a>    MAX_GOSSIP_SKETCH_IDS, MAX_HOLE_PUNCH_RELAY_PAYLOAD_BYTES, MAX_REQUESTED_POOL_SPENDS,
-<a href=#157 id=157 data-nosnippet>157</a>    MAX_SEAL_POOL_RELEASES, MAX_SEAL_POOL_SPENDS, MAX_SEAL_SHARES_WIRE_BYTES, MAX_SYNC_PAGE_BYTES,
-<a href=#158 id=158 data-nosnippet>158</a>    MAX_SYNC_PAGE_ITEMS, P2pHandshakePacket, P2pMessage, PeerEndpointRecord, SealPoolListRef,
-<a href=#159 id=159 data-nosnippet>159</a>    SealPoolSpendList, SealReserves, SwarmBitfieldWire, SyncItem, hello_chain_id_hash,
-<a href=#160 id=160 data-nosnippet>160</a>    paginate_sync_items, seal_shares_wire_bytes,
-<a href=#161 id=161 data-nosnippet>161</a>};
-<a href=#162 id=162 data-nosnippet>162</a><span class="kw">pub use </span>partition_mode::{PartitionModeController, SettlementConnectivityMode};
-<a href=#163 id=163 data-nosnippet>163</a><span class="kw">pub use </span>peer_locator::{MultiTransportPeerRecord, TransportLocator};
-<a href=#164 id=164 data-nosnippet>164</a><span class="kw">pub use </span>rpc::CONTRACT_SEAL_PATIENCE;
-<a href=#165 id=165 data-nosnippet>165</a><span class="kw">pub use </span>rpc::contract_op_id;
-<a href=#166 id=166 data-nosnippet>166</a><span class="kw">pub use </span>rpc::{
-<a href=#167 id=167 data-nosnippet>167</a>    AssetWireRecord, CancellableSendWireRecord, ContractWaitPolicy, DEFAULT_DEAD_PEER_BASE_BACKOFF,
-<a href=#168 id=168 data-nosnippet>168</a>    DEFAULT_DEAD_PEER_MAX_BACKOFF, DeedWireRecord, EndorsementWireRecord, FnRpcObserver,
-<a href=#169 id=169 data-nosnippet>169</a>    GroupPledgeWireRecord, HtlcWireRecord, LiquidityPoolWireRecord, MAX_COMPACT_HEADERS_PER_REPLY,
-<a href=#170 id=170 data-nosnippet>170</a>    MAX_CONTRACT_RETRY_MS, MAX_STEALTH_OUTPUTS_SINCE_PER_PAGE, MIN_CONTRACT_RETRY_MS,
-<a href=#171 id=171 data-nosnippet>171</a>    NodeRpcRequest, NodeRpcResponse, NoopRpcObserver, OrderWireRecord, PayChanWireRecord,
-<a href=#172 id=172 data-nosnippet>172</a>    PersistentRpcChannel, PollWireRecord, PqPoolCompactHeadersResult, PriceFeedWireRecord,
-<a href=#173 id=173 data-nosnippet>173</a>    RpcEvent, RpcObserver, RpcTransport, STEALTH_OUTPUTS_PER_PAGE, StealthOutputRecord,
-<a href=#174 id=174 data-nosnippet>174</a>    StealthOutputRecordV2, StealthOutputRecordV3, StealthOutputWire, StealthOutputsSinceResult,
-<a href=#175 id=175 data-nosnippet>175</a>    encode_send_and_zeroize, fetch_all_stealth_outputs, fetch_all_stealth_outputs_v3,
-<a href=#176 id=176 data-nosnippet>176</a>    fetch_pq_pool_compact_headers, fetch_stealth_outputs_since, request_accepts_contract_pending,
-<a href=#177 id=177 data-nosnippet>177</a>    rpc_call, rpc_call_bounded_patience, zeroize_request_secrets,
-<a href=#178 id=178 data-nosnippet>178</a>};
-<a href=#179 id=179 data-nosnippet>179</a><span class="kw">pub use </span>rpc::{
-<a href=#180 id=180 data-nosnippet>180</a>    MAX_CANCELLABLE_SENDS_REPLY, MAX_LIMITED_KEY_QUERY, MAX_MILESTONE_PLEDGE_LIST,
-<a href=#181 id=181 data-nosnippet>181</a>    MAX_PQ_NOTE_WIRE_BYTES, MAX_PQ_NULLIFIER_QUERY, MAX_PQ_POOL_TX_BYTES, PQ_POOL_NOTES_PER_PAGE,
-<a href=#182 id=182 data-nosnippet>182</a>    PQ_POOL_PAGE_BYTES, RETIRED_REQUEST_TAGS, RETIRED_RESPONSE_TAGS,
-<a href=#183 id=183 data-nosnippet>183</a>};
-<a href=#184 id=184 data-nosnippet>184</a><span class="kw">pub use </span>rpc::{MAX_OFFLINE_ALLOWANCE_QUERY, OfflineAllowanceWire, OfflineClaimWire};
-<a href=#185 id=185 data-nosnippet>185</a><span class="kw">pub use </span>rpc::{
-<a href=#186 id=186 data-nosnippet>186</a>    POOL_SPEND_FINAL, POOL_SPEND_FROZEN, POOL_SPEND_REFUSED, POOL_SPEND_SETTLED,
-<a href=#187 id=187 data-nosnippet>187</a>    POOL_SPEND_UNKNOWN, POOL_SPEND_VOTING,
-<a href=#188 id=188 data-nosnippet>188</a>};
-<a href=#189 id=189 data-nosnippet>189</a><span class="kw">pub use </span>rpc_family::{
-<a href=#190 id=190 data-nosnippet>190</a>    FamilyAccountWire, LimitedKeyAdjustWire, LimitedKeySpendWire, MAX_FAMILY_ACCOUNT_SPENDS,
-<a href=#191 id=191 data-nosnippet>191</a>};
-<a href=#192 id=192 data-nosnippet>192</a><span class="kw">pub use </span>rpc_guardian::{GuardianKeyWire, GuardianRegistrationWire};
-<a href=#193 id=193 data-nosnippet>193</a><span class="kw">pub use </span>rpc_inheritance::{
-<a href=#194 id=194 data-nosnippet>194</a>    FinalizedLegacyEntryWire, LegacyCancelClaimWire, LegacyOwnerStatusWire, LegacySetPolicyWire,
-<a href=#195 id=195 data-nosnippet>195</a>    LegacyStatusQueryWire, MAX_FINALIZED_LEGACY_PAGE, MAX_FINALIZED_LEGACY_PAGE_BYTES,
-<a href=#196 id=196 data-nosnippet>196</a>    ProofOfLifeWire,
-<a href=#197 id=197 data-nosnippet>197</a>};
-<a href=#198 id=198 data-nosnippet>198</a><span class="kw">pub use </span>rpc_key_rotation::{EscapeKeyRegistrationWire, KeyRotationWire};
-<a href=#199 id=199 data-nosnippet>199</a><span class="kw">pub use </span>rpc_node_update::{
-<a href=#200 id=200 data-nosnippet>200</a>    MAX_RELEASE_CHUNK_WIRE_BYTES, MAX_RELEASE_MANIFEST_WIRE_BYTES, MAX_RELEASE_MERKLE_PROOF_LEN,
-<a href=#201 id=201 data-nosnippet>201</a>    NodeUpdateStatusWire, SeedNodeReleaseChunkWire,
-<a href=#202 id=202 data-nosnippet>202</a>};
-<a href=#203 id=203 data-nosnippet>203</a><span class="kw">pub use </span>rpc_vault::{
-<a href=#204 id=204 data-nosnippet>204</a>    MAX_VAULT_OR_LEGACY_SIG_BYTES, MAX_VAULT_PENDING_WIRE, VaultCancelWire, VaultDepositWire,
-<a href=#205 id=205 data-nosnippet>205</a>    VaultInfoWire, VaultQueueWire,
-<a href=#206 id=206 data-nosnippet>206</a>};
-<a href=#207 id=207 data-nosnippet>207</a><span class="kw">pub use </span>sketch_reconcile::{
-<a href=#208 id=208 data-nosnippet>208</a>    EAGER_GOSSIP_FANOUT, GOSSIP_SKETCH_INTERVAL, GossipSketchTracker,
-<a href=#209 id=209 data-nosnippet>209</a>    MAX_LAZY_SKETCH_PEERS_PER_TICK, build_sketch, compute_short_id, derive_link_sketch_keys,
-<a href=#210 id=210 data-nosnippet>210</a>    diff_incoming_sketch, resolve_requested_short_ids, siphash24,
-<a href=#211 id=211 data-nosnippet>211</a>};
-<a href=#212 id=212 data-nosnippet>212</a><span class="kw">pub use </span>transport::{
-<a href=#213 id=213 data-nosnippet>213</a>    COMMITTEE_RECEIVE_QUEUE_DATAGRAMS, DatagramEndpoint, ESTABLISHED_RECEIVE_QUEUE_DATAGRAMS,
-<a href=#214 id=214 data-nosnippet>214</a>    MAX_COMMITTEE_QUEUED_PER_PEER, MAX_COMMITTEE_REASSEMBLIES, MAX_COMMITTEE_REASSEMBLY_BYTES,
-<a href=#215 id=215 data-nosnippet>215</a>    MAX_INBOUND_COOKIES_PER_IP, MAX_INBOUND_COOKIES_PER_SUBNET, MAX_KNOWN_PEER_REASSEMBLIES,
-<a href=#216 id=216 data-nosnippet>216</a>    MAX_KNOWN_REASSEMBLY_BYTES, MAX_PHASE1_PACKETS_PER_TICK, MAX_PHASE1_PER_PEER_PER_TICK,
-<a href=#217 id=217 data-nosnippet>217</a>    MAX_PREAUTH_COOKIES, MAX_UNKNOWN_PEER_REASSEMBLIES, MAX_UNKNOWN_REASSEMBLIES_PER_IP,
-<a href=#218 id=218 data-nosnippet>218</a>    MAX_UNKNOWN_REASSEMBLIES_PER_SUBNET, MAX_UNKNOWN_REASSEMBLY_BYTES,
-<a href=#219 id=219 data-nosnippet>219</a>    PREAUTH_RPC_RESPONSE_AMPLIFICATION, ParsedFragment, QUIC_UDP_MAGIC, ReassemblyTier,
-<a href=#220 id=220 data-nosnippet>220</a>    ReceivePriority, ReceiveQueueStats, SESSION_REKEY_GRACE_MS, Session, SessionOpenError,
-<a href=#221 id=221 data-nosnippet>221</a>    SessionRekeyError, UNAUTH_RECEIVE_QUEUE_DATAGRAMS, Xq02Header, can_dial, can_dial_from,
-<a href=#222 id=222 data-nosnippet>222</a>    can_dial_mode, canonical_peer_addr, encode_xqf2_fragment, encode_xqf3_fragment, parse_fragment,
-<a href=#223 id=223 data-nosnippet>223</a>    wire_peer_addr,
-<a href=#224 id=224 data-nosnippet>224</a>};
-<a href=#225 id=225 data-nosnippet>225</a><span class="kw">pub use </span>wallet_peers::{
-<a href=#226 id=226 data-nosnippet>226</a>    MAX_NEARBY_NODES, PeerBook, PeerSource, find_nearby_nodes, find_nearby_nodes_for_network,
-<a href=#227 id=227 data-nosnippet>227</a>    network_lan_discovery_ports, network_lan_discovery_ports_with_local,
-<a href=#228 id=228 data-nosnippet>228</a>    resolve_bootstrap_specs_bounded, resolve_network_bootstrap_peers,
-<a href=#229 id=229 data-nosnippet>229</a>};
+<a href=#150 id=150 data-nosnippet>150</a>    try_encode_dht_routers,
+<a href=#151 id=151 data-nosnippet>151</a>};
+<a href=#152 id=152 data-nosnippet>152</a><span class="kw">pub use </span>nat_detector::{
+<a href=#153 id=153 data-nosnippet>153</a>    MAX_NAT_OBSERVATIONS, NAT_OBSERVATION_WINDOW, NAT_QUORUM_MIN_PEERS, NatDetector, NatTopology,
+<a href=#154 id=154 data-nosnippet>154</a>};
+<a href=#155 id=155 data-nosnippet>155</a><span class="kw">pub use </span>p2p::{
+<a href=#156 id=156 data-nosnippet>156</a>    GOSSIP_SKETCH_KIND_CONTRACT_OPS, GOSSIP_SKETCH_KIND_SHARES, MAX_EPOCH_SEAL_SHARES,
+<a href=#157 id=157 data-nosnippet>157</a>    MAX_GOSSIP_SKETCH_IDS, MAX_HOLE_PUNCH_RELAY_PAYLOAD_BYTES, MAX_REQUESTED_POOL_SPENDS,
+<a href=#158 id=158 data-nosnippet>158</a>    MAX_SEAL_POOL_RELEASES, MAX_SEAL_POOL_SPENDS, MAX_SEAL_SHARES_WIRE_BYTES, MAX_SYNC_PAGE_BYTES,
+<a href=#159 id=159 data-nosnippet>159</a>    MAX_SYNC_PAGE_ITEMS, P2pHandshakePacket, P2pMessage, PeerEndpointRecord, SealPoolListRef,
+<a href=#160 id=160 data-nosnippet>160</a>    SealPoolSpendList, SealReserves, SwarmBitfieldWire, SyncItem, hello_chain_id_hash,
+<a href=#161 id=161 data-nosnippet>161</a>    paginate_sync_items, seal_shares_wire_bytes,
+<a href=#162 id=162 data-nosnippet>162</a>};
+<a href=#163 id=163 data-nosnippet>163</a><span class="kw">pub use </span>partition_mode::{PartitionModeController, SettlementConnectivityMode};
+<a href=#164 id=164 data-nosnippet>164</a><span class="kw">pub use </span>peer_locator::{MultiTransportPeerRecord, TransportLocator};
+<a href=#165 id=165 data-nosnippet>165</a><span class="kw">pub use </span>rpc::CONTRACT_SEAL_PATIENCE;
+<a href=#166 id=166 data-nosnippet>166</a><span class="kw">pub use </span>rpc::contract_op_id;
+<a href=#167 id=167 data-nosnippet>167</a><span class="kw">pub use </span>rpc::{
+<a href=#168 id=168 data-nosnippet>168</a>    AssetWireRecord, CancellableSendWireRecord, ContractWaitPolicy, DEFAULT_DEAD_PEER_BASE_BACKOFF,
+<a href=#169 id=169 data-nosnippet>169</a>    DEFAULT_DEAD_PEER_MAX_BACKOFF, DeedWireRecord, EndorsementWireRecord, FnRpcObserver,
+<a href=#170 id=170 data-nosnippet>170</a>    GroupPledgeWireRecord, HtlcWireRecord, LiquidityPoolWireRecord, MAX_COMPACT_HEADERS_PER_REPLY,
+<a href=#171 id=171 data-nosnippet>171</a>    MAX_CONTRACT_RETRY_MS, MAX_STEALTH_OUTPUTS_SINCE_PER_PAGE, MIN_CONTRACT_RETRY_MS,
+<a href=#172 id=172 data-nosnippet>172</a>    NodeRpcRequest, NodeRpcResponse, NoopRpcObserver, OrderWireRecord, PayChanWireRecord,
+<a href=#173 id=173 data-nosnippet>173</a>    PersistentRpcChannel, PollWireRecord, PqPoolCompactHeadersResult, PriceFeedWireRecord,
+<a href=#174 id=174 data-nosnippet>174</a>    RpcEvent, RpcObserver, RpcTransport, STEALTH_OUTPUTS_PER_PAGE, StealthOutputRecord,
+<a href=#175 id=175 data-nosnippet>175</a>    StealthOutputRecordV2, StealthOutputRecordV3, StealthOutputWire, StealthOutputsSinceResult,
+<a href=#176 id=176 data-nosnippet>176</a>    encode_send_and_zeroize, fetch_all_stealth_outputs, fetch_all_stealth_outputs_v3,
+<a href=#177 id=177 data-nosnippet>177</a>    fetch_pq_pool_compact_headers, fetch_stealth_outputs_since, request_accepts_contract_pending,
+<a href=#178 id=178 data-nosnippet>178</a>    rpc_call, rpc_call_bounded_patience, zeroize_request_secrets,
+<a href=#179 id=179 data-nosnippet>179</a>};
+<a href=#180 id=180 data-nosnippet>180</a><span class="kw">pub use </span>rpc::{
+<a href=#181 id=181 data-nosnippet>181</a>    MAX_CANCELLABLE_SENDS_REPLY, MAX_LIMITED_KEY_QUERY, MAX_MILESTONE_PLEDGE_LIST,
+<a href=#182 id=182 data-nosnippet>182</a>    MAX_PQ_NOTE_WIRE_BYTES, MAX_PQ_NULLIFIER_QUERY, MAX_PQ_POOL_TX_BYTES, PQ_POOL_NOTES_PER_PAGE,
+<a href=#183 id=183 data-nosnippet>183</a>    PQ_POOL_PAGE_BYTES, RETIRED_REQUEST_TAGS, RETIRED_RESPONSE_TAGS,
+<a href=#184 id=184 data-nosnippet>184</a>};
+<a href=#185 id=185 data-nosnippet>185</a><span class="kw">pub use </span>rpc::{MAX_OFFLINE_ALLOWANCE_QUERY, OfflineAllowanceWire, OfflineClaimWire};
+<a href=#186 id=186 data-nosnippet>186</a><span class="kw">pub use </span>rpc::{
+<a href=#187 id=187 data-nosnippet>187</a>    POOL_SPEND_FINAL, POOL_SPEND_FROZEN, POOL_SPEND_REFUSED, POOL_SPEND_SETTLED,
+<a href=#188 id=188 data-nosnippet>188</a>    POOL_SPEND_UNKNOWN, POOL_SPEND_VOTING,
+<a href=#189 id=189 data-nosnippet>189</a>};
+<a href=#190 id=190 data-nosnippet>190</a><span class="kw">pub use </span>rpc_family::{
+<a href=#191 id=191 data-nosnippet>191</a>    FamilyAccountWire, LimitedKeyAdjustWire, LimitedKeySpendWire, MAX_FAMILY_ACCOUNT_SPENDS,
+<a href=#192 id=192 data-nosnippet>192</a>};
+<a href=#193 id=193 data-nosnippet>193</a><span class="kw">pub use </span>rpc_guardian::{GuardianKeyWire, GuardianRegistrationWire};
+<a href=#194 id=194 data-nosnippet>194</a><span class="kw">pub use </span>rpc_inheritance::{
+<a href=#195 id=195 data-nosnippet>195</a>    FinalizedLegacyEntryWire, LegacyCancelClaimWire, LegacyOwnerStatusWire, LegacySetPolicyWire,
+<a href=#196 id=196 data-nosnippet>196</a>    LegacyStatusQueryWire, MAX_FINALIZED_LEGACY_PAGE, MAX_FINALIZED_LEGACY_PAGE_BYTES,
+<a href=#197 id=197 data-nosnippet>197</a>    ProofOfLifeWire,
+<a href=#198 id=198 data-nosnippet>198</a>};
+<a href=#199 id=199 data-nosnippet>199</a><span class="kw">pub use </span>rpc_key_rotation::{EscapeKeyRegistrationWire, KeyRotationWire};
+<a href=#200 id=200 data-nosnippet>200</a><span class="kw">pub use </span>rpc_node_update::{
+<a href=#201 id=201 data-nosnippet>201</a>    MAX_RELEASE_CHUNK_WIRE_BYTES, MAX_RELEASE_MANIFEST_WIRE_BYTES, MAX_RELEASE_MERKLE_PROOF_LEN,
+<a href=#202 id=202 data-nosnippet>202</a>    NodeUpdateStatusWire, SeedNodeReleaseChunkWire,
+<a href=#203 id=203 data-nosnippet>203</a>};
+<a href=#204 id=204 data-nosnippet>204</a><span class="kw">pub use </span>rpc_vault::{
+<a href=#205 id=205 data-nosnippet>205</a>    MAX_VAULT_OR_LEGACY_SIG_BYTES, MAX_VAULT_PENDING_WIRE, VaultCancelWire, VaultDepositWire,
+<a href=#206 id=206 data-nosnippet>206</a>    VaultInfoWire, VaultQueueWire,
+<a href=#207 id=207 data-nosnippet>207</a>};
+<a href=#208 id=208 data-nosnippet>208</a><span class="kw">pub use </span>sketch_reconcile::{
+<a href=#209 id=209 data-nosnippet>209</a>    EAGER_GOSSIP_FANOUT, GOSSIP_SKETCH_INTERVAL, GossipSketchTracker,
+<a href=#210 id=210 data-nosnippet>210</a>    MAX_LAZY_SKETCH_PEERS_PER_TICK, build_sketch, compute_short_id, derive_link_sketch_keys,
+<a href=#211 id=211 data-nosnippet>211</a>    diff_incoming_sketch, resolve_requested_short_ids, siphash24,
+<a href=#212 id=212 data-nosnippet>212</a>};
+<a href=#213 id=213 data-nosnippet>213</a><span class="kw">pub use </span>transport::{
+<a href=#214 id=214 data-nosnippet>214</a>    COMMITTEE_RECEIVE_QUEUE_DATAGRAMS, DatagramEndpoint, ESTABLISHED_RECEIVE_QUEUE_DATAGRAMS,
+<a href=#215 id=215 data-nosnippet>215</a>    MAX_COMMITTEE_QUEUED_PER_PEER, MAX_COMMITTEE_REASSEMBLIES, MAX_COMMITTEE_REASSEMBLY_BYTES,
+<a href=#216 id=216 data-nosnippet>216</a>    MAX_INBOUND_COOKIES_PER_IP, MAX_INBOUND_COOKIES_PER_SUBNET, MAX_KNOWN_PEER_REASSEMBLIES,
+<a href=#217 id=217 data-nosnippet>217</a>    MAX_KNOWN_REASSEMBLY_BYTES, MAX_PHASE1_PACKETS_PER_TICK, MAX_PHASE1_PER_PEER_PER_TICK,
+<a href=#218 id=218 data-nosnippet>218</a>    MAX_PREAUTH_COOKIES, MAX_UNKNOWN_PEER_REASSEMBLIES, MAX_UNKNOWN_REASSEMBLIES_PER_IP,
+<a href=#219 id=219 data-nosnippet>219</a>    MAX_UNKNOWN_REASSEMBLIES_PER_SUBNET, MAX_UNKNOWN_REASSEMBLY_BYTES,
+<a href=#220 id=220 data-nosnippet>220</a>    PREAUTH_RPC_RESPONSE_AMPLIFICATION, ParsedFragment, QUIC_UDP_MAGIC, ReassemblyTier,
+<a href=#221 id=221 data-nosnippet>221</a>    ReceivePriority, ReceiveQueueStats, SESSION_REKEY_GRACE_MS, Session, SessionOpenError,
+<a href=#222 id=222 data-nosnippet>222</a>    SessionRekeyError, UNAUTH_RECEIVE_QUEUE_DATAGRAMS, Xq02Header, can_dial, can_dial_from,
+<a href=#223 id=223 data-nosnippet>223</a>    can_dial_mode, canonical_peer_addr, encode_xqf2_fragment, encode_xqf3_fragment, parse_fragment,
+<a href=#224 id=224 data-nosnippet>224</a>    wire_peer_addr,
+<a href=#225 id=225 data-nosnippet>225</a>};
+<a href=#226 id=226 data-nosnippet>226</a><span class="kw">pub use </span>wallet_peers::{
+<a href=#227 id=227 data-nosnippet>227</a>    MAX_NEARBY_NODES, PeerBook, PeerSource, find_nearby_nodes, find_nearby_nodes_for_network,
+<a href=#228 id=228 data-nosnippet>228</a>    network_lan_discovery_ports, network_lan_discovery_ports_with_local,
+<a href=#229 id=229 data-nosnippet>229</a>    resolve_bootstrap_specs_bounded, resolve_network_bootstrap_peers,
+<a href=#230 id=230 data-nosnippet>230</a>};
 </code></pre></div></section></main></body></html>

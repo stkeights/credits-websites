@@ -93,7 +93,24 @@
 <article class="prose doc">
 <figure class="screen-crop doc-banner"><img src="/shared/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" decoding="async"></figure>
 <h1 id="credits-xcr-technical-whitepaper">Credits (<code>XCR</code>): technical whitepaper <a class="heading-anchor" href="#credits-xcr-technical-whitepaper" aria-label="Link to this section">#</a></h1>
-<p><strong>Author:</strong> Sam Keightley <strong>Version:</strong> 0.5.8 (December 2026) · <strong>Mainnet launch:</strong> <code>2027-01-01T00:00:00Z</code> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>)</p>
+<p><strong>Author:</strong> Sam Keightley <strong>Version:</strong> 0.5.7 (December 2026) · <strong>Mainnet launch:</strong> <code>2027-01-01T00:00:00Z</code> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>)</p>
+<div class="banner" role="note"><div class="banner-body"><p><strong>Executive Summary</strong></p><p>Credits (<code>XCR</code>, symbol <code>∀</code>) is a fair-launch, post-quantum digital cash protocol engineered to combine the properties of physical cash with global internet settlement: - <strong>Fair distribution from zero:</strong> 0% premine; every credit is earned from Epoch 0 through Proof of Network Compute (<code>PoNC</code>) on everyday hardware and on-demand zero-knowledge provers. - <strong>Sub-second finality:</strong> Single-owner and shielded payments settle in one network round trip (~150–250 ms over WAN; 15–50 ms median in localhost benchmarks), while shared-state contracts finalize in deterministic 60-second epoch seals. - <strong>Private by default, auditable at the edge:</strong> Stealth addresses and a STARK shielded pool protect everyday privacy; optional <strong>Proofs of Innocence</strong> and encrypted <strong>ISO 20022</strong> receipts let counterparties verify compliance without exposing balances or history. - <strong>Frozen, self-sustaining monetary rules:</strong> Post-quantum hybrid cryptography (<code>ML-DSA-65</code>, <code>ML-KEM-768</code>), a <code>70 / 15 / 15</code> fee split with a network-set supply line, and immutable Epoch 0 protocol rules (<code>xcr-protocol</code>) with no coin-weighted governance or freeze keys.</p></div></div>
+<h3 id="protocol-at-a-glance">Protocol At-a-Glance <a class="heading-anchor" href="#protocol-at-a-glance" aria-label="Link to this section">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Mainnet Specification</th></tr></thead>
+<tbody>
+<tr><td><strong>Mainnet Genesis</strong></td><td><code>2027-01-01T00:00:00Z</code> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>, chain ID <code>xcr-mainnet-2027</code>)</td></tr>
+<tr><td><strong>Initial Supply &amp; Issuance</strong></td><td><code>0</code> premine; starts at <code>100 XCR</code>/epoch, bonus above <code>5 XCR</code> tail halves every year (<code>525,600</code> epochs)</td></tr>
+<tr><td><strong>Unit &amp; Precision</strong></td><td><code>1 XCR = 100 Chips = 10^12 bits</code> (<code>Amount(u128)</code> exact integer math; <code>10^-18 XCR</code> off-chain sub-bits)</td></tr>
+<tr><td><strong>Consensus &amp; Finality</strong></td><td>Proof of Network Compute (<code>PoNC</code>) 60 s Epoch Share-DAG + compute-elected committees (≤21); ~150–250 ms target (1 RTT)</td></tr>
+<tr><td><strong>Cryptography</strong></td><td>Hybrid classical + post-quantum from genesis: Schnorr (<code>edwards25519</code>) + <code>ML-DSA-65</code>, <code>X25519</code> + <code>ML-KEM-768</code>, DEEP-ALI/FRI STARKs</td></tr>
+<tr><td><strong>Privacy &amp; Compliance</strong></td><td>Default private payments (stealth + STARK shielded pool with turnstile); optional <code>CleanOriginProof</code> &amp; encrypted ISO 20022 receipts</td></tr>
+<tr><td><strong>Fee Split</strong></td><td><code>70%</code> active workers · <code>15%</code> Security Endurance Pool (1–3 yr rationed drip) · <code>15%</code> burned (tapered at 1-year fee supply line)</td></tr>
+<tr><td><strong>Governance &amp; Immutability</strong></td><td><code>xcr-protocol</code> rules freeze permanently at Epoch 0; post-handover software updates require ≥85% compute support + 30-day review; zero freeze keys</td></tr>
+</tbody>
+</table>
+</div>
 <div class="doc-intro">
   <figure class="xd-figure">
     <div class="xd-figure-head">
@@ -169,32 +186,37 @@
 
 <hr>
 <h2 id="abstract">Abstract <a class="heading-anchor" href="#abstract" aria-label="Link to this section">#</a></h2>
-<p>Cash settles instantly, costs nothing to hand over, keeps everyday purchases private and needs no intermediary, but it can't travel over the internet. Today's digital alternatives each keep only some of these qualities:</p>
+<p>Cash settles instantly, costs nothing to hand over, keeps everyday purchases private, and needs no intermediary—but it cannot travel over the internet. Existing digital alternatives each retain only part of these qualities:</p>
 <ul>
 <li><strong>Card and bank payments</strong> settle over days and depend on account custodians.</li>
 <li><strong>Proof-of-work coins</strong> launched fairly, but confirm in minutes on public ledgers.</li>
-<li><strong>Proof-of-stake chains</strong> need an initial token distribution.</li>
-<li><strong>Fully opaque coins</strong> struggle with regulated merchants.</li>
-<li><strong>Stablecoins</strong> depend on central custodians and on one country's monetary policy.</li>
+<li><strong>Proof-of-stake chains</strong> require an initial token distribution.</li>
+<li><strong>Fully opaque coins</strong> create friction for regulated merchants.</li>
+<li><strong>Stablecoins</strong> depend on central custodians and a single state's monetary policy.</li>
 </ul>
-<p>Credits (<code>XCR</code>, symbol <code>∀</code>) aims to bring these qualities together in one protocol:</p>
+<p>Credits (<code>XCR</code>, symbol <code>∀</code>) brings these qualities together in one protocol:</p>
 <ol>
 <li><strong>A fair launch.</strong> Nothing is premined. Every unit is earned from the first epoch through <strong>Proof of Network Compute (PoNC)</strong>. A protocol-level reward ledger, the <strong>Epoch Share-DAG</strong>, pays solo computers every 60 seconds without mining pools, and scales to dedicated proving servers.</li>
-<li><strong>Sub-second finality.</strong> A payment from a single owner targets <strong>one network round trip (~150–250 ms over WAN; localhost multi-node benchmarks measure 15–50 ms median)</strong>, confirmed by a committee elected from compute work. Operations on shared state run in one agreed order when the committee seals the 60-second epoch. A private payment through the shielded pool is final the same way, in one round trip once the wallet has made its proof on the device; ordinary payments are private by default from Mainnet genesis (<a href="../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §2).</li>
+<li><strong>Sub-second finality.</strong>
+<ul>
+<li>A single-owner payment targets <strong>one network round trip (~150–250 ms over WAN; localhost multi-node benchmarks measure 15–50 ms median)</strong>, confirmed by a committee elected from compute work.</li>
+<li>Shared-state operations execute in one agreed order when the committee seals the 60-second epoch.</li>
+<li>Private payments through the shielded pool reach finality in the same single round trip once the device generates its proof; ordinary payments are private by default from Mainnet genesis (<a href="../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §2).</li>
+</ul></li>
 <li><strong>Privacy by default, with disclosure at the edge.</strong>
 <ul>
-<li>Payments go to one-time stealth addresses or shielded notes.</li>
-<li>Plaintext-amount fast transfers use compact 0-byte range proofs under <code>IFR-11</code> (bound to a deterministic plaintext commitment and checked 128-bit <code>Amount(u128)</code> arithmetic), while confidential amounts use Curve25519 Pedersen commitments with 672-byte Bulletproof range proofs; there are no protocol-level freeze keys.</li>
-<li>An optional shielded pool hides sender, recipient and amount using hash-based zero-knowledge proofs (STARKs).</li>
-<li>When a counterparty needs assurance, the wallet can attach a <strong>Proof of Innocence</strong> (a zero-knowledge proof that the private notes a payment spends come from a published clean set, revealing neither which notes nor their amounts; a clean set can also hold the outputs of payments whose inputs all proved clean, so money received and change can prove clean again) and an encrypted <strong>ISO 20022</strong> receipt, without revealing balances or history.</li>
+<li>Payments go to one-time stealth addresses or shielded notes, with no protocol-level freeze keys.</li>
+<li>Plaintext-amount fast transfers use compact 0-byte range proofs under <code>IFR-11</code> (bound to a deterministic plaintext commitment and checked 128-bit <code>Amount(u128)</code> arithmetic), while confidential amounts use Curve25519 Pedersen commitments with 672-byte Bulletproof range proofs.</li>
+<li>An optional shielded pool hides sender, recipient, and amount using hash-based zero-knowledge proofs (STARKs).</li>
+<li>When a counterparty requires assurance, the wallet can attach a <strong>Proof of Innocence</strong>—a zero-knowledge proof that the private notes spent come from a published clean set, revealing neither which notes nor their amounts—alongside an encrypted <strong>ISO 20022</strong> receipt. Clean sets can also include outputs of payments whose inputs all proved clean, so received funds and change can prove clean again without exposing balances or history.</li>
 </ul></li>
-<li><strong>Quantum resistance from launch.</strong> Accounts, validator votes, multisig, the network handshake and stealth addresses combine classical and post-quantum cryptography (ML-DSA-65, ML-KEM-768). See <a href="../how-it-works/quantum/">QUANTUM_READINESS.md</a>.</li>
+<li><strong>Quantum resistance from launch.</strong> Accounts, validator votes, multisig, the network handshake, and stealth addresses combine classical and post-quantum cryptography (ML-DSA-65, ML-KEM-768). See <a href="../how-it-works/quantum/">QUANTUM_READINESS.md</a>.</li>
 <li><strong>Long-term sustainability.</strong>
 <ul>
-<li>Fees are split 70% to active workers, 15% to a <strong>Security Endurance Pool</strong> (rationed over one to three years) and 15% burned.</li>
-<li>Inactive accounts are archived into compact Merkle proofs, and never expire.</li>
-<li>Upgrades need at least 85% of compute support. There is no coin-weighted voting on mainnet. See <a href="../upgrades/">UPGRADES.md</a>.</li>
-<li>A sealed <strong>work rate</strong> says how much verified compute one credit paid for. It moves no credits between people. There is no basket of prices.</li>
+<li>Fees are split 70% to active workers, 15% to a <strong>Security Endurance Pool</strong> (rationed over one to three years), and 15% burned.</li>
+<li>Inactive accounts are archived into compact Merkle proofs and never expire.</li>
+<li><code>xcr-protocol</code> Mainnet rules freeze permanently at Epoch 0 (<code>check_frozen_mainnet_constitution_report</code> rejects post-launch <code>RuleSchedule</code> mutations, <code>PauseModule</code> entries, and <code>Activation::Fixed</code> on Mainnet); post-handover software upgrades need at least 85% of compute support, with no coin-weighted voting on mainnet. See <a href="../upgrades/">UPGRADES.md</a>.</li>
+<li>A sealed <strong>work rate</strong> records how much verified compute one credit paid for. It moves no credits between people, and there is no basket of prices.</li>
 </ul></li>
 </ol>
 <hr>
@@ -202,112 +224,181 @@
 <ul>
 <li><strong>Symbol.</strong> The Double-Bar V (<code>assets/brand/credit-symbol.svg</code>) combines <code>∀</code> (&quot;for all&quot;) and &quot;V&quot; (&quot;verified value&quot;) with the parallel bars used in currency signs such as € and ¥.</li>
 <li><strong>Ticker.</strong> <code>XCR</code> follows the ISO 4217 convention of an <code>X</code> prefix for currencies not issued by a single state (<code>XAU</code>, <code>XDR</code>).</li>
-<li><strong>Precision.</strong> 1 XCR = 100 Chips = 1,000,000,000,000 bits (<code>10^12</code> bits, twelve decimal places), with exact <code>Amount(u128)</code> integer arithmetic throughout (plus off-chain payment-channel sub-bits at <code>10^-18 XCR</code>).</li>
+<li><strong>Precision.</strong> All on-chain values use exact <code>Amount(u128)</code> integer arithmetic with twelve decimal places (<code>10^12</code> bits per Credit), supplemented by off-chain payment-channel sub-bits:</li>
 </ul>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table">
+<table>
+<thead><tr><th scope="col">Unit</th><th scope="col">Value in <code>XCR</code></th><th scope="col">Value in <code>bits</code></th><th scope="col">Scope</th></tr></thead>
+<tbody>
+<tr><td><strong>Credit (<code>XCR</code>)</strong></td><td><code>1.000000000000</code></td><td><code>1,000,000,000,000</code> (<code>10^12</code>)</td><td>Primary display &amp; accounting unit</td></tr>
+<tr><td><strong>Chip</strong></td><td><code>0.010000000000</code></td><td><code>10,000,000,000</code> (<code>10^10</code>)</td><td>Everyday retail subdivision (<code>100</code> Chips = <code>1 XCR</code>)</td></tr>
+<tr><td><strong>bit</strong></td><td><code>0.000000000001</code></td><td><code>1</code> (<code>10^-12 XCR</code>)</td><td>Smallest on-chain <code>Amount(u128)</code> unit</td></tr>
+<tr><td><strong>sub-bit</strong></td><td><code>10^-18 XCR</code></td><td><code>10^-6</code> bits</td><td>Off-chain payment-channel micro-settlement</td></tr>
+</tbody>
+</table>
+</div>
 <hr>
 <h2 id="2-consensus-separating-fair-participation-from-fast-finality">2. Consensus: separating fair participation from fast finality <a class="heading-anchor" href="#2-consensus-separating-fair-participation-from-fast-finality" aria-label="Link to this section">#</a></h2>
 <h3 id="21-a-verifiable-fair-launch">2.1 A verifiable fair launch <a class="heading-anchor" href="#21-a-verifiable-fair-launch" aria-label="Link to this section">#</a></h3>
-<p>Mainnet epoch 0 (<code>xcr-mainnet-2027</code>) begins at <strong><code>2027-01-01T00:00:00Z</code></strong> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>), anchored to a real deeply buried Bitcoin checkpoint (<code>MAINNET_BTC_GENESIS_CHECKPOINT</code>) pinned 12–72 hours before launch.</p>
+<p>Mainnet epoch 0 (<code>xcr-mainnet-2027</code>) begins at <strong><code>2027-01-01T00:00:00Z</code></strong> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>), anchored to a real, deeply buried Bitcoin checkpoint (<code>MAINNET_BTC_GENESIS_CHECKPOINT</code>) pinned 12–72 hours before launch.</p>
 <ul>
-<li><strong>Before launch,</strong> mainnet nodes wait in a standby state (<code>xcr-console genesis-status</code> shows it), so no work can be done ahead of time.</li>
-<li><strong>At launch,</strong> every node takes the <strong>first Bitcoin block dated at or after the genesis time</strong>: the lowest such block on the chain of Bitcoin headers that follows the checkpoint pinned in the release, each header checked against Bitcoin's real difficulty, once six more blocks are built on it (about an hour later). Whenever <code>MAINNET_BTC_GENESIS_CHECKPOINT</code> is <code>None</code>, the genesis check fails closed and mainnet cannot start. No server or data source is trusted, and every node arrives at the same block (<a href="../how-it-works/consensus/">CONSENSUS_PONC.md</a>). Its hash seeds the first epoch (<code>XCR.GENESIS.FAIR_LAUNCH_BEACON.V2</code>), with circulating supply at exactly zero.</li>
+<li><strong>Before launch:</strong> Mainnet nodes wait in a standby state (<code>xcr-console genesis-status</code> reports this), ensuring no work can be performed ahead of time.</li>
+<li><strong>At launch:</strong> Every node selects the <strong>first Bitcoin block dated at or after the genesis time</strong>—the lowest such block on the chain of Bitcoin headers following the pinned checkpoint, each header verified against Bitcoin's real difficulty, once six more blocks are built on top of it (about an hour later).</li>
+<li><strong>Fail-closed anchoring:</strong> Whenever <code>MAINNET_BTC_GENESIS_CHECKPOINT</code> is <code>None</code>, the genesis check fails closed and mainnet cannot start. No server or data source is trusted, and every node arrives at the same block (<a href="../how-it-works/consensus/">CONSENSUS_PONC.md</a>). Its hash seeds the first epoch (<code>XCR.GENESIS.FAIR_LAUNCH_BEACON.V2</code>), with circulating supply at exactly zero.</li>
 </ul>
 <h3 id="22-proof-of-network-compute-and-the-epoch-share-dag">2.2 Proof of Network Compute and the Epoch Share-DAG <a class="heading-anchor" href="#22-proof-of-network-compute-and-the-epoch-share-dag" aria-label="Link to this section">#</a></h3>
-<p>In each 60-second epoch <math><semantics><mrow><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">E_k</annotation></semantics></math>, nodes contribute verifiable work of these kinds:</p>
+<p>In each 60-second epoch <math><semantics><mrow><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">E_k</annotation></semantics></math>, nodes contribute verifiable work across three workloads:</p>
 <ul>
-<li><strong>CPU work (laptops, desktops and servers).</strong> <code>CpuVm</code> runs data-dependent 64-bit multiply, rotate and XOR loops over a scratchpad sized for L2/L3 cache, on background threads (Eco, Balanced or Max in Credits Desktop, or <code>--threads N</code>). Rewards scale smoothly with the work done, weighted by <math><semantics><mrow><mi>w</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><mo>⌊</mo><mo>(</mo><mn>100</mn><mo>⋅</mo><mn>256</mn><mo>⋅</mo><msup><mn>2</mn><mi>z</mi></msup><mo>)</mo><mo>/</mo><mi>d</mi><mo>⌋</mo></mrow><annotation encoding="application/x-tex">w(s) = \lfloor (100 \cdot 256 \cdot 2^z) / d \rfloor</annotation></semantics></math>, and splitting one machine into many identities earns nothing extra.</li>
-<li><strong>Proving (GPUs and servers).</strong> <code>RecursiveZkState</code> produces epoch state-folding proofs weighted by verified transaction throughput, and stays idle when there are no transactions.</li>
-<li><strong>Forwarding traffic (active from Mainnet genesis).</strong> Nodes earn verified forwarding rewards backed by hybrid-signed peer receipts, anti-collusion peer caps, <math><semantics><mrow><mo>⌊</mo><mtext>\sqrt</mtext><mrow><mtext>credit</mtext></mrow><mo>⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\sqrt{\mathrm{credit}}\rfloor</annotation></semantics></math> diminishing returns, and a self-adjusting reward share capped at one half (<code>PHI_HARD_CAP_BPS = 5,000</code>). Active from Mainnet genesis under <code>ProtocolRules::edge_relay_rewards: true</code> (<code>CLAIM-GEN-01</code>), the formula is permanent (<a href="../how-it-works/consensus/">CONSENSUS_PONC.md</a> §2.3).</li>
+<li><strong>CPU work (laptops, desktops, and servers).</strong> <code>CpuVm</code> runs data-dependent 64-bit multiply, rotate, and XOR loops over a scratchpad sized for L2/L3 cache on background threads (Eco, Balanced, or Max in Credits Desktop, or <code>--threads N</code>). Rewards scale smoothly with work done, weighted by <math><semantics><mrow><mi>w</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><mo>⌊</mo><mo>(</mo><mn>100</mn><mo>⋅</mo><mn>256</mn><mo>⋅</mo><msup><mn>2</mn><mi>z</mi></msup><mo>)</mo><mo>/</mo><mi>d</mi><mo>⌋</mo></mrow><annotation encoding="application/x-tex">w(s) = \lfloor (100 \cdot 256 \cdot 2^z) / d \rfloor</annotation></semantics></math>; splitting one machine into many identities earns nothing extra.</li>
+<li><strong>Proving (GPUs and servers).</strong> <code>RecursiveZkState</code> produces epoch state-folding proofs weighted by verified transaction throughput, remaining idle when there are no transactions.</li>
+<li><strong>Forwarding traffic (active from Mainnet genesis).</strong> Nodes earn verified forwarding rewards backed by hybrid-signed peer receipts, anti-collusion peer caps, <math><semantics><mrow><mo>⌊</mo><mtext>\sqrt</mtext><mrow><mtext>credit</mtext></mrow><mo>⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\sqrt{\mathrm{credit}}\rfloor</annotation></semantics></math> diminishing returns, and a self-adjusting reward share capped at one half (<code>PHI_HARD_CAP_BPS = 5,000</code>). Active from Mainnet genesis under <code>ProtocolRules::edge_relay_rewards: true</code> (<code>CLAIM-GEN-01</code>), this formula is permanent (<a href="../how-it-works/consensus/">CONSENSUS_PONC.md</a> §2.3).</li>
 </ul>
-<p>Phones don't mine: only nodes do. An <code>EarnOnlyCpu</code> share type, once for phones, is retired, and every network refuses it.</p>
-<p>Shares that meet the share target <math><semantics><mrow><msub><mi>T</mi><mrow><mtext>share</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\text{share}}</annotation></semantics></math> enter the <code>EpochShareDag</code> directly. When the epoch closes, new issuance <math><semantics><mrow><mi>M</mi><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">M(E_k)</annotation></semantics></math>, the workers' 70% of fees <math><semantics><mrow><msub><mi>F</mi><mrow><mtext>worker</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">F_{\text{worker}}(E_k)</annotation></semantics></math> and the Security Endurance Pool's release <math><semantics><mrow><msub><mi>D</mi><mrow><mtext>endurance</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">D_{\text{endurance}}(E_k)</annotation></semantics></math> are shared in proportion to each contributor's weight:</p>
+<p>Phones do not mine—only nodes do. The former <code>EarnOnlyCpu</code> share type for phones is retired, and every network rejects it.</p>
+<p>Shares meeting the share target <math><semantics><mrow><msub><mi>T</mi><mrow><mtext>share</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\text{share}}</annotation></semantics></math> enter the <code>EpochShareDag</code> directly. When the epoch closes, new issuance <math><semantics><mrow><mi>M</mi><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">M(E_k)</annotation></semantics></math>, the workers' 70% of fees <math><semantics><mrow><msub><mi>F</mi><mrow><mtext>worker</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">F_{\text{worker}}(E_k)</annotation></semantics></math>, and the Security Endurance Pool's release <math><semantics><mrow><msub><mi>D</mi><mrow><mtext>endurance</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">D_{\text{endurance}}(E_k)</annotation></semantics></math> are distributed in proportion to each contributor's weight:</p>
 <div class="math-block"><math display="block"><semantics><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo><mo>=</mo><mo stretchy="true">(</mo><mi>M</mi><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo><mo>+</mo><msub><mi>F</mi><mrow><mtext>worker</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo><mo>+</mo><msub><mi>D</mi><mrow><mtext>endurance</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo><mo stretchy="true">)</mo><mo>⋅</mo><mfrac><mrow><msub><mi>W</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>W</mi><mi>j</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">R_i(E_k) = \left( M(E_k) + F_{\text{worker}}(E_k) + D_{\text{endurance}}(E_k) \right) \cdot \frac{W_i}{\sum_j W_j}</annotation></semantics></math></div>
 <h3 id="23-committees-the-one-round-trip-fast-path-and-epoch-seals">2.3 Committees, the one-round-trip fast path and epoch seals <a class="heading-anchor" href="#23-committees-the-one-round-trip-fast-path-and-epoch-seals" aria-label="Link to this section">#</a></h3>
 <ul>
-<li><strong>Committees.</strong> Each epoch's committee is drawn by a weighted lottery with cohort rotation, seeded by the epoch seed, from the contributors to the recent Share-DAG window. Committees have at most 21 members. When three or more serve, no single machine's voting weight may exceed one third (<code>&lt;= total / 3</code>, and strictly <code>&lt; total / 3</code> when four or more serve). <code>xcr-consensus</code> can assign validators to <math><semantics><mrow><mi>S</mi><mo>=</mo><msup><mn>2</mn><mi>b</mi></msup></mrow><annotation encoding="application/x-tex">S = 2^b</annotation></semantics></math> shards by address prefix (<code>ShardedFastPathCluster</code>); the node does not shard validators today.</li>
-<li><p><strong>Fast path.</strong> A single-owner <code>FastTransfer</code> changes only the sender's own state, so it needs no global ordering. Each validator:</p>
+<li><strong>Committees.</strong> Each epoch's committee (up to 21 members) is drawn by a weighted lottery with cohort rotation, seeded by the epoch seed, from contributors in the recent Share-DAG window.
+<ul>
+<li>When three or more validators serve, no single machine's voting weight may exceed one third (<code>&lt;= total / 3</code>, and strictly <code>&lt; total / 3</code> when four or more serve).</li>
+<li><code>xcr-consensus</code> supports assigning validators to <math><semantics><mrow><mi>S</mi><mo>=</mo><msup><mn>2</mn><mi>b</mi></msup></mrow><annotation encoding="application/x-tex">S = 2^b</annotation></semantics></math> shards by address prefix (<code>ShardedFastPathCluster</code>); the node does not shard validators today.</li>
+</ul></li>
+<li><p><strong>Fast path.</strong> A single-owner <code>FastTransfer</code> changes only the sender's own state and needs no global ordering. Each validator:</p>
 <ol>
 <li>locks <code>(from, nonce)</code>;</li>
-<li>checks the signature, the plaintext commitment (or optional 672-byte Bulletproof), the daily limit and the fee;</li>
+<li>checks the signature, the plaintext commitment (or optional 672-byte Bulletproof), the daily limit, and the fee;</li>
 <li>records the transaction in its write-ahead log;</li>
 <li>returns a vote.</li>
 </ol>
-<p>Votes are <strong>batched</strong>: a validator signs one Merkle root covering every transaction it is voting on, and each transaction gets an inclusion proof. A quorum of votes forms a <code>QuorumCertificate</code>. The whole exchange targets <strong>one network round trip (~150–250 ms over WAN; 15–50 ms median in localhost benchmarks)</strong>.</p></li>
-<li><strong>Private payments.</strong> A shielded-pool spend uses the same one-round-trip vote: each validator locks the spend's nullifiers instead of <code>(from, nonce)</code>, checks its STARK proof and its anchor, and votes in the same batch. The certified spend is final; the epoch seal must list every spend the committee voted for, and places its outputs in the note tree. Making the proof happens on the device before sending and is not part of the round trip. Ordinary payments are private by default from Mainnet genesis (<code>shielded_pool_deposits: true</code>, <code>fast_pool_spends: true</code>); see <a href="../how-it-works/consensus/">CONSENSUS_PONC.md</a> §4.3.1.</li>
-<li><strong>Epoch seals.</strong> An epoch closes when its committee agrees on a <strong>seal</strong> by propose, prevote and precommit rounds, with a quorum of more than two thirds of the committee's weight. A contract operation (an order, a pool swap, a vault withdrawal, a cancellable send and so on), opening an Account and claiming a stealth output do not run when they arrive. The seal lists them, and every node runs them in that order at the seal's time, so every node reaches the same state. They confirm when the epoch is sealed: within a minute on the public networks. The seal also reserves the Accounts its operations spend from, so an operation and an instant payment never take the same money. See <a href="../how-it-works/consensus/">CONSENSUS_PONC.md</a>, sections 4.2 to 4.2.2.</li>
+<p>Votes are <strong>batched</strong>: a validator signs one Merkle root covering every transaction it votes on, and each transaction receives an inclusion proof. A quorum of votes forms a <code>QuorumCertificate</code>, targeting <strong>one network round trip (~150–250 ms over WAN; 15–50 ms median in localhost benchmarks)</strong>.</p></li>
+<li><strong>Private payments.</strong> A shielded-pool spend uses the same one-round-trip vote: each validator locks the spend's nullifiers instead of <code>(from, nonce)</code>, checks its STARK proof and anchor, and votes in the same batch.
+<ul>
+<li>The certified spend is final immediately; the epoch seal must list every spend the committee voted for and places its outputs in the note tree.</li>
+<li>Proof generation runs on the user's device before sending and is not part of the network round trip. Ordinary payments are private by default from Mainnet genesis (<code>shielded_pool_deposits: true</code>, <code>fast_pool_spends: true</code>); see <a href="../how-it-works/consensus/">CONSENSUS_PONC.md</a> §4.3.1.</li>
+</ul></li>
+<li><strong>Epoch seals.</strong> An epoch closes when its committee agrees on a <strong>seal</strong> via propose, prevote, and precommit rounds with a quorum of more than two thirds of committee weight.
+<ul>
+<li>Contract operations (orders, pool swaps, vault withdrawals, cancellable sends, and so on), opening an Account, and claiming a stealth output do not execute on arrival. Instead, the seal lists them and every node executes them in that exact order at the seal's timestamp—confirming within one minute on public networks.</li>
+<li>The seal also reserves the Accounts its operations spend from, preventing an operation and an instant payment from spending the same funds (<a href="../how-it-works/consensus/">CONSENSUS_PONC.md</a>, sections 4.2 to 4.2.2).</li>
+</ul></li>
 <li><strong>BFT DAG.</strong> A quorum-certified three-round pipelined BFT DAG (<code>BftDagEngine</code> / <code>BftDagCoordinator</code>, ~450 ms) is active in <code>xcr-node</code> (<code>certified_bft_dag_ordering</code>), fixing deterministic quorum-certified order over shared contract operations (<code>DagOrderCertificate</code>) before atomic execution under the epoch seal's <code>OpenSeal</code> and <code>PaymentGuards</code>.</li>
 </ul>
 <hr>
 <h2 id="3-cryptography-and-edge-compliance">3. Cryptography and edge compliance <a class="heading-anchor" href="#3-cryptography-and-edge-compliance" aria-label="Link to this section">#</a></h2>
 <ol>
-<li><strong>Accounts and signatures.</strong> Accounts use hybrid <strong>Schnorr (edwards25519) + ML-DSA-65</strong> signatures. A signature is valid only if both halves verify. An address is a hash of the account's key bundle, which is published once, on first spend. Validators sign with the same hybrid scheme. Multisig accounts (<code>HybridMultisig</code>) require k separate hybrid signatures. Vault guardian keys support both hash-based WOTS+ one-time signatures and stateless <code>SLH-DSA-256s</code> guardian keys (<code>stateless_guardian_keys: true</code>). Key rotation ships <strong>active from Mainnet genesis (<code>KeyRotationRules::DEPLOYMENT</code>)</strong>: accounts can rotate spend keys in place (or register/replace a durable hash-based FORS escape key via <code>RegisterEscapeKey</code> / <code>ReplaceEscapeKey</code>) without changing their address, committing each <code>KeyRecord</code> in <code>AccountState::aux_commitment</code> (<a href="https://github.com/xcr-org/.github/blob/main/docs/KEY_ROTATION_PLAN.md">KEY_ROTATION_PLAN.md</a>).</li>
-<li><strong>Stealth addresses.</strong> The sender combines an X25519 key exchange <strong>and</strong> an ML-KEM-768 encapsulation into a shared secret. That secret produces a one-time address, a one-byte view tag (a quick check once the wallet has recomputed the secret, which takes one ML-KEM decapsulation per output) and the key for an encrypted memo. Addresses are shared as <code>address/private:…</code>, or as a short <code>xcrsid1_…</code> code that wallets look up and check against its hash.</li>
-<li><strong>Pedersen commitments, Bulletproofs and compact plaintext mode (<code>IFR-11</code>).</strong> For confidential-amount proofs, amounts commit on Curve25519 as <math><semantics><mrow><mi>C</mi><mo>=</mo><mi>v</mi><mi>B</mi><mo>+</mo><mi>γ</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">C = vB + \gamma H</annotation></semantics></math>, <code>BulletproofRange64</code> proves <math><semantics><mrow><mi>v</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><msup><mn>2</mn><mrow><mn>64</mn></mrow></msup><mo>)</mo></mrow><annotation encoding="application/x-tex">v \in [0, 2^{64})</annotation></semantics></math> in <strong>672 bytes</strong> (six inner-product folding rounds), and <code>ConfidentialTransferProof</code> checks <math><semantics><mrow><mo>∑</mo><msub><mi>C</mi><mrow><mtext>in</mtext></mrow></msub><mo>−</mo><mo>∑</mo><msub><mi>C</mi><mrow><mtext>out</mtext></mrow></msub><mo>−</mo><mtext>fee</mtext><mo>⋅</mo><mi>B</mi><mo>=</mo><msub><mi>r</mi><mrow><mtext>excess</mtext></mrow></msub><mi>H</mi></mrow><annotation encoding="application/x-tex">\sum C_{\text{in}} - \sum C_{\text{out}} - \text{fee}\cdot B = r_{\text{excess}} H</annotation></semantics></math>. Commitment hiding is safe against quantum computers; binding isn't (see <a href="../how-it-works/quantum/">QUANTUM_READINESS.md</a>, section 4). Under <code>IFR-11</code>, ordinary plaintext-amount <code>FastTransfer</code>, <code>BatchFastTransfer</code>, and <code>DirectStealthTransfer</code> payments default to a compact <strong>0-byte</strong> range proof bound to a deterministic plaintext commitment and checked 128-bit <code>Amount(u128)</code> arithmetic, while optional legacy 672-byte <code>FastTransfer</code> Bulletproofs remain accepted (<a href="../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §2.2).</li>
+<li><strong>Accounts and signatures.</strong>
+<ul>
+<li>Accounts and validators use hybrid <strong>Schnorr (edwards25519) + ML-DSA-65</strong> signatures; a signature is valid only if both halves verify. An address is a hash of the account's key bundle, published once on first spend.</li>
+<li>Multisig accounts (<code>HybridMultisig</code>) require <code>k</code> separate hybrid signatures. Vault guardian keys support both hash-based WOTS+ one-time signatures and stateless post-quantum guardian keys—including hybrid <code>Schnorr + ML-DSA-65</code>/<code>87</code> and hash-based <code>SLH-DSA-256s</code> (<code>stateless_guardian_keys: true</code>).</li>
+<li>Key rotation ships <strong>active from Mainnet genesis (<code>KeyRotationRules::DEPLOYMENT</code>)</strong>: accounts can rotate spend keys in place (or register/replace a durable hash-based FORS escape key via <code>RegisterEscapeKey</code> / <code>ReplaceEscapeKey</code>) without changing their address, committing each <code>KeyRecord</code> in <code>AccountState::aux_commitment</code> (<a href="https://github.com/xcr-org/.github/blob/main/docs/KEY_ROTATION_PLAN.md">KEY_ROTATION_PLAN.md</a>).</li>
+</ul></li>
+<li><strong>Stealth addresses.</strong>
+<ul>
+<li>The sender combines an X25519 key exchange <strong>and</strong> an ML-KEM-768 encapsulation into a shared secret, deriving a one-time address, a one-byte view tag (a quick check once the wallet recomputes the secret via one ML-KEM decapsulation per output), and an encrypted memo key.</li>
+<li>Addresses are shared as <code>address/private:…</code>, or as a short <code>xcrsid1_…</code> code that wallets resolve and verify against its hash.</li>
+</ul></li>
+<li><strong>Pedersen commitments, Bulletproofs and compact plaintext mode (<code>IFR-11</code>).</strong>
+<ul>
+<li>For confidential-amount proofs, amounts commit on Curve25519 as <math><semantics><mrow><mi>C</mi><mo>=</mo><mi>v</mi><mi>B</mi><mo>+</mo><mi>γ</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">C = vB + \gamma H</annotation></semantics></math>, <code>BulletproofRange64</code> proves <math><semantics><mrow><mi>v</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><msup><mn>2</mn><mrow><mn>64</mn></mrow></msup><mo>)</mo></mrow><annotation encoding="application/x-tex">v \in [0, 2^{64})</annotation></semantics></math> in <strong>672 bytes</strong> (six inner-product folding rounds), and <code>ConfidentialTransferProof</code> checks <math><semantics><mrow><mo>∑</mo><msub><mi>C</mi><mrow><mtext>in</mtext></mrow></msub><mo>−</mo><mo>∑</mo><msub><mi>C</mi><mrow><mtext>out</mtext></mrow></msub><mo>−</mo><mtext>fee</mtext><mo>⋅</mo><mi>B</mi><mo>=</mo><msub><mi>r</mi><mrow><mtext>excess</mtext></mrow></msub><mi>H</mi></mrow><annotation encoding="application/x-tex">\sum C_{\text{in}} - \sum C_{\text{out}} - \text{fee}\cdot B = r_{\text{excess}} H</annotation></semantics></math>. Commitment hiding is safe against quantum computers; binding is not (<a href="../how-it-works/quantum/">QUANTUM_READINESS.md</a>, section 4).</li>
+<li>Under <code>IFR-11</code>, ordinary plaintext-amount <code>FastTransfer</code>, <code>BatchFastTransfer</code>, and <code>DirectStealthTransfer</code> payments default to a compact <strong>0-byte</strong> range proof bound to a deterministic plaintext commitment and checked 128-bit <code>Amount(u128)</code> arithmetic, while optional legacy 672-byte <code>FastTransfer</code> Bulletproofs remain accepted (<a href="../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §2.2).</li>
+</ul></li>
 <li><strong>Shielded pool.</strong>
 <ul>
-<li><strong>The pool</strong> (<code>xcr-stark</code> and <code>xcr-stark-circuits</code>) uses zero-knowledge Suite <code>0x02</code> DEEP-ALI/FRI STARKs with RPO and SHA3-384 commitments (≥109 bits proven soundness), 60-bit note range checks, and native-only <code>asset_id == ZERO</code>. Spends are authorised by the proof itself, so no public key is revealed. Notes are encrypted to recipients with ML-KEM-768 (paired with a 1-byte view tag on tagged addresses). Incoming (<code>xcrivk1_</code>) and full (<code>xcrfvk1_</code>) viewing keys let auditors see activity without being able to spend.</li>
-<li>It has a <strong>turnstile</strong>: the pool can never pay out more than its public balance.</li>
-<li><strong>Open on Mainnet from genesis (<code>shielded_pool_deposits: true</code>).</strong> Both shielded-pool deposits and stealth payments ship active from Mainnet Epoch 0, protected by the turnstile and <code>CleanSet</code> (<code>XCS3</code>) (<a href="../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §3).</li>
+<li><strong>Zero-knowledge proofs (<code>xcr-stark</code>, <code>xcr-stark-circuits</code>):</strong> Uses Suite <code>0x02</code> DEEP-ALI/FRI STARKs with RPO and SHA3-384 commitments (≥109 bits proven soundness), 60-bit note range checks, and native-only <code>asset_id == ZERO</code>. Spends are authorised by the proof itself, so no public key is revealed.</li>
+<li><strong>Encrypted notes &amp; viewing keys:</strong> Notes are encrypted to recipients with ML-KEM-768 (paired with a 1-byte view tag on tagged addresses). Incoming (<code>xcrivk1_</code>) and full (<code>xcrfvk1_</code>) viewing keys let auditors inspect activity without spend authority.</li>
+<li><strong>Turnstile &amp; genesis activation:</strong> A protocol-level turnstile guarantees the pool can never pay out more than its public balance. Both shielded-pool deposits and stealth payments ship <strong>open on Mainnet from genesis (<code>shielded_pool_deposits: true</code>)</strong>, protected by the turnstile and <code>CleanSet</code> (<code>XCS3</code>) (<a href="../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §3).</li>
 </ul></li>
-<li><strong>Proofs of Innocence and receipts.</strong> For a shielded-pool payment, wallets attach a zero-knowledge STARK proof (<code>CleanOriginProof</code>) for each note spent, showing that the note is in a clean set published at the edge without revealing which one. The recipient verifies it. Clean sets can hold the outputs of payments whose inputs all proved clean, so received money and change can prove clean again. They can attach an encrypted ISO 20022 receipt that only the sender and recipient can read.</li>
-<li><strong>Light clients.</strong> An <code>EpochStateHeader</code> (188 bytes) plus <math><semantics><mrow><mi>O</mi><mo>(</mo><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">O(\log_2 N)</annotation></semantics></math> Merkle branches let a phone verify a balance with under 200 bytes of state.</li>
-<li><strong>Network transport.</strong> Peers connect with a hybrid handshake (four X25519 exchanges plus ML-KEM-768), and each side proves its hybrid validator key by signing the whole handshake, so a session is only ever set up with a node that has proven who it is. Sessions are encrypted with ChaCha20-Poly1305 under 256-bit keys. Changes to shared state (new accounts, contract operations, private-pool transactions and stealth announcements) are acknowledged by each peer and sent again until they arrive.</li>
+<li><strong>Proofs of Innocence and receipts.</strong>
+<ul>
+<li>For a shielded-pool payment, wallets attach a zero-knowledge STARK proof (<code>CleanOriginProof</code>) for each spent note, proving membership in an edge-published clean set without revealing which note; the recipient verifies it directly.</li>
+<li>Clean sets can include the outputs of payments whose inputs all proved clean, so received funds and change can prove clean again. Wallets can also attach an encrypted ISO 20022 receipt readable only by sender and recipient.</li>
+</ul></li>
+<li><strong>Light clients.</strong> An <code>EpochStateHeader</code> (204 bytes) plus <math><semantics><mrow><mi>O</mi><mo>(</mo><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">O(\log_2 N)</annotation></semantics></math> Merkle branches allow a phone to verify a balance with 204 bytes of header state.</li>
+<li><strong>Network transport.</strong>
+<ul>
+<li>Peers connect via a hybrid handshake (four X25519 exchanges plus ML-KEM-768), and each side proves its hybrid validator key by signing the entire handshake so sessions are established only with authenticated nodes.</li>
+<li>Sessions are encrypted with ChaCha20-Poly1305 under 256-bit keys. Shared-state changes (new accounts, contract operations, private-pool transactions, and stealth announcements) are acknowledged by each peer and retried until delivered.</li>
+</ul></li>
 </ol>
 <hr>
 <h2 id="4-self-custody-and-the-built-in-exchange">4. Self-custody and the built-in exchange <a class="heading-anchor" href="#4-self-custody-and-the-built-in-exchange" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>Spending Account.</strong> Everyday funds, protected by the account's hybrid key and a configurable daily limit. Each registered Account gets three fee-free transfers a day.</li>
+<li><strong>Spending Account.</strong> Everyday funds, protected by the account's hybrid key and a configurable daily limit. Each registered Account receives three fee-free transfers per day.</li>
 <li><strong>Safety Vault and backups.</strong>
 <ul>
-<li>Vault withdrawals wait 24 hours (by default) and can be cancelled with <code>emergency_cancel</code>.</li>
-<li>Cancellable sends: a sender may give a payment a window of 10 minutes to 24 hours in which they can cancel it. The money has left the sender but is not yet the recipient's, who cannot accept early. A cancel runs at the time of the seal that lists it and must be dated before the window ends. Every node settles the send at the first seal dated 5 minutes or more after the window, and it is final from then on. Both happen at a seal's time, so every node ends each send the same way. Only the sender, or a co-pilot the sender registered before making the send, can cancel, and a cancel only returns the money to the sender. Ordinary payments stay final in one round trip.</li>
-<li>Every wallet file, with or without a duress PIN, uses the two-slot <code>XCRENC06</code> keystore: Argon2id (RFC 9106, 64 MiB, 3 passes) per slot and ChaCha20-Poly1305 sealing, so a file with a decoy looks like one without. Older <code>XCRENC01</code>-<code>XCRENC04</code> files still open and are converted when unlocked.</li>
-<li>Shamir backup shares (over GF(256)) protect recovery words.</li>
-<li>k-of-n multisig accounts and offline QR signing (<code>xcrsigned2_</code>, a full hybrid signature shown as a short sequence of QR codes, and pre-signed transfers <code>xcrpresigned1_</code> that stay valid while the account keeps spending) are available.</li>
-</ul></li>
-<li><strong>Further payment forms.</strong> Each is a contract operation with its own rule in <code>xcr-contracts</code>, or a wallet feature built on the operations above:
+<li><strong>Delayed vault withdrawals:</strong> Vault withdrawals wait 24 hours by default and can be cancelled with <code>emergency_cancel</code>.</li>
+<li><strong>Cancellable sends:</strong> A sender may attach a 10-minute to 24-hour cancellation window to a payment. Funds leave the sender immediately but cannot be claimed early by the recipient.
 <ul>
-<li>Payment lanes, which let pre-signed transfers stay valid while the account keeps spending, and payment channels for many small payments to one payee.</li>
-<li>Metered cheques: a payer signs a ceiling and then a running total, and the payee cashes the latest total once.</li>
-<li>Milestone pledges: a group pledge that pays the receiver in two to four tranches, which backers holding more than half of the pledged amount can veto.</li>
-<li>Cash links: a payment sent as a link, optionally protected by a PIN, that returns to the sender if it is not claimed.</li>
-<li>Wallet safeguards: a new-recipient shield that turns a risky payment into a cancellable send, a co-pilot who can cancel it, guardians who can cancel a vault withdrawal made under duress, group tabs for splitting costs, and an estate seal that splits an inheritance kit among guardians.</li>
+<li>A cancellation runs at the time of the seal that lists it and must be dated before the window ends; only the sender (or a pre-registered co-pilot) can cancel, returning funds strictly to the sender.</li>
+<li>Every node settles the payment at the first seal dated 5 minutes or more after the window closes, ensuring deterministic agreement across all nodes. Ordinary payments remain final in one round trip.</li>
+</ul></li>
+<li><strong>Keystore (<code>XCRENC06</code>):</strong> Every wallet file—with or without a duress PIN—uses the two-slot <code>XCRENC06</code> format with Argon2id (RFC 9106, 64 MiB, 3 passes) per slot and ChaCha20-Poly1305 sealing, making a file with a decoy indistinguishable from one without. Older <code>XCRENC01</code>–<code>XCRENC05</code> files still open and upgrade automatically on unlock.</li>
+<li><strong>Recovery &amp; offline signing:</strong> Shamir backup shares (over GF(256)) protect recovery phrases. <code>k</code>-of-<code>n</code> multisig accounts, offline QR signing (<code>xcrsigned2_</code>, displaying a full hybrid signature across a short QR sequence), and pre-signed transfers (<code>xcrpresigned1_</code>, which remain valid while the account continues spending) are built in.</li>
+</ul></li>
+<li><strong>Further payment forms.</strong> Each is a contract operation in <code>xcr-contracts</code> or a wallet feature built on those operations:
+<ul>
+<li><strong>Payment lanes &amp; channels:</strong> Lanes keep pre-signed transfers valid alongside ongoing spending; channels support high-frequency micro-payments to one payee.</li>
+<li><strong>Metered cheques:</strong> A payer signs a ceiling and a running total; the payee cashes the latest total once.</li>
+<li><strong>Milestone pledges:</strong> Group pledges paid in two to four tranches, with veto power for backers holding more than half the pledged amount.</li>
+<li><strong>Cash links:</strong> Payments sent as a link (optionally PIN-protected) that return to the sender if unclaimed.</li>
+<li><strong>Wallet safeguards:</strong> A new-recipient shield converting risky transfers into cancellable sends, co-pilots who can cancel sends, guardians who can cancel duress vault withdrawals, group tabs for splitting costs, and an estate seal splitting an inheritance kit among guardians.</li>
 </ul></li>
 <li><strong>Exchange and assets.</strong>
 <ul>
-<li>Fixed-supply tokens.</li>
-<li><code>CredScript</code> two-of-three escrows for cash trades.</li>
-<li>Constant-product liquidity pools and an on-chain limit order book, with swaps routed to whichever gives the better price.</li>
-<li>Trade-only restricted keys for market makers, bound to one token and to price, volume and fee limits that the owner sets.</li>
-<li>Atomic swaps (SHA-256 hash time-locks) with Bitcoin, Lightning and Litecoin (open on Mainnet), plus EVM chains (practice network pending external contract audit).</li>
+<li>Fixed-supply tokens and <code>CredScript</code> two-of-three escrows for cash trades.</li>
+<li>Constant-product liquidity pools and an on-chain limit order book, with swaps routed automatically to whichever yields the better price.</li>
+<li>Trade-only restricted keys for market makers, scoped to one token and owner-defined price, volume, and fee limits.</li>
+<li>Atomic swaps (SHA-256 hash time-locks) with Bitcoin, Lightning, and Litecoin (open on Mainnet), plus EVM chains (practice network pending external contract audit). See <a href="https://github.com/xcr-org/.github/blob/main/docs/BITCOIN_ETHEREUM_XRP.md">BITCOIN_ETHEREUM_XRP.md</a> for how swaps keep the project out of custody.</li>
 </ul></li>
 </ul>
-<p>See <a href="https://github.com/xcr-org/.github/blob/main/docs/BITCOIN_ETHEREUM_XRP.md">BITCOIN_ETHEREUM_XRP.md</a> for how swaps keep the project out of custody.</p>
 <hr>
 <h2 id="5-sustainability-and-phased-stability">5. Sustainability and phased stability <a class="heading-anchor" href="#5-sustainability-and-phased-stability" aria-label="Link to this section">#</a></h2>
 <h3 id="51-the-70--15--15-fee-split">5.1 The 70 / 15 / 15 fee split <a class="heading-anchor" href="#51-the-70--15--15-fee-split" aria-label="Link to this section">#</a></h3>
 <p>Every fee is divided by <code>FeeSplit</code> and <code>SecurityEndurancePool</code>:</p>
 <ul>
-<li><strong>70% to workers,</strong> paid to that epoch's Share-DAG contributors.</li>
-<li><strong>15% to the Security Endurance Pool,</strong> an on-chain reserve that releases 1/525,600 of its balance each minute (stretching to 1/1,576,800—a three-year horizon—during severe fee droughts via <code>release_for_epoch_with_inflow</code>), smoothing rewards through quiet periods.</li>
-<li><strong>15% burned,</strong> removed from circulating supply. Together with the endurance share, this makes 30% of every fee an immediate cost, which discourages circular spam. Once live supply (excluding unreplenished archived balances) has come down to one year of the fees the network pays (the <strong>supply line</strong>), the part of the burn beyond each epoch's issuance goes to the Security Endurance Pool instead, tapering smoothly as live supply nears the line (with bounded archival replenishment relief below the line). So fees can never shrink live supply below what a year of use requires. The line comes from settled fees alone and has no value to tune (<a href="https://github.com/xcr-org/.github/blob/main/docs/SUPPLY_MANAGEMENT.md">SUPPLY_MANAGEMENT.md</a>).</li>
+<li><strong>70% to workers:</strong> Paid to that epoch's Share-DAG contributors.</li>
+<li><strong>15% to the Security Endurance Pool:</strong> An on-chain reserve releasing <code>1/525,600</code> of its balance each minute—stretching to <code>1/1,576,800</code> (a three-year horizon) during severe fee droughts via <code>release_for_epoch_with_inflow</code>—to smooth rewards through quiet periods.</li>
+<li><strong>15% burned (with supply-line protection):</strong> Removed from circulating supply. Together with the endurance share, 30% of every fee is an immediate cost, discouraging circular spam.
+<ul>
+<li>Once live supply (excluding unreplenished archived balances) reaches one year of settled fees (the <strong>supply line</strong>), any burn beyond each epoch's issuance redirects to the Security Endurance Pool instead, tapering smoothly as live supply nears the line (with bounded archival replenishment relief below the line).</li>
+<li>Fees can never shrink live supply below what a year of network use requires; the line derives solely from settled fees with no parameter to tune (<a href="https://github.com/xcr-org/.github/blob/main/docs/SUPPLY_MANAGEMENT.md">SUPPLY_MANAGEMENT.md</a>).</li>
+</ul></li>
 </ul>
 <h3 id="52-archiving-and-governance">5.2 Archiving and governance <a class="heading-anchor" href="#52-archiving-and-governance" aria-label="Link to this section">#</a></h3>
 <ul>
-<li><strong>Dormant accounts.</strong> Accounts inactive for at least two years on test networks or 25 years on Mainnet are never taxed or forfeited. When state archival is enabled, they move out of validators' active memory into a 32-byte <code>ArchiveRoot</code>, and revive in one round trip with a compact inclusion proof (under 1 KB).</li>
-<li><strong>Upgrades.</strong> A protocol upgrade activates only after at least <strong>85% of compute</strong> supports it over a 30-day signalling window, followed by a 30-day review period for users. The one exception is a fix for a consensus bug, which may activate at a fixed epoch under a published policy. Features and economic changes never may. The emission schedule, the 0% premine and the absence of freeze or clawback can never change. Mainnet has no coin-weighted parameter voting. See <a href="../upgrades/">UPGRADES.md</a>.</li>
-<li><strong>Upgrades can't touch the money.</strong> Whoever signs or votes for an updated version decides only which updated version is offered, never what it may do to the money (all five safeguards—including two-sided holder consent alongside the open shielded pool—ship active from Mainnet genesis). Every running node checks each updated version against the money rules (emission, issuance only at seals, no premine, balances, the pool turnstile) and refuses one that breaks them; runs it beside itself on live traffic for a day and refuses it on any difference; goes back to the previous updated version by itself if the network gets slower; and installs nothing without a public notice period. Holders consent too, privately, with zero-knowledge proofs over coins held before the proposal: they can refuse a change but never start one. See <a href="../upgrades/">UPGRADES.md</a> §12.</li>
+<li><strong>Dormant accounts.</strong> Accounts inactive for at least two years on test networks or 25 years on Mainnet are never taxed or forfeited. When state archival is enabled, they move out of validators' active memory into a 32-byte <code>ArchiveRoot</code> and revive in one round trip with a compact inclusion proof (under 1 KB).</li>
+<li><strong>Immutable Epoch 0 rules.</strong> Once Mainnet launches at Epoch 0 (<code>2027-01-01T00:00:00Z</code>), <code>xcr-protocol</code> Mainnet rules freeze permanently:
+<ul>
+<li><code>check_frozen_mainnet_constitution_report</code> rejects any post-launch <code>RuleSchedule</code> mutation or <code>PauseModule</code> entry on Mainnet, and <code>Activation::Fixed</code> is unconditionally forbidden on Mainnet (applicable only to testnet and devnet).</li>
+<li>Post-handover software and runtime upgrades require at least <strong>85% of compute</strong> support over a 30-day signalling window, followed by a 30-day review period for users.</li>
+<li>The emission schedule, 0% premine, and absence of freeze or clawback can never change, and Mainnet has no coin-weighted parameter voting (<a href="../upgrades/">UPGRADES.md</a>).</li>
+</ul></li>
+<li><strong>Upgrades cannot touch the money.</strong> Whoever signs or votes for an update decides only which release is offered, never what it may do to monetary rules. All five safeguards—including two-sided holder consent alongside the open shielded pool—ship active from Mainnet genesis:
+<ol>
+<li>Every running node verifies each candidate against the money rules (emission, seal-only issuance, no premine, balances, pool turnstile) and rejects violations.</li>
+<li>Each node runs the candidate beside itself on live traffic for a day and refuses it on any divergence.</li>
+<li>Nodes automatically roll back to the previous version if network performance degrades.</li>
+<li>Nothing installs without a public notice period.</li>
+<li>Holders consent privately via zero-knowledge proofs over coins held before the proposal: they can veto a change but never initiate one (<a href="../upgrades/">UPGRADES.md</a> §12).</li>
+</ol></li>
 </ul>
 <h3 id="53-issuance-and-the-work-rate">5.3 Issuance and the work rate <a class="heading-anchor" href="#53-issuance-and-the-work-rate" aria-label="Link to this section">#</a></h3>
-<p>There is one monetary phase, from epoch 0.</p>
+<p>There is one monetary phase, starting at Epoch 0:</p>
 <ul>
-<li>Issuance starts at 100 XCR per epoch, and the part above a 5 XCR tail halves every year.</li>
-<li>That gives about 52.56 M XCR in year 1, 80.15 M by the end of year 2, 109.9 M by year 5 and 126.1 M by year 10.</li>
-<li>After that the tail adds 2.628 M XCR a year, before fee burns. That is about 2.1% of supply in year 10, falling slowly as supply grows: roughly 1% around year 60 and 0.5% only after about 160 years. Fee burns can offset this tail but never take supply below the supply line (§5.1).</li>
-<li><strong>Work rate.</strong> Each seal publishes how much verified work one credit paid for that epoch, smoothed, and stepping by at most 1% in one seal (<code>WorkPerCreditEma</code>, <code>xcr-consensus</code> in <code>xcr-protocol</code>). The lifecycle engine folds each seal into that rate. People do not lend credits to each other. The nine-pillar price basket is withdrawn.</li>
-<li><strong>Software releases.</strong> The release keys decide when an update can be sent. There is no second phase. While the compute a node has seen is too small or too concentrated for one author to be unable to block a vote, the node installs a signed release after the shadow run agrees, and compute cannot veto. Once that node has a full window and every author holds 15% or less, it installs only when 85% have signalled for a rebuild of one source with one toolchain and the grace period has passed. The trial process inherits no secrets. A shadow run that opens a socket, opens the node identity, or prints anything other than a checkpoint is refused. Nodes follow the keyholders' signed replacement policies (<a href="../upgrades/">UPGRADES.md</a> §11).</li>
+<li><strong>Declining issuance + perpetual tail.</strong> Issuance begins at <code>100 XCR</code> per epoch, and the bonus above a <code>5 XCR</code> tail halves every year (<code>525,600</code> epochs):
+<ul>
+<li><strong>Year 1:</strong> ~52.56 M XCR · <strong>Year 2:</strong> ~80.15 M XCR · <strong>Year 5:</strong> ~109.9 M XCR · <strong>Year 10:</strong> ~126.1 M XCR.</li>
+<li><strong>Tail era:</strong> After year 10, the tail adds <code>2.628 M XCR</code> per year before fee burns (~2.1% of supply in year 10, falling to ~1% around year 60 and ~0.5% after ~160 years). Fee burns can offset this tail but never reduce supply below the supply line (§5.1).</li>
+</ul></li>
+<li><strong>Work rate (<code>WorkPerCreditEma</code>).</strong> Each seal publishes how much verified work one credit paid for that epoch, smoothed and stepping by at most 1% per seal (<code>xcr-consensus</code> in <code>xcr-protocol</code>). The lifecycle engine folds each seal into that rate. People do not lend credits to each other, and the nine-pillar price basket is withdrawn.</li>
+<li><strong>Software release handover.</strong> Release keys govern when an update can be offered; there is no second monetary phase.
+<ul>
+<li>While the compute a node has observed is too small or too concentrated for one author to be unable to block a vote, the node installs a signed release once the shadow run agrees, and compute cannot veto.</li>
+<li>Once the node observes a full window where every author holds 15% or less, it installs only when 85% have signalled for a reproducible build of one source with one toolchain and the grace period has passed.</li>
+<li>The trial process inherits no secrets: a shadow run that opens a socket, accesses the node identity, or prints anything other than a checkpoint is refused. Nodes follow the keyholders' signed replacement policies (<a href="../upgrades/">UPGRADES.md</a> §11).</li>
+</ul></li>
 </ul>
-<p>The work rate is not a promise that a credit will buy the same goods next year. It is the compute the network proved. See <a href="https://github.com/xcr-org/.github/blob/main/docs/FINANCIAL_REGULATION.md">FINANCIAL_REGULATION.md</a> section 2.6.</p>
+<p>The work rate is not a promise that a credit will buy the same goods next year—it is simply a measurement of the compute the network proved. See <a href="https://github.com/xcr-org/.github/blob/main/docs/FINANCIAL_REGULATION.md">FINANCIAL_REGULATION.md</a> section 2.6.</p>
 <p class="source-note">This page is generated from <a href="https://github.com/xcr-org/.github/blob/main/docs/WHITEPAPER.md"><code>docs/WHITEPAPER.md</code></a>, which is the source of truth.</p>
 </article>
 </div>

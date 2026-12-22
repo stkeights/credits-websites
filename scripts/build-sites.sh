@@ -121,7 +121,44 @@ EOF
   # Raw `cargo doc` HTML under /rustdoc/crates/* uses rustdoc's self-hosted inline font-preload
   # script and inline style attributes; scope that relaxation strictly to /rustdoc/crates/* so
   # every other page on xcr-credits.dev (including /rustdoc/ and /maps/) stays zero-'unsafe-inline'.
+  # Also ensure the Credits rustdoc theme CSS/JS is idempotently applied to every staged crate set.
   if [ "$site" = dev ] && [ -d "$dst/rustdoc/crates" ]; then
+    theme_css="$dst/rustdoc/rustdoc-theme.css"
+    theme_js="$dst/rustdoc/rustdoc-theme.js"
+    if [ -f "$theme_css" ]; then
+      for css_file in "$dst"/rustdoc/crates/*/static.files/rustdoc-*.css; do
+        [ -f "$css_file" ] || continue
+        awk '
+          /\/\* === XCR-RUSTDOC-THEME-BEGIN === \*\// { skip=1; next }
+          /\/\* === XCR-RUSTDOC-THEME-END === \*\// { skip=0; next }
+          !skip { print }
+        ' "$css_file" > "$css_file.tmp"
+        {
+          cat "$css_file.tmp"
+          printf '\n/* === XCR-RUSTDOC-THEME-BEGIN === */\n'
+          cat "$theme_css"
+          printf '\n/* === XCR-RUSTDOC-THEME-END === */\n'
+        } > "$css_file"
+        rm -f "$css_file.tmp"
+      done
+    fi
+    if [ -f "$theme_js" ]; then
+      for js_file in "$dst"/rustdoc/crates/*/static.files/storage-*.js; do
+        [ -f "$js_file" ] || continue
+        awk '
+          /\/\* === XCR-RUSTDOC-THEME-SYNC-BEGIN === \*\// { skip=1; next }
+          /\/\* === XCR-RUSTDOC-THEME-SYNC-END === \*\// { skip=0; next }
+          !skip { print }
+        ' "$js_file" > "$js_file.tmp"
+        {
+          printf '/* === XCR-RUSTDOC-THEME-SYNC-BEGIN === */\n"use strict";\n'
+          cat "$theme_js"
+          printf '\n/* === XCR-RUSTDOC-THEME-SYNC-END === */\n'
+          cat "$js_file.tmp"
+        } > "$js_file"
+        rm -f "$js_file.tmp"
+      done
+    fi
     cat >> "$dst/_headers" <<EOF
 
 /rustdoc/crates/*

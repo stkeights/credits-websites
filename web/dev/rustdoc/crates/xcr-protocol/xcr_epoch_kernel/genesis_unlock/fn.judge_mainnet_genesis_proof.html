@@ -2,7 +2,7 @@
     standby_locked: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a>,
     unlocked: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="struct.GenesisUnlock.html" title="struct xcr_epoch_kernel::genesis_unlock::GenesisUnlock">GenesisUnlock</a>&gt;,
     now_unix: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
-    proof: &amp;<a class="struct" href="../../xcr_consensus/btc_genesis/struct.BitcoinGenesisChainProof.html" title="struct xcr_consensus::btc_genesis::BitcoinGenesisChainProof">BitcoinGenesisChainProof</a>,
+    proof: &amp;BitcoinGenesisChainProof,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="enum" href="enum.GenesisProofVerdict.html" title="enum xcr_epoch_kernel::genesis_unlock::GenesisProofVerdict">GenesisProofVerdict</a>, &amp;'static <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Convenience wrapper over <a href="fn.judge_genesis_proof.html" title="fn xcr_epoch_kernel::genesis_unlock::judge_genesis_proof"><code>judge_genesis_proof</code></a> using the canonical Mainnet Bitcoin genesis
 verifier (<code>VerifiableGenesisBeacon::from_mainnet_bitcoin_chain</code>).</p>
 </div></details></section></div></main></body></html>

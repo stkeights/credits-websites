@@ -1955,5 +1955,133 @@
 <a href=#1955 id=1955 data-nosnippet>1955</a>        <span class="macro">assert!</span>(oversized_01.to_bytes().len() &gt; MAX_POOL_TX_BYTES);
 <a href=#1956 id=1956 data-nosnippet>1956</a>        <span class="macro">assert!</span>(oversized_01.try_to_bytes().is_none());
 <a href=#1957 id=1957 data-nosnippet>1957</a>    }
-<a href=#1958 id=1958 data-nosnippet>1958</a>}
+<a href=#1958 id=1958 data-nosnippet>1958</a>
+<a href=#1959 id=1959 data-nosnippet>1959</a>    <span class="attr">#[test]
+<a href=#1960 id=1960 data-nosnippet>1960</a>    </span><span class="kw">fn </span>da_p2_tg5_v3_note_size_budget_and_production_xomi_fit_within_4096_bytes() {
+<a href=#1961 id=1961 data-nosnippet>1961</a>        <span class="kw">use </span><span class="kw">crate</span>::pool::create_note_v3;
+<a href=#1962 id=1962 data-nosnippet>1962</a>        <span class="kw">use </span>xcr_crypto::omr::{
+<a href=#1963 id=1963 data-nosnippet>1963</a>            OMR_TAG_BYTES, OMR_TAG_EPHEMERAL_PK_BYTES, OMR_TAG_KEM_CT_BYTES, OmrClue, OmrParams,
+<a href=#1964 id=1964 data-nosnippet>1964</a>        };
+<a href=#1965 id=1965 data-nosnippet>1965</a>
+<a href=#1966 id=1966 data-nosnippet>1966</a>        <span class="kw">let </span>bob = SpendingKey::from_seed(<span class="kw-2">&amp;</span>[<span class="number">0x71</span>; <span class="number">32</span>]);
+<a href=#1967 id=1967 data-nosnippet>1967</a>        <span class="kw">let </span>bob_addr = bob.tagged_address();
+<a href=#1968 id=1968 data-nosnippet>1968</a>        <span class="kw">let </span>bob_ivk = bob.incoming_viewing_key();
+<a href=#1969 id=1969 data-nosnippet>1969</a>
+<a href=#1970 id=1970 data-nosnippet>1970</a>        <span class="comment">// 1. Exact V3 note size-budget pin at `MAX_OUT_CIPHERTEXT_BYTES == 2,352`:
+<a href=#1971 id=1971 data-nosnippet>1971</a>        //    cm(32) + view_tag(1) + kem_ct(1088) + len_flags(2) + eph_x25519(32) + payload(546)
+<a href=#1972 id=1972 data-nosnippet>1972</a>        //    + mac(32) + v3_flags(1) + scan_hint(4) + out_len(2) + out_ciphertext(2352) = 4,092 B!
+<a href=#1973 id=1973 data-nosnippet>1973</a>        </span><span class="kw">let </span>max_out_ct = <span class="macro">vec!</span>[<span class="number">0x5a</span>; MAX_OUT_CIPHERTEXT_BYTES];
+<a href=#1974 id=1974 data-nosnippet>1974</a>        <span class="kw">let </span>(max_note, max_enc) = create_note_v3(
+<a href=#1975 id=1975 data-nosnippet>1975</a>            <span class="kw-2">&amp;</span>bob_addr,
+<a href=#1976 id=1976 data-nosnippet>1976</a>            <span class="number">12_345</span>,
+<a href=#1977 id=1977 data-nosnippet>1977</a>            <span class="string">b"max-v3-note"</span>,
+<a href=#1978 id=1978 data-nosnippet>1978</a>            <span class="kw-2">&amp;</span>[<span class="number">0x72</span>; <span class="number">32</span>],
+<a href=#1979 id=1979 data-nosnippet>1979</a>            [<span class="number">0x11</span>, <span class="number">0x22</span>, <span class="number">0x33</span>, <span class="number">0x44</span>],
+<a href=#1980 id=1980 data-nosnippet>1980</a>            max_out_ct.clone(),
+<a href=#1981 id=1981 data-nosnippet>1981</a>        )
+<a href=#1982 id=1982 data-nosnippet>1982</a>        .expect(<span class="string">"V3 note at exact MAX_OUT_CIPHERTEXT_BYTES succeeds"</span>);
+<a href=#1983 id=1983 data-nosnippet>1983</a>        <span class="kw">let </span>max_wire = try_note_bytes(<span class="kw-2">&amp;</span>max_enc).expect(<span class="string">"exact-budget V3 note encodes"</span>);
+<a href=#1984 id=1984 data-nosnippet>1984</a>        <span class="macro">assert_eq!</span>(max_wire.len(), <span class="number">4_092</span>);
+<a href=#1985 id=1985 data-nosnippet>1985</a>        <span class="macro">assert!</span>(max_wire.len() &lt;= <span class="number">4_096</span>);
+<a href=#1986 id=1986 data-nosnippet>1986</a>        <span class="kw">let </span>decoded_max = note_from_bytes(<span class="kw-2">&amp;</span>max_wire).expect(<span class="string">"exact-budget V3 note decodes"</span>);
+<a href=#1987 id=1987 data-nosnippet>1987</a>        <span class="macro">assert_eq!</span>(decoded_max, max_enc);
+<a href=#1988 id=1988 data-nosnippet>1988</a>        <span class="macro">assert_eq!</span>(bob_ivk.decrypt(<span class="kw-2">&amp;</span>decoded_max), <span class="prelude-val">Some</span>(max_note));
+<a href=#1989 id=1989 data-nosnippet>1989</a>
+<a href=#1990 id=1990 data-nosnippet>1990</a>        <span class="comment">// 1 byte past MAX_OUT_CIPHERTEXT_BYTES rejected by create_note_v3:
+<a href=#1991 id=1991 data-nosnippet>1991</a>        </span><span class="macro">assert!</span>(
+<a href=#1992 id=1992 data-nosnippet>1992</a>            create_note_v3(
+<a href=#1993 id=1993 data-nosnippet>1993</a>                <span class="kw-2">&amp;</span>bob_addr,
+<a href=#1994 id=1994 data-nosnippet>1994</a>                <span class="number">12_345</span>,
+<a href=#1995 id=1995 data-nosnippet>1995</a>                <span class="string">b"too-big"</span>,
+<a href=#1996 id=1996 data-nosnippet>1996</a>                <span class="kw-2">&amp;</span>[<span class="number">0x73</span>; <span class="number">32</span>],
+<a href=#1997 id=1997 data-nosnippet>1997</a>                [<span class="number">0</span>; <span class="number">4</span>],
+<a href=#1998 id=1998 data-nosnippet>1998</a>                <span class="macro">vec!</span>[<span class="number">0x5a</span>; MAX_OUT_CIPHERTEXT_BYTES + <span class="number">1</span>],
+<a href=#1999 id=1999 data-nosnippet>1999</a>            )
+<a href=#2000 id=2000 data-nosnippet>2000</a>            .is_none()
+<a href=#2001 id=2001 data-nosnippet>2001</a>        );
+<a href=#2002 id=2002 data-nosnippet>2002</a>
+<a href=#2003 id=2003 data-nosnippet>2003</a>        <span class="comment">// 2. End-to-end `b"XOMI"` envelope fit for BOTH `OmrParams::PRODUCTION` (7 limbs, ell=8)
+<a href=#2004 id=2004 data-nosnippet>2004</a>        //    and `OmrParams::PRODUCTION_LOW_FP` (7 limbs, ell=12), for both 32-byte commitment
+<a href=#2005 id=2005 data-nosnippet>2005</a>        //    payloads and 64-byte payloads!
+<a href=#2006 id=2006 data-nosnippet>2006</a>        </span><span class="kw">let </span>eph_pk = xcr_crypto::x25519_basepoint(<span class="kw-2">&amp;</span>[<span class="number">0x39</span>; <span class="number">32</span>]);
+<a href=#2007 id=2007 data-nosnippet>2007</a>        <span class="macro">assert!</span>(xcr_crypto::is_canonical_high_order_x25519_point(<span class="kw-2">&amp;</span>eph_pk));
+<a href=#2008 id=2008 data-nosnippet>2008</a>        <span class="kw">let </span>(kem_ek, _kem_dk) = xcr_crypto::ML_KEM_768.keygen_internal(<span class="kw-2">&amp;</span>[<span class="number">0x3a</span>; <span class="number">32</span>], <span class="kw-2">&amp;</span>[<span class="number">0x3b</span>; <span class="number">32</span>]);
+<a href=#2009 id=2009 data-nosnippet>2009</a>        <span class="kw">let </span>(_kem_ss, kem_ct) = xcr_crypto::ML_KEM_768
+<a href=#2010 id=2010 data-nosnippet>2010</a>            .encapsulate_internal(<span class="kw-2">&amp;</span>kem_ek, <span class="kw-2">&amp;</span>[<span class="number">0x3c</span>; <span class="number">32</span>])
+<a href=#2011 id=2011 data-nosnippet>2011</a>            .unwrap();
+<a href=#2012 id=2012 data-nosnippet>2012</a>        <span class="macro">assert_eq!</span>(kem_ct.len(), OMR_TAG_KEM_CT_BYTES);
+<a href=#2013 id=2013 data-nosnippet>2013</a>
+<a href=#2014 id=2014 data-nosnippet>2014</a>        <span class="kw">for </span>(label, prod) <span class="kw">in </span>[
+<a href=#2015 id=2015 data-nosnippet>2015</a>            (<span class="string">"PRODUCTION"</span>, OmrParams::PRODUCTION),
+<a href=#2016 id=2016 data-nosnippet>2016</a>            (<span class="string">"PRODUCTION_LOW_FP"</span>, OmrParams::PRODUCTION_LOW_FP),
+<a href=#2017 id=2017 data-nosnippet>2017</a>        ] {
+<a href=#2018 id=2018 data-nosnippet>2018</a>            prod.validate_production_security()
+<a href=#2019 id=2019 data-nosnippet>2019</a>                .expect(<span class="string">"production OMR profile passes security check"</span>);
+<a href=#2020 id=2020 data-nosnippet>2020</a>            <span class="kw">let </span>clue = OmrClue {
+<a href=#2021 id=2021 data-nosnippet>2021</a>                a: (<span class="number">0</span>..prod.pvw_n)
+<a href=#2022 id=2022 data-nosnippet>2022</a>                    .map(|i| ((i * <span class="number">7 </span>+ <span class="number">3</span>) % prod.bfv.t <span class="kw">as </span>usize) <span class="kw">as </span>u16)
+<a href=#2023 id=2023 data-nosnippet>2023</a>                    .collect(),
+<a href=#2024 id=2024 data-nosnippet>2024</a>                b: (<span class="number">0</span>..prod.pvw_ell)
+<a href=#2025 id=2025 data-nosnippet>2025</a>                    .map(|j| ((j * <span class="number">13 </span>+ <span class="number">5</span>) % prod.bfv.t <span class="kw">as </span>usize) <span class="kw">as </span>u16)
+<a href=#2026 id=2026 data-nosnippet>2026</a>                    .collect(),
+<a href=#2027 id=2027 data-nosnippet>2027</a>            };
+<a href=#2028 id=2028 data-nosnippet>2028</a>            <span class="kw">let </span>clue_bytes = clue.to_bytes(<span class="kw-2">&amp;</span>prod);
+<a href=#2029 id=2029 data-nosnippet>2029</a>            <span class="comment">// Round-trip through strict production `OmrClue::from_bytes`!
+<a href=#2030 id=2030 data-nosnippet>2030</a>            </span><span class="kw">let </span>(rt_params, rt_clue) =
+<a href=#2031 id=2031 data-nosnippet>2031</a>                OmrClue::from_bytes(<span class="kw-2">&amp;</span>clue_bytes).expect(<span class="string">"production clue round-trips"</span>);
+<a href=#2032 id=2032 data-nosnippet>2032</a>            <span class="macro">assert_eq!</span>(rt_params, prod);
+<a href=#2033 id=2033 data-nosnippet>2033</a>            <span class="macro">assert_eq!</span>(rt_clue, clue);
+<a href=#2034 id=2034 data-nosnippet>2034</a>
+<a href=#2035 id=2035 data-nosnippet>2035</a>            <span class="kw">for </span>payload_len <span class="kw">in </span>[<span class="number">32usize</span>, <span class="number">64usize</span>] {
+<a href=#2036 id=2036 data-nosnippet>2036</a>                <span class="kw">let </span>payload = <span class="macro">vec!</span>[<span class="number">0x42u8</span>; payload_len];
+<a href=#2037 id=2037 data-nosnippet>2037</a>                <span class="kw">let </span>mac = [<span class="number">0x99u8</span>; OMR_TAG_BYTES];
+<a href=#2038 id=2038 data-nosnippet>2038</a>                <span class="comment">// Canonical `b"XOMI"` framing matching `encode_pool_note_omr_item`:
+<a href=#2039 id=2039 data-nosnippet>2039</a>                </span><span class="kw">let </span><span class="kw-2">mut </span>xomi = Vec::with_capacity(
+<a href=#2040 id=2040 data-nosnippet>2040</a>                    <span class="number">4 </span>+ <span class="number">4
+<a href=#2041 id=2041 data-nosnippet>2041</a>                        </span>+ clue_bytes.len()
+<a href=#2042 id=2042 data-nosnippet>2042</a>                        + <span class="number">4
+<a href=#2043 id=2043 data-nosnippet>2043</a>                        </span>+ payload.len()
+<a href=#2044 id=2044 data-nosnippet>2044</a>                        + OMR_TAG_EPHEMERAL_PK_BYTES
+<a href=#2045 id=2045 data-nosnippet>2045</a>                        + <span class="number">4
+<a href=#2046 id=2046 data-nosnippet>2046</a>                        </span>+ kem_ct.len()
+<a href=#2047 id=2047 data-nosnippet>2047</a>                        + OMR_TAG_BYTES,
+<a href=#2048 id=2048 data-nosnippet>2048</a>                );
+<a href=#2049 id=2049 data-nosnippet>2049</a>                xomi.extend_from_slice(<span class="string">b"XOMI"</span>);
+<a href=#2050 id=2050 data-nosnippet>2050</a>                xomi.extend_from_slice(<span class="kw-2">&amp;</span>(clue_bytes.len() <span class="kw">as </span>u32).to_le_bytes());
+<a href=#2051 id=2051 data-nosnippet>2051</a>                xomi.extend_from_slice(<span class="kw-2">&amp;</span>clue_bytes);
+<a href=#2052 id=2052 data-nosnippet>2052</a>                xomi.extend_from_slice(<span class="kw-2">&amp;</span>(payload.len() <span class="kw">as </span>u32).to_le_bytes());
+<a href=#2053 id=2053 data-nosnippet>2053</a>                xomi.extend_from_slice(<span class="kw-2">&amp;</span>payload);
+<a href=#2054 id=2054 data-nosnippet>2054</a>                xomi.extend_from_slice(<span class="kw-2">&amp;</span>eph_pk);
+<a href=#2055 id=2055 data-nosnippet>2055</a>                xomi.extend_from_slice(<span class="kw-2">&amp;</span>(kem_ct.len() <span class="kw">as </span>u32).to_le_bytes());
+<a href=#2056 id=2056 data-nosnippet>2056</a>                xomi.extend_from_slice(<span class="kw-2">&amp;</span>kem_ct);
+<a href=#2057 id=2057 data-nosnippet>2057</a>                xomi.extend_from_slice(<span class="kw-2">&amp;</span>mac);
+<a href=#2058 id=2058 data-nosnippet>2058</a>
+<a href=#2059 id=2059 data-nosnippet>2059</a>                <span class="macro">assert!</span>(
+<a href=#2060 id=2060 data-nosnippet>2060</a>                    xomi.len() &lt;= MAX_OUT_CIPHERTEXT_BYTES,
+<a href=#2061 id=2061 data-nosnippet>2061</a>                    <span class="string">"{label} {payload_len}B XOMI ({} B) exceeds MAX_OUT_CIPHERTEXT_BYTES ({MAX_OUT_CIPHERTEXT_BYTES})"</span>,
+<a href=#2062 id=2062 data-nosnippet>2062</a>                    xomi.len()
+<a href=#2063 id=2063 data-nosnippet>2063</a>                );
+<a href=#2064 id=2064 data-nosnippet>2064</a>
+<a href=#2065 id=2065 data-nosnippet>2065</a>                <span class="kw">let </span>(note, enc) = create_note_v3(
+<a href=#2066 id=2066 data-nosnippet>2066</a>                    <span class="kw-2">&amp;</span>bob_addr,
+<a href=#2067 id=2067 data-nosnippet>2067</a>                    <span class="number">99_000</span>,
+<a href=#2068 id=2068 data-nosnippet>2068</a>                    <span class="string">b"xomi-shielded"</span>,
+<a href=#2069 id=2069 data-nosnippet>2069</a>                    <span class="kw-2">&amp;</span>[<span class="number">0x74</span>; <span class="number">32</span>],
+<a href=#2070 id=2070 data-nosnippet>2070</a>                    [<span class="number">0xaa</span>, <span class="number">0xbb</span>, <span class="number">0xcc</span>, <span class="number">0xdd</span>],
+<a href=#2071 id=2071 data-nosnippet>2071</a>                    xomi.clone(),
+<a href=#2072 id=2072 data-nosnippet>2072</a>                )
+<a href=#2073 id=2073 data-nosnippet>2073</a>                .expect(<span class="string">"V3 note embedding production XOMI succeeds"</span>);
+<a href=#2074 id=2074 data-nosnippet>2074</a>                <span class="kw">let </span>wire = try_note_bytes(<span class="kw-2">&amp;</span>enc).expect(<span class="string">"V3 XOMI note encodes"</span>);
+<a href=#2075 id=2075 data-nosnippet>2075</a>                <span class="macro">assert!</span>(
+<a href=#2076 id=2076 data-nosnippet>2076</a>                    wire.len() &lt;= <span class="number">4_092</span>,
+<a href=#2077 id=2077 data-nosnippet>2077</a>                    <span class="string">"{label} {payload_len}B V3 note wire len {} &gt; 4092"</span>,
+<a href=#2078 id=2078 data-nosnippet>2078</a>                    wire.len()
+<a href=#2079 id=2079 data-nosnippet>2079</a>                );
+<a href=#2080 id=2080 data-nosnippet>2080</a>                <span class="kw">let </span>decoded = note_from_bytes(<span class="kw-2">&amp;</span>wire).expect(<span class="string">"V3 XOMI note decodes"</span>);
+<a href=#2081 id=2081 data-nosnippet>2081</a>                <span class="macro">assert_eq!</span>(decoded.out_ciphertext, xomi);
+<a href=#2082 id=2082 data-nosnippet>2082</a>                <span class="macro">assert_eq!</span>(bob_ivk.decrypt(<span class="kw-2">&amp;</span>decoded), <span class="prelude-val">Some</span>(note));
+<a href=#2083 id=2083 data-nosnippet>2083</a>            }
+<a href=#2084 id=2084 data-nosnippet>2084</a>        }
+<a href=#2085 id=2085 data-nosnippet>2085</a>    }
+<a href=#2086 id=2086 data-nosnippet>2086</a>}
 </code></pre></div></section></main></body></html>

@@ -436,4 +436,313 @@
 <a href=#436 id=436 data-nosnippet>436</a>    tried += assert_never_panics(<span class="string">"random handshake bytes"</span>, random, P2pHandshakePacket::decode);
 <a href=#437 id=437 data-nosnippet>437</a>    <span class="macro">println!</span>(<span class="string">"{tried} hostile handshake inputs decoded without a panic"</span>);
 <a href=#438 id=438 data-nosnippet>438</a>}
+<a href=#439 id=439 data-nosnippet>439</a>
+<a href=#440 id=440 data-nosnippet>440</a><span class="doccomment">/// `DA-P5-TG3`: Handshake V4 (`tags 16..=19`) + `NegotiatedHandshakePacket` full 4-flight
+<a href=#441 id=441 data-nosnippet>441</a>/// roundtrip (`HybridMlDsa65`/`ML-KEM-768` + `SLH-DSA-256s`/`ML-KEM-1024`), fallible overflow
+<a href=#442 id=442 data-nosnippet>442</a>/// rejection, pinned golden vectors, and hostile-input fuzzing.
+<a href=#443 id=443 data-nosnippet>443</a></span><span class="attr">#[test]
+<a href=#444 id=444 data-nosnippet>444</a></span><span class="kw">fn </span>handshake_v4_roundtrip_golden_vectors_and_hostile_inputs() {
+<a href=#445 id=445 data-nosnippet>445</a>    <span class="kw">use </span>xcr_codec::wire::WireError;
+<a href=#446 id=446 data-nosnippet>446</a>    <span class="kw">use </span>xcr_crypto::{
+<a href=#447 id=447 data-nosnippet>447</a>        AgilePeerIdentity, HANDSHAKE_VERSION_V4, HandshakeAuthV4, InitiatorHandshakeV4, KemSuiteId,
+<a href=#448 id=448 data-nosnippet>448</a>        ResponderHandshakeV4, SUITE_MASK_V4_MLKEM768_HYBRID65, SUITE_MASK_V4_MLKEM1024_SLHDSA256S,
+<a href=#449 id=449 data-nosnippet>449</a>        SignatureScheme, VersionedKemEnvelope, handshake_network_id,
+<a href=#450 id=450 data-nosnippet>450</a>    };
+<a href=#451 id=451 data-nosnippet>451</a>
+<a href=#452 id=452 data-nosnippet>452</a>    <span class="kw">let </span>net = handshake_network_id(<span class="string">"xcr-v4-wire-test"</span>, <span class="number">1</span>);
+<a href=#453 id=453 data-nosnippet>453</a>
+<a href=#454 id=454 data-nosnippet>454</a>    <span class="comment">// 1. Deterministic golden wire vectors for all 4 V4 tags (16..=19), pinning exact tag bytes,
+<a href=#455 id=455 data-nosnippet>455</a>    //    header structure, and bit-exact encoding parity with `HandshakePacketV4::try_encode`.
+<a href=#456 id=456 data-nosnippet>456</a>    </span><span class="kw">let </span>alice_h65 = AgilePeerIdentity::from_seed_with_scheme(
+<a href=#457 id=457 data-nosnippet>457</a>        [<span class="number">0xa1</span>; <span class="number">32</span>],
+<a href=#458 id=458 data-nosnippet>458</a>        SignatureScheme::HybridSchnorr25519MlDsa65,
+<a href=#459 id=459 data-nosnippet>459</a>    )
+<a href=#460 id=460 data-nosnippet>460</a>    .expect(<span class="string">"hybrid65 identity"</span>);
+<a href=#461 id=461 data-nosnippet>461</a>    <span class="kw">let </span>bob_h65 = AgilePeerIdentity::from_seed_with_scheme(
+<a href=#462 id=462 data-nosnippet>462</a>        [<span class="number">0xb1</span>; <span class="number">32</span>],
+<a href=#463 id=463 data-nosnippet>463</a>        SignatureScheme::HybridSchnorr25519MlDsa65,
+<a href=#464 id=464 data-nosnippet>464</a>    )
+<a href=#465 id=465 data-nosnippet>465</a>    .expect(<span class="string">"hybrid65 identity"</span>);
+<a href=#466 id=466 data-nosnippet>466</a>    <span class="kw">let </span>(<span class="kw-2">mut </span>init_st65, init65) = InitiatorHandshakeV4::start_with_entropy(
+<a href=#467 id=467 data-nosnippet>467</a>        <span class="kw-2">&amp;</span>alice_h65,
+<a href=#468 id=468 data-nosnippet>468</a>        <span class="kw-2">&amp;</span>net,
+<a href=#469 id=469 data-nosnippet>469</a>        KemSuiteId::X25519MlKem768,
+<a href=#470 id=470 data-nosnippet>470</a>        SUITE_MASK_V4_MLKEM768_HYBRID65,
+<a href=#471 id=471 data-nosnippet>471</a>        <span class="kw-2">&amp;</span>[<span class="number">0x13</span>; <span class="number">32</span>],
+<a href=#472 id=472 data-nosnippet>472</a>    )
+<a href=#473 id=473 data-nosnippet>473</a>    .expect(<span class="string">"v4 flight 1 (ML-KEM-768)"</span>);
+<a href=#474 id=474 data-nosnippet>474</a>    <span class="kw">let </span>(resp_st65, resp65) =
+<a href=#475 id=475 data-nosnippet>475</a>        ResponderHandshakeV4::accept_with_entropy(<span class="kw-2">&amp;</span>bob_h65, <span class="kw-2">&amp;</span>net, <span class="kw-2">&amp;</span>init65, <span class="kw-2">&amp;</span>[<span class="number">0x24</span>; <span class="number">32</span>])
+<a href=#476 id=476 data-nosnippet>476</a>            .expect(<span class="string">"v4 flight 2 (ML-KEM-768)"</span>);
+<a href=#477 id=477 data-nosnippet>477</a>    <span class="kw">let </span>auth_i65 = init_st65
+<a href=#478 id=478 data-nosnippet>478</a>        .answer(<span class="kw-2">&amp;</span>alice_h65, <span class="kw-2">&amp;</span>resp65)
+<a href=#479 id=479 data-nosnippet>479</a>        .expect(<span class="string">"v4 flight 3 (ML-KEM-768)"</span>);
+<a href=#480 id=480 data-nosnippet>480</a>    <span class="kw">let </span>(<span class="kw">_</span>, auth_r65, <span class="kw">_</span>) = resp_st65
+<a href=#481 id=481 data-nosnippet>481</a>        .finish(<span class="kw-2">&amp;</span>bob_h65, <span class="kw-2">&amp;</span>auth_i65)
+<a href=#482 id=482 data-nosnippet>482</a>        .expect(<span class="string">"v4 flight 4 (ML-KEM-768)"</span>);
+<a href=#483 id=483 data-nosnippet>483</a>
+<a href=#484 id=484 data-nosnippet>484</a>    <span class="kw">let </span>pkt_init65 = HandshakePacketV4::Init {
+<a href=#485 id=485 data-nosnippet>485</a>        cookie: [<span class="number">0x5c</span>; <span class="number">8</span>],
+<a href=#486 id=486 data-nosnippet>486</a>        init: init65,
+<a href=#487 id=487 data-nosnippet>487</a>    };
+<a href=#488 id=488 data-nosnippet>488</a>    <span class="kw">let </span>pkt_resp65 = HandshakePacketV4::Resp(resp65);
+<a href=#489 id=489 data-nosnippet>489</a>    <span class="kw">let </span>pkt_auth_i65 = HandshakePacketV4::InitiatorAuth(auth_i65);
+<a href=#490 id=490 data-nosnippet>490</a>    <span class="kw">let </span>pkt_auth_r65 = HandshakePacketV4::ResponderAuth(auth_r65);
+<a href=#491 id=491 data-nosnippet>491</a>
+<a href=#492 id=492 data-nosnippet>492</a>    <span class="kw">let </span>init65_wire = pkt_init65.try_encode().expect(<span class="string">"v4 init try_encode"</span>);
+<a href=#493 id=493 data-nosnippet>493</a>    <span class="macro">assert_eq!</span>(init65_wire, pkt_init65.encode());
+<a href=#494 id=494 data-nosnippet>494</a>    <span class="macro">assert_eq!</span>(init65_wire[<span class="number">0</span>], HANDSHAKE_V4_TAG_INIT);
+<a href=#495 id=495 data-nosnippet>495</a>    <span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>init65_wire[<span class="number">1</span>..<span class="number">9</span>], <span class="kw-2">&amp;</span>[<span class="number">0x5c</span>; <span class="number">8</span>]);
+<a href=#496 id=496 data-nosnippet>496</a>    <span class="macro">assert_eq!</span>(init65_wire[<span class="number">9</span>], HANDSHAKE_VERSION_V4);
+<a href=#497 id=497 data-nosnippet>497</a>    <span class="macro">assert_eq!</span>(init65_wire.len(), <span class="number">1 </span>+ <span class="number">8 </span>+ <span class="number">1 </span>+ <span class="number">32 </span>+ <span class="number">2 </span>+ <span class="number">32 </span>+ <span class="number">1 </span>+ <span class="number">2 </span>+ <span class="number">1_184</span>);
+<a href=#498 id=498 data-nosnippet>498</a>
+<a href=#499 id=499 data-nosnippet>499</a>    <span class="kw">let </span>resp65_wire = pkt_resp65.try_encode().expect(<span class="string">"v4 resp try_encode"</span>);
+<a href=#500 id=500 data-nosnippet>500</a>    <span class="macro">assert_eq!</span>(resp65_wire, pkt_resp65.encode());
+<a href=#501 id=501 data-nosnippet>501</a>    <span class="macro">assert_eq!</span>(resp65_wire[<span class="number">0</span>], HANDSHAKE_V4_TAG_RESP);
+<a href=#502 id=502 data-nosnippet>502</a>    <span class="macro">assert_eq!</span>(resp65_wire[<span class="number">1</span>], HANDSHAKE_VERSION_V4);
+<a href=#503 id=503 data-nosnippet>503</a>    <span class="macro">assert_eq!</span>(resp65_wire.len(), <span class="number">1 </span>+ <span class="number">1 </span>+ <span class="number">1 </span>+ <span class="number">32 </span>+ <span class="number">1 </span>+ <span class="number">2 </span>+ <span class="number">1_088</span>);
+<a href=#504 id=504 data-nosnippet>504</a>
+<a href=#505 id=505 data-nosnippet>505</a>    <span class="comment">// Canonical fixed-payload golden wire vectors for tags 18 &amp; 19 (independent of hedged signing).
+<a href=#506 id=506 data-nosnippet>506</a>    </span><span class="kw">let </span>fixed_auth = HandshakeAuthV4 {
+<a href=#507 id=507 data-nosnippet>507</a>        ciphertext: <span class="macro">vec!</span>[<span class="number">0x6a</span>; <span class="number">128</span>],
+<a href=#508 id=508 data-nosnippet>508</a>        tag: [<span class="number">0x9e</span>; <span class="number">16</span>],
+<a href=#509 id=509 data-nosnippet>509</a>    };
+<a href=#510 id=510 data-nosnippet>510</a>    <span class="kw">let </span>fixed_f3 = HandshakePacketV4::InitiatorAuth(fixed_auth.clone());
+<a href=#511 id=511 data-nosnippet>511</a>    <span class="kw">let </span>fixed_f4 = HandshakePacketV4::ResponderAuth(fixed_auth);
+<a href=#512 id=512 data-nosnippet>512</a>    <span class="kw">let </span>f3_fixed_wire = fixed_f3.try_encode().expect(<span class="string">"fixed f3"</span>);
+<a href=#513 id=513 data-nosnippet>513</a>    <span class="kw">let </span>f4_fixed_wire = fixed_f4.try_encode().expect(<span class="string">"fixed f4"</span>);
+<a href=#514 id=514 data-nosnippet>514</a>    <span class="macro">assert_eq!</span>(f3_fixed_wire[<span class="number">0</span>], HANDSHAKE_V4_TAG_INITIATOR_AUTH);
+<a href=#515 id=515 data-nosnippet>515</a>    <span class="macro">assert_eq!</span>(f4_fixed_wire[<span class="number">0</span>], HANDSHAKE_V4_TAG_RESPONDER_AUTH);
+<a href=#516 id=516 data-nosnippet>516</a>    <span class="macro">assert_eq!</span>(f3_fixed_wire.len(), <span class="number">1 </span>+ <span class="number">1 </span>+ <span class="number">2 </span>+ <span class="number">128 </span>+ <span class="number">16</span>);
+<a href=#517 id=517 data-nosnippet>517</a>    <span class="macro">assert_eq!</span>(f4_fixed_wire.len(), <span class="number">1 </span>+ <span class="number">1 </span>+ <span class="number">2 </span>+ <span class="number">128 </span>+ <span class="number">16</span>);
+<a href=#518 id=518 data-nosnippet>518</a>    <span class="macro">assert_eq!</span>(
+<a href=#519 id=519 data-nosnippet>519</a>        HandshakePacketV4::decode(<span class="kw-2">&amp;</span>f3_fixed_wire),
+<a href=#520 id=520 data-nosnippet>520</a>        <span class="prelude-val">Some</span>(fixed_f3.clone())
+<a href=#521 id=521 data-nosnippet>521</a>    );
+<a href=#522 id=522 data-nosnippet>522</a>    <span class="macro">assert_eq!</span>(
+<a href=#523 id=523 data-nosnippet>523</a>        HandshakePacketV4::decode(<span class="kw-2">&amp;</span>f4_fixed_wire),
+<a href=#524 id=524 data-nosnippet>524</a>        <span class="prelude-val">Some</span>(fixed_f4.clone())
+<a href=#525 id=525 data-nosnippet>525</a>    );
+<a href=#526 id=526 data-nosnippet>526</a>    <span class="macro">assert_eq!</span>(
+<a href=#527 id=527 data-nosnippet>527</a>        NegotiatedHandshakePacket::decode(<span class="kw-2">&amp;</span>f3_fixed_wire),
+<a href=#528 id=528 data-nosnippet>528</a>        <span class="prelude-val">Some</span>(NegotiatedHandshakePacket::V4(fixed_f3))
+<a href=#529 id=529 data-nosnippet>529</a>    );
+<a href=#530 id=530 data-nosnippet>530</a>    <span class="macro">assert_eq!</span>(
+<a href=#531 id=531 data-nosnippet>531</a>        NegotiatedHandshakePacket::decode(<span class="kw-2">&amp;</span>f4_fixed_wire),
+<a href=#532 id=532 data-nosnippet>532</a>        <span class="prelude-val">Some</span>(NegotiatedHandshakePacket::V4(fixed_f4))
+<a href=#533 id=533 data-nosnippet>533</a>    );
+<a href=#534 id=534 data-nosnippet>534</a>
+<a href=#535 id=535 data-nosnippet>535</a>    <span class="comment">// 2. Full post-lattice `SLH-DSA-256s` (`0x07`) + `ML-KEM-1024` 4-flight V4 roundtrip.
+<a href=#536 id=536 data-nosnippet>536</a>    </span><span class="kw">let </span>alice_slh =
+<a href=#537 id=537 data-nosnippet>537</a>        AgilePeerIdentity::from_seed_with_scheme([<span class="number">0xc1</span>; <span class="number">32</span>], SignatureScheme::SlhDsa256s)
+<a href=#538 id=538 data-nosnippet>538</a>            .expect(<span class="string">"slh-dsa-256s identity"</span>);
+<a href=#539 id=539 data-nosnippet>539</a>    <span class="kw">let </span>bob_slh = AgilePeerIdentity::from_seed_with_scheme([<span class="number">0xd1</span>; <span class="number">32</span>], SignatureScheme::SlhDsa256s)
+<a href=#540 id=540 data-nosnippet>540</a>        .expect(<span class="string">"slh-dsa-256s identity"</span>);
+<a href=#541 id=541 data-nosnippet>541</a>    <span class="kw">let </span>(<span class="kw-2">mut </span>init_slh, init1024) = InitiatorHandshakeV4::start_with_entropy(
+<a href=#542 id=542 data-nosnippet>542</a>        <span class="kw-2">&amp;</span>alice_slh,
+<a href=#543 id=543 data-nosnippet>543</a>        <span class="kw-2">&amp;</span>net,
+<a href=#544 id=544 data-nosnippet>544</a>        KemSuiteId::X25519MlKem1024Shake256,
+<a href=#545 id=545 data-nosnippet>545</a>        SUITE_MASK_V4_MLKEM1024_SLHDSA256S,
+<a href=#546 id=546 data-nosnippet>546</a>        <span class="kw-2">&amp;</span>[<span class="number">0x35</span>; <span class="number">32</span>],
+<a href=#547 id=547 data-nosnippet>547</a>    )
+<a href=#548 id=548 data-nosnippet>548</a>    .expect(<span class="string">"v4 flight 1 (ML-KEM-1024)"</span>);
+<a href=#549 id=549 data-nosnippet>549</a>    <span class="kw">let </span>(resp_slh, resp1024) =
+<a href=#550 id=550 data-nosnippet>550</a>        ResponderHandshakeV4::accept_with_entropy(<span class="kw-2">&amp;</span>bob_slh, <span class="kw-2">&amp;</span>net, <span class="kw-2">&amp;</span>init1024, <span class="kw-2">&amp;</span>[<span class="number">0x46</span>; <span class="number">32</span>])
+<a href=#551 id=551 data-nosnippet>551</a>            .expect(<span class="string">"v4 flight 2 (ML-KEM-1024)"</span>);
+<a href=#552 id=552 data-nosnippet>552</a>    <span class="kw">let </span>auth_i_slh = init_slh
+<a href=#553 id=553 data-nosnippet>553</a>        .answer(<span class="kw-2">&amp;</span>alice_slh, <span class="kw-2">&amp;</span>resp1024)
+<a href=#554 id=554 data-nosnippet>554</a>        .expect(<span class="string">"v4 flight 3 (SLH-DSA-256s)"</span>);
+<a href=#555 id=555 data-nosnippet>555</a>    <span class="kw">let </span>(<span class="kw">_</span>, auth_r_slh, <span class="kw">_</span>) = resp_slh
+<a href=#556 id=556 data-nosnippet>556</a>        .finish(<span class="kw-2">&amp;</span>bob_slh, <span class="kw-2">&amp;</span>auth_i_slh)
+<a href=#557 id=557 data-nosnippet>557</a>        .expect(<span class="string">"v4 flight 4 (SLH-DSA-256s)"</span>);
+<a href=#558 id=558 data-nosnippet>558</a>
+<a href=#559 id=559 data-nosnippet>559</a>    <span class="kw">let </span>flights_v4 = [
+<a href=#560 id=560 data-nosnippet>560</a>        pkt_init65,
+<a href=#561 id=561 data-nosnippet>561</a>        pkt_resp65,
+<a href=#562 id=562 data-nosnippet>562</a>        pkt_auth_i65,
+<a href=#563 id=563 data-nosnippet>563</a>        pkt_auth_r65,
+<a href=#564 id=564 data-nosnippet>564</a>        HandshakePacketV4::Init {
+<a href=#565 id=565 data-nosnippet>565</a>            cookie: [<span class="number">0xa5</span>; <span class="number">8</span>],
+<a href=#566 id=566 data-nosnippet>566</a>            init: init1024,
+<a href=#567 id=567 data-nosnippet>567</a>        },
+<a href=#568 id=568 data-nosnippet>568</a>        HandshakePacketV4::Resp(resp1024),
+<a href=#569 id=569 data-nosnippet>569</a>        HandshakePacketV4::InitiatorAuth(auth_i_slh),
+<a href=#570 id=570 data-nosnippet>570</a>        HandshakePacketV4::ResponderAuth(auth_r_slh),
+<a href=#571 id=571 data-nosnippet>571</a>    ];
+<a href=#572 id=572 data-nosnippet>572</a>
+<a href=#573 id=573 data-nosnippet>573</a>    <span class="comment">// 3. Fallible `try_encode` rejects `ciphertext.len() &gt; u16::MAX` and `kem.payload.len() &gt; u16::MAX`.
+<a href=#574 id=574 data-nosnippet>574</a>    </span><span class="kw">let </span>oversized_auth = HandshakePacketV4::InitiatorAuth(HandshakeAuthV4 {
+<a href=#575 id=575 data-nosnippet>575</a>        ciphertext: <span class="macro">vec!</span>[<span class="number">0xab</span>; usize::from(u16::MAX) + <span class="number">1</span>],
+<a href=#576 id=576 data-nosnippet>576</a>        tag: [<span class="number">0</span>; <span class="number">16</span>],
+<a href=#577 id=577 data-nosnippet>577</a>    });
+<a href=#578 id=578 data-nosnippet>578</a>    <span class="macro">assert_eq!</span>(
+<a href=#579 id=579 data-nosnippet>579</a>        oversized_auth.try_encode(),
+<a href=#580 id=580 data-nosnippet>580</a>        <span class="prelude-val">Err</span>(WireError::LengthOverflow {
+<a href=#581 id=581 data-nosnippet>581</a>            len: usize::from(u16::MAX) + <span class="number">1</span>,
+<a href=#582 id=582 data-nosnippet>582</a>            max: usize::from(u16::MAX),
+<a href=#583 id=583 data-nosnippet>583</a>        })
+<a href=#584 id=584 data-nosnippet>584</a>    );
+<a href=#585 id=585 data-nosnippet>585</a>    <span class="macro">assert_eq!</span>(
+<a href=#586 id=586 data-nosnippet>586</a>        NegotiatedHandshakePacket::V4(oversized_auth).try_encode(),
+<a href=#587 id=587 data-nosnippet>587</a>        <span class="prelude-val">Err</span>(WireError::LengthOverflow {
+<a href=#588 id=588 data-nosnippet>588</a>            len: usize::from(u16::MAX) + <span class="number">1</span>,
+<a href=#589 id=589 data-nosnippet>589</a>            max: usize::from(u16::MAX),
+<a href=#590 id=590 data-nosnippet>590</a>        })
+<a href=#591 id=591 data-nosnippet>591</a>    );
+<a href=#592 id=592 data-nosnippet>592</a>    <span class="kw">let </span>oversized_resp = HandshakePacketV4::Resp(HandshakeRespV4 {
+<a href=#593 id=593 data-nosnippet>593</a>        chosen_suite: <span class="number">1</span>,
+<a href=#594 id=594 data-nosnippet>594</a>        ephemeral_pub: xcr_crypto::x25519_basepoint(<span class="kw-2">&amp;</span>[<span class="number">0x09</span>; <span class="number">32</span>]),
+<a href=#595 id=595 data-nosnippet>595</a>        kem_ciphertext: VersionedKemEnvelope {
+<a href=#596 id=596 data-nosnippet>596</a>            suite: KemSuiteId::X25519MlKem768,
+<a href=#597 id=597 data-nosnippet>597</a>            payload: <span class="macro">vec!</span>[<span class="number">0xcd</span>; usize::from(u16::MAX) + <span class="number">1</span>],
+<a href=#598 id=598 data-nosnippet>598</a>        },
+<a href=#599 id=599 data-nosnippet>599</a>    });
+<a href=#600 id=600 data-nosnippet>600</a>    <span class="macro">assert!</span>(oversized_resp.try_encode().is_err());
+<a href=#601 id=601 data-nosnippet>601</a>
+<a href=#602 id=602 data-nosnippet>602</a>    <span class="comment">// 4. `NegotiatedHandshakePacket` cleanly disambiguates V3 and V4 without tag collisions.
+<a href=#603 id=603 data-nosnippet>603</a>    </span><span class="kw">let </span>v3_probe = NegotiatedHandshakePacket::V3(P2pHandshakePacket::HolePunchProbe {
+<a href=#604 id=604 data-nosnippet>604</a>        sender: Address::from_bytes([<span class="number">0x55</span>; <span class="number">32</span>]),
+<a href=#605 id=605 data-nosnippet>605</a>    });
+<a href=#606 id=606 data-nosnippet>606</a>    <span class="kw">let </span>v3_wire = v3_probe.try_encode().expect(<span class="string">"v3 try_encode"</span>);
+<a href=#607 id=607 data-nosnippet>607</a>    <span class="macro">assert_eq!</span>(v3_wire, v3_probe.encode());
+<a href=#608 id=608 data-nosnippet>608</a>    <span class="macro">assert_eq!</span>(NegotiatedHandshakePacket::decode(<span class="kw-2">&amp;</span>v3_wire), <span class="prelude-val">Some</span>(v3_probe));
+<a href=#609 id=609 data-nosnippet>609</a>    <span class="macro">assert!</span>(HandshakePacketV4::decode(<span class="kw-2">&amp;</span>v3_wire).is_none());
+<a href=#610 id=610 data-nosnippet>610</a>
+<a href=#611 id=611 data-nosnippet>611</a>    <span class="comment">// 5. Roundtrip + hostile-input fuzzing across all 8 V4 flights.
+<a href=#612 id=612 data-nosnippet>612</a>    </span><span class="kw">let </span><span class="kw-2">mut </span>rng = XorShift::new(<span class="number">0x4853_5634_0004</span>);
+<a href=#613 id=613 data-nosnippet>613</a>    <span class="kw">let </span><span class="kw-2">mut </span>tried = <span class="number">0</span>;
+<a href=#614 id=614 data-nosnippet>614</a>    <span class="kw">for </span>flight <span class="kw">in </span><span class="kw-2">&amp;</span>flights_v4 {
+<a href=#615 id=615 data-nosnippet>615</a>        <span class="kw">let </span>valid = flight.try_encode().expect(<span class="string">"valid V4 flight try_encode"</span>);
+<a href=#616 id=616 data-nosnippet>616</a>        <span class="macro">assert_eq!</span>(valid, flight.encode());
+<a href=#617 id=617 data-nosnippet>617</a>        <span class="macro">assert_eq!</span>(HandshakePacketV4::decode(<span class="kw-2">&amp;</span>valid).as_ref(), <span class="prelude-val">Some</span>(flight));
+<a href=#618 id=618 data-nosnippet>618</a>        <span class="kw">let </span>neg = NegotiatedHandshakePacket::V4(flight.clone());
+<a href=#619 id=619 data-nosnippet>619</a>        <span class="macro">assert_eq!</span>(neg.try_encode().as_deref(), <span class="prelude-val">Ok</span>(valid.as_slice()));
+<a href=#620 id=620 data-nosnippet>620</a>        <span class="macro">assert_eq!</span>(NegotiatedHandshakePacket::decode(<span class="kw-2">&amp;</span>valid), <span class="prelude-val">Some</span>(neg));
+<a href=#621 id=621 data-nosnippet>621</a>        <span class="macro">assert!</span>(P2pHandshakePacket::decode(<span class="kw-2">&amp;</span>valid).is_none());
+<a href=#622 id=622 data-nosnippet>622</a>
+<a href=#623 id=623 data-nosnippet>623</a>        <span class="kw">let </span>rounds = <span class="kw">if </span>valid.len() &gt; <span class="number">8_192 </span>{ <span class="number">150 </span>} <span class="kw">else </span>{ <span class="number">600 </span>};
+<a href=#624 id=624 data-nosnippet>624</a>        <span class="kw">let </span>inputs = hostile_variants(<span class="kw-2">&amp;mut </span>rng, <span class="kw-2">&amp;</span>valid, rounds)
+<a href=#625 id=625 data-nosnippet>625</a>            .chain(length_bombs(<span class="kw-2">&amp;</span>valid))
+<a href=#626 id=626 data-nosnippet>626</a>            .chain(mutations(<span class="kw-2">&amp;</span>valid));
+<a href=#627 id=627 data-nosnippet>627</a>        tried += assert_never_panics(<span class="string">"V4 handshake flight"</span>, inputs, |b| {
+<a href=#628 id=628 data-nosnippet>628</a>            <span class="kw">let _ </span>= HandshakePacketV4::decode(b);
+<a href=#629 id=629 data-nosnippet>629</a>            <span class="kw">let _ </span>= NegotiatedHandshakePacket::decode(b);
+<a href=#630 id=630 data-nosnippet>630</a>        });
+<a href=#631 id=631 data-nosnippet>631</a>    }
+<a href=#632 id=632 data-nosnippet>632</a>    <span class="kw">let </span>random = (<span class="number">0</span>..<span class="number">12_000</span>).map(|i| {
+<a href=#633 id=633 data-nosnippet>633</a>        <span class="kw">let </span><span class="kw-2">mut </span>m = rng.bytes_between(<span class="number">0</span>, <span class="number">2_048</span>);
+<a href=#634 id=634 data-nosnippet>634</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(first) = m.first_mut() {
+<a href=#635 id=635 data-nosnippet>635</a>            <span class="kw-2">*</span>first = HANDSHAKE_V4_TAG_INIT + (i % <span class="number">4</span>) <span class="kw">as </span>u8;
+<a href=#636 id=636 data-nosnippet>636</a>        }
+<a href=#637 id=637 data-nosnippet>637</a>        m
+<a href=#638 id=638 data-nosnippet>638</a>    });
+<a href=#639 id=639 data-nosnippet>639</a>    tried += assert_never_panics(<span class="string">"random V4 handshake bytes"</span>, random, |b| {
+<a href=#640 id=640 data-nosnippet>640</a>        <span class="kw">let _ </span>= HandshakePacketV4::decode(b);
+<a href=#641 id=641 data-nosnippet>641</a>        <span class="kw">let _ </span>= NegotiatedHandshakePacket::decode(b);
+<a href=#642 id=642 data-nosnippet>642</a>    });
+<a href=#643 id=643 data-nosnippet>643</a>    <span class="macro">println!</span>(<span class="string">"{tried} hostile V4 handshake inputs decoded without a panic"</span>);
+<a href=#644 id=644 data-nosnippet>644</a>}
+<a href=#645 id=645 data-nosnippet>645</a>
+<a href=#646 id=646 data-nosnippet>646</a><span class="doccomment">/// `DA-P5-TG4`: Table-wide `try_encode() == Ok(encode())` parity across `P2pMessage` and
+<a href=#647 id=647 data-nosnippet>647</a>/// `SyncItem` + verification that violated `if` guards fail closed on `try_encode` and leave
+<a href=#648 id=648 data-nosnippet>648</a>/// `out` unchanged on `try_encode_into`.
+<a href=#649 id=649 data-nosnippet>649</a></span><span class="attr">#[test]
+<a href=#650 id=650 data-nosnippet>650</a></span><span class="kw">fn </span>p2p_and_sync_item_try_encode_parity_and_guard_enforcement() {
+<a href=#651 id=651 data-nosnippet>651</a>    <span class="kw">for </span>(name, message) <span class="kw">in </span>all_messages() {
+<a href=#652 id=652 data-nosnippet>652</a>        <span class="kw">let </span>legacy = message.encode();
+<a href=#653 id=653 data-nosnippet>653</a>        <span class="kw">let </span>checked = message
+<a href=#654 id=654 data-nosnippet>654</a>            .try_encode()
+<a href=#655 id=655 data-nosnippet>655</a>            .unwrap_or_else(|e| <span class="macro">panic!</span>(<span class="string">"P2pMessage::try_encode failed for {name}: {e:?}"</span>));
+<a href=#656 id=656 data-nosnippet>656</a>        <span class="macro">assert_eq!</span>(checked, legacy, <span class="string">"P2pMessage try_encode mismatch for {name}"</span>);
+<a href=#657 id=657 data-nosnippet>657</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = <span class="macro">vec!</span>[<span class="number">0xaa</span>, <span class="number">0xbb</span>];
+<a href=#658 id=658 data-nosnippet>658</a>        message
+<a href=#659 id=659 data-nosnippet>659</a>            .try_encode_into(<span class="kw-2">&amp;mut </span>out)
+<a href=#660 id=660 data-nosnippet>660</a>            .unwrap_or_else(|e| <span class="macro">panic!</span>(<span class="string">"P2pMessage::try_encode_into failed for {name}: {e:?}"</span>));
+<a href=#661 id=661 data-nosnippet>661</a>        <span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>out[..<span class="number">2</span>], <span class="kw-2">&amp;</span>[<span class="number">0xaa</span>, <span class="number">0xbb</span>]);
+<a href=#662 id=662 data-nosnippet>662</a>        <span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>out[<span class="number">2</span>..], legacy.as_slice());
+<a href=#663 id=663 data-nosnippet>663</a>    }
+<a href=#664 id=664 data-nosnippet>664</a>
+<a href=#665 id=665 data-nosnippet>665</a>    <span class="kw">for </span>(name, item) <span class="kw">in </span>all_items() {
+<a href=#666 id=666 data-nosnippet>666</a>        <span class="kw">let </span><span class="kw-2">mut </span>legacy = Vec::new();
+<a href=#667 id=667 data-nosnippet>667</a>        item.encode_into(<span class="kw-2">&amp;mut </span>legacy);
+<a href=#668 id=668 data-nosnippet>668</a>        <span class="kw">let </span>checked = item
+<a href=#669 id=669 data-nosnippet>669</a>            .try_encode()
+<a href=#670 id=670 data-nosnippet>670</a>            .unwrap_or_else(|e| <span class="macro">panic!</span>(<span class="string">"SyncItem::try_encode failed for {name}: {e:?}"</span>));
+<a href=#671 id=671 data-nosnippet>671</a>        <span class="macro">assert_eq!</span>(checked, legacy, <span class="string">"SyncItem try_encode mismatch for {name}"</span>);
+<a href=#672 id=672 data-nosnippet>672</a>
+<a href=#673 id=673 data-nosnippet>673</a>        <span class="kw">let </span><span class="kw-2">mut </span>legacy_framed = Vec::new();
+<a href=#674 id=674 data-nosnippet>674</a>        item.encode_framed(<span class="kw-2">&amp;mut </span>legacy_framed);
+<a href=#675 id=675 data-nosnippet>675</a>        <span class="kw">let </span><span class="kw-2">mut </span>checked_framed = Vec::new();
+<a href=#676 id=676 data-nosnippet>676</a>        item.try_encode_framed(<span class="kw-2">&amp;mut </span>checked_framed)
+<a href=#677 id=677 data-nosnippet>677</a>            .unwrap_or_else(|e| <span class="macro">panic!</span>(<span class="string">"SyncItem::try_encode_framed failed for {name}: {e:?}"</span>));
+<a href=#678 id=678 data-nosnippet>678</a>        <span class="macro">assert_eq!</span>(
+<a href=#679 id=679 data-nosnippet>679</a>            checked_framed, legacy_framed,
+<a href=#680 id=680 data-nosnippet>680</a>            <span class="string">"SyncItem try_encode_framed mismatch for {name}"
+<a href=#681 id=681 data-nosnippet>681</a>        </span>);
+<a href=#682 id=682 data-nosnippet>682</a>    }
+<a href=#683 id=683 data-nosnippet>683</a>
+<a href=#684 id=684 data-nosnippet>684</a>    <span class="comment">// Violated `if` guards on `P2pMessage` MUST be rejected by `try_encode` &amp; `try_encode_into`
+<a href=#685 id=685 data-nosnippet>685</a>    // (leaving `out` completely untouched!).
+<a href=#686 id=686 data-nosnippet>686</a>    </span><span class="kw">let </span>invalid_guarded = [
+<a href=#687 id=687 data-nosnippet>687</a>        P2pMessage::SyncChunkResponse {
+<a href=#688 id=688 data-nosnippet>688</a>            snapshot_id: <span class="number">1</span>,
+<a href=#689 id=689 data-nosnippet>689</a>            page: <span class="number">0</span>,
+<a href=#690 id=690 data-nosnippet>690</a>            total_pages: <span class="number">0</span>,
+<a href=#691 id=691 data-nosnippet>691</a>            items: Vec::new(),
+<a href=#692 id=692 data-nosnippet>692</a>        },
+<a href=#693 id=693 data-nosnippet>693</a>        P2pMessage::SyncChunkResponse {
+<a href=#694 id=694 data-nosnippet>694</a>            snapshot_id: <span class="number">1</span>,
+<a href=#695 id=695 data-nosnippet>695</a>            page: <span class="number">5</span>,
+<a href=#696 id=696 data-nosnippet>696</a>            total_pages: <span class="number">5</span>,
+<a href=#697 id=697 data-nosnippet>697</a>            items: Vec::new(),
+<a href=#698 id=698 data-nosnippet>698</a>        },
+<a href=#699 id=699 data-nosnippet>699</a>        P2pMessage::ReleaseChunkData {
+<a href=#700 id=700 data-nosnippet>700</a>            build_number: <span class="number">1</span>,
+<a href=#701 id=701 data-nosnippet>701</a>            target: <span class="string">"linux-x86_64"</span>.to_owned(),
+<a href=#702 id=702 data-nosnippet>702</a>            chunk_index: <span class="number">0</span>,
+<a href=#703 id=703 data-nosnippet>703</a>            total_chunks: <span class="number">0</span>,
+<a href=#704 id=704 data-nosnippet>704</a>            chunk_bytes: <span class="macro">vec!</span>[<span class="number">1</span>],
+<a href=#705 id=705 data-nosnippet>705</a>            merkle_proof: Vec::new(),
+<a href=#706 id=706 data-nosnippet>706</a>        },
+<a href=#707 id=707 data-nosnippet>707</a>        P2pMessage::ReleaseChunkData {
+<a href=#708 id=708 data-nosnippet>708</a>            build_number: <span class="number">1</span>,
+<a href=#709 id=709 data-nosnippet>709</a>            target: <span class="string">"linux-x86_64"</span>.to_owned(),
+<a href=#710 id=710 data-nosnippet>710</a>            chunk_index: <span class="number">3</span>,
+<a href=#711 id=711 data-nosnippet>711</a>            total_chunks: <span class="number">3</span>,
+<a href=#712 id=712 data-nosnippet>712</a>            chunk_bytes: <span class="macro">vec!</span>[<span class="number">1</span>],
+<a href=#713 id=713 data-nosnippet>713</a>            merkle_proof: Vec::new(),
+<a href=#714 id=714 data-nosnippet>714</a>        },
+<a href=#715 id=715 data-nosnippet>715</a>        P2pMessage::SyncRangeRequest {
+<a href=#716 id=716 data-nosnippet>716</a>            root: Hash32::ZERO,
+<a href=#717 id=717 data-nosnippet>717</a>            shard_id: <span class="number">0</span>,
+<a href=#718 id=718 data-nosnippet>718</a>            start_key: Hash32([<span class="number">0x02</span>; <span class="number">32</span>]),
+<a href=#719 id=719 data-nosnippet>719</a>            end_key: Hash32([<span class="number">0x01</span>; <span class="number">32</span>]),
+<a href=#720 id=720 data-nosnippet>720</a>            max_items: <span class="number">1</span>,
+<a href=#721 id=721 data-nosnippet>721</a>            max_bytes: <span class="number">1_024</span>,
+<a href=#722 id=722 data-nosnippet>722</a>        },
+<a href=#723 id=723 data-nosnippet>723</a>    ];
+<a href=#724 id=724 data-nosnippet>724</a>    <span class="kw">for </span>msg <span class="kw">in </span><span class="kw-2">&amp;</span>invalid_guarded {
+<a href=#725 id=725 data-nosnippet>725</a>        <span class="macro">assert!</span>(
+<a href=#726 id=726 data-nosnippet>726</a>            msg.try_encode().is_err(),
+<a href=#727 id=727 data-nosnippet>727</a>            <span class="string">"expected try_encode error: {msg:?}"
+<a href=#728 id=728 data-nosnippet>728</a>        </span>);
+<a href=#729 id=729 data-nosnippet>729</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = <span class="macro">vec!</span>[<span class="number">0xde</span>, <span class="number">0xad</span>];
+<a href=#730 id=730 data-nosnippet>730</a>        <span class="macro">assert!</span>(msg.try_encode_into(<span class="kw-2">&amp;mut </span>out).is_err());
+<a href=#731 id=731 data-nosnippet>731</a>        <span class="macro">assert_eq!</span>(out, <span class="macro">vec!</span>[<span class="number">0xde</span>, <span class="number">0xad</span>], <span class="string">"out must stay untouched on error"</span>);
+<a href=#732 id=732 data-nosnippet>732</a>        <span class="macro">assert!</span>(P2pMessage::decode(<span class="kw-2">&amp;</span>msg.encode()).is_none());
+<a href=#733 id=733 data-nosnippet>733</a>    }
+<a href=#734 id=734 data-nosnippet>734</a>
+<a href=#735 id=735 data-nosnippet>735</a>    <span class="comment">// `DA-P5-6`: SyncPageItems and SyncRangeItems reserve framing + SessionCipher AEAD (24 B)
+<a href=#736 id=736 data-nosnippet>736</a>    // overhead inside `MAX_FRAGMENTED_PACKET_BYTES`.
+<a href=#737 id=737 data-nosnippet>737</a>    </span><span class="kw">const </span>{
+<a href=#738 id=738 data-nosnippet>738</a>        <span class="macro">assert!</span>(
+<a href=#739 id=739 data-nosnippet>739</a>            fields::MAX_SYNC_PAGE_SINGLE_ITEM_BYTES + SYNC_PAGE_HEADER_BYTES + <span class="number">24
+<a href=#740 id=740 data-nosnippet>740</a>                </span>&lt;= <span class="kw">crate</span>::MAX_FRAGMENTED_PACKET_BYTES
+<a href=#741 id=741 data-nosnippet>741</a>        );
+<a href=#742 id=742 data-nosnippet>742</a>        <span class="macro">assert!</span>(
+<a href=#743 id=743 data-nosnippet>743</a>            fields::MAX_SYNC_RANGE_SINGLE_ITEM_BYTES + <span class="number">42 </span>+ MAX_SYNC_BOUNDARY_PROOF_BYTES + <span class="number">24
+<a href=#744 id=744 data-nosnippet>744</a>                </span>&lt;= <span class="kw">crate</span>::MAX_FRAGMENTED_PACKET_BYTES
+<a href=#745 id=745 data-nosnippet>745</a>        );
+<a href=#746 id=746 data-nosnippet>746</a>    }
+<a href=#747 id=747 data-nosnippet>747</a>}
 </code></pre></div></section></main></body></html>

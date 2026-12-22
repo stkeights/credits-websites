@@ -104,7 +104,7 @@ The apps embed three static weights (400, 500 and 600), because egui draws one w
 
 - **Amounts use tabular figures** so columns of numbers line up and balances don't jitter as they update. egui cannot switch OpenType features, so the apps embed Credits Inter, an Inter build with tabular digits frozen in (the OFL allows this for a renamed derivative). `crates/xcr-ui/assets/fonts/README.md` describes how it is built.
 - Amounts use thousands separators, keep every significant digit and show at least two decimals: `1,284.52 XCR`, never `1284.520000 XCR`. The balance shows the currency code smaller than the number.
-- Text sizes follow the system setting (Dynamic Type on iPhone, font scale on Android, browser zoom on the web) up to 200% without clipping. The shared screens already take a text scale from the platform layer; reading the system setting on a device is listed as remaining work in the `xcr-ios` and `xcr-android` documentation.
+- Text sizes follow the system setting (Dynamic Type on iPhone, font scale on Android, browser zoom on the web) up to 200% without clipping. Both `xcr-android` (`Configuration.fontScale`) and `xcr-ios` (`preferredContentSizeCategory`) read the system text scale and supply it to the shared screens.
 
 ## 4. Space, shape, depth, motion
 
@@ -169,14 +169,14 @@ One Rust codebase (`xcr-org/xcr-mobile`), two platform feels.
 - **Back:** Android predictive back and iOS swipe-from-edge both close sheets and pop screens. Every flow can be left without losing typed input.
 - **Sheets:** confirmations and pickers are bottom sheets with a scrim; Cancel, scrim tap and Back all close them.
 - **Biometrics:** unlocking and confirming large payments use Face ID / Touch ID / Android BiometricPrompt, with the PIN as the fallback. Today the apps offer biometric unlock on iPhone and iPad only; the `xcr-ios` and `xcr-android` documentation lists what remains.
-- **Haptics:** a light tick on selection changes, a success pattern after a confirmed send, a warning pattern on a refused action. Off when the system turns haptics off. The shared screens raise these events; the platform layers do not play them yet.
+- **Haptics:** a light tick on selection changes, a success pattern after a confirmed send, a warning pattern on a refused action. Off when the system turns haptics off. The shared screens raise these events, and both Android (`View.performHapticFeedback`) and iOS (`UISelectionFeedbackGenerator` / `UINotificationFeedbackGenerator`) play them natively.
 - **Onboarding:** three short screens (what Credits is, private by default, your phrase is your account), then create or restore. Backing up the phrase is nudged from Home until done, not forced before the first look; verifying it never relies on memory alone (WCAG 3.3.8).
 
 ## 9. Desktop
 
 Same rules, adapted for a pointer, a keyboard and a large window. The layout takes inspiration from modern admin dashboards (left navigation, stat tiles across the top, cards in a grid), redrawn in Credits' own style.
 
-- **Shell:** a left sidebar (240 px, collapsible to 72 px icons) with grouped sections: **Overview** (Home, Activity), **Money** (Pay, Trade, Grow, Other assets), **Community** (Together, Ownership), **Earn** (Mining and proving, Node), **Account** (Security and recovery, Settings, Advanced). A top bar with search / command palette (Ctrl+K / ⌘K), the network and sync pill, hide balances and lock.
+- **Shell:** a left sidebar (240 px, collapsible to 72 px icons) with 10 destinations (`Ctrl+1`–`Ctrl+0`) in five grouped sections: **Overview** (Home, Activity), **Money** (Pay, Trade, Grow, Other assets), **Community** (Together, with Ownership as a segment), **Earn** (Mining and node, with Mining and proving / Node segments), **Account** (Security and recovery, Settings, with General / Advanced segments). A top bar with search / command palette (Ctrl+K / ⌘K), the network and sync pill, hide balances and lock.
 - **Home:** a row of stat tiles (portfolio, available, in vault, earned this session), then a two-column grid: activity and holdings on the left; things that need you, market and earnings chart on the right. Collapses to one column under 1100 px.
 - **Keyboard:** every action reachable by keyboard with a visible focus ring; Enter submits, Escape closes, shortcuts listed in the command palette.
 - **Hover:** hover states on everything clickable; tooltips on icon-only controls; tables have sticky headers and sortable columns.

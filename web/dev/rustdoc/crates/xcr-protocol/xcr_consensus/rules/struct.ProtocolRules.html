@@ -35,7 +35,7 @@
     pub certified_bft_dag_ordering: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a>,
     pub records_work_rate: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a>,
     pub median_seal_clock: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a>,
-    pub state_commitment_width: <a class="enum" href="../../xcr_primitives/digest_width/enum.DigestWidth.html" title="enum xcr_primitives::digest_width::DigestWidth">DigestWidth</a>,
+    pub state_commitment_width: DigestWidth,
     pub retired_era_nullifier_grace_epochs: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
     pub pq_pool_sunset_active: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a>,
 </details>}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The values of every upgradeable consensus rule at one protocol version.</p>
@@ -137,7 +137,7 @@ for shared contract operations (<code>CLAIM-CONS-01</code>).</p>
 </div><span id="structfield.median_seal_clock" class="structfield section-header"><a href="#structfield.median_seal_clock" class="anchor field">§</a><code>median_seal_clock: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></span><div class="docblock"><p>Whether seal certificates require signed validator clock samples (<code>reported_unix</code>) and
 <code>judge_seal</code> anchors seal timestamps to the prior committee’s certified median-time-past
 (<code>CLAIM-SAFE-10b</code>).</p>
-</div><span id="structfield.state_commitment_width" class="structfield section-header"><a href="#structfield.state_commitment_width" class="anchor field">§</a><code>state_commitment_width: <a class="enum" href="../../xcr_primitives/digest_width/enum.DigestWidth.html" title="enum xcr_primitives::digest_width::DigestWidth">DigestWidth</a></code></span><div class="docblock"><p>Cryptographic digest width of ledger state commitments attested in seal precommits
+</div><span id="structfield.state_commitment_width" class="structfield section-header"><a href="#structfield.state_commitment_width" class="anchor field">§</a><code>state_commitment_width: DigestWidth</code></span><div class="docblock"><p>Cryptographic digest width of ledger state commitments attested in seal precommits
 (<code>CLAIM-SAFE-14</code>). <code>DigestWidth::Bits256</code> at genesis on every network (<code>CLAIM-GEN-02</code>);
 widens cleanly to <code>Bits384</code> or <code>Bits512</code> through a later rule entry.</p>
 </div><span id="structfield.retired_era_nullifier_grace_epochs" class="structfield section-header"><a href="#structfield.retired_era_nullifier_grace_epochs" class="anchor field">§</a><code>retired_era_nullifier_grace_epochs: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a></code></span><div class="docblock"><p>Number of epochs after a shielded-pool note era retires during which its per-era nullifiers

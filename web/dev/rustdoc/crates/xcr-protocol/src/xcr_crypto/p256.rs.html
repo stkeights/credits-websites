@@ -1698,5 +1698,84 @@
 <a href=#1698 id=1698 data-nosnippet>1698</a>            </span>);
 <a href=#1699 id=1699 data-nosnippet>1699</a>        }
 <a href=#1700 id=1700 data-nosnippet>1700</a>    }
-<a href=#1701 id=1701 data-nosnippet>1701</a>}
+<a href=#1701 id=1701 data-nosnippet>1701</a>
+<a href=#1702 id=1702 data-nosnippet>1702</a>    <span class="attr">#[test]
+<a href=#1703 id=1703 data-nosnippet>1703</a>    </span><span class="kw">fn </span>p256_deterministic_negative_and_edge_cases() {
+<a href=#1704 id=1704 data-nosnippet>1704</a>        <span class="kw">let </span>sk = from_hex_32(<span class="string">"C9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721"</span>);
+<a href=#1705 id=1705 data-nosnippet>1705</a>        <span class="kw">let </span>pk = p256_public_key_from_secret(<span class="kw-2">&amp;</span>sk).unwrap();
+<a href=#1706 id=1706 data-nosnippet>1706</a>        <span class="kw">let </span>(_k, high_s_sig) = p256_sign_deterministic(<span class="kw-2">&amp;</span>sk, <span class="string">b"sample"</span>);
+<a href=#1707 id=1707 data-nosnippet>1707</a>        <span class="kw">let </span>low_s_sig = normalize_low_s(<span class="kw-2">&amp;</span>high_s_sig).unwrap();
+<a href=#1708 id=1708 data-nosnippet>1708</a>
+<a href=#1709 id=1709 data-nosnippet>1709</a>        <span class="comment">// 1. Identity point &amp; off-curve points rejected everywhere:
+<a href=#1710 id=1710 data-nosnippet>1710</a>        </span><span class="macro">assert!</span>(P256Point::IDENTITY.to_sec1_uncompressed().is_none());
+<a href=#1711 id=1711 data-nosnippet>1711</a>        <span class="macro">assert!</span>(P256Point::IDENTITY.to_sec1_compressed().is_none());
+<a href=#1712 id=1712 data-nosnippet>1712</a>        <span class="macro">assert!</span>(!validate_public_key(<span class="kw-2">&amp;</span>[<span class="number">0x00</span>]));
+<a href=#1713 id=1713 data-nosnippet>1713</a>        <span class="kw">let </span><span class="kw-2">mut </span>zero_uncompressed = [<span class="number">0u8</span>; <span class="number">65</span>];
+<a href=#1714 id=1714 data-nosnippet>1714</a>        zero_uncompressed[<span class="number">0</span>] = <span class="number">0x04</span>;
+<a href=#1715 id=1715 data-nosnippet>1715</a>        <span class="macro">assert!</span>(!validate_public_key(<span class="kw-2">&amp;</span>zero_uncompressed));
+<a href=#1716 id=1716 data-nosnippet>1716</a>        <span class="macro">assert!</span>(!verify_low_s(<span class="kw-2">&amp;</span>zero_uncompressed, <span class="string">b"sample"</span>, <span class="kw-2">&amp;</span>low_s_sig));
+<a href=#1717 id=1717 data-nosnippet>1717</a>        <span class="macro">assert!</span>(!verify_raw(<span class="kw-2">&amp;</span>[<span class="number">0x00</span>], <span class="string">b"sample"</span>, <span class="kw-2">&amp;</span>low_s_sig));
+<a href=#1718 id=1718 data-nosnippet>1718</a>
+<a href=#1719 id=1719 data-nosnippet>1719</a>        <span class="kw">let </span><span class="kw-2">mut </span>off_curve = pk;
+<a href=#1720 id=1720 data-nosnippet>1720</a>        off_curve[<span class="number">32</span>] ^= <span class="number">0x01</span>;
+<a href=#1721 id=1721 data-nosnippet>1721</a>        <span class="macro">assert!</span>(!validate_public_key(<span class="kw-2">&amp;</span>off_curve));
+<a href=#1722 id=1722 data-nosnippet>1722</a>        <span class="macro">assert!</span>(!verify_low_s(<span class="kw-2">&amp;</span>off_curve, <span class="string">b"sample"</span>, <span class="kw-2">&amp;</span>low_s_sig));
+<a href=#1723 id=1723 data-nosnippet>1723</a>
+<a href=#1724 id=1724 data-nosnippet>1724</a>        <span class="comment">// Invalid secret scalars (0, n, n+1, all-0xff) rejected by key derivation:
+<a href=#1725 id=1725 data-nosnippet>1725</a>        </span><span class="macro">assert!</span>(p256_public_key_from_secret(<span class="kw-2">&amp;</span>[<span class="number">0u8</span>; <span class="number">32</span>]).is_none());
+<a href=#1726 id=1726 data-nosnippet>1726</a>        <span class="macro">assert!</span>(p256_public_key_from_secret(<span class="kw-2">&amp;</span>limbs_to_be_bytes(N_MOD)).is_none());
+<a href=#1727 id=1727 data-nosnippet>1727</a>        <span class="macro">assert!</span>(p256_public_key_from_secret(<span class="kw-2">&amp;</span>[<span class="number">0xffu8</span>; <span class="number">32</span>]).is_none());
+<a href=#1728 id=1728 data-nosnippet>1728</a>
+<a href=#1729 id=1729 data-nosnippet>1729</a>        <span class="comment">// 2. High-S rejected by `verify_low_s` and `verify_prehash_low_s`, accepted by `verify_raw`:
+<a href=#1730 id=1730 data-nosnippet>1730</a>        </span><span class="macro">assert!</span>(verify_raw(<span class="kw-2">&amp;</span>pk, <span class="string">b"sample"</span>, <span class="kw-2">&amp;</span>high_s_sig));
+<a href=#1731 id=1731 data-nosnippet>1731</a>        <span class="macro">assert!</span>(!verify_low_s(<span class="kw-2">&amp;</span>pk, <span class="string">b"sample"</span>, <span class="kw-2">&amp;</span>high_s_sig));
+<a href=#1732 id=1732 data-nosnippet>1732</a>        <span class="kw">let </span>digest = sha256(<span class="string">b"sample"</span>);
+<a href=#1733 id=1733 data-nosnippet>1733</a>        <span class="macro">assert!</span>(verify_prehash_raw(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>digest, <span class="kw-2">&amp;</span>high_s_sig));
+<a href=#1734 id=1734 data-nosnippet>1734</a>        <span class="macro">assert!</span>(!verify_prehash_low_s(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>digest, <span class="kw-2">&amp;</span>high_s_sig));
+<a href=#1735 id=1735 data-nosnippet>1735</a>        <span class="macro">assert!</span>(verify_prehash_low_s(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>digest, <span class="kw-2">&amp;</span>low_s_sig));
+<a href=#1736 id=1736 data-nosnippet>1736</a>
+<a href=#1737 id=1737 data-nosnippet>1737</a>        <span class="comment">// 3. Out-of-range (r, s): r=0, s=0, r=n, s=n rejected by verify_raw &amp; verify_low_s:
+<a href=#1738 id=1738 data-nosnippet>1738</a>        </span><span class="kw">let </span>n_bytes = limbs_to_be_bytes(N_MOD);
+<a href=#1739 id=1739 data-nosnippet>1739</a>        <span class="kw">let </span><span class="kw-2">mut </span>bad_sigs = Vec::new();
+<a href=#1740 id=1740 data-nosnippet>1740</a>        <span class="kw">for </span>(slot, val) <span class="kw">in </span>[(<span class="number">0</span>, [<span class="number">0u8</span>; <span class="number">32</span>]), (<span class="number">32</span>, [<span class="number">0u8</span>; <span class="number">32</span>]), (<span class="number">0</span>, n_bytes), (<span class="number">32</span>, n_bytes)] {
+<a href=#1741 id=1741 data-nosnippet>1741</a>            <span class="kw">let </span><span class="kw-2">mut </span>s = low_s_sig;
+<a href=#1742 id=1742 data-nosnippet>1742</a>            s[slot..slot + <span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span>val);
+<a href=#1743 id=1743 data-nosnippet>1743</a>            bad_sigs.push(s);
+<a href=#1744 id=1744 data-nosnippet>1744</a>        }
+<a href=#1745 id=1745 data-nosnippet>1745</a>        <span class="kw">for </span>bad <span class="kw">in </span><span class="kw-2">&amp;</span>bad_sigs {
+<a href=#1746 id=1746 data-nosnippet>1746</a>            <span class="macro">assert!</span>(!verify_raw(<span class="kw-2">&amp;</span>pk, <span class="string">b"sample"</span>, bad));
+<a href=#1747 id=1747 data-nosnippet>1747</a>            <span class="macro">assert!</span>(!verify_low_s(<span class="kw-2">&amp;</span>pk, <span class="string">b"sample"</span>, bad));
+<a href=#1748 id=1748 data-nosnippet>1748</a>        }
+<a href=#1749 id=1749 data-nosnippet>1749</a>
+<a href=#1750 id=1750 data-nosnippet>1750</a>        <span class="comment">// 4. Exhaustive non-DER rejections:
+<a href=#1751 id=1751 data-nosnippet>1751</a>        </span><span class="kw">let </span>bad_ders: <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>[u8]] = <span class="kw-2">&amp;</span>[
+<a href=#1752 id=1752 data-nosnippet>1752</a>            <span class="kw-2">&amp;</span>[],
+<a href=#1753 id=1753 data-nosnippet>1753</a>            <span class="comment">// Long-form SEQUENCE length (0x81 0x06):
+<a href=#1754 id=1754 data-nosnippet>1754</a>            </span><span class="kw-2">&amp;</span>[<span class="number">0x30</span>, <span class="number">0x81</span>, <span class="number">0x06</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>],
+<a href=#1755 id=1755 data-nosnippet>1755</a>            <span class="comment">// Indefinite length (0x80):
+<a href=#1756 id=1756 data-nosnippet>1756</a>            </span><span class="kw-2">&amp;</span>[<span class="number">0x30</span>, <span class="number">0x80</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>, <span class="number">0x00</span>, <span class="number">0x00</span>],
+<a href=#1757 id=1757 data-nosnippet>1757</a>            <span class="comment">// Long-form INTEGER length (0x81 0x01):
+<a href=#1758 id=1758 data-nosnippet>1758</a>            </span><span class="kw-2">&amp;</span>[<span class="number">0x30</span>, <span class="number">0x07</span>, <span class="number">0x02</span>, <span class="number">0x81</span>, <span class="number">0x01</span>, <span class="number">0x01</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>],
+<a href=#1759 id=1759 data-nosnippet>1759</a>            <span class="comment">// Zero-length INTEGER:
+<a href=#1760 id=1760 data-nosnippet>1760</a>            </span><span class="kw-2">&amp;</span>[<span class="number">0x30</span>, <span class="number">0x05</span>, <span class="number">0x02</span>, <span class="number">0x00</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>],
+<a href=#1761 id=1761 data-nosnippet>1761</a>            <span class="comment">// Single zero byte integer (0x02 0x01 0x00) rejected by parse_der_uint_32:
+<a href=#1762 id=1762 data-nosnippet>1762</a>            </span><span class="kw-2">&amp;</span>[<span class="number">0x30</span>, <span class="number">0x06</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x00</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>],
+<a href=#1763 id=1763 data-nosnippet>1763</a>            <span class="comment">// Wrong inner INTEGER tag (0x03 instead of 0x02):
+<a href=#1764 id=1764 data-nosnippet>1764</a>            </span><span class="kw-2">&amp;</span>[<span class="number">0x30</span>, <span class="number">0x06</span>, <span class="number">0x03</span>, <span class="number">0x01</span>, <span class="number">0x01</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>],
+<a href=#1765 id=1765 data-nosnippet>1765</a>            <span class="comment">// 33-byte positive integer (0x00 + 33 bytes -&gt; trimmed 33 &gt; 32):
+<a href=#1766 id=1766 data-nosnippet>1766</a>            </span><span class="kw-2">&amp;</span>[
+<a href=#1767 id=1767 data-nosnippet>1767</a>                <span class="number">0x30</span>, <span class="number">0x28</span>, <span class="number">0x02</span>, <span class="number">0x22</span>, <span class="number">0x00</span>, <span class="number">0x80</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>,
+<a href=#1768 id=1768 data-nosnippet>1768</a>                <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>,
+<a href=#1769 id=1769 data-nosnippet>1769</a>            ],
+<a href=#1770 id=1770 data-nosnippet>1770</a>            <span class="comment">// Truncated sequence:
+<a href=#1771 id=1771 data-nosnippet>1771</a>            </span><span class="kw-2">&amp;</span>[<span class="number">0x30</span>, <span class="number">0x06</span>, <span class="number">0x02</span>, <span class="number">0x01</span>, <span class="number">0x01</span>, <span class="number">0x02</span>, <span class="number">0x01</span>],
+<a href=#1772 id=1772 data-nosnippet>1772</a>        ];
+<a href=#1773 id=1773 data-nosnippet>1773</a>        <span class="kw">for </span>der <span class="kw">in </span>bad_ders {
+<a href=#1774 id=1774 data-nosnippet>1774</a>            <span class="macro">assert!</span>(
+<a href=#1775 id=1775 data-nosnippet>1775</a>                der_to_raw_rs(der).is_none(),
+<a href=#1776 id=1776 data-nosnippet>1776</a>                <span class="string">"non-DER input {der:02x?} must be rejected"
+<a href=#1777 id=1777 data-nosnippet>1777</a>            </span>);
+<a href=#1778 id=1778 data-nosnippet>1778</a>        }
+<a href=#1779 id=1779 data-nosnippet>1779</a>    }
+<a href=#1780 id=1780 data-nosnippet>1780</a>}
 </code></pre></div></section></main></body></html>

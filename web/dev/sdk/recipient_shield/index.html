@@ -292,14 +292,16 @@
 <h3><code>xcr_sdk::UndoCode</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct UndoCode</code></pre>
 <p>The owner's signed cancel of one cancellable send, made in advance (<code>xcrundo1_…</code>).</p>
-<details class="members"><summary>Public fields and methods (9)</summary><ul>
+<details class="members"><summary>Public fields and methods (11)</summary><ul>
 <li><code>pub send_id: Hash32</code></li>
 <li><code>pub sender: Address</code></li>
 <li><code>pub sender_pubkey: PublicKey</code></li>
 <li><code>pub sig: Vec&lt;u8&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
-<li><code>pub fn sign(chain: &amp;ChainDomain, owner_seed: &amp;[u8; 32], send_id: &amp;Hash32) -&gt; Self</code><br><span class="muted">The owner signs the cancel of <code>send_id</code>.</span></li>
-<li><code>pub fn verify(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">True if the code is the sender's own signature over the cancel of <code>send_id</code>: what a node checks before it cancels.</span></li>
+<li><code>pub fn sign(chain: &amp;ChainDomain, owner_seed: &amp;[u8; 32], send_id: &amp;Hash32) -&gt; Self</code><br><span class="muted">The owner signs the cancel of <code>send_id</code> using their genesis account key.</span></li>
+<li><code>pub fn sign_with_keypair(chain: &amp;ChainDomain, sender: Address, kp: &amp;mut xcr_crypto::Keypair, send_id: &amp;Hash32) -&gt; Self</code><br><span class="muted">The owner signs the cancel of <code>send_id</code> using an explicit canonical <code>sender</code> address and active signing keypair <code>kp</code> (supporting rotated <code>SLH-DSA-256s</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and Genesis <code>Hybrid65</code> accounts; <code>DA-C4-05</code>).</span></li>
+<li><code>pub fn verify(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">True if the code is the sender's own signature over the cancel of <code>send_id</code> (stateless, unrotated accounts).</span></li>
+<li><code>pub fn verify_in(&amp;self, keys: &amp;dyn xcr_contracts::key_rotation::AccountKeys, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted"><code>Self::verify</code>, checking the sender's active key against ledger <code>keys</code> (supporting rotated <code>SLH-DSA-256s</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and <code>HybridMultisig</code> accounts; <code>DA-C4-05</code>).</span></li>
 <li><code>pub fn to_code(&amp;self) -&gt; String</code></li>
 <li><code>pub fn parse(code: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
 </ul></details>

@@ -273,7 +273,7 @@
 <a href=#273 id=273 data-nosnippet>273</a>}
 <a href=#274 id=274 data-nosnippet>274</a>
 <a href=#275 id=275 data-nosnippet>275</a><span class="kw">fn </span>write_wal_parity_sidecar_inner(wal_path: <span class="kw-2">&amp;</span>Path, force_v3: bool) -&gt; io::Result&lt;()&gt; {
-<a href=#276 id=276 data-nosnippet>276</a>    <span class="kw">let </span><span class="kw-2">mut </span>wal_file = File::open(wal_path)<span class="question-mark">?</span>;
+<a href=#276 id=276 data-nosnippet>276</a>    <span class="kw">let </span><span class="kw-2">mut </span>wal_file = xcr_durable_fs::open_regular_nofollow(wal_path)<span class="question-mark">?</span>;
 <a href=#277 id=277 data-nosnippet>277</a>    <span class="kw">let </span>total_len = wal_file.metadata()<span class="question-mark">?</span>.len();
 <a href=#278 id=278 data-nosnippet>278</a>    <span class="kw">let </span>wal_digest = stream_file_sha256(<span class="kw-2">&amp;mut </span>wal_file, total_len)<span class="question-mark">?</span>;
 <a href=#279 id=279 data-nosnippet>279</a>
@@ -369,14 +369,14 @@
 <a href=#369 id=369 data-nosnippet>369</a>/// sidecars. Returns the number of healed sectors.
 <a href=#370 id=370 data-nosnippet>370</a></span><span class="kw">pub fn </span>verify_and_heal_wal_file(wal_path: <span class="kw-2">&amp;</span>Path) -&gt; io::Result&lt;usize&gt; {
 <a href=#371 id=371 data-nosnippet>371</a>    <span class="kw">let </span>sidecar = parity_sidecar_path(wal_path);
-<a href=#372 id=372 data-nosnippet>372</a>    <span class="kw">let </span><span class="kw-2">mut </span>sidecar_file = <span class="kw">match </span>File::open(<span class="kw-2">&amp;</span>sidecar) {
+<a href=#372 id=372 data-nosnippet>372</a>    <span class="kw">let </span><span class="kw-2">mut </span>sidecar_file = <span class="kw">match </span>xcr_durable_fs::open_regular_nofollow(<span class="kw-2">&amp;</span>sidecar) {
 <a href=#373 id=373 data-nosnippet>373</a>        <span class="prelude-val">Ok</span>(f) =&gt; f,
 <a href=#374 id=374 data-nosnippet>374</a>        <span class="prelude-val">Err</span>(e) <span class="kw">if </span>e.kind() == io::ErrorKind::NotFound =&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="number">0</span>),
 <a href=#375 id=375 data-nosnippet>375</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(e),
 <a href=#376 id=376 data-nosnippet>376</a>    };
 <a href=#377 id=377 data-nosnippet>377</a>    <span class="kw">let </span>header = read_and_verify_parity_header(<span class="kw-2">&amp;mut </span>sidecar_file)<span class="question-mark">?</span>;
 <a href=#378 id=378 data-nosnippet>378</a>
-<a href=#379 id=379 data-nosnippet>379</a>    <span class="kw">let </span><span class="kw-2">mut </span>wal_file = File::open(wal_path)<span class="question-mark">?</span>;
+<a href=#379 id=379 data-nosnippet>379</a>    <span class="kw">let </span><span class="kw-2">mut </span>wal_file = xcr_durable_fs::open_regular_nofollow(wal_path)<span class="question-mark">?</span>;
 <a href=#380 id=380 data-nosnippet>380</a>    <span class="kw">let </span>wal_len = wal_file.metadata()<span class="question-mark">?</span>.len();
 <a href=#381 id=381 data-nosnippet>381</a>    <span class="kw">if </span>wal_len != header.wal_len {
 <a href=#382 id=382 data-nosnippet>382</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="number">0</span>);

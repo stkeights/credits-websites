@@ -204,8 +204,8 @@
 <a href=#204 id=204 data-nosnippet>204</a>                        </span>.consensus
 <a href=#205 id=205 data-nosnippet>205</a>                        .validator_bundles
 <a href=#206 id=206 data-nosnippet>206</a>                        .get(<span class="kw-2">&amp;</span>addr)
-<a href=#207 id=207 data-nosnippet>207</a>                        .or_else(|| <span class="self">self</span>.durability.seal_chain.bundles.get(<span class="kw-2">&amp;</span>addr))
-<a href=#208 id=208 data-nosnippet>208</a>                        .cloned()
+<a href=#207 id=207 data-nosnippet>207</a>                        .cloned()
+<a href=#208 id=208 data-nosnippet>208</a>                        .or_else(|| <span class="self">self</span>.durability.seal_chain.get_bundle(<span class="kw-2">&amp;</span>addr))
 <a href=#209 id=209 data-nosnippet>209</a>                    {
 <a href=#210 id=210 data-nosnippet>210</a>                        <span class="kw">let </span>msg = P2pMessage::ValidatorKeyBundle { bundle };
 <a href=#211 id=211 data-nosnippet>211</a>                        <span class="kw">if </span>!<span class="self">self</span>.peers.p2p_request_budget.allow_response_bytes(
@@ -502,37 +502,50 @@
 <a href=#502 id=502 data-nosnippet>502</a>            }
 <a href=#503 id=503 data-nosnippet>503</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(Flow::Continue);
 <a href=#504 id=504 data-nosnippet>504</a>        };
-<a href=#505 id=505 data-nosnippet>505</a>        <span class="kw">let </span><span class="kw-2">mut </span>bundles = <span class="self">self</span>.durability.seal_chain.bundles.clone();
-<a href=#506 id=506 data-nosnippet>506</a>        <span class="kw">for </span>(address, bundle) <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.consensus.validator_bundles {
-<a href=#507 id=507 data-nosnippet>507</a>            bundles.entry(<span class="kw-2">*</span>address).or_insert_with(|| bundle.clone());
-<a href=#508 id=508 data-nosnippet>508</a>        }
-<a href=#509 id=509 data-nosnippet>509</a>        <span class="kw">let </span>expected_pin = <span class="self">self
-<a href=#510 id=510 data-nosnippet>510</a>            </span>.config
-<a href=#511 id=511 data-nosnippet>511</a>            .operational_pins
-<a href=#512 id=512 data-nosnippet>512</a>            .expected_genesis_seal_id(<span class="self">self</span>.config.cfg.network);
-<a href=#513 id=513 data-nosnippet>513</a>        <span class="kw">let </span>now_unix = current_unix_secs();
-<a href=#514 id=514 data-nosnippet>514</a>        <span class="kw">if </span>xcr_epoch_kernel::seal_chain::check_seal_link_with_clock(
-<a href=#515 id=515 data-nosnippet>515</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.config.chain,
-<a href=#516 id=516 data-nosnippet>516</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.config.rules,
-<a href=#517 id=517 data-nosnippet>517</a>            <span class="self">self</span>.config.cfg.min_quorum_peers,
-<a href=#518 id=518 data-nosnippet>518</a>            expected_pin,
-<a href=#519 id=519 data-nosnippet>519</a>            <span class="self">self</span>.consensus.btc_genesis_unlock_unix,
-<a href=#520 id=520 data-nosnippet>520</a>            now_unix,
-<a href=#521 id=521 data-nosnippet>521</a>            <span class="kw-2">&amp;</span>tip,
-<a href=#522 id=522 data-nosnippet>522</a>            <span class="kw-2">&amp;</span>link,
-<a href=#523 id=523 data-nosnippet>523</a>            <span class="kw-2">&amp;</span>bundles,
-<a href=#524 id=524 data-nosnippet>524</a>        )
-<a href=#525 id=525 data-nosnippet>525</a>        .is_ok()
-<a href=#526 id=526 data-nosnippet>526</a>        {
-<a href=#527 id=527 data-nosnippet>527</a>            <span class="self">self</span>.note_proven_behind(link.header.epoch, src);
-<a href=#528 id=528 data-nosnippet>528</a>            <span class="self">self</span>.start_catch_up_sync(src);
-<a href=#529 id=529 data-nosnippet>529</a>        } <span class="kw">else if </span>link.header.epoch &gt; EpochId(<span class="number">0</span>) {
-<a href=#530 id=530 data-nosnippet>530</a>            <span class="comment">// It does not follow this node's own seals: if those are only an Epoch 0 that no
-<a href=#531 id=531 data-nosnippet>531</a>            // certificate has followed, or inside the Genesis Convergence Window (`[LB-1]`),
-<a href=#532 id=532 data-nosnippet>532</a>            // check whether the rival chain beats ours.
-<a href=#533 id=533 data-nosnippet>533</a>            </span><span class="self">self</span>.on_rival_genesis_seal(src, <span class="kw-2">&amp;</span>link.proof);
-<a href=#534 id=534 data-nosnippet>534</a>        }
-<a href=#535 id=535 data-nosnippet>535</a>        <span class="prelude-val">Ok</span>(Flow::Continue)
-<a href=#536 id=536 data-nosnippet>536</a>    }
-<a href=#537 id=537 data-nosnippet>537</a>}
+<a href=#505 id=505 data-nosnippet>505</a>        <span class="kw">let </span><span class="kw-2">mut </span>bundles = <span class="self">self
+<a href=#506 id=506 data-nosnippet>506</a>            </span>.durability
+<a href=#507 id=507 data-nosnippet>507</a>            .seal_chain
+<a href=#508 id=508 data-nosnippet>508</a>            .bundles_for_links(std::iter::once(<span class="kw-2">&amp;</span>link));
+<a href=#509 id=509 data-nosnippet>509</a>        <span class="kw">for </span>(address, bundle) <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.consensus.validator_bundles {
+<a href=#510 id=510 data-nosnippet>510</a>            bundles.entry(<span class="kw-2">*</span>address).or_insert_with(|| bundle.clone());
+<a href=#511 id=511 data-nosnippet>511</a>        }
+<a href=#512 id=512 data-nosnippet>512</a>        <span class="comment">// Also ensure tip's committee members' bundles are included for verifying `link`.
+<a href=#513 id=513 data-nosnippet>513</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(committee) = tip.committee.as_ref() {
+<a href=#514 id=514 data-nosnippet>514</a>            <span class="kw">for </span>m <span class="kw">in </span>committee.members() {
+<a href=#515 id=515 data-nosnippet>515</a>                <span class="kw">if </span>!bundles.contains_key(<span class="kw-2">&amp;</span>m.address)
+<a href=#516 id=516 data-nosnippet>516</a>                    &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(b) = <span class="self">self</span>.durability.seal_chain.get_bundle(<span class="kw-2">&amp;</span>m.address)
+<a href=#517 id=517 data-nosnippet>517</a>                {
+<a href=#518 id=518 data-nosnippet>518</a>                    bundles.insert(m.address, b);
+<a href=#519 id=519 data-nosnippet>519</a>                }
+<a href=#520 id=520 data-nosnippet>520</a>            }
+<a href=#521 id=521 data-nosnippet>521</a>        }
+<a href=#522 id=522 data-nosnippet>522</a>        <span class="kw">let </span>expected_pin = <span class="self">self
+<a href=#523 id=523 data-nosnippet>523</a>            </span>.config
+<a href=#524 id=524 data-nosnippet>524</a>            .operational_pins
+<a href=#525 id=525 data-nosnippet>525</a>            .expected_genesis_seal_id(<span class="self">self</span>.config.cfg.network);
+<a href=#526 id=526 data-nosnippet>526</a>        <span class="kw">let </span>now_unix = current_unix_secs();
+<a href=#527 id=527 data-nosnippet>527</a>        <span class="kw">if </span>xcr_epoch_kernel::seal_chain::check_seal_link_with_clock(
+<a href=#528 id=528 data-nosnippet>528</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.config.chain,
+<a href=#529 id=529 data-nosnippet>529</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.config.rules,
+<a href=#530 id=530 data-nosnippet>530</a>            <span class="self">self</span>.config.cfg.min_quorum_peers,
+<a href=#531 id=531 data-nosnippet>531</a>            expected_pin,
+<a href=#532 id=532 data-nosnippet>532</a>            <span class="self">self</span>.consensus.btc_genesis_unlock_unix,
+<a href=#533 id=533 data-nosnippet>533</a>            now_unix,
+<a href=#534 id=534 data-nosnippet>534</a>            <span class="kw-2">&amp;</span>tip,
+<a href=#535 id=535 data-nosnippet>535</a>            <span class="kw-2">&amp;</span>link,
+<a href=#536 id=536 data-nosnippet>536</a>            <span class="kw-2">&amp;</span>bundles,
+<a href=#537 id=537 data-nosnippet>537</a>        )
+<a href=#538 id=538 data-nosnippet>538</a>        .is_ok()
+<a href=#539 id=539 data-nosnippet>539</a>        {
+<a href=#540 id=540 data-nosnippet>540</a>            <span class="self">self</span>.note_proven_behind(link.header.epoch, src);
+<a href=#541 id=541 data-nosnippet>541</a>            <span class="self">self</span>.start_catch_up_sync(src);
+<a href=#542 id=542 data-nosnippet>542</a>        } <span class="kw">else if </span>link.header.epoch &gt; EpochId(<span class="number">0</span>) {
+<a href=#543 id=543 data-nosnippet>543</a>            <span class="comment">// It does not follow this node's own seals: if those are only an Epoch 0 that no
+<a href=#544 id=544 data-nosnippet>544</a>            // certificate has followed, or inside the Genesis Convergence Window (`[LB-1]`),
+<a href=#545 id=545 data-nosnippet>545</a>            // check whether the rival chain beats ours.
+<a href=#546 id=546 data-nosnippet>546</a>            </span><span class="self">self</span>.on_rival_genesis_seal(src, <span class="kw-2">&amp;</span>link.proof);
+<a href=#547 id=547 data-nosnippet>547</a>        }
+<a href=#548 id=548 data-nosnippet>548</a>        <span class="prelude-val">Ok</span>(Flow::Continue)
+<a href=#549 id=549 data-nosnippet>549</a>    }
+<a href=#550 id=550 data-nosnippet>550</a>}
 </code></pre></div></section></main></body></html>

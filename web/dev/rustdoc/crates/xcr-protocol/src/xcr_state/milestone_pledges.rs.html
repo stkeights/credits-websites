@@ -187,52 +187,61 @@
 <a href=#187 id=187 data-nosnippet>187</a>        <span class="kw">let </span>old = <span class="self">self</span>.milestone_pledges.insert(gid, pledge);
 <a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>new_stored = <span class="self">self</span>.milestone_pledges.get(<span class="kw-2">&amp;</span>gid).cloned();
 <a href=#189 id=189 data-nosnippet>189</a>        <span class="self">self</span>.adjust_milestone_pledge_protection(old.as_ref(), new_stored.as_ref());
-<a href=#190 id=190 data-nosnippet>190</a>        <span class="kw">let </span>old_live = old.as_ref().filter(|o| o.is_live());
-<a href=#191 id=191 data-nosnippet>191</a>        <span class="kw">let </span>old_locked = old_live.map_or(<span class="number">0</span>, StoredMilestonePledge::held_bits);
-<a href=#192 id=192 data-nosnippet>192</a>        <span class="self">self</span>.locked_contracts_total_bits = <span class="self">self
-<a href=#193 id=193 data-nosnippet>193</a>            </span>.locked_contracts_total_bits
-<a href=#194 id=194 data-nosnippet>194</a>            .saturating_sub(old_locked)
-<a href=#195 id=195 data-nosnippet>195</a>            .saturating_add(new_locked);
-<a href=#196 id=196 data-nosnippet>196</a>        <span class="kw">if </span>update_acc {
-<a href=#197 id=197 data-nosnippet>197</a>            <span class="kw">let </span>old_leaf = old_live.map(leaf_hash);
-<a href=#198 id=198 data-nosnippet>198</a>            <span class="self">self</span>.state_tree.replace(old_leaf.as_ref(), new_leaf);
-<a href=#199 id=199 data-nosnippet>199</a>        }
-<a href=#200 id=200 data-nosnippet>200</a>    }
-<a href=#201 id=201 data-nosnippet>201</a>
-<a href=#202 id=202 data-nosnippet>202</a>    <span class="doccomment">/// Adds every live pledge's leaf to a state tree being rebuilt and returns the money the
-<a href=#203 id=203 data-nosnippet>203</a>    /// pledges hold, in bits.
-<a href=#204 id=204 data-nosnippet>204</a>    </span><span class="kw">pub fn </span>milestone_pledges_into_tree(<span class="kw-2">&amp;</span><span class="self">self</span>, tree: <span class="kw-2">&amp;mut </span>RadixMerkleSet) -&gt; u128 {
-<a href=#205 id=205 data-nosnippet>205</a>        <span class="kw">let </span><span class="kw-2">mut </span>locked = <span class="number">0u128</span>;
-<a href=#206 id=206 data-nosnippet>206</a>        <span class="kw">for </span>p <span class="kw">in </span><span class="self">self</span>.milestone_pledges.values().filter(|p| p.is_live()) {
-<a href=#207 id=207 data-nosnippet>207</a>            locked = locked.saturating_add(p.held_bits());
-<a href=#208 id=208 data-nosnippet>208</a>            tree.insert(leaf_hash(p));
-<a href=#209 id=209 data-nosnippet>209</a>        }
-<a href=#210 id=210 data-nosnippet>210</a>        locked
-<a href=#211 id=211 data-nosnippet>211</a>    }
-<a href=#212 id=212 data-nosnippet>212</a>
-<a href=#213 id=213 data-nosnippet>213</a>    <span class="doccomment">/// Snapshot records for compaction and catch-up sync, anchored to an already-spent id.
-<a href=#214 id=214 data-nosnippet>214</a>    </span><span class="kw">pub fn </span>push_milestone_pledge_snapshot(<span class="kw-2">&amp;</span><span class="self">self</span>, anchor_tx: Hash32, out: <span class="kw-2">&amp;mut </span>Vec&lt;WalRecord&gt;) {
-<a href=#215 id=215 data-nosnippet>215</a>        out.extend(
-<a href=#216 id=216 data-nosnippet>216</a>            <span class="self">self</span>.milestone_pledges
-<a href=#217 id=217 data-nosnippet>217</a>                .values()
-<a href=#218 id=218 data-nosnippet>218</a>                .filter(|p| p.is_live())
-<a href=#219 id=219 data-nosnippet>219</a>                .map(|p| WalRecord::UpsertMilestonePledge {
-<a href=#220 id=220 data-nosnippet>220</a>                    tx_id: anchor_tx,
-<a href=#221 id=221 data-nosnippet>221</a>                    pledge: p.clone(),
-<a href=#222 id=222 data-nosnippet>222</a>                    account_updates: Vec::new(),
-<a href=#223 id=223 data-nosnippet>223</a>                    fee_burned: Amount::ZERO,
-<a href=#224 id=224 data-nosnippet>224</a>                }),
-<a href=#225 id=225 data-nosnippet>225</a>        );
-<a href=#226 id=226 data-nosnippet>226</a>    }
-<a href=#227 id=227 data-nosnippet>227</a>
-<a href=#228 id=228 data-nosnippet>228</a>    <span class="doccomment">/// Clears away pledges that ended at least `kept_secs` before `now_unix` and owe nothing.
-<a href=#229 id=229 data-nosnippet>229</a>    /// They have no leaf and hold no money, so the state root and the supply check do not
-<a href=#230 id=230 data-nosnippet>230</a>    /// move. Returns how many went.
-<a href=#231 id=231 data-nosnippet>231</a>    </span><span class="kw">pub fn </span>prune_milestone_pledges(<span class="kw-2">&amp;mut </span><span class="self">self</span>, now_unix: u64, kept_secs: u64) -&gt; usize {
-<a href=#232 id=232 data-nosnippet>232</a>        <span class="kw">let </span>before = <span class="self">self</span>.milestone_pledges.len();
-<a href=#233 id=233 data-nosnippet>233</a>        <span class="self">self</span>.milestone_pledges
-<a href=#234 id=234 data-nosnippet>234</a>            .retain(|<span class="kw">_</span>, p| p.is_live() || now_unix &lt; p.closed_unix.saturating_add(kept_secs));
-<a href=#235 id=235 data-nosnippet>235</a>        before - <span class="self">self</span>.milestone_pledges.len()
-<a href=#236 id=236 data-nosnippet>236</a>    }
-<a href=#237 id=237 data-nosnippet>237</a>}
+<a href=#190 id=190 data-nosnippet>190</a>        <span class="self">self</span>.adjust_milestone_pledge_due_index(gid, old.as_ref(), new_stored.as_ref());
+<a href=#191 id=191 data-nosnippet>191</a>        <span class="kw">let </span>old_live = old.as_ref().filter(|o| o.is_live());
+<a href=#192 id=192 data-nosnippet>192</a>        <span class="kw">let </span>old_locked = old_live.map_or(<span class="number">0</span>, StoredMilestonePledge::held_bits);
+<a href=#193 id=193 data-nosnippet>193</a>        <span class="self">self</span>.locked_contracts_total_bits = <span class="self">self
+<a href=#194 id=194 data-nosnippet>194</a>            </span>.locked_contracts_total_bits
+<a href=#195 id=195 data-nosnippet>195</a>            .saturating_sub(old_locked)
+<a href=#196 id=196 data-nosnippet>196</a>            .saturating_add(new_locked);
+<a href=#197 id=197 data-nosnippet>197</a>        <span class="kw">if </span>update_acc {
+<a href=#198 id=198 data-nosnippet>198</a>            <span class="kw">let </span>old_leaf = old_live.map(leaf_hash);
+<a href=#199 id=199 data-nosnippet>199</a>            <span class="self">self</span>.state_tree.replace(old_leaf.as_ref(), new_leaf);
+<a href=#200 id=200 data-nosnippet>200</a>        }
+<a href=#201 id=201 data-nosnippet>201</a>    }
+<a href=#202 id=202 data-nosnippet>202</a>
+<a href=#203 id=203 data-nosnippet>203</a>    <span class="doccomment">/// Adds every live pledge's leaf to a state tree being rebuilt and returns the money the
+<a href=#204 id=204 data-nosnippet>204</a>    /// pledges hold, in bits.
+<a href=#205 id=205 data-nosnippet>205</a>    </span><span class="kw">pub fn </span>milestone_pledges_into_tree(<span class="kw-2">&amp;</span><span class="self">self</span>, tree: <span class="kw-2">&amp;mut </span>RadixMerkleSet) -&gt; u128 {
+<a href=#206 id=206 data-nosnippet>206</a>        <span class="kw">let </span><span class="kw-2">mut </span>locked = <span class="number">0u128</span>;
+<a href=#207 id=207 data-nosnippet>207</a>        <span class="kw">for </span>p <span class="kw">in </span><span class="self">self</span>.milestone_pledges.values().filter(|p| p.is_live()) {
+<a href=#208 id=208 data-nosnippet>208</a>            locked = locked.saturating_add(p.held_bits());
+<a href=#209 id=209 data-nosnippet>209</a>            tree.insert(leaf_hash(p));
+<a href=#210 id=210 data-nosnippet>210</a>        }
+<a href=#211 id=211 data-nosnippet>211</a>        locked
+<a href=#212 id=212 data-nosnippet>212</a>    }
+<a href=#213 id=213 data-nosnippet>213</a>
+<a href=#214 id=214 data-nosnippet>214</a>    <span class="doccomment">/// Snapshot records for compaction and catch-up sync, anchored to an already-spent id.
+<a href=#215 id=215 data-nosnippet>215</a>    </span><span class="kw">pub fn </span>push_milestone_pledge_snapshot(<span class="kw-2">&amp;</span><span class="self">self</span>, anchor_tx: Hash32, out: <span class="kw-2">&amp;mut </span>Vec&lt;WalRecord&gt;) {
+<a href=#216 id=216 data-nosnippet>216</a>        out.extend(
+<a href=#217 id=217 data-nosnippet>217</a>            <span class="self">self</span>.milestone_pledges
+<a href=#218 id=218 data-nosnippet>218</a>                .values()
+<a href=#219 id=219 data-nosnippet>219</a>                .filter(|p| p.is_live())
+<a href=#220 id=220 data-nosnippet>220</a>                .map(|p| WalRecord::UpsertMilestonePledge {
+<a href=#221 id=221 data-nosnippet>221</a>                    tx_id: anchor_tx,
+<a href=#222 id=222 data-nosnippet>222</a>                    pledge: p.clone(),
+<a href=#223 id=223 data-nosnippet>223</a>                    account_updates: Vec::new(),
+<a href=#224 id=224 data-nosnippet>224</a>                    fee_burned: Amount::ZERO,
+<a href=#225 id=225 data-nosnippet>225</a>                }),
+<a href=#226 id=226 data-nosnippet>226</a>        );
+<a href=#227 id=227 data-nosnippet>227</a>    }
+<a href=#228 id=228 data-nosnippet>228</a>
+<a href=#229 id=229 data-nosnippet>229</a>    <span class="doccomment">/// Clears away pledges that ended at least `kept_secs` before `now_unix` and owe nothing,
+<a href=#230 id=230 data-nosnippet>230</a>    /// skipping any object that still holds an unrefunded state bond (`DA-P4-HIGH-02`).
+<a href=#231 id=231 data-nosnippet>231</a>    /// Returns how many went.
+<a href=#232 id=232 data-nosnippet>232</a>    </span><span class="kw">pub fn </span>prune_milestone_pledges(<span class="kw-2">&amp;mut </span><span class="self">self</span>, now_unix: u64, kept_secs: u64) -&gt; usize {
+<a href=#233 id=233 data-nosnippet>233</a>        <span class="kw">let </span>before = <span class="self">self</span>.milestone_pledges.len();
+<a href=#234 id=234 data-nosnippet>234</a>        <span class="kw">let </span>bonds = <span class="kw-2">&amp;</span><span class="self">self</span>.state_bond_locks;
+<a href=#235 id=235 data-nosnippet>235</a>        <span class="self">self</span>.milestone_pledges.retain(|id, p| {
+<a href=#236 id=236 data-nosnippet>236</a>            p.is_live()
+<a href=#237 id=237 data-nosnippet>237</a>                || now_unix &lt; p.closed_unix.saturating_add(kept_secs)
+<a href=#238 id=238 data-nosnippet>238</a>                || bonds.get(id).copied().unwrap_or(<span class="number">0</span>) &gt; <span class="number">0
+<a href=#239 id=239 data-nosnippet>239</a>        </span>});
+<a href=#240 id=240 data-nosnippet>240</a>        <span class="kw">let </span>evicted = before - <span class="self">self</span>.milestone_pledges.len();
+<a href=#241 id=241 data-nosnippet>241</a>        <span class="kw">if </span>evicted &gt; <span class="number">0 </span>{
+<a href=#242 id=242 data-nosnippet>242</a>            <span class="self">self</span>.rebuild_milestone_pledges_due_index();
+<a href=#243 id=243 data-nosnippet>243</a>        }
+<a href=#244 id=244 data-nosnippet>244</a>        evicted
+<a href=#245 id=245 data-nosnippet>245</a>    }
+<a href=#246 id=246 data-nosnippet>246</a>}
 </code></pre></div></section></main></body></html>

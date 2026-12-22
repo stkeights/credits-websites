@@ -2,7 +2,7 @@
     owner: &amp;Digest,
     value: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
     r: &amp;[Fp; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">3</a>],
-    asset_id: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
+    asset_id: &amp;Hash32,
 ) -&gt; Digest</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Asset-bound note commitment:</p>
 <ul>
 <li>For native <code>XCR</code> (<code>asset_id == Hash32::ZERO</code>), returns <a href="fn.note_commitment.html" title="fn xcr_stark_circuits::pool::note_commitment"><code>note_commitment</code></a> unchanged.</li>

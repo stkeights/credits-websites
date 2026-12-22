@@ -387,33 +387,34 @@
 <a href=#387 id=387 data-nosnippet>387</a>    ),
 <a href=#388 id=388 data-nosnippet>388</a>    (<span class="string">"CompactRetiredEra"</span>, compact_retired_era, <span class="kw-2">&amp;</span>[]),
 <a href=#389 id=389 data-nosnippet>389</a>    (<span class="string">"SetPqPoolCleanFrontier"</span>, set_pq_pool_clean_frontier, <span class="kw-2">&amp;</span>[]),
-<a href=#390 id=390 data-nosnippet>390</a>];
-<a href=#391 id=391 data-nosnippet>391</a>
-<a href=#392 id=392 data-nosnippet>392</a><span class="doccomment">/// Every sample: each kind at each size, each optional part alone, and the extra cases.
-<a href=#393 id=393 data-nosnippet>393</a></span><span class="kw">pub fn </span>all() -&gt; Vec&lt;Sample&gt; {
-<a href=#394 id=394 data-nosnippet>394</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::new();
-<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">for </span>(index, (name, build, parts)) <span class="kw">in </span>KINDS.iter().enumerate() {
-<a href=#396 id=396 data-nosnippet>396</a>        <span class="kw">let </span>seed = <span class="number">1_000 </span>* (index <span class="kw">as </span>u64 + <span class="number">1</span>);
-<a href=#397 id=397 data-nosnippet>397</a>        <span class="kw">for </span>(m, mode) <span class="kw">in </span>MODES.into_iter().enumerate() {
-<a href=#398 id=398 data-nosnippet>398</a>            out.push(Sample {
-<a href=#399 id=399 data-nosnippet>399</a>                name: (<span class="kw-2">*</span>name).to_owned(),
-<a href=#400 id=400 data-nosnippet>400</a>                mode: [<span class="string">"smallest"</span>, <span class="string">"typical"</span>, <span class="string">"largest"</span>][m],
-<a href=#401 id=401 data-nosnippet>401</a>                record: build(<span class="kw-2">&amp;mut </span>Maker::new(seed + m <span class="kw">as </span>u64, mode)),
-<a href=#402 id=402 data-nosnippet>402</a>            });
-<a href=#403 id=403 data-nosnippet>403</a>        }
-<a href=#404 id=404 data-nosnippet>404</a>        <span class="kw">if </span>parts.len() &gt; <span class="number">1 </span>{
-<a href=#405 id=405 data-nosnippet>405</a>            <span class="kw">for </span>(bit, part) <span class="kw">in </span>parts.iter().enumerate() {
-<a href=#406 id=406 data-nosnippet>406</a>                <span class="kw">let </span><span class="kw-2">mut </span>maker = Maker::new(seed + <span class="number">10 </span>+ bit <span class="kw">as </span>u64, SampleMode::Typical);
-<a href=#407 id=407 data-nosnippet>407</a>                maker.present = <span class="number">1 </span>&lt;&lt; bit;
-<a href=#408 id=408 data-nosnippet>408</a>                out.push(Sample {
-<a href=#409 id=409 data-nosnippet>409</a>                    name: <span class="macro">format!</span>(<span class="string">"{name}.only_{part}"</span>),
-<a href=#410 id=410 data-nosnippet>410</a>                    mode: <span class="string">"edge"</span>,
-<a href=#411 id=411 data-nosnippet>411</a>                    record: build(<span class="kw-2">&amp;mut </span>maker),
-<a href=#412 id=412 data-nosnippet>412</a>                });
-<a href=#413 id=413 data-nosnippet>413</a>            }
-<a href=#414 id=414 data-nosnippet>414</a>        }
-<a href=#415 id=415 data-nosnippet>415</a>    }
-<a href=#416 id=416 data-nosnippet>416</a>    out.extend(extra::edge_cases());
-<a href=#417 id=417 data-nosnippet>417</a>    out
-<a href=#418 id=418 data-nosnippet>418</a>}
+<a href=#390 id=390 data-nosnippet>390</a>    (<span class="string">"AppendPqPoolFastFrozen"</span>, append_pq_pool_fast_frozen, <span class="kw-2">&amp;</span>[]),
+<a href=#391 id=391 data-nosnippet>391</a>];
+<a href=#392 id=392 data-nosnippet>392</a>
+<a href=#393 id=393 data-nosnippet>393</a><span class="doccomment">/// Every sample: each kind at each size, each optional part alone, and the extra cases.
+<a href=#394 id=394 data-nosnippet>394</a></span><span class="kw">pub fn </span>all() -&gt; Vec&lt;Sample&gt; {
+<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::new();
+<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">for </span>(index, (name, build, parts)) <span class="kw">in </span>KINDS.iter().enumerate() {
+<a href=#397 id=397 data-nosnippet>397</a>        <span class="kw">let </span>seed = <span class="number">1_000 </span>* (index <span class="kw">as </span>u64 + <span class="number">1</span>);
+<a href=#398 id=398 data-nosnippet>398</a>        <span class="kw">for </span>(m, mode) <span class="kw">in </span>MODES.into_iter().enumerate() {
+<a href=#399 id=399 data-nosnippet>399</a>            out.push(Sample {
+<a href=#400 id=400 data-nosnippet>400</a>                name: (<span class="kw-2">*</span>name).to_owned(),
+<a href=#401 id=401 data-nosnippet>401</a>                mode: [<span class="string">"smallest"</span>, <span class="string">"typical"</span>, <span class="string">"largest"</span>][m],
+<a href=#402 id=402 data-nosnippet>402</a>                record: build(<span class="kw-2">&amp;mut </span>Maker::new(seed + m <span class="kw">as </span>u64, mode)),
+<a href=#403 id=403 data-nosnippet>403</a>            });
+<a href=#404 id=404 data-nosnippet>404</a>        }
+<a href=#405 id=405 data-nosnippet>405</a>        <span class="kw">if </span>parts.len() &gt; <span class="number">1 </span>{
+<a href=#406 id=406 data-nosnippet>406</a>            <span class="kw">for </span>(bit, part) <span class="kw">in </span>parts.iter().enumerate() {
+<a href=#407 id=407 data-nosnippet>407</a>                <span class="kw">let </span><span class="kw-2">mut </span>maker = Maker::new(seed + <span class="number">10 </span>+ bit <span class="kw">as </span>u64, SampleMode::Typical);
+<a href=#408 id=408 data-nosnippet>408</a>                maker.present = <span class="number">1 </span>&lt;&lt; bit;
+<a href=#409 id=409 data-nosnippet>409</a>                out.push(Sample {
+<a href=#410 id=410 data-nosnippet>410</a>                    name: <span class="macro">format!</span>(<span class="string">"{name}.only_{part}"</span>),
+<a href=#411 id=411 data-nosnippet>411</a>                    mode: <span class="string">"edge"</span>,
+<a href=#412 id=412 data-nosnippet>412</a>                    record: build(<span class="kw-2">&amp;mut </span>maker),
+<a href=#413 id=413 data-nosnippet>413</a>                });
+<a href=#414 id=414 data-nosnippet>414</a>            }
+<a href=#415 id=415 data-nosnippet>415</a>        }
+<a href=#416 id=416 data-nosnippet>416</a>    }
+<a href=#417 id=417 data-nosnippet>417</a>    out.extend(extra::edge_cases());
+<a href=#418 id=418 data-nosnippet>418</a>    out
+<a href=#419 id=419 data-nosnippet>419</a>}
 </code></pre></div></section></main></body></html>

@@ -2,7 +2,7 @@
 
 # xcr-credits.org
 
-The project site: what Credits is trying to do, the whitepaper, how it works, upgrades and
+The project site: what Credits is trying to do, the whitepaper, proof of claims, how it works, upgrades and
 governance, privacy, safety, the roadmap, security, the licence and the brand kit. Its job and rules are in
 [`docs/WEBSITES.md`](../../docs/WEBSITES.md); its look is [`docs/DESIGN.md`](../../docs/DESIGN.md)
 and [`web/shared/credits.css`](../shared/credits.css).
@@ -16,7 +16,7 @@ and [`web/shared/credits.css`](../shared/credits.css).
 | `src/*.html` | Hand-written page bodies (home, how it works, privacy, safety, roadmap, brand kit), the intros shown above the security and upgrades documents, and the notices on the licence page. |
 | `src/icons/*.svg` | Phosphor icons (regular weight, MIT), placed inline with `{{icon:name}}`. See `THIRD_PARTY.md`. |
 | `site.css`, `site.js` | This site's own layout and small enhancements. Every page works without `site.js`. |
-| `brand/credits-*.svg`, `brand/credits-*.png`, `brand/credit-symbol.svg` | Copies of the mark and symbol from `assets/brand/`, refreshed by each build. |
+| `brand/credits-*.svg`, `brand/credits-*.png`, `brand/credit-symbol.svg`, `brand/tokens.json` | Copies of the mark, horizontal/stacked wordmark lockups, symbol and W3C design tokens (`tokens.json`) from `assets/brand/`, refreshed by each build. |
 | `tools/build.rs` | The build tool. |
 
 These pages are generated from Markdown documents in the organisation library
@@ -27,6 +27,7 @@ Edit the document, then rebuild; don't edit the generated HTML.
 | Page | Source |
 | :--- | :--- |
 | `whitepaper/` | `docs/WHITEPAPER.md` |
+| `claims/` | `docs/CLAIMS.md` |
 | `how-it-works/consensus/` | `docs/CONSENSUS_PONC.md` |
 | `how-it-works/quantum/` | `docs/QUANTUM_READINESS.md` |
 | `how-it-works/privacy/` | `docs/ZK_COMPLIANCE.md` |

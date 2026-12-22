@@ -55,49 +55,50 @@
 <a href=#55 id=55 data-nosnippet>55</a>};
 <a href=#56 id=56 data-nosnippet>56</a><span class="kw">use </span>xcr_contracts::consensus_tx::EncryptedEnvelope;
 <a href=#57 id=57 data-nosnippet>57</a><span class="kw">use </span>xcr_crypto::{
-<a href=#58 id=58 data-nosnippet>58</a>    HYBRID_KEY_BUNDLE_BYTES, HYBRID_SIGNATURE_BYTES, HandshakeAuth, HandshakeInit, HandshakeResp,
-<a href=#59 id=59 data-nosnippet>59</a>    HybridKeyBundle, PublicKey, Signature, SignatureScheme,
-<a href=#60 id=60 data-nosnippet>60</a>};
-<a href=#61 id=61 data-nosnippet>61</a><span class="kw">use </span>xcr_ponc::{
-<a href=#62 id=62 data-nosnippet>62</a>    ComputeShare, MAX_RELAY_RECEIPTS_PER_BUNDLE, MAX_SHARE_PARENTS, RelayTrafficKind,
-<a href=#63 id=63 data-nosnippet>63</a>    SignedRelayReceipt, WorkProof, ZkFoldBatchProof,
-<a href=#64 id=64 data-nosnippet>64</a>};
-<a href=#65 id=65 data-nosnippet>65</a><span class="kw">use </span>xcr_primitives::{
-<a href=#66 id=66 data-nosnippet>66</a>    AccountState, Address, Amount, ChainDomain, EpochId, Hash32, ShardId, StateCommitment,
-<a href=#67 id=67 data-nosnippet>67</a>    Transaction, TransactionKind,
-<a href=#68 id=68 data-nosnippet>68</a>};
-<a href=#69 id=69 data-nosnippet>69</a>
-<a href=#70 id=70 data-nosnippet>70</a><span class="kw">use </span><span class="kw">crate</span>::peer::{PeerDescriptor, encode_socket_addr};
-<a href=#71 id=71 data-nosnippet>71</a>
-<a href=#72 id=72 data-nosnippet>72</a><span class="kw">mod </span>fields;
-<a href=#73 id=73 data-nosnippet>73</a><span class="kw">mod </span>handshake;
-<a href=#74 id=74 data-nosnippet>74</a><span class="kw">mod </span>message;
-<a href=#75 id=75 data-nosnippet>75</a><span class="kw">mod </span>message_special;
-<a href=#76 id=76 data-nosnippet>76</a><span class="kw">mod </span>message_table;
-<a href=#77 id=77 data-nosnippet>77</a><span class="kw">mod </span>seal_limits;
-<a href=#78 id=78 data-nosnippet>78</a><span class="kw">mod </span>sync_envelopes;
-<a href=#79 id=79 data-nosnippet>79</a><span class="kw">mod </span>sync_item;
-<a href=#80 id=80 data-nosnippet>80</a><span class="kw">mod </span>sync_item_table;
-<a href=#81 id=81 data-nosnippet>81</a><span class="kw">mod </span>wire;
-<a href=#82 id=82 data-nosnippet>82</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
-<a href=#83 id=83 data-nosnippet>83</a></span><span class="kw">mod </span>wire_tests;
-<a href=#84 id=84 data-nosnippet>84</a><span class="kw">mod </span>zk_fold_wire;
-<a href=#85 id=85 data-nosnippet>85</a>
-<a href=#86 id=86 data-nosnippet>86</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
-<a href=#87 id=87 data-nosnippet>87</a>#[allow(dead_code)]
-<a href=#88 id=88 data-nosnippet>88</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>check_pinned_vectors() -&gt; <span class="prelude-ty">Result</span>&lt;usize, String&gt; {
-<a href=#89 id=89 data-nosnippet>89</a>    wire_tests::check_pinned_vectors()
-<a href=#90 id=90 data-nosnippet>90</a>}
-<a href=#91 id=91 data-nosnippet>91</a>
-<a href=#92 id=92 data-nosnippet>92</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>fields::BtcHeaders;
-<a href=#93 id=93 data-nosnippet>93</a><span class="kw">pub use </span>handshake::<span class="kw-2">*</span>;
-<a href=#94 id=94 data-nosnippet>94</a><span class="kw">pub use </span>message::<span class="kw-2">*</span>;
-<a href=#95 id=95 data-nosnippet>95</a><span class="kw">pub use </span>seal_limits::<span class="kw-2">*</span>;
-<a href=#96 id=96 data-nosnippet>96</a><span class="kw">pub use </span>sync_envelopes::<span class="kw-2">*</span>;
-<a href=#97 id=97 data-nosnippet>97</a><span class="kw">pub use </span>sync_item::<span class="kw-2">*</span>;
-<a href=#98 id=98 data-nosnippet>98</a><span class="kw">pub use </span>wire::<span class="kw-2">*</span>;
-<a href=#99 id=99 data-nosnippet>99</a><span class="kw">pub use </span>zk_fold_wire::<span class="kw-2">*</span>;
-<a href=#100 id=100 data-nosnippet>100</a>
-<a href=#101 id=101 data-nosnippet>101</a><span class="attr">#[cfg(test)]
-<a href=#102 id=102 data-nosnippet>102</a></span><span class="kw">mod </span>tests;
+<a href=#58 id=58 data-nosnippet>58</a>    HYBRID_KEY_BUNDLE_BYTES, HYBRID_SIGNATURE_BYTES, HandshakeAuth, HandshakeAuthV4, HandshakeInit,
+<a href=#59 id=59 data-nosnippet>59</a>    HandshakeInitV4, HandshakeResp, HandshakeRespV4, HybridKeyBundle, PublicKey, Signature,
+<a href=#60 id=60 data-nosnippet>60</a>    SignatureScheme,
+<a href=#61 id=61 data-nosnippet>61</a>};
+<a href=#62 id=62 data-nosnippet>62</a><span class="kw">use </span>xcr_ponc::{
+<a href=#63 id=63 data-nosnippet>63</a>    ComputeShare, MAX_RELAY_RECEIPTS_PER_BUNDLE, MAX_SHARE_PARENTS, RelayTrafficKind,
+<a href=#64 id=64 data-nosnippet>64</a>    SignedRelayReceipt, WorkProof, ZkFoldBatchProof,
+<a href=#65 id=65 data-nosnippet>65</a>};
+<a href=#66 id=66 data-nosnippet>66</a><span class="kw">use </span>xcr_primitives::{
+<a href=#67 id=67 data-nosnippet>67</a>    AccountState, Address, Amount, ChainDomain, EpochId, Hash32, ShardId, StateCommitment,
+<a href=#68 id=68 data-nosnippet>68</a>    Transaction, TransactionKind,
+<a href=#69 id=69 data-nosnippet>69</a>};
+<a href=#70 id=70 data-nosnippet>70</a>
+<a href=#71 id=71 data-nosnippet>71</a><span class="kw">use </span><span class="kw">crate</span>::peer::{PeerDescriptor, encode_socket_addr};
+<a href=#72 id=72 data-nosnippet>72</a>
+<a href=#73 id=73 data-nosnippet>73</a><span class="kw">mod </span>fields;
+<a href=#74 id=74 data-nosnippet>74</a><span class="kw">mod </span>handshake;
+<a href=#75 id=75 data-nosnippet>75</a><span class="kw">mod </span>message;
+<a href=#76 id=76 data-nosnippet>76</a><span class="kw">mod </span>message_special;
+<a href=#77 id=77 data-nosnippet>77</a><span class="kw">mod </span>message_table;
+<a href=#78 id=78 data-nosnippet>78</a><span class="kw">mod </span>seal_limits;
+<a href=#79 id=79 data-nosnippet>79</a><span class="kw">mod </span>sync_envelopes;
+<a href=#80 id=80 data-nosnippet>80</a><span class="kw">mod </span>sync_item;
+<a href=#81 id=81 data-nosnippet>81</a><span class="kw">mod </span>sync_item_table;
+<a href=#82 id=82 data-nosnippet>82</a><span class="kw">mod </span>wire;
+<a href=#83 id=83 data-nosnippet>83</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
+<a href=#84 id=84 data-nosnippet>84</a></span><span class="kw">mod </span>wire_tests;
+<a href=#85 id=85 data-nosnippet>85</a><span class="kw">mod </span>zk_fold_wire;
+<a href=#86 id=86 data-nosnippet>86</a>
+<a href=#87 id=87 data-nosnippet>87</a><span class="attr">#[cfg(any(test, feature = <span class="string">"release-suite"</span>))]
+<a href=#88 id=88 data-nosnippet>88</a>#[allow(dead_code)]
+<a href=#89 id=89 data-nosnippet>89</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>check_pinned_vectors() -&gt; <span class="prelude-ty">Result</span>&lt;usize, String&gt; {
+<a href=#90 id=90 data-nosnippet>90</a>    wire_tests::check_pinned_vectors()
+<a href=#91 id=91 data-nosnippet>91</a>}
+<a href=#92 id=92 data-nosnippet>92</a>
+<a href=#93 id=93 data-nosnippet>93</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>fields::BtcHeaders;
+<a href=#94 id=94 data-nosnippet>94</a><span class="kw">pub use </span>handshake::<span class="kw-2">*</span>;
+<a href=#95 id=95 data-nosnippet>95</a><span class="kw">pub use </span>message::<span class="kw-2">*</span>;
+<a href=#96 id=96 data-nosnippet>96</a><span class="kw">pub use </span>seal_limits::<span class="kw-2">*</span>;
+<a href=#97 id=97 data-nosnippet>97</a><span class="kw">pub use </span>sync_envelopes::<span class="kw-2">*</span>;
+<a href=#98 id=98 data-nosnippet>98</a><span class="kw">pub use </span>sync_item::<span class="kw-2">*</span>;
+<a href=#99 id=99 data-nosnippet>99</a><span class="kw">pub use </span>wire::<span class="kw-2">*</span>;
+<a href=#100 id=100 data-nosnippet>100</a><span class="kw">pub use </span>zk_fold_wire::<span class="kw-2">*</span>;
+<a href=#101 id=101 data-nosnippet>101</a>
+<a href=#102 id=102 data-nosnippet>102</a><span class="attr">#[cfg(test)]
+<a href=#103 id=103 data-nosnippet>103</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

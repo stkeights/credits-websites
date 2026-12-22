@@ -23,7 +23,7 @@ What the network doesn't publish yet, and the site says so where it would appear
 - measured finality time;
 - validator operators, software versions and uptime history;
 - upgrade signalling progress (nodes count signals and report them over `GetNodeUpdateStatus`, see
-  `docs/UPGRADES.md` §9 in `xcr-core`, but the snapshot doesn't carry the tally);
+  `docs/UPGRADES.md` §9 in `xcr-org/.github`, but the snapshot doesn't carry the tally);
 - an incident log;
 - signatures for the command-line archives (they have SHA-256 checksums only; the signed update
   manifests are checked by the node and Credits Desktop themselves).
@@ -46,7 +46,7 @@ The releases page is updated by hand with each release: copy the checksums from 
 
 The countdown on the home and explorer pages runs to mainnet's official opening time, read from
 `mainnet_genesis_utc` in the snapshot (`assets/ui.js`, `startCountdown`): 1 January 2027 at 00:00
-UTC. Mainnet opens earlier if the network is ready. Once that time has passed, the countdown is
-replaced by "Mainnet opens when the network is ready."
+UTC. Once that time has passed, the countdown is replaced by
+"Mainnet genesis time (1 January 2027 00:00 UTC) has been reached."
 
 Icons in `assets/icons.svg` are from [Phosphor](https://github.com/phosphor-icons/core) (MIT).

@@ -1039,5 +1039,83 @@
 <a href=#1039 id=1039 data-nosnippet>1039</a>            );
 <a href=#1040 id=1040 data-nosnippet>1040</a>        }
 <a href=#1041 id=1041 data-nosnippet>1041</a>    }
-<a href=#1042 id=1042 data-nosnippet>1042</a>}
+<a href=#1042 id=1042 data-nosnippet>1042</a>
+<a href=#1043 id=1043 data-nosnippet>1043</a>    <span class="attr">#[test]
+<a href=#1044 id=1044 data-nosnippet>1044</a>    </span><span class="kw">fn </span>ml_kem_1024_deterministic_negative_and_edge_cases() {
+<a href=#1045 id=1045 data-nosnippet>1045</a>        <span class="kw">let </span>(ek, dk) = ML_KEM_1024.keygen_internal(<span class="kw-2">&amp;</span>[<span class="number">0x41</span>; <span class="number">32</span>], <span class="kw-2">&amp;</span>[<span class="number">0x42</span>; <span class="number">32</span>]);
+<a href=#1046 id=1046 data-nosnippet>1046</a>        <span class="kw">let </span>(ss, ct) = ML_KEM_1024.encapsulate_internal(<span class="kw-2">&amp;</span>ek, <span class="kw-2">&amp;</span>[<span class="number">0x43</span>; <span class="number">32</span>]).unwrap();
+<a href=#1047 id=1047 data-nosnippet>1047</a>        <span class="macro">assert_eq!</span>(ML_KEM_1024.decapsulate(<span class="kw-2">&amp;</span>dk, <span class="kw-2">&amp;</span>ct).unwrap(), ss);
+<a href=#1048 id=1048 data-nosnippet>1048</a>
+<a href=#1049 id=1049 data-nosnippet>1049</a>        <span class="comment">// 1. Non-canonical coefficient (&gt;= q = 3329) at start and end of `ek` rejected:
+<a href=#1050 id=1050 data-nosnippet>1050</a>        </span><span class="kw">for </span>coeff_offset <span class="kw">in </span>[<span class="number">0usize</span>, <span class="number">384 </span>* ML_KEM_1024.k - <span class="number">3</span>] {
+<a href=#1051 id=1051 data-nosnippet>1051</a>            <span class="kw">let </span><span class="kw-2">mut </span>non_canon_ek = ek.clone();
+<a href=#1052 id=1052 data-nosnippet>1052</a>            non_canon_ek[coeff_offset] = <span class="number">0xff</span>;
+<a href=#1053 id=1053 data-nosnippet>1053</a>            non_canon_ek[coeff_offset + <span class="number">1</span>] |= <span class="number">0x0f</span>;
+<a href=#1054 id=1054 data-nosnippet>1054</a>            <span class="macro">assert!</span>(!ML_KEM_1024.check_encapsulation_key(<span class="kw-2">&amp;</span>non_canon_ek));
+<a href=#1055 id=1055 data-nosnippet>1055</a>            <span class="macro">assert_eq!</span>(
+<a href=#1056 id=1056 data-nosnippet>1056</a>                ML_KEM_1024.encapsulate_internal(<span class="kw-2">&amp;</span>non_canon_ek, <span class="kw-2">&amp;</span>[<span class="number">0x44</span>; <span class="number">32</span>]),
+<a href=#1057 id=1057 data-nosnippet>1057</a>                <span class="prelude-val">Err</span>(MlKemError::InvalidEncapsulationKey)
+<a href=#1058 id=1058 data-nosnippet>1058</a>            );
+<a href=#1059 id=1059 data-nosnippet>1059</a>        }
+<a href=#1060 id=1060 data-nosnippet>1060</a>
+<a href=#1061 id=1061 data-nosnippet>1061</a>        <span class="comment">// 2. Corrupted `H(ek)` inside `dk` rejected by both `decapsulate` &amp; `prepare`:
+<a href=#1062 id=1062 data-nosnippet>1062</a>        </span><span class="kw">let </span>k = ML_KEM_1024.k;
+<a href=#1063 id=1063 data-nosnippet>1063</a>        <span class="kw">let </span>ek_start = <span class="number">384 </span>* k;
+<a href=#1064 id=1064 data-nosnippet>1064</a>        <span class="kw">let </span>ek_end = <span class="number">768 </span>* k + <span class="number">32</span>;
+<a href=#1065 id=1065 data-nosnippet>1065</a>        <span class="kw">let </span><span class="kw-2">mut </span>bad_h_dk_bytes = dk.as_bytes().to_vec();
+<a href=#1066 id=1066 data-nosnippet>1066</a>        bad_h_dk_bytes[ek_end] ^= <span class="number">0x01</span>;
+<a href=#1067 id=1067 data-nosnippet>1067</a>        <span class="macro">assert!</span>(!ML_KEM_1024.check_decapsulation_key(<span class="kw-2">&amp;</span>bad_h_dk_bytes));
+<a href=#1068 id=1068 data-nosnippet>1068</a>        <span class="kw">let </span>bad_h_dk = MlKemDecapsulationKey::from_bytes(<span class="kw-2">&amp;</span>bad_h_dk_bytes);
+<a href=#1069 id=1069 data-nosnippet>1069</a>        <span class="macro">assert_eq!</span>(
+<a href=#1070 id=1070 data-nosnippet>1070</a>            ML_KEM_1024.decapsulate(<span class="kw-2">&amp;</span>bad_h_dk, <span class="kw-2">&amp;</span>ct),
+<a href=#1071 id=1071 data-nosnippet>1071</a>            <span class="prelude-val">Err</span>(MlKemError::InvalidDecapsulationKey)
+<a href=#1072 id=1072 data-nosnippet>1072</a>        );
+<a href=#1073 id=1073 data-nosnippet>1073</a>        <span class="macro">assert!</span>(<span class="macro">matches!</span>(
+<a href=#1074 id=1074 data-nosnippet>1074</a>            ML_KEM_1024.prepare_decapsulation_key(<span class="kw-2">&amp;</span>bad_h_dk),
+<a href=#1075 id=1075 data-nosnippet>1075</a>            <span class="prelude-val">Err</span>(MlKemError::InvalidDecapsulationKey)
+<a href=#1076 id=1076 data-nosnippet>1076</a>        ));
+<a href=#1077 id=1077 data-nosnippet>1077</a>
+<a href=#1078 id=1078 data-nosnippet>1078</a>        <span class="comment">// 3. Non-canonical embedded `ek` inside `dk` WITH recomputed `H(ek)` STILL rejected:
+<a href=#1079 id=1079 data-nosnippet>1079</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>non_canon_dk_bytes = dk.as_bytes().to_vec();
+<a href=#1080 id=1080 data-nosnippet>1080</a>        non_canon_dk_bytes[ek_start] = <span class="number">0xff</span>;
+<a href=#1081 id=1081 data-nosnippet>1081</a>        non_canon_dk_bytes[ek_start + <span class="number">1</span>] |= <span class="number">0x0f</span>;
+<a href=#1082 id=1082 data-nosnippet>1082</a>        <span class="kw">let </span>recomputed_h = h(<span class="kw-2">&amp;</span>non_canon_dk_bytes[ek_start..ek_end]);
+<a href=#1083 id=1083 data-nosnippet>1083</a>        non_canon_dk_bytes[ek_end..ek_end + <span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span>recomputed_h);
+<a href=#1084 id=1084 data-nosnippet>1084</a>        <span class="kw">let </span>non_canon_dk = MlKemDecapsulationKey::from_bytes(<span class="kw-2">&amp;</span>non_canon_dk_bytes);
+<a href=#1085 id=1085 data-nosnippet>1085</a>        <span class="macro">assert_eq!</span>(
+<a href=#1086 id=1086 data-nosnippet>1086</a>            ML_KEM_1024.decapsulate(<span class="kw-2">&amp;</span>non_canon_dk, <span class="kw-2">&amp;</span>ct),
+<a href=#1087 id=1087 data-nosnippet>1087</a>            <span class="prelude-val">Err</span>(MlKemError::InvalidEncapsulationKey)
+<a href=#1088 id=1088 data-nosnippet>1088</a>        );
+<a href=#1089 id=1089 data-nosnippet>1089</a>        <span class="macro">assert!</span>(<span class="macro">matches!</span>(
+<a href=#1090 id=1090 data-nosnippet>1090</a>            ML_KEM_1024.prepare_decapsulation_key(<span class="kw-2">&amp;</span>non_canon_dk),
+<a href=#1091 id=1091 data-nosnippet>1091</a>            <span class="prelude-val">Err</span>(MlKemError::InvalidEncapsulationKey)
+<a href=#1092 id=1092 data-nosnippet>1092</a>        ));
+<a href=#1093 id=1093 data-nosnippet>1093</a>
+<a href=#1094 id=1094 data-nosnippet>1094</a>        <span class="comment">// 4. Wrong lengths for `ek`, `dk`, `ct` rejected cleanly; cross-parameter misuse rejected:
+<a href=#1095 id=1095 data-nosnippet>1095</a>        </span><span class="kw">let </span>short_dk = MlKemDecapsulationKey::from_bytes(<span class="kw-2">&amp;</span>dk.as_bytes()[..dk.as_bytes().len() - <span class="number">1</span>]);
+<a href=#1096 id=1096 data-nosnippet>1096</a>        <span class="macro">assert_eq!</span>(
+<a href=#1097 id=1097 data-nosnippet>1097</a>            ML_KEM_1024.decapsulate(<span class="kw-2">&amp;</span>short_dk, <span class="kw-2">&amp;</span>ct),
+<a href=#1098 id=1098 data-nosnippet>1098</a>            <span class="prelude-val">Err</span>(MlKemError::InvalidLength)
+<a href=#1099 id=1099 data-nosnippet>1099</a>        );
+<a href=#1100 id=1100 data-nosnippet>1100</a>        <span class="macro">assert_eq!</span>(
+<a href=#1101 id=1101 data-nosnippet>1101</a>            ML_KEM_768.decapsulate(<span class="kw-2">&amp;</span>dk, <span class="kw-2">&amp;</span>ct),
+<a href=#1102 id=1102 data-nosnippet>1102</a>            <span class="prelude-val">Err</span>(MlKemError::InvalidLength)
+<a href=#1103 id=1103 data-nosnippet>1103</a>        );
+<a href=#1104 id=1104 data-nosnippet>1104</a>        <span class="macro">assert_eq!</span>(
+<a href=#1105 id=1105 data-nosnippet>1105</a>            ML_KEM_768.encapsulate_internal(<span class="kw-2">&amp;</span>ek, <span class="kw-2">&amp;</span>[<span class="number">0x45</span>; <span class="number">32</span>]),
+<a href=#1106 id=1106 data-nosnippet>1106</a>            <span class="prelude-val">Err</span>(MlKemError::InvalidLength)
+<a href=#1107 id=1107 data-nosnippet>1107</a>        );
+<a href=#1108 id=1108 data-nosnippet>1108</a>
+<a href=#1109 id=1109 data-nosnippet>1109</a>        <span class="comment">// 5. Implicit rejection matches `J(z || c)` deterministically across fresh &amp; prepared dk:
+<a href=#1110 id=1110 data-nosnippet>1110</a>        </span><span class="kw">let </span>prepared = ML_KEM_1024.prepare_decapsulation_key(<span class="kw-2">&amp;</span>dk).unwrap();
+<a href=#1111 id=1111 data-nosnippet>1111</a>        <span class="kw">for </span>pos <span class="kw">in </span>[<span class="number">0usize</span>, ct.len() / <span class="number">2</span>, ct.len() - <span class="number">1</span>] {
+<a href=#1112 id=1112 data-nosnippet>1112</a>            <span class="kw">let </span><span class="kw-2">mut </span>tampered = ct.clone();
+<a href=#1113 id=1113 data-nosnippet>1113</a>            tampered[pos] ^= <span class="number">0x80</span>;
+<a href=#1114 id=1114 data-nosnippet>1114</a>            <span class="kw">let </span>k_fresh = ML_KEM_1024.decapsulate(<span class="kw-2">&amp;</span>dk, <span class="kw-2">&amp;</span>tampered).unwrap();
+<a href=#1115 id=1115 data-nosnippet>1115</a>            <span class="kw">let </span>k_prep = prepared.decapsulate(<span class="kw-2">&amp;</span>tampered).unwrap();
+<a href=#1116 id=1116 data-nosnippet>1116</a>            <span class="macro">assert_ne!</span>(k_fresh, ss);
+<a href=#1117 id=1117 data-nosnippet>1117</a>            <span class="macro">assert_eq!</span>(k_fresh, k_prep);
+<a href=#1118 id=1118 data-nosnippet>1118</a>        }
+<a href=#1119 id=1119 data-nosnippet>1119</a>    }
+<a href=#1120 id=1120 data-nosnippet>1120</a>}
 </code></pre></div></section></main></body></html>

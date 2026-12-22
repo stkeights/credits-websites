@@ -14,8 +14,8 @@ are intentionally excluded and can never be modified here.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.validate_transition_with_cooldown" class="method"><a class="src rightside" href="../../src/xcr_consensus/governance.rs.html#389-402">Source</a><h4 class="code-header">pub fn <a href="#method.validate_transition_with_cooldown" class="fn">validate_transition_with_cooldown</a>(
     old: &amp;Self,
     new: &amp;Self,
-    last_change_epoch: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>&gt;,
-    current_epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
+    last_change_epoch: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;EpochId&gt;,
+    current_epoch: EpochId,
     cooldown_epochs: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.unit.html">()</a>, &amp;'static <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>&gt;</h4></section></summary><div class="docblock"><p>Validates a <a href="struct.TunableParams.html" title="struct xcr_consensus::governance::TunableParams"><code>TunableParams</code></a> transition AND enforces that at least <code>cooldown_epochs</code> have
 elapsed since <code>last_change_epoch</code> (<code>MED-03</code>).</p>

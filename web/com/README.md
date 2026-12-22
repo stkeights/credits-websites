@@ -50,7 +50,7 @@ an absolute path; with a relative one it reports links to page sections as broke
 script leaves `src/` and `tools/` out.
 
 Only claim what's on `main`: check the app code (`xcr-ui`, `xcr-mobile`, `xcr-desktop`) and the documents in
-`xcr-core/docs/` before naming a feature. A feature that exists only in `xcr-cli` or the SDK is not
+`xcr-org/.github/docs/` before naming a feature. A feature that exists only in `xcr-cli` or the SDK is not
 an app feature.
 
 ### App screens
@@ -68,8 +68,9 @@ Then crop with ffmpeg: a full screen is the top 1504 rows plus the tab bar (the 
 bar, so they are the top 1704 rows. Review sheets are anchored to the bottom of the screen, so they
 come from a phone-height render instead (`review` is `tests/snapshots/review_*.png`; `cancel` is
 the lower 1704 rows of the cancellable review rendered 1500 points tall, where the whole sheet
-shows). Render them again whenever the app's look changes; all 28 were last checked against
-`xcr-mobile` / `xcr-ui` main on 2026-12-04.
+shows). `img/` holds 30 screenshots (28 mobile screens plus 2 desktop Home light/dark screens,
+`desktop-home-light.webp` and `desktop-home-dark.webp`); render them again whenever the apps' look
+changes.
 
 ## App links (`/pay/` and `.well-known/`)
 
@@ -102,6 +103,3 @@ perl web/com/tools/well-known.pl check
 
 - **Download:** Google Play and App Store links (the phone cards say "not available yet").
 - **Desktop downloads:** at launch, `download/` links to the `xcr-console` source repository (`install.ps1` and `install.sh`); update the cards when signed `Credits Desktop` releases are published after launch.
-- **Desktop screenshots:** the site shows phone screens only. Credits Desktop renders its own
-  snapshots (`crates/xcr-desktop/tests/snapshots/`); add a desktop picture once they are re-rendered
-  in the current colours.

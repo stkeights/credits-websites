@@ -2,7 +2,7 @@
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
     account: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>,
     current_key_record: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="struct.KeyRecord.html" title="struct xcr_contracts::key_rotation::KeyRecord">KeyRecord</a>&gt;,
-    presented_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
+    presented_pubkey: &amp;PublicKey,
     policy: &amp;<a class="struct" href="struct.MultisigEscapePolicy.html" title="struct xcr_contracts::key_rotation::MultisigEscapePolicy">MultisigEscapePolicy</a>,
     fee: <a class="struct" href="../../xcr_primitives/amount/struct.Amount.html" title="struct xcr_primitives::amount::Amount">Amount</a>,
     multisig_sig_bytes: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],

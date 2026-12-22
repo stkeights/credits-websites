@@ -16,13 +16,13 @@ inner operation.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.sign" class="method"><a class="src rightside" href="../../src/xcr_contracts/bundles.rs.html#273-280">Source</a><h4 class="code-header">pub fn <a href="#method.sign" class="fn">sign</a>(
     &amp;self,
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
-    kp: &amp;mut <a class="struct" href="../../xcr_crypto/signing_keys/struct.Keypair.html" title="struct xcr_crypto::signing_keys::Keypair">Keypair</a>,
+    kp: &amp;mut Keypair,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/vec/struct.Vec.html" title="struct alloc::vec::Vec">Vec</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>&gt;, &amp;'static <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>&gt;</h4></section></summary><div class="docblock"><p>Signs <code>self</code> with any suite-agile stateless PQ <code>Keypair</code> (including <code>SLH-DSA-256s</code> <code>0x07</code>).</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.verify_sig_in" class="method"><a class="src rightside" href="../../src/xcr_contracts/bundles.rs.html#285-306">Source</a><h4 class="code-header">pub fn <a href="#method.verify_sig_in" class="fn">verify_sig_in</a>(
     &amp;self,
     keys: &amp;dyn <a class="trait" href="../key_rotation/trait.AccountKeys.html" title="trait xcr_contracts::key_rotation::AccountKeys">AccountKeys</a>,
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
-    sender_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
+    sender_pubkey: &amp;PublicKey,
     sig_bytes: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></h4></section></summary><div class="docblock"><p>Verifies <code>sig_bytes</code> over <code>self.signing_digest(chain)</code> against the ledger’s
 <a href="../key_rotation/trait.AccountKeys.html" title="trait xcr_contracts::key_rotation::AccountKeys"><code>crate::key_rotation::AccountKeys</code></a> view (accepting <code>SLH-DSA-256s</code>, <code>SlhDsa</code>,

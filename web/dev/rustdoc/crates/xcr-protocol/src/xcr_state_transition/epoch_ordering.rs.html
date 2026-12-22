@@ -718,7 +718,7 @@
 <a href=#718 id=718 data-nosnippet>718</a>        }
 <a href=#719 id=719 data-nosnippet>719</a>        NodeRpcRequest::RegisterOrTransferHandle { actor, .. }
 <a href=#720 id=720 data-nosnippet>720</a>        | NodeRpcRequest::IssueOrTransferDeed { actor, .. }
-<a href=#721 id=721 data-nosnippet>721</a>        | NodeRpcRequest::PollAction { kind: <span class="number">0</span>, actor, .. } =&gt; mark(actor),
+<a href=#721 id=721 data-nosnippet>721</a>        | NodeRpcRequest::PollAction { actor, .. } =&gt; mark(actor),
 <a href=#722 id=722 data-nosnippet>722</a>        NodeRpcRequest::ReleaseHandle { owner, .. }
 <a href=#723 id=723 data-nosnippet>723</a>        | NodeRpcRequest::SetDepositFilter { owner, .. }
 <a href=#724 id=724 data-nosnippet>724</a>        | NodeRpcRequest::BindOrUseRestrictedKey { owner, .. }

@@ -104,13 +104,16 @@ for repo in "${repos[@]}"; do
   rm -f "$dst_repo/.lock"
 done
 
-# Generate per-repo index.html pages (so rustdoc's help.html/settings.html ./index.html links resolve)
-# and web/dev/rustdoc/manifest.json using python3.
+# Generate per-repo index.html pages (so rustdoc's help.html/settings.html ./index.html links resolve),
+# apply the Credits rustdoc theme into each repo's static.files/ assets, and write
+# web/dev/rustdoc/manifest.json using python3.
 python3 - "$workspace_root" "$rustdoc_root" "$rustc_version" "${repos[@]}" <<'PY'
 import datetime
+import glob
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -119,6 +122,39 @@ rustdoc_root = sys.argv[2]
 rustc_version = sys.argv[3]
 repos = sys.argv[4:]
 crates_out_root = os.path.join(rustdoc_root, "crates")
+
+theme_css_path = os.path.join(rustdoc_root, "rustdoc-theme.css")
+theme_js_path = os.path.join(rustdoc_root, "rustdoc-theme.js")
+theme_css = open(theme_css_path, encoding="utf-8").read().strip() if os.path.isfile(theme_css_path) else ""
+theme_js = open(theme_js_path, encoding="utf-8").read().strip() if os.path.isfile(theme_js_path) else ""
+
+CSS_RE = re.compile(r"\n?/\* === XCR-RUSTDOC-THEME-BEGIN === \*/.*?/\* === XCR-RUSTDOC-THEME-END === \*/\n?", re.S)
+JS_RE = re.compile(r"/\* === XCR-RUSTDOC-THEME-SYNC-BEGIN === \*/.*?/\* === XCR-RUSTDOC-THEME-SYNC-END === \*/\n?", re.S)
+
+def apply_rustdoc_theme(dst_repo: str) -> None:
+    if theme_css:
+        for css_file in glob.glob(os.path.join(dst_repo, "static.files", "rustdoc-*.css")):
+            raw = open(css_file, encoding="utf-8").read()
+            cleaned = CSS_RE.sub("", raw).rstrip()
+            out = (
+                f"{cleaned}\n/* === XCR-RUSTDOC-THEME-BEGIN === */\n"
+                f"{theme_css}\n"
+                f"/* === XCR-RUSTDOC-THEME-END === */\n"
+            )
+            with open(css_file, "w", encoding="utf-8", newline="\n") as f:
+                f.write(out)
+    if theme_js:
+        for js_file in glob.glob(os.path.join(dst_repo, "static.files", "storage-*.js")):
+            raw = open(js_file, encoding="utf-8").read()
+            cleaned = JS_RE.sub("", raw).lstrip("\r\n")
+            out = (
+                '/* === XCR-RUSTDOC-THEME-SYNC-BEGIN === */\n"use strict";\n'
+                f"{theme_js}\n"
+                "/* === XCR-RUSTDOC-THEME-SYNC-END === */\n"
+                f"{cleaned}"
+            )
+            with open(js_file, "w", encoding="utf-8", newline="\n") as f:
+                f.write(out)
 
 manifest_repos = []
 grand_files = 0
@@ -187,7 +223,7 @@ for repo in repos:
         '<link rel="stylesheet" href="../../rustdoc-index.css">\n'
         '<script src="../../../../shared/theme.js"></script>\n'
         "</head>\n"
-        "<body>\n"
+        '<body data-ambient="off">\n'
         '<main class="repo-index-page">\n'
         '  <a class="repo-index-back" href="../../index.html">&larr; All Credits Rust API docs</a>\n'
         f"  <h1><code>{repo_esc}</code></h1>\n"
@@ -198,6 +234,7 @@ for repo in repos:
     )
     with open(os.path.join(dst_repo, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_html)
+    apply_rustdoc_theme(dst_repo)
 
     file_count = 0
     byte_count = 0

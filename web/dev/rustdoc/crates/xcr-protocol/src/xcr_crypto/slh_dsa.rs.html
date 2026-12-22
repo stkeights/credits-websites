@@ -1675,6 +1675,45 @@
 <a href=#1675 id=1675 data-nosnippet>1675</a>            ctx,
 <a href=#1676 id=1676 data-nosnippet>1676</a>            <span class="kw-2">&amp;</span>sig
 <a href=#1677 id=1677 data-nosnippet>1677</a>        ));
-<a href=#1678 id=1678 data-nosnippet>1678</a>    }
-<a href=#1679 id=1679 data-nosnippet>1679</a>}
+<a href=#1678 id=1678 data-nosnippet>1678</a>
+<a href=#1679 id=1679 data-nosnippet>1679</a>        <span class="comment">// Hedged signature tamper rejection (R, FORS auth path, HT WOTS+, HT auth path, extended):
+<a href=#1680 id=1680 data-nosnippet>1680</a>        </span><span class="kw">let </span>fors_start = SLH_DSA_256S_N;
+<a href=#1681 id=1681 data-nosnippet>1681</a>        <span class="kw">let </span>ht_start = fors_start + SlhDsaParams::SHAKE_256S.fors_sig_bytes();
+<a href=#1682 id=1682 data-nosnippet>1682</a>        <span class="kw">for </span>offset <span class="kw">in </span>[
+<a href=#1683 id=1683 data-nosnippet>1683</a>            <span class="number">0</span>,
+<a href=#1684 id=1684 data-nosnippet>1684</a>            fors_start,
+<a href=#1685 id=1685 data-nosnippet>1685</a>            fors_start + <span class="number">64</span>,
+<a href=#1686 id=1686 data-nosnippet>1686</a>            ht_start,
+<a href=#1687 id=1687 data-nosnippet>1687</a>            sig_hedged.len() - <span class="number">1</span>,
+<a href=#1688 id=1688 data-nosnippet>1688</a>        ] {
+<a href=#1689 id=1689 data-nosnippet>1689</a>            <span class="kw">let </span><span class="kw-2">mut </span>bad_h = sig_hedged.clone();
+<a href=#1690 id=1690 data-nosnippet>1690</a>            bad_h[offset] ^= <span class="number">0x04</span>;
+<a href=#1691 id=1691 data-nosnippet>1691</a>            <span class="macro">assert!</span>(
+<a href=#1692 id=1692 data-nosnippet>1692</a>                !pk.verify(msg, ctx, <span class="kw-2">&amp;</span>bad_h),
+<a href=#1693 id=1693 data-nosnippet>1693</a>                <span class="string">"hedged SLH-DSA-256s sig bit flip at offset {offset} must fail"
+<a href=#1694 id=1694 data-nosnippet>1694</a>            </span>);
+<a href=#1695 id=1695 data-nosnippet>1695</a>        }
+<a href=#1696 id=1696 data-nosnippet>1696</a>        <span class="kw">let </span><span class="kw-2">mut </span>extended = sig_hedged.clone();
+<a href=#1697 id=1697 data-nosnippet>1697</a>        extended.push(<span class="number">0x00</span>);
+<a href=#1698 id=1698 data-nosnippet>1698</a>        <span class="macro">assert!</span>(!pk.verify(msg, ctx, <span class="kw-2">&amp;</span>extended));
+<a href=#1699 id=1699 data-nosnippet>1699</a>        <span class="macro">assert!</span>(!pk.verify(<span class="string">b"other-msg"</span>, ctx, <span class="kw-2">&amp;</span>sig_hedged));
+<a href=#1700 id=1700 data-nosnippet>1700</a>        <span class="macro">assert!</span>(!pk.verify(msg, <span class="string">b"other-ctx"</span>, <span class="kw-2">&amp;</span>sig_hedged));
+<a href=#1701 id=1701 data-nosnippet>1701</a>        <span class="comment">// Wrong key length in `verify_any`:
+<a href=#1702 id=1702 data-nosnippet>1702</a>        </span><span class="macro">assert!</span>(!verify_any(
+<a href=#1703 id=1703 data-nosnippet>1703</a>            SlhDsaParams::SHAKE_256S,
+<a href=#1704 id=1704 data-nosnippet>1704</a>            <span class="kw-2">&amp;</span>pk_bytes[..<span class="number">32</span>],
+<a href=#1705 id=1705 data-nosnippet>1705</a>            msg,
+<a href=#1706 id=1706 data-nosnippet>1706</a>            ctx,
+<a href=#1707 id=1707 data-nosnippet>1707</a>            <span class="kw-2">&amp;</span>sig_hedged
+<a href=#1708 id=1708 data-nosnippet>1708</a>        ));
+<a href=#1709 id=1709 data-nosnippet>1709</a>        <span class="comment">// Deterministic `slh_256s_sign_internal` / `slh_256s_verify_internal` round-trip &amp; tamper:
+<a href=#1710 id=1710 data-nosnippet>1710</a>        </span><span class="kw">let </span>raw_sk = sk.to_bytes();
+<a href=#1711 id=1711 data-nosnippet>1711</a>        <span class="kw">let </span>int_det = slh_256s_sign_internal(msg, <span class="kw-2">&amp;</span>raw_sk, <span class="prelude-val">None</span>);
+<a href=#1712 id=1712 data-nosnippet>1712</a>        <span class="kw">let </span>int_hedged = slh_256s_sign_internal(msg, <span class="kw-2">&amp;</span>raw_sk, <span class="prelude-val">Some</span>([<span class="number">0x77</span>; <span class="number">32</span>]));
+<a href=#1713 id=1713 data-nosnippet>1713</a>        <span class="macro">assert_ne!</span>(int_det, int_hedged);
+<a href=#1714 id=1714 data-nosnippet>1714</a>        <span class="macro">assert!</span>(slh_256s_verify_internal(msg, <span class="kw-2">&amp;</span>int_det, <span class="kw-2">&amp;</span>pk_bytes));
+<a href=#1715 id=1715 data-nosnippet>1715</a>        <span class="macro">assert!</span>(slh_256s_verify_internal(msg, <span class="kw-2">&amp;</span>int_hedged, <span class="kw-2">&amp;</span>pk_bytes));
+<a href=#1716 id=1716 data-nosnippet>1716</a>        <span class="macro">assert!</span>(!slh_256s_verify_internal(<span class="string">b"bad"</span>, <span class="kw-2">&amp;</span>int_hedged, <span class="kw-2">&amp;</span>pk_bytes));
+<a href=#1717 id=1717 data-nosnippet>1717</a>    }
+<a href=#1718 id=1718 data-nosnippet>1718</a>}
 </code></pre></div></section></main></body></html>

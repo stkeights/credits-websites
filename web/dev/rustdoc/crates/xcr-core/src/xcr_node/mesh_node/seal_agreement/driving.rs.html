@@ -383,650 +383,673 @@
 <a href=#383 id=383 data-nosnippet>383</a>        <span class="comment">// Flush any buffered fast-pay group-commit WAL records before opening the seal group so
 <a href=#384 id=384 data-nosnippet>384</a>        // pre-seal fast-pay finality and seal settlement stay strictly ordered (`[S3-05]`).
 <a href=#385 id=385 data-nosnippet>385</a>        </span><span class="kw">let _ </span>= node.durability.ledger.flush_pending_group_commit()<span class="question-mark">?</span>;
-<a href=#386 id=386 data-nosnippet>386</a>        <span class="comment">// [EX-05] / [RB2-E1]: Promote ALL cold-evicted accounts touched by seal sweeps, miner /
-<a href=#387 id=387 data-nosnippet>387</a>        // relay rewards, and deterministic epoch dormancy archival BEFORE opening the atomic seal
-<a href=#388 id=388 data-nosnippet>388</a>        // WAL commit group so `EpochSealCommitPlan::commit_into` matches full-RAM nodes bit-for-bit!
-<a href=#389 id=389 data-nosnippet>389</a>        </span><span class="kw">let </span>reserved = xcr_epoch_kernel::seal_apply_plan::reserved_accounts_from_reserves(reserves);
-<a href=#390 id=390 data-nosnippet>390</a>        <span class="kw">let </span>reward_and_relay_addrs = consensus_coordinator::collect_seal_reward_and_relay_addrs(
-<a href=#391 id=391 data-nosnippet>391</a>            <span class="kw-2">&amp;</span>node.durability.ledger,
-<a href=#392 id=392 data-nosnippet>392</a>            shares,
-<a href=#393 id=393 data-nosnippet>393</a>            relay_ctx,
-<a href=#394 id=394 data-nosnippet>394</a>        );
-<a href=#395 id=395 data-nosnippet>395</a>        <span class="kw">let </span>next_epoch = EpochId(seal_epoch.<span class="number">0</span>.saturating_add(<span class="number">1</span>));
-<a href=#396 id=396 data-nosnippet>396</a>        <span class="kw">let </span>sealing_rules = <span class="kw-2">*</span>node.config.rules.rules_at(seal_epoch);
-<a href=#397 id=397 data-nosnippet>397</a>        <span class="comment">// [RB3-M1]: Mirror `EpochSealCommitPlan::hygiene_excluded_accounts` strictly
-<a href=#398 id=398 data-nosnippet>398</a>        // (`reserved` + `reward_and_relay_addrs`, NEVER `comm.members()`), so a cold-evicted
-<a href=#399 id=399 data-nosnippet>399</a>        // carried-over committee member is promoted and archived identically to full-RAM nodes!
-<a href=#400 id=400 data-nosnippet>400</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>archival_excluded = reserved.clone();
-<a href=#401 id=401 data-nosnippet>401</a>        archival_excluded.extend(reward_and_relay_addrs.iter().copied());
-<a href=#402 id=402 data-nosnippet>402</a>        <span class="kw">let _ </span>= xcr_ledger_executor::hygiene::promote_cold_accounts_for_seal_execution(
-<a href=#403 id=403 data-nosnippet>403</a>            <span class="kw-2">&amp;mut </span>node.durability.ledger,
-<a href=#404 id=404 data-nosnippet>404</a>            <span class="kw-2">&amp;</span>reserved,
-<a href=#405 id=405 data-nosnippet>405</a>            <span class="kw-2">&amp;</span>reward_and_relay_addrs,
-<a href=#406 id=406 data-nosnippet>406</a>            next_epoch,
-<a href=#407 id=407 data-nosnippet>407</a>            <span class="kw-2">&amp;</span>sealing_rules.state_hygiene,
-<a href=#408 id=408 data-nosnippet>408</a>            <span class="kw-2">&amp;</span>archival_excluded,
-<a href=#409 id=409 data-nosnippet>409</a>        )<span class="question-mark">?</span>;
-<a href=#410 id=410 data-nosnippet>410</a>        node.settlement.pending_seal_sidecars.clear();
-<a href=#411 id=411 data-nosnippet>411</a>        <span class="kw">let </span>rollback = node.consensus.snapshot_seal_rollback(
-<a href=#412 id=412 data-nosnippet>412</a>            <span class="kw-2">&amp;</span>node.config.rules,
-<a href=#413 id=413 data-nosnippet>413</a>            node.settlement.unsettled_fee_bits,
-<a href=#414 id=414 data-nosnippet>414</a>            <span class="kw-2">&amp;</span>node.settlement.commit_reveal_pool,
-<a href=#415 id=415 data-nosnippet>415</a>        );
-<a href=#416 id=416 data-nosnippet>416</a>        node.durability.ledger.begin_group();
-<a href=#417 id=417 data-nosnippet>417</a>        <span class="prelude-val">Ok</span>(<span class="self">Self </span>{
-<a href=#418 id=418 data-nosnippet>418</a>            node,
-<a href=#419 id=419 data-nosnippet>419</a>            seal_epoch,
-<a href=#420 id=420 data-nosnippet>420</a>            rollback: <span class="prelude-val">Some</span>(rollback),
-<a href=#421 id=421 data-nosnippet>421</a>            wal_group_open: <span class="bool-val">true</span>,
-<a href=#422 id=422 data-nosnippet>422</a>            seal_appended: <span class="bool-val">false</span>,
-<a href=#423 id=423 data-nosnippet>423</a>        })
-<a href=#424 id=424 data-nosnippet>424</a>    }
-<a href=#425 id=425 data-nosnippet>425</a>
-<a href=#426 id=426 data-nosnippet>426</a>    <span class="attr">#[inline]
-<a href=#427 id=427 data-nosnippet>427</a>    </span><span class="kw">fn </span>node_mut(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;mut </span>NodeState {
-<a href=#428 id=428 data-nosnippet>428</a>        <span class="self">self</span>.node
-<a href=#429 id=429 data-nosnippet>429</a>    }
-<a href=#430 id=430 data-nosnippet>430</a>
-<a href=#431 id=431 data-nosnippet>431</a>    <span class="kw">fn </span>append_seal_link(<span class="kw-2">&amp;mut </span><span class="self">self</span>, link: SealLink) -&gt; io::Result&lt;()&gt; {
-<a href=#432 id=432 data-nosnippet>432</a>        <span class="comment">// [CRIT-3]: Persist the certified seal link BEFORE committing the ledger WAL group so a
-<a href=#433 id=433 data-nosnippet>433</a>        // crash between the two NEVER leaves `credit.wal` ahead of `seal_chain` with `committee =
-<a href=#434 id=434 data-nosnippet>434</a>        // None`. If `seal_chain.append` or `commit_group()` fails, `Drop` rolls back cleanly.
-<a href=#435 id=435 data-nosnippet>435</a>        </span><span class="self">self</span>.node
-<a href=#436 id=436 data-nosnippet>436</a>            .durability
-<a href=#437 id=437 data-nosnippet>437</a>            .seal_chain
-<a href=#438 id=438 data-nosnippet>438</a>            .append(link, <span class="kw-2">&amp;</span><span class="self">self</span>.node.consensus.validator_bundles)<span class="question-mark">?</span>;
-<a href=#439 id=439 data-nosnippet>439</a>        <span class="self">self</span>.seal_appended = <span class="bool-val">true</span>;
-<a href=#440 id=440 data-nosnippet>440</a>        <span class="prelude-val">Ok</span>(())
-<a href=#441 id=441 data-nosnippet>441</a>    }
-<a href=#442 id=442 data-nosnippet>442</a>
-<a href=#443 id=443 data-nosnippet>443</a>    <span class="kw">fn </span>commit(
-<a href=#444 id=444 data-nosnippet>444</a>        <span class="kw-2">mut </span><span class="self">self</span>,
-<a href=#445 id=445 data-nosnippet>445</a>        time_unix: u64,
-<a href=#446 id=446 data-nosnippet>446</a>        shares: <span class="kw-2">&amp;</span>[(ComputeShare, PublicKey, PublicKey)],
-<a href=#447 id=447 data-nosnippet>447</a>        applied_delta: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>seal_apply::AppliedSealRuntimeDelta&gt;,
-<a href=#448 id=448 data-nosnippet>448</a>    ) -&gt; io::Result&lt;()&gt; {
-<a href=#449 id=449 data-nosnippet>449</a>        <span class="self">self</span>.node.durability.ledger.commit_group()<span class="question-mark">?</span>;
-<a href=#450 id=450 data-nosnippet>450</a>        <span class="comment">// Disarm rollback immediately once both `seal_chain.append` and `ledger.commit_group`
-<a href=#451 id=451 data-nosnippet>451</a>        // are durable.
-<a href=#452 id=452 data-nosnippet>452</a>        </span><span class="self">self</span>.wal_group_open = <span class="bool-val">false</span>;
-<a href=#453 id=453 data-nosnippet>453</a>        <span class="self">self</span>.seal_appended = <span class="bool-val">false</span>;
-<a href=#454 id=454 data-nosnippet>454</a>        <span class="self">self</span>.rollback = <span class="prelude-val">None</span>;
-<a href=#455 id=455 data-nosnippet>455</a>
-<a href=#456 id=456 data-nosnippet>456</a>        <span class="comment">// [RB3-MED-03]: Flush deferred disk &amp; RAM sidecar mutations ONLY AFTER `seal_chain.append`
-<a href=#457 id=457 data-nosnippet>457</a>        // AND `ledger.commit_group()` have both succeeded!
-<a href=#458 id=458 data-nosnippet>458</a>        </span>save_last_seal_shares(
-<a href=#459 id=459 data-nosnippet>459</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.node.config.cfg.data_dir,
-<a href=#460 id=460 data-nosnippet>460</a>            <span class="self">self</span>.seal_epoch,
-<a href=#461 id=461 data-nosnippet>461</a>            time_unix,
-<a href=#462 id=462 data-nosnippet>462</a>            shares,
-<a href=#463 id=463 data-nosnippet>463</a>        );
-<a href=#464 id=464 data-nosnippet>464</a>        <span class="kw">let </span>sidecars = std::mem::take(<span class="kw-2">&amp;mut </span><span class="self">self</span>.node.settlement.pending_seal_sidecars);
-<a href=#465 id=465 data-nosnippet>465</a>        <span class="kw">for </span>(rec_epoch, id, encoded, is_ctx, receipt) <span class="kw">in </span>sidecars.contract_receipts {
-<a href=#466 id=466 data-nosnippet>466</a>            <span class="self">self</span>.node.settlement.contract_ops.forget_with_kind(<span class="kw-2">&amp;</span>id);
-<a href=#467 id=467 data-nosnippet>467</a>            <span class="self">self</span>.node.peers.private_relay.cancel(<span class="kw-2">&amp;</span>id);
-<a href=#468 id=468 data-nosnippet>468</a>            <span class="self">self</span>.node
-<a href=#469 id=469 data-nosnippet>469</a>                .settlement
-<a href=#470 id=470 data-nosnippet>470</a>                .contract_ops
-<a href=#471 id=471 data-nosnippet>471</a>                .record_with_kind(rec_epoch, id, encoded, is_ctx, receipt);
-<a href=#472 id=472 data-nosnippet>472</a>        }
-<a href=#473 id=473 data-nosnippet>473</a>        <span class="kw">for </span>(id, state, outcome_epoch) <span class="kw">in </span>sidecars.pool_outcomes {
-<a href=#474 id=474 data-nosnippet>474</a>            <span class="self">self</span>.node
-<a href=#475 id=475 data-nosnippet>475</a>                .settlement
-<a href=#476 id=476 data-nosnippet>476</a>                .pool_book
-<a href=#477 id=477 data-nosnippet>477</a>                .note_status_now(id, state, outcome_epoch);
-<a href=#478 id=478 data-nosnippet>478</a>        }
-<a href=#479 id=479 data-nosnippet>479</a>        <span class="kw">let </span><span class="kw-2">mut </span>appended_contract_stealth = <span class="bool-val">false</span>;
-<a href=#480 id=480 data-nosnippet>480</a>        <span class="kw">for </span>(addr, (eph, vt, kem_ct)) <span class="kw">in </span>sidecars.stealth_announcements {
-<a href=#481 id=481 data-nosnippet>481</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = xcr_ledger_executor::append_stealth_announcement_nosync(
-<a href=#482 id=482 data-nosnippet>482</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.node.config.cfg.data_dir,
-<a href=#483 id=483 data-nosnippet>483</a>                <span class="kw-2">&amp;</span>addr,
-<a href=#484 id=484 data-nosnippet>484</a>                <span class="kw-2">&amp;</span>eph,
-<a href=#485 id=485 data-nosnippet>485</a>                vt,
-<a href=#486 id=486 data-nosnippet>486</a>                <span class="kw-2">&amp;</span>kem_ct,
-<a href=#487 id=487 data-nosnippet>487</a>            ) {
-<a href=#488 id=488 data-nosnippet>488</a>                <span class="macro">eprintln!</span>(<span class="string">"[stealth] failed to append sealed stealth announcement: {err}"</span>);
-<a href=#489 id=489 data-nosnippet>489</a>            } <span class="kw">else </span>{
-<a href=#490 id=490 data-nosnippet>490</a>                <span class="self">self</span>.node.durability.stealth_disk_dirty = <span class="bool-val">true</span>;
-<a href=#491 id=491 data-nosnippet>491</a>                appended_contract_stealth = <span class="bool-val">true</span>;
-<a href=#492 id=492 data-nosnippet>492</a>            }
-<a href=#493 id=493 data-nosnippet>493</a>            broadcast_reliable(
-<a href=#494 id=494 data-nosnippet>494</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.peers.endpoint,
-<a href=#495 id=495 data-nosnippet>495</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.peers.sessions,
-<a href=#496 id=496 data-nosnippet>496</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.peers.gossip_outbox,
-<a href=#497 id=497 data-nosnippet>497</a>                <span class="prelude-val">None</span>,
-<a href=#498 id=498 data-nosnippet>498</a>                <span class="kw-2">&amp;</span>P2pMessage::GossipStealthOutput {
-<a href=#499 id=499 data-nosnippet>499</a>                    one_time_address: addr,
-<a href=#500 id=500 data-nosnippet>500</a>                    ephemeral_pub: eph,
-<a href=#501 id=501 data-nosnippet>501</a>                    view_tag: vt,
-<a href=#502 id=502 data-nosnippet>502</a>                    kem_ciphertext: kem_ct,
-<a href=#503 id=503 data-nosnippet>503</a>                },
-<a href=#504 id=504 data-nosnippet>504</a>            );
-<a href=#505 id=505 data-nosnippet>505</a>        }
-<a href=#506 id=506 data-nosnippet>506</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(delta) = applied_delta
-<a href=#507 id=507 data-nosnippet>507</a>            &amp;&amp; !delta.added_stealth_announcements.is_empty()
-<a href=#508 id=508 data-nosnippet>508</a>        {
-<a href=#509 id=509 data-nosnippet>509</a>            xcr_ledger_executor::append_stealth_announcements_batch_nosync(
-<a href=#510 id=510 data-nosnippet>510</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.node.config.cfg.data_dir,
-<a href=#511 id=511 data-nosnippet>511</a>                <span class="kw-2">&amp;</span>delta.added_stealth_announcements,
-<a href=#512 id=512 data-nosnippet>512</a>            )<span class="question-mark">?</span>;
-<a href=#513 id=513 data-nosnippet>513</a>            xcr_ledger_executor::sync_stealth_announcements_file(<span class="kw-2">&amp;</span><span class="self">self</span>.node.config.cfg.data_dir)<span class="question-mark">?</span>;
-<a href=#514 id=514 data-nosnippet>514</a>            appended_contract_stealth = <span class="bool-val">true</span>;
-<a href=#515 id=515 data-nosnippet>515</a>        }
-<a href=#516 id=516 data-nosnippet>516</a>        <span class="kw">if </span>appended_contract_stealth {
-<a href=#517 id=517 data-nosnippet>517</a>            <span class="comment">// [HI-29]: Propagate `sync_out_of_band_appends` errors cleanly instead of discarding!
-<a href=#518 id=518 data-nosnippet>518</a>            </span><span class="self">self</span>.node
-<a href=#519 id=519 data-nosnippet>519</a>                .durability
-<a href=#520 id=520 data-nosnippet>520</a>                .stealth_log
-<a href=#521 id=521 data-nosnippet>521</a>                .sync_out_of_band_appends(<span class="self">self</span>.seal_epoch)<span class="question-mark">?</span>;
-<a href=#522 id=522 data-nosnippet>522</a>        }
-<a href=#523 id=523 data-nosnippet>523</a>        <span class="prelude-val">Ok</span>(())
-<a href=#524 id=524 data-nosnippet>524</a>    }
-<a href=#525 id=525 data-nosnippet>525</a>}
-<a href=#526 id=526 data-nosnippet>526</a>
-<a href=#527 id=527 data-nosnippet>527</a><span class="kw">impl </span>Drop <span class="kw">for </span>SealCommitTx&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#528 id=528 data-nosnippet>528</a>    <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
-<a href=#529 id=529 data-nosnippet>529</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(rollback) = <span class="self">self</span>.rollback.take() <span class="kw">else </span>{
-<a href=#530 id=530 data-nosnippet>530</a>            <span class="kw">return</span>;
-<a href=#531 id=531 data-nosnippet>531</a>        };
-<a href=#532 id=532 data-nosnippet>532</a>        <span class="kw">if </span><span class="self">self</span>.wal_group_open {
-<a href=#533 id=533 data-nosnippet>533</a>            <span class="self">self</span>.node.durability.ledger.rollback_group();
-<a href=#534 id=534 data-nosnippet>534</a>        }
-<a href=#535 id=535 data-nosnippet>535</a>        <span class="kw">if </span><span class="self">self</span>.seal_appended {
-<a href=#536 id=536 data-nosnippet>536</a>            <span class="kw">let _ </span>= <span class="self">self
-<a href=#537 id=537 data-nosnippet>537</a>                </span>.node
-<a href=#538 id=538 data-nosnippet>538</a>                .durability
-<a href=#539 id=539 data-nosnippet>539</a>                .seal_chain
-<a href=#540 id=540 data-nosnippet>540</a>                .truncate_from_epoch(<span class="self">self</span>.seal_epoch);
-<a href=#541 id=541 data-nosnippet>541</a>        }
-<a href=#542 id=542 data-nosnippet>542</a>        <span class="kw">let </span><span class="kw-2">mut </span>sidecars = std::mem::take(<span class="kw-2">&amp;mut </span><span class="self">self</span>.node.settlement.pending_seal_sidecars);
-<a href=#543 id=543 data-nosnippet>543</a>        <span class="self">self</span>.node.consensus.restore_seal_rollback(
-<a href=#544 id=544 data-nosnippet>544</a>            rollback,
-<a href=#545 id=545 data-nosnippet>545</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.config.rules,
-<a href=#546 id=546 data-nosnippet>546</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.settlement.unsettled_fee_bits,
-<a href=#547 id=547 data-nosnippet>547</a>            <span class="kw-2">&amp;mut </span>sidecars.stealth_undo,
-<a href=#548 id=548 data-nosnippet>548</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.durability.stealth_announcements,
-<a href=#549 id=549 data-nosnippet>549</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.durability.stealth_extra_candidates,
-<a href=#550 id=550 data-nosnippet>550</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.durability.stealth_memos,
-<a href=#551 id=551 data-nosnippet>551</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.durability.stealth_v3_meta,
-<a href=#552 id=552 data-nosnippet>552</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.settlement.commit_reveal_pool,
-<a href=#553 id=553 data-nosnippet>553</a>        );
-<a href=#554 id=554 data-nosnippet>554</a>    }
-<a href=#555 id=555 data-nosnippet>555</a>}
-<a href=#556 id=556 data-nosnippet>556</a>
-<a href=#557 id=557 data-nosnippet>557</a><span class="kw">impl </span>NodeState {
-<a href=#558 id=558 data-nosnippet>558</a>    <span class="doccomment">/// Applies a seal and moves this node to the next epoch: runs the contract operations it
-<a href=#559 id=559 data-nosnippet>559</a>    /// lists, in order and at its time, pays out what has fallen due by then, then pays the
-<a href=#560 id=560 data-nosnippet>560</a>    /// epoch's rewards. All of it is written to the WAL together. `link` is the seal with what
-<a href=#561 id=561 data-nosnippet>561</a>    /// proves it; it is recorded in the chain of applied seals only after that ledger group
-<a href=#562 id=562 data-nosnippet>562</a>    /// commits, so a later failure does not leave a seal for a group that did not commit.
-<a href=#563 id=563 data-nosnippet>563</a>    </span><span class="attr">#[allow(clippy::too_many_arguments)]
-<a href=#564 id=564 data-nosnippet>564</a>    </span><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::mesh_node) <span class="kw">fn </span>apply_seal(
-<a href=#565 id=565 data-nosnippet>565</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#566 id=566 data-nosnippet>566</a>        epoch: EpochId,
-<a href=#567 id=567 data-nosnippet>567</a>        settled_fees: Amount,
-<a href=#568 id=568 data-nosnippet>568</a>        time_unix: u64,
-<a href=#569 id=569 data-nosnippet>569</a>        ops: <span class="kw-2">&amp;</span>[Hash32],
-<a href=#570 id=570 data-nosnippet>570</a>        reserves: <span class="kw-2">&amp;</span>SealReserves,
-<a href=#571 id=571 data-nosnippet>571</a>        shares: <span class="kw-2">&amp;</span>[(ComputeShare, PublicKey, PublicKey)],
-<a href=#572 id=572 data-nosnippet>572</a>        verified: <span class="kw-2">&amp;</span>VerifiedSeal,
-<a href=#573 id=573 data-nosnippet>573</a>        link: SealLink,
-<a href=#574 id=574 data-nosnippet>574</a>    ) -&gt; io::Result&lt;()&gt; {
-<a href=#575 id=575 data-nosnippet>575</a>        <span class="kw">let </span>epoch_fast_pay_count = <span class="self">self
-<a href=#576 id=576 data-nosnippet>576</a>            </span>.durability
-<a href=#577 id=577 data-nosnippet>577</a>            .ledger
-<a href=#578 id=578 data-nosnippet>578</a>            .finalized_txs
-<a href=#579 id=579 data-nosnippet>579</a>            .len()
-<a href=#580 id=580 data-nosnippet>580</a>            .saturating_sub(<span class="self">self</span>.consensus.epoch_start_tx_count);
-<a href=#581 id=581 data-nosnippet>581</a>        <span class="kw">let </span>pool_spend_count = <span class="kw">if </span><span class="self">self</span>.config.rules.rules_at(epoch).fast_pool_spends {
-<a href=#582 id=582 data-nosnippet>582</a>            <span class="self">self</span>.seal_pool_list(reserves).map_or(<span class="number">0</span>, |l| l.spends.len())
-<a href=#583 id=583 data-nosnippet>583</a>        } <span class="kw">else </span>{
-<a href=#584 id=584 data-nosnippet>584</a>            <span class="number">0
-<a href=#585 id=585 data-nosnippet>585</a>        </span>};
-<a href=#586 id=586 data-nosnippet>586</a>        <span class="kw">let </span>elects = link.header.next_committee_root;
-<a href=#587 id=587 data-nosnippet>587</a>        <span class="kw">let </span>seal_id = link.seal_id(<span class="kw-2">&amp;</span><span class="self">self</span>.config.chain);
-<a href=#588 id=588 data-nosnippet>588</a>        <span class="kw">let </span>prev_state_root = <span class="self">self</span>.durability.ledger.state_merkle_root();
-<a href=#589 id=589 data-nosnippet>589</a>        <span class="kw">let </span>quorum_weight: u128 = shares
-<a href=#590 id=590 data-nosnippet>590</a>            .iter()
-<a href=#591 id=591 data-nosnippet>591</a>            .map(|(sh, <span class="kw">_</span>, <span class="kw">_</span>)| u128::from(sh.verified_weight))
-<a href=#592 id=592 data-nosnippet>592</a>            .sum::&lt;u128&gt;()
-<a href=#593 id=593 data-nosnippet>593</a>            .max(<span class="number">1</span>);
-<a href=#594 id=594 data-nosnippet>594</a>        <span class="comment">// Capture the proof, interval, and pre-seal witness inputs BEFORE `apply_verified_seal`
-<a href=#595 id=595 data-nosnippet>595</a>        // replaces `self.consensus.committee` / `last_seal_shares` and `seal_chain.append` moves
-<a href=#596 id=596 data-nosnippet>596</a>        // `link` (`CLAIM-SAFE-10b`, `RB3-CRIT-05`, `CR-13`, `RB1-E1`).
-<a href=#597 id=597 data-nosnippet>597</a>        </span><span class="kw">let </span>link_proof = link.proof.clone();
-<a href=#598 id=598 data-nosnippet>598</a>        <span class="kw">let </span>interval_ms = seal_agreement::epoch_interval_ms(<span class="self">self</span>.config.cfg.epoch_interval);
-<a href=#599 id=599 data-nosnippet>599</a>        <span class="kw">let </span>relay_ctx = <span class="self">self</span>.build_relay_seal_context(epoch, verified, reserves);
-<a href=#600 id=600 data-nosnippet>600</a>        <span class="kw">let </span>in_convergence =
-<a href=#601 id=601 data-nosnippet>601</a>            epoch &gt; EpochId(<span class="number">0</span>) &amp;&amp; epoch.<span class="number">0 </span>&lt;= <span class="self">self</span>.config.cfg.network.genesis_convergence_epochs();
-<a href=#602 id=602 data-nosnippet>602</a>        <span class="kw">let </span>witness_prev_q8 = in_convergence
-<a href=#603 id=603 data-nosnippet>603</a>            .then(|| <span class="self">self</span>.canonical_prev_difficulty_q8())
-<a href=#604 id=604 data-nosnippet>604</a>            .flatten();
-<a href=#605 id=605 data-nosnippet>605</a>        <span class="kw">let </span>witness_prev_shares = <span class="kw">if </span>in_convergence {
-<a href=#606 id=606 data-nosnippet>606</a>            <span class="self">self</span>.consensus.last_seal_shares.clone()
-<a href=#607 id=607 data-nosnippet>607</a>        } <span class="kw">else </span>{
-<a href=#608 id=608 data-nosnippet>608</a>            Vec::new()
-<a href=#609 id=609 data-nosnippet>609</a>        };
-<a href=#610 id=610 data-nosnippet>610</a>        <span class="kw">let </span>witness_prev_time = <span class="self">self</span>.consensus.seal.last_seal_time_unix;
-<a href=#611 id=611 data-nosnippet>611</a>        <span class="kw">let </span>witness_cert_round = <span class="kw">match </span><span class="kw-2">&amp;</span>link_proof {
-<a href=#612 id=612 data-nosnippet>612</a>            SealProof::Certified(cert) =&gt; cert.round,
-<a href=#613 id=613 data-nosnippet>613</a>            <span class="kw">_ </span>=&gt; <span class="number">0</span>,
-<a href=#614 id=614 data-nosnippet>614</a>        };
-<a href=#615 id=615 data-nosnippet>615</a>
-<a href=#616 id=616 data-nosnippet>616</a>        <span class="kw">let </span><span class="kw-2">mut </span>applied_delta: <span class="prelude-ty">Option</span>&lt;seal_apply::AppliedSealRuntimeDelta&gt; = <span class="prelude-val">None</span>;
-<a href=#617 id=617 data-nosnippet>617</a>        {
-<a href=#618 id=618 data-nosnippet>618</a>            <span class="kw">let </span><span class="kw-2">mut </span>tx = SealCommitTx::begin(<span class="self">self</span>, epoch, reserves, shares, relay_ctx.as_ref())<span class="question-mark">?</span>;
-<a href=#619 id=619 data-nosnippet>619</a>            <span class="comment">// Consensus-critical order lives in xcr-epoch-kernel (`docs/UPGRADES.md` §10).
-<a href=#620 id=620 data-nosnippet>620</a>            </span><span class="kw">let </span>seal_ctx = xcr_epoch_kernel::SealApplyContext {
-<a href=#621 id=621 data-nosnippet>621</a>                sealing_epoch: epoch,
-<a href=#622 id=622 data-nosnippet>622</a>                seal_time_unix: time_unix,
-<a href=#623 id=623 data-nosnippet>623</a>            };
-<a href=#624 id=624 data-nosnippet>624</a>            xcr_epoch_kernel::run_seal_apply_order(seal_ctx, |step, _ctx| {
-<a href=#625 id=625 data-nosnippet>625</a>                <span class="kw">let </span>node = tx.node_mut();
-<a href=#626 id=626 data-nosnippet>626</a>                <span class="kw">match </span>step {
-<a href=#627 id=627 data-nosnippet>627</a>                    xcr_epoch_kernel::SealApplyStep::ApplyPoolSpends =&gt; {
-<a href=#628 id=628 data-nosnippet>628</a>                        node.apply_sealed_pool_spends(epoch, reserves)
+<a href=#386 id=386 data-nosnippet>386</a>        <span class="comment">// [EX-05] / [RB2-E1] / [DA-C3 F-01A]: Promote cold-evicted accounts touched by seal
+<a href=#387 id=387 data-nosnippet>387</a>        // reserves, contract sweeps, and miner/relay rewards BEFORE opening the WAL group so
+<a href=#388 id=388 data-nosnippet>388</a>        // `ApplyPoolSpends` and `RunContractOps` observe hot state; dormancy archival cold-account
+<a href=#389 id=389 data-nosnippet>389</a>        // promotion runs AFTER `RunContractOps` and `extra_wal_records` inside
+<a href=#390 id=390 data-nosnippet>390</a>        // `consensus_coordinator::apply_verified_seal` right before `EpochSealCommitPlan::commit_into`!
+<a href=#391 id=391 data-nosnippet>391</a>        </span><span class="kw">let </span>reserved = xcr_epoch_kernel::seal_apply_plan::reserved_accounts_from_reserves(reserves);
+<a href=#392 id=392 data-nosnippet>392</a>        <span class="kw">let </span>reward_and_relay_addrs = consensus_coordinator::collect_seal_reward_and_relay_addrs(
+<a href=#393 id=393 data-nosnippet>393</a>            <span class="kw-2">&amp;</span>node.durability.ledger,
+<a href=#394 id=394 data-nosnippet>394</a>            shares,
+<a href=#395 id=395 data-nosnippet>395</a>            relay_ctx,
+<a href=#396 id=396 data-nosnippet>396</a>        );
+<a href=#397 id=397 data-nosnippet>397</a>        <span class="kw">if </span>node.durability.ledger.has_cold_evicted_accounts() {
+<a href=#398 id=398 data-nosnippet>398</a>            <span class="kw">let _ </span>= xcr_ledger_executor::hygiene::promote_cold_accounts_for_seal_sweeps(
+<a href=#399 id=399 data-nosnippet>399</a>                <span class="kw-2">&amp;mut </span>node.durability.ledger,
+<a href=#400 id=400 data-nosnippet>400</a>                <span class="kw-2">&amp;</span>reserved,
+<a href=#401 id=401 data-nosnippet>401</a>            )<span class="question-mark">?</span>;
+<a href=#402 id=402 data-nosnippet>402</a>            <span class="kw">let _ </span>= node
+<a href=#403 id=403 data-nosnippet>403</a>                .durability
+<a href=#404 id=404 data-nosnippet>404</a>                .ledger
+<a href=#405 id=405 data-nosnippet>405</a>                .promote_cold_accounts_if_needed(<span class="kw-2">&amp;</span>reward_and_relay_addrs)<span class="question-mark">?</span>;
+<a href=#406 id=406 data-nosnippet>406</a>        }
+<a href=#407 id=407 data-nosnippet>407</a>        node.settlement.pending_seal_sidecars.clear();
+<a href=#408 id=408 data-nosnippet>408</a>        <span class="kw">let </span>rollback = node.consensus.snapshot_seal_rollback(
+<a href=#409 id=409 data-nosnippet>409</a>            <span class="kw-2">&amp;</span>node.config.rules,
+<a href=#410 id=410 data-nosnippet>410</a>            node.settlement.unsettled_fee_bits,
+<a href=#411 id=411 data-nosnippet>411</a>            <span class="kw-2">&amp;</span>node.settlement.commit_reveal_pool,
+<a href=#412 id=412 data-nosnippet>412</a>        );
+<a href=#413 id=413 data-nosnippet>413</a>        node.durability.ledger.begin_group();
+<a href=#414 id=414 data-nosnippet>414</a>        <span class="prelude-val">Ok</span>(<span class="self">Self </span>{
+<a href=#415 id=415 data-nosnippet>415</a>            node,
+<a href=#416 id=416 data-nosnippet>416</a>            seal_epoch,
+<a href=#417 id=417 data-nosnippet>417</a>            rollback: <span class="prelude-val">Some</span>(rollback),
+<a href=#418 id=418 data-nosnippet>418</a>            wal_group_open: <span class="bool-val">true</span>,
+<a href=#419 id=419 data-nosnippet>419</a>            seal_appended: <span class="bool-val">false</span>,
+<a href=#420 id=420 data-nosnippet>420</a>        })
+<a href=#421 id=421 data-nosnippet>421</a>    }
+<a href=#422 id=422 data-nosnippet>422</a>
+<a href=#423 id=423 data-nosnippet>423</a>    <span class="attr">#[inline]
+<a href=#424 id=424 data-nosnippet>424</a>    </span><span class="kw">fn </span>node_mut(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;mut </span>NodeState {
+<a href=#425 id=425 data-nosnippet>425</a>        <span class="self">self</span>.node
+<a href=#426 id=426 data-nosnippet>426</a>    }
+<a href=#427 id=427 data-nosnippet>427</a>
+<a href=#428 id=428 data-nosnippet>428</a>    <span class="kw">fn </span>append_seal_link(<span class="kw-2">&amp;mut </span><span class="self">self</span>, link: SealLink) -&gt; io::Result&lt;()&gt; {
+<a href=#429 id=429 data-nosnippet>429</a>        <span class="comment">// [CRIT-3]: Persist the certified seal link BEFORE committing the ledger WAL group so a
+<a href=#430 id=430 data-nosnippet>430</a>        // crash between the two NEVER leaves `credit.wal` ahead of `seal_chain` with `committee =
+<a href=#431 id=431 data-nosnippet>431</a>        // None`. If `seal_chain.append` or `commit_group()` fails, `Drop` rolls back cleanly.
+<a href=#432 id=432 data-nosnippet>432</a>        </span><span class="self">self</span>.node
+<a href=#433 id=433 data-nosnippet>433</a>            .durability
+<a href=#434 id=434 data-nosnippet>434</a>            .seal_chain
+<a href=#435 id=435 data-nosnippet>435</a>            .append(link, <span class="kw-2">&amp;</span><span class="self">self</span>.node.consensus.validator_bundles)<span class="question-mark">?</span>;
+<a href=#436 id=436 data-nosnippet>436</a>        <span class="self">self</span>.seal_appended = <span class="bool-val">true</span>;
+<a href=#437 id=437 data-nosnippet>437</a>        <span class="prelude-val">Ok</span>(())
+<a href=#438 id=438 data-nosnippet>438</a>    }
+<a href=#439 id=439 data-nosnippet>439</a>
+<a href=#440 id=440 data-nosnippet>440</a>    <span class="kw">fn </span>commit(
+<a href=#441 id=441 data-nosnippet>441</a>        <span class="kw-2">mut </span><span class="self">self</span>,
+<a href=#442 id=442 data-nosnippet>442</a>        time_unix: u64,
+<a href=#443 id=443 data-nosnippet>443</a>        shares: <span class="kw-2">&amp;</span>[(ComputeShare, PublicKey, PublicKey)],
+<a href=#444 id=444 data-nosnippet>444</a>        applied_delta: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>seal_apply::AppliedSealRuntimeDelta&gt;,
+<a href=#445 id=445 data-nosnippet>445</a>    ) -&gt; io::Result&lt;()&gt; {
+<a href=#446 id=446 data-nosnippet>446</a>        <span class="self">self</span>.node.durability.ledger.commit_group()<span class="question-mark">?</span>;
+<a href=#447 id=447 data-nosnippet>447</a>        <span class="comment">// Disarm rollback immediately once both `seal_chain.append` and `ledger.commit_group`
+<a href=#448 id=448 data-nosnippet>448</a>        // are durable.
+<a href=#449 id=449 data-nosnippet>449</a>        </span><span class="self">self</span>.wal_group_open = <span class="bool-val">false</span>;
+<a href=#450 id=450 data-nosnippet>450</a>        <span class="self">self</span>.seal_appended = <span class="bool-val">false</span>;
+<a href=#451 id=451 data-nosnippet>451</a>        <span class="self">self</span>.rollback = <span class="prelude-val">None</span>;
+<a href=#452 id=452 data-nosnippet>452</a>
+<a href=#453 id=453 data-nosnippet>453</a>        <span class="comment">// [RB3-MED-03]: Flush deferred disk &amp; RAM sidecar mutations ONLY AFTER `seal_chain.append`
+<a href=#454 id=454 data-nosnippet>454</a>        // AND `ledger.commit_group()` have both succeeded!
+<a href=#455 id=455 data-nosnippet>455</a>        </span>save_last_seal_shares(
+<a href=#456 id=456 data-nosnippet>456</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.node.config.cfg.data_dir,
+<a href=#457 id=457 data-nosnippet>457</a>            <span class="self">self</span>.seal_epoch,
+<a href=#458 id=458 data-nosnippet>458</a>            time_unix,
+<a href=#459 id=459 data-nosnippet>459</a>            shares,
+<a href=#460 id=460 data-nosnippet>460</a>        );
+<a href=#461 id=461 data-nosnippet>461</a>        <span class="kw">let </span>sidecars = std::mem::take(<span class="kw-2">&amp;mut </span><span class="self">self</span>.node.settlement.pending_seal_sidecars);
+<a href=#462 id=462 data-nosnippet>462</a>        <span class="kw">for </span>(rec_epoch, id, encoded, is_ctx, receipt) <span class="kw">in </span>sidecars.contract_receipts {
+<a href=#463 id=463 data-nosnippet>463</a>            <span class="self">self</span>.node.settlement.contract_ops.forget_with_kind(<span class="kw-2">&amp;</span>id);
+<a href=#464 id=464 data-nosnippet>464</a>            <span class="self">self</span>.node.peers.private_relay.cancel(<span class="kw-2">&amp;</span>id);
+<a href=#465 id=465 data-nosnippet>465</a>            <span class="self">self</span>.node
+<a href=#466 id=466 data-nosnippet>466</a>                .settlement
+<a href=#467 id=467 data-nosnippet>467</a>                .contract_ops
+<a href=#468 id=468 data-nosnippet>468</a>                .record_with_kind(rec_epoch, id, encoded, is_ctx, receipt);
+<a href=#469 id=469 data-nosnippet>469</a>        }
+<a href=#470 id=470 data-nosnippet>470</a>        <span class="kw">for </span>(id, state, outcome_epoch) <span class="kw">in </span>sidecars.pool_outcomes {
+<a href=#471 id=471 data-nosnippet>471</a>            <span class="self">self</span>.node
+<a href=#472 id=472 data-nosnippet>472</a>                .settlement
+<a href=#473 id=473 data-nosnippet>473</a>                .pool_book
+<a href=#474 id=474 data-nosnippet>474</a>                .note_status_now(id, state, outcome_epoch);
+<a href=#475 id=475 data-nosnippet>475</a>        }
+<a href=#476 id=476 data-nosnippet>476</a>        <span class="kw">let </span><span class="kw-2">mut </span>appended_contract_stealth = <span class="bool-val">false</span>;
+<a href=#477 id=477 data-nosnippet>477</a>        <span class="kw">for </span>(addr, (eph, vt, kem_ct)) <span class="kw">in </span>sidecars.stealth_announcements {
+<a href=#478 id=478 data-nosnippet>478</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = xcr_ledger_executor::append_stealth_announcement_nosync(
+<a href=#479 id=479 data-nosnippet>479</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.node.config.cfg.data_dir,
+<a href=#480 id=480 data-nosnippet>480</a>                <span class="kw-2">&amp;</span>addr,
+<a href=#481 id=481 data-nosnippet>481</a>                <span class="kw-2">&amp;</span>eph,
+<a href=#482 id=482 data-nosnippet>482</a>                vt,
+<a href=#483 id=483 data-nosnippet>483</a>                <span class="kw-2">&amp;</span>kem_ct,
+<a href=#484 id=484 data-nosnippet>484</a>            ) {
+<a href=#485 id=485 data-nosnippet>485</a>                <span class="macro">eprintln!</span>(<span class="string">"[stealth] failed to append sealed stealth announcement: {err}"</span>);
+<a href=#486 id=486 data-nosnippet>486</a>            } <span class="kw">else </span>{
+<a href=#487 id=487 data-nosnippet>487</a>                <span class="self">self</span>.node.durability.stealth_disk_dirty = <span class="bool-val">true</span>;
+<a href=#488 id=488 data-nosnippet>488</a>                appended_contract_stealth = <span class="bool-val">true</span>;
+<a href=#489 id=489 data-nosnippet>489</a>            }
+<a href=#490 id=490 data-nosnippet>490</a>            broadcast_reliable(
+<a href=#491 id=491 data-nosnippet>491</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.peers.endpoint,
+<a href=#492 id=492 data-nosnippet>492</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.peers.sessions,
+<a href=#493 id=493 data-nosnippet>493</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.peers.gossip_outbox,
+<a href=#494 id=494 data-nosnippet>494</a>                <span class="prelude-val">None</span>,
+<a href=#495 id=495 data-nosnippet>495</a>                <span class="kw-2">&amp;</span>P2pMessage::GossipStealthOutput {
+<a href=#496 id=496 data-nosnippet>496</a>                    one_time_address: addr,
+<a href=#497 id=497 data-nosnippet>497</a>                    ephemeral_pub: eph,
+<a href=#498 id=498 data-nosnippet>498</a>                    view_tag: vt,
+<a href=#499 id=499 data-nosnippet>499</a>                    kem_ciphertext: kem_ct,
+<a href=#500 id=500 data-nosnippet>500</a>                },
+<a href=#501 id=501 data-nosnippet>501</a>            );
+<a href=#502 id=502 data-nosnippet>502</a>        }
+<a href=#503 id=503 data-nosnippet>503</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(delta) = applied_delta
+<a href=#504 id=504 data-nosnippet>504</a>            &amp;&amp; !delta.added_stealth_announcements.is_empty()
+<a href=#505 id=505 data-nosnippet>505</a>        {
+<a href=#506 id=506 data-nosnippet>506</a>            xcr_ledger_executor::append_stealth_announcements_batch_nosync(
+<a href=#507 id=507 data-nosnippet>507</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.node.config.cfg.data_dir,
+<a href=#508 id=508 data-nosnippet>508</a>                <span class="kw-2">&amp;</span>delta.added_stealth_announcements,
+<a href=#509 id=509 data-nosnippet>509</a>            )<span class="question-mark">?</span>;
+<a href=#510 id=510 data-nosnippet>510</a>            xcr_ledger_executor::sync_stealth_announcements_file(<span class="kw-2">&amp;</span><span class="self">self</span>.node.config.cfg.data_dir)<span class="question-mark">?</span>;
+<a href=#511 id=511 data-nosnippet>511</a>            appended_contract_stealth = <span class="bool-val">true</span>;
+<a href=#512 id=512 data-nosnippet>512</a>        }
+<a href=#513 id=513 data-nosnippet>513</a>        <span class="kw">if </span>appended_contract_stealth {
+<a href=#514 id=514 data-nosnippet>514</a>            <span class="comment">// [HI-29]: Propagate `sync_out_of_band_appends` errors cleanly instead of discarding!
+<a href=#515 id=515 data-nosnippet>515</a>            </span><span class="self">self</span>.node
+<a href=#516 id=516 data-nosnippet>516</a>                .durability
+<a href=#517 id=517 data-nosnippet>517</a>                .stealth_log
+<a href=#518 id=518 data-nosnippet>518</a>                .sync_out_of_band_appends(<span class="self">self</span>.seal_epoch)<span class="question-mark">?</span>;
+<a href=#519 id=519 data-nosnippet>519</a>        }
+<a href=#520 id=520 data-nosnippet>520</a>        <span class="prelude-val">Ok</span>(())
+<a href=#521 id=521 data-nosnippet>521</a>    }
+<a href=#522 id=522 data-nosnippet>522</a>}
+<a href=#523 id=523 data-nosnippet>523</a>
+<a href=#524 id=524 data-nosnippet>524</a><span class="kw">impl </span>Drop <span class="kw">for </span>SealCommitTx&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#525 id=525 data-nosnippet>525</a>    <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+<a href=#526 id=526 data-nosnippet>526</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(rollback) = <span class="self">self</span>.rollback.take() <span class="kw">else </span>{
+<a href=#527 id=527 data-nosnippet>527</a>            <span class="kw">return</span>;
+<a href=#528 id=528 data-nosnippet>528</a>        };
+<a href=#529 id=529 data-nosnippet>529</a>        <span class="kw">if </span><span class="self">self</span>.wal_group_open {
+<a href=#530 id=530 data-nosnippet>530</a>            <span class="self">self</span>.node.durability.ledger.rollback_group();
+<a href=#531 id=531 data-nosnippet>531</a>        }
+<a href=#532 id=532 data-nosnippet>532</a>        <span class="kw">if </span><span class="self">self</span>.seal_appended {
+<a href=#533 id=533 data-nosnippet>533</a>            <span class="kw">let _ </span>= <span class="self">self
+<a href=#534 id=534 data-nosnippet>534</a>                </span>.node
+<a href=#535 id=535 data-nosnippet>535</a>                .durability
+<a href=#536 id=536 data-nosnippet>536</a>                .seal_chain
+<a href=#537 id=537 data-nosnippet>537</a>                .truncate_from_epoch(<span class="self">self</span>.seal_epoch);
+<a href=#538 id=538 data-nosnippet>538</a>        }
+<a href=#539 id=539 data-nosnippet>539</a>        <span class="kw">let </span><span class="kw-2">mut </span>sidecars = std::mem::take(<span class="kw-2">&amp;mut </span><span class="self">self</span>.node.settlement.pending_seal_sidecars);
+<a href=#540 id=540 data-nosnippet>540</a>        <span class="self">self</span>.node.consensus.restore_seal_rollback(
+<a href=#541 id=541 data-nosnippet>541</a>            rollback,
+<a href=#542 id=542 data-nosnippet>542</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.config.rules,
+<a href=#543 id=543 data-nosnippet>543</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.settlement.unsettled_fee_bits,
+<a href=#544 id=544 data-nosnippet>544</a>            <span class="kw-2">&amp;mut </span>sidecars.stealth_undo,
+<a href=#545 id=545 data-nosnippet>545</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.durability.stealth_announcements,
+<a href=#546 id=546 data-nosnippet>546</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.durability.stealth_extra_candidates,
+<a href=#547 id=547 data-nosnippet>547</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.durability.stealth_memos,
+<a href=#548 id=548 data-nosnippet>548</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.durability.stealth_v3_meta,
+<a href=#549 id=549 data-nosnippet>549</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.node.settlement.commit_reveal_pool,
+<a href=#550 id=550 data-nosnippet>550</a>        );
+<a href=#551 id=551 data-nosnippet>551</a>    }
+<a href=#552 id=552 data-nosnippet>552</a>}
+<a href=#553 id=553 data-nosnippet>553</a>
+<a href=#554 id=554 data-nosnippet>554</a><span class="kw">impl </span>NodeState {
+<a href=#555 id=555 data-nosnippet>555</a>    <span class="doccomment">/// Applies a seal and moves this node to the next epoch: runs the contract operations it
+<a href=#556 id=556 data-nosnippet>556</a>    /// lists, in order and at its time, pays out what has fallen due by then, then pays the
+<a href=#557 id=557 data-nosnippet>557</a>    /// epoch's rewards. All of it is written to the WAL together. `link` is the seal with what
+<a href=#558 id=558 data-nosnippet>558</a>    /// proves it; it is recorded in the chain of applied seals only after that ledger group
+<a href=#559 id=559 data-nosnippet>559</a>    /// commits, so a later failure does not leave a seal for a group that did not commit.
+<a href=#560 id=560 data-nosnippet>560</a>    </span><span class="attr">#[allow(clippy::too_many_arguments)]
+<a href=#561 id=561 data-nosnippet>561</a>    </span><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::mesh_node) <span class="kw">fn </span>apply_seal(
+<a href=#562 id=562 data-nosnippet>562</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#563 id=563 data-nosnippet>563</a>        epoch: EpochId,
+<a href=#564 id=564 data-nosnippet>564</a>        settled_fees: Amount,
+<a href=#565 id=565 data-nosnippet>565</a>        time_unix: u64,
+<a href=#566 id=566 data-nosnippet>566</a>        ops: <span class="kw-2">&amp;</span>[Hash32],
+<a href=#567 id=567 data-nosnippet>567</a>        reserves: <span class="kw-2">&amp;</span>SealReserves,
+<a href=#568 id=568 data-nosnippet>568</a>        shares: <span class="kw-2">&amp;</span>[(ComputeShare, PublicKey, PublicKey)],
+<a href=#569 id=569 data-nosnippet>569</a>        verified: <span class="kw-2">&amp;</span>VerifiedSeal,
+<a href=#570 id=570 data-nosnippet>570</a>        link: SealLink,
+<a href=#571 id=571 data-nosnippet>571</a>    ) -&gt; io::Result&lt;()&gt; {
+<a href=#572 id=572 data-nosnippet>572</a>        <span class="kw">let </span>epoch_fast_pay_count = <span class="self">self
+<a href=#573 id=573 data-nosnippet>573</a>            </span>.durability
+<a href=#574 id=574 data-nosnippet>574</a>            .ledger
+<a href=#575 id=575 data-nosnippet>575</a>            .finalized_txs
+<a href=#576 id=576 data-nosnippet>576</a>            .len()
+<a href=#577 id=577 data-nosnippet>577</a>            .saturating_sub(<span class="self">self</span>.consensus.epoch_start_tx_count);
+<a href=#578 id=578 data-nosnippet>578</a>        <span class="kw">let </span>pool_spend_count = <span class="kw">if </span><span class="self">self</span>.config.rules.rules_at(epoch).fast_pool_spends {
+<a href=#579 id=579 data-nosnippet>579</a>            <span class="self">self</span>.seal_pool_list(reserves).map_or(<span class="number">0</span>, |l| l.spends.len())
+<a href=#580 id=580 data-nosnippet>580</a>        } <span class="kw">else </span>{
+<a href=#581 id=581 data-nosnippet>581</a>            <span class="number">0
+<a href=#582 id=582 data-nosnippet>582</a>        </span>};
+<a href=#583 id=583 data-nosnippet>583</a>        <span class="kw">let </span>elects = link.header.next_committee_root;
+<a href=#584 id=584 data-nosnippet>584</a>        <span class="kw">let </span>seal_id = link.seal_id(<span class="kw-2">&amp;</span><span class="self">self</span>.config.chain);
+<a href=#585 id=585 data-nosnippet>585</a>        <span class="kw">let </span>prev_state_root = <span class="self">self</span>.durability.ledger.state_merkle_root();
+<a href=#586 id=586 data-nosnippet>586</a>        <span class="kw">let </span>quorum_weight: u128 = shares
+<a href=#587 id=587 data-nosnippet>587</a>            .iter()
+<a href=#588 id=588 data-nosnippet>588</a>            .map(|(sh, <span class="kw">_</span>, <span class="kw">_</span>)| u128::from(sh.verified_weight))
+<a href=#589 id=589 data-nosnippet>589</a>            .sum::&lt;u128&gt;()
+<a href=#590 id=590 data-nosnippet>590</a>            .max(<span class="number">1</span>);
+<a href=#591 id=591 data-nosnippet>591</a>        <span class="comment">// Capture the proof, interval, and pre-seal witness inputs BEFORE `apply_verified_seal`
+<a href=#592 id=592 data-nosnippet>592</a>        // replaces `self.consensus.committee` / `last_seal_shares` and `seal_chain.append` moves
+<a href=#593 id=593 data-nosnippet>593</a>        // `link` (`CLAIM-SAFE-10b`, `RB3-CRIT-05`, `CR-13`, `RB1-E1`).
+<a href=#594 id=594 data-nosnippet>594</a>        </span><span class="kw">let </span>link_proof = link.proof.clone();
+<a href=#595 id=595 data-nosnippet>595</a>        <span class="kw">let </span>interval_ms = seal_agreement::epoch_interval_ms(<span class="self">self</span>.config.cfg.epoch_interval);
+<a href=#596 id=596 data-nosnippet>596</a>        <span class="kw">let </span>relay_ctx = <span class="self">self</span>.build_relay_seal_context(epoch, verified, reserves);
+<a href=#597 id=597 data-nosnippet>597</a>        <span class="kw">let </span>in_convergence =
+<a href=#598 id=598 data-nosnippet>598</a>            epoch &gt; EpochId(<span class="number">0</span>) &amp;&amp; epoch.<span class="number">0 </span>&lt;= <span class="self">self</span>.config.cfg.network.genesis_convergence_epochs();
+<a href=#599 id=599 data-nosnippet>599</a>        <span class="kw">let </span>witness_prev_q8 = in_convergence
+<a href=#600 id=600 data-nosnippet>600</a>            .then(|| <span class="self">self</span>.canonical_prev_difficulty_q8())
+<a href=#601 id=601 data-nosnippet>601</a>            .flatten();
+<a href=#602 id=602 data-nosnippet>602</a>        <span class="kw">let </span>witness_prev_shares = <span class="kw">if </span>in_convergence {
+<a href=#603 id=603 data-nosnippet>603</a>            <span class="self">self</span>.consensus.last_seal_shares.clone()
+<a href=#604 id=604 data-nosnippet>604</a>        } <span class="kw">else </span>{
+<a href=#605 id=605 data-nosnippet>605</a>            Vec::new()
+<a href=#606 id=606 data-nosnippet>606</a>        };
+<a href=#607 id=607 data-nosnippet>607</a>        <span class="kw">let </span>witness_prev_time = <span class="self">self</span>.consensus.seal.last_seal_time_unix;
+<a href=#608 id=608 data-nosnippet>608</a>        <span class="kw">let </span>witness_cert_round = <span class="kw">match </span><span class="kw-2">&amp;</span>link_proof {
+<a href=#609 id=609 data-nosnippet>609</a>            SealProof::Certified(cert) =&gt; cert.round,
+<a href=#610 id=610 data-nosnippet>610</a>            <span class="kw">_ </span>=&gt; <span class="number">0</span>,
+<a href=#611 id=611 data-nosnippet>611</a>        };
+<a href=#612 id=612 data-nosnippet>612</a>
+<a href=#613 id=613 data-nosnippet>613</a>        <span class="kw">let </span><span class="kw-2">mut </span>applied_delta: <span class="prelude-ty">Option</span>&lt;seal_apply::AppliedSealRuntimeDelta&gt; = <span class="prelude-val">None</span>;
+<a href=#614 id=614 data-nosnippet>614</a>        {
+<a href=#615 id=615 data-nosnippet>615</a>            <span class="kw">let </span><span class="kw-2">mut </span>tx = SealCommitTx::begin(<span class="self">self</span>, epoch, reserves, shares, relay_ctx.as_ref())<span class="question-mark">?</span>;
+<a href=#616 id=616 data-nosnippet>616</a>            <span class="comment">// Consensus-critical order lives in xcr-epoch-kernel (`docs/UPGRADES.md` §10).
+<a href=#617 id=617 data-nosnippet>617</a>            </span><span class="kw">let </span>seal_ctx = xcr_epoch_kernel::SealApplyContext {
+<a href=#618 id=618 data-nosnippet>618</a>                sealing_epoch: epoch,
+<a href=#619 id=619 data-nosnippet>619</a>                seal_time_unix: time_unix,
+<a href=#620 id=620 data-nosnippet>620</a>            };
+<a href=#621 id=621 data-nosnippet>621</a>            xcr_epoch_kernel::run_seal_apply_order(seal_ctx, |step, _ctx| {
+<a href=#622 id=622 data-nosnippet>622</a>                <span class="kw">let </span>node = tx.node_mut();
+<a href=#623 id=623 data-nosnippet>623</a>                <span class="kw">match </span>step {
+<a href=#624 id=624 data-nosnippet>624</a>                    xcr_epoch_kernel::SealApplyStep::ApplyPoolSpends =&gt; {
+<a href=#625 id=625 data-nosnippet>625</a>                        node.apply_sealed_pool_spends(epoch, reserves)
+<a href=#626 id=626 data-nosnippet>626</a>                    }
+<a href=#627 id=627 data-nosnippet>627</a>                    xcr_epoch_kernel::SealApplyStep::RunContractOps =&gt; {
+<a href=#628 id=628 data-nosnippet>628</a>                        node.run_sealed_contract_ops(epoch, time_unix, ops, reserves)
 <a href=#629 id=629 data-nosnippet>629</a>                    }
-<a href=#630 id=630 data-nosnippet>630</a>                    xcr_epoch_kernel::SealApplyStep::RunContractOps =&gt; {
-<a href=#631 id=631 data-nosnippet>631</a>                        node.run_sealed_contract_ops(epoch, time_unix, ops, reserves)
-<a href=#632 id=632 data-nosnippet>632</a>                    }
-<a href=#633 id=633 data-nosnippet>633</a>                    xcr_epoch_kernel::SealApplyStep::ApplyVerifiedSeal =&gt; {
-<a href=#634 id=634 data-nosnippet>634</a>                        <span class="kw">let </span>delta = node.consensus.apply_verified_seal(
-<a href=#635 id=635 data-nosnippet>635</a>                            <span class="kw-2">&amp;mut </span>node.config.rules,
-<a href=#636 id=636 data-nosnippet>636</a>                            <span class="kw-2">&amp;mut </span>node.durability.ledger,
-<a href=#637 id=637 data-nosnippet>637</a>                            <span class="kw-2">&amp;mut </span>node.durability.stealth_announcements,
-<a href=#638 id=638 data-nosnippet>638</a>                            <span class="prelude-val">Some</span>(<span class="kw-2">&amp;mut </span>node.settlement.pending_seal_sidecars.stealth_undo),
-<a href=#639 id=639 data-nosnippet>639</a>                            <span class="kw-2">&amp;mut </span>node.settlement.unsettled_fee_bits,
-<a href=#640 id=640 data-nosnippet>640</a>                            VerifiedSealExecution {
-<a href=#641 id=641 data-nosnippet>641</a>                                sealing_epoch: epoch,
-<a href=#642 id=642 data-nosnippet>642</a>                                settled_fees,
-<a href=#643 id=643 data-nosnippet>643</a>                                seal_time_unix: time_unix,
-<a href=#644 id=644 data-nosnippet>644</a>                                sealed_shares: shares,
-<a href=#645 id=645 data-nosnippet>645</a>                                verified,
-<a href=#646 id=646 data-nosnippet>646</a>                                reserves,
-<a href=#647 id=647 data-nosnippet>647</a>                                relay_context: relay_ctx.as_ref(),
-<a href=#648 id=648 data-nosnippet>648</a>                                proof: <span class="kw-2">&amp;</span>link_proof,
-<a href=#649 id=649 data-nosnippet>649</a>                                epoch_interval_ms: interval_ms,
-<a href=#650 id=650 data-nosnippet>650</a>                                <span class="comment">// [RB3-CRIT-01]: NEVER feed node-local `epoch_fast_pay_count`
-<a href=#651 id=651 data-nosnippet>651</a>                                // (`finalized_txs.len() - epoch_start_tx_count`) into consensus
-<a href=#652 id=652 data-nosnippet>652</a>                                // `WalRecord::SetLaneFeeMarket` (`state_merkle_root()`!). Keep `0` for
-<a href=#653 id=653 data-nosnippet>653</a>                                // fast-pay lane count and `ops.len()` (consensus-committed in seal body).
-<a href=#654 id=654 data-nosnippet>654</a>                                </span>fast_pay_count: <span class="number">0</span>,
-<a href=#655 id=655 data-nosnippet>655</a>                                sealed_ops_count: ops.len(),
-<a href=#656 id=656 data-nosnippet>656</a>                                data_dir: <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>node.config.cfg.data_dir),
-<a href=#657 id=657 data-nosnippet>657</a>                            },
-<a href=#658 id=658 data-nosnippet>658</a>                        )<span class="question-mark">?</span>;
-<a href=#659 id=659 data-nosnippet>659</a>                        applied_delta = <span class="prelude-val">Some</span>(delta);
-<a href=#660 id=660 data-nosnippet>660</a>                        <span class="prelude-val">Ok</span>(())
-<a href=#661 id=661 data-nosnippet>661</a>                    }
-<a href=#662 id=662 data-nosnippet>662</a>                }
-<a href=#663 id=663 data-nosnippet>663</a>            })<span class="question-mark">?</span>;
-<a href=#664 id=664 data-nosnippet>664</a>            tx.append_seal_link(link)<span class="question-mark">?</span>;
-<a href=#665 id=665 data-nosnippet>665</a>            tx.commit(time_unix, shares, applied_delta.as_ref())<span class="question-mark">?</span>;
-<a href=#666 id=666 data-nosnippet>666</a>        }
-<a href=#667 id=667 data-nosnippet>667</a>        <span class="comment">// [RB3-CRIT-05]: Record the verified `EpochWorkWitness` for convergence-window certified
-<a href=#668 id=668 data-nosnippet>668</a>        // seals so `replace_chain_if_better_with_witnesses_at` scores true cumulative PoNC work.
-<a href=#669 id=669 data-nosnippet>669</a>        </span><span class="kw">if </span>in_convergence {
-<a href=#670 id=670 data-nosnippet>670</a>            <span class="kw">let </span>silent_intervals = consensus_silence_intervals(
-<a href=#671 id=671 data-nosnippet>671</a>                witness_prev_time,
-<a href=#672 id=672 data-nosnippet>672</a>                time_unix,
-<a href=#673 id=673 data-nosnippet>673</a>                <span class="self">self</span>.config.cfg.epoch_interval.as_secs().max(<span class="number">1</span>),
-<a href=#674 id=674 data-nosnippet>674</a>                witness_cert_round,
-<a href=#675 id=675 data-nosnippet>675</a>            );
-<a href=#676 id=676 data-nosnippet>676</a>            <span class="kw">let </span>trailing_fee_ems_after_bits = <span class="self">self
-<a href=#677 id=677 data-nosnippet>677</a>                </span>.config
-<a href=#678 id=678 data-nosnippet>678</a>                .rules
-<a href=#679 id=679 data-nosnippet>679</a>                .rules_at(epoch)
-<a href=#680 id=680 data-nosnippet>680</a>                .supply_line
-<a href=#681 id=681 data-nosnippet>681</a>                .then_some(<span class="self">self</span>.durability.ledger.trailing_fee_ems_bits);
-<a href=#682 id=682 data-nosnippet>682</a>            <span class="self">self</span>.durability.seal_chain.record_convergence_witness(
-<a href=#683 id=683 data-nosnippet>683</a>                epoch,
-<a href=#684 id=684 data-nosnippet>684</a>                xcr_epoch_kernel::seal_chain::EpochWorkWitness {
-<a href=#685 id=685 data-nosnippet>685</a>                    ops: ops.to_vec(),
-<a href=#686 id=686 data-nosnippet>686</a>                    reserves: reserves.clone(),
-<a href=#687 id=687 data-nosnippet>687</a>                    settled_fees,
-<a href=#688 id=688 data-nosnippet>688</a>                    shares: shares.to_vec(),
-<a href=#689 id=689 data-nosnippet>689</a>                    trailing_fee_ems_after_bits,
-<a href=#690 id=690 data-nosnippet>690</a>                    prev_difficulty_q8: witness_prev_q8,
-<a href=#691 id=691 data-nosnippet>691</a>                    prev_seal_shares: witness_prev_shares,
-<a href=#692 id=692 data-nosnippet>692</a>                    silent_intervals,
-<a href=#693 id=693 data-nosnippet>693</a>                },
-<a href=#694 id=694 data-nosnippet>694</a>            );
-<a href=#695 id=695 data-nosnippet>695</a>        }
-<a href=#696 id=696 data-nosnippet>696</a>        <span class="self">self</span>.refresh_reward_pubkey();
-<a href=#697 id=697 data-nosnippet>697</a>        <span class="comment">// [C-02]: Read canonical persisted difficulty straight from `self.ledger` (written by
-<a href=#698 id=698 data-nosnippet>698</a>        // `apply_verified_seal_step` via `WalRecord::SetEpochDifficulty`).
-<a href=#699 id=699 data-nosnippet>699</a>        </span><span class="self">self</span>.consensus.last_epoch_difficulty_q8 =
-<a href=#700 id=700 data-nosnippet>700</a>            <span class="self">self</span>.durability.ledger.last_epoch_difficulty_q8_opt();
-<a href=#701 id=701 data-nosnippet>701</a>        <span class="kw">let </span>next_bounded_q8 = xcr_epoch_kernel::derive_epoch_difficulty_bounded_q8(
-<a href=#702 id=702 data-nosnippet>702</a>            <span class="self">self</span>.config.rules.rules_at(<span class="self">self</span>.consensus.active_epoch),
-<a href=#703 id=703 data-nosnippet>703</a>            <span class="self">self</span>.consensus.last_epoch_difficulty_q8,
-<a href=#704 id=704 data-nosnippet>704</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.last_seal_shares,
-<a href=#705 id=705 data-nosnippet>705</a>        );
-<a href=#706 id=706 data-nosnippet>706</a>        <span class="self">self</span>.consensus
-<a href=#707 id=707 data-nosnippet>707</a>            .share_dag
-<a href=#708 id=708 data-nosnippet>708</a>            .set_baseline_difficulty_q8(next_bounded_q8);
-<a href=#709 id=709 data-nosnippet>709</a>        <span class="comment">// [C-C02]: Consensus `RootOnly` archival exclusions MUST depend strictly on shared
-<a href=#710 id=710 data-nosnippet>710</a>        // consensus inputs (active committee + seal reserve pins) — NEVER `self.identity.local_address`
-<a href=#711 id=711 data-nosnippet>711</a>        // or `self.identity.local_reward_pk`!
-<a href=#712 id=712 data-nosnippet>712</a>        </span><span class="kw">let </span>committee_members = <span class="self">self
-<a href=#713 id=713 data-nosnippet>713</a>            </span>.consensus
-<a href=#714 id=714 data-nosnippet>714</a>            .committee
-<a href=#715 id=715 data-nosnippet>715</a>            .as_ref()
-<a href=#716 id=716 data-nosnippet>716</a>            .into_iter()
-<a href=#717 id=717 data-nosnippet>717</a>            .flat_map(|c| c.members().iter().map(|m| m.address));
-<a href=#718 id=718 data-nosnippet>718</a>        <span class="kw">let </span>pinned_accounts = reserves.account_nonce_pins.iter().map(|<span class="kw-2">&amp;</span>(addr, <span class="kw">_</span>)| addr);
-<a href=#719 id=719 data-nosnippet>719</a>        <span class="kw">let </span>consensus_excluded =
-<a href=#720 id=720 data-nosnippet>720</a>            xcr_ledger_executor::hygiene::ConsensusExcludedAccounts::from_consensus_inputs(
-<a href=#721 id=721 data-nosnippet>721</a>                committee_members,
-<a href=#722 id=722 data-nosnippet>722</a>                pinned_accounts,
-<a href=#723 id=723 data-nosnippet>723</a>            );
-<a href=#724 id=724 data-nosnippet>724</a>        <span class="comment">// [S2-CRIT-1] / [S2-HIGH-1] / [C-C02] / [RB3-HIGH-02] / [RB4-MED-01]: Run deterministic
-<a href=#725 id=725 data-nosnippet>725</a>        // consensus-only post-seal hygiene BEFORE computing `ledger_commitment`, failing closed
-<a href=#726 id=726 data-nosnippet>726</a>        // on any WAL error. On all ordinary epochs (no retired shielded-pool era crossing its
-<a href=#727 id=727 data-nosnippet>727</a>        // grace boundary), defer WAL checkpoint compaction (`persist_wal_compaction = false`)
-<a href=#728 id=728 data-nosnippet>728</a>        // until AFTER `seal_chain_root.bin` and `epoch_state.bin` are durably persisted
-<a href=#729 id=729 data-nosnippet>729</a>        // (`[CRIT-4]`). On the once-per-~100-year era-retirement epoch, pass
-<a href=#730 id=730 data-nosnippet>730</a>        // `persist_wal_compaction = true` so `compact_eligible_retired_eras` +
-<a href=#731 id=731 data-nosnippet>731</a>        // `compact_checkpoint_streaming` execute with `RetiredEraCompactionRollback` BEFORE
-<a href=#732 id=732 data-nosnippet>732</a>        // `ledger_commitment` / `next_state_root` is computed!
-<a href=#733 id=733 data-nosnippet>733</a>        </span><span class="kw">let </span>has_eligible_retired_era =
-<a href=#734 id=734 data-nosnippet>734</a>            has_eligible_retired_pool_era(<span class="kw-2">&amp;</span><span class="self">self</span>.durability.ledger, epoch);
-<a href=#735 id=735 data-nosnippet>735</a>        <span class="kw">let </span><span class="kw-2">mut </span>needs_wal_compaction = <span class="bool-val">false</span>;
-<a href=#736 id=736 data-nosnippet>736</a>        <span class="kw">if </span>!has_eligible_retired_era {
-<a href=#737 id=737 data-nosnippet>737</a>            needs_wal_compaction = tidy_ledger_after_seal_consensus(
-<a href=#738 id=738 data-nosnippet>738</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.durability.ledger,
-<a href=#739 id=739 data-nosnippet>739</a>                epoch,
-<a href=#740 id=740 data-nosnippet>740</a>                time_unix,
-<a href=#741 id=741 data-nosnippet>741</a>                <span class="kw-2">&amp;</span>consensus_excluded,
-<a href=#742 id=742 data-nosnippet>742</a>                <span class="bool-val">false</span>,
-<a href=#743 id=743 data-nosnippet>743</a>            )<span class="question-mark">?</span>;
-<a href=#744 id=744 data-nosnippet>744</a>        } <span class="kw">else </span>{
-<a href=#745 id=745 data-nosnippet>745</a>            <span class="kw">let _ </span>= tidy_ledger_after_seal_consensus(
+<a href=#630 id=630 data-nosnippet>630</a>                    xcr_epoch_kernel::SealApplyStep::ApplyVerifiedSeal =&gt; {
+<a href=#631 id=631 data-nosnippet>631</a>                        <span class="kw">let </span>delta = node.consensus.apply_verified_seal(
+<a href=#632 id=632 data-nosnippet>632</a>                            <span class="kw-2">&amp;mut </span>node.config.rules,
+<a href=#633 id=633 data-nosnippet>633</a>                            <span class="kw-2">&amp;mut </span>node.durability.ledger,
+<a href=#634 id=634 data-nosnippet>634</a>                            <span class="kw-2">&amp;mut </span>node.durability.stealth_announcements,
+<a href=#635 id=635 data-nosnippet>635</a>                            <span class="prelude-val">Some</span>(<span class="kw-2">&amp;mut </span>node.settlement.pending_seal_sidecars.stealth_undo),
+<a href=#636 id=636 data-nosnippet>636</a>                            <span class="kw-2">&amp;mut </span>node.settlement.unsettled_fee_bits,
+<a href=#637 id=637 data-nosnippet>637</a>                            VerifiedSealExecution {
+<a href=#638 id=638 data-nosnippet>638</a>                                sealing_epoch: epoch,
+<a href=#639 id=639 data-nosnippet>639</a>                                settled_fees,
+<a href=#640 id=640 data-nosnippet>640</a>                                seal_time_unix: time_unix,
+<a href=#641 id=641 data-nosnippet>641</a>                                sealed_shares: shares,
+<a href=#642 id=642 data-nosnippet>642</a>                                verified,
+<a href=#643 id=643 data-nosnippet>643</a>                                reserves,
+<a href=#644 id=644 data-nosnippet>644</a>                                relay_context: relay_ctx.as_ref(),
+<a href=#645 id=645 data-nosnippet>645</a>                                proof: <span class="kw-2">&amp;</span>link_proof,
+<a href=#646 id=646 data-nosnippet>646</a>                                epoch_interval_ms: interval_ms,
+<a href=#647 id=647 data-nosnippet>647</a>                                <span class="comment">// [RB3-CRIT-01]: NEVER feed node-local `epoch_fast_pay_count`
+<a href=#648 id=648 data-nosnippet>648</a>                                // (`finalized_txs.len() - epoch_start_tx_count`) into consensus
+<a href=#649 id=649 data-nosnippet>649</a>                                // `WalRecord::SetLaneFeeMarket` (`state_merkle_root()`!). Keep `0` for
+<a href=#650 id=650 data-nosnippet>650</a>                                // fast-pay lane count and `ops.len()` (consensus-committed in seal body).
+<a href=#651 id=651 data-nosnippet>651</a>                                </span>fast_pay_count: <span class="number">0</span>,
+<a href=#652 id=652 data-nosnippet>652</a>                                sealed_ops_count: ops.len(),
+<a href=#653 id=653 data-nosnippet>653</a>                                data_dir: <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>node.config.cfg.data_dir),
+<a href=#654 id=654 data-nosnippet>654</a>                            },
+<a href=#655 id=655 data-nosnippet>655</a>                        )<span class="question-mark">?</span>;
+<a href=#656 id=656 data-nosnippet>656</a>                        applied_delta = <span class="prelude-val">Some</span>(delta);
+<a href=#657 id=657 data-nosnippet>657</a>                        <span class="prelude-val">Ok</span>(())
+<a href=#658 id=658 data-nosnippet>658</a>                    }
+<a href=#659 id=659 data-nosnippet>659</a>                }
+<a href=#660 id=660 data-nosnippet>660</a>            })<span class="question-mark">?</span>;
+<a href=#661 id=661 data-nosnippet>661</a>            <span class="comment">// [DA-P4-HIGH-02] / [RC-CORE-1-02]: Atomically refund owner-bound state bonds for
+<a href=#662 id=662 data-nosnippet>662</a>            // closed contracts eligible at deterministic consensus `time_unix` INSIDE
+<a href=#663 id=663 data-nosnippet>663</a>            // `SealCommitTx`'s open WAL group BEFORE `seal_chain.append` and `commit_group()`.
+<a href=#664 id=664 data-nosnippet>664</a>            // Runs after `ApplyVerifiedSeal` so miner rewards are preserved, reverts atomically
+<a href=#665 id=665 data-nosnippet>665</a>            // via `LedgerUndoLog` on any abort/rollback, and keeps post-commit
+<a href=#666 id=666 data-nosnippet>666</a>            // `tidy_ledger_after_seal_consensus` 100% `state_merkle_root()`-preserving (`EX-05`).
+<a href=#667 id=667 data-nosnippet>667</a>            </span><span class="kw">let _ </span>= xcr_ledger_executor::hygiene::append_pre_commit_contract_bond_refunds_into_wal(
+<a href=#668 id=668 data-nosnippet>668</a>                <span class="kw-2">&amp;mut </span>tx.node_mut().durability.ledger,
+<a href=#669 id=669 data-nosnippet>669</a>                time_unix,
+<a href=#670 id=670 data-nosnippet>670</a>                xcr_wal_store::HTLC_PREIMAGE_GRACE_SECS,
+<a href=#671 id=671 data-nosnippet>671</a>            )<span class="question-mark">?</span>;
+<a href=#672 id=672 data-nosnippet>672</a>            tx.append_seal_link(link)<span class="question-mark">?</span>;
+<a href=#673 id=673 data-nosnippet>673</a>            tx.commit(time_unix, shares, applied_delta.as_ref())<span class="question-mark">?</span>;
+<a href=#674 id=674 data-nosnippet>674</a>        }
+<a href=#675 id=675 data-nosnippet>675</a>        <span class="comment">// [RB3-CRIT-05]: Record the verified `EpochWorkWitness` for convergence-window certified
+<a href=#676 id=676 data-nosnippet>676</a>        // seals so `replace_chain_if_better_with_witnesses_at` scores true cumulative PoNC work.
+<a href=#677 id=677 data-nosnippet>677</a>        </span><span class="kw">if </span>in_convergence {
+<a href=#678 id=678 data-nosnippet>678</a>            <span class="kw">let </span>silent_intervals = consensus_silence_intervals(
+<a href=#679 id=679 data-nosnippet>679</a>                witness_prev_time,
+<a href=#680 id=680 data-nosnippet>680</a>                time_unix,
+<a href=#681 id=681 data-nosnippet>681</a>                <span class="self">self</span>.config.cfg.epoch_interval.as_secs().max(<span class="number">1</span>),
+<a href=#682 id=682 data-nosnippet>682</a>                witness_cert_round,
+<a href=#683 id=683 data-nosnippet>683</a>            );
+<a href=#684 id=684 data-nosnippet>684</a>            <span class="kw">let </span>trailing_fee_ems_after_bits = <span class="self">self
+<a href=#685 id=685 data-nosnippet>685</a>                </span>.config
+<a href=#686 id=686 data-nosnippet>686</a>                .rules
+<a href=#687 id=687 data-nosnippet>687</a>                .rules_at(epoch)
+<a href=#688 id=688 data-nosnippet>688</a>                .supply_line
+<a href=#689 id=689 data-nosnippet>689</a>                .then_some(<span class="self">self</span>.durability.ledger.trailing_fee_ems_bits);
+<a href=#690 id=690 data-nosnippet>690</a>            <span class="self">self</span>.durability.seal_chain.record_convergence_witness(
+<a href=#691 id=691 data-nosnippet>691</a>                epoch,
+<a href=#692 id=692 data-nosnippet>692</a>                xcr_epoch_kernel::seal_chain::EpochWorkWitness {
+<a href=#693 id=693 data-nosnippet>693</a>                    ops: ops.to_vec(),
+<a href=#694 id=694 data-nosnippet>694</a>                    reserves: reserves.clone(),
+<a href=#695 id=695 data-nosnippet>695</a>                    settled_fees,
+<a href=#696 id=696 data-nosnippet>696</a>                    shares: shares.to_vec(),
+<a href=#697 id=697 data-nosnippet>697</a>                    trailing_fee_ems_after_bits,
+<a href=#698 id=698 data-nosnippet>698</a>                    prev_difficulty_q8: witness_prev_q8,
+<a href=#699 id=699 data-nosnippet>699</a>                    prev_seal_shares: witness_prev_shares,
+<a href=#700 id=700 data-nosnippet>700</a>                    silent_intervals,
+<a href=#701 id=701 data-nosnippet>701</a>                },
+<a href=#702 id=702 data-nosnippet>702</a>            );
+<a href=#703 id=703 data-nosnippet>703</a>        }
+<a href=#704 id=704 data-nosnippet>704</a>        <span class="self">self</span>.refresh_reward_pubkey();
+<a href=#705 id=705 data-nosnippet>705</a>        <span class="comment">// [C-02]: Read canonical persisted difficulty straight from `self.ledger` (written by
+<a href=#706 id=706 data-nosnippet>706</a>        // `apply_verified_seal_step` via `WalRecord::SetEpochDifficulty`).
+<a href=#707 id=707 data-nosnippet>707</a>        </span><span class="self">self</span>.consensus.last_epoch_difficulty_q8 =
+<a href=#708 id=708 data-nosnippet>708</a>            <span class="self">self</span>.durability.ledger.last_epoch_difficulty_q8_opt();
+<a href=#709 id=709 data-nosnippet>709</a>        <span class="kw">let </span>next_bounded_q8 = xcr_epoch_kernel::derive_epoch_difficulty_bounded_q8(
+<a href=#710 id=710 data-nosnippet>710</a>            <span class="self">self</span>.config.rules.rules_at(<span class="self">self</span>.consensus.active_epoch),
+<a href=#711 id=711 data-nosnippet>711</a>            <span class="self">self</span>.consensus.last_epoch_difficulty_q8,
+<a href=#712 id=712 data-nosnippet>712</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.last_seal_shares,
+<a href=#713 id=713 data-nosnippet>713</a>        );
+<a href=#714 id=714 data-nosnippet>714</a>        <span class="self">self</span>.consensus
+<a href=#715 id=715 data-nosnippet>715</a>            .share_dag
+<a href=#716 id=716 data-nosnippet>716</a>            .set_baseline_difficulty_q8(next_bounded_q8);
+<a href=#717 id=717 data-nosnippet>717</a>        <span class="comment">// [C-C02]: Consensus `RootOnly` archival exclusions MUST depend strictly on shared
+<a href=#718 id=718 data-nosnippet>718</a>        // consensus inputs (active committee + seal reserve pins) — NEVER `self.identity.local_address`
+<a href=#719 id=719 data-nosnippet>719</a>        // or `self.identity.local_reward_pk`!
+<a href=#720 id=720 data-nosnippet>720</a>        </span><span class="kw">let </span>committee_members = <span class="self">self
+<a href=#721 id=721 data-nosnippet>721</a>            </span>.consensus
+<a href=#722 id=722 data-nosnippet>722</a>            .committee
+<a href=#723 id=723 data-nosnippet>723</a>            .as_ref()
+<a href=#724 id=724 data-nosnippet>724</a>            .into_iter()
+<a href=#725 id=725 data-nosnippet>725</a>            .flat_map(|c| c.members().iter().map(|m| m.address));
+<a href=#726 id=726 data-nosnippet>726</a>        <span class="kw">let </span>pinned_accounts = reserves.account_nonce_pins.iter().map(|<span class="kw-2">&amp;</span>(addr, <span class="kw">_</span>)| addr);
+<a href=#727 id=727 data-nosnippet>727</a>        <span class="kw">let </span>consensus_excluded =
+<a href=#728 id=728 data-nosnippet>728</a>            xcr_ledger_executor::hygiene::ConsensusExcludedAccounts::from_consensus_inputs(
+<a href=#729 id=729 data-nosnippet>729</a>                committee_members,
+<a href=#730 id=730 data-nosnippet>730</a>                pinned_accounts,
+<a href=#731 id=731 data-nosnippet>731</a>            );
+<a href=#732 id=732 data-nosnippet>732</a>        <span class="comment">// [S2-CRIT-1] / [S2-HIGH-1] / [C-C02] / [RB3-HIGH-02] / [RB4-MED-01]: Run deterministic
+<a href=#733 id=733 data-nosnippet>733</a>        // consensus-only post-seal hygiene BEFORE computing `ledger_commitment`, failing closed
+<a href=#734 id=734 data-nosnippet>734</a>        // on any WAL error. On all ordinary epochs (no retired shielded-pool era crossing its
+<a href=#735 id=735 data-nosnippet>735</a>        // grace boundary), defer WAL checkpoint compaction (`persist_wal_compaction = false`)
+<a href=#736 id=736 data-nosnippet>736</a>        // until AFTER `seal_chain_root.bin` and `epoch_state.bin` are durably persisted
+<a href=#737 id=737 data-nosnippet>737</a>        // (`[CRIT-4]`). On the once-per-~100-year era-retirement epoch, pass
+<a href=#738 id=738 data-nosnippet>738</a>        // `persist_wal_compaction = true` so `compact_eligible_retired_eras` +
+<a href=#739 id=739 data-nosnippet>739</a>        // `compact_checkpoint_streaming` execute with `RetiredEraCompactionRollback` BEFORE
+<a href=#740 id=740 data-nosnippet>740</a>        // `ledger_commitment` / `next_state_root` is computed!
+<a href=#741 id=741 data-nosnippet>741</a>        </span><span class="kw">let </span>has_eligible_retired_era =
+<a href=#742 id=742 data-nosnippet>742</a>            has_eligible_retired_pool_era(<span class="kw-2">&amp;</span><span class="self">self</span>.durability.ledger, epoch);
+<a href=#743 id=743 data-nosnippet>743</a>        <span class="kw">let </span><span class="kw-2">mut </span>needs_wal_compaction = <span class="bool-val">false</span>;
+<a href=#744 id=744 data-nosnippet>744</a>        <span class="kw">if </span>!has_eligible_retired_era {
+<a href=#745 id=745 data-nosnippet>745</a>            needs_wal_compaction = tidy_ledger_after_seal_consensus(
 <a href=#746 id=746 data-nosnippet>746</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.durability.ledger,
 <a href=#747 id=747 data-nosnippet>747</a>                epoch,
 <a href=#748 id=748 data-nosnippet>748</a>                time_unix,
 <a href=#749 id=749 data-nosnippet>749</a>                <span class="kw-2">&amp;</span>consensus_excluded,
-<a href=#750 id=750 data-nosnippet>750</a>                <span class="bool-val">true</span>,
+<a href=#750 id=750 data-nosnippet>750</a>                <span class="bool-val">false</span>,
 <a href=#751 id=751 data-nosnippet>751</a>            )<span class="question-mark">?</span>;
-<a href=#752 id=752 data-nosnippet>752</a>        }
-<a href=#753 id=753 data-nosnippet>753</a>        <span class="self">self</span>.tidy_pool_spends(epoch);
-<a href=#754 id=754 data-nosnippet>754</a>        <span class="kw">let </span>r_sealing = <span class="kw-2">*</span><span class="self">self</span>.config.rules.rules_at(epoch);
-<a href=#755 id=755 data-nosnippet>755</a>        <span class="comment">// [C-24]: Derive `self.fee_rooms` strictly from canonical persisted
-<a href=#756 id=756 data-nosnippet>756</a>        // `self.ledger.lane_fee_market` (updated deterministically inside `apply_verified_seal_step`),
-<a href=#757 id=757 data-nosnippet>757</a>        // NEVER from local unpersisted `finalized_txs.len()` deltas!
-<a href=#758 id=758 data-nosnippet>758</a>        </span><span class="self">self</span>.sync_fee_rooms_from_ledger();
-<a href=#759 id=759 data-nosnippet>759</a>        <span class="self">self</span>.consensus.epoch_start_tx_count = <span class="self">self</span>.durability.ledger.finalized_txs.len();
-<a href=#760 id=760 data-nosnippet>760</a>        <span class="self">self</span>.on_post_epoch_sealed(epoch);
-<a href=#761 id=761 data-nosnippet>761</a>        <span class="self">self</span>.consensus
-<a href=#762 id=762 data-nosnippet>762</a>            .relay_book
-<a href=#763 id=763 data-nosnippet>763</a>            .reset_for_epoch(<span class="self">self</span>.consensus.active_epoch);
-<a href=#764 id=764 data-nosnippet>764</a>        <span class="self">self</span>.consensus
-<a href=#765 id=765 data-nosnippet>765</a>            .relay_book
-<a href=#766 id=766 data-nosnippet>766</a>            .seed_peer_reward_addrs(<span class="kw-2">&amp;</span><span class="self">self</span>.consensus.last_seal_shares);
-<a href=#767 id=767 data-nosnippet>767</a>        <span class="self">self</span>.consensus
-<a href=#768 id=768 data-nosnippet>768</a>            .bft_dag
-<a href=#769 id=769 data-nosnippet>769</a>            .reset_for_epoch(<span class="self">self</span>.consensus.active_epoch);
-<a href=#770 id=770 data-nosnippet>770</a>        <span class="macro">debug_assert!</span>(
-<a href=#771 id=771 data-nosnippet>771</a>            <span class="self">self</span>.consensus
-<a href=#772 id=772 data-nosnippet>772</a>                .committee
-<a href=#773 id=773 data-nosnippet>773</a>                .as_ref()
-<a href=#774 id=774 data-nosnippet>774</a>                .is_some_and(|c| xcr_epoch_kernel::seal::committee_root(c) == elects),
-<a href=#775 id=775 data-nosnippet>775</a>            <span class="string">"a seal elected another committee than its id commits to"
-<a href=#776 id=776 data-nosnippet>776</a>        </span>);
-<a href=#777 id=777 data-nosnippet>777</a>        <span class="kw">let _ </span>= elects;
-<a href=#778 id=778 data-nosnippet>778</a>        <span class="comment">// [CRIT-4]: Compute state commitment, write zero-clone disk snapshot (`[MED-2]`), and
-<a href=#779 id=779 data-nosnippet>779</a>        // durably persist `seal_chain_root.bin` BEFORE any multi-second WAL compaction runs so a
-<a href=#780 id=780 data-nosnippet>780</a>        // mid-compaction power cut can NEVER reset `last_commitment` to `Hash32::ZERO`!
-<a href=#781 id=781 data-nosnippet>781</a>        </span><span class="kw">let </span>next_width = <span class="self">self
-<a href=#782 id=782 data-nosnippet>782</a>            </span>.config
-<a href=#783 id=783 data-nosnippet>783</a>            .rules
-<a href=#784 id=784 data-nosnippet>784</a>            .rules_at(<span class="self">self</span>.consensus.active_epoch)
-<a href=#785 id=785 data-nosnippet>785</a>            .state_commitment_width;
-<a href=#786 id=786 data-nosnippet>786</a>        <span class="kw">let </span>ledger_commitment = <span class="self">self</span>.durability.ledger.state_commitment(next_width);
-<a href=#787 id=787 data-nosnippet>787</a>        <span class="kw">let </span>next_state_root = <span class="self">self</span>.durability.ledger.state_merkle_root();
-<a href=#788 id=788 data-nosnippet>788</a>        <span class="kw">let </span>commitment = <span class="self">self</span>.pin_seal_snapshot(
-<a href=#789 id=789 data-nosnippet>789</a>            epoch,
-<a href=#790 id=790 data-nosnippet>790</a>            ledger_commitment,
-<a href=#791 id=791 data-nosnippet>791</a>            time_unix,
-<a href=#792 id=792 data-nosnippet>792</a>            ops,
-<a href=#793 id=793 data-nosnippet>793</a>            reserves,
-<a href=#794 id=794 data-nosnippet>794</a>            settled_fees,
-<a href=#795 id=795 data-nosnippet>795</a>            shares,
-<a href=#796 id=796 data-nosnippet>796</a>        );
-<a href=#797 id=797 data-nosnippet>797</a>        <span class="self">self</span>.durability
-<a href=#798 id=798 data-nosnippet>798</a>            .seal_chain
-<a href=#799 id=799 data-nosnippet>799</a>            .note_commitment(<span class="kw-2">&amp;</span><span class="self">self</span>.config.cfg.data_dir, commitment);
-<a href=#800 id=800 data-nosnippet>800</a>        <span class="comment">// [CR-13]: Persist the real `state_merkle_root()` distinctly from `SealSnapshot.root`
-<a href=#801 id=801 data-nosnippet>801</a>        // (`attested_snapshot_commitment`) so restart fallback never confuses commitment domains!
-<a href=#802 id=802 data-nosnippet>802</a>        </span><span class="self">self</span>.durability
-<a href=#803 id=803 data-nosnippet>803</a>            .seal_chain
-<a href=#804 id=804 data-nosnippet>804</a>            .note_sealed_state_root(epoch, next_state_root);
-<a href=#805 id=805 data-nosnippet>805</a>        <span class="comment">// [Item 9] / [CR-13] / [RB1-E1]: Record sealed transition descriptor with
-<a href=#806 id=806 data-nosnippet>806</a>        // `committee_quorum: None` (NEVER synthesizing fake single-node RPO-XMSS validator keys!).
-<a href=#807 id=807 data-nosnippet>807</a>        // Background proving runs ONLY when genuine `&gt;= 2/3` multi-validator committee RPO-XMSS
-<a href=#808 id=808 data-nosnippet>808</a>        // votes matching a consensus-committed RPO-256 committee root are supplied.
-<a href=#809 id=809 data-nosnippet>809</a>        </span><span class="self">self</span>.durability
-<a href=#810 id=810 data-nosnippet>810</a>            .recursive_checkpoint_prover
-<a href=#811 id=811 data-nosnippet>811</a>            .record_sealed_transition(
-<a href=#812 id=812 data-nosnippet>812</a>                RecursiveCheckpointJob {
-<a href=#813 id=813 data-nosnippet>813</a>                    prev_epoch: epoch,
-<a href=#814 id=814 data-nosnippet>814</a>                    next_epoch: <span class="self">self</span>.consensus.active_epoch,
-<a href=#815 id=815 data-nosnippet>815</a>                    prev_state_root,
-<a href=#816 id=816 data-nosnippet>816</a>                    next_state_root,
-<a href=#817 id=817 data-nosnippet>817</a>                    next_committee_root: elects,
-<a href=#818 id=818 data-nosnippet>818</a>                    seal_id,
-<a href=#819 id=819 data-nosnippet>819</a>                    quorum_weight,
-<a href=#820 id=820 data-nosnippet>820</a>                    committee_quorum: <span class="prelude-val">None</span>,
-<a href=#821 id=821 data-nosnippet>821</a>                },
-<a href=#822 id=822 data-nosnippet>822</a>                <span class="bool-val">false</span>,
-<a href=#823 id=823 data-nosnippet>823</a>            );
-<a href=#824 id=824 data-nosnippet>824</a>        <span class="comment">// [HIGH-2] / [Item 11]: Persist `epoch_state.bin` synchronously through the serialized
-<a href=#825 id=825 data-nosnippet>825</a>        // `EpochStateWriter::flush_sync` channel so async flushes never race with seal commits.
-<a href=#826 id=826 data-nosnippet>826</a>        </span><span class="kw">let </span>epoch_snap = EpochStateSnapshot::capture(
-<a href=#827 id=827 data-nosnippet>827</a>            <span class="self">self</span>.consensus.active_epoch,
-<a href=#828 id=828 data-nosnippet>828</a>            <span class="self">self</span>.consensus.active_epoch_seed,
-<a href=#829 id=829 data-nosnippet>829</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.endurance_pool,
-<a href=#830 id=830 data-nosnippet>830</a>            <span class="self">self</span>.settlement.unsettled_fee_bits,
-<a href=#831 id=831 data-nosnippet>831</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.committee,
-<a href=#832 id=832 data-nosnippet>832</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.validator_bundles,
-<a href=#833 id=833 data-nosnippet>833</a>        );
-<a href=#834 id=834 data-nosnippet>834</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = <span class="self">self</span>.durability.save_epoch_state_sync(epoch_snap) {
-<a href=#835 id=835 data-nosnippet>835</a>            <span class="macro">eprintln!</span>(<span class="string">"[seal] could not durably flush epoch_state.bin: {e}"</span>);
-<a href=#836 id=836 data-nosnippet>836</a>        }
-<a href=#837 id=837 data-nosnippet>837</a>        <span class="comment">// Now safely run zero-reload streaming WAL compaction if due (`[CRIT-4]`, `[S2-CRIT-1]`,
-<a href=#838 id=838 data-nosnippet>838</a>        // `[C-26b]`): NEVER silently drop compaction errors!
-<a href=#839 id=839 data-nosnippet>839</a>        </span><span class="kw">if </span>needs_wal_compaction
-<a href=#840 id=840 data-nosnippet>840</a>            &amp;&amp; <span class="kw">let </span><span class="prelude-val">Err</span>(e) = <span class="self">self</span>.durability.ledger.compact_checkpoint_streaming()
-<a href=#841 id=841 data-nosnippet>841</a>        {
-<a href=#842 id=842 data-nosnippet>842</a>            <span class="macro">eprintln!</span>(
-<a href=#843 id=843 data-nosnippet>843</a>                <span class="string">"[seal] streaming WAL compaction failed after epoch {}: {e}"</span>,
-<a href=#844 id=844 data-nosnippet>844</a>                epoch.<span class="number">0
-<a href=#845 id=845 data-nosnippet>845</a>            </span>);
-<a href=#846 id=846 data-nosnippet>846</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(e);
-<a href=#847 id=847 data-nosnippet>847</a>        }
-<a href=#848 id=848 data-nosnippet>848</a>        <span class="comment">// [C-C01]: Unpromoted cold-account eviction is intentionally disabled (`cold_eviction_enabled
-<a href=#849 id=849 data-nosnippet>849</a>        // == false` on `PersistentLedger`), guaranteeing zero consensus state-root fork at 250,001+
-<a href=#850 id=850 data-nosnippet>850</a>        // accounts.
-<a href=#851 id=851 data-nosnippet>851</a>        // Observe utilization in `ShardSplitController` for telemetry while keeping consensus
-<a href=#852 id=852 data-nosnippet>852</a>        // `active_shard_id` deterministically pinned at `ShardId(0)` (`C-C03`: prevents BFT halt at
-<a href=#853 id=853 data-nosnippet>853</a>        // `&gt;= 128` validators without persisted consensus shard topology).
-<a href=#854 id=854 data-nosnippet>854</a>        </span><span class="kw">let </span>used_txs = (epoch_fast_pay_count + ops.len() + pool_spend_count) <span class="kw">as </span>u64;
-<a href=#855 id=855 data-nosnippet>855</a>        <span class="kw">let </span>total_cap = r_sealing
-<a href=#856 id=856 data-nosnippet>856</a>            .fast_path_lane_capacity
-<a href=#857 id=857 data-nosnippet>857</a>            .saturating_add(r_sealing.seal_lane_capacity)
-<a href=#858 id=858 data-nosnippet>858</a>            .saturating_add(r_sealing.shielded_lane_capacity)
-<a href=#859 id=859 data-nosnippet>859</a>            .max(<span class="number">1</span>);
-<a href=#860 id=860 data-nosnippet>860</a>        <span class="kw">let </span>active_validators = <span class="self">self
-<a href=#861 id=861 data-nosnippet>861</a>            </span>.consensus
-<a href=#862 id=862 data-nosnippet>862</a>            .committee
-<a href=#863 id=863 data-nosnippet>863</a>            .as_ref()
-<a href=#864 id=864 data-nosnippet>864</a>            .map_or(<span class="number">0</span>, |c| c.members().len());
-<a href=#865 id=865 data-nosnippet>865</a>        <span class="kw">let </span>_observed_shard_cfg = <span class="self">self</span>.consensus.shard_controller.observe_epoch(
-<a href=#866 id=866 data-nosnippet>866</a>            used_txs,
-<a href=#867 id=867 data-nosnippet>867</a>            u64::from(total_cap),
-<a href=#868 id=868 data-nosnippet>868</a>            active_validators,
-<a href=#869 id=869 data-nosnippet>869</a>        );
-<a href=#870 id=870 data-nosnippet>870</a>        <span class="self">self</span>.consensus.active_shard_id = <span class="number">0</span>;
-<a href=#871 id=871 data-nosnippet>871</a>        <span class="comment">// Clear per-epoch PoNC/proposal verify caches, refresh committee transport priority, and
-<a href=#872 id=872 data-nosnippet>872</a>        // bound `validator_bundles` memory (`[S3-02]`, `[S2-HIGH-2]`).
-<a href=#873 id=873 data-nosnippet>873</a>        </span><span class="self">self</span>.clear_epoch_verify_caches();
-<a href=#874 id=874 data-nosnippet>874</a>        <span class="self">self</span>.sync_committee_transport_priority();
-<a href=#875 id=875 data-nosnippet>875</a>        <span class="self">self</span>.prune_validator_bundles();
-<a href=#876 id=876 data-nosnippet>876</a>        clear_proposed_seal(<span class="kw-2">&amp;</span><span class="self">self</span>.config.cfg.data_dir);
-<a href=#877 id=877 data-nosnippet>877</a>        <span class="self">self</span>.consensus.seal.round = <span class="prelude-val">None</span>;
-<a href=#878 id=878 data-nosnippet>878</a>        <span class="self">self</span>.consensus.seal.last_seal_time_unix = time_unix;
-<a href=#879 id=879 data-nosnippet>879</a>        <span class="comment">// CLAIM-SAFE-10b: Adopt committee-weighted median-time-past computed inside
-<a href=#880 id=880 data-nosnippet>880</a>        // `apply_verified_seal_step`.
-<a href=#881 id=881 data-nosnippet>881</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(delta) = applied_delta {
-<a href=#882 id=882 data-nosnippet>882</a>            <span class="self">self</span>.consensus.consensus_clock = delta.new_clock;
-<a href=#883 id=883 data-nosnippet>883</a>            <span class="self">self</span>.consensus.seal.prev_cert_mtp_unix = delta.prev_cert_mtp_unix;
-<a href=#884 id=884 data-nosnippet>884</a>        }
-<a href=#885 id=885 data-nosnippet>885</a>        <span class="comment">// The seal opened an epoch and may have created or funded Accounts: certified payments
-<a href=#886 id=886 data-nosnippet>886</a>        // that waited for either can be applied now.
-<a href=#887 id=887 data-nosnippet>887</a>        </span><span class="self">self</span>.settlement
-<a href=#888 id=888 data-nosnippet>888</a>            .commit_tracker
-<a href=#889 id=889 data-nosnippet>889</a>            .note_epoch_opened(<span class="self">self</span>.consensus.active_epoch, time_unix);
-<a href=#890 id=890 data-nosnippet>890</a>        <span class="self">self</span>.settlement.commit_tracker.retry_deferred(
-<a href=#891 id=891 data-nosnippet>891</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.durability.ledger,
-<a href=#892 id=892 data-nosnippet>892</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.settlement.non_equivocation_locks,
-<a href=#893 id=893 data-nosnippet>893</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.settlement.unsettled_fee_bits,
-<a href=#894 id=894 data-nosnippet>894</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.config.rules,
-<a href=#895 id=895 data-nosnippet>895</a>        )<span class="question-mark">?</span>;
-<a href=#896 id=896 data-nosnippet>896</a>        <span class="comment">// The epoch this validator's seal votes froze Accounts in is over, and payments it voted
-<a href=#897 id=897 data-nosnippet>897</a>        // for may have been applied.
-<a href=#898 id=898 data-nosnippet>898</a>        </span><span class="self">self</span>.prune_payment_guards();
-<a href=#899 id=899 data-nosnippet>899</a>        <span class="self">self</span>.consensus.seal.behind_since = <span class="prelude-val">None</span>;
-<a href=#900 id=900 data-nosnippet>900</a>        <span class="self">self</span>.consensus.seal.proven_behind = <span class="prelude-val">None</span>;
-<a href=#901 id=901 data-nosnippet>901</a>        <span class="self">self</span>.consensus.seal.state_diverged = <span class="prelude-val">None</span>;
-<a href=#902 id=902 data-nosnippet>902</a>        <span class="self">self</span>.consensus.seal.last_divergence_sync_try = <span class="prelude-val">None</span>;
-<a href=#903 id=903 data-nosnippet>903</a>        <span class="self">self</span>.peers.awaiting_initial_sync = <span class="bool-val">false</span>;
-<a href=#904 id=904 data-nosnippet>904</a>        <span class="prelude-val">Ok</span>(())
-<a href=#905 id=905 data-nosnippet>905</a>    }
-<a href=#906 id=906 data-nosnippet>906</a>
-<a href=#907 id=907 data-nosnippet>907</a>    <span class="doccomment">/// Makes sure the vote for the active epoch exists, once the epoch's committee is known.
-<a href=#908 id=908 data-nosnippet>908</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>ensure_seal_round(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
-<a href=#909 id=909 data-nosnippet>909</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(committee) = <span class="self">self
-<a href=#910 id=910 data-nosnippet>910</a>            </span>.consensus
-<a href=#911 id=911 data-nosnippet>911</a>            .committee
-<a href=#912 id=912 data-nosnippet>912</a>            .as_ref()
-<a href=#913 id=913 data-nosnippet>913</a>            .filter(|committee| committee.epoch == <span class="self">self</span>.consensus.active_epoch)
-<a href=#914 id=914 data-nosnippet>914</a>        <span class="kw">else </span>{
-<a href=#915 id=915 data-nosnippet>915</a>            <span class="self">self</span>.consensus.seal.round = <span class="prelude-val">None</span>;
-<a href=#916 id=916 data-nosnippet>916</a>            <span class="kw">return</span>;
-<a href=#917 id=917 data-nosnippet>917</a>        };
-<a href=#918 id=918 data-nosnippet>918</a>        <span class="kw">if </span><span class="self">self
-<a href=#919 id=919 data-nosnippet>919</a>            </span>.consensus
-<a href=#920 id=920 data-nosnippet>920</a>            .seal
-<a href=#921 id=921 data-nosnippet>921</a>            .round
-<a href=#922 id=922 data-nosnippet>922</a>            .as_ref()
-<a href=#923 id=923 data-nosnippet>923</a>            .is_none_or(|round| round.engine.epoch() != <span class="self">self</span>.consensus.active_epoch)
-<a href=#924 id=924 data-nosnippet>924</a>        {
-<a href=#925 id=925 data-nosnippet>925</a>            <span class="kw">let </span>members = committee.members().len();
-<a href=#926 id=926 data-nosnippet>926</a>            <span class="kw">let </span>rules_now = <span class="self">self</span>.config.rules.rules_at(<span class="self">self</span>.consensus.active_epoch);
-<a href=#927 id=927 data-nosnippet>927</a>            <span class="self">self</span>.consensus.seal.round = SealEngine::new(
-<a href=#928 id=928 data-nosnippet>928</a>                <span class="self">self</span>.config.chain,
-<a href=#929 id=929 data-nosnippet>929</a>                committee.clone(),
-<a href=#930 id=930 data-nosnippet>930</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.active_epoch_seed,
-<a href=#931 id=931 data-nosnippet>931</a>                <span class="prelude-val">Some</span>(<span class="self">self</span>.identity.local_address),
-<a href=#932 id=932 data-nosnippet>932</a>                seal_timeouts(<span class="self">self</span>.config.cfg.epoch_interval, members),
-<a href=#933 id=933 data-nosnippet>933</a>            )
-<a href=#934 id=934 data-nosnippet>934</a>            .map(|engine| {
-<a href=#935 id=935 data-nosnippet>935</a>                <span class="kw">let </span>engine = engine
-<a href=#936 id=936 data-nosnippet>936</a>                    .with_clock_policy(rules_now.median_seal_clock)
-<a href=#937 id=937 data-nosnippet>937</a>                    .with_commitment_width(rules_now.state_commitment_width);
-<a href=#938 id=938 data-nosnippet>938</a>                <span class="kw">let </span>epoch = engine.epoch();
-<a href=#939 id=939 data-nosnippet>939</a>                SealRound {
-<a href=#940 id=940 data-nosnippet>940</a>                    engine,
-<a href=#941 id=941 data-nosnippet>941</a>                    vote_guard: SealVoteSafetyGuard::new(epoch),
-<a href=#942 id=942 data-nosnippet>942</a>                    started: <span class="bool-val">false</span>,
-<a href=#943 id=943 data-nosnippet>943</a>                    bodies: BTreeMap::new(),
-<a href=#944 id=944 data-nosnippet>944</a>                    rejected: BTreeSet::new(),
-<a href=#945 id=945 data-nosnippet>945</a>                    awaiting_fees: Vec::new(),
-<a href=#946 id=946 data-nosnippet>946</a>                    relayed: BTreeSet::new(),
-<a href=#947 id=947 data-nosnippet>947</a>                    timers: Vec::new(),
-<a href=#948 id=948 data-nosnippet>948</a>                    timeout_hold_until: <span class="prelude-val">None</span>,
-<a href=#949 id=949 data-nosnippet>949</a>                    last_gossip: Instant::now(),
-<a href=#950 id=950 data-nosnippet>950</a>                    relay_cursor: <span class="number">0</span>,
-<a href=#951 id=951 data-nosnippet>951</a>                    vote_gossip_cursor: <span class="number">0</span>,
-<a href=#952 id=952 data-nosnippet>952</a>                    certificate: <span class="prelude-val">None</span>,
-<a href=#953 id=953 data-nosnippet>953</a>                    complained: BTreeSet::new(),
-<a href=#954 id=954 data-nosnippet>954</a>                    deferred_proposals: BTreeMap::new(),
-<a href=#955 id=955 data-nosnippet>955</a>                }
-<a href=#956 id=956 data-nosnippet>956</a>            });
-<a href=#957 id=957 data-nosnippet>957</a>        }
-<a href=#958 id=958 data-nosnippet>958</a>        <span class="comment">// Members' quantum-safe keys may arrive after the committee is known.
-<a href=#959 id=959 data-nosnippet>959</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(round) = <span class="self">self</span>.consensus.seal.round.as_mut() {
-<a href=#960 id=960 data-nosnippet>960</a>            <span class="kw">for </span>member <span class="kw">in </span>round.engine.committee().members_missing_key_bundles() {
-<a href=#961 id=961 data-nosnippet>961</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(bundle) = <span class="self">self</span>.consensus.validator_bundles.get(<span class="kw-2">&amp;</span>member) {
-<a href=#962 id=962 data-nosnippet>962</a>                    round.engine.attach_key_bundle(bundle);
-<a href=#963 id=963 data-nosnippet>963</a>                }
-<a href=#964 id=964 data-nosnippet>964</a>            }
-<a href=#965 id=965 data-nosnippet>965</a>        }
-<a href=#966 id=966 data-nosnippet>966</a>    }
-<a href=#967 id=967 data-nosnippet>967</a>
-<a href=#968 id=968 data-nosnippet>968</a>    <span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::mesh_node) <span class="kw">fn </span>sign_seal_message(<span class="kw-2">&amp;mut </span><span class="self">self</span>, message: <span class="kw-2">&amp;</span>Hash32) -&gt; Vec&lt;u8&gt; {
-<a href=#969 id=969 data-nosnippet>969</a>        <span class="self">self</span>.sign_seal_bytes(message.as_bytes())
-<a href=#970 id=970 data-nosnippet>970</a>    }
-<a href=#971 id=971 data-nosnippet>971</a>
-<a href=#972 id=972 data-nosnippet>972</a>    <span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::mesh_node) <span class="kw">fn </span>sign_seal_bytes(<span class="kw-2">&amp;mut </span><span class="self">self</span>, message: <span class="kw-2">&amp;</span>[u8]) -&gt; Vec&lt;u8&gt; {
-<a href=#973 id=973 data-nosnippet>973</a>        <span class="self">self</span>.identity
-<a href=#974 id=974 data-nosnippet>974</a>            .identity
-<a href=#975 id=975 data-nosnippet>975</a>            .validator_keypair_mut()
-<a href=#976 id=976 data-nosnippet>976</a>            .sign(message)
-<a href=#977 id=977 data-nosnippet>977</a>            .to_bytes()
-<a href=#978 id=978 data-nosnippet>978</a>    }
-<a href=#979 id=979 data-nosnippet>979</a>
-<a href=#980 id=980 data-nosnippet>980</a>    <span class="doccomment">/// Carries out what the engine asks for. `from` is the peer whose message led to it.
-<a href=#981 id=981 data-nosnippet>981</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>run_seal_actions(
-<a href=#982 id=982 data-nosnippet>982</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#983 id=983 data-nosnippet>983</a>        actions: Vec&lt;SealAction&gt;,
-<a href=#984 id=984 data-nosnippet>984</a>        from: <span class="prelude-ty">Option</span>&lt;SocketAddr&gt;,
-<a href=#985 id=985 data-nosnippet>985</a>    ) -&gt; io::Result&lt;()&gt; {
-<a href=#986 id=986 data-nosnippet>986</a>        <span class="kw">let </span><span class="kw-2">mut </span>queue: VecDeque&lt;SealAction&gt; = actions.into();
-<a href=#987 id=987 data-nosnippet>987</a>        <span class="kw">while let </span><span class="prelude-val">Some</span>(action) = queue.pop_front() {
-<a href=#988 id=988 data-nosnippet>988</a>            <span class="kw">match </span>action {
-<a href=#989 id=989 data-nosnippet>989</a>                SealAction::Propose {
-<a href=#990 id=990 data-nosnippet>990</a>                    round,
-<a href=#991 id=991 data-nosnippet>991</a>                    valid_round,
-<a href=#992 id=992 data-nosnippet>992</a>                    seal_id,
-<a href=#993 id=993 data-nosnippet>993</a>                } =&gt; queue.extend(<span class="self">self</span>.propose_seal(round, valid_round, seal_id)),
-<a href=#994 id=994 data-nosnippet>994</a>                SealAction::Vote {
-<a href=#995 id=995 data-nosnippet>995</a>                    round,
-<a href=#996 id=996 data-nosnippet>996</a>                    kind,
-<a href=#997 id=997 data-nosnippet>997</a>                    seal_id,
-<a href=#998 id=998 data-nosnippet>998</a>                } =&gt; queue.extend(<span class="self">self</span>.cast_seal_vote(round, kind, seal_id)),
-<a href=#999 id=999 data-nosnippet>999</a>                SealAction::ScheduleTimeout {
-<a href=#1000 id=1000 data-nosnippet>1000</a>                    round,
-<a href=#1001 id=1001 data-nosnippet>1001</a>                    step,
-<a href=#1002 id=1002 data-nosnippet>1002</a>                    after_ms,
-<a href=#1003 id=1003 data-nosnippet>1003</a>                } =&gt; {
-<a href=#1004 id=1004 data-nosnippet>1004</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(state) = <span class="self">self</span>.consensus.seal.round.as_mut() {
-<a href=#1005 id=1005 data-nosnippet>1005</a>                        state.timers.push((
-<a href=#1006 id=1006 data-nosnippet>1006</a>                            Instant::now() + Duration::from_millis(after_ms),
-<a href=#1007 id=1007 data-nosnippet>1007</a>                            round,
-<a href=#1008 id=1008 data-nosnippet>1008</a>                            step,
-<a href=#1009 id=1009 data-nosnippet>1009</a>                        ));
-<a href=#1010 id=1010 data-nosnippet>1010</a>                    }
-<a href=#1011 id=1011 data-nosnippet>1011</a>                }
-<a href=#1012 id=1012 data-nosnippet>1012</a>                SealAction::Decided(certificate) =&gt; {
-<a href=#1013 id=1013 data-nosnippet>1013</a>                    <span class="comment">// Whatever else was queued belongs to the vote this decision ends.
-<a href=#1014 id=1014 data-nosnippet>1014</a>                    </span><span class="kw">return </span><span class="self">self</span>.on_seal_decided(certificate, from);
-<a href=#1015 id=1015 data-nosnippet>1015</a>                }
-<a href=#1016 id=1016 data-nosnippet>1016</a>                SealAction::Equivocation(evidence) =&gt; {
-<a href=#1017 id=1017 data-nosnippet>1017</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(state) = <span class="self">self</span>.consensus.seal.round.as_ref()
-<a href=#1018 id=1018 data-nosnippet>1018</a>                        &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(member) =
-<a href=#1019 id=1019 data-nosnippet>1019</a>                            evidence.verify(<span class="kw-2">&amp;</span><span class="self">self</span>.config.chain, state.engine.committee())
-<a href=#1020 id=1020 data-nosnippet>1020</a>                    {
-<a href=#1021 id=1021 data-nosnippet>1021</a>                        <span class="macro">eprintln!</span>(
-<a href=#1022 id=1022 data-nosnippet>1022</a>                            <span class="string">"[seal] committee member {member:?} signed two conflicting messages in epoch {}"</span>,
-<a href=#1023 id=1023 data-nosnippet>1023</a>                            <span class="self">self</span>.consensus.active_epoch.<span class="number">0
-<a href=#1024 id=1024 data-nosnippet>1024</a>                        </span>);
-<a href=#1025 id=1025 data-nosnippet>1025</a>                    }
-<a href=#1026 id=1026 data-nosnippet>1026</a>                }
-<a href=#1027 id=1027 data-nosnippet>1027</a>            }
-<a href=#1028 id=1028 data-nosnippet>1028</a>        }
-<a href=#1029 id=1029 data-nosnippet>1029</a>        <span class="prelude-val">Ok</span>(())
-<a href=#1030 id=1030 data-nosnippet>1030</a>    }
-<a href=#1031 id=1031 data-nosnippet>1031</a>}
+<a href=#752 id=752 data-nosnippet>752</a>        } <span class="kw">else </span>{
+<a href=#753 id=753 data-nosnippet>753</a>            <span class="kw">let _ </span>= tidy_ledger_after_seal_consensus(
+<a href=#754 id=754 data-nosnippet>754</a>                <span class="kw-2">&amp;mut </span><span class="self">self</span>.durability.ledger,
+<a href=#755 id=755 data-nosnippet>755</a>                epoch,
+<a href=#756 id=756 data-nosnippet>756</a>                time_unix,
+<a href=#757 id=757 data-nosnippet>757</a>                <span class="kw-2">&amp;</span>consensus_excluded,
+<a href=#758 id=758 data-nosnippet>758</a>                <span class="bool-val">true</span>,
+<a href=#759 id=759 data-nosnippet>759</a>            )<span class="question-mark">?</span>;
+<a href=#760 id=760 data-nosnippet>760</a>        }
+<a href=#761 id=761 data-nosnippet>761</a>        <span class="self">self</span>.tidy_pool_spends(epoch);
+<a href=#762 id=762 data-nosnippet>762</a>        <span class="kw">let </span>r_sealing = <span class="kw-2">*</span><span class="self">self</span>.config.rules.rules_at(epoch);
+<a href=#763 id=763 data-nosnippet>763</a>        <span class="comment">// [C-24]: Derive `self.fee_rooms` strictly from canonical persisted
+<a href=#764 id=764 data-nosnippet>764</a>        // `self.ledger.lane_fee_market` (updated deterministically inside `apply_verified_seal_step`),
+<a href=#765 id=765 data-nosnippet>765</a>        // NEVER from local unpersisted `finalized_txs.len()` deltas!
+<a href=#766 id=766 data-nosnippet>766</a>        </span><span class="self">self</span>.sync_fee_rooms_from_ledger();
+<a href=#767 id=767 data-nosnippet>767</a>        <span class="self">self</span>.consensus.epoch_start_tx_count = <span class="self">self</span>.durability.ledger.finalized_txs.len();
+<a href=#768 id=768 data-nosnippet>768</a>        <span class="self">self</span>.on_post_epoch_sealed(epoch);
+<a href=#769 id=769 data-nosnippet>769</a>        <span class="self">self</span>.consensus
+<a href=#770 id=770 data-nosnippet>770</a>            .relay_book
+<a href=#771 id=771 data-nosnippet>771</a>            .reset_for_epoch(<span class="self">self</span>.consensus.active_epoch);
+<a href=#772 id=772 data-nosnippet>772</a>        <span class="self">self</span>.consensus
+<a href=#773 id=773 data-nosnippet>773</a>            .relay_book
+<a href=#774 id=774 data-nosnippet>774</a>            .seed_peer_reward_addrs(<span class="kw-2">&amp;</span><span class="self">self</span>.consensus.last_seal_shares);
+<a href=#775 id=775 data-nosnippet>775</a>        <span class="self">self</span>.consensus
+<a href=#776 id=776 data-nosnippet>776</a>            .bft_dag
+<a href=#777 id=777 data-nosnippet>777</a>            .reset_for_epoch(<span class="self">self</span>.consensus.active_epoch);
+<a href=#778 id=778 data-nosnippet>778</a>        <span class="macro">debug_assert!</span>(
+<a href=#779 id=779 data-nosnippet>779</a>            <span class="self">self</span>.consensus
+<a href=#780 id=780 data-nosnippet>780</a>                .committee
+<a href=#781 id=781 data-nosnippet>781</a>                .as_ref()
+<a href=#782 id=782 data-nosnippet>782</a>                .is_some_and(|c| xcr_epoch_kernel::seal::committee_root(c) == elects),
+<a href=#783 id=783 data-nosnippet>783</a>            <span class="string">"a seal elected another committee than its id commits to"
+<a href=#784 id=784 data-nosnippet>784</a>        </span>);
+<a href=#785 id=785 data-nosnippet>785</a>        <span class="kw">let _ </span>= elects;
+<a href=#786 id=786 data-nosnippet>786</a>        <span class="comment">// [CRIT-4]: Compute state commitment, write zero-clone disk snapshot (`[MED-2]`), and
+<a href=#787 id=787 data-nosnippet>787</a>        // durably persist `seal_chain_root.bin` BEFORE any multi-second WAL compaction runs so a
+<a href=#788 id=788 data-nosnippet>788</a>        // mid-compaction power cut can NEVER reset `last_commitment` to `Hash32::ZERO`!
+<a href=#789 id=789 data-nosnippet>789</a>        </span><span class="kw">let </span>next_width = <span class="self">self
+<a href=#790 id=790 data-nosnippet>790</a>            </span>.config
+<a href=#791 id=791 data-nosnippet>791</a>            .rules
+<a href=#792 id=792 data-nosnippet>792</a>            .rules_at(<span class="self">self</span>.consensus.active_epoch)
+<a href=#793 id=793 data-nosnippet>793</a>            .state_commitment_width;
+<a href=#794 id=794 data-nosnippet>794</a>        <span class="kw">let </span>ledger_commitment = <span class="self">self</span>.durability.ledger.state_commitment(next_width);
+<a href=#795 id=795 data-nosnippet>795</a>        <span class="kw">let </span>next_state_root = <span class="self">self</span>.durability.ledger.state_merkle_root();
+<a href=#796 id=796 data-nosnippet>796</a>        <span class="kw">let </span>commitment = <span class="self">self</span>.pin_seal_snapshot(
+<a href=#797 id=797 data-nosnippet>797</a>            epoch,
+<a href=#798 id=798 data-nosnippet>798</a>            ledger_commitment,
+<a href=#799 id=799 data-nosnippet>799</a>            time_unix,
+<a href=#800 id=800 data-nosnippet>800</a>            ops,
+<a href=#801 id=801 data-nosnippet>801</a>            reserves,
+<a href=#802 id=802 data-nosnippet>802</a>            settled_fees,
+<a href=#803 id=803 data-nosnippet>803</a>            shares,
+<a href=#804 id=804 data-nosnippet>804</a>        )<span class="question-mark">?</span>;
+<a href=#805 id=805 data-nosnippet>805</a>        <span class="self">self</span>.durability
+<a href=#806 id=806 data-nosnippet>806</a>            .seal_chain
+<a href=#807 id=807 data-nosnippet>807</a>            .note_commitment(<span class="kw-2">&amp;</span><span class="self">self</span>.config.cfg.data_dir, commitment);
+<a href=#808 id=808 data-nosnippet>808</a>        <span class="comment">// [CR-13]: Persist the real `state_merkle_root()` distinctly from `SealSnapshot.root`
+<a href=#809 id=809 data-nosnippet>809</a>        // (`attested_snapshot_commitment`) so restart fallback never confuses commitment domains!
+<a href=#810 id=810 data-nosnippet>810</a>        </span><span class="self">self</span>.durability
+<a href=#811 id=811 data-nosnippet>811</a>            .seal_chain
+<a href=#812 id=812 data-nosnippet>812</a>            .note_sealed_state_root(epoch, next_state_root);
+<a href=#813 id=813 data-nosnippet>813</a>        <span class="comment">// [DA-C3 F-05]: Register any consensus-committed `XCRR` RPO-256 committee root carried in
+<a href=#814 id=814 data-nosnippet>814</a>        // this certified seal's header extensions so verified Suite-0x04 checkpoints and
+<a href=#815 id=815 data-nosnippet>815</a>        // `compact_behind_recursive_anchor` are live in production!
+<a href=#816 id=816 data-nosnippet>816</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(sealed_link) = <span class="self">self</span>.durability.seal_chain.get(epoch) {
+<a href=#817 id=817 data-nosnippet>817</a>            <span class="self">self</span>.durability
+<a href=#818 id=818 data-nosnippet>818</a>                .register_trusted_rpo_root_from_seal_link(<span class="kw-2">&amp;</span>sealed_link);
+<a href=#819 id=819 data-nosnippet>819</a>        }
+<a href=#820 id=820 data-nosnippet>820</a>        <span class="comment">// [Item 9] / [CR-13] / [RB1-E1] / [DA-C3 F-05]: Record sealed transition descriptor with
+<a href=#821 id=821 data-nosnippet>821</a>        // `committee_quorum: None` until genuine `&gt;= 2/3` multi-validator RPO-XMSS quorum votes
+<a href=#822 id=822 data-nosnippet>822</a>        // matching `trusted_rpo_committee_roots[epoch]` are attached via
+<a href=#823 id=823 data-nosnippet>823</a>        // `attach_committee_rpo_quorum_for_transition`.
+<a href=#824 id=824 data-nosnippet>824</a>        </span><span class="self">self</span>.durability
+<a href=#825 id=825 data-nosnippet>825</a>            .recursive_checkpoint_prover
+<a href=#826 id=826 data-nosnippet>826</a>            .record_sealed_transition(
+<a href=#827 id=827 data-nosnippet>827</a>                RecursiveCheckpointJob {
+<a href=#828 id=828 data-nosnippet>828</a>                    prev_epoch: epoch,
+<a href=#829 id=829 data-nosnippet>829</a>                    next_epoch: <span class="self">self</span>.consensus.active_epoch,
+<a href=#830 id=830 data-nosnippet>830</a>                    prev_state_root,
+<a href=#831 id=831 data-nosnippet>831</a>                    next_state_root,
+<a href=#832 id=832 data-nosnippet>832</a>                    next_committee_root: elects,
+<a href=#833 id=833 data-nosnippet>833</a>                    seal_id,
+<a href=#834 id=834 data-nosnippet>834</a>                    quorum_weight,
+<a href=#835 id=835 data-nosnippet>835</a>                    committee_quorum: <span class="prelude-val">None</span>,
+<a href=#836 id=836 data-nosnippet>836</a>                },
+<a href=#837 id=837 data-nosnippet>837</a>                <span class="bool-val">false</span>,
+<a href=#838 id=838 data-nosnippet>838</a>            );
+<a href=#839 id=839 data-nosnippet>839</a>        <span class="self">self</span>.durability.drain_ready_recursive_checkpoints();
+<a href=#840 id=840 data-nosnippet>840</a>        <span class="comment">// [HIGH-2] / [Item 11]: Persist `epoch_state.bin` synchronously through the serialized
+<a href=#841 id=841 data-nosnippet>841</a>        // `EpochStateWriter::flush_sync` channel so async flushes never race with seal commits.
+<a href=#842 id=842 data-nosnippet>842</a>        </span><span class="kw">let </span>epoch_snap = EpochStateSnapshot::capture(
+<a href=#843 id=843 data-nosnippet>843</a>            <span class="self">self</span>.consensus.active_epoch,
+<a href=#844 id=844 data-nosnippet>844</a>            <span class="self">self</span>.consensus.active_epoch_seed,
+<a href=#845 id=845 data-nosnippet>845</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.endurance_pool,
+<a href=#846 id=846 data-nosnippet>846</a>            <span class="self">self</span>.settlement.unsettled_fee_bits,
+<a href=#847 id=847 data-nosnippet>847</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.committee,
+<a href=#848 id=848 data-nosnippet>848</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.validator_bundles,
+<a href=#849 id=849 data-nosnippet>849</a>        );
+<a href=#850 id=850 data-nosnippet>850</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = <span class="self">self</span>.durability.save_epoch_state_sync(epoch_snap) {
+<a href=#851 id=851 data-nosnippet>851</a>            <span class="macro">eprintln!</span>(<span class="string">"[seal] could not durably flush epoch_state.bin: {e}"</span>);
+<a href=#852 id=852 data-nosnippet>852</a>        }
+<a href=#853 id=853 data-nosnippet>853</a>        <span class="comment">// Now safely run zero-reload streaming WAL compaction if due (`[CRIT-4]`, `[S2-CRIT-1]`,
+<a href=#854 id=854 data-nosnippet>854</a>        // `[C-26b]`): NEVER silently drop compaction errors! Defer while a `--shadow-replay`
+<a href=#855 id=855 data-nosnippet>855</a>        // trial is actively tailing `credit.wal` so compaction cannot erase this epoch's
+<a href=#856 id=856 data-nosnippet>856</a>        // `OpenSeal` frame before the shadow child polls it (which otherwise rejects valid builds
+<a href=#857 id=857 data-nosnippet>857</a>        // at every 50th epoch with "skipped the seal of epoch 50") or race Windows atomic swap.
+<a href=#858 id=858 data-nosnippet>858</a>        </span><span class="kw">if </span>needs_wal_compaction {
+<a href=#859 id=859 data-nosnippet>859</a>            <span class="self">self</span>.durability.pending_wal_compaction = <span class="bool-val">true</span>;
+<a href=#860 id=860 data-nosnippet>860</a>        }
+<a href=#861 id=861 data-nosnippet>861</a>        <span class="kw">if </span><span class="self">self</span>.durability.pending_wal_compaction &amp;&amp; !<span class="self">self</span>.updater.swarm_updater.shadow_running() {
+<a href=#862 id=862 data-nosnippet>862</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = <span class="self">self</span>.durability.ledger.compact_checkpoint_streaming() {
+<a href=#863 id=863 data-nosnippet>863</a>                <span class="macro">eprintln!</span>(
+<a href=#864 id=864 data-nosnippet>864</a>                    <span class="string">"[seal] streaming WAL compaction failed after epoch {}: {e}"</span>,
+<a href=#865 id=865 data-nosnippet>865</a>                    epoch.<span class="number">0
+<a href=#866 id=866 data-nosnippet>866</a>                </span>);
+<a href=#867 id=867 data-nosnippet>867</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(e);
+<a href=#868 id=868 data-nosnippet>868</a>            }
+<a href=#869 id=869 data-nosnippet>869</a>            <span class="self">self</span>.durability.pending_wal_compaction = <span class="bool-val">false</span>;
+<a href=#870 id=870 data-nosnippet>870</a>        }
+<a href=#871 id=871 data-nosnippet>871</a>        <span class="comment">// [C-C01]: Unpromoted cold-account eviction is intentionally disabled (`cold_eviction_enabled
+<a href=#872 id=872 data-nosnippet>872</a>        // == false` on `PersistentLedger`), guaranteeing zero consensus state-root fork at 250,001+
+<a href=#873 id=873 data-nosnippet>873</a>        // accounts.
+<a href=#874 id=874 data-nosnippet>874</a>        // Observe utilization in `ShardSplitController` for telemetry while keeping consensus
+<a href=#875 id=875 data-nosnippet>875</a>        // `active_shard_id` deterministically pinned at `ShardId(0)` (`C-C03`: prevents BFT halt at
+<a href=#876 id=876 data-nosnippet>876</a>        // `&gt;= 128` validators without persisted consensus shard topology).
+<a href=#877 id=877 data-nosnippet>877</a>        </span><span class="kw">let </span>used_txs = (epoch_fast_pay_count + ops.len() + pool_spend_count) <span class="kw">as </span>u64;
+<a href=#878 id=878 data-nosnippet>878</a>        <span class="kw">let </span>total_cap = r_sealing
+<a href=#879 id=879 data-nosnippet>879</a>            .fast_path_lane_capacity
+<a href=#880 id=880 data-nosnippet>880</a>            .saturating_add(r_sealing.seal_lane_capacity)
+<a href=#881 id=881 data-nosnippet>881</a>            .saturating_add(r_sealing.shielded_lane_capacity)
+<a href=#882 id=882 data-nosnippet>882</a>            .max(<span class="number">1</span>);
+<a href=#883 id=883 data-nosnippet>883</a>        <span class="kw">let </span>active_validators = <span class="self">self
+<a href=#884 id=884 data-nosnippet>884</a>            </span>.consensus
+<a href=#885 id=885 data-nosnippet>885</a>            .committee
+<a href=#886 id=886 data-nosnippet>886</a>            .as_ref()
+<a href=#887 id=887 data-nosnippet>887</a>            .map_or(<span class="number">0</span>, |c| c.members().len());
+<a href=#888 id=888 data-nosnippet>888</a>        <span class="kw">let </span>_observed_shard_cfg = <span class="self">self</span>.consensus.shard_controller.observe_epoch(
+<a href=#889 id=889 data-nosnippet>889</a>            used_txs,
+<a href=#890 id=890 data-nosnippet>890</a>            u64::from(total_cap),
+<a href=#891 id=891 data-nosnippet>891</a>            active_validators,
+<a href=#892 id=892 data-nosnippet>892</a>        );
+<a href=#893 id=893 data-nosnippet>893</a>        <span class="self">self</span>.consensus.active_shard_id = <span class="number">0</span>;
+<a href=#894 id=894 data-nosnippet>894</a>        <span class="comment">// Clear per-epoch PoNC/proposal verify caches, refresh committee transport priority, and
+<a href=#895 id=895 data-nosnippet>895</a>        // bound `validator_bundles` memory (`[S3-02]`, `[S2-HIGH-2]`).
+<a href=#896 id=896 data-nosnippet>896</a>        </span><span class="self">self</span>.clear_epoch_verify_caches();
+<a href=#897 id=897 data-nosnippet>897</a>        <span class="self">self</span>.sync_committee_transport_priority();
+<a href=#898 id=898 data-nosnippet>898</a>        <span class="self">self</span>.prune_validator_bundles();
+<a href=#899 id=899 data-nosnippet>899</a>        clear_proposed_seal(<span class="kw-2">&amp;</span><span class="self">self</span>.config.cfg.data_dir);
+<a href=#900 id=900 data-nosnippet>900</a>        <span class="self">self</span>.consensus.seal.round = <span class="prelude-val">None</span>;
+<a href=#901 id=901 data-nosnippet>901</a>        <span class="self">self</span>.consensus.seal.last_seal_time_unix = time_unix;
+<a href=#902 id=902 data-nosnippet>902</a>        <span class="comment">// CLAIM-SAFE-10b: Adopt committee-weighted median-time-past computed inside
+<a href=#903 id=903 data-nosnippet>903</a>        // `apply_verified_seal_step`.
+<a href=#904 id=904 data-nosnippet>904</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(delta) = applied_delta {
+<a href=#905 id=905 data-nosnippet>905</a>            <span class="self">self</span>.consensus.consensus_clock = delta.new_clock;
+<a href=#906 id=906 data-nosnippet>906</a>            <span class="self">self</span>.consensus.seal.prev_cert_mtp_unix = delta.prev_cert_mtp_unix;
+<a href=#907 id=907 data-nosnippet>907</a>        }
+<a href=#908 id=908 data-nosnippet>908</a>        <span class="comment">// The seal opened an epoch and may have created or funded Accounts: certified payments
+<a href=#909 id=909 data-nosnippet>909</a>        // that waited for either can be applied now.
+<a href=#910 id=910 data-nosnippet>910</a>        </span><span class="self">self</span>.settlement
+<a href=#911 id=911 data-nosnippet>911</a>            .commit_tracker
+<a href=#912 id=912 data-nosnippet>912</a>            .note_epoch_opened(<span class="self">self</span>.consensus.active_epoch, time_unix);
+<a href=#913 id=913 data-nosnippet>913</a>        <span class="self">self</span>.settlement.commit_tracker.retry_deferred(
+<a href=#914 id=914 data-nosnippet>914</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.durability.ledger,
+<a href=#915 id=915 data-nosnippet>915</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.settlement.non_equivocation_locks,
+<a href=#916 id=916 data-nosnippet>916</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>.settlement.unsettled_fee_bits,
+<a href=#917 id=917 data-nosnippet>917</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.config.rules,
+<a href=#918 id=918 data-nosnippet>918</a>        )<span class="question-mark">?</span>;
+<a href=#919 id=919 data-nosnippet>919</a>        <span class="comment">// The epoch this validator's seal votes froze Accounts in is over, and payments it voted
+<a href=#920 id=920 data-nosnippet>920</a>        // for may have been applied.
+<a href=#921 id=921 data-nosnippet>921</a>        </span><span class="self">self</span>.prune_payment_guards();
+<a href=#922 id=922 data-nosnippet>922</a>        <span class="self">self</span>.consensus.seal.behind_since = <span class="prelude-val">None</span>;
+<a href=#923 id=923 data-nosnippet>923</a>        <span class="self">self</span>.consensus.seal.proven_behind = <span class="prelude-val">None</span>;
+<a href=#924 id=924 data-nosnippet>924</a>        <span class="self">self</span>.consensus.seal.state_diverged = <span class="prelude-val">None</span>;
+<a href=#925 id=925 data-nosnippet>925</a>        <span class="self">self</span>.consensus.seal.last_divergence_sync_try = <span class="prelude-val">None</span>;
+<a href=#926 id=926 data-nosnippet>926</a>        <span class="self">self</span>.peers.awaiting_initial_sync = <span class="bool-val">false</span>;
+<a href=#927 id=927 data-nosnippet>927</a>        <span class="prelude-val">Ok</span>(())
+<a href=#928 id=928 data-nosnippet>928</a>    }
+<a href=#929 id=929 data-nosnippet>929</a>
+<a href=#930 id=930 data-nosnippet>930</a>    <span class="doccomment">/// Makes sure the vote for the active epoch exists, once the epoch's committee is known.
+<a href=#931 id=931 data-nosnippet>931</a>    </span><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::mesh_node) <span class="kw">fn </span>ensure_seal_round(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+<a href=#932 id=932 data-nosnippet>932</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(committee) = <span class="self">self
+<a href=#933 id=933 data-nosnippet>933</a>            </span>.consensus
+<a href=#934 id=934 data-nosnippet>934</a>            .committee
+<a href=#935 id=935 data-nosnippet>935</a>            .as_ref()
+<a href=#936 id=936 data-nosnippet>936</a>            .filter(|committee| committee.epoch == <span class="self">self</span>.consensus.active_epoch)
+<a href=#937 id=937 data-nosnippet>937</a>        <span class="kw">else </span>{
+<a href=#938 id=938 data-nosnippet>938</a>            <span class="self">self</span>.consensus.seal.round = <span class="prelude-val">None</span>;
+<a href=#939 id=939 data-nosnippet>939</a>            <span class="kw">return</span>;
+<a href=#940 id=940 data-nosnippet>940</a>        };
+<a href=#941 id=941 data-nosnippet>941</a>        <span class="kw">if </span><span class="self">self
+<a href=#942 id=942 data-nosnippet>942</a>            </span>.consensus
+<a href=#943 id=943 data-nosnippet>943</a>            .seal
+<a href=#944 id=944 data-nosnippet>944</a>            .round
+<a href=#945 id=945 data-nosnippet>945</a>            .as_ref()
+<a href=#946 id=946 data-nosnippet>946</a>            .is_none_or(|round| round.engine.epoch() != <span class="self">self</span>.consensus.active_epoch)
+<a href=#947 id=947 data-nosnippet>947</a>        {
+<a href=#948 id=948 data-nosnippet>948</a>            <span class="kw">let </span>members = committee.members().len();
+<a href=#949 id=949 data-nosnippet>949</a>            <span class="kw">let </span>rules_now = <span class="self">self</span>.config.rules.rules_at(<span class="self">self</span>.consensus.active_epoch);
+<a href=#950 id=950 data-nosnippet>950</a>            <span class="self">self</span>.consensus.seal.round = SealEngine::new(
+<a href=#951 id=951 data-nosnippet>951</a>                <span class="self">self</span>.config.chain,
+<a href=#952 id=952 data-nosnippet>952</a>                committee.clone(),
+<a href=#953 id=953 data-nosnippet>953</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.consensus.active_epoch_seed,
+<a href=#954 id=954 data-nosnippet>954</a>                <span class="prelude-val">Some</span>(<span class="self">self</span>.identity.local_address),
+<a href=#955 id=955 data-nosnippet>955</a>                seal_timeouts(<span class="self">self</span>.config.cfg.epoch_interval, members),
+<a href=#956 id=956 data-nosnippet>956</a>            )
+<a href=#957 id=957 data-nosnippet>957</a>            .map(|engine| {
+<a href=#958 id=958 data-nosnippet>958</a>                <span class="kw">let </span>engine = engine
+<a href=#959 id=959 data-nosnippet>959</a>                    .with_clock_policy(rules_now.median_seal_clock)
+<a href=#960 id=960 data-nosnippet>960</a>                    .with_commitment_width(rules_now.state_commitment_width);
+<a href=#961 id=961 data-nosnippet>961</a>                <span class="kw">let </span>epoch = engine.epoch();
+<a href=#962 id=962 data-nosnippet>962</a>                SealRound {
+<a href=#963 id=963 data-nosnippet>963</a>                    engine,
+<a href=#964 id=964 data-nosnippet>964</a>                    vote_guard: SealVoteSafetyGuard::new(epoch),
+<a href=#965 id=965 data-nosnippet>965</a>                    started: <span class="bool-val">false</span>,
+<a href=#966 id=966 data-nosnippet>966</a>                    bodies: BTreeMap::new(),
+<a href=#967 id=967 data-nosnippet>967</a>                    rejected: BTreeSet::new(),
+<a href=#968 id=968 data-nosnippet>968</a>                    awaiting_fees: Vec::new(),
+<a href=#969 id=969 data-nosnippet>969</a>                    relayed: BTreeSet::new(),
+<a href=#970 id=970 data-nosnippet>970</a>                    timers: Vec::new(),
+<a href=#971 id=971 data-nosnippet>971</a>                    timeout_hold_until: <span class="prelude-val">None</span>,
+<a href=#972 id=972 data-nosnippet>972</a>                    last_gossip: Instant::now(),
+<a href=#973 id=973 data-nosnippet>973</a>                    relay_cursor: <span class="number">0</span>,
+<a href=#974 id=974 data-nosnippet>974</a>                    vote_gossip_cursor: <span class="number">0</span>,
+<a href=#975 id=975 data-nosnippet>975</a>                    certificate: <span class="prelude-val">None</span>,
+<a href=#976 id=976 data-nosnippet>976</a>                    complained: BTreeSet::new(),
+<a href=#977 id=977 data-nosnippet>977</a>                    deferred_proposals: BTreeMap::new(),
+<a href=#978 id=978 data-nosnippet>978</a>                }
+<a href=#979 id=979 data-nosnippet>979</a>            });
+<a href=#980 id=980 data-nosnippet>980</a>        }
+<a href=#981 id=981 data-nosnippet>981</a>        <span class="comment">// Members' quantum-safe keys may arrive after the committee is known.
+<a href=#982 id=982 data-nosnippet>982</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(round) = <span class="self">self</span>.consensus.seal.round.as_mut() {
+<a href=#983 id=983 data-nosnippet>983</a>            <span class="kw">for </span>member <span class="kw">in </span>round.engine.committee().members_missing_key_bundles() {
+<a href=#984 id=984 data-nosnippet>984</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(bundle) = <span class="self">self</span>.consensus.validator_bundles.get(<span class="kw-2">&amp;</span>member) {
+<a href=#985 id=985 data-nosnippet>985</a>                    round.engine.attach_key_bundle(bundle);
+<a href=#986 id=986 data-nosnippet>986</a>                }
+<a href=#987 id=987 data-nosnippet>987</a>            }
+<a href=#988 id=988 data-nosnippet>988</a>        }
+<a href=#989 id=989 data-nosnippet>989</a>    }
+<a href=#990 id=990 data-nosnippet>990</a>
+<a href=#991 id=991 data-nosnippet>991</a>    <span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::mesh_node) <span class="kw">fn </span>sign_seal_message(<span class="kw-2">&amp;mut </span><span class="self">self</span>, message: <span class="kw-2">&amp;</span>Hash32) -&gt; Vec&lt;u8&gt; {
+<a href=#992 id=992 data-nosnippet>992</a>        <span class="self">self</span>.sign_seal_bytes(message.as_bytes())
+<a href=#993 id=993 data-nosnippet>993</a>    }
+<a href=#994 id=994 data-nosnippet>994</a>
+<a href=#995 id=995 data-nosnippet>995</a>    <span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::mesh_node) <span class="kw">fn </span>sign_seal_bytes(<span class="kw-2">&amp;mut </span><span class="self">self</span>, message: <span class="kw-2">&amp;</span>[u8]) -&gt; Vec&lt;u8&gt; {
+<a href=#996 id=996 data-nosnippet>996</a>        <span class="self">self</span>.identity
+<a href=#997 id=997 data-nosnippet>997</a>            .identity
+<a href=#998 id=998 data-nosnippet>998</a>            .validator_keypair_mut()
+<a href=#999 id=999 data-nosnippet>999</a>            .sign(message)
+<a href=#1000 id=1000 data-nosnippet>1000</a>            .to_bytes()
+<a href=#1001 id=1001 data-nosnippet>1001</a>    }
+<a href=#1002 id=1002 data-nosnippet>1002</a>
+<a href=#1003 id=1003 data-nosnippet>1003</a>    <span class="doccomment">/// Carries out what the engine asks for. `from` is the peer whose message led to it.
+<a href=#1004 id=1004 data-nosnippet>1004</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>run_seal_actions(
+<a href=#1005 id=1005 data-nosnippet>1005</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#1006 id=1006 data-nosnippet>1006</a>        actions: Vec&lt;SealAction&gt;,
+<a href=#1007 id=1007 data-nosnippet>1007</a>        from: <span class="prelude-ty">Option</span>&lt;SocketAddr&gt;,
+<a href=#1008 id=1008 data-nosnippet>1008</a>    ) -&gt; io::Result&lt;()&gt; {
+<a href=#1009 id=1009 data-nosnippet>1009</a>        <span class="kw">let </span><span class="kw-2">mut </span>queue: VecDeque&lt;SealAction&gt; = actions.into();
+<a href=#1010 id=1010 data-nosnippet>1010</a>        <span class="kw">while let </span><span class="prelude-val">Some</span>(action) = queue.pop_front() {
+<a href=#1011 id=1011 data-nosnippet>1011</a>            <span class="kw">match </span>action {
+<a href=#1012 id=1012 data-nosnippet>1012</a>                SealAction::Propose {
+<a href=#1013 id=1013 data-nosnippet>1013</a>                    round,
+<a href=#1014 id=1014 data-nosnippet>1014</a>                    valid_round,
+<a href=#1015 id=1015 data-nosnippet>1015</a>                    seal_id,
+<a href=#1016 id=1016 data-nosnippet>1016</a>                } =&gt; queue.extend(<span class="self">self</span>.propose_seal(round, valid_round, seal_id)),
+<a href=#1017 id=1017 data-nosnippet>1017</a>                SealAction::Vote {
+<a href=#1018 id=1018 data-nosnippet>1018</a>                    round,
+<a href=#1019 id=1019 data-nosnippet>1019</a>                    kind,
+<a href=#1020 id=1020 data-nosnippet>1020</a>                    seal_id,
+<a href=#1021 id=1021 data-nosnippet>1021</a>                } =&gt; queue.extend(<span class="self">self</span>.cast_seal_vote(round, kind, seal_id)),
+<a href=#1022 id=1022 data-nosnippet>1022</a>                SealAction::ScheduleTimeout {
+<a href=#1023 id=1023 data-nosnippet>1023</a>                    round,
+<a href=#1024 id=1024 data-nosnippet>1024</a>                    step,
+<a href=#1025 id=1025 data-nosnippet>1025</a>                    after_ms,
+<a href=#1026 id=1026 data-nosnippet>1026</a>                } =&gt; {
+<a href=#1027 id=1027 data-nosnippet>1027</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(state) = <span class="self">self</span>.consensus.seal.round.as_mut() {
+<a href=#1028 id=1028 data-nosnippet>1028</a>                        state.timers.push((
+<a href=#1029 id=1029 data-nosnippet>1029</a>                            Instant::now() + Duration::from_millis(after_ms),
+<a href=#1030 id=1030 data-nosnippet>1030</a>                            round,
+<a href=#1031 id=1031 data-nosnippet>1031</a>                            step,
+<a href=#1032 id=1032 data-nosnippet>1032</a>                        ));
+<a href=#1033 id=1033 data-nosnippet>1033</a>                    }
+<a href=#1034 id=1034 data-nosnippet>1034</a>                }
+<a href=#1035 id=1035 data-nosnippet>1035</a>                SealAction::Decided(certificate) =&gt; {
+<a href=#1036 id=1036 data-nosnippet>1036</a>                    <span class="comment">// Whatever else was queued belongs to the vote this decision ends.
+<a href=#1037 id=1037 data-nosnippet>1037</a>                    </span><span class="kw">return </span><span class="self">self</span>.on_seal_decided(certificate, from);
+<a href=#1038 id=1038 data-nosnippet>1038</a>                }
+<a href=#1039 id=1039 data-nosnippet>1039</a>                SealAction::Equivocation(evidence) =&gt; {
+<a href=#1040 id=1040 data-nosnippet>1040</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(state) = <span class="self">self</span>.consensus.seal.round.as_ref()
+<a href=#1041 id=1041 data-nosnippet>1041</a>                        &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(member) =
+<a href=#1042 id=1042 data-nosnippet>1042</a>                            evidence.verify(<span class="kw-2">&amp;</span><span class="self">self</span>.config.chain, state.engine.committee())
+<a href=#1043 id=1043 data-nosnippet>1043</a>                    {
+<a href=#1044 id=1044 data-nosnippet>1044</a>                        <span class="macro">eprintln!</span>(
+<a href=#1045 id=1045 data-nosnippet>1045</a>                            <span class="string">"[seal] committee member {member:?} signed two conflicting messages in epoch {}"</span>,
+<a href=#1046 id=1046 data-nosnippet>1046</a>                            <span class="self">self</span>.consensus.active_epoch.<span class="number">0
+<a href=#1047 id=1047 data-nosnippet>1047</a>                        </span>);
+<a href=#1048 id=1048 data-nosnippet>1048</a>                    }
+<a href=#1049 id=1049 data-nosnippet>1049</a>                }
+<a href=#1050 id=1050 data-nosnippet>1050</a>            }
+<a href=#1051 id=1051 data-nosnippet>1051</a>        }
+<a href=#1052 id=1052 data-nosnippet>1052</a>        <span class="prelude-val">Ok</span>(())
+<a href=#1053 id=1053 data-nosnippet>1053</a>    }
+<a href=#1054 id=1054 data-nosnippet>1054</a>}
 </code></pre></div></section></main></body></html>

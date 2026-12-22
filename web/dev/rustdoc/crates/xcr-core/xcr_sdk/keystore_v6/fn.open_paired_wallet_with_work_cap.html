@@ -3,7 +3,7 @@
     passphrase: &amp;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>,
     max_work_factor_kib_passes: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="../struct.OpenedWallet.html" title="struct xcr_sdk::OpenedWallet">OpenedWallet</a>, <a class="enum" href="../enum.KeystoreError.html" title="enum xcr_sdk::KeystoreError">KeystoreError</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Like <a href="fn.open_paired_wallet.html" title="fn xcr_sdk::keystore_v6::open_paired_wallet"><code>open_paired_wallet</code></a>, delegating pre-KDF slot-count and combined multi-slot work-factor
-validation directly to [<code>xcr_secrets::keystore_v6</code>] BEFORE Argon2id execution.</p>
+validation directly to <a href="../../xcr_secrets/keystore_v6/index.html" title="mod xcr_secrets::keystore_v6"><code>xcr_secrets::keystore_v6</code></a> BEFORE Argon2id execution.</p>
 <p>When <code>max_work_factor_kib_passes &lt;= UNTRUSTED_MAX_KDF_WORK_FACTOR</code>, also enforces the strict
 untrusted memory (<code>256 MiB</code>), iteration (<code>64</code>), lane (<code>16</code>), and dual-slot (<code>&lt;= 2</code>) ceilings
 across both slots (<code>2 * m_kib * t &lt;= max_work_factor_kib_passes</code>).</p>

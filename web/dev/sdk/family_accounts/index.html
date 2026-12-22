@@ -145,6 +145,11 @@
 <pre class="sig"><code>pub fn clip_name(name: &amp;str, max: usize) -&gt; String</code></pre>
 <p>Cuts <code>name</code> to <code>MAX_FAMILY_NAME_BYTES</code> on a character boundary.</p>
 </article>
+<article class="ref-item" id="issue_family_grant_for_account">
+<h3><code>xcr_sdk::family_accounts::issue_family_grant_for_account</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn issue_family_grant_for_account(chain: &amp;ChainDomain, owner: Address, owner_kp: &amp;mut Keypair, child_key: &amp;PublicKey, cap: Amount, expiry_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;LimitedKeyGrant, &amp;'static str&gt;</code></pre>
+<p>The parent signs a limited key for the child's key using an explicit canonical <code>owner</code> and active signing keypair <code>owner_kp</code> (supporting rotated <code>SLH-DSA-256s</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and Genesis <code>Hybrid65</code> parent accounts; <code>DA-C4-05</code>).</p>
+</article>
 <article class="ref-item" id="issue_family_grant">
 <h3><code>xcr_sdk::family_accounts::issue_family_grant</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn issue_family_grant(chain: &amp;ChainDomain, parent_seed: &amp;[u8; 32], child_key: &amp;PublicKey, cap: Amount, expiry_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;LimitedKeyGrant, &amp;'static str&gt;</code></pre>

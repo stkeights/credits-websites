@@ -4,7 +4,7 @@
 <li>Validates every announcement through <a href="../fn.is_valid_stealth_announcement.html" title="fn xcr_ledger_executor::is_valid_stealth_announcement"><code>xcr_crypto::is_valid_stealth_announcement</code></a>
 (Boundary Audit P2.1).</li>
 <li>Refuses symbolic links / reparse points at both <code>data_dir</code> and <code>stealth_outputs_v2.bin</code>,
-creates new files exclusively via [<code>xcr_secrets::create_new_owner_only_file</code>], syncs parent
+creates new files exclusively via <a href="../../xcr_secrets/owner_only/fn.create_new_owner_only_file.html" title="fn xcr_secrets::owner_only::create_new_owner_only_file"><code>xcr_secrets::create_new_owner_only_file</code></a>, syncs parent
 directories via <a href="../../xcr_durable_fs/fn.sync_parent_dir.html" title="fn xcr_durable_fs::sync_parent_dir"><code>xcr_durable_fs::sync_parent_dir</code></a>, and propagates every I/O error instead
 of swallowing failures (WAL Audit H-7).</li>
 <li>Supports single-flush batch writes for estate payouts (WAL Audit H-1) and <code>O(page)</code> cursor

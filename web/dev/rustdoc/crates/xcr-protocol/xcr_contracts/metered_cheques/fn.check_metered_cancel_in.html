@@ -2,7 +2,7 @@
     keys: &amp;dyn <a class="trait" href="../key_rotation/trait.AccountKeys.html" title="trait xcr_contracts::key_rotation::AccountKeys">AccountKeys</a>,
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
     check: &amp;<a class="struct" href="struct.MeteredCheque.html" title="struct xcr_contracts::metered_cheques::MeteredCheque">MeteredCheque</a>,
-    drawer_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
+    drawer_pubkey: &amp;PublicKey,
     drawer_sig: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.unit.html">()</a>, <a class="enum" href="enum.MeteredChequeError.html" title="enum xcr_contracts::metered_cheques::MeteredChequeError">MeteredChequeError</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The same check as the ledger <code>keys</code> says: the key must be the one that may act for the account now.</p>
 </div></details></section></div></main></body></html>

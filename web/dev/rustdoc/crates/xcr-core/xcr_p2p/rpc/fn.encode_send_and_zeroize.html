@@ -2,11 +2,11 @@
     base: &amp;<a class="enum" href="../enum.NodeRpcRequest.html" title="enum xcr_p2p::NodeRpcRequest">NodeRpcRequest</a>,
     cookie: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">8</a>]&gt;,
     pending_receipt_op_id: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;Hash32&gt;,
-    buf: &amp;mut ZeroizingBytes,
+    buf: &amp;mut <a class="struct" href="../../xcr_secrets/zeroizing/struct.ZeroizingBytes.html" title="struct xcr_secrets::zeroizing::ZeroizingBytes">ZeroizingBytes</a>,
     send: F,
 ) -&gt; <a class="type" href="https://doc.rust-lang.org/1.100.0/core/io/error/type.Result.html" title="type core::io::error::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.unit.html">()</a>&gt;<div class="where">where
     F: <a class="trait" href="https://doc.rust-lang.org/1.100.0/core/ops/function/trait.FnOnce.html" title="trait core::ops::function::FnOnce">FnOnce</a>(&amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>]) -&gt; <a class="type" href="https://doc.rust-lang.org/1.100.0/core/io/error/type.Result.html" title="type core::io::error::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.unit.html">()</a>&gt;,</div></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Encodes <code>base</code> (optionally wrapped in <code>WithCookie</code> or polling <code>GetContractReceipt</code>) into a
-[<code>ZeroizingBytes</code>] buffer, invokes <code>send(&amp;buf)</code>, and unconditionally wipes and clears <code>buf</code>
+<a href="../../xcr_secrets/zeroizing/struct.ZeroizingBytes.html" title="struct xcr_secrets::zeroizing::ZeroizingBytes"><code>ZeroizingBytes</code></a> buffer, invokes <code>send(&amp;buf)</code>, and unconditionally wipes and clears <code>buf</code>
 immediately after transmit (even when <code>send</code> returns an error) so sensitive fields such as
 <code>stealth_tweak</code>, <code>WithAdminToken</code>, and HTLC preimages never linger on the heap.</p>
 </div></details></section></div></main></body></html>

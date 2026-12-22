@@ -101,7 +101,7 @@
   </div>
   <svg class="xd" viewBox="0 0 780 338" role="img" aria-labelledby="rn-arch-t rn-arch-d">
     <title id="rn-arch-t">Credits node runtime architecture and five-gate self-update verification pipeline</title>
-    <desc id="rn-arch-d">Top section shows a Credits node's internal modules: UDP P2P and sharded DHT discovery on port 9500, durable WAL ledger store, CPU and GPU PoNC compute worker, and loopback-only admin socket guarded by admin.cookie. Bottom section shows the sealed five-gate self-update pipeline: 3-of-5 hybrid release signature check, SHA-256 checksum, constitutional fingerprint check, shadow replay of recent epoch seals, and atomic binary swap with automatic rollback.</desc>
+    <desc id="rn-arch-d">Top section shows a Credits node's internal modules: UDP P2P and sharded DHT discovery on port 9501, durable WAL ledger store, CPU and GPU PoNC compute worker, and loopback-only admin socket guarded by admin.cookie. Bottom section shows the sealed five-gate self-update pipeline: 3-of-5 hybrid release signature check, SHA-256 checksum, constitutional fingerprint check, shadow replay of recent epoch seals, and atomic binary swap with automatic rollback.</desc>
     <defs>
       <pattern id="rn-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
       <linearGradient id="rn-brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
@@ -121,8 +121,8 @@
     <rect class="xd-rail-primary" x="28" y="48" width="172" height="3.5" rx="1.75"/>
     <text class="xd-kicker" x="40" y="69">NETWORK</text>
     <text class="xd-title-sm" x="40" y="87">UDP P2P &amp; DHT</text>
-    <text class="xd-sub" x="40" y="106">Port 9500 (Mainnet)</text>
-    <text class="xd-sub" x="40" y="122">9501 (Practice)</text>
+    <text class="xd-sub" x="40" y="106">[::]:9501 (Main/Test)</text>
+    <text class="xd-sub" x="40" y="122">127.0.0.1:9500 (Dev)</text>
     <text class="xd-mono-sm" x="40" y="140">peers.txt + XQ02</text>
 
     <rect class="xd-node" x="212" y="48" width="172" height="102" rx="10"/>
@@ -205,7 +205,7 @@
 </figure>
 <ul>
 <li><strong>A computer that stays on</strong>, running Linux or Windows. You can run <strong>Credits Console</strong> (<a href="https://github.com/xcr-org/xcr-console"><code>xcr-console</code></a>, either interactively or as a headless server with <code>peer</code> / <code>daemon</code>, built on crate <code>xcr-node</code>). Prebuilt macOS binaries are coming later; on a Mac, build from source for now. No minimum hardware is published yet.</li>
-<li><strong>A reachable UDP port</strong> so other nodes can talk to yours: 9501 on the practice network, 9500 on mainnet. Open it in your firewall and forward it on your router if you're behind one.</li>
+<li><strong>A reachable UDP port</strong> so other nodes can talk to yours: <code>9501</code> on both Mainnet and the practice network (defaulting to dual-stack <code>[::]:9501</code>, falling back to <code>0.0.0.0:9501</code>; <code>127.0.0.1:9500</code> is LocalDevnet only). Open UDP 9501 in your firewall and forward it on your router if you're behind one.</li>
 <li><strong>Disk space for the data directory</strong>, which holds the ledger's write-ahead log (<code>credit.wal</code>). It grows with the network; <a href="#maintain"><code>compact-wal</code></a> shrinks it.</li>
 <li><strong>CPU time.</strong> Compute shares use half your cores by default, leaving the rest for checking proofs and signatures. A graphics card, if the node finds one, helps with proofs only while there are transactions to prove.</li>
 </ul>
@@ -230,7 +230,7 @@ tar -xzf xcr-node-linux-x86_64.tar.gz</code></pre></div>
 <h2 id="mainnet">Get ready for mainnet</h2>
 <p>Mainnet opens on <strong>1 January 2027 at 00:00 UTC</strong> (<code>2027-01-01T00:00:00Z</code>, Unix <code>1_798_761_600</code>). A mainnet node started before launch waits in a standby group with the other early nodes. It starts epoch 0 by itself once the launch time built into the release has passed and Bitcoin has confirmed the first block mined after it six times. The node checks the Bitcoin headers itself. Nothing is issued before then: genesis supply is zero.</p>
 <div class="code-block"><pre><code>./xcr-console genesis-status
-./xcr-console peer --mainnet --bind 0.0.0.0:9500 --data-dir ./my-mainnet-node</code></pre></div>
+./xcr-console peer --mainnet --bind '[::]:9501' --data-dir ./my-mainnet-node</code></pre></div>
 <p><code>genesis-status</code> shows the launch time built into your release and whether the launch gate is open. Use a separate data directory for each network.</p>
 
 <h2 id="configure">Configure</h2>
@@ -238,19 +238,22 @@ tar -xzf xcr-node-linux-x86_64.tar.gz</code></pre></div>
 <div class="table-scroll"><table>
 <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
 <tbody>
-<tr><td><code>--testnet</code>, <code>--mainnet</code></td><td>a local development network</td><td>Which network to join. <code>--network testnet|mainnet|devnet</code> does the same.</td></tr>
-<tr><td><code>--bind &lt;ip:port&gt;</code></td><td><code>127.0.0.1:9500</code></td><td>Where to listen. The default only accepts connections from this computer.</td></tr>
+<tr><td><code>--testnet</code>, <code>--mainnet</code>, <code>--devnet</code></td><td><code>devnet</code></td><td>Which network to join. <code>--network testnet|testnet-pinned|mainnet|devnet</code> does the same.</td></tr>
+<tr><td><code>--stay-on-testnet</code></td><td>off</td><td>Opt out of automatic TestnetBeta → Mainnet cutover at genesis (same as <code>--network testnet-pinned</code>).</td></tr>
+<tr><td><code>--bind &lt;ip:port&gt;</code></td><td><code>[::]:9501</code> (fallback <code>0.0.0.0:9501</code>) on Mainnet &amp; TestnetBeta; <code>127.0.0.1:9500</code> on LocalDevnet</td><td>UDP P2P/RPC address to listen on.</td></tr>
 <tr><td><code>--data-dir &lt;dir&gt;</code></td><td><code>./peer-data</code></td><td>Where the ledger is kept.</td></tr>
-<tr><td><code>--seed &lt;host:port&gt;</code></td><td>the nodes it met last time, then the built-in ones</td><td>A node to start from. Repeat it for several.</td></tr>
+<tr><td><code>--mainnet-data-dir &lt;path&gt;</code></td><td>derived beside <code>--data-dir</code></td><td>Target directory for automatic TestnetBeta → Mainnet cutover (must differ from <code>--data-dir</code>).</td></tr>
+<tr><td><code>--seed &lt;host:port&gt;</code></td><td>none (zero-seed LAN + Mainline DHT + saved <code>peers.txt</code>)</td><td>Optional additional bootstrap peer (repeatable).</td></tr>
 <tr><td><code>--threads &lt;n&gt;</code></td><td>half the cores (1 to 32)</td><td>How many CPU threads compute shares.</td></tr>
 <tr><td><code>--no-gpu</code></td><td></td><td>Don't use a graphics card for proofs.</td></tr>
-<tr><td><code>--min-quorum-peers &lt;n&gt;</code></td><td><code>3</code></td><td>How many nodes' shares the first epoch needs before it can be sealed. Every later epoch is sealed by a certificate from that epoch's committee. Leave it alone on public networks.</td></tr>
-<tr><td><code>--epoch-ms &lt;ms&gt;</code></td><td><code>60000</code></td><td>Epoch length, for local development networks. Leave it alone on public networks.</td></tr>
+<tr><td><code>--auto-update &lt;mode&gt;</code></td><td><code>canary</code> (off on Mainnet until release authority is pinned)</td><td>Self-update mode: <code>canary</code>, <code>locked-in</code>, <code>stage</code>, <code>eager</code>, or <code>off</code> (also <code>XCR_AUTO_UPDATE</code>).</td></tr>
+<tr><td><code>--min-quorum-peers &lt;n&gt;</code></td><td><code>3</code></td><td>LocalDevnet only: minimum quorum peer count for the first epoch. Rejected on Mainnet and TestnetBeta.</td></tr>
+<tr><td><code>--epoch-ms &lt;ms&gt;</code></td><td><code>1000</code> (LocalDevnet)</td><td>LocalDevnet only: epoch length in milliseconds. Rejected on Mainnet and TestnetBeta.</td></tr>
 </tbody>
 </table></div>
-<p>Two environment variables help in containers: <code>XCR_SEED_PEERS=host1:9501,host2:9501</code> adds extra introducer peers, and <code>XCR_MINER_THREADS=4</code> sets the node compute threads.</p>
+<p>Two environment variables help in containers: <code>XCR_SEED_PEERS=host1:9501,host2:9501</code> adds optional extra bootstrap peers, and <code>XCR_MINER_THREADS=4</code> sets the node compute threads.</p>
 <h3 id="finding-peers">How a node finds the network</h3>
-<p>A node needs one address to start from, and after that no particular one. On its first start it introduces itself to a few nodes built into the release, or to the ones you give with <code>--seed</code>. They tell it about others, and it keeps talking to whoever answers. It saves the nodes it met in <code>peers.txt</code> in its data directory and starts from those next time, so once it has run it needs neither the built-in list nor any one server.</p>
+<p>Credits uses zero-seed autonomous discovery with zero hardcoded built-in nodes. On start, a node discovers peers on the local network via LAN UDP broadcast, over the public internet via BitTorrent Mainline DHT (using a chain-derived sharded <code>info_hash</code>), and from any addresses saved in <code>peers.txt</code> in its data directory. You can also pass optional explicit peers with <code>--seed</code> or <code>XCR_SEED_PEERS</code>. Once connected, peers exchange addresses and persist active peers in <code>peers.txt</code> for fast reconnects.</p>
 <p>A node only listens to peers on its own network and run: until a peer's first message names the same chain and run, nothing else it sends is taken. Wallets work the same way. A wallet asks a few nodes for introductions (<code>GetPeers</code>), takes only a couple of peers from any one introducer or network range, keeps its own list, and checks what one node tells it against another introduced by someone else.</p>
 
 <h3 id="service">Run it as a service</h3>
@@ -283,10 +286,10 @@ less redeploy-testnet-node.sh
 XCR_RELEASE=v0.5.2-testnet sh redeploy-testnet-node.sh</code></pre></div>
 <ul>
 <li><strong>Anyone else:</strong> stop the node, install the new release the same way you installed this one, and start it again with the same data directory. Upgrading never needs a fresh sync.</li>
-<li><strong>Upgrade early.</strong> A node that misses a required upgrade stops following the network at the activation epoch and stops earning; installing the current release and restarting lets it catch up.</li>
+<li><strong>Update promptly.</strong> On Mainnet, consensus rules freeze permanently at Epoch 0 and post-launch node updates are Tier 2 signed binary updates carrying identical consensus rules. On non-Mainnet schedules with an activation epoch, a node that misses a required upgrade stops following the network at that epoch and stops earning; installing the current release and restarting lets it catch up.</li>
 <li><strong>Never downgrade.</strong> A data directory written by a newer release can hold records an older one refuses to read.</li>
 </ul>
-<p>How rule changes are proposed, signalled and activated is explained on <a href="https://xcr-credits.org/">xcr-credits.org</a> and in <a href="https://github.com/xcr-org/.github/blob/main/docs/UPGRADES.md">UPGRADES.md</a>.</p>
+<p>The Frozen Mainnet Protocol Invariant, Tier 2 signed node-binary updates, and non-Mainnet rule schedules are explained on <a href="https://xcr-credits.org/upgrades/">xcr-credits.org/upgrades</a> and in <a href="https://github.com/xcr-org/.github/blob/main/docs/UPGRADES.md">UPGRADES.md</a>.</p>
 
 <h2 id="maintain">Other node commands</h2>
 <div class="table-scroll"><table>
@@ -300,7 +303,7 @@ XCR_RELEASE=v0.5.2-testnet sh redeploy-testnet-node.sh</code></pre></div>
 <tr><td><code>xcr-console genesis-status</code></td><td>Shows mainnet's launch time and whether the launch gate is open.</td></tr>
 <tr><td><code>xcr-console compact-wal --data-dir &lt;dir&gt;</code></td><td>Rewrites the ledger log as a compact checkpoint and checks the ledger's state is unchanged. Stop the node first.</td></tr>
 <tr><td><code>xcr-console repair-wal --data-dir &lt;dir&gt;</code></td><td>Cuts a mid-file damaged write-ahead log at the damage after saving a backup copy, so the node catches up cleanly from peers. Stop the node first.</td></tr>
-<tr><td><code>xcr-console daemon --bind 127.0.0.1:9400 --data-dir ./credit-data</code></td><td>A single node on your own computer for development. <code>xcr-cli</code> talks to it by default.</td></tr>
+<tr><td><code>xcr-console daemon --bind 127.0.0.1:9400 --data-dir ./credit-data</code></td><td>A single node on your own computer for development. Talk to it with <code>xcr-cli --devnet</code> or <code>--node 127.0.0.1:9400</code> (bare <code>xcr-cli</code> defaults to Mainnet).</td></tr>
 </tbody>
 </table></div>
 </div>

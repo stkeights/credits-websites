@@ -2,7 +2,7 @@
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
     commit_id: <a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
     owner: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>,
-    owner_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
+    owner_pubkey: &amp;PublicKey,
     asset_id: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
     commit_wave: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
     now_epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
@@ -11,7 +11,7 @@
     signature_bytes: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
     state: &amp;LedgerState,
     ctx: &amp;<a class="struct" href="../struct.Ctx.html" title="struct xcr_state_transition::Ctx">Ctx</a>,
-) -&gt; <a class="enum" href="../enum.Outcome.html" title="enum xcr_state_transition::Outcome">Outcome</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Pure deterministic Stage-2 state transition for <a href="../../xcr_wire_protocol/rpc/enum.NodeRpcRequest.html#variant.SubmitBatchAuctionCommit" title="variant xcr_wire_protocol::rpc::NodeRpcRequest::SubmitBatchAuctionCommit"><code>NodeRpcRequest::SubmitBatchAuctionCommit</code></a>
+) -&gt; <a class="enum" href="../enum.Outcome.html" title="enum xcr_state_transition::Outcome">Outcome</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Pure deterministic Stage-2 state transition for [<code>NodeRpcRequest::SubmitBatchAuctionCommit</code>]
 (<code>tag 105</code>, <code>S7</code>, <code>CR-02</code>): validates wave binding, canonical domain-separated <code>commit_id</code>
 (<a href="fn.batch_auction_commit_id.html" title="fn xcr_state_transition::orders::batch_auction_commit_id"><code>batch_auction_commit_id</code></a>), WAL-persisted anti-replay (<code>spent_nullifiers</code> &amp;
 <code>state_bond_locks</code>, zero RAM pool dependency), asset existence, non-refundable weight-scaled

@@ -102,11 +102,11 @@ bounds, or if <strong>any</strong> historical published root (<code>roots[0..n_r
 Merkle root of the corresponding leaf prefix.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.carry_forward" class="method"><a class="src rightside" href="../../src/xcr_stark_circuits/association_set_proof.rs.html#1323-1342">Source</a><h4 class="code-header">pub fn <a href="#method.carry_forward" class="fn">carry_forward</a>(
     &amp;mut self,
-    chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
+    chain: &amp;ChainDomain,
     tx: &amp;<a class="struct" href="../pool_tx/struct.PoolTx.html" title="struct xcr_stark_circuits::pool_tx::PoolTx">PoolTx</a>,
     poi: &amp;<a class="struct" href="struct.PoolInnocence.html" title="struct xcr_stark_circuits::association_set_proof::PoolInnocence">PoolInnocence</a>,
     expected_anchor: &amp;Digest,
-    settled_tx_id: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
+    settled_tx_id: &amp;Hash32,
     output_era: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
     pool: &amp;[Digest],
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.usize.html">usize</a>, <a class="enum" href="enum.CarryError.html" title="enum xcr_stark_circuits::association_set_proof::CarryError">CarryError</a>&gt;</h4></section></summary><div class="docblock"><p><strong>Carry-forward</strong> (<code>docs/ZK_COMPLIANCE.md</code> §4 item 6): adds the outputs of a <strong>finalized
@@ -118,11 +118,11 @@ settled chain state) so an attacker cannot launder tainted pool outputs using an
 never-settled <code>PoolTx</code> that mimics a dirty transaction’s output commitment.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.carry_forward_in_era" class="method"><a class="src rightside" href="../../src/xcr_stark_circuits/association_set_proof.rs.html#1358-1390">Source</a><h4 class="code-header">pub fn <a href="#method.carry_forward_in_era" class="fn">carry_forward_in_era</a>(
     &amp;mut self,
-    chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
+    chain: &amp;ChainDomain,
     tx: &amp;<a class="struct" href="../pool_tx/struct.PoolTx.html" title="struct xcr_stark_circuits::pool_tx::PoolTx">PoolTx</a>,
     poi: &amp;<a class="struct" href="struct.PoolInnocence.html" title="struct xcr_stark_circuits::association_set_proof::PoolInnocence">PoolInnocence</a>,
     expected_anchor: &amp;Digest,
-    settled_tx_id: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
+    settled_tx_id: &amp;Hash32,
     output_era: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
     era_pool: &amp;[Digest],
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.usize.html">usize</a>, <a class="enum" href="enum.CarryError.html" title="enum xcr_stark_circuits::association_set_proof::CarryError">CarryError</a>&gt;</h4></section></summary><div class="docblock"><p>Explicit-era <a href="struct.CleanSet.html#method.carry_forward" title="method xcr_stark_circuits::association_set_proof::CleanSet::carry_forward"><code>CleanSet::carry_forward</code></a>: records the outputs of a verified, settled <code>tx</code>
@@ -141,21 +141,21 @@ equivocation while remaining idempotent on exact re-delivery of the same <code>s
 </ul>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.carry_forward_indexed" class="method"><a class="src rightside" href="../../src/xcr_stark_circuits/association_set_proof.rs.html#1395-1406">Source</a><h4 class="code-header">pub fn <a href="#method.carry_forward_indexed" class="fn">carry_forward_indexed</a>(
     &amp;mut self,
-    chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
+    chain: &amp;ChainDomain,
     tx: &amp;<a class="struct" href="../pool_tx/struct.PoolTx.html" title="struct xcr_stark_circuits::pool_tx::PoolTx">PoolTx</a>,
     poi: &amp;<a class="struct" href="struct.PoolInnocence.html" title="struct xcr_stark_circuits::association_set_proof::PoolInnocence">PoolInnocence</a>,
     expected_anchor: &amp;Digest,
-    settled_tx_id: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
+    settled_tx_id: &amp;Hash32,
     era_index: &amp;<a class="struct" href="struct.EraPoolIndex.html" title="struct xcr_stark_circuits::association_set_proof::EraPoolIndex">EraPoolIndex</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.usize.html">usize</a>, <a class="enum" href="enum.CarryError.html" title="enum xcr_stark_circuits::association_set_proof::CarryError">CarryError</a>&gt;</h4></section></summary><div class="docblock"><p>Indexed carry-forward using <a href="struct.EraPoolIndex.html" title="struct xcr_stark_circuits::association_set_proof::EraPoolIndex"><code>EraPoolIndex</code></a>, eliminating the <code>O(2^32)</code> linear slice scan
 over <code>era_pool</code> while enforcing every security invariant of <a href="struct.CleanSet.html#method.carry_forward_in_era" title="method xcr_stark_circuits::association_set_proof::CleanSet::carry_forward_in_era"><code>CleanSet::carry_forward_in_era</code></a>.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.carry_forward_indexed_delta" class="method"><a class="src rightside" href="../../src/xcr_stark_circuits/association_set_proof.rs.html#1412-1434">Source</a><h4 class="code-header">pub fn <a href="#method.carry_forward_indexed_delta" class="fn">carry_forward_indexed_delta</a>(
     &amp;mut self,
-    chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
+    chain: &amp;ChainDomain,
     tx: &amp;<a class="struct" href="../pool_tx/struct.PoolTx.html" title="struct xcr_stark_circuits::pool_tx::PoolTx">PoolTx</a>,
     poi: &amp;<a class="struct" href="struct.PoolInnocence.html" title="struct xcr_stark_circuits::association_set_proof::PoolInnocence">PoolInnocence</a>,
     expected_anchor: &amp;Digest,
-    settled_tx_id: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
+    settled_tx_id: &amp;Hash32,
     era_index: &amp;<a class="struct" href="struct.EraPoolIndex.html" title="struct xcr_stark_circuits::association_set_proof::EraPoolIndex">EraPoolIndex</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="struct.CleanSetDelta.html" title="struct xcr_stark_circuits::association_set_proof::CleanSetDelta">CleanSetDelta</a>&gt;, <a class="enum" href="enum.CarryError.html" title="enum xcr_stark_circuits::association_set_proof::CarryError">CarryError</a>&gt;</h4></section></summary><div class="docblock"><p>Indexed carry-forward using <a href="struct.EraPoolIndex.html" title="struct xcr_stark_circuits::association_set_proof::EraPoolIndex"><code>EraPoolIndex</code></a> that also returns a compact <code>XCSD1</code>
 <a href="struct.CleanSetDelta.html" title="struct xcr_stark_circuits::association_set_proof::CleanSetDelta"><code>CleanSetDelta</code></a> covering both the newly added clean-set leaves and the transaction’s

@@ -1,16 +1,16 @@
 {
-    "generated_at":  "2026-12-21T19:41:47Z",
+    "generated_at":  "2026-12-22T10:42:18Z",
     "rustc_version":  "rustc 1.100.0 (0ef1bc386 2026-11-09)",
     "total_repos":  10,
     "total_crates":  50,
-    "total_files":  24299,
-    "total_bytes":  322670016,
+    "total_files":  24539,
+    "total_bytes":  326421288,
     "repos":  [
                   {
                       "name":  "xcr-protocol",
                       "crate_count":  14,
-                      "file_count":  9328,
-                      "size_bytes":  117696769,
+                      "file_count":  9401,
+                      "size_bytes":  118690546,
                       "crates":  [
                                      {
                                          "name":  "xcr-primitives",
@@ -115,8 +115,8 @@
                   {
                       "name":  "xcr-core",
                       "crate_count":  18,
-                      "file_count":  10703,
-                      "size_bytes":  129258659,
+                      "file_count":  10869,
+                      "size_bytes":  132006017,
                       "crates":  [
                                      {
                                          "name":  "xcr-net-socket",
@@ -235,22 +235,22 @@
                                          "version":  "0.5.7",
                                          "ident":  "xcr_sim",
                                          "path":  "crates/xcr-core/xcr_sim/index.html",
-                                         "summary":  "Deterministic long-horizon simulations of the Credits (XCR) economic and permanent rules over 1,000 years and more (docs/TESTING.md Ã‚Â§5)."
+                                         "summary":  "Deterministic long-horizon simulations of the Credits (XCR) economic and permanent rules over 1,000 years and more (docs/TESTING.md §5)."
                                      },
                                      {
                                          "name":  "xcr-testnet",
                                          "version":  "0.5.7",
                                          "ident":  "xcr_testnet",
                                          "path":  "crates/xcr-core/xcr_testnet/index.html",
-                                         "summary":  "Network tests for Credits (XCR): a private network of real node processes on one machine, with a relay that adds latency, loss and partitions (docs/TESTING.md Ã‚Â§3 and Ã‚Â§4)."
+                                         "summary":  "Network tests for Credits (XCR): a private network of real node processes on one machine, with a relay that adds latency, loss and partitions (docs/TESTING.md §3 and §4)."
                                      }
                                  ]
                   },
                   {
                       "name":  "xcr-console",
                       "crate_count":  6,
-                      "file_count":  896,
-                      "size_bytes":  13042329,
+                      "file_count":  897,
+                      "size_bytes":  13028366,
                       "crates":  [
                                      {
                                          "name":  "xcr-console-sys",
@@ -264,7 +264,7 @@
                                          "version":  "0.5.7",
                                          "ident":  "xcr_console_render",
                                          "path":  "crates/xcr-console/xcr_console_render/index.html",
-                                         "summary":  "60-FPS double-buffered differential terminal renderer, website theme palette, and Ã¢Ë†â‚¬ rain backdrop for Credits Console."
+                                         "summary":  "60-FPS double-buffered differential terminal renderer, website theme palette, and ∀ rain backdrop for Credits Console."
                                      },
                                      {
                                          "name":  "xcr-console-node",
@@ -367,7 +367,7 @@
                       "name":  "xcr-gateway",
                       "crate_count":  5,
                       "file_count":  817,
-                      "size_bytes":  10883170,
+                      "size_bytes":  10907594,
                       "crates":  [
                                      {
                                          "name":  "xcr-http-kit",
@@ -410,7 +410,7 @@
                       "name":  "xcr-web-wallet",
                       "crate_count":  1,
                       "file_count":  387,
-                      "size_bytes":  5735583,
+                      "size_bytes":  5735259,
                       "crates":  [
                                      {
                                          "name":  "xcr-web-wallet",

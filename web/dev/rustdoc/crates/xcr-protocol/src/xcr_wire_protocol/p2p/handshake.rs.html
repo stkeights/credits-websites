@@ -36,68 +36,195 @@
 <a href=#36 id=36 data-nosnippet>36</a>
 <a href=#37 id=37 data-nosnippet>37</a></span><span class="kw">use super</span>::<span class="kw-2">*</span>;
 <a href=#38 id=38 data-nosnippet>38</a><span class="kw">use </span>alloc::vec::Vec;
-<a href=#39 id=39 data-nosnippet>39</a>
-<a href=#40 id=40 data-nosnippet>40</a><span class="doccomment">/// Unencrypted outer control packets carried on `ChannelTag::P2pHandshake`.
-<a href=#41 id=41 data-nosnippet>41</a>///
-<a href=#42 id=42 data-nosnippet>42</a>/// The four handshake flights (`xcr_crypto::hybrid_handshake`, handshake version 3; `HandshakeInit::WIRE_LEN =
-<a href=#43 id=43 data-nosnippet>43</a>/// 1,251`, `HandshakeResp::WIRE_LEN = 1,122`, `HandshakeAuth::WIRE_LEN = 5,438`) each have a tag
-<a href=#44 id=44 data-nosnippet>44</a>/// of their own. Tags `1` and `2` were the two flights of handshake version 1, and tag `4` was
-<a href=#45 id=45 data-nosnippet>45</a>/// flight 1 without a return-routability cookie; they are retired and never parsed, so a peer
-<a href=#46 id=46 data-nosnippet>46</a>/// that still sends them gets no answer.
-<a href=#47 id=47 data-nosnippet>47</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
-<a href=#48 id=48 data-nosnippet>48</a></span><span class="kw">pub enum </span>P2pHandshakePacket {
-<a href=#49 id=49 data-nosnippet>49</a>    <span class="doccomment">/// Flight 1: the initiator's network and fresh keys, behind the 8-byte return-routability
-<a href=#50 id=50 data-nosnippet>50</a>    /// cookie the responder's transport handed this source address (`XQR1`). The responder
-<a href=#51 id=51 data-nosnippet>51</a>    /// checks the cookie before it spends any key-exchange work on the flight.
-<a href=#52 id=52 data-nosnippet>52</a>    </span>Init {
-<a href=#53 id=53 data-nosnippet>53</a>        cookie: [u8; <span class="number">8</span>],
-<a href=#54 id=54 data-nosnippet>54</a>        init: HandshakeInit,
-<a href=#55 id=55 data-nosnippet>55</a>    },
-<a href=#56 id=56 data-nosnippet>56</a>    <span class="doccomment">/// Flight 2: the responder's fresh key and ML-KEM ciphertext.
-<a href=#57 id=57 data-nosnippet>57</a>    </span>Resp(HandshakeResp),
-<a href=#58 id=58 data-nosnippet>58</a>    <span class="doccomment">/// Flight 3: the initiator's hybrid identity proof.
-<a href=#59 id=59 data-nosnippet>59</a>    </span>InitiatorAuth(HandshakeAuth),
-<a href=#60 id=60 data-nosnippet>60</a>    <span class="doccomment">/// Flight 4: the responder's hybrid identity proof.
-<a href=#61 id=61 data-nosnippet>61</a>    </span>ResponderAuth(HandshakeAuth),
-<a href=#62 id=62 data-nosnippet>62</a>    <span class="doccomment">/// Simultaneous outbound NAT pinhole opener sent prior to `Init`.
-<a href=#63 id=63 data-nosnippet>63</a>    </span>HolePunchProbe { sender: Address },
-<a href=#64 id=64 data-nosnippet>64</a>}
-<a href=#65 id=65 data-nosnippet>65</a>
-<a href=#66 id=66 data-nosnippet>66</a><span class="kw">impl </span>P2pHandshakePacket {
-<a href=#67 id=67 data-nosnippet>67</a>    <span class="doccomment">/// Tags of retired flights, which are never parsed or sent again: version 1's two flights
-<a href=#68 id=68 data-nosnippet>68</a>    /// and flight 1 without a cookie.
-<a href=#69 id=69 data-nosnippet>69</a>    </span><span class="kw">pub const </span>RETIRED_TAGS: [u8; <span class="number">3</span>] = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">4</span>];
-<a href=#70 id=70 data-nosnippet>70</a>
-<a href=#71 id=71 data-nosnippet>71</a>    <span class="kw">pub fn </span>encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
-<a href=#72 id=72 data-nosnippet>72</a>        <span class="kw">let </span>(tag, raw) = <span class="kw">match </span><span class="self">self </span>{
-<a href=#73 id=73 data-nosnippet>73</a>            <span class="self">Self</span>::HolePunchProbe { sender } =&gt; (<span class="number">3</span>, sender.as_bytes().to_vec()),
-<a href=#74 id=74 data-nosnippet>74</a>            <span class="self">Self</span>::Init { cookie, init } =&gt; (<span class="number">8</span>, [<span class="kw-2">&amp;</span>cookie[..], <span class="kw-2">&amp;</span>init.to_bytes()].concat()),
-<a href=#75 id=75 data-nosnippet>75</a>            <span class="self">Self</span>::Resp(resp) =&gt; (<span class="number">5</span>, resp.to_bytes()),
-<a href=#76 id=76 data-nosnippet>76</a>            <span class="self">Self</span>::InitiatorAuth(auth) =&gt; (<span class="number">6</span>, auth.to_bytes()),
-<a href=#77 id=77 data-nosnippet>77</a>            <span class="self">Self</span>::ResponderAuth(auth) =&gt; (<span class="number">7</span>, auth.to_bytes()),
-<a href=#78 id=78 data-nosnippet>78</a>        };
-<a href=#79 id=79 data-nosnippet>79</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">1 </span>+ raw.len());
-<a href=#80 id=80 data-nosnippet>80</a>        out.push(tag);
-<a href=#81 id=81 data-nosnippet>81</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>raw);
-<a href=#82 id=82 data-nosnippet>82</a>        out
-<a href=#83 id=83 data-nosnippet>83</a>    }
-<a href=#84 id=84 data-nosnippet>84</a>
-<a href=#85 id=85 data-nosnippet>85</a>    <span class="kw">pub fn </span>decode(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#86 id=86 data-nosnippet>86</a>        <span class="kw">let </span><span class="kw-2">&amp;</span>tag = bytes.first()<span class="question-mark">?</span>;
-<a href=#87 id=87 data-nosnippet>87</a>        <span class="kw">let </span>body = <span class="kw-2">&amp;</span>bytes[<span class="number">1</span>..];
-<a href=#88 id=88 data-nosnippet>88</a>        <span class="kw">match </span>tag {
-<a href=#89 id=89 data-nosnippet>89</a>            <span class="number">3 </span><span class="kw">if </span>body.len() == <span class="number">32 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::HolePunchProbe {
-<a href=#90 id=90 data-nosnippet>90</a>                sender: Address::from_bytes(body.try_into().ok()<span class="question-mark">?</span>),
-<a href=#91 id=91 data-nosnippet>91</a>            }),
-<a href=#92 id=92 data-nosnippet>92</a>            <span class="number">8 </span><span class="kw">if </span>body.len() &gt; <span class="number">8 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::Init {
-<a href=#93 id=93 data-nosnippet>93</a>                cookie: body[..<span class="number">8</span>].try_into().ok()<span class="question-mark">?</span>,
-<a href=#94 id=94 data-nosnippet>94</a>                init: HandshakeInit::from_bytes(<span class="kw-2">&amp;</span>body[<span class="number">8</span>..])<span class="question-mark">?</span>,
-<a href=#95 id=95 data-nosnippet>95</a>            }),
-<a href=#96 id=96 data-nosnippet>96</a>            <span class="number">5 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::Resp(HandshakeResp::from_bytes(body)<span class="question-mark">?</span>)),
-<a href=#97 id=97 data-nosnippet>97</a>            <span class="number">6 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::InitiatorAuth(HandshakeAuth::from_bytes(body)<span class="question-mark">?</span>)),
-<a href=#98 id=98 data-nosnippet>98</a>            <span class="number">7 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::ResponderAuth(HandshakeAuth::from_bytes(body)<span class="question-mark">?</span>)),
-<a href=#99 id=99 data-nosnippet>99</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
-<a href=#100 id=100 data-nosnippet>100</a>        }
-<a href=#101 id=101 data-nosnippet>101</a>    }
-<a href=#102 id=102 data-nosnippet>102</a>}
+<a href=#39 id=39 data-nosnippet>39</a><span class="kw">use </span>xcr_codec::wire::WireError;
+<a href=#40 id=40 data-nosnippet>40</a>
+<a href=#41 id=41 data-nosnippet>41</a><span class="doccomment">/// Wire tags for additive Handshake V4 flights (`16..=19`, strictly disjoint from V3 tags
+<a href=#42 id=42 data-nosnippet>42</a>/// `3, 5, 6, 7, 8` and retired tags `1, 2, 4`, `[E-04]`).
+<a href=#43 id=43 data-nosnippet>43</a></span><span class="kw">pub const </span>HANDSHAKE_V4_TAG_INIT: u8 = <span class="number">16</span>;
+<a href=#44 id=44 data-nosnippet>44</a><span class="kw">pub const </span>HANDSHAKE_V4_TAG_RESP: u8 = <span class="number">17</span>;
+<a href=#45 id=45 data-nosnippet>45</a><span class="kw">pub const </span>HANDSHAKE_V4_TAG_INITIATOR_AUTH: u8 = <span class="number">18</span>;
+<a href=#46 id=46 data-nosnippet>46</a><span class="kw">pub const </span>HANDSHAKE_V4_TAG_RESPONDER_AUTH: u8 = <span class="number">19</span>;
+<a href=#47 id=47 data-nosnippet>47</a>
+<a href=#48 id=48 data-nosnippet>48</a><span class="doccomment">/// Unencrypted outer control packets carried on `ChannelTag::P2pHandshake`.
+<a href=#49 id=49 data-nosnippet>49</a>///
+<a href=#50 id=50 data-nosnippet>50</a>/// The four handshake flights (`xcr_crypto::hybrid_handshake`, handshake version 3; `HandshakeInit::WIRE_LEN =
+<a href=#51 id=51 data-nosnippet>51</a>/// 1,251`, `HandshakeResp::WIRE_LEN = 1,122`, `HandshakeAuth::WIRE_LEN = 5,438`) each have a tag
+<a href=#52 id=52 data-nosnippet>52</a>/// of their own. Tags `1` and `2` were the two flights of handshake version 1, and tag `4` was
+<a href=#53 id=53 data-nosnippet>53</a>/// flight 1 without a return-routability cookie; they are retired and never parsed, so a peer
+<a href=#54 id=54 data-nosnippet>54</a>/// that still sends them gets no answer.
+<a href=#55 id=55 data-nosnippet>55</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#56 id=56 data-nosnippet>56</a></span><span class="kw">pub enum </span>P2pHandshakePacket {
+<a href=#57 id=57 data-nosnippet>57</a>    <span class="doccomment">/// Flight 1: the initiator's network and fresh keys, behind the 8-byte return-routability
+<a href=#58 id=58 data-nosnippet>58</a>    /// cookie the responder's transport handed this source address (`XQR1`). The responder
+<a href=#59 id=59 data-nosnippet>59</a>    /// checks the cookie before it spends any key-exchange work on the flight.
+<a href=#60 id=60 data-nosnippet>60</a>    </span>Init {
+<a href=#61 id=61 data-nosnippet>61</a>        cookie: [u8; <span class="number">8</span>],
+<a href=#62 id=62 data-nosnippet>62</a>        init: HandshakeInit,
+<a href=#63 id=63 data-nosnippet>63</a>    },
+<a href=#64 id=64 data-nosnippet>64</a>    <span class="doccomment">/// Flight 2: the responder's fresh key and ML-KEM ciphertext.
+<a href=#65 id=65 data-nosnippet>65</a>    </span>Resp(HandshakeResp),
+<a href=#66 id=66 data-nosnippet>66</a>    <span class="doccomment">/// Flight 3: the initiator's hybrid identity proof.
+<a href=#67 id=67 data-nosnippet>67</a>    </span>InitiatorAuth(HandshakeAuth),
+<a href=#68 id=68 data-nosnippet>68</a>    <span class="doccomment">/// Flight 4: the responder's hybrid identity proof.
+<a href=#69 id=69 data-nosnippet>69</a>    </span>ResponderAuth(HandshakeAuth),
+<a href=#70 id=70 data-nosnippet>70</a>    <span class="doccomment">/// Simultaneous outbound NAT pinhole opener sent prior to `Init`.
+<a href=#71 id=71 data-nosnippet>71</a>    </span>HolePunchProbe { sender: Address },
+<a href=#72 id=72 data-nosnippet>72</a>}
+<a href=#73 id=73 data-nosnippet>73</a>
+<a href=#74 id=74 data-nosnippet>74</a><span class="kw">impl </span>P2pHandshakePacket {
+<a href=#75 id=75 data-nosnippet>75</a>    <span class="doccomment">/// Tags of retired flights, which are never parsed or sent again: version 1's two flights
+<a href=#76 id=76 data-nosnippet>76</a>    /// and flight 1 without a cookie.
+<a href=#77 id=77 data-nosnippet>77</a>    </span><span class="kw">pub const </span>RETIRED_TAGS: [u8; <span class="number">3</span>] = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">4</span>];
+<a href=#78 id=78 data-nosnippet>78</a>
+<a href=#79 id=79 data-nosnippet>79</a>    <span class="kw">pub fn </span>encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
+<a href=#80 id=80 data-nosnippet>80</a>        <span class="kw">let </span>(tag, raw) = <span class="kw">match </span><span class="self">self </span>{
+<a href=#81 id=81 data-nosnippet>81</a>            <span class="self">Self</span>::HolePunchProbe { sender } =&gt; (<span class="number">3</span>, sender.as_bytes().to_vec()),
+<a href=#82 id=82 data-nosnippet>82</a>            <span class="self">Self</span>::Init { cookie, init } =&gt; (<span class="number">8</span>, [<span class="kw-2">&amp;</span>cookie[..], <span class="kw-2">&amp;</span>init.to_bytes()].concat()),
+<a href=#83 id=83 data-nosnippet>83</a>            <span class="self">Self</span>::Resp(resp) =&gt; (<span class="number">5</span>, resp.to_bytes()),
+<a href=#84 id=84 data-nosnippet>84</a>            <span class="self">Self</span>::InitiatorAuth(auth) =&gt; (<span class="number">6</span>, auth.to_bytes()),
+<a href=#85 id=85 data-nosnippet>85</a>            <span class="self">Self</span>::ResponderAuth(auth) =&gt; (<span class="number">7</span>, auth.to_bytes()),
+<a href=#86 id=86 data-nosnippet>86</a>        };
+<a href=#87 id=87 data-nosnippet>87</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">1 </span>+ raw.len());
+<a href=#88 id=88 data-nosnippet>88</a>        out.push(tag);
+<a href=#89 id=89 data-nosnippet>89</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>raw);
+<a href=#90 id=90 data-nosnippet>90</a>        out
+<a href=#91 id=91 data-nosnippet>91</a>    }
+<a href=#92 id=92 data-nosnippet>92</a>
+<a href=#93 id=93 data-nosnippet>93</a>    <span class="kw">pub fn </span>decode(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#94 id=94 data-nosnippet>94</a>        <span class="kw">let </span><span class="kw-2">&amp;</span>tag = bytes.first()<span class="question-mark">?</span>;
+<a href=#95 id=95 data-nosnippet>95</a>        <span class="kw">let </span>body = <span class="kw-2">&amp;</span>bytes[<span class="number">1</span>..];
+<a href=#96 id=96 data-nosnippet>96</a>        <span class="kw">match </span>tag {
+<a href=#97 id=97 data-nosnippet>97</a>            <span class="number">3 </span><span class="kw">if </span>body.len() == <span class="number">32 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::HolePunchProbe {
+<a href=#98 id=98 data-nosnippet>98</a>                sender: Address::from_bytes(body.try_into().ok()<span class="question-mark">?</span>),
+<a href=#99 id=99 data-nosnippet>99</a>            }),
+<a href=#100 id=100 data-nosnippet>100</a>            <span class="number">8 </span><span class="kw">if </span>body.len() &gt; <span class="number">8 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::Init {
+<a href=#101 id=101 data-nosnippet>101</a>                cookie: body[..<span class="number">8</span>].try_into().ok()<span class="question-mark">?</span>,
+<a href=#102 id=102 data-nosnippet>102</a>                init: HandshakeInit::from_bytes(<span class="kw-2">&amp;</span>body[<span class="number">8</span>..])<span class="question-mark">?</span>,
+<a href=#103 id=103 data-nosnippet>103</a>            }),
+<a href=#104 id=104 data-nosnippet>104</a>            <span class="number">5 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::Resp(HandshakeResp::from_bytes(body)<span class="question-mark">?</span>)),
+<a href=#105 id=105 data-nosnippet>105</a>            <span class="number">6 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::InitiatorAuth(HandshakeAuth::from_bytes(body)<span class="question-mark">?</span>)),
+<a href=#106 id=106 data-nosnippet>106</a>            <span class="number">7 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::ResponderAuth(HandshakeAuth::from_bytes(body)<span class="question-mark">?</span>)),
+<a href=#107 id=107 data-nosnippet>107</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#108 id=108 data-nosnippet>108</a>        }
+<a href=#109 id=109 data-nosnippet>109</a>    }
+<a href=#110 id=110 data-nosnippet>110</a>}
+<a href=#111 id=111 data-nosnippet>111</a>
+<a href=#112 id=112 data-nosnippet>112</a><span class="doccomment">/// Unencrypted outer Handshake V4 packets (`SLH-DSA-256s` `0x07` + versioned KEMs `ML-KEM-768` /
+<a href=#113 id=113 data-nosnippet>113</a>/// `ML-KEM-1024`, `[E-04]`), carried on `ChannelTag::P2pHandshake` alongside V3 during negotiation.
+<a href=#114 id=114 data-nosnippet>114</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#115 id=115 data-nosnippet>115</a></span><span class="kw">pub enum </span>HandshakePacketV4 {
+<a href=#116 id=116 data-nosnippet>116</a>    Init {
+<a href=#117 id=117 data-nosnippet>117</a>        cookie: [u8; <span class="number">8</span>],
+<a href=#118 id=118 data-nosnippet>118</a>        init: HandshakeInitV4,
+<a href=#119 id=119 data-nosnippet>119</a>    },
+<a href=#120 id=120 data-nosnippet>120</a>    Resp(HandshakeRespV4),
+<a href=#121 id=121 data-nosnippet>121</a>    InitiatorAuth(HandshakeAuthV4),
+<a href=#122 id=122 data-nosnippet>122</a>    ResponderAuth(HandshakeAuthV4),
+<a href=#123 id=123 data-nosnippet>123</a>}
+<a href=#124 id=124 data-nosnippet>124</a>
+<a href=#125 id=125 data-nosnippet>125</a><span class="kw">impl </span>HandshakePacketV4 {
+<a href=#126 id=126 data-nosnippet>126</a>    <span class="doccomment">/// Fallible encoder validating every `u16`-length-prefixed V4 payload (`ciphertext.len() &lt;= u16::MAX`
+<a href=#127 id=127 data-nosnippet>127</a>    /// and KEM envelope payload `&lt;= u16::MAX`) before serializing to canonical wire bytes.
+<a href=#128 id=128 data-nosnippet>128</a>    </span><span class="kw">pub fn </span>try_encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;, WireError&gt; {
+<a href=#129 id=129 data-nosnippet>129</a>        <span class="kw">let </span>max_u16 = usize::from(u16::MAX);
+<a href=#130 id=130 data-nosnippet>130</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#131 id=131 data-nosnippet>131</a>            <span class="self">Self</span>::Init { init, .. } =&gt; {
+<a href=#132 id=132 data-nosnippet>132</a>                <span class="kw">if </span>init.kem_encapsulation_key.payload.len() &gt; max_u16 {
+<a href=#133 id=133 data-nosnippet>133</a>                    <span class="kw">return </span><span class="prelude-val">Err</span>(WireError::LengthOverflow {
+<a href=#134 id=134 data-nosnippet>134</a>                        len: init.kem_encapsulation_key.payload.len(),
+<a href=#135 id=135 data-nosnippet>135</a>                        max: max_u16,
+<a href=#136 id=136 data-nosnippet>136</a>                    });
+<a href=#137 id=137 data-nosnippet>137</a>                }
+<a href=#138 id=138 data-nosnippet>138</a>            }
+<a href=#139 id=139 data-nosnippet>139</a>            <span class="self">Self</span>::Resp(resp) =&gt; {
+<a href=#140 id=140 data-nosnippet>140</a>                <span class="kw">if </span>resp.kem_ciphertext.payload.len() &gt; max_u16 {
+<a href=#141 id=141 data-nosnippet>141</a>                    <span class="kw">return </span><span class="prelude-val">Err</span>(WireError::LengthOverflow {
+<a href=#142 id=142 data-nosnippet>142</a>                        len: resp.kem_ciphertext.payload.len(),
+<a href=#143 id=143 data-nosnippet>143</a>                        max: max_u16,
+<a href=#144 id=144 data-nosnippet>144</a>                    });
+<a href=#145 id=145 data-nosnippet>145</a>                }
+<a href=#146 id=146 data-nosnippet>146</a>            }
+<a href=#147 id=147 data-nosnippet>147</a>            <span class="self">Self</span>::InitiatorAuth(auth) | <span class="self">Self</span>::ResponderAuth(auth) =&gt; {
+<a href=#148 id=148 data-nosnippet>148</a>                <span class="kw">if </span>auth.ciphertext.len() &gt; max_u16 {
+<a href=#149 id=149 data-nosnippet>149</a>                    <span class="kw">return </span><span class="prelude-val">Err</span>(WireError::LengthOverflow {
+<a href=#150 id=150 data-nosnippet>150</a>                        len: auth.ciphertext.len(),
+<a href=#151 id=151 data-nosnippet>151</a>                        max: max_u16,
+<a href=#152 id=152 data-nosnippet>152</a>                    });
+<a href=#153 id=153 data-nosnippet>153</a>                }
+<a href=#154 id=154 data-nosnippet>154</a>            }
+<a href=#155 id=155 data-nosnippet>155</a>        }
+<a href=#156 id=156 data-nosnippet>156</a>        <span class="prelude-val">Ok</span>(<span class="self">self</span>.encode())
+<a href=#157 id=157 data-nosnippet>157</a>    }
+<a href=#158 id=158 data-nosnippet>158</a>
+<a href=#159 id=159 data-nosnippet>159</a>    <span class="attr">#[must_use]
+<a href=#160 id=160 data-nosnippet>160</a>    </span><span class="kw">pub fn </span>encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
+<a href=#161 id=161 data-nosnippet>161</a>        <span class="kw">let </span>(tag, raw) = <span class="kw">match </span><span class="self">self </span>{
+<a href=#162 id=162 data-nosnippet>162</a>            <span class="self">Self</span>::Init { cookie, init } =&gt; (
+<a href=#163 id=163 data-nosnippet>163</a>                HANDSHAKE_V4_TAG_INIT,
+<a href=#164 id=164 data-nosnippet>164</a>                [<span class="kw-2">&amp;</span>cookie[..], <span class="kw-2">&amp;</span>init.to_bytes()].concat(),
+<a href=#165 id=165 data-nosnippet>165</a>            ),
+<a href=#166 id=166 data-nosnippet>166</a>            <span class="self">Self</span>::Resp(resp) =&gt; (HANDSHAKE_V4_TAG_RESP, resp.to_bytes()),
+<a href=#167 id=167 data-nosnippet>167</a>            <span class="self">Self</span>::InitiatorAuth(auth) =&gt; (HANDSHAKE_V4_TAG_INITIATOR_AUTH, auth.to_bytes()),
+<a href=#168 id=168 data-nosnippet>168</a>            <span class="self">Self</span>::ResponderAuth(auth) =&gt; (HANDSHAKE_V4_TAG_RESPONDER_AUTH, auth.to_bytes()),
+<a href=#169 id=169 data-nosnippet>169</a>        };
+<a href=#170 id=170 data-nosnippet>170</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">1 </span>+ raw.len());
+<a href=#171 id=171 data-nosnippet>171</a>        out.push(tag);
+<a href=#172 id=172 data-nosnippet>172</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>raw);
+<a href=#173 id=173 data-nosnippet>173</a>        out
+<a href=#174 id=174 data-nosnippet>174</a>    }
+<a href=#175 id=175 data-nosnippet>175</a>
+<a href=#176 id=176 data-nosnippet>176</a>    <span class="attr">#[must_use]
+<a href=#177 id=177 data-nosnippet>177</a>    </span><span class="kw">pub fn </span>decode(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#178 id=178 data-nosnippet>178</a>        <span class="kw">let </span><span class="kw-2">&amp;</span>tag = bytes.first()<span class="question-mark">?</span>;
+<a href=#179 id=179 data-nosnippet>179</a>        <span class="kw">let </span>body = <span class="kw-2">&amp;</span>bytes[<span class="number">1</span>..];
+<a href=#180 id=180 data-nosnippet>180</a>        <span class="kw">match </span>tag {
+<a href=#181 id=181 data-nosnippet>181</a>            HANDSHAKE_V4_TAG_INIT <span class="kw">if </span>body.len() &gt; <span class="number">8 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::Init {
+<a href=#182 id=182 data-nosnippet>182</a>                cookie: body[..<span class="number">8</span>].try_into().ok()<span class="question-mark">?</span>,
+<a href=#183 id=183 data-nosnippet>183</a>                init: HandshakeInitV4::from_bytes(<span class="kw-2">&amp;</span>body[<span class="number">8</span>..])<span class="question-mark">?</span>,
+<a href=#184 id=184 data-nosnippet>184</a>            }),
+<a href=#185 id=185 data-nosnippet>185</a>            HANDSHAKE_V4_TAG_RESP =&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::Resp(HandshakeRespV4::from_bytes(body)<span class="question-mark">?</span>)),
+<a href=#186 id=186 data-nosnippet>186</a>            HANDSHAKE_V4_TAG_INITIATOR_AUTH =&gt; {
+<a href=#187 id=187 data-nosnippet>187</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::InitiatorAuth(HandshakeAuthV4::from_bytes(body)<span class="question-mark">?</span>))
+<a href=#188 id=188 data-nosnippet>188</a>            }
+<a href=#189 id=189 data-nosnippet>189</a>            HANDSHAKE_V4_TAG_RESPONDER_AUTH =&gt; {
+<a href=#190 id=190 data-nosnippet>190</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::ResponderAuth(HandshakeAuthV4::from_bytes(body)<span class="question-mark">?</span>))
+<a href=#191 id=191 data-nosnippet>191</a>            }
+<a href=#192 id=192 data-nosnippet>192</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#193 id=193 data-nosnippet>193</a>        }
+<a href=#194 id=194 data-nosnippet>194</a>    }
+<a href=#195 id=195 data-nosnippet>195</a>}
+<a href=#196 id=196 data-nosnippet>196</a>
+<a href=#197 id=197 data-nosnippet>197</a><span class="doccomment">/// Unified handshake packet supporting backwards-compatible V3 and post-lattice agile V4
+<a href=#198 id=198 data-nosnippet>198</a>/// (`SLH-DSA-256s` + versioned KEMs) on the same `ChannelTag::P2pHandshake` wire channel (`[E-04]`).
+<a href=#199 id=199 data-nosnippet>199</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#200 id=200 data-nosnippet>200</a></span><span class="kw">pub enum </span>NegotiatedHandshakePacket {
+<a href=#201 id=201 data-nosnippet>201</a>    V3(P2pHandshakePacket),
+<a href=#202 id=202 data-nosnippet>202</a>    V4(HandshakePacketV4),
+<a href=#203 id=203 data-nosnippet>203</a>}
+<a href=#204 id=204 data-nosnippet>204</a>
+<a href=#205 id=205 data-nosnippet>205</a><span class="kw">impl </span>NegotiatedHandshakePacket {
+<a href=#206 id=206 data-nosnippet>206</a>    <span class="doccomment">/// Fallible encoder validating V4 length bounds via [`HandshakePacketV4::try_encode`].
+<a href=#207 id=207 data-nosnippet>207</a>    </span><span class="kw">pub fn </span>try_encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;, WireError&gt; {
+<a href=#208 id=208 data-nosnippet>208</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#209 id=209 data-nosnippet>209</a>            <span class="self">Self</span>::V3(pkt) =&gt; <span class="prelude-val">Ok</span>(pkt.encode()),
+<a href=#210 id=210 data-nosnippet>210</a>            <span class="self">Self</span>::V4(pkt) =&gt; pkt.try_encode(),
+<a href=#211 id=211 data-nosnippet>211</a>        }
+<a href=#212 id=212 data-nosnippet>212</a>    }
+<a href=#213 id=213 data-nosnippet>213</a>
+<a href=#214 id=214 data-nosnippet>214</a>    <span class="attr">#[must_use]
+<a href=#215 id=215 data-nosnippet>215</a>    </span><span class="kw">pub fn </span>encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
+<a href=#216 id=216 data-nosnippet>216</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#217 id=217 data-nosnippet>217</a>            <span class="self">Self</span>::V3(pkt) =&gt; pkt.encode(),
+<a href=#218 id=218 data-nosnippet>218</a>            <span class="self">Self</span>::V4(pkt) =&gt; pkt.encode(),
+<a href=#219 id=219 data-nosnippet>219</a>        }
+<a href=#220 id=220 data-nosnippet>220</a>    }
+<a href=#221 id=221 data-nosnippet>221</a>
+<a href=#222 id=222 data-nosnippet>222</a>    <span class="attr">#[must_use]
+<a href=#223 id=223 data-nosnippet>223</a>    </span><span class="kw">pub fn </span>decode(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#224 id=224 data-nosnippet>224</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(v3) = P2pHandshakePacket::decode(bytes) {
+<a href=#225 id=225 data-nosnippet>225</a>            <span class="kw">return </span><span class="prelude-val">Some</span>(<span class="self">Self</span>::V3(v3));
+<a href=#226 id=226 data-nosnippet>226</a>        }
+<a href=#227 id=227 data-nosnippet>227</a>        HandshakePacketV4::decode(bytes).map(<span class="self">Self</span>::V4)
+<a href=#228 id=228 data-nosnippet>228</a>    }
+<a href=#229 id=229 data-nosnippet>229</a>}
 </code></pre></div></section></main></body></html>

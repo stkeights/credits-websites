@@ -90,25 +90,27 @@
 <a href=#90 id=90 data-nosnippet>90</a>};
 <a href=#91 id=91 data-nosnippet>91</a><span class="kw">pub use </span>p2p::{
 <a href=#92 id=92 data-nosnippet>92</a>    CONVERGENCE_WITNESSES_FILE, CONVERGENCE_WITNESSES_MAGIC,
-<a href=#93 id=93 data-nosnippet>93</a>    DEFAULT_CONVERGENCE_WITNESS_WINDOW_EPOCHS, MAX_CONVERGENCE_WITNESSES_FILE_BYTES,
-<a href=#94 id=94 data-nosnippet>94</a>    MAX_PRESERVED_RELEASE_ANCHORS, MAX_RELEASE_AUTHORITY_ANCHORS_FILE_BYTES,
-<a href=#95 id=95 data-nosnippet>95</a>    MAX_SNAPSHOT_PAGE_PROOF_DEPTH, RELEASE_AUTHORITY_ANCHORS_FILE, RELEASE_AUTHORITY_ANCHORS_MAGIC,
-<a href=#96 id=96 data-nosnippet>96</a>    SyncEpochWorkWitness, decode_convergence_witnesses, decode_release_authority_anchors,
-<a href=#97 id=97 data-nosnippet>97</a>    encode_convergence_witnesses, encode_release_authority_anchors,
-<a href=#98 id=98 data-nosnippet>98</a>    sync_item_has_release_authority_ext, sync_item_seal_header,
-<a href=#99 id=99 data-nosnippet>99</a>};
-<a href=#100 id=100 data-nosnippet>100</a><span class="kw">pub use </span>rpc::{
-<a href=#101 id=101 data-nosnippet>101</a>    MAX_POOL_NOTE_OMR_CLUE_BYTES, POOL_NOTE_OMR_ITEM_MAGIC, PoolNoteOmrItemWire,
-<a href=#102 id=102 data-nosnippet>102</a>    decode_pool_note_omr_item, encode_pool_note_omr_item,
-<a href=#103 id=103 data-nosnippet>103</a>};
-<a href=#104 id=104 data-nosnippet>104</a>
-<a href=#105 id=105 data-nosnippet>105</a><span class="doccomment">/// Largest single UDP datagram payload carried without fragmentation (IPv6-safe MTU awareness).
-<a href=#106 id=106 data-nosnippet>106</a></span><span class="kw">pub const </span>MAX_SINGLE_UDP_DATAGRAM_BYTES: usize = <span class="number">1_200</span>;
-<a href=#107 id=107 data-nosnippet>107</a>
-<a href=#108 id=108 data-nosnippet>108</a><span class="doccomment">/// Largest packet that may be sent at all (fragmented when above one datagram). Sized at 4 MiB so
-<a href=#109 id=109 data-nosnippet>109</a>/// full 64-validator `SLH-DSA-SHAKE-256s` (`29,857 B`) `SealCertificate`s (`2.36 MiB`),
-<a href=#110 id=110 data-nosnippet>110</a>/// `DagVertex`es, `RelayReceiptBundle`s, and `768 KiB` release manifests all fit inside one
-<a href=#111 id=111 data-nosnippet>111</a>/// unified transport limit (`[E-04]`). Message limits here are checked against it, so it is part
-<a href=#112 id=112 data-nosnippet>112</a>/// of the wire format; both `WireFrame::decode` and the transport in `xcr-p2p` enforce it.
-<a href=#113 id=113 data-nosnippet>113</a></span><span class="kw">pub const </span>MAX_FRAGMENTED_PACKET_BYTES: usize = <span class="number">4 </span>* <span class="number">1024 </span>* <span class="number">1024</span>;
+<a href=#93 id=93 data-nosnippet>93</a>    DEFAULT_CONVERGENCE_WITNESS_WINDOW_EPOCHS, HANDSHAKE_V4_TAG_INIT,
+<a href=#94 id=94 data-nosnippet>94</a>    HANDSHAKE_V4_TAG_INITIATOR_AUTH, HANDSHAKE_V4_TAG_RESP, HANDSHAKE_V4_TAG_RESPONDER_AUTH,
+<a href=#95 id=95 data-nosnippet>95</a>    HandshakePacketV4, MAX_CONVERGENCE_WITNESSES_FILE_BYTES, MAX_PRESERVED_RELEASE_ANCHORS,
+<a href=#96 id=96 data-nosnippet>96</a>    MAX_RELEASE_AUTHORITY_ANCHORS_FILE_BYTES, MAX_SNAPSHOT_PAGE_PROOF_DEPTH,
+<a href=#97 id=97 data-nosnippet>97</a>    NegotiatedHandshakePacket, P2pHandshakePacket, RELEASE_AUTHORITY_ANCHORS_FILE,
+<a href=#98 id=98 data-nosnippet>98</a>    RELEASE_AUTHORITY_ANCHORS_MAGIC, SyncEpochWorkWitness, decode_convergence_witnesses,
+<a href=#99 id=99 data-nosnippet>99</a>    decode_release_authority_anchors, encode_convergence_witnesses,
+<a href=#100 id=100 data-nosnippet>100</a>    encode_release_authority_anchors, sync_item_has_release_authority_ext, sync_item_seal_header,
+<a href=#101 id=101 data-nosnippet>101</a>};
+<a href=#102 id=102 data-nosnippet>102</a><span class="kw">pub use </span>rpc::{
+<a href=#103 id=103 data-nosnippet>103</a>    MAX_POOL_NOTE_OMR_CLUE_BYTES, POOL_NOTE_OMR_ITEM_MAGIC, PoolNoteOmrItemWire,
+<a href=#104 id=104 data-nosnippet>104</a>    decode_pool_note_omr_item, encode_pool_note_omr_item,
+<a href=#105 id=105 data-nosnippet>105</a>};
+<a href=#106 id=106 data-nosnippet>106</a>
+<a href=#107 id=107 data-nosnippet>107</a><span class="doccomment">/// Largest single UDP datagram payload carried without fragmentation (IPv6-safe MTU awareness).
+<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">pub const </span>MAX_SINGLE_UDP_DATAGRAM_BYTES: usize = <span class="number">1_200</span>;
+<a href=#109 id=109 data-nosnippet>109</a>
+<a href=#110 id=110 data-nosnippet>110</a><span class="doccomment">/// Largest packet that may be sent at all (fragmented when above one datagram). Sized at 4 MiB so
+<a href=#111 id=111 data-nosnippet>111</a>/// full 64-validator `SLH-DSA-SHAKE-256s` (`29,857 B`) `SealCertificate`s (`2.36 MiB`),
+<a href=#112 id=112 data-nosnippet>112</a>/// `DagVertex`es, `RelayReceiptBundle`s, and `768 KiB` release manifests all fit inside one
+<a href=#113 id=113 data-nosnippet>113</a>/// unified transport limit (`[E-04]`). Message limits here are checked against it, so it is part
+<a href=#114 id=114 data-nosnippet>114</a>/// of the wire format; both `WireFrame::decode` and the transport in `xcr-p2p` enforce it.
+<a href=#115 id=115 data-nosnippet>115</a></span><span class="kw">pub const </span>MAX_FRAGMENTED_PACKET_BYTES: usize = <span class="number">4 </span>* <span class="number">1024 </span>* <span class="number">1024</span>;
 </code></pre></div></section></main></body></html>

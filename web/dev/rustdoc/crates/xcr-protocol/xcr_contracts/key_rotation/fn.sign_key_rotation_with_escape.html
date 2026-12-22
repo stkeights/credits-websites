@@ -2,10 +2,10 @@
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
     account: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>,
     generation: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
-    previous_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
-    escape: &amp;mut <a class="struct" href="../../xcr_crypto/fors/struct.ForsFewTimeKeypair.html" title="struct xcr_crypto::fors::ForsFewTimeKeypair">ForsFewTimeKeypair</a>,
+    previous_pubkey: &amp;PublicKey,
+    escape: &amp;mut ForsFewTimeKeypair,
     incoming_seed: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">32</a>],
     effective_epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
-) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="../../xcr_crypto/key_rotation_cert/struct.KeyRotationCert.html" title="struct xcr_crypto::key_rotation_cert::KeyRotationCert">KeyRotationCert</a>, &amp;'static <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Signs a rotation of <code>account</code> away from <code>previous_pubkey</code> under the account’s escape key,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;KeyRotationCert, &amp;'static <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.str.html">str</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Signs a rotation of <code>account</code> away from <code>previous_pubkey</code> under the account’s escape key,
 for when the outgoing key can no longer be trusted to sign.</p>
 </div></details></section></div></main></body></html>

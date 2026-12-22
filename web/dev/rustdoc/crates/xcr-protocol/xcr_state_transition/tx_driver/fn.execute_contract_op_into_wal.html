@@ -2,7 +2,7 @@
     engine: &amp;mut WalEngine,
     sink: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.reference.html">&amp;mut S</a>,
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
-    req: &amp;<a class="enum" href="../../xcr_wire_protocol/rpc/enum.NodeRpcRequest.html" title="enum xcr_wire_protocol::rpc::NodeRpcRequest">NodeRpcRequest</a>,
+    req: &amp;NodeRpcRequest,
     ctx: &amp;<a class="struct" href="../struct.Ctx.html" title="struct xcr_state_transition::Ctx">Ctx</a>,
     sync_now: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.ExecutedContractOp.html" title="struct xcr_state_transition::tx_driver::ExecutedContractOp">ExecutedContractOp</a>, <a class="enum" href="enum.ContractOpExecError.html" title="enum xcr_state_transition::tx_driver::ContractOpExecError">ContractOpExecError</a>&lt;S::Error&gt;&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Executes a contract RPC request via <a href="../fn.execute.html" title="fn xcr_state_transition::execute"><code>crate::execute</code></a> and, when it produces ledger mutations,

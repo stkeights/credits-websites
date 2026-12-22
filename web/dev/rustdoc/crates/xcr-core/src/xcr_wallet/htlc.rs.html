@@ -282,13 +282,16 @@
 <a href=#282 id=282 data-nosnippet>282</a>        <span class="kw-2">&amp;</span>NodeRpcRequest::GetSwapOffers,
 <a href=#283 id=283 data-nosnippet>283</a>        DEFAULT_RPC_TIMEOUT,
 <a href=#284 id=284 data-nosnippet>284</a>    )<span class="question-mark">? </span>{
-<a href=#285 id=285 data-nosnippet>285</a>        NodeRpcResponse::SwapOfferList { offers } =&gt; <span class="prelude-val">Ok</span>(offers
-<a href=#286 id=286 data-nosnippet>286</a>            .into_iter()
-<a href=#287 id=287 data-nosnippet>287</a>            .filter_map(|raw| AtomicSwapOffer::from_bytes(<span class="kw-2">&amp;</span><span class="kw">crate</span>::cli_chain(), <span class="kw-2">&amp;</span>raw))
-<a href=#288 id=288 data-nosnippet>288</a>            .collect()),
-<a href=#289 id=289 data-nosnippet>289</a>        other =&gt; <span class="prelude-val">Err</span>(io::Error::other(<span class="macro">format!</span>(
-<a href=#290 id=290 data-nosnippet>290</a>            <span class="string">"unexpected SwapOffer reply: {other:?}"
-<a href=#291 id=291 data-nosnippet>291</a>        </span>))),
-<a href=#292 id=292 data-nosnippet>292</a>    }
-<a href=#293 id=293 data-nosnippet>293</a>}
+<a href=#285 id=285 data-nosnippet>285</a>        NodeRpcResponse::SwapOfferList { offers } =&gt; {
+<a href=#286 id=286 data-nosnippet>286</a>            <span class="kw">let </span><span class="kw-2">mut </span>rpc = |req: <span class="kw-2">&amp;</span>NodeRpcRequest| rpc_call(node_addr, req, DEFAULT_RPC_TIMEOUT);
+<a href=#287 id=287 data-nosnippet>287</a>            <span class="kw">let </span>(<span class="kw-2">mut </span>crypto, fiat) =
+<a href=#288 id=288 data-nosnippet>288</a>                <span class="kw">crate</span>::atomic_swaps::partition_raw_swap_offers_via_rpc(offers, <span class="kw-2">&amp;mut </span>rpc);
+<a href=#289 id=289 data-nosnippet>289</a>            crypto.extend(fiat);
+<a href=#290 id=290 data-nosnippet>290</a>            <span class="prelude-val">Ok</span>(crypto)
+<a href=#291 id=291 data-nosnippet>291</a>        }
+<a href=#292 id=292 data-nosnippet>292</a>        other =&gt; <span class="prelude-val">Err</span>(io::Error::other(<span class="macro">format!</span>(
+<a href=#293 id=293 data-nosnippet>293</a>            <span class="string">"unexpected SwapOffer reply: {other:?}"
+<a href=#294 id=294 data-nosnippet>294</a>        </span>))),
+<a href=#295 id=295 data-nosnippet>295</a>    }
+<a href=#296 id=296 data-nosnippet>296</a>}
 </code></pre></div></section></main></body></html>

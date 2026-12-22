@@ -11,7 +11,7 @@ whole-bit voucher states it in bits, a sub-bit voucher in pico-XCR
     &amp;self,
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
     channel_id: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
-    payer_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
+    payer_pubkey: &amp;PublicKey,
     deposit: <a class="struct" href="../../xcr_primitives/amount/struct.Amount.html" title="struct xcr_primitives::amount::Amount">Amount</a>,
     already_settled: <a class="struct" href="../../xcr_primitives/amount/struct.Amount.html" title="struct xcr_primitives::amount::Amount">Amount</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="../../xcr_primitives/amount/struct.Amount.html" title="struct xcr_primitives::amount::Amount">Amount</a>, <a class="enum" href="enum.ChannelCloseError.html" title="enum xcr_contracts::paychan::ChannelCloseError">ChannelCloseError</a>&gt;</h4></section></summary><div class="docblock"><p>The channel’s new settled total, in whole bits, if it is closed with this voucher.</p>

@@ -2,7 +2,7 @@
     path: &amp;<a class="struct" href="https://doc.rust-lang.org/1.100.0/std/path/struct.Path.html" title="struct std::path::Path">Path</a>,
     max_bytes: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.usize.html">usize</a>,
 ) -&gt; <a class="type" href="https://doc.rust-lang.org/1.100.0/core/io/error/type.Result.html" title="type core::io::error::Result">Result</a>&lt;<a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/vec/struct.Vec.html" title="struct alloc::vec::Vec">Vec</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>&gt;&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Reads a regular file without following symbolic links, capped at <code>max_bytes</code> (<code>H7</code>, <code>H9</code>).</p>
-<p>Unlike [<code>xcr_secrets::read_owner_only_file</code>], this permits standard world-readable (<code>0644</code>)
+<p>Unlike <a href="../../xcr_secrets/owner_only/fn.read_owner_only_file.html" title="fn xcr_secrets::owner_only::read_owner_only_file"><code>xcr_secrets::read_owner_only_file</code></a>, this permits standard world-readable (<code>0644</code>)
 release binaries and manifests larger than 16 MiB while still defending against symlink swaps,
 FIFOs, and unbounded memory exhaustion.</p>
 </div></details></section></div></main></body></html>

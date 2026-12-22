@@ -141,7 +141,7 @@ fn main() {
 <tr><td><a href="duress_policy/"><code>duress_policy</code></a></td><td>The duress PIN: the second slot of a wallet file holds random bytes or a decoy wallet sealed under the duress PIN, and older files migrate to <code>XCRENC06</code>.</td><td class="num">6</td></tr>
 <tr><td><a href="endorsements/"><code>endorsements</code></a></td><td>Signed, revocable endorsements (<code>xcrclaim1_</code>) with only a commitment stored on chain.</td><td class="num">14</td></tr>
 <tr><td><a href="estate_seal/"><code>estate_seal</code></a></td><td>Estate seal (<code>xcrestate1_</code>): the inheritance kit split into K-of-N guardian cards.</td><td class="num">10</td></tr>
-<tr><td><a href="family_accounts/"><code>family_accounts</code></a></td><td>Family Accounts (shown as Family Pockets in the apps): a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger.</td><td class="num">10</td></tr>
+<tr><td><a href="family_accounts/"><code>family_accounts</code></a></td><td>Family Accounts (shown as Family Pockets in the apps): a young person's wallet spends within a cap and end date a parent sets, and asks the parent for anything larger.</td><td class="num">11</td></tr>
 <tr><td><a href="fee_sponsorship/"><code>fee_sponsorship</code></a></td><td>Covered fees: someone else, such as a shop, pays a payment's network fee.</td><td class="num">6</td></tr>
 <tr><td><a href="fiat_indexed_pay/"><code>fiat_indexed_pay</code></a></td><td>Converting a local-currency amount to XCR and signing a payment priced in a local currency.</td><td class="num">6</td></tr>
 <tr><td><a href="fors_leaf_store/"><code>fors_leaf_store</code></a></td><td>Crash-safe on-disk usage counter (<code>XCR_FORS_USED_SIGS_V1</code>) for hash-based FORS few-time escape keys, persisting reservations before signing so lifetime limits are never exceeded.</td><td class="num">4</td></tr>
@@ -161,7 +161,7 @@ fn main() {
 <tr><td><a href="keystore_legacy/"><code>keystore_legacy</code></a></td><td>Wallet files written by earlier builds (<code>XCRSEED1</code>, <code>XCRENC01</code>–<code>XCRENC04</code>), kept readable so they open and move to <code>XCRENC06</code>.</td><td class="num">18</td></tr>
 <tr><td><a href="keystore_v6/"><code>keystore_v6</code></a></td><td>Two-slot Argon2id password-encrypted wallet files (<code>XCRENC06</code>) and seeds that wipe themselves from memory.</td><td class="num">56</td></tr>
 <tr><td><a href="lanes/"><code>lanes</code></a></td><td>Parallel payment lanes (several registers or scripts paying from one account at once), time-gated lane payments and lane advances.</td><td class="num">15</td></tr>
-<tr><td><a href="light_client/"><code>light_client</code></a></td><td>A light client that follows the network's certified state with very little memory.</td><td class="num">10</td></tr>
+<tr><td><a href="light_client/"><code>light_client</code></a></td><td>A light client that follows the network's certified state with very little memory.</td><td class="num">11</td></tr>
 <tr><td><a href="merchant_checkout/"><code>merchant_checkout</code></a></td><td>What a shop hands a wallet: covered-fee requests, pay buttons and invoices priced in a local currency.</td><td class="num">13</td></tr>
 <tr><td><a href="metered_cheques/"><code>metered_cheques</code></a></td><td>Metered cheques (<code>xcrmeter1_</code>): a ceiling for a pump, charger or hotel that the payee can cash only up to the running total the payer's device signed.</td><td class="num">16</td></tr>
 <tr><td><a href="milestone_pledges/"><code>milestone_pledges</code></a></td><td>Milestone pledges: a pot released in stages, which backers holding more than half of it can stop and have refunded.</td><td class="num">26</td></tr>
@@ -172,7 +172,7 @@ fn main() {
 <tr><td><a href="offline_allowance/"><code>offline_allowance</code></a></td><td>Offline allowances: a small amount set aside while online that a phone can spend in person with no internet.</td><td class="num">19</td></tr>
 <tr><td><a href="oracle_feeds/"><code>oracle_feeds</code></a></td><td>Reference prices: signed price reports and their trimmed median.</td><td class="num">19</td></tr>
 <tr><td><a href="order_book/"><code>order_book</code></a></td><td>The order book, converting payments and fees paid in tokens.</td><td class="num">17</td></tr>
-<tr><td><a href="owner_only/"><code>owner_only</code></a></td><td>Files and folders only the current OS user can open, for any secret a program keeps in a file.</td><td class="num">12</td></tr>
+<tr><td><a href="owner_only/"><code>owner_only</code></a></td><td>Files and folders only the current OS user can open, for any secret a program keeps in a file.</td><td class="num">11</td></tr>
 <tr><td><a href="ownership/"><code>ownership</code></a></td><td>Proof that a wallet controls an address (<code>xcrown1_</code>), for exchanges.</td><td class="num">9</td></tr>
 <tr><td><a href="paychan/"><code>paychan</code></a></td><td>Payment channels for many tiny payments to one recipient.</td><td class="num">24</td></tr>
 <tr><td><a href="payment_plans/"><code>payment_plans</code></a></td><td>Plans a converting payment in the wallet, before anything is signed.</td><td class="num">9</td></tr>

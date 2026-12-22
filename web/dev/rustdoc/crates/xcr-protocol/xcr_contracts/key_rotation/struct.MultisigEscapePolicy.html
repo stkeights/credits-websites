@@ -57,8 +57,8 @@ Level-5 <code>SLH-DSA-256s</code> <code>0x07</code>).</p>
 over <code>digest</code> (<code>[C-05]</code>).</p>
 <p>For every FORS share (<code>ForsRoot</code> or <code>ForsShake256Root</code>), emits:</p>
 <ol>
-<li>The single escape-use nullifier (<a href="../../xcr_crypto/fors/fn.fors_escape_use_nullifier.html" title="fn xcr_crypto::fors::fors_escape_use_nullifier"><code>fors_escape_use_nullifier</code></a>).</li>
-<li>All <code>32</code> per-tree revealed leaf nullifiers (<a href="../../xcr_crypto/fors/fn.fors_signature_leaf_nullifiers.html" title="fn xcr_crypto::fors::fors_signature_leaf_nullifiers"><code>fors_signature_leaf_nullifiers</code></a>).</li>
+<li>The single escape-use nullifier ([<code>fors_escape_use_nullifier</code>]).</li>
+<li>All <code>32</code> per-tree revealed leaf nullifiers ([<code>fors_signature_leaf_nullifiers</code>]).</li>
 </ol>
 <p>Stateless <code>SLH-DSA</code> (<code>128s</code>/<code>128f</code>/<code>256s</code>) shares emit no FORS nullifiers. Returns <code>None</code>
 if <code>shares</code> violates threshold/ordering or any share does not match its policy key.</p>
@@ -85,7 +85,7 @@ atomically upon committing the rotation.</p>
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></h4></section></summary><div class="docblock"><p>Verifies that <code>pops</code> provides a valid FORS Proof-of-Possession signature for EVERY FORS
 member root (<code>EscapeKeyKind::ForsRoot</code> and <code>EscapeKeyKind::ForsShake256Root</code>) in
 <a href="struct.MultisigEscapePolicy.html#structfield.escape_keys" title="field xcr_contracts::key_rotation::MultisigEscapePolicy::escape_keys"><code>Self::escape_keys</code></a>, bound to <code>(chain, self.account, member_root)</code> and matching the
-exact <a href="../../xcr_crypto/fors/enum.ForsHashSuite.html" title="enum xcr_crypto::fors::ForsHashSuite"><code>ForsHashSuite</code></a> of each member.</p>
+exact [<code>ForsHashSuite</code>] of each member.</p>
 <p>Rejects missing FORS members, non-canonical or duplicate <code>member_index</code>, PoP attached to a
 non-FORS (<code>SlhDsaKey</code> / <code>SlhDsa256sKey</code>) member, wrong FORS hash suite, or invalid signature.
 Policies with zero FORS members succeed iff <code>pops.is_empty()</code>.</p>

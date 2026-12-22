@@ -2,10 +2,10 @@
     epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
     tx_id: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
-    committee: &amp;<a class="struct" href="../../xcr_consensus/committee/struct.QuorumCommittee.html" title="struct xcr_consensus::committee::QuorumCommittee">QuorumCommittee</a>,
-    votes: &amp;[<a class="struct" href="../../xcr_consensus/vote_batch/struct.BatchVote.html" title="struct xcr_consensus::vote_batch::BatchVote">BatchVote</a>],
-    cache: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;mut <a class="struct" href="../../xcr_consensus/vote_batch/struct.VerifiedVoteCache.html" title="struct xcr_consensus::vote_batch::VerifiedVoteCache">VerifiedVoteCache</a>&gt;,
-) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../xcr_consensus/vote_batch/struct.QuorumCertificate.html" title="struct xcr_consensus::vote_batch::QuorumCertificate">QuorumCertificate</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Verifies a slice of candidate <a href="../../xcr_consensus/vote_batch/struct.BatchVote.html" title="struct xcr_consensus::vote_batch::BatchVote"><code>BatchVote</code></a>s for <code>(epoch, tx_id)</code> against <code>committee</code>,
-deduplicating by validator address, and assembles a canonical <a href="../../xcr_consensus/vote_batch/struct.QuorumCertificate.html" title="struct xcr_consensus::vote_batch::QuorumCertificate"><code>QuorumCertificate</code></a> once
+    committee: &amp;QuorumCommittee,
+    votes: &amp;[BatchVote],
+    cache: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;mut VerifiedVoteCache&gt;,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;QuorumCertificate&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Verifies a slice of candidate [<code>BatchVote</code>]s for <code>(epoch, tx_id)</code> against <code>committee</code>,
+deduplicating by validator address, and assembles a canonical [<code>QuorumCertificate</code>] once
 verified voting weight reaches <code>committee.quorum_threshold()</code>.</p>
 </div></details></section></div></main></body></html>

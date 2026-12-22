@@ -2,6 +2,6 @@
     signature_len: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.usize.html">usize</a>,
     ctx: &amp;<a class="struct" href="../struct.Ctx.html" title="struct xcr_state_transition::Ctx">Ctx</a>,
 ) -&gt; <a class="struct" href="../../xcr_primitives/amount/struct.Amount.html" title="struct xcr_primitives::amount::Amount">Amount</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Computes the non-refundable weight-scaled protocol fee for a
-<a href="../../xcr_wire_protocol/rpc/enum.NodeRpcRequest.html#variant.SubmitBatchAuctionCommit" title="variant xcr_wire_protocol::rpc::NodeRpcRequest::SubmitBatchAuctionCommit"><code>NodeRpcRequest::SubmitBatchAuctionCommit</code></a> carrying a <code>signature_len</code>-byte signature
+[<code>NodeRpcRequest::SubmitBatchAuctionCommit</code>] carrying a <code>signature_len</code>-byte signature
 (<code>CR-02</code>): <code>ceil(max(190 + signature_len, 1) / 512) * ctx.min_fee</code>.</p>
 </div></details></section></div></main></body></html>

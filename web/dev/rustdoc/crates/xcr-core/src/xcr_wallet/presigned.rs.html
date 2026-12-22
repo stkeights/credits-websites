@@ -50,7 +50,7 @@
 <a href=#50 id=50 data-nosnippet>50</a><span class="kw">use </span><span class="kw">crate</span>::transfers::cli_resolve_account_address_for_wallet;
 <a href=#51 id=51 data-nosnippet>51</a><span class="kw">use </span><span class="kw">crate</span>::wallet_file::load_wallet_seed_with_role_zeroizing;
 <a href=#52 id=52 data-nosnippet>52</a>
-<a href=#53 id=53 data-nosnippet>53</a><span class="kw">fn </span>expected_self_contained_sig_len(scheme: SignatureScheme) -&gt; usize {
+<a href=#53 id=53 data-nosnippet>53</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>expected_self_contained_sig_len(scheme: SignatureScheme) -&gt; usize {
 <a href=#54 id=54 data-nosnippet>54</a>    <span class="kw">match </span>scheme {
 <a href=#55 id=55 data-nosnippet>55</a>        SignatureScheme::HybridSchnorr25519MlDsa65 =&gt; xcr_crypto::HYBRID_SIGNATURE_WITH_KEY_BYTES,
 <a href=#56 id=56 data-nosnippet>56</a>        SignatureScheme::HybridMlDsa87 =&gt; xcr_crypto::HYBRID87_SIGNATURE_WITH_KEY_BYTES,
@@ -60,7 +60,7 @@
 <a href=#60 id=60 data-nosnippet>60</a>    }
 <a href=#61 id=61 data-nosnippet>61</a>}
 <a href=#62 id=62 data-nosnippet>62</a>
-<a href=#63 id=63 data-nosnippet>63</a><span class="kw">fn </span>presigned_weight_fee(
+<a href=#63 id=63 data-nosnippet>63</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>presigned_weight_fee(
 <a href=#64 id=64 data-nosnippet>64</a>    sender: Address,
 <a href=#65 id=65 data-nosnippet>65</a>    sender_pubkey: PublicKey,
 <a href=#66 id=66 data-nosnippet>66</a>    recipient: Address,

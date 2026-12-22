@@ -1,21 +1,21 @@
 <div class="doc-intro">
   <p class="eyebrow">At a glance</p>
-  <h2 class="visually-hidden">How a signalled upgrade happens</h2>
-  <ol class="steps" aria-label="The five stages of a signalled upgrade">
-    <li><strong>Release</strong><span>A release defines the change, its signal bit and its start epoch.</span></li>
-    <li><strong>Signalling</strong><span>30 days. Nodes running the release signal in their compute shares.</span></li>
+  <h2 class="visually-hidden">How binary updates and non-Mainnet signalled upgrades roll out</h2>
+  <ol class="steps" aria-label="The five stages of compute-signalled rollout">
+    <li><strong>Release</strong><span>Mainnet rules freeze at Epoch 0; releases ship Tier 1/2 binary updates (or non-Mainnet rule schedules).</span></li>
+    <li><strong>Signalling</strong><span>30 days. Nodes signal in their compute shares (Phase 1 release authority + 85% compute, or keyholder-free Phase 2).</span></li>
     <li><strong>Lock-in</strong><span>85% or more of the window's compute signalled. Otherwise it fails.</span></li>
-    <li><strong>Grace</strong><span>30 more days. Nothing changes; everyone has time to upgrade.</span></li>
-    <li class="final"><strong>Active</strong><span>Every upgraded node switches at the same epoch.</span></li>
+    <li><strong>Grace</strong><span>30 more days (24h for unanimous n-of-n emergency Tier 2 patches). Everyone has time to verify and update.</span></li>
+    <li class="final"><strong>Active</strong><span>Nodes swap after constitution &amp; shadow-replay checks; non-Mainnet schedules switch at one epoch.</span></li>
   </ol>
   <figure class="xd-figure xd-figure-tight">
     <div class="xd-figure-head">
-      <p class="xd-figure-title">Governance Scope &amp; Constitutional Boundary</p>
+      <p class="xd-figure-title">Frozen Mainnet Protocol &amp; Update Scope</p>
       <span class="xd-figure-tag">No Admin Keys</span>
     </div>
     <svg class="xd" viewBox="0 0 780 236" role="img" aria-labelledby="upg-scope-t upg-scope-d">
-      <title id="upg-scope-t">Governance paths versus immutable constitutional rules</title>
-      <desc id="upg-scope-d">Three governance zones. Signalled protocol upgrades require 85 percent compute over 30 days plus 30 days grace for features and cryptography upgrades. Emergency fixes use an announced fixed epoch strictly for consensus bugs with zero economic changes. The Constitutional Vault permanently locks emission, zero premine, and no-freeze rules so no upgrade can alter them.</desc>
+      <title id="upg-scope-t">Frozen Mainnet protocol versus update paths and constitutional rules</title>
+      <desc id="upg-scope-d">Three governance zones. Mainnet consensus rules freeze permanently at Epoch 0 with xcr-protocol read-only, so post-launch Mainnet releases are strictly Tier 1 client or gateway releases and Tier 2 signed node-binary updates verified by Phase 1 release authority plus 85 percent compute signalling, or keyholder-free Phase 2 handover. Path 1 signalled rule schedules (85 percent compute over 30 days plus 30 days grace) and Path 2 fixed-epoch consensus bug fixes apply only to non-Mainnet schedules and are forbidden on Mainnet. The Constitutional Vault permanently locks Mainnet Epoch 0 consensus rules, emission, zero premine, and no-freeze rules so no update can alter them.</desc>
       <defs>
         <pattern id="upgs-grid" width="20" height="20" patternUnits="userSpaceOnUse">
           <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
@@ -24,17 +24,17 @@
       <rect class="xd-bg" x="2" y="2" width="776" height="232" rx="14"/>
       <rect x="2" y="2" width="776" height="232" rx="14" fill="url(#upgs-grid)"/>
 
-      <!-- Column 1: Signalled Upgrades -->
+      <!-- Column 1: Signalled Rollouts -->
       <rect class="xd-node-primary" x="18" y="18" width="240" height="200" rx="12"/>
       <rect class="xd-rail-primary" x="18" y="18" width="240" height="4" rx="2"/>
       <text class="xd-kicker" x="34" y="42">PATH 1 · SIGNALLED</text>
-      <text class="xd-title" x="34" y="62">Protocol Upgrades</text>
-      <rect class="xd-pill-primary" x="34" y="74" width="166" height="22" rx="11"/>
-      <text class="xd-txt-primary xd-mid" x="117" y="89">85% compute · 30d + 30d</text>
+      <text class="xd-title" x="34" y="62">Signalled Rollouts</text>
+      <rect class="xd-pill-primary" x="34" y="74" width="174" height="22" rx="11"/>
+      <text class="xd-txt-primary xd-mid" x="121" y="89">85% compute · 30d + 30d</text>
       <line class="xd-divider" x1="34" y1="108" x2="242" y2="108"/>
-      <text class="xd-sub" x="34" y="128">• New contract opcodes</text>
-      <text class="xd-sub" x="34" y="146">• Post-quantum migrations</text>
-      <text class="xd-sub" x="34" y="164">• Performance &amp; wire tunes</text>
+      <text class="xd-sub" x="34" y="128">• Mainnet: Tier 1/2 binaries only</text>
+      <text class="xd-sub" x="34" y="146">• Non-Mainnet: rule schedules</text>
+      <text class="xd-sub" x="34" y="164">• Phase 1 authority → Phase 2</text>
       <text class="xd-micro" x="34" y="198">Voluntary install · No override key</text>
 
       <!-- Column 2: Emergency Bug Fixes -->
@@ -42,30 +42,30 @@
       <rect class="xd-rail-warning" x="270" y="18" width="240" height="4" rx="2"/>
       <text class="xd-txt-warning" x="286" y="42">PATH 2 · BUG FIX ONLY</text>
       <text class="xd-title" x="286" y="62">Emergency Patch</text>
-      <rect class="xd-pill-warning" x="286" y="74" width="154" height="22" rx="11"/>
-      <text class="xd-txt-warning xd-mid" x="363" y="89">Fixed announced epoch</text>
+      <rect class="xd-pill-warning" x="286" y="74" width="196" height="22" rx="11"/>
+      <text class="xd-txt-warning xd-mid" x="384" y="89">Fixed epoch: non-Mainnet only</text>
       <line class="xd-divider" x1="286" y1="108" x2="494" y2="108"/>
-      <text class="xd-sub" x="286" y="128">• Consensus crash / DoS fix</text>
-      <text class="xd-sub" x="286" y="146">• Cryptographic CVE patch</text>
-      <text class="xd-sub" x="286" y="164">• Never changes economics</text>
+      <text class="xd-sub" x="286" y="128">• Mainnet: Tier 2 binary patch</text>
+      <text class="xd-sub" x="286" y="146">• 24h unanimous n-of-n grace</text>
+      <text class="xd-sub" x="286" y="164">• Never changes Mainnet rules</text>
       <text class="xd-micro" x="286" y="198">Never rewrites history or balances</text>
 
       <!-- Column 3: Constitutional Vault (Locked Forever) -->
       <rect class="xd-node-danger" x="522" y="18" width="240" height="200" rx="12"/>
       <rect class="xd-rail-danger" x="522" y="18" width="240" height="4" rx="2"/>
-      <text class="xd-txt-danger" x="538" y="42">LOCKED · CONSTITUTION</text>
+      <text class="xd-txt-danger" x="538" y="42">LOCKED · FROZEN MAINNET</text>
       <text class="xd-title" x="538" y="62">Never Changeable</text>
-      <rect class="xd-pill-danger" x="538" y="74" width="174" height="22" rx="11"/>
-      <text class="xd-txt-danger xd-mid" x="625" y="89">Blocked by self-update gate</text>
+      <rect class="xd-pill-danger" x="538" y="74" width="196" height="22" rx="11"/>
+      <text class="xd-txt-danger xd-mid" x="636" y="89">xcr-protocol frozen at Epoch 0</text>
       <line class="xd-divider" x1="538" y1="108" x2="746" y2="108"/>
-      <text class="xd-sub" x="538" y="128">✕ Emission (100 → 5 XCR/min)</text>
-      <text class="xd-sub" x="538" y="146">✕ Zero premine / insider share</text>
+      <text class="xd-sub" x="538" y="128">✕ Mainnet rules / RuleSchedule</text>
+      <text class="xd-sub" x="538" y="146">✕ Emission (100 → 5) &amp; 0 premine</text>
       <text class="xd-sub" x="538" y="164">✕ No freeze, block, or reversal</text>
       <text class="xd-micro" x="538" y="198">Checked via --constitution-report</text>
     </svg>
   </figure>
   <div class="banner" role="note">
     {{icon:info}}
-    <p>Signalled upgrades are tallied in the ledger at every epoch seal; no signalled deployment has been proposed yet, and the 3-of-5 release authority must be pinned before Mainnet launch. <a href="#9-status">Status</a></p>
+    <p>Mainnet (<code>xcr-mainnet-2027</code>) consensus rules freeze permanently at Epoch 0 with <code>xcr-protocol</code> read-only: post-launch Mainnet releases are strictly Tier 1 client/gateway updates or Tier 2 signed node-binary updates carrying identical consensus rules (using Phase 1 release authority + 85% compute signalling, retiring to keyholder-free Phase 2 on handover or 5-year custodian sunset). Path 1 signalled and Path 2 fixed-epoch <code>RuleSchedule</code> changes apply only to non-Mainnet schedules. <a href="#9-status">Status</a></p>
   </div>
 </div>

@@ -91,9 +91,9 @@
 <a href=#91 id=91 data-nosnippet>91</a><span class="kw">use </span>xcr_primitives::{Address, Amount, Hash32};
 <a href=#92 id=92 data-nosnippet>92</a>
 <a href=#93 id=93 data-nosnippet>93</a><span class="kw">use </span><span class="kw">crate</span>::address_check::{KnownRecipient, RecipientCheck, canonical_address, check_recipient};
-<a href=#94 id=94 data-nosnippet>94</a><span class="kw">use </span><span class="kw">crate</span>::cancellable_sends::{
-<a href=#95 id=95 data-nosnippet>95</a>    DEFAULT_NEW_RECIPIENT_THRESHOLD_BITS, cancellable_send_cancel_id, sign_cancellable_send_cancel,
-<a href=#96 id=96 data-nosnippet>96</a>};
+<a href=#94 id=94 data-nosnippet>94</a><span class="attr">#[cfg(test)]
+<a href=#95 id=95 data-nosnippet>95</a></span><span class="kw">use </span><span class="kw">crate</span>::cancellable_sends::sign_cancellable_send_cancel;
+<a href=#96 id=96 data-nosnippet>96</a><span class="kw">use </span><span class="kw">crate</span>::cancellable_sends::{DEFAULT_NEW_RECIPIENT_THRESHOLD_BITS, cancellable_send_cancel_id};
 <a href=#97 id=97 data-nosnippet>97</a><span class="kw">use </span><span class="kw">crate</span>::hex::{hex_decode, hex_decode_array, hex_encode};
 <a href=#98 id=98 data-nosnippet>98</a><span class="kw">use </span><span class="kw">crate</span>::multipart_qr::{b64url_decode, b64url_encode};
 <a href=#99 id=99 data-nosnippet>99</a>

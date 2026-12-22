@@ -2393,5 +2393,105 @@
 <a href=#2393 id=2393 data-nosnippet>2393</a>        <span class="kw">let </span>u_alt = u_pt.double();
 <a href=#2394 id=2394 data-nosnippet>2394</a>        <span class="macro">assert!</span>(!honest_pf.verify(<span class="kw-2">&amp;</span>g, <span class="kw-2">&amp;</span>h, <span class="kw-2">&amp;</span>u_alt, <span class="kw-2">&amp;</span>honest_p, static_seed));
 <a href=#2395 id=2395 data-nosnippet>2395</a>    }
-<a href=#2396 id=2396 data-nosnippet>2396</a>}
+<a href=#2396 id=2396 data-nosnippet>2396</a>
+<a href=#2397 id=2397 data-nosnippet>2397</a>    <span class="attr">#[test]
+<a href=#2398 id=2398 data-nosnippet>2398</a>    </span><span class="kw">fn </span>da_p2_tg6_systematic_per_field_tamper_rejected_in_single_and_batch_verify() {
+<a href=#2399 id=2399 data-nosnippet>2399</a>        <span class="kw">let </span>gamma1 = Scalar::hash_from_parts(<span class="string">"TEST.BP.TG6"</span>, <span class="kw-2">&amp;</span>[<span class="string">b"g1"</span>]);
+<a href=#2400 id=2400 data-nosnippet>2400</a>        <span class="kw">let </span>gamma2 = Scalar::hash_from_parts(<span class="string">"TEST.BP.TG6"</span>, <span class="kw-2">&amp;</span>[<span class="string">b"g2"</span>]);
+<a href=#2401 id=2401 data-nosnippet>2401</a>        <span class="kw">let </span>(c1, p1) =
+<a href=#2402 id=2402 data-nosnippet>2402</a>            BulletproofRange64::prove(Amount::from_bits(<span class="number">123_456_789</span>), gamma1, <span class="number">64</span>, <span class="kw-2">&amp;</span>[<span class="number">0x11</span>; <span class="number">32</span>])
+<a href=#2403 id=2403 data-nosnippet>2403</a>                .unwrap();
+<a href=#2404 id=2404 data-nosnippet>2404</a>        <span class="kw">let </span>(c2, p2) =
+<a href=#2405 id=2405 data-nosnippet>2405</a>            BulletproofRange64::prove(Amount::from_bits(<span class="number">987_654_321</span>), gamma2, <span class="number">64</span>, <span class="kw-2">&amp;</span>[<span class="number">0x22</span>; <span class="number">32</span>])
+<a href=#2406 id=2406 data-nosnippet>2406</a>                .unwrap();
+<a href=#2407 id=2407 data-nosnippet>2407</a>        <span class="macro">assert!</span>(p1.verify(<span class="kw-2">&amp;</span>c1, <span class="number">64</span>));
+<a href=#2408 id=2408 data-nosnippet>2408</a>        <span class="macro">assert!</span>(p2.verify(<span class="kw-2">&amp;</span>c2, <span class="number">64</span>));
+<a href=#2409 id=2409 data-nosnippet>2409</a>        <span class="macro">assert!</span>(BulletproofRange64::verify_batch(
+<a href=#2410 id=2410 data-nosnippet>2410</a>            <span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>c1, <span class="kw-2">&amp;</span>p1), (<span class="kw-2">&amp;</span>c2, <span class="kw-2">&amp;</span>p2)],
+<a href=#2411 id=2411 data-nosnippet>2411</a>            <span class="number">64</span>,
+<a href=#2412 id=2412 data-nosnippet>2412</a>            <span class="kw-2">&amp;</span>[<span class="number">0x33</span>; <span class="number">32</span>],
+<a href=#2413 id=2413 data-nosnippet>2413</a>        ));
+<a href=#2414 id=2414 data-nosnippet>2414</a>
+<a href=#2415 id=2415 data-nosnippet>2415</a>        <span class="kw">let </span>delta_pt = |bytes: <span class="kw-2">&amp;mut </span>[u8; <span class="number">32</span>]| {
+<a href=#2416 id=2416 data-nosnippet>2416</a>            <span class="kw">let </span>pt = EdwardsPoint::from_bytes_torsion_free(bytes).expect(<span class="string">"valid proof point"</span>);
+<a href=#2417 id=2417 data-nosnippet>2417</a>            <span class="kw-2">*</span>bytes = (pt + EdwardsPoint::basepoint_b()).to_bytes();
+<a href=#2418 id=2418 data-nosnippet>2418</a>        };
+<a href=#2419 id=2419 data-nosnippet>2419</a>        <span class="kw">let </span>one = Scalar::from_u64(<span class="number">1</span>);
+<a href=#2420 id=2420 data-nosnippet>2420</a>
+<a href=#2421 id=2421 data-nosnippet>2421</a>        <span class="comment">// Mutate every single top-level commitment, scalar, and every IPA L_k / R_k / a / b
+<a href=#2422 id=2422 data-nosnippet>2422</a>        // using valid on-curve torsion-free points / canonical scalars so every mutation reaches
+<a href=#2423 id=2423 data-nosnippet>2423</a>        // the algebraic verification equations (not just deserialization).
+<a href=#2424 id=2424 data-nosnippet>2424</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>cases: Vec&lt;(<span class="kw-2">&amp;</span><span class="lifetime">'static </span>str, BulletproofRange64)&gt; = Vec::new();
+<a href=#2425 id=2425 data-nosnippet>2425</a>        {
+<a href=#2426 id=2426 data-nosnippet>2426</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2427 id=2427 data-nosnippet>2427</a>            delta_pt(<span class="kw-2">&amp;mut </span>m.a_commit);
+<a href=#2428 id=2428 data-nosnippet>2428</a>            cases.push((<span class="string">"a_commit"</span>, m));
+<a href=#2429 id=2429 data-nosnippet>2429</a>        }
+<a href=#2430 id=2430 data-nosnippet>2430</a>        {
+<a href=#2431 id=2431 data-nosnippet>2431</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2432 id=2432 data-nosnippet>2432</a>            delta_pt(<span class="kw-2">&amp;mut </span>m.s_commit);
+<a href=#2433 id=2433 data-nosnippet>2433</a>            cases.push((<span class="string">"s_commit"</span>, m));
+<a href=#2434 id=2434 data-nosnippet>2434</a>        }
+<a href=#2435 id=2435 data-nosnippet>2435</a>        {
+<a href=#2436 id=2436 data-nosnippet>2436</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2437 id=2437 data-nosnippet>2437</a>            delta_pt(<span class="kw-2">&amp;mut </span>m.t1_commit);
+<a href=#2438 id=2438 data-nosnippet>2438</a>            cases.push((<span class="string">"t1_commit"</span>, m));
+<a href=#2439 id=2439 data-nosnippet>2439</a>        }
+<a href=#2440 id=2440 data-nosnippet>2440</a>        {
+<a href=#2441 id=2441 data-nosnippet>2441</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2442 id=2442 data-nosnippet>2442</a>            delta_pt(<span class="kw-2">&amp;mut </span>m.t2_commit);
+<a href=#2443 id=2443 data-nosnippet>2443</a>            cases.push((<span class="string">"t2_commit"</span>, m));
+<a href=#2444 id=2444 data-nosnippet>2444</a>        }
+<a href=#2445 id=2445 data-nosnippet>2445</a>        {
+<a href=#2446 id=2446 data-nosnippet>2446</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2447 id=2447 data-nosnippet>2447</a>            m.tau_x = m.tau_x + one;
+<a href=#2448 id=2448 data-nosnippet>2448</a>            cases.push((<span class="string">"tau_x"</span>, m));
+<a href=#2449 id=2449 data-nosnippet>2449</a>        }
+<a href=#2450 id=2450 data-nosnippet>2450</a>        {
+<a href=#2451 id=2451 data-nosnippet>2451</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2452 id=2452 data-nosnippet>2452</a>            m.mu = m.mu + one;
+<a href=#2453 id=2453 data-nosnippet>2453</a>            cases.push((<span class="string">"mu"</span>, m));
+<a href=#2454 id=2454 data-nosnippet>2454</a>        }
+<a href=#2455 id=2455 data-nosnippet>2455</a>        {
+<a href=#2456 id=2456 data-nosnippet>2456</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2457 id=2457 data-nosnippet>2457</a>            m.t_hat = m.t_hat + one;
+<a href=#2458 id=2458 data-nosnippet>2458</a>            cases.push((<span class="string">"t_hat"</span>, m));
+<a href=#2459 id=2459 data-nosnippet>2459</a>        }
+<a href=#2460 id=2460 data-nosnippet>2460</a>        <span class="kw">for </span>k <span class="kw">in </span><span class="number">0</span>..p1.ipa.l_vec.len() {
+<a href=#2461 id=2461 data-nosnippet>2461</a>            <span class="kw">let </span><span class="kw-2">mut </span>ml = p1.clone();
+<a href=#2462 id=2462 data-nosnippet>2462</a>            delta_pt(<span class="kw-2">&amp;mut </span>ml.ipa.l_vec[k]);
+<a href=#2463 id=2463 data-nosnippet>2463</a>            cases.push((<span class="string">"ipa.l_vec[k]"</span>, ml));
+<a href=#2464 id=2464 data-nosnippet>2464</a>
+<a href=#2465 id=2465 data-nosnippet>2465</a>            <span class="kw">let </span><span class="kw-2">mut </span>mr = p1.clone();
+<a href=#2466 id=2466 data-nosnippet>2466</a>            delta_pt(<span class="kw-2">&amp;mut </span>mr.ipa.r_vec[k]);
+<a href=#2467 id=2467 data-nosnippet>2467</a>            cases.push((<span class="string">"ipa.r_vec[k]"</span>, mr));
+<a href=#2468 id=2468 data-nosnippet>2468</a>        }
+<a href=#2469 id=2469 data-nosnippet>2469</a>        {
+<a href=#2470 id=2470 data-nosnippet>2470</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2471 id=2471 data-nosnippet>2471</a>            m.ipa.a = m.ipa.a + one;
+<a href=#2472 id=2472 data-nosnippet>2472</a>            cases.push((<span class="string">"ipa.a"</span>, m));
+<a href=#2473 id=2473 data-nosnippet>2473</a>        }
+<a href=#2474 id=2474 data-nosnippet>2474</a>        {
+<a href=#2475 id=2475 data-nosnippet>2475</a>            <span class="kw">let </span><span class="kw-2">mut </span>m = p1.clone();
+<a href=#2476 id=2476 data-nosnippet>2476</a>            m.ipa.b = m.ipa.b + one;
+<a href=#2477 id=2477 data-nosnippet>2477</a>            cases.push((<span class="string">"ipa.b"</span>, m));
+<a href=#2478 id=2478 data-nosnippet>2478</a>        }
+<a href=#2479 id=2479 data-nosnippet>2479</a>
+<a href=#2480 id=2480 data-nosnippet>2480</a>        <span class="macro">assert_eq!</span>(cases.len(), <span class="number">7 </span>+ <span class="number">2 </span>* <span class="number">6 </span>+ <span class="number">2</span>);
+<a href=#2481 id=2481 data-nosnippet>2481</a>        <span class="kw">for </span>(label, tampered) <span class="kw">in </span><span class="kw-2">&amp;</span>cases {
+<a href=#2482 id=2482 data-nosnippet>2482</a>            <span class="macro">assert!</span>(
+<a href=#2483 id=2483 data-nosnippet>2483</a>                !tampered.verify(<span class="kw-2">&amp;</span>c1, <span class="number">64</span>),
+<a href=#2484 id=2484 data-nosnippet>2484</a>                <span class="string">"single verify accepted tampered {label}"
+<a href=#2485 id=2485 data-nosnippet>2485</a>            </span>);
+<a href=#2486 id=2486 data-nosnippet>2486</a>            <span class="macro">assert!</span>(
+<a href=#2487 id=2487 data-nosnippet>2487</a>                !BulletproofRange64::verify_batch(<span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>c1, tampered), (<span class="kw-2">&amp;</span>c2, <span class="kw-2">&amp;</span>p2)], <span class="number">64</span>, <span class="kw-2">&amp;</span>[<span class="number">0x44</span>; <span class="number">32</span>]),
+<a href=#2488 id=2488 data-nosnippet>2488</a>                <span class="string">"batch verify (slot 0) accepted tampered {label}"
+<a href=#2489 id=2489 data-nosnippet>2489</a>            </span>);
+<a href=#2490 id=2490 data-nosnippet>2490</a>            <span class="macro">assert!</span>(
+<a href=#2491 id=2491 data-nosnippet>2491</a>                !BulletproofRange64::verify_batch(<span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>c2, <span class="kw-2">&amp;</span>p2), (<span class="kw-2">&amp;</span>c1, tampered)], <span class="number">64</span>, <span class="kw-2">&amp;</span>[<span class="number">0x55</span>; <span class="number">32</span>]),
+<a href=#2492 id=2492 data-nosnippet>2492</a>                <span class="string">"batch verify (slot 1) accepted tampered {label}"
+<a href=#2493 id=2493 data-nosnippet>2493</a>            </span>);
+<a href=#2494 id=2494 data-nosnippet>2494</a>        }
+<a href=#2495 id=2495 data-nosnippet>2495</a>    }
+<a href=#2496 id=2496 data-nosnippet>2496</a>}
 </code></pre></div></section></main></body></html>

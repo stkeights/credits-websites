@@ -64,7 +64,7 @@
       <li><a href="#payment">A payment's path to finality</a></li>
       <li><a href="#contracts">Contracts</a></li>
       <li><a href="#gateway">The gateway and RPC</a></li>
-      <li><a href="#upgrades">How upgrades start</a></li>
+      <li><a href="#upgrades">Frozen Mainnet rules &amp; how updates roll out</a></li>
     </ul>
     <a href="../quick-start/">Quick start</a>
     <a href="../building-safely/">Building safely</a>
@@ -130,7 +130,7 @@
 
 <rect class="xd-node" x="242" y="136" width="154" height="66" rx="10"/>
 <text class="xd-title-sm" x="254" y="158">Practice Seed</text>
-<text class="xd-mono-sm" x="254" y="176">xcr-testnet-beta</text>
+<text class="xd-mono-sm" x="254" y="176">xcr-testnet-beta-2027</text>
 <text class="xd-micro" x="254" y="192">Zero real-money risk</text>
 
 <rect class="xd-node-sunken" x="242" y="214" width="154" height="66" rx="10"/>
@@ -438,12 +438,12 @@
 </figcaption>
 </figure>
 
-<h2 id="upgrades">How upgrades start</h2>
+<h2 id="upgrades">Frozen Mainnet rules &amp; how updates roll out</h2>
 <figure class="dgm dgm-wide">
 <div class="dgm-art">
 <svg class="xd" role="img" aria-labelledby="d5-t d5-d" viewBox="0 0 780 282">
-<title id="d5-t">Six-step protocol upgrade activation state machine</title>
-<desc id="d5-d">Six sequential stages. 1, a signed release defines the rule change, signal bit, and earliest epoch. 2, operators voluntarily install it with zero immediate rule change. 3, nodes signal support via a bit in compute shares. 4, reaching 85 percent of compute over 30 days locks it in, otherwise it expires. 5, 30 days of mandatory grace give all remaining operators time to upgrade. 6, the new rule activates at one synchronized epoch while un-upgraded nodes fail closed rather than misread. Consensus bug fixes alone may use a fixed pre-announced epoch.</desc>
+<title id="d5-t">Frozen Mainnet rules and six-step signalled rollout state machine</title>
+<desc id="d5-d">Mainnet consensus rules freeze permanently at Epoch 0 with xcr-protocol read-only; post-launch Mainnet releases are strictly Tier 1 client or gateway releases and Tier 2 signed node-binary updates carrying identical consensus rules. The six-step signalled state machine governs Tier 2 reproducible-build signalling and non-Mainnet rule schedules: 1, a signed release defines the binary update or non-Mainnet schedule entry. 2, operators voluntarily install it with Mainnet rules unchanged. 3, nodes signal support via PoNC work shares. 4, reaching 85 percent of compute over 30 days locks it in, otherwise it expires. 5, 30 days of mandatory grace give all remaining operators time to verify and update. 6, nodes swap after passing constitution and shadow-replay checks, or non-Mainnet schedules switch at one synchronized epoch. Fixed-epoch consensus bug fixes apply strictly to non-Mainnet schedules and are forbidden on Mainnet.</desc>
 <defs>
   <pattern id="dev5-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
   <linearGradient id="dev5-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
@@ -457,8 +457,8 @@
 <rect class="xd-node" x="18" y="20" width="222" height="84" rx="12"/>
 <circle class="xd-badge-solid" cx="40" cy="44" r="11"/><text class="xd-num" x="40" y="48">1</text>
 <text class="xd-title-sm" x="58" y="48">Release Published</text>
-<text class="xd-sub" x="30" y="72">Defines change, signal bit,</text>
-<text class="xd-sub" x="30" y="88">and earliest activation epoch.</text>
+<text class="xd-sub" x="30" y="72">Tier 2 node binary or</text>
+<text class="xd-sub" x="30" y="88">non-Mainnet schedule entry.</text>
 
 <path class="xd-conn-primary" d="M240,62 H274" marker-end="url(#dev5-ap)"/>
 
@@ -466,7 +466,7 @@
 <circle class="xd-badge-solid" cx="302" cy="44" r="11"/><text class="xd-num" x="302" y="48">2</text>
 <text class="xd-title-sm" x="320" y="48">Operators Install</text>
 <text class="xd-sub" x="292" y="72">Voluntary node rollout.</text>
-<text class="xd-sub" x="292" y="88">Zero rule changes on install.</text>
+<text class="xd-sub" x="292" y="88">Mainnet rules stay frozen.</text>
 
 <path class="xd-conn-primary" d="M502,62 H536" marker-end="url(#dev5-ap)"/>
 
@@ -491,25 +491,25 @@
 <rect class="xd-node" x="280" y="134" width="222" height="84" rx="12"/>
 <circle class="xd-badge-solid" cx="302" cy="158" r="11"/><text class="xd-num" x="302" y="162">5</text>
 <text class="xd-title-sm" x="320" y="162">30-Day Grace Period</text>
-<text class="xd-sub" x="292" y="186">Locked in; rules unchanged</text>
-<text class="xd-sub" x="292" y="202">while remaining nodes upgrade.</text>
+<text class="xd-sub" x="292" y="186">Locked in; operators verify</text>
+<text class="xd-sub" x="292" y="202">before swap or activation.</text>
 
 <path class="xd-conn-success" d="M502,176 H536" marker-end="url(#dev5-as)"/>
 
 <rect class="xd-node-hero" x="542" y="134" width="220" height="84" rx="12" fill="url(#dev5-brand)"/>
 <circle class="xd-badge-on" cx="564" cy="158" r="11"/><text class="xd-num-ok" x="564" y="162">6</text>
-<text class="xd-on" x="582" y="162">Synchronized Active</text>
-<text class="xd-on-sub" x="554" y="186">Starts at exact set epoch.</text>
-<text class="xd-on-sub" x="554" y="202">Old builds fail closed safely.</text>
+<text class="xd-on" x="582" y="162">Verified Active</text>
+<text class="xd-on-sub" x="554" y="186">Constitution + shadow replay</text>
+<text class="xd-on-sub" x="554" y="202">pass; old builds fail closed.</text>
 
 <!-- Bottom Callout Strip -->
 <rect class="xd-zone-warning" x="18" y="232" width="744" height="32" rx="8"/>
-<text class="xd-txt-warning xd-mid" x="390" y="252">Consensus-bug fixes only: fixed pre-announced epoch · Emission, 0 premine &amp; no-freeze rules are immutable</text>
+<text class="xd-txt-warning xd-mid" x="390" y="252">Mainnet rules freeze at Epoch 0 (Tier 1/2 binary updates only) · Fixed-epoch fixes: non-Mainnet only</text>
 </svg>
 </div>
 <figcaption>
-<p>Nobody holds an upgrade key. A rule changes only when a release defines it and most of the network's compute signals for it, and you choose when to install. The emission schedule, the zero premine and the absence of any freeze can never change.</p>
-<div class="banner warning"><svg data-icon="clock" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg><div><p>Nodes tally signals at every epoch seal. No signalled upgrade has been proposed. <code>xcr-cli node-update-status</code> shows the tally a node reports.</p></div></div>
+<p>Mainnet (<code>xcr-mainnet-2027</code>) consensus rules freeze permanently at Epoch 0 with <code>xcr-protocol</code> read-only: post-launch Mainnet releases are strictly Tier 1 client/gateway updates or Tier 2 signed node-binary updates carrying identical consensus rules. Signalled and fixed-epoch <code>RuleSchedule</code> activations apply only to non-Mainnet schedules. Nobody holds an override key, and the emission schedule, zero premine, and absence of any freeze can never change.</p>
+<div class="banner warning"><svg data-icon="clock" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg><div><p>Nodes tally signals at every epoch seal and verify <code>--constitution-report</code> and <code>--shadow-replay</code> before any binary swap. No signalled non-Mainnet upgrade has been proposed. <code>xcr-cli node-update-status</code> shows what a node reports.</p></div></div>
 <ul class="refs"><li><span class="label">Reference</span><a href="../run-a-node/#upgrade">Upgrading your node</a></li><li><a href="https://github.com/xcr-org/.github/blob/main/docs/UPGRADES.md">UPGRADES.md</a>: the full rules and their status</li></ul>
 </figcaption>
 </figure>

@@ -147,7 +147,7 @@
               <dd><span data-live="state-root" class="skeleton">0000000000000000000000000000000000000000</span></dd>
             </div>
           </dl>
-          <p class="data-note mt-4">Snapshot refreshed automatically about every 10 minutes.</p>
+          <p class="data-note mt-4">Snapshot refreshed automatically about every 30 minutes.</p>
         </div>
       </section>
 
@@ -172,14 +172,14 @@
           <h2 id="upgrades-title" class="section-title mb-0">Upgrade signalling</h2>
           <span class="chip info"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#info"/></svg>None in progress</span>
         </div>
-        <p>No signalled upgrade is in progress. When one is, nodes tally its signals at every epoch seal, and its progress is measured by verified Proof of Network Compute work against the 85% threshold. This page doesn't show a live tally yet.</p>
-        <h3 class="mt-4">How a signalled upgrade happens</h3>
+        <p>Mainnet (<code>xcr-mainnet-2027</code>) consensus rules freeze permanently at Epoch 0 with <code>xcr-protocol</code> read-only: post-launch Mainnet releases are strictly Tier 1 client/gateway updates or Tier 2 signed node-binary updates carrying identical consensus rules. Compute signalling and grace periods govern Tier 2 node-binary rollouts and non-Mainnet rule schedules (<code>TestnetBeta</code>, <code>LocalDevnet</code>). No signalled rollout is in progress, and this page doesn't show a live tally yet.</p>
+        <h3 class="mt-4">How signalled rollouts work (node updates &amp; non-Mainnet schedules)</h3>
         <ol class="steps">
-          <li><div><div class="title">A release defines it</div><div class="sub">Its name, signal bit, start epoch and specification are in the release notes. Nothing changes for nodes that don't install it.</div></div></li>
+          <li><div><div class="title">A release defines it</div><div class="sub">Its specification, signed manifest (and signal bit / start epoch on non-Mainnet schedules) are in the release notes. Mainnet consensus rules never change.</div></div></li>
           <li><div><div class="title">Nodes signal for 30 days</div><div class="sub">From the start epoch, nodes running the release mark their compute shares. Only upgraded nodes' compute counts.</div></div></li>
           <li><div><div class="title">Locked in at 85% of compute</div><div class="sub">When the 43,200-epoch window closes, 85% or more locks it in. Less, and it fails for good.</div></div></li>
-          <li><div><div class="title">30 days' grace</div><div class="sub">No rule changes yet. Everyone has 30 days to update before activation.</div></div></li>
-          <li><div><div class="title">Active</div><div class="sub">Every upgraded node switches at the same activation epoch.</div></div></li>
+          <li><div><div class="title">30 days' grace</div><div class="sub">Everyone has 30 days to verify and update (or 24 hours for a unanimous n-of-n emergency Tier 2 binary patch).</div></div></li>
+          <li><div><div class="title">Active</div><div class="sub">Nodes swap after passing constitution and shadow-replay checks; non-Mainnet schedules switch at the same activation epoch.</div></div></li>
         </ol>
         <p class="data-note mt-4">From <a href="https://github.com/xcr-org/.github/blob/main/docs/UPGRADES.md">docs/UPGRADES.md</a>. Read more about <a href="https://xcr-credits.org/upgrades/">upgrades and governance</a>.</p>
       </div>

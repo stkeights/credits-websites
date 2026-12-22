@@ -8,7 +8,7 @@
     order_bytes: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
     salt: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">32</a>],
     state: &amp;LedgerState,
-) -&gt; <a class="enum" href="../enum.Outcome.html" title="enum xcr_state_transition::Outcome">Outcome</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Pure deterministic Stage-2 state transition for <a href="../../xcr_wire_protocol/rpc/enum.NodeRpcRequest.html#variant.RevealBatchAuctionOrder" title="variant xcr_wire_protocol::rpc::NodeRpcRequest::RevealBatchAuctionOrder"><code>NodeRpcRequest::RevealBatchAuctionOrder</code></a>
+) -&gt; <a class="enum" href="../enum.Outcome.html" title="enum xcr_state_transition::Outcome">Outcome</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Pure deterministic Stage-2 state transition for [<code>NodeRpcRequest::RevealBatchAuctionOrder</code>]
 (<code>tag 106</code>, <code>S7</code>, <code>CR-02</code>): enforces exact next-epoch reveal window (<code>commit_wave = now_epoch - 1</code>),
 verifies the persisted commit binding marker against <code>(commit_id, bond_owner, asset_id, commit_wave, salt, order_bytes, refundable_bond_bits)</code> strictly from WAL/snapshot <code>LedgerState</code>
 with zero RAM pool dependency, enforces domain-separated reveal anti-replay

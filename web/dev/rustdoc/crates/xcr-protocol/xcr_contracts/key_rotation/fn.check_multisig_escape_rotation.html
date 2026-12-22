@@ -2,15 +2,15 @@
     chain: &amp;<a class="struct" href="../../xcr_primitives/chain_domain/struct.ChainDomain.html" title="struct xcr_primitives::chain_domain::ChainDomain">ChainDomain</a>,
     account: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>,
     current_key_record: <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="struct.KeyRecord.html" title="struct xcr_contracts::key_rotation::KeyRecord">KeyRecord</a>&gt;,
-    previous_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
-    new_pubkey: &amp;<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
+    previous_pubkey: &amp;PublicKey,
+    new_pubkey: &amp;PublicKey,
     generation: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
     effective_epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
     seal_epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
     limits: &amp;<a class="struct" href="struct.RotationLimits.html" title="struct xcr_contracts::key_rotation::RotationLimits">RotationLimits</a>&lt;'_&gt;,
     policy: &amp;<a class="struct" href="struct.MultisigEscapePolicy.html" title="struct xcr_contracts::key_rotation::MultisigEscapePolicy">MultisigEscapePolicy</a>,
     escape_shares: &amp;[<a class="enum" href="enum.MultisigEscapeShare.html" title="enum xcr_contracts::key_rotation::MultisigEscapeShare">MultisigEscapeShare</a>],
-    new_key_pop_sig: &amp;<a class="enum" href="../../xcr_crypto/signing_keys/enum.Signature.html" title="enum xcr_crypto::signing_keys::Signature">Signature</a>,
+    new_key_pop_sig: &amp;Signature,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.KeyRecord.html" title="struct xcr_contracts::key_rotation::KeyRecord">KeyRecord</a>, <a class="enum" href="enum.KeyRotationError.html" title="enum xcr_contracts::key_rotation::KeyRotationError">KeyRotationError</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Stateless verification helper for an emergency post-lattice escape rotation of a
 <code>HybridMultisig</code> account authorized by its registered <a href="struct.MultisigEscapePolicy.html" title="struct xcr_contracts::key_rotation::MultisigEscapePolicy"><code>MultisigEscapePolicy</code></a>.</p>
 <p>Consensus callers MUST prefer <a href="fn.check_multisig_escape_rotation_with_nullifiers.html" title="fn xcr_contracts::key_rotation::check_multisig_escape_rotation_with_nullifiers"><code>check_multisig_escape_rotation_with_nullifiers</code></a> to enforce

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["MAX_ALLOWLIST"],"fn":["check_before_paying","clear_deposit_filter_with_seed","cli_set_deposit_filter","explain_refusal","get_deposit_filter","set_deposit_filter_with_seed","split_allowlist"],"struct":["DepositFilterView"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_ALLOWLIST"],"fn":["check_before_paying","check_before_paying_for_seed","clear_deposit_filter_with_seed","cli_set_deposit_filter","explain_refusal","get_deposit_filter","set_deposit_filter_with_seed","split_allowlist"],"struct":["DepositFilterView"]};

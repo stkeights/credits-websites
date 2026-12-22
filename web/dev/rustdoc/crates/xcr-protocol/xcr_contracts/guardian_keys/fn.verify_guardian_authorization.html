@@ -2,7 +2,7 @@
     record: &amp;<a class="struct" href="struct.GuardianRecord.html" title="struct xcr_contracts::guardian_keys::GuardianRecord">GuardianRecord</a>,
     now_unix: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
     message: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
-    sig: &amp;<a class="enum" href="../../xcr_crypto/signing_keys/enum.Signature.html" title="enum xcr_crypto::signing_keys::Signature">Signature</a>,
+    sig: &amp;Signature,
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Checks a guardian authorization against the network’s record at <code>now_unix</code>: it must verify
 under the guardian key in force then (accepting stateful <code>WotsPlusMerkle</code> or any stateless
 post-quantum single-signer suite: <code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>,

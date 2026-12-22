@@ -21,10 +21,8 @@ The shared stylesheet, fonts, theme toggle and logo live in `web/shared/`. `scri
 - **[`xcr-org/xcr-keys`](https://github.com/xcr-org/xcr-keys):** the phrase-stretched operator and keyholder ceremony tool (`crates/xcr-operator-keys`).
 - **[`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway):** the self-hosted merchant gateway workspace (5 gateway crates: `xcr-http-kit`, `xcr-tx-broadcaster`, `xcr-merchant-pos`, `xcr-http402`, `xcr-gateway`), alongside [`xcr-org/xcr-web-wallet`](https://github.com/xcr-org/xcr-web-wallet), [`xcr-org/xcr-explorer`](https://github.com/xcr-org/xcr-explorer) (whose `explorer-data` snapshot `xcr-credits.net` reads), and [`xcr-org/xcr-evm-swaps`](https://github.com/xcr-org/xcr-evm-swaps).
 - **[`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop):** the windowed wallet, published after the command-line launch, Linux first and then Windows, with a gap between them. Mac is last, with iPhone and iPad.
-- **[`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android):** Credits for Android (published after Desktop).
-- **[`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios):** Credits for iPhone and iPad (published last, with Mac).
 - **[`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui):** the shared design system (`xcr-ui`) and the optional feature-gated multi-chain wallet (`xcr-multichain`).
-- **[`xcr-org/xcr-mobile`](https://github.com/xcr-org/xcr-mobile):** the shared mobile app engine (`xcr-mobile`).
+- **[`xcr-org/xcr-mobile`](https://github.com/xcr-org/xcr-mobile):** the shared mobile app engine (`xcr-mobile`) plus the Android (`xcr-android`, published after Desktop) and iOS (`xcr-ios`, published last with Mac) platform workspaces.
 
 ## Build and preview
 
@@ -34,7 +32,7 @@ Assemble and link-check all four static sites:
 bash scripts/build-sites.sh
 ```
 
-Rebuild or check the generated parts of the developer site (`web/dev/`) against checkouts of `xcr-protocol`, `xcr-core` and `xcr-gateway` next to this repository (or set `XCR_PROTOCOL_DIR`, `XCR_CORE_DIR` and `XCR_GATEWAY_DIR`; legacy `xcr-immutable` / `XCR_IMMUTABLE_DIR` checkouts also resolve):
+Rebuild or check the generated parts of the developer site (`web/dev/`) against checkouts of `xcr-protocol`, `xcr-core` and `xcr-gateway` next to this repository (or set `XCR_PROTOCOL_DIR`, `XCR_CORE_DIR` and `XCR_GATEWAY_DIR`):
 
 ```bash
 rustc --edition 2024 -O scripts/dev-site.rs -o target/dev-site
@@ -44,7 +42,7 @@ rustc --edition 2024 -O scripts/dev-site.rs -o target/dev-site
 ./target/dev-site lint DIR     # the same HTML checks over every page under DIR (build-sites.sh runs it on the built org site)
 ```
 
-Rebuild `web/org/`, both its hand-written pages (`web/org/src/`) and the pages generated from `xcr-core` documents (see [`web/org/README.md`](web/org/README.md)):
+Rebuild `web/org/`, both its hand-written pages (`web/org/src/`) and the pages generated from `xcr-org/.github/docs/` plus `LICENSING.md` and `TRADEMARK.md` in `xcr-core` (see [`web/org/README.md`](web/org/README.md)):
 
 ```bash
 rustc --edition 2021 -O web/org/tools/build.rs --out-dir target/org-build
@@ -73,8 +71,8 @@ perl web/com/tools/well-known.pl check
 The `Websites` workflow checks out `xcr-protocol`, `xcr-core` and `xcr-gateway` and fails if `web/dev/` or `web/org/` is out of date with the Rust sources and specifications:
 - Adding a public module in `xcr-sdk` requires an entry in `SDK_MODULES` in `scripts/dev-site.rs`.
 - Adding a CLI subcommand or flag variable in `xcr-cli/src/main.rs` requires an entry in `CLI_DOCS` / `value_hint`.
-- Adding a JSON-RPC method (`crates/xcr-http-kit/src/jsonrpc.rs`) or HTTP route (`live_wallet.rs`) in `xcr-gateway` / `xcr-web-wallet` requires an entry in `JSONRPC_DOCS` / `HTTP_DOCS`.
-- When a document in [`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs) (`WHITEPAPER`, `CONSENSUS_PONC`, `QUANTUM_READINESS`, `ZK_COMPLIANCE`, `UPGRADES`, `SECURITY`) or `xcr-core`'s `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches those sources).
+- Adding a JSON-RPC method (`crates/xcr-http-kit/src/jsonrpc.rs`) or HTTP route (`crates/xcr-gateway/src/headless_gateway.rs`) in `xcr-gateway` requires an entry in `JSONRPC_DOCS` / `HTTP_DOCS`.
+- When a document in [`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs) (`WHITEPAPER`, `CLAIMS`, `CONSENSUS_PONC`, `QUANTUM_READINESS`, `ZK_COMPLIANCE`, `UPGRADES`, `SECURITY`) or `xcr-core`'s `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches those sources).
 
 ## Contributing
 

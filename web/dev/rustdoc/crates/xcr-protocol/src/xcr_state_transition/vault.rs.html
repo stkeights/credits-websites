@@ -673,67 +673,64 @@
 <a href=#673 id=673 data-nosnippet>673</a>    <span class="kw">let </span><span class="kw-2">mut </span>records = Vec::new();
 <a href=#674 id=674 data-nosnippet>674</a>    <span class="kw">let </span><span class="kw-2">mut </span>written: BTreeMap&lt;Address, Amount&gt; = BTreeMap::new();
 <a href=#675 id=675 data-nosnippet>675</a>    <span class="kw">let </span><span class="kw-2">mut </span>released_total = <span class="number">0usize</span>;
-<a href=#676 id=676 data-nosnippet>676</a>    <span class="kw">let </span>due = state
-<a href=#677 id=677 data-nosnippet>677</a>        .vaults
-<a href=#678 id=678 data-nosnippet>678</a>        .iter()
-<a href=#679 id=679 data-nosnippet>679</a>        .filter(|(<span class="kw">_</span>, v)| v.pending.iter().any(|w| w.unlock_at_ms &lt;= now_ms))
-<a href=#680 id=680 data-nosnippet>680</a>        .take(MAX_SWEEP_ITEMS_PER_SEAL);
-<a href=#681 id=681 data-nosnippet>681</a>    <span class="kw">for </span>(<span class="kw-2">&amp;</span>owner, vault) <span class="kw">in </span>due {
-<a href=#682 id=682 data-nosnippet>682</a>        <span class="kw">let </span><span class="kw-2">mut </span>vault = vault.clone();
-<a href=#683 id=683 data-nosnippet>683</a>        <span class="kw">let </span>matured = vault.release_matured(now_ms);
-<a href=#684 id=684 data-nosnippet>684</a>        <span class="kw">if </span>matured.is_empty() {
-<a href=#685 id=685 data-nosnippet>685</a>            <span class="kw">continue</span>;
-<a href=#686 id=686 data-nosnippet>686</a>        }
-<a href=#687 id=687 data-nosnippet>687</a>        <span class="kw">let </span><span class="kw-2">mut </span>bal_map: BTreeMap&lt;Address, Amount&gt; = BTreeMap::new();
-<a href=#688 id=688 data-nosnippet>688</a>        <span class="kw">let </span><span class="kw-2">mut </span>ids_bytes = Vec::with_capacity(matured.len() * <span class="number">8</span>);
-<a href=#689 id=689 data-nosnippet>689</a>        <span class="kw">let </span><span class="kw-2">mut </span>deferred_pending = Vec::new();
-<a href=#690 id=690 data-nosnippet>690</a>        <span class="kw">for </span>w <span class="kw">in </span>matured {
-<a href=#691 id=691 data-nosnippet>691</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(cur) = bal_map.get(<span class="kw-2">&amp;</span>w.destination).copied().or_else(|| {
-<a href=#692 id=692 data-nosnippet>692</a>                written
-<a href=#693 id=693 data-nosnippet>693</a>                    .get(<span class="kw-2">&amp;</span>w.destination)
-<a href=#694 id=694 data-nosnippet>694</a>                    .copied()
-<a href=#695 id=695 data-nosnippet>695</a>                    .or_else(|| state.accounts.get(<span class="kw-2">&amp;</span>w.destination).map(|p| p.state.balance))
-<a href=#696 id=696 data-nosnippet>696</a>            }) {
-<a href=#697 id=697 data-nosnippet>697</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(next_bal) = cur.checked_add(w.amount) {
-<a href=#698 id=698 data-nosnippet>698</a>                    ids_bytes.extend_from_slice(<span class="kw-2">&amp;</span>w.id.to_le_bytes());
-<a href=#699 id=699 data-nosnippet>699</a>                    bal_map.insert(w.destination, next_bal);
-<a href=#700 id=700 data-nosnippet>700</a>                    released_total += <span class="number">1</span>;
-<a href=#701 id=701 data-nosnippet>701</a>                } <span class="kw">else </span>{
-<a href=#702 id=702 data-nosnippet>702</a>                    <span class="comment">// Destination balance would overflow: keep withdrawal pending so zero XCR is lost.
-<a href=#703 id=703 data-nosnippet>703</a>                    </span>deferred_pending.push(w);
-<a href=#704 id=704 data-nosnippet>704</a>                }
-<a href=#705 id=705 data-nosnippet>705</a>            } <span class="kw">else if let </span><span class="prelude-val">Some</span>(next_vault_bal) = vault.balance.checked_add(w.amount) {
-<a href=#706 id=706 data-nosnippet>706</a>                <span class="comment">// Destination Account disappeared: return safely to Vault balance so zero XCR is lost.
-<a href=#707 id=707 data-nosnippet>707</a>                </span>ids_bytes.extend_from_slice(<span class="kw-2">&amp;</span>w.id.to_le_bytes());
-<a href=#708 id=708 data-nosnippet>708</a>                vault.balance = next_vault_bal;
-<a href=#709 id=709 data-nosnippet>709</a>            } <span class="kw">else </span>{
-<a href=#710 id=710 data-nosnippet>710</a>                <span class="comment">// Vault balance would also overflow: keep withdrawal pending so zero XCR is lost.
-<a href=#711 id=711 data-nosnippet>711</a>                </span>deferred_pending.push(w);
-<a href=#712 id=712 data-nosnippet>712</a>            }
-<a href=#713 id=713 data-nosnippet>713</a>        }
-<a href=#714 id=714 data-nosnippet>714</a>        <span class="kw">if </span>!deferred_pending.is_empty() {
-<a href=#715 id=715 data-nosnippet>715</a>            vault.pending.extend(deferred_pending);
-<a href=#716 id=716 data-nosnippet>716</a>            vault.pending.sort_by_key(|w| w.id);
+<a href=#676 id=676 data-nosnippet>676</a>    <span class="kw">let </span><span class="kw-2">mut </span>due = state.vaults_with_matured_withdrawals(now_ms, MAX_SWEEP_ITEMS_PER_SEAL);
+<a href=#677 id=677 data-nosnippet>677</a>    due.sort_by_key(|(owner, <span class="kw">_</span>)| <span class="kw-2">*</span>owner);
+<a href=#678 id=678 data-nosnippet>678</a>    <span class="kw">for </span>(owner, vault) <span class="kw">in </span>due {
+<a href=#679 id=679 data-nosnippet>679</a>        <span class="kw">let </span><span class="kw-2">mut </span>vault = vault.clone();
+<a href=#680 id=680 data-nosnippet>680</a>        <span class="kw">let </span>matured = vault.release_matured(now_ms);
+<a href=#681 id=681 data-nosnippet>681</a>        <span class="kw">if </span>matured.is_empty() {
+<a href=#682 id=682 data-nosnippet>682</a>            <span class="kw">continue</span>;
+<a href=#683 id=683 data-nosnippet>683</a>        }
+<a href=#684 id=684 data-nosnippet>684</a>        <span class="kw">let </span><span class="kw-2">mut </span>bal_map: BTreeMap&lt;Address, Amount&gt; = BTreeMap::new();
+<a href=#685 id=685 data-nosnippet>685</a>        <span class="kw">let </span><span class="kw-2">mut </span>ids_bytes = Vec::with_capacity(matured.len() * <span class="number">8</span>);
+<a href=#686 id=686 data-nosnippet>686</a>        <span class="kw">let </span><span class="kw-2">mut </span>deferred_pending = Vec::new();
+<a href=#687 id=687 data-nosnippet>687</a>        <span class="kw">for </span>w <span class="kw">in </span>matured {
+<a href=#688 id=688 data-nosnippet>688</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(cur) = bal_map.get(<span class="kw-2">&amp;</span>w.destination).copied().or_else(|| {
+<a href=#689 id=689 data-nosnippet>689</a>                written
+<a href=#690 id=690 data-nosnippet>690</a>                    .get(<span class="kw-2">&amp;</span>w.destination)
+<a href=#691 id=691 data-nosnippet>691</a>                    .copied()
+<a href=#692 id=692 data-nosnippet>692</a>                    .or_else(|| state.accounts.get(<span class="kw-2">&amp;</span>w.destination).map(|p| p.state.balance))
+<a href=#693 id=693 data-nosnippet>693</a>            }) {
+<a href=#694 id=694 data-nosnippet>694</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(next_bal) = cur.checked_add(w.amount) {
+<a href=#695 id=695 data-nosnippet>695</a>                    ids_bytes.extend_from_slice(<span class="kw-2">&amp;</span>w.id.to_le_bytes());
+<a href=#696 id=696 data-nosnippet>696</a>                    bal_map.insert(w.destination, next_bal);
+<a href=#697 id=697 data-nosnippet>697</a>                    released_total += <span class="number">1</span>;
+<a href=#698 id=698 data-nosnippet>698</a>                } <span class="kw">else </span>{
+<a href=#699 id=699 data-nosnippet>699</a>                    <span class="comment">// Destination balance would overflow: keep withdrawal pending so zero XCR is lost.
+<a href=#700 id=700 data-nosnippet>700</a>                    </span>deferred_pending.push(w);
+<a href=#701 id=701 data-nosnippet>701</a>                }
+<a href=#702 id=702 data-nosnippet>702</a>            } <span class="kw">else if let </span><span class="prelude-val">Some</span>(next_vault_bal) = vault.balance.checked_add(w.amount) {
+<a href=#703 id=703 data-nosnippet>703</a>                <span class="comment">// Destination Account disappeared: return safely to Vault balance so zero XCR is lost.
+<a href=#704 id=704 data-nosnippet>704</a>                </span>ids_bytes.extend_from_slice(<span class="kw-2">&amp;</span>w.id.to_le_bytes());
+<a href=#705 id=705 data-nosnippet>705</a>                vault.balance = next_vault_bal;
+<a href=#706 id=706 data-nosnippet>706</a>            } <span class="kw">else </span>{
+<a href=#707 id=707 data-nosnippet>707</a>                <span class="comment">// Vault balance would also overflow: keep withdrawal pending so zero XCR is lost.
+<a href=#708 id=708 data-nosnippet>708</a>                </span>deferred_pending.push(w);
+<a href=#709 id=709 data-nosnippet>709</a>            }
+<a href=#710 id=710 data-nosnippet>710</a>        }
+<a href=#711 id=711 data-nosnippet>711</a>        <span class="kw">if </span>!deferred_pending.is_empty() {
+<a href=#712 id=712 data-nosnippet>712</a>            vault.pending.extend(deferred_pending);
+<a href=#713 id=713 data-nosnippet>713</a>            vault.pending.sort_by_key(|w| w.id);
+<a href=#714 id=714 data-nosnippet>714</a>        }
+<a href=#715 id=715 data-nosnippet>715</a>        <span class="kw">if </span>ids_bytes.is_empty() {
+<a href=#716 id=716 data-nosnippet>716</a>            <span class="kw">continue</span>;
 <a href=#717 id=717 data-nosnippet>717</a>        }
-<a href=#718 id=718 data-nosnippet>718</a>        <span class="kw">if </span>ids_bytes.is_empty() {
-<a href=#719 id=719 data-nosnippet>719</a>            <span class="kw">continue</span>;
-<a href=#720 id=720 data-nosnippet>720</a>        }
-<a href=#721 id=721 data-nosnippet>721</a>        <span class="kw">let </span>release_tx = domain_hash(
-<a href=#722 id=722 data-nosnippet>722</a>            <span class="string">"XCR.VAULT.RELEASE_MATURED.V1"</span>,
-<a href=#723 id=723 data-nosnippet>723</a>            <span class="kw-2">&amp;</span>[owner.as_bytes(), <span class="kw-2">&amp;</span>ids_bytes],
-<a href=#724 id=724 data-nosnippet>724</a>        );
-<a href=#725 id=725 data-nosnippet>725</a>        <span class="kw">if </span>state.spent_nullifiers.contains(<span class="kw-2">&amp;</span>release_tx) {
-<a href=#726 id=726 data-nosnippet>726</a>            <span class="kw">continue</span>;
-<a href=#727 id=727 data-nosnippet>727</a>        }
-<a href=#728 id=728 data-nosnippet>728</a>        written.extend(bal_map.iter().map(|(a, b)| (<span class="kw-2">*</span>a, <span class="kw-2">*</span>b)));
-<a href=#729 id=729 data-nosnippet>729</a>        records.push(WalRecord::UpsertVaultState {
-<a href=#730 id=730 data-nosnippet>730</a>            tx_id: <span class="prelude-val">Some</span>(release_tx),
-<a href=#731 id=731 data-nosnippet>731</a>            owner,
-<a href=#732 id=732 data-nosnippet>732</a>            vault,
-<a href=#733 id=733 data-nosnippet>733</a>            account_updates: bal_map.into_iter().collect(),
-<a href=#734 id=734 data-nosnippet>734</a>            fee_burned: Amount::ZERO,
-<a href=#735 id=735 data-nosnippet>735</a>        });
-<a href=#736 id=736 data-nosnippet>736</a>    }
-<a href=#737 id=737 data-nosnippet>737</a>    (records, released_total)
-<a href=#738 id=738 data-nosnippet>738</a>}
+<a href=#718 id=718 data-nosnippet>718</a>        <span class="kw">let </span>release_tx = domain_hash(
+<a href=#719 id=719 data-nosnippet>719</a>            <span class="string">"XCR.VAULT.RELEASE_MATURED.V1"</span>,
+<a href=#720 id=720 data-nosnippet>720</a>            <span class="kw-2">&amp;</span>[owner.as_bytes(), <span class="kw-2">&amp;</span>ids_bytes],
+<a href=#721 id=721 data-nosnippet>721</a>        );
+<a href=#722 id=722 data-nosnippet>722</a>        <span class="kw">if </span>state.spent_nullifiers.contains(<span class="kw-2">&amp;</span>release_tx) {
+<a href=#723 id=723 data-nosnippet>723</a>            <span class="kw">continue</span>;
+<a href=#724 id=724 data-nosnippet>724</a>        }
+<a href=#725 id=725 data-nosnippet>725</a>        written.extend(bal_map.iter().map(|(a, b)| (<span class="kw-2">*</span>a, <span class="kw-2">*</span>b)));
+<a href=#726 id=726 data-nosnippet>726</a>        records.push(WalRecord::UpsertVaultState {
+<a href=#727 id=727 data-nosnippet>727</a>            tx_id: <span class="prelude-val">Some</span>(release_tx),
+<a href=#728 id=728 data-nosnippet>728</a>            owner,
+<a href=#729 id=729 data-nosnippet>729</a>            vault,
+<a href=#730 id=730 data-nosnippet>730</a>            account_updates: bal_map.into_iter().collect(),
+<a href=#731 id=731 data-nosnippet>731</a>            fee_burned: Amount::ZERO,
+<a href=#732 id=732 data-nosnippet>732</a>        });
+<a href=#733 id=733 data-nosnippet>733</a>    }
+<a href=#734 id=734 data-nosnippet>734</a>    (records, released_total)
+<a href=#735 id=735 data-nosnippet>735</a>}
 </code></pre></div></section></main></body></html>

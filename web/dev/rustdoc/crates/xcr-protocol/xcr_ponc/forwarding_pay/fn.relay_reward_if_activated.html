@@ -2,8 +2,8 @@
     activated: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a>,
     total_reward_bits: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u128.html">u128</a>,
     phi_bps: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u16.html">u16</a>,
-    verified_receipt_root: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
-    claimed_receipt_root: &amp;<a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
+    verified_receipt_root: &amp;Hash32,
+    claimed_receipt_root: &amp;Hash32,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u128.html">u128</a>, <a class="enum" href="enum.RelayPayError.html" title="enum xcr_ponc::forwarding_pay::RelayPayError">RelayPayError</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Relay reward for one epoch when <code>activated</code> is passed in explicitly.</p>
 <p>Returns zero when <code>activated</code> is false. When <code>activated</code> is true, returns the forwarding
 share of <code>total_reward_bits</code> at <code>phi_bps</code>, clamped to the 50% hard cap, or

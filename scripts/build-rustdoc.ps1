@@ -85,6 +85,36 @@ function Escape-Html([string]$Text) {
     return $Text.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;').Replace('"', '&quot;')
 }
 
+function Apply-RustdocTheme {
+    param([string]$RepoOutDir)
+    $staticDir = Join-Path $RepoOutDir 'static.files'
+    if (-not (Test-Path $staticDir)) { return }
+
+    $themeCssPath = Join-Path $rustdocRoot 'rustdoc-theme.css'
+    $themeJsPath = Join-Path $rustdocRoot 'rustdoc-theme.js'
+    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+
+    if (Test-Path $themeCssPath) {
+        $themeCss = ([System.IO.File]::ReadAllText($themeCssPath, $utf8NoBom)).Trim()
+        foreach ($cssFile in (Get-ChildItem -Path $staticDir -Filter 'rustdoc-*.css' -File)) {
+            $raw = [System.IO.File]::ReadAllText($cssFile.FullName, $utf8NoBom)
+            $cleaned = [regex]::Replace($raw, '(?s)\r?\n?/\* === XCR-RUSTDOC-THEME-BEGIN === \*/.*?/\* === XCR-RUSTDOC-THEME-END === \*/\r?\n?', '').TrimEnd()
+            $out = "$cleaned`n/* === XCR-RUSTDOC-THEME-BEGIN === */`n$themeCss`n/* === XCR-RUSTDOC-THEME-END === */`n"
+            [System.IO.File]::WriteAllText($cssFile.FullName, $out, $utf8NoBom)
+        }
+    }
+
+    if (Test-Path $themeJsPath) {
+        $themeJs = ([System.IO.File]::ReadAllText($themeJsPath, $utf8NoBom)).Trim()
+        foreach ($jsFile in (Get-ChildItem -Path $staticDir -Filter 'storage-*.js' -File)) {
+            $raw = [System.IO.File]::ReadAllText($jsFile.FullName, $utf8NoBom)
+            $cleaned = [regex]::Replace($raw, '(?s)/\* === XCR-RUSTDOC-THEME-SYNC-BEGIN === \*/.*?/\* === XCR-RUSTDOC-THEME-SYNC-END === \*/\r?\n?', '').TrimStart("`r", "`n")
+            $out = "/* === XCR-RUSTDOC-THEME-SYNC-BEGIN === */`n`"use strict`";`n$themeJs`n/* === XCR-RUSTDOC-THEME-SYNC-END === */`n$cleaned"
+            [System.IO.File]::WriteAllText($jsFile.FullName, $out, $utf8NoBom)
+        }
+    }
+}
+
 function Write-RepoIndexHtml {
     param(
         [string]$RepoName,
@@ -120,7 +150,7 @@ function Write-RepoIndexHtml {
 <link rel="stylesheet" href="../../rustdoc-index.css">
 <script src="../../../../shared/theme.js"></script>
 </head>
-<body>
+<body data-ambient="off">
 <main class="repo-index-page">
   <a class="repo-index-back" href="../../index.html">&larr; All Credits Rust API docs</a>
   <h1><code>$repoEsc</code></h1>
@@ -204,6 +234,7 @@ foreach ($repo in $Repos) {
     }
 
     Write-RepoIndexHtml -RepoName $repo -OutDir $dstRepoDir -Crates $crateList
+    Apply-RustdocTheme -RepoOutDir $dstRepoDir
 
     $stagedFiles = Get-ChildItem -Path $dstRepoDir -Recurse -File
     $fileCount = $stagedFiles.Count

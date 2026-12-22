@@ -90,6 +90,20 @@
 <p class="lead">A light client that follows the network's certified state with very little memory.</p>
 <p class="muted">Generated from <code>crates/xcr-sdk/src/light_client.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/light_client/index.html">Open in Rustdoc</a>.</p>
 <h2 id="types">Types</h2>
+<article class="ref-item" id="RadixAccountProof">
+<h3><code>xcr_sdk::RadixAccountProof</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct RadixAccountProof</code></pre>
+<p>Compact <code>O(log N)</code> inclusion proof binding a <code>StateLeaf</code> directly to a node's consensus <code>crate::LedgerState::state_merkle_root</code> (<code>XCR.STORAGE.STATE_ROOT.V3</code>).</p>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
+<li><code>pub latest_epoch: u64</code></li>
+<li><code>pub circulating_supply_bits: u128</code></li>
+<li><code>pub total_burned_bits: u128</code></li>
+<li><code>pub steps: Vec&lt;(u8, Hash32)&gt;</code></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Encodes the proof into <code>48 + 33 * steps.len()</code> canonical bytes.</span></li>
+<li><code>pub fn from_bytes(bytes: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Decodes a canonical <code>RadixAccountProof</code>, returning <code>None</code> on wrong magic, invalid length, <code>count &gt; 256</code>, or trailing bytes.</span></li>
+<li><code>pub fn verify(&amp;self, leaf: &amp;StateLeaf, expected_state_root: &amp;Hash32) -&gt; bool</code><br><span class="muted">Verifies that <code>leaf</code> is committed inside the consensus <code>crate::LedgerState::state_merkle_root</code> <code>expected_state_root</code>.</span></li>
+</ul></details>
+</article>
 <article class="ref-item" id="RecursiveLightClientCheckpoint">
 <h3><code>xcr_sdk::RecursiveLightClientCheckpoint</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct RecursiveLightClientCheckpoint</code></pre>
@@ -140,7 +154,7 @@
 <h3><code>xcr_sdk::MobileLightClient</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct MobileLightClient</code></pre>
 <p>Ultra-lightweight client verifier (~200 bytes in memory) suitable for phones, NFC cards, and WASM, supporting both sequential header sync (<code>Self::verify_and_advance</code>) and <code>O(1)</code> epoch-skipping Suite <code>0x04</code> Layer-0 committee-quorum recursive STARK sync (<code>Self::advance_with_recursive_checkpoint</code>, <code>[S5-E6]</code>, <code>[S1-E02]</code>).</p>
-<details class="members"><summary>Public fields and methods (24)</summary><ul>
+<details class="members"><summary>Public fields and methods (26)</summary><ul>
 <li><code>pub fn from_pinned_genesis(expected_committee_root: Hash32) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Initializes at Constitutional Fair-Launch Genesis (<code>Epoch 0</code>, <code>0 XCR</code>) with a mandatory non-zero <code>expected_committee_root</code> for Epoch 1 (<code>XCR.LIGHT.GENESIS_SEAL.V1</code>).</span></li>
 <li><code>pub fn from_pinned_genesis_for_chain(chain: &amp;ChainDomain, expected_committee_root: Hash32) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Initializes at Genesis for <code>chain</code> (<code>XCR.LIGHT.GENESIS_SEAL.V2</code>), pinning the mandatory non-zero Epoch-1 <code>expected_committee_root</code> so no untrusted RPC can bootstrap the client onto a forged validator committee or cross-chain replay headers.</span></li>
 <li><code>pub fn for_network(network: NetworkProfile, expected_committee_root: Option&lt;Hash32&gt;) -&gt; Result&lt;Self, LightClientError&gt;</code><br><span class="muted">Network-enforced constructor: - On <code>NetworkProfile::Mainnet</code> and <code>NetworkProfile::TestnetBeta</code>, strictly requires <code>Some(non_zero_root)</code> and returns <code>LightClientError::UnpinnedGenesisDisallowed</code> when <code>None</code> is passed. - On <code>NetworkProfile::LocalDevnet</code>, pins <code>root</code> when provided or falls back to <code>Self::new_unpinned_for_devnet</code> when <code>None</code>.</span></li>
@@ -163,8 +177,10 @@
 <li><code>pub fn advance_with_checkpoint_chain_with_params(&amp;mut self, checkpoints: &amp;[RecursiveLightClientCheckpoint], inner_params: &amp;StarkParams, outer_params: &amp;StarkParams) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Atomically verifies a contiguous chain of hardened Suite <code>0x04</code> checkpoints under explicit STARK parameter profiles.</span></li>
 <li><code>pub fn advance_with_checkpoint_chain_bytes(&amp;mut self, checkpoints_bytes: &amp;[&amp;[u8]]) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Decodes and atomically verifies a contiguous chain of serialized Suite <code>0x04</code> checkpoints under production STARK parameters.</span></li>
 <li><code>pub fn advance_with_checkpoint_chain_bytes_with_params(&amp;mut self, checkpoints_bytes: &amp;[&amp;[u8]], inner_params: &amp;StarkParams, outer_params: &amp;StarkParams) -&gt; Result&lt;(), LightClientCheckpointError&gt;</code><br><span class="muted">Decodes and atomically verifies a contiguous chain of serialized Suite <code>0x04</code> checkpoints under explicit STARK parameter profiles.</span></li>
+<li><code>pub fn emission_ceiling_at(epoch: EpochId) -&gt; Amount</code><br><span class="muted">Constitutional cumulative issuance ceiling through <code>epoch</code> in exact closed form (<code>xcr_epoch_kernel::money::issuance_cap</code>, <code>DA-C4-01</code>).</span></li>
 <li><code>pub fn verify_my_account(&amp;self, leaf: &amp;StateLeaf, inclusion_proof: &amp;StateInclusionProof) -&gt; bool</code><br><span class="muted">Cryptographically verifies a wallet's <code>balance</code> and <code>nonce</code> against <code>self.latest_state_root</code>.</span></li>
 <li><code>pub fn verify_account_inclusion_bytes(&amp;self, proof_bytes: &amp;[u8], leaf: &amp;StateLeaf) -&gt; bool</code><br><span class="muted">Cryptographically verifies serialized account inclusion proof bytes (<code>RadixAccountProof</code> or <code>StateInclusionProof</code>) against <code>self.latest_state_root</code>.</span></li>
+<li><code>pub fn verify_account_inclusion_and_supply(&amp;self, proof_bytes: &amp;[u8], leaf: &amp;StateLeaf) -&gt; Result&lt;Amount, &amp;'static str&gt;</code><br><span class="muted">Cryptographically verifies serialized account inclusion proof bytes against <code>self.latest_state_root</code> and returns the Merkle-committed <code>circulating_supply</code> bound (<code>DA-C4-01</code>).</span></li>
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>

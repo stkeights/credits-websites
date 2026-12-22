@@ -438,13 +438,13 @@
 <section class="section-tight" aria-labelledby="upgrades">
   <div class="container picture-section">
     <header>
-      <span class="kicker">4 · Changing the rules</span>
-      <h2 id="upgrades">No one can change the rules alone</h2>
+      <span class="kicker">4 · Rules and software updates</span>
+      <h2 id="upgrades">Mainnet rules freeze at launch; updates happen in public</h2>
     </header>
     <figure class="diagram-card">
       <svg class="xd" viewBox="0 0 780 318" role="img" aria-labelledby="d3-t d3-d">
-        <title id="d3-t">How a rule changes without admin keys</title>
-        <desc id="d3-d">Four-stage decentralized upgrade pipeline. Stage 1: a signed release publishes the change and signal bit. Stage 2: over a 30-day window, nodes signal in compute shares; if 85 percent or more of compute signals it locks in, otherwise it is dropped. Stage 3: a mandatory 30-day grace notice lets every operator upgrade with zero rule changes yet. Stage 4: the new rule activates at one synchronized epoch. Constitutional rules on emission, zero premine, and no freezing can never change.</desc>
+        <title id="d3-t">Frozen Mainnet rules and public node-update pipeline</title>
+        <desc id="d3-d">Mainnet consensus rules freeze permanently at Epoch 0 with xcr-protocol read-only. Four-stage decentralized rollout pipeline for Tier 2 signed node-binary updates and non-Mainnet rule schedules. Stage 1: a signed release publishes the binary update (or non-Mainnet schedule entry). Stage 2: over a 30-day window, nodes signal in compute shares; if 85 percent or more of compute signals it locks in, otherwise it is dropped. Stage 3: a mandatory 30-day grace notice lets every operator verify and update. Stage 4: nodes swap after passing constitution and shadow-replay checks, or non-Mainnet schedules switch at one synchronized epoch. Mainnet Epoch 0 consensus rules, emission, zero premine, and no-freeze rules can never change.</desc>
         <defs>
           <pattern id="oupg-grid" width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
@@ -472,10 +472,10 @@
         <circle class="xd-badge-solid" cx="42" cy="48" r="12"/><text class="xd-num" x="42" y="52">1</text>
         <text class="xd-kicker" x="62" y="52">PROPOSE</text>
         <text class="xd-title" x="30" y="82">Public Release</text>
-        <text class="xd-sub" x="30" y="102">Defines rule change,</text>
-        <text class="xd-sub" x="30" y="118">signal bit &amp; window.</text>
+        <text class="xd-sub" x="30" y="102">Tier 2 node binary or</text>
+        <text class="xd-sub" x="30" y="118">non-Mainnet schedule.</text>
         <rect class="xd-node-sunken" x="30" y="134" width="130" height="24" rx="6"/>
-        <text class="xd-micro xd-mid" x="95" y="150">No rule change yet</text>
+        <text class="xd-micro xd-mid" x="95" y="150">Mainnet rules frozen</text>
 
         <path class="xd-conn-primary" d="M172,98 H198" marker-end="url(#oupg-ap)"/>
 
@@ -508,7 +508,7 @@
         <text class="xd-kicker" x="476" y="52">LOCKED IN</text>
         <text class="xd-title" x="444" y="82">30 Days' Notice</text>
         <text class="xd-sub" x="444" y="102">Grace period so every</text>
-        <text class="xd-sub" x="444" y="118">operator can upgrade.</text>
+        <text class="xd-sub" x="444" y="118">operator can verify.</text>
         <rect class="xd-node-sunken" x="444" y="134" width="130" height="24" rx="6"/>
         <text class="xd-micro xd-mid" x="509" y="150">43,200 epochs</text>
 
@@ -518,26 +518,26 @@
         <rect class="xd-node-hero" x="618" y="24" width="144" height="148" rx="12" fill="url(#oupg-brand)"/>
         <circle class="xd-badge-on" cx="642" cy="48" r="12"/><text class="xd-num-ok" x="642" y="52">4</text>
         <text class="xd-on-sub" x="662" y="52">ACTIVE</text>
-        <text class="xd-on" x="630" y="84">Rule Starts</text>
-        <text class="xd-on-sub" x="630" y="104">All upgraded nodes</text>
-        <text class="xd-on-sub" x="630" y="120">switch together.</text>
+        <text class="xd-on" x="630" y="84">Update Active</text>
+        <text class="xd-on-sub" x="630" y="104">Nodes swap after</text>
+        <text class="xd-on-sub" x="630" y="120">shadow replay passes.</text>
         <rect class="xd-pill-on" x="630" y="134" width="120" height="24" rx="12"/>
-        <text class="xd-on xd-mid" x="690" y="150">Exact Epoch</text>
+        <text class="xd-on xd-mid" x="690" y="150">Same Rules</text>
 
         <!-- Bottom Constitutional Floor -->
         <rect class="xd-zone-warning" x="18" y="248" width="744" height="52" rx="10"/>
-        <text class="xd-txt-warning" x="34" y="270">CONSTITUTIONAL FLOOR · CAN NEVER BE CHANGED BY ANY UPGRADE</text>
-        <text class="xd-sub" x="34" y="289">Fixed emission (100 → 5 XCR/min)  ·  Zero premine or insider share  ·  No freeze, block, or payment reversal</text>
+        <text class="xd-txt-warning" x="34" y="270">FROZEN MAINNET CONSTITUTION · CAN NEVER BE CHANGED POST-LAUNCH</text>
+        <text class="xd-sub" x="34" y="289">Epoch 0 rules frozen (xcr-protocol read-only)  ·  100 → 5 XCR/min  ·  Zero premine  ·  No freeze or reversal</text>
       </svg>
-      <figcaption>Coins don't vote, nobody holds an upgrade key, and constitutional money rules are permanently locked out of reach of any upgrade.</figcaption>
+      <figcaption>Mainnet consensus rules freeze permanently at Epoch 0 (<code>xcr-protocol</code> is read-only). Post-launch Mainnet releases are strictly Tier 1 client/gateway or Tier 2 signed node-binary updates carrying identical consensus rules; signalled and fixed-epoch <code>RuleSchedule</code> activations apply only to non-Mainnet schedules.</figcaption>
     </figure>
     <details class="readmore">
-      <summary>Read more: emergencies and what's connected today</summary>
+      <summary>Read more: emergency patches and what's connected today</summary>
       <div class="readmore-body">
         <ul>
-          <li><strong>Emergency fixes</strong> may start at a fixed minute announced in advance, without signalling, but only to fix a consensus bug: never for a feature, a fee or anything economic. They don't rewrite history or move anyone's coins.</li>
-          <li><strong>Why computing power:</strong> it's what secures Credits, and it can't be borrowed for one transaction the way coins can.</li>
-          <li><strong>Today:</strong> the 85% tally is built into the node and counts signals at every epoch seal. No signalled upgrade has been proposed.</li>
+          <li><strong>Emergency patches:</strong> fixed-epoch rule changes (<code>Activation::Fixed</code>) are forbidden on Mainnet and apply only to non-Mainnet schedules. On Mainnet, urgent security or crash fixes ship as Tier 1 client/gateway releases or Tier 2 signed node-binary updates carrying identical consensus rules (with a 24-hour unanimous <code>n</code>-of-<code>n</code> grace window for emergency binary patches). They never alter consensus rules, rewrite history, or move anyone's coins.</li>
+          <li><strong>Why computing power:</strong> it's what secures Credits, and it can't be borrowed for one transaction the way coins can. Phase 1 pairs a pinned release authority with 85% compute signalling; after ledger handover or 5 years of custodian inactivity, Phase 2 retires keyholders permanently.</li>
+          <li><strong>Today:</strong> the 85% tally, <code>--constitution-report</code> frozen-Mainnet guard, and <code>--shadow-replay</code> check are built into the node. No signalled non-Mainnet upgrade has been proposed.</li>
         </ul>
         <p><a href="{{root}}upgrades/">Read Upgrades and governance</a></p>
       </div>

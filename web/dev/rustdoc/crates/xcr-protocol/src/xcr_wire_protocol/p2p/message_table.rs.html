@@ -243,37 +243,57 @@
 <a href=#243 id=243 data-nosnippet>243</a>    <span class="doccomment">/// Fallible wire encoder appending to `out`, returning [`WireError`] instead of panicking
 <a href=#244 id=244 data-nosnippet>244</a>    /// when any field violates its wire bounds. Leaves `out` unchanged on error.
 <a href=#245 id=245 data-nosnippet>245</a>    </span><span class="kw">pub fn </span>try_encode_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) -&gt; <span class="prelude-ty">Result</span>&lt;(), WireError&gt; {
-<a href=#246 id=246 data-nosnippet>246</a>        try_encode_into(<span class="self">self</span>, out)
-<a href=#247 id=247 data-nosnippet>247</a>    }
-<a href=#248 id=248 data-nosnippet>248</a>
-<a href=#249 id=249 data-nosnippet>249</a>    <span class="doccomment">/// Fallible wire encoder returning [`WireError`] instead of panicking when any field
-<a href=#250 id=250 data-nosnippet>250</a>    /// violates its wire bounds.
-<a href=#251 id=251 data-nosnippet>251</a>    </span><span class="kw">pub fn </span>try_encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;, WireError&gt; {
-<a href=#252 id=252 data-nosnippet>252</a>        try_encode(<span class="self">self</span>)
-<a href=#253 id=253 data-nosnippet>253</a>    }
-<a href=#254 id=254 data-nosnippet>254</a>
-<a href=#255 id=255 data-nosnippet>255</a>    <span class="kw">pub fn </span>encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
-<a href=#256 id=256 data-nosnippet>256</a>        <span class="kw">let </span>out = <span class="self">self</span>.encode_unchecked();
-<a href=#257 id=257 data-nosnippet>257</a>        <span class="comment">// Debug builds (and so every test run) check that anything the decoder accepts comes
-<a href=#258 id=258 data-nosnippet>258</a>        // back unchanged (`docs/CODE_EFFICIENCY_AND_QUALITY.md` §5.2). Deliberately invalid
-<a href=#259 id=259 data-nosnippet>259</a>        // values, which tests encode to check they are refused, are skipped.
-<a href=#260 id=260 data-nosnippet>260</a>        </span><span class="attr">#[cfg(debug_assertions)]
-<a href=#261 id=261 data-nosnippet>261</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(back) = <span class="self">Self</span>::decode(<span class="kw-2">&amp;</span>out) {
-<a href=#262 id=262 data-nosnippet>262</a>            <span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>back, <span class="self">self</span>, <span class="string">"P2pMessage encoder and decoder disagree"</span>);
-<a href=#263 id=263 data-nosnippet>263</a>        }
-<a href=#264 id=264 data-nosnippet>264</a>        out
-<a href=#265 id=265 data-nosnippet>265</a>    }
-<a href=#266 id=266 data-nosnippet>266</a>
-<a href=#267 id=267 data-nosnippet>267</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>encode_unchecked(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
-<a href=#268 id=268 data-nosnippet>268</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="self">self</span>.encoded_size_hint());
-<a href=#269 id=269 data-nosnippet>269</a>        encode_into(<span class="self">self</span>, <span class="kw-2">&amp;mut </span>out);
-<a href=#270 id=270 data-nosnippet>270</a>        out
-<a href=#271 id=271 data-nosnippet>271</a>    }
-<a href=#272 id=272 data-nosnippet>272</a>
-<a href=#273 id=273 data-nosnippet>273</a>    <span class="doccomment">/// Reads a message that must be all of `bytes`; `None` for anything else, an unknown or
-<a href=#274 id=274 data-nosnippet>274</a>    /// retired tag included.
-<a href=#275 id=275 data-nosnippet>275</a>    </span><span class="kw">pub fn </span>decode(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#276 id=276 data-nosnippet>276</a>        decode(bytes)
-<a href=#277 id=277 data-nosnippet>277</a>    }
-<a href=#278 id=278 data-nosnippet>278</a>}
+<a href=#246 id=246 data-nosnippet>246</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#247 id=247 data-nosnippet>247</a>            <span class="self">Self</span>::SyncChunkResponse {
+<a href=#248 id=248 data-nosnippet>248</a>                page, total_pages, ..
+<a href=#249 id=249 data-nosnippet>249</a>            } <span class="kw">if </span><span class="kw-2">*</span>page &gt;= <span class="kw-2">*</span>total_pages =&gt; {
+<a href=#250 id=250 data-nosnippet>250</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(WireError::InvalidDiscriminant(<span class="number">11</span>));
+<a href=#251 id=251 data-nosnippet>251</a>            }
+<a href=#252 id=252 data-nosnippet>252</a>            <span class="self">Self</span>::ReleaseChunkData {
+<a href=#253 id=253 data-nosnippet>253</a>                chunk_index,
+<a href=#254 id=254 data-nosnippet>254</a>                total_chunks,
+<a href=#255 id=255 data-nosnippet>255</a>                ..
+<a href=#256 id=256 data-nosnippet>256</a>            } <span class="kw">if </span><span class="kw-2">*</span>chunk_index &gt;= <span class="kw-2">*</span>total_chunks =&gt; {
+<a href=#257 id=257 data-nosnippet>257</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(WireError::InvalidDiscriminant(<span class="number">33</span>));
+<a href=#258 id=258 data-nosnippet>258</a>            }
+<a href=#259 id=259 data-nosnippet>259</a>            <span class="self">Self</span>::SyncRangeRequest {
+<a href=#260 id=260 data-nosnippet>260</a>                start_key, end_key, ..
+<a href=#261 id=261 data-nosnippet>261</a>            } <span class="kw">if </span><span class="kw-2">*</span>start_key &gt; <span class="kw-2">*</span>end_key =&gt; {
+<a href=#262 id=262 data-nosnippet>262</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(WireError::InvalidDiscriminant(<span class="number">79</span>));
+<a href=#263 id=263 data-nosnippet>263</a>            }
+<a href=#264 id=264 data-nosnippet>264</a>            <span class="kw">_ </span>=&gt; {}
+<a href=#265 id=265 data-nosnippet>265</a>        }
+<a href=#266 id=266 data-nosnippet>266</a>        try_encode_into(<span class="self">self</span>, out)
+<a href=#267 id=267 data-nosnippet>267</a>    }
+<a href=#268 id=268 data-nosnippet>268</a>
+<a href=#269 id=269 data-nosnippet>269</a>    <span class="doccomment">/// Fallible wire encoder returning [`WireError`] instead of panicking when any field
+<a href=#270 id=270 data-nosnippet>270</a>    /// violates its wire bounds.
+<a href=#271 id=271 data-nosnippet>271</a>    </span><span class="kw">pub fn </span>try_encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;, WireError&gt; {
+<a href=#272 id=272 data-nosnippet>272</a>        try_encode(<span class="self">self</span>)
+<a href=#273 id=273 data-nosnippet>273</a>    }
+<a href=#274 id=274 data-nosnippet>274</a>
+<a href=#275 id=275 data-nosnippet>275</a>    <span class="kw">pub fn </span>encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="kw">let </span>out = <span class="self">self</span>.encode_unchecked();
+<a href=#277 id=277 data-nosnippet>277</a>        <span class="comment">// Debug builds (and so every test run) check that anything the decoder accepts comes
+<a href=#278 id=278 data-nosnippet>278</a>        // back unchanged (`docs/CODE_EFFICIENCY_AND_QUALITY.md` §5.2). Deliberately invalid
+<a href=#279 id=279 data-nosnippet>279</a>        // values, which tests encode to check they are refused, are skipped.
+<a href=#280 id=280 data-nosnippet>280</a>        </span><span class="attr">#[cfg(debug_assertions)]
+<a href=#281 id=281 data-nosnippet>281</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(back) = <span class="self">Self</span>::decode(<span class="kw-2">&amp;</span>out) {
+<a href=#282 id=282 data-nosnippet>282</a>            <span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>back, <span class="self">self</span>, <span class="string">"P2pMessage encoder and decoder disagree"</span>);
+<a href=#283 id=283 data-nosnippet>283</a>        }
+<a href=#284 id=284 data-nosnippet>284</a>        out
+<a href=#285 id=285 data-nosnippet>285</a>    }
+<a href=#286 id=286 data-nosnippet>286</a>
+<a href=#287 id=287 data-nosnippet>287</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>encode_unchecked(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
+<a href=#288 id=288 data-nosnippet>288</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="self">self</span>.encoded_size_hint());
+<a href=#289 id=289 data-nosnippet>289</a>        encode_into(<span class="self">self</span>, <span class="kw-2">&amp;mut </span>out);
+<a href=#290 id=290 data-nosnippet>290</a>        out
+<a href=#291 id=291 data-nosnippet>291</a>    }
+<a href=#292 id=292 data-nosnippet>292</a>
+<a href=#293 id=293 data-nosnippet>293</a>    <span class="doccomment">/// Reads a message that must be all of `bytes`; `None` for anything else, an unknown or
+<a href=#294 id=294 data-nosnippet>294</a>    /// retired tag included.
+<a href=#295 id=295 data-nosnippet>295</a>    </span><span class="kw">pub fn </span>decode(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#296 id=296 data-nosnippet>296</a>        decode(bytes)
+<a href=#297 id=297 data-nosnippet>297</a>    }
+<a href=#298 id=298 data-nosnippet>298</a>}
 </code></pre></div></section></main></body></html>

@@ -126,59 +126,64 @@
 <a href=#126 id=126 data-nosnippet>126</a>    MAX_BLACKOUT_RECOVERY_SKEW_SECS, SealHeaderContext, genesis_turn_delay_secs,
 <a href=#127 id=127 data-nosnippet>127</a>    judge_seal_with_ops_and_unsettled_fees, known_work_grace_ms,
 <a href=#128 id=128 data-nosnippet>128</a>    next_trailing_fee_ems_bits_no_stall, propose_seal_time_with_blackout_recovery,
-<a href=#129 id=129 data-nosnippet>129</a>    record_seal_signals, record_seal_signals_verified, seal_fee_floor_for_ops,
-<a href=#130 id=130 data-nosnippet>130</a>    seal_header_v2_with_relay_context, seal_outcome_with_relay_context_and_exclusions,
-<a href=#131 id=131 data-nosnippet>131</a>    verify_seal_shares_with_zk_proofs, verify_seal_shares_with_zk_proofs_bound,
-<a href=#132 id=132 data-nosnippet>132</a>    verify_seal_shares_with_zk_proofs_pinned,
-<a href=#133 id=133 data-nosnippet>133</a>};
-<a href=#134 id=134 data-nosnippet>134</a><span class="kw">pub use </span>seal_apply_order::{
-<a href=#135 id=135 data-nosnippet>135</a>    DUE_CONTRACT_SWEEP_ORDER, DueContractSweepStep, POST_SEAL_HYGIENE_ORDER, PostSealHygieneStep,
-<a href=#136 id=136 data-nosnippet>136</a>    SEAL_APPLY_ORDER, SealApplyContext, SealApplyStep, run_due_contract_sweep_order,
-<a href=#137 id=137 data-nosnippet>137</a>    run_post_seal_hygiene_order, run_seal_apply_order,
-<a href=#138 id=138 data-nosnippet>138</a>};
-<a href=#139 id=139 data-nosnippet>139</a><span class="kw">pub use </span>seal_apply_plan::{
-<a href=#140 id=140 data-nosnippet>140</a>    CLOSED_CONTRACT_PRUNE_GRACE_SECS, DAILY_ARCHIVAL_BATCH, DAILY_ARCHIVAL_BATCH_SIZE,
-<a href=#141 id=141 data-nosnippet>141</a>    DAILY_ARCHIVAL_INTERVAL, DAILY_ARCHIVAL_INTERVAL_EPOCHS, DailyArchivalPlan,
-<a href=#142 id=142 data-nosnippet>142</a>    POST_SEAL_ESTATE_ESCROW_PRUNE_BATCH, POST_SEAL_LEGACY_COMPACTION_BATCH,
-<a href=#143 id=143 data-nosnippet>143</a>    PostSealLegacyHygieneSummary, SealApplyPlanError, advance_consensus_clock,
-<a href=#144 id=144 data-nosnippet>144</a>    apply_post_seal_legacy_and_escrow_hygiene, build_daily_archival_plan,
-<a href=#145 id=145 data-nosnippet>145</a>    build_epoch_archival_plan, build_seal_wal_records, build_seal_wal_records_with_lane_counts,
-<a href=#146 id=146 data-nosnippet>146</a>    holder_tally_record, install_persisted_holder_tally, install_persisted_signal_tally,
-<a href=#147 id=147 data-nosnippet>147</a>    issued_before_seal, next_lane_fee_market_for_seal, proven_miners_for_candidates,
-<a href=#148 id=148 data-nosnippet>148</a>    proven_miners_for_seal, reconstruct_consensus_clock, reserved_accounts_from_reserves,
-<a href=#149 id=149 data-nosnippet>149</a>    reward_upserts, seal_compute_by_author, settled_legacy_compaction_candidates,
-<a href=#150 id=150 data-nosnippet>150</a>    signal_tally_record, supply_before_seal, supply_before_seal_with_dust_dripped,
-<a href=#151 id=151 data-nosnippet>151</a>};
-<a href=#152 id=152 data-nosnippet>152</a><span class="kw">pub use </span>seal_chain::{
-<a href=#153 id=153 data-nosnippet>153</a>    EpochWorkWitness, GENESIS_CONVERGENCE_EPOCHS, MAX_RECURSIVE_CHECKPOINT_CUMULATIVE_WORK_U128,
-<a href=#154 id=154 data-nosnippet>154</a>    RECURSIVE_CHECKPOINT_PROOF_SUITE_ID, RecursiveCheckpointAnchor, VerifiedRecursiveCheckpoint,
-<a href=#155 id=155 data-nosnippet>155</a>    check_seal_chain_with_clock, check_seal_chain_with_genesis_unlock_time,
-<a href=#156 id=156 data-nosnippet>156</a>    check_seal_chain_with_witnesses_at, check_seal_link_after_prolonged_silence_with_context,
-<a href=#157 id=157 data-nosnippet>157</a>    check_seal_link_with_clock, check_seal_link_with_genesis_unlock_time,
-<a href=#158 id=158 data-nosnippet>158</a>    check_seal_link_with_witness_at, max_cumulative_physical_work_at_epoch_u128,
-<a href=#159 id=159 data-nosnippet>159</a>    max_epoch_physical_work_u128, rival_chain_beats_local_in_convergence,
-<a href=#160 id=160 data-nosnippet>160</a>    validate_genesis_open_window, validate_genesis_open_window_at, verify_committee_weight_cap,
-<a href=#161 id=161 data-nosnippet>161</a>};
-<a href=#162 id=162 data-nosnippet>162</a><span class="kw">pub use </span>seal_shares::{
-<a href=#163 id=163 data-nosnippet>163</a>    MAX_ZK_SEAL_BYTES, MAX_ZK_SEAL_QUOTA_BPS, MAX_ZK_SEAL_SHARES, MIN_CPU_SEAL_RESERVE_BPS,
-<a href=#164 id=164 data-nosnippet>164</a>    MIN_RESERVED_CPU_SEAL_SHARES, select_seal_shares_with_verified_relays,
+<a href=#129 id=129 data-nosnippet>129</a>    propose_seal_time_with_median_and_blackout_recovery, record_seal_signals,
+<a href=#130 id=130 data-nosnippet>130</a>    record_seal_signals_verified, seal_fee_floor_for_ops, seal_header_v2_with_relay_context,
+<a href=#131 id=131 data-nosnippet>131</a>    seal_outcome_with_relay_context_and_exclusions, verify_seal_shares_with_eligible_relays,
+<a href=#132 id=132 data-nosnippet>132</a>    verify_seal_shares_with_zk_proofs, verify_seal_shares_with_zk_proofs_bound,
+<a href=#133 id=133 data-nosnippet>133</a>    verify_seal_shares_with_zk_proofs_bound_and_eligible_relays,
+<a href=#134 id=134 data-nosnippet>134</a>    verify_seal_shares_with_zk_proofs_pinned,
+<a href=#135 id=135 data-nosnippet>135</a>    verify_seal_shares_with_zk_proofs_pinned_and_eligible_relays,
+<a href=#136 id=136 data-nosnippet>136</a>    verify_seal_shares_with_zk_verifier_and_eligible_relays,
+<a href=#137 id=137 data-nosnippet>137</a>};
+<a href=#138 id=138 data-nosnippet>138</a><span class="kw">pub use </span>seal_apply_order::{
+<a href=#139 id=139 data-nosnippet>139</a>    DUE_CONTRACT_SWEEP_ORDER, DueContractSweepStep, POST_SEAL_HYGIENE_ORDER, PostSealHygieneStep,
+<a href=#140 id=140 data-nosnippet>140</a>    SEAL_APPLY_ORDER, SealApplyContext, SealApplyStep, run_due_contract_sweep_order,
+<a href=#141 id=141 data-nosnippet>141</a>    run_post_seal_hygiene_order, run_seal_apply_order,
+<a href=#142 id=142 data-nosnippet>142</a>};
+<a href=#143 id=143 data-nosnippet>143</a><span class="kw">pub use </span>seal_apply_plan::{
+<a href=#144 id=144 data-nosnippet>144</a>    CLOSED_CONTRACT_PRUNE_GRACE_SECS, DAILY_ARCHIVAL_BATCH, DAILY_ARCHIVAL_BATCH_SIZE,
+<a href=#145 id=145 data-nosnippet>145</a>    DAILY_ARCHIVAL_INTERVAL, DAILY_ARCHIVAL_INTERVAL_EPOCHS, DailyArchivalPlan,
+<a href=#146 id=146 data-nosnippet>146</a>    POST_SEAL_ESTATE_ESCROW_PRUNE_BATCH, POST_SEAL_LEGACY_COMPACTION_BATCH,
+<a href=#147 id=147 data-nosnippet>147</a>    PostSealLegacyHygieneSummary, SealApplyPlanError, advance_consensus_clock,
+<a href=#148 id=148 data-nosnippet>148</a>    apply_post_seal_legacy_and_escrow_hygiene, build_daily_archival_plan,
+<a href=#149 id=149 data-nosnippet>149</a>    build_epoch_archival_plan, build_seal_wal_records, build_seal_wal_records_with_lane_counts,
+<a href=#150 id=150 data-nosnippet>150</a>    holder_tally_record, install_persisted_holder_tally, install_persisted_signal_tally,
+<a href=#151 id=151 data-nosnippet>151</a>    issued_before_seal, next_lane_fee_market_for_seal, proven_miners_for_candidates,
+<a href=#152 id=152 data-nosnippet>152</a>    proven_miners_for_seal, reconstruct_consensus_clock, reserved_accounts_from_reserves,
+<a href=#153 id=153 data-nosnippet>153</a>    reward_upserts, seal_compute_by_author, settled_legacy_compaction_candidates,
+<a href=#154 id=154 data-nosnippet>154</a>    signal_tally_record, supply_before_seal, supply_before_seal_with_dust_dripped,
+<a href=#155 id=155 data-nosnippet>155</a>};
+<a href=#156 id=156 data-nosnippet>156</a><span class="kw">pub use </span>seal_chain::{
+<a href=#157 id=157 data-nosnippet>157</a>    EpochWorkWitness, GENESIS_CONVERGENCE_EPOCHS, MAX_RECURSIVE_CHECKPOINT_CUMULATIVE_WORK_U128,
+<a href=#158 id=158 data-nosnippet>158</a>    RECURSIVE_CHECKPOINT_PROOF_SUITE_ID, RecursiveCheckpointAnchor, VerifiedRecursiveCheckpoint,
+<a href=#159 id=159 data-nosnippet>159</a>    check_seal_chain_with_clock, check_seal_chain_with_genesis_unlock_time,
+<a href=#160 id=160 data-nosnippet>160</a>    check_seal_chain_with_witnesses_at, check_seal_link_after_prolonged_silence_with_context,
+<a href=#161 id=161 data-nosnippet>161</a>    check_seal_link_with_clock, check_seal_link_with_genesis_unlock_time,
+<a href=#162 id=162 data-nosnippet>162</a>    check_seal_link_with_witness_at, max_cumulative_physical_work_at_epoch_u128,
+<a href=#163 id=163 data-nosnippet>163</a>    max_epoch_physical_work_u128, rival_chain_beats_local_in_convergence,
+<a href=#164 id=164 data-nosnippet>164</a>    validate_genesis_open_window, validate_genesis_open_window_at, verify_committee_weight_cap,
 <a href=#165 id=165 data-nosnippet>165</a>};
-<a href=#166 id=166 data-nosnippet>166</a><span class="kw">pub use </span>snapshot_commitment::{
-<a href=#167 id=167 data-nosnippet>167</a>    MAX_SNAPSHOT_PAGE_PROOF_DEPTH, MAX_STATE_DIFF_PROOF_DEPTH, MultiWidthSnapshotDigest,
-<a href=#168 id=168 data-nosnippet>168</a>    SNAPSHOT_ITEMS_V1_DOMAIN, SNAPSHOT_ITEMS_V2_DOMAIN, SNAPSHOT_ROOT_V1_DOMAIN,
-<a href=#169 id=169 data-nosnippet>169</a>    SNAPSHOT_ROOT_V2_DOMAIN, SNAPSHOT_WITH_DIFF_V1_DOMAIN, STATE_DIFF_EMPTY_DOMAIN,
-<a href=#170 id=170 data-nosnippet>170</a>    STATE_DIFF_LEAF_DOMAIN, STATE_DIFF_NODE_DOMAIN, SnapshotDigest, SnapshotItemsDigest,
-<a href=#171 id=171 data-nosnippet>171</a>    SnapshotPageManifest, SnapshotPageProof, StateDiffInclusionProof, attested_snapshot_commitment,
-<a href=#172 id=172 data-nosnippet>172</a>    attested_snapshot_root, bundle_address, commitment_root_prefix, compute_snapshot_page_hash,
-<a href=#173 id=173 data-nosnippet>173</a>    compute_state_diff_root, digest_seal_snapshot, digest_seal_snapshot_for_width,
-<a href=#174 id=174 data-nosnippet>174</a>    digest_seal_snapshot_with_diff_root, digest_sync_items, item_link, link_item,
-<a href=#175 id=175 data-nosnippet>175</a>    prove_state_diff_inclusion, snapshot_contract_anchor, try_attested_snapshot_commitment,
-<a href=#176 id=176 data-nosnippet>176</a>    validate_synced_account_keys, validate_synced_accounts_with_records,
-<a href=#177 id=177 data-nosnippet>177</a>    verify_snapshot_page_proof, verify_state_diff_inclusion,
-<a href=#178 id=178 data-nosnippet>178</a>};
-<a href=#179 id=179 data-nosnippet>179</a><span class="kw">pub use </span>vote_safety::{
-<a href=#180 id=180 data-nosnippet>180</a>    DagVoteRequest, DagVoteSafetyGuard, DurableVoteJournal, PersistedDagVertex, PersistedDagVote,
-<a href=#181 id=181 data-nosnippet>181</a>    PersistedSealProposal, PersistedSealVote, SealProposalRequest, SealVoteRequest,
-<a href=#182 id=182 data-nosnippet>182</a>    SealVoteSafetyGuard, VoteSafetyError,
+<a href=#166 id=166 data-nosnippet>166</a><span class="kw">pub use </span>seal_shares::{
+<a href=#167 id=167 data-nosnippet>167</a>    MAX_ZK_SEAL_BYTES, MAX_ZK_SEAL_QUOTA_BPS, MAX_ZK_SEAL_SHARES, MIN_CPU_SEAL_RESERVE_BPS,
+<a href=#168 id=168 data-nosnippet>168</a>    MIN_RESERVED_CPU_SEAL_SHARES, select_seal_shares_with_verified_relays,
+<a href=#169 id=169 data-nosnippet>169</a>};
+<a href=#170 id=170 data-nosnippet>170</a><span class="kw">pub use </span>snapshot_commitment::{
+<a href=#171 id=171 data-nosnippet>171</a>    MAX_SNAPSHOT_PAGE_PROOF_DEPTH, MAX_STATE_DIFF_PROOF_DEPTH, MultiWidthSnapshotDigest,
+<a href=#172 id=172 data-nosnippet>172</a>    SNAPSHOT_ITEMS_V1_DOMAIN, SNAPSHOT_ITEMS_V2_DOMAIN, SNAPSHOT_ROOT_V1_DOMAIN,
+<a href=#173 id=173 data-nosnippet>173</a>    SNAPSHOT_ROOT_V2_DOMAIN, SNAPSHOT_WITH_DIFF_V1_DOMAIN, STATE_DIFF_EMPTY_DOMAIN,
+<a href=#174 id=174 data-nosnippet>174</a>    STATE_DIFF_LEAF_DOMAIN, STATE_DIFF_NODE_DOMAIN, SnapshotDigest, SnapshotItemsDigest,
+<a href=#175 id=175 data-nosnippet>175</a>    SnapshotPageManifest, SnapshotPageProof, StateDiffInclusionProof, attested_snapshot_commitment,
+<a href=#176 id=176 data-nosnippet>176</a>    attested_snapshot_root, bundle_address, commitment_root_prefix, compute_snapshot_page_hash,
+<a href=#177 id=177 data-nosnippet>177</a>    compute_state_diff_root, digest_seal_snapshot, digest_seal_snapshot_for_width,
+<a href=#178 id=178 data-nosnippet>178</a>    digest_seal_snapshot_for_width_with_cold_accounts, digest_seal_snapshot_with_diff_root,
+<a href=#179 id=179 data-nosnippet>179</a>    digest_sync_items, item_link, link_item, prove_state_diff_inclusion, snapshot_contract_anchor,
+<a href=#180 id=180 data-nosnippet>180</a>    try_attested_snapshot_commitment, try_digest_seal_snapshot_for_width_with_accounts,
+<a href=#181 id=181 data-nosnippet>181</a>    validate_synced_account_keys, validate_synced_accounts_with_records,
+<a href=#182 id=182 data-nosnippet>182</a>    verify_snapshot_page_proof, verify_state_diff_inclusion,
 <a href=#183 id=183 data-nosnippet>183</a>};
+<a href=#184 id=184 data-nosnippet>184</a><span class="kw">pub use </span>vote_safety::{
+<a href=#185 id=185 data-nosnippet>185</a>    DagVoteRequest, DagVoteSafetyGuard, DurableVoteJournal, PersistedDagVertex, PersistedDagVote,
+<a href=#186 id=186 data-nosnippet>186</a>    PersistedSealProposal, PersistedSealVote, SealProposalRequest, SealVoteRequest,
+<a href=#187 id=187 data-nosnippet>187</a>    SealVoteSafetyGuard, VoteSafetyError,
+<a href=#188 id=188 data-nosnippet>188</a>};
 </code></pre></div></section></main></body></html>

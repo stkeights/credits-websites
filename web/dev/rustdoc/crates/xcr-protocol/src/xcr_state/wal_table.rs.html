@@ -366,32 +366,35 @@
 <a href=#366 id=366 data-nosnippet>366</a>    TAG_SET_PQ_POOL_CLEAN_FRONTIER =&gt; SetPqPoolCleanFrontier {
 <a href=#367 id=367 data-nosnippet>367</a>        frontier: Blob16(<span class="number">4096</span>),
 <a href=#368 id=368 data-nosnippet>368</a>    },
-<a href=#369 id=369 data-nosnippet>369</a>}
-<a href=#370 id=370 data-nosnippet>370</a>
-<a href=#371 id=371 data-nosnippet>371</a><span class="kw">impl </span>WalRecord {
-<a href=#372 id=372 data-nosnippet>372</a>    <span class="doccomment">/// Exact length of the record's payload.
-<a href=#373 id=373 data-nosnippet>373</a>    </span><span class="kw">pub fn </span>payload_size_hint(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
-<a href=#374 id=374 data-nosnippet>374</a>        size_hint(<span class="self">self</span>)
-<a href=#375 id=375 data-nosnippet>375</a>    }
-<a href=#376 id=376 data-nosnippet>376</a>
-<a href=#377 id=377 data-nosnippet>377</a>    <span class="doccomment">/// Appends the record's payload and returns its tag.
-<a href=#378 id=378 data-nosnippet>378</a>    </span><span class="kw">pub fn </span>encode_payload_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) -&gt; u8 {
-<a href=#379 id=379 data-nosnippet>379</a>        encode_into(<span class="self">self</span>, out)
-<a href=#380 id=380 data-nosnippet>380</a>    }
-<a href=#381 id=381 data-nosnippet>381</a>
-<a href=#382 id=382 data-nosnippet>382</a>    <span class="doccomment">/// Fallible, non-panicking payload encoder returning its tag or [`xcr_codec::wire::WireError`]
-<a href=#383 id=383 data-nosnippet>383</a>    /// while leaving `out` unchanged on error (`FB1-wal-store`).
-<a href=#384 id=384 data-nosnippet>384</a>    </span><span class="kw">pub fn </span>try_encode_payload_into(
-<a href=#385 id=385 data-nosnippet>385</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#386 id=386 data-nosnippet>386</a>        out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;,
-<a href=#387 id=387 data-nosnippet>387</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;u8, xcr_codec::wire::WireError&gt; {
-<a href=#388 id=388 data-nosnippet>388</a>        try_encode_into(<span class="self">self</span>, out)
-<a href=#389 id=389 data-nosnippet>389</a>    }
-<a href=#390 id=390 data-nosnippet>390</a>
-<a href=#391 id=391 data-nosnippet>391</a>    <span class="doccomment">/// Reads the payload of a record with tag `tag`; `None` unless it is exactly one valid
-<a href=#392 id=392 data-nosnippet>392</a>    /// record.
-<a href=#393 id=393 data-nosnippet>393</a>    </span><span class="kw">pub fn </span>decode(tag: u8, bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#394 id=394 data-nosnippet>394</a>        decode(tag, bytes)
-<a href=#395 id=395 data-nosnippet>395</a>    }
-<a href=#396 id=396 data-nosnippet>396</a>}
+<a href=#369 id=369 data-nosnippet>369</a>    TAG_APPEND_PQ_POOL_FAST_FROZEN =&gt; AppendPqPoolFastFrozen {
+<a href=#370 id=370 data-nosnippet>370</a>        frozen: Counted32(MAX_PQ_POOL_FROZEN_ROWS, (Hash, Epoch, Hash)),
+<a href=#371 id=371 data-nosnippet>371</a>    },
+<a href=#372 id=372 data-nosnippet>372</a>}
+<a href=#373 id=373 data-nosnippet>373</a>
+<a href=#374 id=374 data-nosnippet>374</a><span class="kw">impl </span>WalRecord {
+<a href=#375 id=375 data-nosnippet>375</a>    <span class="doccomment">/// Exact length of the record's payload.
+<a href=#376 id=376 data-nosnippet>376</a>    </span><span class="kw">pub fn </span>payload_size_hint(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+<a href=#377 id=377 data-nosnippet>377</a>        size_hint(<span class="self">self</span>)
+<a href=#378 id=378 data-nosnippet>378</a>    }
+<a href=#379 id=379 data-nosnippet>379</a>
+<a href=#380 id=380 data-nosnippet>380</a>    <span class="doccomment">/// Appends the record's payload and returns its tag.
+<a href=#381 id=381 data-nosnippet>381</a>    </span><span class="kw">pub fn </span>encode_payload_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) -&gt; u8 {
+<a href=#382 id=382 data-nosnippet>382</a>        encode_into(<span class="self">self</span>, out)
+<a href=#383 id=383 data-nosnippet>383</a>    }
+<a href=#384 id=384 data-nosnippet>384</a>
+<a href=#385 id=385 data-nosnippet>385</a>    <span class="doccomment">/// Fallible, non-panicking payload encoder returning its tag or [`xcr_codec::wire::WireError`]
+<a href=#386 id=386 data-nosnippet>386</a>    /// while leaving `out` unchanged on error (`FB1-wal-store`).
+<a href=#387 id=387 data-nosnippet>387</a>    </span><span class="kw">pub fn </span>try_encode_payload_into(
+<a href=#388 id=388 data-nosnippet>388</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#389 id=389 data-nosnippet>389</a>        out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;,
+<a href=#390 id=390 data-nosnippet>390</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;u8, xcr_codec::wire::WireError&gt; {
+<a href=#391 id=391 data-nosnippet>391</a>        try_encode_into(<span class="self">self</span>, out)
+<a href=#392 id=392 data-nosnippet>392</a>    }
+<a href=#393 id=393 data-nosnippet>393</a>
+<a href=#394 id=394 data-nosnippet>394</a>    <span class="doccomment">/// Reads the payload of a record with tag `tag`; `None` unless it is exactly one valid
+<a href=#395 id=395 data-nosnippet>395</a>    /// record.
+<a href=#396 id=396 data-nosnippet>396</a>    </span><span class="kw">pub fn </span>decode(tag: u8, bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#397 id=397 data-nosnippet>397</a>        decode(tag, bytes)
+<a href=#398 id=398 data-nosnippet>398</a>    }
+<a href=#399 id=399 data-nosnippet>399</a>}
 </code></pre></div></section></main></body></html>
