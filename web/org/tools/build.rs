@@ -1534,17 +1534,25 @@ impl TexParser {
             Tok::Ch('-') => ("<mo>\u{2212}</mo>".into(), false),
             Tok::Ch(c) => (format!("<mo>{}</mo>", escape(&c.to_string())), false),
             Tok::Cmd(name) => match name.as_str() {
-                "text" | "mathrm" => {
+                "text" | "mathrm" | "texttt" => {
                     let mut txt = String::new();
                     if self.peek() == Some(&Tok::Open) {
                         self.next();
+                        let mut depth = 1usize;
                         while let Some(t) = self.next() {
                             match t {
-                                Tok::Close => break,
+                                Tok::Open => depth += 1,
+                                Tok::Close => {
+                                    depth -= 1;
+                                    if depth == 0 {
+                                        break;
+                                    }
+                                }
                                 Tok::Ch(c) => txt.push(c),
                                 Tok::Num(n) => txt.push_str(&n),
                                 Tok::Sub => txt.push('_'),
                                 Tok::Sup => txt.push('^'),
+                                Tok::Cmd(c) if c == "_" || c == "textunderscore" => txt.push('_'),
                                 _ => {}
                             }
                         }
