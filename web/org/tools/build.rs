@@ -903,6 +903,58 @@ impl<'a, 'b> Doc<'a, 'b> {
                 i += 1;
                 continue;
             }
+            // GitHub dual-theme <picture> diagram block (<p align="center">...<picture>...</p>):
+            // xcr-credits.org renders its own inline svg.xd diagrams in *-intro.html.
+            if t == "<p align=\"center\">"
+                && i + 1 < lines.len()
+                && lines[i + 1].trim().starts_with("<picture>")
+            {
+                while i < lines.len() && lines[i].trim() != "</p>" {
+                    i += 1;
+                }
+                if i < lines.len() {
+                    i += 1;
+                }
+                continue;
+            }
+            // Blockquotes and GitHub Alerts (> [!NOTE], > [!IMPORTANT], > [!TIP], > [!WARNING], > [!CAUTION]).
+            if t.starts_with('>') {
+                let mut q_lines: Vec<&str> = Vec::new();
+                while i < lines.len() && lines[i].trim_start().starts_with('>') {
+                    let stripped = lines[i].trim_start().strip_prefix('>').unwrap_or("");
+                    q_lines.push(stripped.strip_prefix(' ').unwrap_or(stripped));
+                    i += 1;
+                }
+                let (tone, start_idx) = match q_lines.first().map(|s| s.trim()) {
+                    Some("[!WARNING]") => (" warning", 1),
+                    Some("[!CAUTION]") => (" danger", 1),
+                    Some("[!NOTE]" | "[!IMPORTANT]" | "[!TIP]") => ("", 1),
+                    _ => ("", 0),
+                };
+                let mut paras: Vec<String> = Vec::new();
+                let mut cur: Vec<&str> = Vec::new();
+                for &ql in &q_lines[start_idx..] {
+                    if ql.trim().is_empty() {
+                        if !cur.is_empty() {
+                            paras.push(inline(&cur.join(" "), self.ctx));
+                            cur.clear();
+                        }
+                    } else {
+                        cur.push(ql.trim());
+                    }
+                }
+                if !cur.is_empty() {
+                    paras.push(inline(&cur.join(" "), self.ctx));
+                }
+                if !paras.is_empty() {
+                    out.push_str(&format!("<div class=\"banner{tone}\" role=\"note\"><div class=\"banner-body\">"));
+                    for p in paras {
+                        out.push_str(&format!("<p>{p}</p>"));
+                    }
+                    out.push_str("</div></div>\n");
+                }
+                continue;
+            }
             // Fenced code.
             if let Some(lang) = t.strip_prefix("```") {
                 let mut code = String::new();
