@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["configure_runtime_and_watchdog","format_startup_banner","run_daemon_with_stop_flag","run_peer_with_stop_flag","try_dispatch"]};
+window.SIDEBAR_ITEMS = {"constant":["LOG_FORMAT_ENV"],"enum":["LogFormat"],"fn":["configure_runtime_and_watchdog","format_headless_log_line","format_startup_banner","format_startup_banner_with_format","run_daemon_with_stop_flag","run_peer_with_stop_flag","try_dispatch"]};

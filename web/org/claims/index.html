@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Proof of claims · Credits Project</title>
 <meta name="description" content="Every protocol, security and operational guarantee made across Credits documentation, mapped to its implementation status and automated tests in xcr-claims.">
@@ -733,7 +733,7 @@
         </div>
       </details>
     </article>
-    <article class="claim-card card" id="CLAIM-NET-06" data-cat="network" data-status="active" data-proof="unit" data-search="claim-net-06 network loopback operator authentication cookies (`admin.cookie`) enforce strict owner-only file permissions on both unix and windows active unit crates/xcr-secrets/src/admin_cookie.rs::a_new_cookie_is_owner_only_and_leaves_no_temporary_file crates/xcr-secrets/src/admin_cookie.rs::a_cookie_others_can_read_or_behind_a_link_is_ignored crates/xcr-secrets/src/admin_cookie.rs::on_windows_the_cookie_has_an_owner_only_list docs/security.md | &quot;**loopback operator ipc authentication (`admin.cookie`):**&quot; enforced on windows natively via the audited win32 acl module (`owner_only::windows_acl`—the sole `unsafe` module in `xcr-secrets`) rather than shelling out to `icacls`, and verified continuously on the windows ci runner.">
+    <article class="claim-card card" id="CLAIM-NET-06" data-cat="network" data-status="active" data-proof="unit" data-search="claim-net-06 network loopback operator authentication cookies (`admin.cookie`) enforce strict owner-only file permissions on both unix and windows active unit crates/xcr-secrets/src/admin_cookie.rs::a_new_cookie_is_owner_only_and_leaves_no_temporary_file crates/xcr-secrets/src/admin_cookie.rs::a_cookie_others_can_read_or_behind_a_link_is_ignored crates/xcr-secrets/src/admin_cookie.rs::on_windows_the_cookie_has_an_owner_only_list docs/security.md | &quot;**loopback operator ipc authentication (`admin.cookie`):**&quot; enforced on windows natively via the internally reviewed win32 acl module (`owner_only::windows_acl`—the sole `unsafe` module in `xcr-secrets`) rather than shelling out to `icacls`, and verified continuously on the windows ci runner.">
       <div class="claim-head">
         <h3 class="claim-id"><a href="#CLAIM-NET-06"><code>CLAIM-NET-06</code></a></h3>
         <div class="claim-badges">
@@ -761,7 +761,7 @@
               <li><a href="../security/"><code>docs/SECURITY.md</code></a> <span class="muted">— **Loopback operator IPC authentication (`admin.cookie`):**</span></li>
             </ul>
           </div>
-          <p class="claim-note muted"><strong>Note:</strong> Enforced on Windows natively via the audited Win32 ACL module (<code>owner_only::windows_acl</code>—the sole <code>unsafe</code> module in <code>xcr-secrets</code>) rather than shelling out to <code>icacls</code>, and verified continuously on the Windows CI runner.</p>
+          <p class="claim-note muted"><strong>Note:</strong> Enforced on Windows natively via the internally reviewed Win32 ACL module (<code>owner_only::windows_acl</code>—the sole <code>unsafe</code> module in <code>xcr-secrets</code>) rather than shelling out to <code>icacls</code>, and verified continuously on the Windows CI runner.</p>
         </div>
       </details>
     </article>

@@ -145,60 +145,62 @@
 <a href=#145 id=145 data-nosnippet>145</a>    }
 <a href=#146 id=146 data-nosnippet>146</a>
 <a href=#147 id=147 data-nosnippet>147</a>    <span class="doccomment">/// Verifies `sponsor_sig` against `sponsor_pubkey` for this voucher on `chain`.
-<a href=#148 id=148 data-nosnippet>148</a>    </span><span class="kw">pub fn </span>verify_signature(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain, sponsor_pubkey: <span class="kw-2">&amp;</span>PublicKey) -&gt; bool {
-<a href=#149 id=149 data-nosnippet>149</a>        <span class="self">self</span>.verify_signature_in(<span class="kw-2">&amp;</span><span class="kw">crate</span>::key_rotation::NotRotated, chain, sponsor_pubkey)
-<a href=#150 id=150 data-nosnippet>150</a>    }
-<a href=#151 id=151 data-nosnippet>151</a>
-<a href=#152 id=152 data-nosnippet>152</a>    <span class="doccomment">/// Verifies `sponsor_sig` against the sponsor's active key in `keys`.
-<a href=#153 id=153 data-nosnippet>153</a>    </span><span class="kw">pub fn </span>verify_signature_in(
-<a href=#154 id=154 data-nosnippet>154</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#155 id=155 data-nosnippet>155</a>        keys: <span class="kw-2">&amp;</span><span class="kw">dyn </span><span class="kw">crate</span>::key_rotation::AccountKeys,
-<a href=#156 id=156 data-nosnippet>156</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#157 id=157 data-nosnippet>157</a>        sponsor_pubkey: <span class="kw-2">&amp;</span>PublicKey,
-<a href=#158 id=158 data-nosnippet>158</a>    ) -&gt; bool {
-<a href=#159 id=159 data-nosnippet>159</a>        <span class="kw">let </span>digest = paymaster_voucher_digest(chain, <span class="self">self</span>);
-<a href=#160 id=160 data-nosnippet>160</a>        <span class="kw">crate</span>::key_rotation::may_act(keys, <span class="kw-2">&amp;</span><span class="self">self</span>.sponsor, sponsor_pubkey)
-<a href=#161 id=161 data-nosnippet>161</a>            &amp;&amp; Signature::from_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>.sponsor_sig)
-<a href=#162 id=162 data-nosnippet>162</a>                .is_some_and(|sig| sponsor_pubkey.verify(digest.as_bytes(), <span class="kw-2">&amp;</span>sig))
-<a href=#163 id=163 data-nosnippet>163</a>    }
-<a href=#164 id=164 data-nosnippet>164</a>}
-<a href=#165 id=165 data-nosnippet>165</a>
-<a href=#166 id=166 data-nosnippet>166</a><span class="doccomment">/// Canonical domain-separated digest signed by `voucher.sponsor` (excluding `sponsor_sig`).
-<a href=#167 id=167 data-nosnippet>167</a></span><span class="kw">pub fn </span>paymaster_voucher_digest(chain: <span class="kw-2">&amp;</span>ChainDomain, voucher: <span class="kw-2">&amp;</span>PaymasterVoucher) -&gt; Hash32 {
-<a href=#168 id=168 data-nosnippet>168</a>    chain_domain_hash(
-<a href=#169 id=169 data-nosnippet>169</a>        PAYMASTER_VOUCHER_TAG,
-<a href=#170 id=170 data-nosnippet>170</a>        chain,
-<a href=#171 id=171 data-nosnippet>171</a>        <span class="kw-2">&amp;</span>[
-<a href=#172 id=172 data-nosnippet>172</a>            voucher.sponsor.as_bytes(),
-<a href=#173 id=173 data-nosnippet>173</a>            voucher.payer.as_bytes(),
-<a href=#174 id=174 data-nosnippet>174</a>            <span class="kw-2">&amp;</span>voucher.nonce.to_le_bytes(),
-<a href=#175 id=175 data-nosnippet>175</a>            voucher.tx_id.as_bytes(),
-<a href=#176 id=176 data-nosnippet>176</a>            voucher.token_id.as_bytes(),
-<a href=#177 id=177 data-nosnippet>177</a>            <span class="kw-2">&amp;</span>voucher.max_token_fee.bits().to_le_bytes(),
-<a href=#178 id=178 data-nosnippet>178</a>            <span class="kw-2">&amp;</span>voucher.max_xcr_fee.bits().to_le_bytes(),
-<a href=#179 id=179 data-nosnippet>179</a>            <span class="kw-2">&amp;</span>voucher.expiry_epoch.<span class="number">0</span>.to_le_bytes(),
-<a href=#180 id=180 data-nosnippet>180</a>        ],
-<a href=#181 id=181 data-nosnippet>181</a>    )
-<a href=#182 id=182 data-nosnippet>182</a>}
-<a href=#183 id=183 data-nosnippet>183</a>
-<a href=#184 id=184 data-nosnippet>184</a><span class="kw">pub fn </span>covered_fee_digest(chain: <span class="kw-2">&amp;</span>ChainDomain, spend_id: <span class="kw-2">&amp;</span>Hash32, fee: Amount) -&gt; Hash32 {
-<a href=#185 id=185 data-nosnippet>185</a>    chain_domain_hash(
-<a href=#186 id=186 data-nosnippet>186</a>        <span class="string">"XCR.COVERED_FEE.V2"</span>,
-<a href=#187 id=187 data-nosnippet>187</a>        chain,
-<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw-2">&amp;</span>[spend_id.as_bytes(), <span class="kw-2">&amp;</span>fee.bits().to_le_bytes()],
-<a href=#189 id=189 data-nosnippet>189</a>    )
-<a href=#190 id=190 data-nosnippet>190</a>}
-<a href=#191 id=191 data-nosnippet>191</a>
-<a href=#192 id=192 data-nosnippet>192</a><span class="kw">pub fn </span>sign_covered_fee(
-<a href=#193 id=193 data-nosnippet>193</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#194 id=194 data-nosnippet>194</a>    sponsor_master_seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#195 id=195 data-nosnippet>195</a>    spend_id: <span class="kw-2">&amp;</span>Hash32,
-<a href=#196 id=196 data-nosnippet>196</a>    fee: Amount,
-<a href=#197 id=197 data-nosnippet>197</a>) -&gt; (Address, PublicKey, Vec&lt;u8&gt;) {
-<a href=#198 id=198 data-nosnippet>198</a>    <span class="kw">let </span><span class="kw-2">mut </span>kp = <span class="kw">crate</span>::keys::account_keypair(sponsor_master_seed);
-<a href=#199 id=199 data-nosnippet>199</a>    <span class="kw">let </span>msg = covered_fee_digest(chain, spend_id, fee);
-<a href=#200 id=200 data-nosnippet>200</a>    <span class="kw">let </span>sig_vec = <span class="kw">crate</span>::keys::sign_self_contained(<span class="kw-2">&amp;mut </span>kp, msg.as_bytes());
-<a href=#201 id=201 data-nosnippet>201</a>    <span class="kw">let </span>signature_bytes = sig_vec;
-<a href=#202 id=202 data-nosnippet>202</a>    (kp.address(), kp.public_key(), signature_bytes)
-<a href=#203 id=203 data-nosnippet>203</a>}
+<a href=#148 id=148 data-nosnippet>148</a>    </span><span class="attr">#[must_use]
+<a href=#149 id=149 data-nosnippet>149</a>    </span><span class="kw">pub fn </span>verify_signature(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain, sponsor_pubkey: <span class="kw-2">&amp;</span>PublicKey) -&gt; bool {
+<a href=#150 id=150 data-nosnippet>150</a>        <span class="self">self</span>.verify_signature_in(<span class="kw-2">&amp;</span><span class="kw">crate</span>::key_rotation::NotRotated, chain, sponsor_pubkey)
+<a href=#151 id=151 data-nosnippet>151</a>    }
+<a href=#152 id=152 data-nosnippet>152</a>
+<a href=#153 id=153 data-nosnippet>153</a>    <span class="doccomment">/// Verifies `sponsor_sig` against the sponsor's active key in `keys`.
+<a href=#154 id=154 data-nosnippet>154</a>    </span><span class="attr">#[must_use]
+<a href=#155 id=155 data-nosnippet>155</a>    </span><span class="kw">pub fn </span>verify_signature_in(
+<a href=#156 id=156 data-nosnippet>156</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#157 id=157 data-nosnippet>157</a>        keys: <span class="kw-2">&amp;</span><span class="kw">dyn </span><span class="kw">crate</span>::key_rotation::AccountKeys,
+<a href=#158 id=158 data-nosnippet>158</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#159 id=159 data-nosnippet>159</a>        sponsor_pubkey: <span class="kw-2">&amp;</span>PublicKey,
+<a href=#160 id=160 data-nosnippet>160</a>    ) -&gt; bool {
+<a href=#161 id=161 data-nosnippet>161</a>        <span class="kw">let </span>digest = paymaster_voucher_digest(chain, <span class="self">self</span>);
+<a href=#162 id=162 data-nosnippet>162</a>        <span class="kw">crate</span>::key_rotation::may_act(keys, <span class="kw-2">&amp;</span><span class="self">self</span>.sponsor, sponsor_pubkey)
+<a href=#163 id=163 data-nosnippet>163</a>            &amp;&amp; Signature::from_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>.sponsor_sig)
+<a href=#164 id=164 data-nosnippet>164</a>                .is_some_and(|sig| sponsor_pubkey.verify(digest.as_bytes(), <span class="kw-2">&amp;</span>sig))
+<a href=#165 id=165 data-nosnippet>165</a>    }
+<a href=#166 id=166 data-nosnippet>166</a>}
+<a href=#167 id=167 data-nosnippet>167</a>
+<a href=#168 id=168 data-nosnippet>168</a><span class="doccomment">/// Canonical domain-separated digest signed by `voucher.sponsor` (excluding `sponsor_sig`).
+<a href=#169 id=169 data-nosnippet>169</a></span><span class="kw">pub fn </span>paymaster_voucher_digest(chain: <span class="kw-2">&amp;</span>ChainDomain, voucher: <span class="kw-2">&amp;</span>PaymasterVoucher) -&gt; Hash32 {
+<a href=#170 id=170 data-nosnippet>170</a>    chain_domain_hash(
+<a href=#171 id=171 data-nosnippet>171</a>        PAYMASTER_VOUCHER_TAG,
+<a href=#172 id=172 data-nosnippet>172</a>        chain,
+<a href=#173 id=173 data-nosnippet>173</a>        <span class="kw-2">&amp;</span>[
+<a href=#174 id=174 data-nosnippet>174</a>            voucher.sponsor.as_bytes(),
+<a href=#175 id=175 data-nosnippet>175</a>            voucher.payer.as_bytes(),
+<a href=#176 id=176 data-nosnippet>176</a>            <span class="kw-2">&amp;</span>voucher.nonce.to_le_bytes(),
+<a href=#177 id=177 data-nosnippet>177</a>            voucher.tx_id.as_bytes(),
+<a href=#178 id=178 data-nosnippet>178</a>            voucher.token_id.as_bytes(),
+<a href=#179 id=179 data-nosnippet>179</a>            <span class="kw-2">&amp;</span>voucher.max_token_fee.bits().to_le_bytes(),
+<a href=#180 id=180 data-nosnippet>180</a>            <span class="kw-2">&amp;</span>voucher.max_xcr_fee.bits().to_le_bytes(),
+<a href=#181 id=181 data-nosnippet>181</a>            <span class="kw-2">&amp;</span>voucher.expiry_epoch.<span class="number">0</span>.to_le_bytes(),
+<a href=#182 id=182 data-nosnippet>182</a>        ],
+<a href=#183 id=183 data-nosnippet>183</a>    )
+<a href=#184 id=184 data-nosnippet>184</a>}
+<a href=#185 id=185 data-nosnippet>185</a>
+<a href=#186 id=186 data-nosnippet>186</a><span class="kw">pub fn </span>covered_fee_digest(chain: <span class="kw-2">&amp;</span>ChainDomain, spend_id: <span class="kw-2">&amp;</span>Hash32, fee: Amount) -&gt; Hash32 {
+<a href=#187 id=187 data-nosnippet>187</a>    chain_domain_hash(
+<a href=#188 id=188 data-nosnippet>188</a>        <span class="string">"XCR.COVERED_FEE.V2"</span>,
+<a href=#189 id=189 data-nosnippet>189</a>        chain,
+<a href=#190 id=190 data-nosnippet>190</a>        <span class="kw-2">&amp;</span>[spend_id.as_bytes(), <span class="kw-2">&amp;</span>fee.bits().to_le_bytes()],
+<a href=#191 id=191 data-nosnippet>191</a>    )
+<a href=#192 id=192 data-nosnippet>192</a>}
+<a href=#193 id=193 data-nosnippet>193</a>
+<a href=#194 id=194 data-nosnippet>194</a><span class="kw">pub fn </span>sign_covered_fee(
+<a href=#195 id=195 data-nosnippet>195</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#196 id=196 data-nosnippet>196</a>    sponsor_master_seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#197 id=197 data-nosnippet>197</a>    spend_id: <span class="kw-2">&amp;</span>Hash32,
+<a href=#198 id=198 data-nosnippet>198</a>    fee: Amount,
+<a href=#199 id=199 data-nosnippet>199</a>) -&gt; (Address, PublicKey, Vec&lt;u8&gt;) {
+<a href=#200 id=200 data-nosnippet>200</a>    <span class="kw">let </span><span class="kw-2">mut </span>kp = <span class="kw">crate</span>::keys::account_keypair(sponsor_master_seed);
+<a href=#201 id=201 data-nosnippet>201</a>    <span class="kw">let </span>msg = covered_fee_digest(chain, spend_id, fee);
+<a href=#202 id=202 data-nosnippet>202</a>    <span class="kw">let </span>sig_vec = <span class="kw">crate</span>::keys::sign_self_contained(<span class="kw-2">&amp;mut </span>kp, msg.as_bytes());
+<a href=#203 id=203 data-nosnippet>203</a>    <span class="kw">let </span>signature_bytes = sig_vec;
+<a href=#204 id=204 data-nosnippet>204</a>    (kp.address(), kp.public_key(), signature_bytes)
+<a href=#205 id=205 data-nosnippet>205</a>}
 </code></pre></div></section></main></body></html>

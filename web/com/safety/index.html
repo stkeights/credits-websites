@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Safety · Credits</title>
   <meta name="description" content="How Credits protects your money: no company that can freeze it, a 24-hour Safety Vault, a check before every payment, cancellable sends, look-alike warnings and a duress PIN, plus how to spot a scam.">
@@ -182,6 +182,20 @@
         </div>
         <div class="row mt-8">
           <a class="btn btn-secondary" href="../help/scams/">More on scams, and what to do if one gets you</a>
+        </div>
+      </section>
+
+      <section class="section tight" aria-labelledby="audit-posture">
+        <div class="section-head">
+          <span class="eyebrow">Code &amp; verification</span>
+          <h2 id="audit-posture">Pre-launch audit posture</h2>
+        </div>
+        <div class="banner warning" role="note">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>
+          <div>
+            <p><strong>No independent third-party security audit has been completed prior to Mainnet launch.</strong> The shipping protocol, node, console, and gateway crates contain zero third-party Rust dependencies and use custom, hand-rolled Rust cryptography verified against NIST, RFC, Wycheproof, Miden, differential, fuzz, and formal verification suites. A formal independent third-party audit of <code>xcr-protocol</code> and <code>xcr-core</code> is planned post-launch.</p>
+            <p>Read the full security posture, known limitations, and how to report a vulnerability privately in the <a href="https://xcr-credits.org/security/">Credits Security Guide</a>.</p>
+          </div>
         </div>
       </section>
 

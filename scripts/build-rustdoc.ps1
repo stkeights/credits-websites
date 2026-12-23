@@ -140,7 +140,7 @@ function Write-RepoIndexHtml {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>$repoEsc · Rust API docs · Credits for developers</title>
@@ -170,6 +170,30 @@ $grandFiles = 0
 $grandBytes = 0
 $grandCrates = 0
 
+$callerRustdocFlags = $env:RUSTDOCFLAGS
+$callerTargetDir = $env:CARGO_TARGET_DIR
+
+function Add-RemapFlag {
+    param(
+        [System.Collections.Generic.List[string]]$List,
+        [string]$From,
+        [string]$To
+    )
+    if ([string]::IsNullOrWhiteSpace($From) -or $From -match '\s') { return }
+    $norm = $From.TrimEnd('\', '/')
+    if ([string]::IsNullOrWhiteSpace($norm)) { return }
+    $pair = "--remap-path-prefix=$norm=$To"
+    if (-not $List.Contains($pair)) { $List.Add($pair) }
+    if ($norm -match '^([A-Za-z]):(.*)$') {
+        $drive = $Matches[1]
+        $rest = $Matches[2]
+        $altDrive = if ($drive -ceq $drive.ToUpperInvariant()) { $drive.ToLowerInvariant() } else { $drive.ToUpperInvariant() }
+        $altPair = "--remap-path-prefix=${altDrive}:${rest}=$To"
+        if (-not $List.Contains($altPair)) { $List.Add($altPair) }
+    }
+}
+
+try {
 foreach ($repo in $Repos) {
     $repoDir = Join-Path $WorkspaceRoot $repo
     $manifestPath = Join-Path $repoDir 'Cargo.toml'
@@ -178,9 +202,34 @@ foreach ($repo in $Repos) {
     }
 
     Write-Host "=== Building $repo ==="
-    $docTargetDir = Join-Path $repoDir 'target\doc'
+    $effectiveTargetDir = if (-not [string]::IsNullOrWhiteSpace($callerTargetDir)) {
+        Join-Path $callerTargetDir $repo
+    } else {
+        Join-Path $repoDir 'target'
+    }
+    $docTargetDir = Join-Path $effectiveTargetDir 'doc'
     if (Test-Path $docTargetDir) {
         Remove-Item -Recurse -Force $docTargetDir
+    }
+
+    $flagParts = New-Object System.Collections.Generic.List[string]
+    $baseFlags = if ($null -ne $callerRustdocFlags) { $callerRustdocFlags.Trim() } else { '' }
+    if (-not [string]::IsNullOrWhiteSpace($baseFlags)) {
+        $flagParts.Add($baseFlags)
+    }
+    if ($baseFlags -notmatch '(^|\s)-D\s*warnings(\s|$)') {
+        $flagParts.Add('-D warnings')
+    }
+    if ($env:USERPROFILE) { Add-RemapFlag -List $flagParts -From $env:USERPROFILE -To '/user' }
+    if ($env:CARGO_HOME) { Add-RemapFlag -List $flagParts -From $env:CARGO_HOME -To '/cargo' }
+    Add-RemapFlag -List $flagParts -From $WorkspaceRoot -To '/xcr'
+    Add-RemapFlag -List $flagParts -From $repoDir -To "/$repo"
+    Add-RemapFlag -List $flagParts -From $effectiveTargetDir -To "/$repo/target"
+    $env:RUSTDOCFLAGS = ($flagParts -join ' ').Trim()
+    if (-not [string]::IsNullOrWhiteSpace($callerTargetDir)) {
+        $env:CARGO_TARGET_DIR = $effectiveTargetDir
+    } else {
+        Remove-Item Env:\CARGO_TARGET_DIR -ErrorAction SilentlyContinue
     }
 
     $extraArgs = if ($repo -eq 'xcr-protocol') { '--workspace --all-features' } else { '--workspace' }
@@ -254,6 +303,18 @@ foreach ($repo in $Repos) {
         crates      = $crateList
     }
 }
+} finally {
+    if ($null -eq $callerRustdocFlags) {
+        Remove-Item Env:\RUSTDOCFLAGS -ErrorAction SilentlyContinue
+    } else {
+        $env:RUSTDOCFLAGS = $callerRustdocFlags
+    }
+    if ($null -eq $callerTargetDir) {
+        Remove-Item Env:\CARGO_TARGET_DIR -ErrorAction SilentlyContinue
+    } else {
+        $env:CARGO_TARGET_DIR = $callerTargetDir
+    }
+}
 
 $manifest = [ordered]@{
     generated_at  = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
@@ -266,7 +327,7 @@ $manifest = [ordered]@{
 }
 
 $manifestOut = Join-Path $rustdocRoot 'manifest.json'
-$json = $manifest | ConvertTo-Json -Depth 6
+$json = ($manifest | ConvertTo-Json -Depth 6).Replace("`r`n", "`n")
 [System.IO.File]::WriteAllText($manifestOut, $json + "`n", [System.Text.UTF8Encoding]::new($false))
 
 Write-Host ""

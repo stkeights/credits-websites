@@ -322,7 +322,7 @@
 <a href=#322 id=322 data-nosnippet>322</a>            <span class="prelude-val">Ok</span>(ChunkIngestStatus::Complete)
 <a href=#323 id=323 data-nosnippet>323</a>        } <span class="kw">else </span>{
 <a href=#324 id=324 data-nosnippet>324</a>            <span class="prelude-val">Ok</span>(ChunkIngestStatus::Accepted {
-<a href=#325 id=325 data-nosnippet>325</a>                received: <span class="self">self</span>.verified_chunks.len() <span class="kw">as </span>u32,
+<a href=#325 id=325 data-nosnippet>325</a>                received: u32::try_from(<span class="self">self</span>.verified_chunks.len()).unwrap_or(u32::MAX),
 <a href=#326 id=326 data-nosnippet>326</a>                total: <span class="self">self</span>.total_chunks,
 <a href=#327 id=327 data-nosnippet>327</a>            })
 <a href=#328 id=328 data-nosnippet>328</a>        }
@@ -355,7 +355,7 @@
 <a href=#355 id=355 data-nosnippet>355</a>    <span class="doccomment">/// Number of verified chunks collected so far.
 <a href=#356 id=356 data-nosnippet>356</a>    </span><span class="attr">#[must_use]
 <a href=#357 id=357 data-nosnippet>357</a>    </span><span class="kw">pub fn </span>received_chunks(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u32 {
-<a href=#358 id=358 data-nosnippet>358</a>        <span class="self">self</span>.verified_chunks.len() <span class="kw">as </span>u32
+<a href=#358 id=358 data-nosnippet>358</a>        u32::try_from(<span class="self">self</span>.verified_chunks.len()).unwrap_or(u32::MAX)
 <a href=#359 id=359 data-nosnippet>359</a>    }
 <a href=#360 id=360 data-nosnippet>360</a>
 <a href=#361 id=361 data-nosnippet>361</a>    <span class="doccomment">/// Target label (`linux-x86_64`, `windows-x86_64`, etc.).
@@ -381,7 +381,7 @@
 <a href=#381 id=381 data-nosnippet>381</a>    </span><span class="kw">pub fn </span>assemble_verified(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;, ChunkAssemblyError&gt; {
 <a href=#382 id=382 data-nosnippet>382</a>        <span class="kw">if </span>!<span class="self">self</span>.is_complete() {
 <a href=#383 id=383 data-nosnippet>383</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(ChunkAssemblyError::Incomplete {
-<a href=#384 id=384 data-nosnippet>384</a>                missing: <span class="self">self</span>.missing.len() <span class="kw">as </span>u32,
+<a href=#384 id=384 data-nosnippet>384</a>                missing: u32::try_from(<span class="self">self</span>.missing.len()).unwrap_or(u32::MAX),
 <a href=#385 id=385 data-nosnippet>385</a>            });
 <a href=#386 id=386 data-nosnippet>386</a>        }
 <a href=#387 id=387 data-nosnippet>387</a>        <span class="kw">let </span>expected_usize = usize::try_from(<span class="self">self</span>.expected_byte_len)
@@ -1088,7 +1088,7 @@
 <a href=#1088 id=1088 data-nosnippet>1088</a>/// All fields are strictly private; [`authorize_binary_swap`] is the sole constructor in the
 <a href=#1089 id=1089 data-nosnippet>1089</a>/// entire crate, making it structurally impossible to forge a swap authorization without passing
 <a href=#1090 id=1090 data-nosnippet>1090</a>/// every gate.
-<a href=#1091 id=1091 data-nosnippet>1091</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#1091 id=1091 data-nosnippet>1091</a></span><span class="attr">#[derive(Debug, PartialEq, Eq)]
 <a href=#1092 id=1092 data-nosnippet>1092</a></span><span class="kw">pub struct </span>MaySwapBinary {
 <a href=#1093 id=1093 data-nosnippet>1093</a>    build_number: u64,
 <a href=#1094 id=1094 data-nosnippet>1094</a>    reproducible_build_hash: Hash32,

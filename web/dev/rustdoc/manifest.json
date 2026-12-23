@@ -1,16 +1,16 @@
 {
-    "generated_at":  "2026-12-22T10:42:18Z",
+    "generated_at":  "2026-12-23T02:48:58Z",
     "rustc_version":  "rustc 1.100.0 (0ef1bc386 2026-11-09)",
     "total_repos":  10,
     "total_crates":  50,
-    "total_files":  24539,
-    "total_bytes":  326421288,
+    "total_files":  24729,
+    "total_bytes":  330310775,
     "repos":  [
                   {
                       "name":  "xcr-protocol",
                       "crate_count":  14,
-                      "file_count":  9401,
-                      "size_bytes":  118690546,
+                      "file_count":  9492,
+                      "size_bytes":  120453732,
                       "crates":  [
                                      {
                                          "name":  "xcr-primitives",
@@ -115,8 +115,8 @@
                   {
                       "name":  "xcr-core",
                       "crate_count":  18,
-                      "file_count":  10869,
-                      "size_bytes":  132006017,
+                      "file_count":  10882,
+                      "size_bytes":  132360737,
                       "crates":  [
                                      {
                                          "name":  "xcr-net-socket",
@@ -249,8 +249,8 @@
                   {
                       "name":  "xcr-console",
                       "crate_count":  6,
-                      "file_count":  897,
-                      "size_bytes":  13028366,
+                      "file_count":  902,
+                      "size_bytes":  13223872,
                       "crates":  [
                                      {
                                          "name":  "xcr-console-sys",
@@ -299,8 +299,8 @@
                   {
                       "name":  "xcr-keys",
                       "crate_count":  1,
-                      "file_count":  66,
-                      "size_bytes":  2025433,
+                      "file_count":  88,
+                      "size_bytes":  2107470,
                       "crates":  [
                                      {
                                          "name":  "xcr-operator-keys",
@@ -314,8 +314,8 @@
                   {
                       "name":  "xcr-ui",
                       "crate_count":  2,
-                      "file_count":  704,
-                      "size_bytes":  10382230,
+                      "file_count":  705,
+                      "size_bytes":  10441898,
                       "crates":  [
                                      {
                                          "name":  "xcr-ui",
@@ -336,8 +336,8 @@
                   {
                       "name":  "xcr-desktop",
                       "crate_count":  1,
-                      "file_count":  281,
-                      "size_bytes":  10625282,
+                      "file_count":  283,
+                      "size_bytes":  10696515,
                       "crates":  [
                                      {
                                          "name":  "xcr-desktop",
@@ -351,8 +351,8 @@
                   {
                       "name":  "xcr-mobile",
                       "crate_count":  1,
-                      "file_count":  1032,
-                      "size_bytes":  20850531,
+                      "file_count":  1035,
+                      "size_bytes":  21559358,
                       "crates":  [
                                      {
                                          "name":  "xcr-mobile",
@@ -366,8 +366,8 @@
                   {
                       "name":  "xcr-gateway",
                       "crate_count":  5,
-                      "file_count":  817,
-                      "size_bytes":  10907594,
+                      "file_count":  861,
+                      "size_bytes":  11413326,
                       "crates":  [
                                      {
                                          "name":  "xcr-http-kit",
@@ -409,8 +409,8 @@
                   {
                       "name":  "xcr-web-wallet",
                       "crate_count":  1,
-                      "file_count":  387,
-                      "size_bytes":  5735259,
+                      "file_count":  396,
+                      "size_bytes":  5861632,
                       "crates":  [
                                      {
                                          "name":  "xcr-web-wallet",
@@ -425,7 +425,7 @@
                       "name":  "xcr-explorer",
                       "crate_count":  1,
                       "file_count":  85,
-                      "size_bytes":  2170030,
+                      "size_bytes":  2192235,
                       "crates":  [
                                      {
                                          "name":  "xcr-explorer",

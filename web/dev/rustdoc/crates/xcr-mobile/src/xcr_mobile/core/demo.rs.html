@@ -947,120 +947,123 @@
 <a href=#947 id=947 data-nosnippet>947</a>        .collect();
 <a href=#948 id=948 data-nosnippet>948</a>    EstateView {
 <a href=#949 id=949 data-nosnippet>949</a>        made,
-<a href=#950 id=950 data-nosnippet>950</a>        opened: <span class="prelude-val">Some</span>(OpenedEstate {
-<a href=#951 id=951 data-nosnippet>951</a>            owner,
-<a href=#952 id=952 data-nosnippet>952</a>            letter: <span class="string">"The papers are in the blue folder. Call Mr Hale first."</span>.into(),
-<a href=#953 id=953 data-nosnippet>953</a>        }),
-<a href=#954 id=954 data-nosnippet>954</a>        <span class="comment">// What an heir sees before the plan is final: the network tells them no more.
-<a href=#955 id=955 data-nosnippet>955</a>        </span>stage: <span class="prelude-val">Some</span>(xcr_wallet::estate_seal::EstateStage::NotFinalized),
-<a href=#956 id=956 data-nosnippet>956</a>        ..EstateView::default()
-<a href=#957 id=957 data-nosnippet>957</a>    }
-<a href=#958 id=958 data-nosnippet>958</a>}
-<a href=#959 id=959 data-nosnippet>959</a>
-<a href=#960 id=960 data-nosnippet>960</a><span class="doccomment">/// Silent SOS opened with the duress PIN: two guardians and a filled courier; and as a
-<a href=#961 id=961 data-nosnippet>961</a>/// guardian, Mum, whose forced vault withdrawal this wallet cancelled.
-<a href=#962 id=962 data-nosnippet>962</a></span><span class="kw">fn </span>demo_sos(decoy: Address) -&gt; <span class="kw">crate</span>::core::controller::safety::sos::SosView {
-<a href=#963 id=963 data-nosnippet>963</a>    <span class="kw">use </span><span class="kw">crate</span>::core::controller::safety::sos::{AlertRow, GuardianRow, SosView, WardRow};
-<a href=#964 id=964 data-nosnippet>964</a>    <span class="kw">use </span>xcr_sdk::silent_sos::{AlertState, SosReason};
-<a href=#965 id=965 data-nosnippet>965</a>    <span class="kw">let </span>now = std::time::SystemTime::now()
-<a href=#966 id=966 data-nosnippet>966</a>        .duration_since(std::time::UNIX_EPOCH)
-<a href=#967 id=967 data-nosnippet>967</a>        .map_or(<span class="number">0</span>, |d| d.as_secs());
-<a href=#968 id=968 data-nosnippet>968</a>    <span class="kw">let </span>guardian = |name: <span class="kw-2">&amp;</span>str, first| GuardianRow {
-<a href=#969 id=969 data-nosnippet>969</a>        name: name.into(),
-<a href=#970 id=970 data-nosnippet>970</a>        first,
-<a href=#971 id=971 data-nosnippet>971</a>        last: first + <span class="number">7</span>,
-<a href=#972 id=972 data-nosnippet>972</a>        running_out: <span class="bool-val">false</span>,
-<a href=#973 id=973 data-nosnippet>973</a>    };
-<a href=#974 id=974 data-nosnippet>974</a>    SosView {
-<a href=#975 id=975 data-nosnippet>975</a>        open: <span class="bool-val">true</span>,
-<a href=#976 id=976 data-nosnippet>976</a>        decoy: <span class="prelude-val">Some</span>(decoy),
-<a href=#977 id=977 data-nosnippet>977</a>        guardians: <span class="macro">vec!</span>[guardian(<span class="string">"Ana"</span>, <span class="number">1</span>), guardian(<span class="string">"Ben"</span>, <span class="number">1</span>)],
-<a href=#978 id=978 data-nosnippet>978</a>        min_transfer: xcr(<span class="number">5</span>, <span class="number">0</span>),
-<a href=#979 id=979 data-nosnippet>979</a>        courier: <span class="prelude-val">Some</span>(Amount::from_bits(<span class="number">30 </span>* xcr_primitives::BITS_PER_CHIP)),
-<a href=#980 id=980 data-nosnippet>980</a>        alarm_cost: xcr_wallet::silent_sos::sos_cost(<span class="number">2</span>),
-<a href=#981 id=981 data-nosnippet>981</a>        loaded: <span class="bool-val">true</span>,
-<a href=#982 id=982 data-nosnippet>982</a>        wards: <span class="macro">vec!</span>[WardRow {
-<a href=#983 id=983 data-nosnippet>983</a>            name: <span class="string">"Mum"</span>.into(),
-<a href=#984 id=984 data-nosnippet>984</a>            owner: xcr_sdk::account_keypair(<span class="kw-2">&amp;</span>[<span class="number">0x4e</span>; <span class="number">32</span>]).address(),
-<a href=#985 id=985 data-nosnippet>985</a>            first: <span class="number">3</span>,
-<a href=#986 id=986 data-nosnippet>986</a>            last: <span class="number">10</span>,
-<a href=#987 id=987 data-nosnippet>987</a>        }],
-<a href=#988 id=988 data-nosnippet>988</a>        alerts: <span class="macro">vec!</span>[
-<a href=#989 id=989 data-nosnippet>989</a>            AlertRow {
-<a href=#990 id=990 data-nosnippet>990</a>                name: <span class="string">"Mum"</span>.into(),
-<a href=#991 id=991 data-nosnippet>991</a>                reason: SosReason::VaultWithdrawal,
-<a href=#992 id=992 data-nosnippet>992</a>                withdrawal_id: <span class="number">3</span>,
-<a href=#993 id=993 data-nosnippet>993</a>                sent_unix: now - <span class="number">600</span>,
-<a href=#994 id=994 data-nosnippet>994</a>                state: AlertState::Waiting,
-<a href=#995 id=995 data-nosnippet>995</a>                waiting: <span class="prelude-val">Some</span>(<span class="string">"cancelling in 20 minutes, as you asked"</span>.into()),
-<a href=#996 id=996 data-nosnippet>996</a>            },
-<a href=#997 id=997 data-nosnippet>997</a>            AlertRow {
-<a href=#998 id=998 data-nosnippet>998</a>                name: <span class="string">"Mum"</span>.into(),
-<a href=#999 id=999 data-nosnippet>999</a>                reason: SosReason::Drill,
-<a href=#1000 id=1000 data-nosnippet>1000</a>                withdrawal_id: <span class="number">0</span>,
-<a href=#1001 id=1001 data-nosnippet>1001</a>                sent_unix: now - <span class="number">9 </span>* <span class="number">86_400</span>,
-<a href=#1002 id=1002 data-nosnippet>1002</a>                state: AlertState::Noted,
-<a href=#1003 id=1003 data-nosnippet>1003</a>                waiting: <span class="prelude-val">None</span>,
-<a href=#1004 id=1004 data-nosnippet>1004</a>            },
-<a href=#1005 id=1005 data-nosnippet>1005</a>        ],
-<a href=#1006 id=1006 data-nosnippet>1006</a>        delay_secs: <span class="number">1_800</span>,
-<a href=#1007 id=1007 data-nosnippet>1007</a>        ..SosView::default()
-<a href=#1008 id=1008 data-nosnippet>1008</a>    }
-<a href=#1009 id=1009 data-nosnippet>1009</a>}
-<a href=#1010 id=1010 data-nosnippet>1010</a>
-<a href=#1011 id=1011 data-nosnippet>1011</a><span class="doccomment">/// The demo wallet's assets on other chains: a few holdings with values, one payment on its
-<a href=#1012 id=1012 data-nosnippet>1012</a>/// way, and real addresses for the demo seed.
-<a href=#1013 id=1013 data-nosnippet>1013</a></span><span class="kw">pub fn </span>demo_external() -&gt; xcr_multichain::app::View {
-<a href=#1014 id=1014 data-nosnippet>1014</a>    <span class="kw">use </span>xcr_multichain::app::{ChainView, Holding, PendingView, View};
-<a href=#1015 id=1015 data-nosnippet>1015</a>    <span class="kw">use </span>xcr_multichain::{ChainId, ExternalAsset, Network};
-<a href=#1016 id=1016 data-nosnippet>1016</a>
-<a href=#1017 id=1017 data-nosnippet>1017</a>    <span class="kw">let </span>network = Network::Mainnet;
-<a href=#1018 id=1018 data-nosnippet>1018</a>    <span class="kw">let </span>keys = xcr_multichain::keys::ExternalKeys::derive(<span class="kw-2">&amp;</span>[<span class="number">0x5a</span>; <span class="number">32</span>], network)
-<a href=#1019 id=1019 data-nosnippet>1019</a>        .expect(<span class="string">"demo seed derives"</span>);
-<a href=#1020 id=1020 data-nosnippet>1020</a>    <span class="kw">let </span>held: <span class="kw-2">&amp;</span>[(ExternalAsset, u128, u64)] = <span class="kw-2">&amp;</span>[
-<a href=#1021 id=1021 data-nosnippet>1021</a>        (ExternalAsset::Btc, <span class="number">1_250_000</span>, <span class="number">132_480</span>),
-<a href=#1022 id=1022 data-nosnippet>1022</a>        (ExternalAsset::Ltc, <span class="number">50_000_000</span>, <span class="number">6_400</span>),
-<a href=#1023 id=1023 data-nosnippet>1023</a>    ];
-<a href=#1024 id=1024 data-nosnippet>1024</a>    <span class="kw">let </span>holdings = ExternalAsset::ALL
-<a href=#1025 id=1025 data-nosnippet>1025</a>        .into_iter()
-<a href=#1026 id=1026 data-nosnippet>1026</a>        .filter(|a| a.offered_at_launch() &amp;&amp; a.available_on(network))
-<a href=#1027 id=1027 data-nosnippet>1027</a>        .map(|asset| {
-<a href=#1028 id=1028 data-nosnippet>1028</a>            <span class="kw">let </span>found = held.iter().find(|(a, ..)| <span class="kw-2">*</span>a == asset);
-<a href=#1029 id=1029 data-nosnippet>1029</a>            Holding {
-<a href=#1030 id=1030 data-nosnippet>1030</a>                asset,
-<a href=#1031 id=1031 data-nosnippet>1031</a>                units: <span class="prelude-val">Some</span>(found.map_or(<span class="number">0</span>, |(<span class="kw">_</span>, u, <span class="kw">_</span>)| <span class="kw-2">*</span>u)),
-<a href=#1032 id=1032 data-nosnippet>1032</a>                cents: <span class="prelude-val">Some</span>(found.map_or(<span class="number">0</span>, |(.., c)| <span class="kw-2">*</span>c)),
-<a href=#1033 id=1033 data-nosnippet>1033</a>            }
-<a href=#1034 id=1034 data-nosnippet>1034</a>        })
-<a href=#1035 id=1035 data-nosnippet>1035</a>        .collect();
-<a href=#1036 id=1036 data-nosnippet>1036</a>    <span class="kw">let </span>chains = ChainId::ALL
-<a href=#1037 id=1037 data-nosnippet>1037</a>        .into_iter()
-<a href=#1038 id=1038 data-nosnippet>1038</a>        .filter(|chain| chain.offered_at_launch())
-<a href=#1039 id=1039 data-nosnippet>1039</a>        .map(|chain| ChainView {
-<a href=#1040 id=1040 data-nosnippet>1040</a>            chain,
-<a href=#1041 id=1041 data-nosnippet>1041</a>            address: keys.address(chain),
-<a href=#1042 id=1042 data-nosnippet>1042</a>            locked: <span class="number">0</span>,
-<a href=#1043 id=1043 data-nosnippet>1043</a>            unconfirmed: <span class="number">0</span>,
-<a href=#1044 id=1044 data-nosnippet>1044</a>            synced_unix: <span class="prelude-val">Some</span>(<span class="kw">crate</span>::core::now_secs()),
-<a href=#1045 id=1045 data-nosnippet>1045</a>            error: <span class="prelude-val">None</span>,
-<a href=#1046 id=1046 data-nosnippet>1046</a>        })
-<a href=#1047 id=1047 data-nosnippet>1047</a>        .collect();
-<a href=#1048 id=1048 data-nosnippet>1048</a>    View {
-<a href=#1049 id=1049 data-nosnippet>1049</a>        unlocked: <span class="bool-val">true</span>,
-<a href=#1050 id=1050 data-nosnippet>1050</a>        enabled: <span class="bool-val">true</span>,
-<a href=#1051 id=1051 data-nosnippet>1051</a>        network,
-<a href=#1052 id=1052 data-nosnippet>1052</a>        holdings,
-<a href=#1053 id=1053 data-nosnippet>1053</a>        chains,
-<a href=#1054 id=1054 data-nosnippet>1054</a>        pending: <span class="macro">vec!</span>[PendingView {
-<a href=#1055 id=1055 data-nosnippet>1055</a>            asset: ExternalAsset::Btc,
-<a href=#1056 id=1056 data-nosnippet>1056</a>            amount: <span class="number">12_500_000</span>,
-<a href=#1057 id=1057 data-nosnippet>1057</a>            recipient: <span class="string">"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"</span>.into(),
-<a href=#1058 id=1058 data-nosnippet>1058</a>            tx_id: <span class="string">"9caddcb50b760d61a1ce33a7b8484134cb634227f8537c706ff000c8a9f9285c"</span>.into(),
-<a href=#1059 id=1059 data-nosnippet>1059</a>            sent_unix: <span class="kw">crate</span>::core::now_secs(),
-<a href=#1060 id=1060 data-nosnippet>1060</a>            unacknowledged: <span class="bool-val">false</span>,
-<a href=#1061 id=1061 data-nosnippet>1061</a>        }],
-<a href=#1062 id=1062 data-nosnippet>1062</a>        history_len: <span class="number">14</span>,
-<a href=#1063 id=1063 data-nosnippet>1063</a>        ..View::default()
-<a href=#1064 id=1064 data-nosnippet>1064</a>    }
-<a href=#1065 id=1065 data-nosnippet>1065</a>}
+<a href=#950 id=950 data-nosnippet>950</a>        cards: Vec::new(),
+<a href=#951 id=951 data-nosnippet>951</a>        loose_parts: String::new(),
+<a href=#952 id=952 data-nosnippet>952</a>        partial: <span class="prelude-val">None</span>,
+<a href=#953 id=953 data-nosnippet>953</a>        opened: <span class="prelude-val">Some</span>(OpenedEstate {
+<a href=#954 id=954 data-nosnippet>954</a>            owner,
+<a href=#955 id=955 data-nosnippet>955</a>            letter: <span class="string">"The papers are in the blue folder. Call Mr Hale first."</span>.into(),
+<a href=#956 id=956 data-nosnippet>956</a>        }),
+<a href=#957 id=957 data-nosnippet>957</a>        <span class="comment">// What an heir sees before the plan is final: the network tells them no more.
+<a href=#958 id=958 data-nosnippet>958</a>        </span>stage: <span class="prelude-val">Some</span>(xcr_wallet::estate_seal::EstateStage::NotFinalized),
+<a href=#959 id=959 data-nosnippet>959</a>        claimed: <span class="prelude-val">None</span>,
+<a href=#960 id=960 data-nosnippet>960</a>    }
+<a href=#961 id=961 data-nosnippet>961</a>}
+<a href=#962 id=962 data-nosnippet>962</a>
+<a href=#963 id=963 data-nosnippet>963</a><span class="doccomment">/// Silent SOS opened with the duress PIN: two guardians and a filled courier; and as a
+<a href=#964 id=964 data-nosnippet>964</a>/// guardian, Mum, whose forced vault withdrawal this wallet cancelled.
+<a href=#965 id=965 data-nosnippet>965</a></span><span class="kw">fn </span>demo_sos(decoy: Address) -&gt; <span class="kw">crate</span>::core::controller::safety::sos::SosView {
+<a href=#966 id=966 data-nosnippet>966</a>    <span class="kw">use </span><span class="kw">crate</span>::core::controller::safety::sos::{AlertRow, GuardianRow, SosView, WardRow};
+<a href=#967 id=967 data-nosnippet>967</a>    <span class="kw">use </span>xcr_sdk::silent_sos::{AlertState, SosReason};
+<a href=#968 id=968 data-nosnippet>968</a>    <span class="kw">let </span>now = std::time::SystemTime::now()
+<a href=#969 id=969 data-nosnippet>969</a>        .duration_since(std::time::UNIX_EPOCH)
+<a href=#970 id=970 data-nosnippet>970</a>        .map_or(<span class="number">0</span>, |d| d.as_secs());
+<a href=#971 id=971 data-nosnippet>971</a>    <span class="kw">let </span>guardian = |name: <span class="kw-2">&amp;</span>str, first| GuardianRow {
+<a href=#972 id=972 data-nosnippet>972</a>        name: name.into(),
+<a href=#973 id=973 data-nosnippet>973</a>        first,
+<a href=#974 id=974 data-nosnippet>974</a>        last: first + <span class="number">7</span>,
+<a href=#975 id=975 data-nosnippet>975</a>        running_out: <span class="bool-val">false</span>,
+<a href=#976 id=976 data-nosnippet>976</a>    };
+<a href=#977 id=977 data-nosnippet>977</a>    SosView {
+<a href=#978 id=978 data-nosnippet>978</a>        open: <span class="bool-val">true</span>,
+<a href=#979 id=979 data-nosnippet>979</a>        decoy: <span class="prelude-val">Some</span>(decoy),
+<a href=#980 id=980 data-nosnippet>980</a>        guardians: <span class="macro">vec!</span>[guardian(<span class="string">"Ana"</span>, <span class="number">1</span>), guardian(<span class="string">"Ben"</span>, <span class="number">1</span>)],
+<a href=#981 id=981 data-nosnippet>981</a>        min_transfer: xcr(<span class="number">5</span>, <span class="number">0</span>),
+<a href=#982 id=982 data-nosnippet>982</a>        courier: <span class="prelude-val">Some</span>(Amount::from_bits(<span class="number">30 </span>* xcr_primitives::BITS_PER_CHIP)),
+<a href=#983 id=983 data-nosnippet>983</a>        alarm_cost: xcr_wallet::silent_sos::sos_cost(<span class="number">2</span>),
+<a href=#984 id=984 data-nosnippet>984</a>        loaded: <span class="bool-val">true</span>,
+<a href=#985 id=985 data-nosnippet>985</a>        wards: <span class="macro">vec!</span>[WardRow {
+<a href=#986 id=986 data-nosnippet>986</a>            name: <span class="string">"Mum"</span>.into(),
+<a href=#987 id=987 data-nosnippet>987</a>            owner: xcr_sdk::account_keypair(<span class="kw-2">&amp;</span>[<span class="number">0x4e</span>; <span class="number">32</span>]).address(),
+<a href=#988 id=988 data-nosnippet>988</a>            first: <span class="number">3</span>,
+<a href=#989 id=989 data-nosnippet>989</a>            last: <span class="number">10</span>,
+<a href=#990 id=990 data-nosnippet>990</a>        }],
+<a href=#991 id=991 data-nosnippet>991</a>        alerts: <span class="macro">vec!</span>[
+<a href=#992 id=992 data-nosnippet>992</a>            AlertRow {
+<a href=#993 id=993 data-nosnippet>993</a>                name: <span class="string">"Mum"</span>.into(),
+<a href=#994 id=994 data-nosnippet>994</a>                reason: SosReason::VaultWithdrawal,
+<a href=#995 id=995 data-nosnippet>995</a>                withdrawal_id: <span class="number">3</span>,
+<a href=#996 id=996 data-nosnippet>996</a>                sent_unix: now - <span class="number">600</span>,
+<a href=#997 id=997 data-nosnippet>997</a>                state: AlertState::Waiting,
+<a href=#998 id=998 data-nosnippet>998</a>                waiting: <span class="prelude-val">Some</span>(<span class="string">"cancelling in 20 minutes, as you asked"</span>.into()),
+<a href=#999 id=999 data-nosnippet>999</a>            },
+<a href=#1000 id=1000 data-nosnippet>1000</a>            AlertRow {
+<a href=#1001 id=1001 data-nosnippet>1001</a>                name: <span class="string">"Mum"</span>.into(),
+<a href=#1002 id=1002 data-nosnippet>1002</a>                reason: SosReason::Drill,
+<a href=#1003 id=1003 data-nosnippet>1003</a>                withdrawal_id: <span class="number">0</span>,
+<a href=#1004 id=1004 data-nosnippet>1004</a>                sent_unix: now - <span class="number">9 </span>* <span class="number">86_400</span>,
+<a href=#1005 id=1005 data-nosnippet>1005</a>                state: AlertState::Noted,
+<a href=#1006 id=1006 data-nosnippet>1006</a>                waiting: <span class="prelude-val">None</span>,
+<a href=#1007 id=1007 data-nosnippet>1007</a>            },
+<a href=#1008 id=1008 data-nosnippet>1008</a>        ],
+<a href=#1009 id=1009 data-nosnippet>1009</a>        delay_secs: <span class="number">1_800</span>,
+<a href=#1010 id=1010 data-nosnippet>1010</a>        ..SosView::default()
+<a href=#1011 id=1011 data-nosnippet>1011</a>    }
+<a href=#1012 id=1012 data-nosnippet>1012</a>}
+<a href=#1013 id=1013 data-nosnippet>1013</a>
+<a href=#1014 id=1014 data-nosnippet>1014</a><span class="doccomment">/// The demo wallet's assets on other chains: a few holdings with values, one payment on its
+<a href=#1015 id=1015 data-nosnippet>1015</a>/// way, and real addresses for the demo seed.
+<a href=#1016 id=1016 data-nosnippet>1016</a></span><span class="kw">pub fn </span>demo_external() -&gt; xcr_multichain::app::View {
+<a href=#1017 id=1017 data-nosnippet>1017</a>    <span class="kw">use </span>xcr_multichain::app::{ChainView, Holding, PendingView, View};
+<a href=#1018 id=1018 data-nosnippet>1018</a>    <span class="kw">use </span>xcr_multichain::{ChainId, ExternalAsset, Network};
+<a href=#1019 id=1019 data-nosnippet>1019</a>
+<a href=#1020 id=1020 data-nosnippet>1020</a>    <span class="kw">let </span>network = Network::Mainnet;
+<a href=#1021 id=1021 data-nosnippet>1021</a>    <span class="kw">let </span>keys = xcr_multichain::keys::ExternalKeys::derive(<span class="kw-2">&amp;</span>[<span class="number">0x5a</span>; <span class="number">32</span>], network)
+<a href=#1022 id=1022 data-nosnippet>1022</a>        .expect(<span class="string">"demo seed derives"</span>);
+<a href=#1023 id=1023 data-nosnippet>1023</a>    <span class="kw">let </span>held: <span class="kw-2">&amp;</span>[(ExternalAsset, u128, u64)] = <span class="kw-2">&amp;</span>[
+<a href=#1024 id=1024 data-nosnippet>1024</a>        (ExternalAsset::Btc, <span class="number">1_250_000</span>, <span class="number">132_480</span>),
+<a href=#1025 id=1025 data-nosnippet>1025</a>        (ExternalAsset::Ltc, <span class="number">50_000_000</span>, <span class="number">6_400</span>),
+<a href=#1026 id=1026 data-nosnippet>1026</a>    ];
+<a href=#1027 id=1027 data-nosnippet>1027</a>    <span class="kw">let </span>holdings = ExternalAsset::ALL
+<a href=#1028 id=1028 data-nosnippet>1028</a>        .into_iter()
+<a href=#1029 id=1029 data-nosnippet>1029</a>        .filter(|a| a.offered_at_launch() &amp;&amp; a.available_on(network))
+<a href=#1030 id=1030 data-nosnippet>1030</a>        .map(|asset| {
+<a href=#1031 id=1031 data-nosnippet>1031</a>            <span class="kw">let </span>found = held.iter().find(|(a, ..)| <span class="kw-2">*</span>a == asset);
+<a href=#1032 id=1032 data-nosnippet>1032</a>            Holding {
+<a href=#1033 id=1033 data-nosnippet>1033</a>                asset,
+<a href=#1034 id=1034 data-nosnippet>1034</a>                units: <span class="prelude-val">Some</span>(found.map_or(<span class="number">0</span>, |(<span class="kw">_</span>, u, <span class="kw">_</span>)| <span class="kw-2">*</span>u)),
+<a href=#1035 id=1035 data-nosnippet>1035</a>                cents: <span class="prelude-val">Some</span>(found.map_or(<span class="number">0</span>, |(.., c)| <span class="kw-2">*</span>c)),
+<a href=#1036 id=1036 data-nosnippet>1036</a>            }
+<a href=#1037 id=1037 data-nosnippet>1037</a>        })
+<a href=#1038 id=1038 data-nosnippet>1038</a>        .collect();
+<a href=#1039 id=1039 data-nosnippet>1039</a>    <span class="kw">let </span>chains = ChainId::ALL
+<a href=#1040 id=1040 data-nosnippet>1040</a>        .into_iter()
+<a href=#1041 id=1041 data-nosnippet>1041</a>        .filter(|chain| chain.offered_at_launch())
+<a href=#1042 id=1042 data-nosnippet>1042</a>        .map(|chain| ChainView {
+<a href=#1043 id=1043 data-nosnippet>1043</a>            chain,
+<a href=#1044 id=1044 data-nosnippet>1044</a>            address: keys.address(chain),
+<a href=#1045 id=1045 data-nosnippet>1045</a>            locked: <span class="number">0</span>,
+<a href=#1046 id=1046 data-nosnippet>1046</a>            unconfirmed: <span class="number">0</span>,
+<a href=#1047 id=1047 data-nosnippet>1047</a>            synced_unix: <span class="prelude-val">Some</span>(<span class="kw">crate</span>::core::now_secs()),
+<a href=#1048 id=1048 data-nosnippet>1048</a>            error: <span class="prelude-val">None</span>,
+<a href=#1049 id=1049 data-nosnippet>1049</a>        })
+<a href=#1050 id=1050 data-nosnippet>1050</a>        .collect();
+<a href=#1051 id=1051 data-nosnippet>1051</a>    View {
+<a href=#1052 id=1052 data-nosnippet>1052</a>        unlocked: <span class="bool-val">true</span>,
+<a href=#1053 id=1053 data-nosnippet>1053</a>        enabled: <span class="bool-val">true</span>,
+<a href=#1054 id=1054 data-nosnippet>1054</a>        network,
+<a href=#1055 id=1055 data-nosnippet>1055</a>        holdings,
+<a href=#1056 id=1056 data-nosnippet>1056</a>        chains,
+<a href=#1057 id=1057 data-nosnippet>1057</a>        pending: <span class="macro">vec!</span>[PendingView {
+<a href=#1058 id=1058 data-nosnippet>1058</a>            asset: ExternalAsset::Btc,
+<a href=#1059 id=1059 data-nosnippet>1059</a>            amount: <span class="number">12_500_000</span>,
+<a href=#1060 id=1060 data-nosnippet>1060</a>            recipient: <span class="string">"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"</span>.into(),
+<a href=#1061 id=1061 data-nosnippet>1061</a>            tx_id: <span class="string">"9caddcb50b760d61a1ce33a7b8484134cb634227f8537c706ff000c8a9f9285c"</span>.into(),
+<a href=#1062 id=1062 data-nosnippet>1062</a>            sent_unix: <span class="kw">crate</span>::core::now_secs(),
+<a href=#1063 id=1063 data-nosnippet>1063</a>            unacknowledged: <span class="bool-val">false</span>,
+<a href=#1064 id=1064 data-nosnippet>1064</a>        }],
+<a href=#1065 id=1065 data-nosnippet>1065</a>        history_len: <span class="number">14</span>,
+<a href=#1066 id=1066 data-nosnippet>1066</a>        ..View::default()
+<a href=#1067 id=1067 data-nosnippet>1067</a>    }
+<a href=#1068 id=1068 data-nosnippet>1068</a>}
 </code></pre></div></section></main></body></html>

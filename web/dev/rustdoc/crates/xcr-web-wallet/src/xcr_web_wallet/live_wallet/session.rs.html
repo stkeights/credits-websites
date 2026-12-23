@@ -257,7 +257,7 @@
 <a href=#257 id=257 data-nosnippet>257</a>        {
 <a href=#258 id=258 data-nosnippet>258</a>            <span class="comment">// Practice-network auto-faucet: signed by the Account's own key for this network,
 <a href=#259 id=259 data-nosnippet>259</a>            // never attempted on Mainnet.
-<a href=#260 id=260 data-nosnippet>260</a>            </span><span class="kw">let </span>grant_from_miner = Amount::from_credits(<span class="number">20</span>).unwrap();
+<a href=#260 id=260 data-nosnippet>260</a>            </span><span class="kw">let </span>grant_from_miner = Amount::from_bits(<span class="number">20 </span>* xcr_primitives::BITS_PER_CREDIT);
 <a href=#261 id=261 data-nosnippet>261</a>            <span class="kw">let </span>daily_limit = DEFAULT_ACCOUNT_DAILY_LIMIT;
 <a href=#262 id=262 data-nosnippet>262</a>            <span class="kw">let </span>(address, public_key, signature) = xcr_sdk::sign_account_registration(
 <a href=#263 id=263 data-nosnippet>263</a>                <span class="kw-2">&amp;</span>seed.chain_domain(),

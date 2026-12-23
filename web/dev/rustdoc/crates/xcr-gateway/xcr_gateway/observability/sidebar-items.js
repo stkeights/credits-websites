@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["PROMETHEUS_CONTENT_TYPE"],"fn":["format_log_line","healthz_json","log_event","log_format_is_json","metrics_env_enabled"],"struct":["GatewayMetrics"]};

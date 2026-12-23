@@ -142,883 +142,911 @@
 <a href=#142 id=142 data-nosnippet>142</a>    /// `sender(32) || nonce(8) || expiry_epoch(8) || max_fee_bits(16) || ops_len(1) || [opcode(2) || payload_len(4) || payload]*`.
 <a href=#143 id=143 data-nosnippet>143</a>    </span><span class="kw">pub fn </span>encode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;, AtomicBundleError&gt; {
 <a href=#144 id=144 data-nosnippet>144</a>        <span class="self">self</span>.validate()<span class="question-mark">?</span>;
-<a href=#145 id=145 data-nosnippet>145</a>        <span class="kw">let </span>payload_total: usize = <span class="self">self</span>.ops.iter().map(|o| <span class="number">6 </span>+ o.payload.len()).sum();
-<a href=#146 id=146 data-nosnippet>146</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">65 </span>+ payload_total);
-<a href=#147 id=147 data-nosnippet>147</a>        out.extend_from_slice(<span class="self">self</span>.sender.as_bytes());
-<a href=#148 id=148 data-nosnippet>148</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.nonce.to_le_bytes());
-<a href=#149 id=149 data-nosnippet>149</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.expiry_epoch.to_le_bytes());
-<a href=#150 id=150 data-nosnippet>150</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.max_fee_bits.to_le_bytes());
-<a href=#151 id=151 data-nosnippet>151</a>        out.push(<span class="self">self</span>.ops.len() <span class="kw">as </span>u8);
-<a href=#152 id=152 data-nosnippet>152</a>        <span class="kw">for </span>op <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.ops {
-<a href=#153 id=153 data-nosnippet>153</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>op.opcode.to_le_bytes());
-<a href=#154 id=154 data-nosnippet>154</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>(op.payload.len() <span class="kw">as </span>u32).to_le_bytes());
-<a href=#155 id=155 data-nosnippet>155</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>op.payload);
-<a href=#156 id=156 data-nosnippet>156</a>        }
-<a href=#157 id=157 data-nosnippet>157</a>        <span class="prelude-val">Ok</span>(out)
-<a href=#158 id=158 data-nosnippet>158</a>    }
-<a href=#159 id=159 data-nosnippet>159</a>
-<a href=#160 id=160 data-nosnippet>160</a>    <span class="doccomment">/// Decodes a canonical [`AtomicOpBundle`], enforcing empty-bundle rejection, the `&lt;= 8` ops
-<a href=#161 id=161 data-nosnippet>161</a>    /// cap, nested-bundle rejection, payload bounds, and exact trailing-byte rejection.
-<a href=#162 id=162 data-nosnippet>162</a>    </span><span class="kw">pub fn </span>decode(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="self">Self</span>, AtomicBundleError&gt; {
-<a href=#163 id=163 data-nosnippet>163</a>        <span class="kw">if </span>bytes.len() &lt; <span class="number">65 </span>{
-<a href=#164 id=164 data-nosnippet>164</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::MalformedEncoding);
-<a href=#165 id=165 data-nosnippet>165</a>        }
-<a href=#166 id=166 data-nosnippet>166</a>        <span class="kw">let </span>sender = Address::from_bytes(
-<a href=#167 id=167 data-nosnippet>167</a>            bytes[<span class="number">0</span>..<span class="number">32</span>]
-<a href=#168 id=168 data-nosnippet>168</a>                .try_into()
-<a href=#169 id=169 data-nosnippet>169</a>                .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
-<a href=#170 id=170 data-nosnippet>170</a>        );
-<a href=#171 id=171 data-nosnippet>171</a>        <span class="kw">let </span>nonce = u64::from_le_bytes(
-<a href=#172 id=172 data-nosnippet>172</a>            bytes[<span class="number">32</span>..<span class="number">40</span>]
-<a href=#173 id=173 data-nosnippet>173</a>                .try_into()
-<a href=#174 id=174 data-nosnippet>174</a>                .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
-<a href=#175 id=175 data-nosnippet>175</a>        );
-<a href=#176 id=176 data-nosnippet>176</a>        <span class="kw">let </span>expiry_epoch = u64::from_le_bytes(
-<a href=#177 id=177 data-nosnippet>177</a>            bytes[<span class="number">40</span>..<span class="number">48</span>]
-<a href=#178 id=178 data-nosnippet>178</a>                .try_into()
-<a href=#179 id=179 data-nosnippet>179</a>                .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
-<a href=#180 id=180 data-nosnippet>180</a>        );
-<a href=#181 id=181 data-nosnippet>181</a>        <span class="kw">let </span>max_fee_bits = u128::from_le_bytes(
-<a href=#182 id=182 data-nosnippet>182</a>            bytes[<span class="number">48</span>..<span class="number">64</span>]
-<a href=#183 id=183 data-nosnippet>183</a>                .try_into()
-<a href=#184 id=184 data-nosnippet>184</a>                .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
-<a href=#185 id=185 data-nosnippet>185</a>        );
-<a href=#186 id=186 data-nosnippet>186</a>        <span class="kw">let </span>count = usize::from(bytes[<span class="number">64</span>]);
-<a href=#187 id=187 data-nosnippet>187</a>        <span class="kw">if </span>count == <span class="number">0 </span>{
-<a href=#188 id=188 data-nosnippet>188</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::Empty);
-<a href=#189 id=189 data-nosnippet>189</a>        }
-<a href=#190 id=190 data-nosnippet>190</a>        <span class="kw">if </span>count &gt; MAX_ATOMIC_BUNDLE_OPS {
-<a href=#191 id=191 data-nosnippet>191</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::TooManyOps {
-<a href=#192 id=192 data-nosnippet>192</a>                count,
-<a href=#193 id=193 data-nosnippet>193</a>                max: MAX_ATOMIC_BUNDLE_OPS,
-<a href=#194 id=194 data-nosnippet>194</a>            });
-<a href=#195 id=195 data-nosnippet>195</a>        }
-<a href=#196 id=196 data-nosnippet>196</a>        <span class="kw">let </span><span class="kw-2">mut </span>pos = <span class="number">65usize</span>;
-<a href=#197 id=197 data-nosnippet>197</a>        <span class="kw">let </span><span class="kw-2">mut </span>ops = Vec::with_capacity(count);
-<a href=#198 id=198 data-nosnippet>198</a>        <span class="kw">for _ in </span><span class="number">0</span>..count {
-<a href=#199 id=199 data-nosnippet>199</a>            <span class="kw">let </span>opcode_slice = bytes
-<a href=#200 id=200 data-nosnippet>200</a>                .get(pos..pos + <span class="number">2</span>)
-<a href=#201 id=201 data-nosnippet>201</a>                .ok_or(AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>;
-<a href=#202 id=202 data-nosnippet>202</a>            <span class="kw">let </span>opcode = u16::from_le_bytes(
-<a href=#203 id=203 data-nosnippet>203</a>                opcode_slice
-<a href=#204 id=204 data-nosnippet>204</a>                    .try_into()
-<a href=#205 id=205 data-nosnippet>205</a>                    .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
-<a href=#206 id=206 data-nosnippet>206</a>            );
-<a href=#207 id=207 data-nosnippet>207</a>            pos += <span class="number">2</span>;
-<a href=#208 id=208 data-nosnippet>208</a>            <span class="kw">if </span>opcode == OP_ATOMIC_BUNDLE || opcode == <span class="kw">crate</span>::consensus_tx::opcodes::OP_BUNDLES {
-<a href=#209 id=209 data-nosnippet>209</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::NestedBundleOpcode(opcode));
-<a href=#210 id=210 data-nosnippet>210</a>            }
-<a href=#211 id=211 data-nosnippet>211</a>            <span class="kw">let </span>len_slice = bytes
-<a href=#212 id=212 data-nosnippet>212</a>                .get(pos..pos + <span class="number">4</span>)
+<a href=#145 id=145 data-nosnippet>145</a>        <span class="kw">let </span>ops_len = u8::try_from(<span class="self">self</span>.ops.len()).map_err(|<span class="kw">_</span>| AtomicBundleError::TooManyOps {
+<a href=#146 id=146 data-nosnippet>146</a>            count: <span class="self">self</span>.ops.len(),
+<a href=#147 id=147 data-nosnippet>147</a>            max: MAX_ATOMIC_BUNDLE_OPS,
+<a href=#148 id=148 data-nosnippet>148</a>        })<span class="question-mark">?</span>;
+<a href=#149 id=149 data-nosnippet>149</a>        <span class="kw">let </span>payload_total: usize = <span class="self">self</span>.ops.iter().fold(<span class="number">0usize</span>, |acc, o| {
+<a href=#150 id=150 data-nosnippet>150</a>            acc.saturating_add(<span class="number">6usize</span>.saturating_add(o.payload.len()))
+<a href=#151 id=151 data-nosnippet>151</a>        });
+<a href=#152 id=152 data-nosnippet>152</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">65usize</span>.saturating_add(payload_total));
+<a href=#153 id=153 data-nosnippet>153</a>        out.extend_from_slice(<span class="self">self</span>.sender.as_bytes());
+<a href=#154 id=154 data-nosnippet>154</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.nonce.to_le_bytes());
+<a href=#155 id=155 data-nosnippet>155</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.expiry_epoch.to_le_bytes());
+<a href=#156 id=156 data-nosnippet>156</a>        out.extend_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.max_fee_bits.to_le_bytes());
+<a href=#157 id=157 data-nosnippet>157</a>        out.push(ops_len);
+<a href=#158 id=158 data-nosnippet>158</a>        <span class="kw">for </span>op <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.ops {
+<a href=#159 id=159 data-nosnippet>159</a>            <span class="kw">let </span>plen = u32::try_from(op.payload.len()).map_err(|<span class="kw">_</span>| {
+<a href=#160 id=160 data-nosnippet>160</a>                AtomicBundleError::PayloadTooLarge {
+<a href=#161 id=161 data-nosnippet>161</a>                    len: op.payload.len(),
+<a href=#162 id=162 data-nosnippet>162</a>                    max: MAX_ATOMIC_BUNDLE_OP_PAYLOAD_BYTES,
+<a href=#163 id=163 data-nosnippet>163</a>                }
+<a href=#164 id=164 data-nosnippet>164</a>            })<span class="question-mark">?</span>;
+<a href=#165 id=165 data-nosnippet>165</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>op.opcode.to_le_bytes());
+<a href=#166 id=166 data-nosnippet>166</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>plen.to_le_bytes());
+<a href=#167 id=167 data-nosnippet>167</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>op.payload);
+<a href=#168 id=168 data-nosnippet>168</a>        }
+<a href=#169 id=169 data-nosnippet>169</a>        <span class="prelude-val">Ok</span>(out)
+<a href=#170 id=170 data-nosnippet>170</a>    }
+<a href=#171 id=171 data-nosnippet>171</a>
+<a href=#172 id=172 data-nosnippet>172</a>    <span class="doccomment">/// Decodes a canonical [`AtomicOpBundle`], enforcing empty-bundle rejection, the `&lt;= 8` ops
+<a href=#173 id=173 data-nosnippet>173</a>    /// cap, nested-bundle rejection, payload bounds, and exact trailing-byte rejection.
+<a href=#174 id=174 data-nosnippet>174</a>    </span><span class="kw">pub fn </span>decode(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="self">Self</span>, AtomicBundleError&gt; {
+<a href=#175 id=175 data-nosnippet>175</a>        <span class="kw">if </span>bytes.len() &lt; <span class="number">65 </span>{
+<a href=#176 id=176 data-nosnippet>176</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::MalformedEncoding);
+<a href=#177 id=177 data-nosnippet>177</a>        }
+<a href=#178 id=178 data-nosnippet>178</a>        <span class="kw">let </span>sender = Address::from_bytes(
+<a href=#179 id=179 data-nosnippet>179</a>            bytes[<span class="number">0</span>..<span class="number">32</span>]
+<a href=#180 id=180 data-nosnippet>180</a>                .try_into()
+<a href=#181 id=181 data-nosnippet>181</a>                .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
+<a href=#182 id=182 data-nosnippet>182</a>        );
+<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw">let </span>nonce = u64::from_le_bytes(
+<a href=#184 id=184 data-nosnippet>184</a>            bytes[<span class="number">32</span>..<span class="number">40</span>]
+<a href=#185 id=185 data-nosnippet>185</a>                .try_into()
+<a href=#186 id=186 data-nosnippet>186</a>                .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
+<a href=#187 id=187 data-nosnippet>187</a>        );
+<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>expiry_epoch = u64::from_le_bytes(
+<a href=#189 id=189 data-nosnippet>189</a>            bytes[<span class="number">40</span>..<span class="number">48</span>]
+<a href=#190 id=190 data-nosnippet>190</a>                .try_into()
+<a href=#191 id=191 data-nosnippet>191</a>                .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
+<a href=#192 id=192 data-nosnippet>192</a>        );
+<a href=#193 id=193 data-nosnippet>193</a>        <span class="kw">let </span>max_fee_bits = u128::from_le_bytes(
+<a href=#194 id=194 data-nosnippet>194</a>            bytes[<span class="number">48</span>..<span class="number">64</span>]
+<a href=#195 id=195 data-nosnippet>195</a>                .try_into()
+<a href=#196 id=196 data-nosnippet>196</a>                .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
+<a href=#197 id=197 data-nosnippet>197</a>        );
+<a href=#198 id=198 data-nosnippet>198</a>        <span class="kw">let </span>count = usize::from(bytes[<span class="number">64</span>]);
+<a href=#199 id=199 data-nosnippet>199</a>        <span class="kw">if </span>count == <span class="number">0 </span>{
+<a href=#200 id=200 data-nosnippet>200</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::Empty);
+<a href=#201 id=201 data-nosnippet>201</a>        }
+<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw">if </span>count &gt; MAX_ATOMIC_BUNDLE_OPS {
+<a href=#203 id=203 data-nosnippet>203</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::TooManyOps {
+<a href=#204 id=204 data-nosnippet>204</a>                count,
+<a href=#205 id=205 data-nosnippet>205</a>                max: MAX_ATOMIC_BUNDLE_OPS,
+<a href=#206 id=206 data-nosnippet>206</a>            });
+<a href=#207 id=207 data-nosnippet>207</a>        }
+<a href=#208 id=208 data-nosnippet>208</a>        <span class="kw">let </span><span class="kw-2">mut </span>pos = <span class="number">65usize</span>;
+<a href=#209 id=209 data-nosnippet>209</a>        <span class="kw">let </span><span class="kw-2">mut </span>ops = Vec::with_capacity(count);
+<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">for _ in </span><span class="number">0</span>..count {
+<a href=#211 id=211 data-nosnippet>211</a>            <span class="kw">let </span>opcode_slice = bytes
+<a href=#212 id=212 data-nosnippet>212</a>                .get(pos..pos + <span class="number">2</span>)
 <a href=#213 id=213 data-nosnippet>213</a>                .ok_or(AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>;
-<a href=#214 id=214 data-nosnippet>214</a>            <span class="kw">let </span>plen = u32::from_le_bytes(
-<a href=#215 id=215 data-nosnippet>215</a>                len_slice
+<a href=#214 id=214 data-nosnippet>214</a>            <span class="kw">let </span>opcode = u16::from_le_bytes(
+<a href=#215 id=215 data-nosnippet>215</a>                opcode_slice
 <a href=#216 id=216 data-nosnippet>216</a>                    .try_into()
 <a href=#217 id=217 data-nosnippet>217</a>                    .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
-<a href=#218 id=218 data-nosnippet>218</a>            ) <span class="kw">as </span>usize;
-<a href=#219 id=219 data-nosnippet>219</a>            pos += <span class="number">4</span>;
-<a href=#220 id=220 data-nosnippet>220</a>            <span class="kw">if </span>plen &gt; MAX_ATOMIC_BUNDLE_OP_PAYLOAD_BYTES {
-<a href=#221 id=221 data-nosnippet>221</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::PayloadTooLarge {
-<a href=#222 id=222 data-nosnippet>222</a>                    len: plen,
-<a href=#223 id=223 data-nosnippet>223</a>                    max: MAX_ATOMIC_BUNDLE_OP_PAYLOAD_BYTES,
-<a href=#224 id=224 data-nosnippet>224</a>                });
-<a href=#225 id=225 data-nosnippet>225</a>            }
-<a href=#226 id=226 data-nosnippet>226</a>            <span class="kw">let </span>end = pos
-<a href=#227 id=227 data-nosnippet>227</a>                .checked_add(plen)
-<a href=#228 id=228 data-nosnippet>228</a>                .ok_or(AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>;
-<a href=#229 id=229 data-nosnippet>229</a>            <span class="kw">let </span>payload = bytes
-<a href=#230 id=230 data-nosnippet>230</a>                .get(pos..end)
-<a href=#231 id=231 data-nosnippet>231</a>                .ok_or(AtomicBundleError::MalformedEncoding)<span class="question-mark">?
-<a href=#232 id=232 data-nosnippet>232</a>                </span>.to_vec();
-<a href=#233 id=233 data-nosnippet>233</a>            pos = end;
-<a href=#234 id=234 data-nosnippet>234</a>            ops.push(AtomicBundleOp { opcode, payload });
-<a href=#235 id=235 data-nosnippet>235</a>        }
-<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">if </span>pos != bytes.len() {
-<a href=#237 id=237 data-nosnippet>237</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::MalformedEncoding);
-<a href=#238 id=238 data-nosnippet>238</a>        }
-<a href=#239 id=239 data-nosnippet>239</a>        <span class="prelude-val">Ok</span>(<span class="self">Self </span>{
-<a href=#240 id=240 data-nosnippet>240</a>            sender,
-<a href=#241 id=241 data-nosnippet>241</a>            nonce,
-<a href=#242 id=242 data-nosnippet>242</a>            expiry_epoch,
-<a href=#243 id=243 data-nosnippet>243</a>            max_fee_bits,
-<a href=#244 id=244 data-nosnippet>244</a>            ops,
-<a href=#245 id=245 data-nosnippet>245</a>        })
-<a href=#246 id=246 data-nosnippet>246</a>    }
-<a href=#247 id=247 data-nosnippet>247</a>
-<a href=#248 id=248 data-nosnippet>248</a>    <span class="doccomment">/// Canonical chain-domain signing digest committing to every header field and length-delimited
-<a href=#249 id=249 data-nosnippet>249</a>    /// inner operation.
-<a href=#250 id=250 data-nosnippet>250</a>    </span><span class="kw">pub fn </span>signing_digest(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain) -&gt; Hash32 {
-<a href=#251 id=251 data-nosnippet>251</a>        <span class="kw">let </span>payload_total: usize = <span class="self">self</span>.ops.iter().map(|o| <span class="number">6 </span>+ o.payload.len()).sum();
-<a href=#252 id=252 data-nosnippet>252</a>        <span class="kw">let </span><span class="kw-2">mut </span>flat_ops = Vec::with_capacity(<span class="number">4 </span>+ payload_total);
-<a href=#253 id=253 data-nosnippet>253</a>        flat_ops.extend_from_slice(<span class="kw-2">&amp;</span>(<span class="self">self</span>.ops.len() <span class="kw">as </span>u32).to_le_bytes());
-<a href=#254 id=254 data-nosnippet>254</a>        <span class="kw">for </span>op <span class="kw">in </span><span class="kw-2">&amp;</span><span class="self">self</span>.ops {
-<a href=#255 id=255 data-nosnippet>255</a>            flat_ops.extend_from_slice(<span class="kw-2">&amp;</span>op.opcode.to_le_bytes());
-<a href=#256 id=256 data-nosnippet>256</a>            flat_ops.extend_from_slice(<span class="kw-2">&amp;</span>(op.payload.len() <span class="kw">as </span>u32).to_le_bytes());
-<a href=#257 id=257 data-nosnippet>257</a>            flat_ops.extend_from_slice(<span class="kw-2">&amp;</span>op.payload);
-<a href=#258 id=258 data-nosnippet>258</a>        }
-<a href=#259 id=259 data-nosnippet>259</a>        chain_domain_hash(
-<a href=#260 id=260 data-nosnippet>260</a>            <span class="string">"XCR.ATOMIC_BUNDLE.V1"</span>,
-<a href=#261 id=261 data-nosnippet>261</a>            chain,
-<a href=#262 id=262 data-nosnippet>262</a>            <span class="kw-2">&amp;</span>[
-<a href=#263 id=263 data-nosnippet>263</a>                <span class="self">self</span>.sender.as_bytes(),
-<a href=#264 id=264 data-nosnippet>264</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.nonce.to_le_bytes(),
-<a href=#265 id=265 data-nosnippet>265</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.expiry_epoch.to_le_bytes(),
-<a href=#266 id=266 data-nosnippet>266</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.max_fee_bits.to_le_bytes(),
-<a href=#267 id=267 data-nosnippet>267</a>                <span class="kw-2">&amp;</span>flat_ops,
-<a href=#268 id=268 data-nosnippet>268</a>            ],
-<a href=#269 id=269 data-nosnippet>269</a>        )
-<a href=#270 id=270 data-nosnippet>270</a>    }
-<a href=#271 id=271 data-nosnippet>271</a>
-<a href=#272 id=272 data-nosnippet>272</a>    <span class="doccomment">/// Signs `self` with any suite-agile stateless PQ `Keypair` (including `SLH-DSA-256s` `0x07`).
-<a href=#273 id=273 data-nosnippet>273</a>    </span><span class="kw">pub fn </span>sign(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain, kp: <span class="kw-2">&amp;mut </span>Keypair) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;, <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str&gt; {
-<a href=#274 id=274 data-nosnippet>274</a>        <span class="self">self</span>.validate().map_err(|<span class="kw">_</span>| <span class="string">"invalid AtomicOpBundle"</span>)<span class="question-mark">?</span>;
-<a href=#275 id=275 data-nosnippet>275</a>        <span class="kw">if </span>!is_agile_pq_scheme(kp.public_key().scheme) {
-<a href=#276 id=276 data-nosnippet>276</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"AtomicOpBundle signer must use a stateless agile PQ scheme"</span>);
-<a href=#277 id=277 data-nosnippet>277</a>        }
-<a href=#278 id=278 data-nosnippet>278</a>        <span class="kw">let </span>digest = <span class="self">self</span>.signing_digest(chain);
-<a href=#279 id=279 data-nosnippet>279</a>        sign_agile_envelope(kp, digest.as_bytes()).map_err(|<span class="kw">_</span>| <span class="string">"failed to sign AtomicOpBundle"</span>)
-<a href=#280 id=280 data-nosnippet>280</a>    }
-<a href=#281 id=281 data-nosnippet>281</a>
-<a href=#282 id=282 data-nosnippet>282</a>    <span class="doccomment">/// Verifies `sig_bytes` over `self.signing_digest(chain)` against the ledger's
-<a href=#283 id=283 data-nosnippet>283</a>    /// [`crate::key_rotation::AccountKeys`] view (accepting `SLH-DSA-256s`, `SlhDsa`,
-<a href=#284 id=284 data-nosnippet>284</a>    /// `HybridMlDsa87`, `HybridSchnorr25519MlDsa65`, and `HybridMultisig`).
-<a href=#285 id=285 data-nosnippet>285</a>    </span><span class="kw">pub fn </span>verify_sig_in(
-<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#287 id=287 data-nosnippet>287</a>        keys: <span class="kw-2">&amp;</span><span class="kw">dyn </span><span class="kw">crate</span>::key_rotation::AccountKeys,
-<a href=#288 id=288 data-nosnippet>288</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#289 id=289 data-nosnippet>289</a>        sender_pubkey: <span class="kw-2">&amp;</span>PublicKey,
-<a href=#290 id=290 data-nosnippet>290</a>        sig_bytes: <span class="kw-2">&amp;</span>[u8],
-<a href=#291 id=291 data-nosnippet>291</a>    ) -&gt; bool {
-<a href=#292 id=292 data-nosnippet>292</a>        <span class="kw">if </span><span class="self">self</span>.validate().is_err()
-<a href=#293 id=293 data-nosnippet>293</a>            || !<span class="kw">crate</span>::key_rotation::may_act(keys, <span class="kw-2">&amp;</span><span class="self">self</span>.sender, sender_pubkey)
-<a href=#294 id=294 data-nosnippet>294</a>        {
-<a href=#295 id=295 data-nosnippet>295</a>            <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#296 id=296 data-nosnippet>296</a>        }
-<a href=#297 id=297 data-nosnippet>297</a>        <span class="kw">let </span>digest = <span class="self">self</span>.signing_digest(chain);
-<a href=#298 id=298 data-nosnippet>298</a>        verify_agile_account_signature_bytes(
-<a href=#299 id=299 data-nosnippet>299</a>            sender_pubkey,
-<a href=#300 id=300 data-nosnippet>300</a>            digest.as_bytes(),
-<a href=#301 id=301 data-nosnippet>301</a>            sig_bytes,
-<a href=#302 id=302 data-nosnippet>302</a>            <span class="prelude-val">None</span>,
-<a href=#303 id=303 data-nosnippet>303</a>            <span class="prelude-val">None</span>,
-<a href=#304 id=304 data-nosnippet>304</a>        )
-<a href=#305 id=305 data-nosnippet>305</a>        .is_ok()
-<a href=#306 id=306 data-nosnippet>306</a>    }
-<a href=#307 id=307 data-nosnippet>307</a>}
-<a href=#308 id=308 data-nosnippet>308</a>
-<a href=#309 id=309 data-nosnippet>309</a><span class="doccomment">/// Wide-price (`u128`) successor to [`BundleOp`] eliminating the `u64::MAX` (`~18.44M XCR`)
-<a href=#310 id=310 data-nosnippet>310</a>/// per-unit price cap so high-denomination assets on the `u128` order book trade cleanly inside
-<a href=#311 id=311 data-nosnippet>311</a>/// atomic bundles (`[M-03]`).
-<a href=#312 id=312 data-nosnippet>312</a>///
-<a href=#313 id=313 data-nosnippet>313</a>/// Wire tags are 100% backwards-compatible with [`BundleOp`]:
-<a href=#314 id=314 data-nosnippet>314</a>/// - `1` = `TransferXcr`
-<a href=#315 id=315 data-nosnippet>315</a>/// - `2` = `TransferAsset`
-<a href=#316 id=316 data-nosnippet>316</a>/// - `3` = `BuyToken` with `u64` price (`max_price_bits &lt;= u64::MAX`)
-<a href=#317 id=317 data-nosnippet>317</a>/// - `4` = `SellToken` with `u64` price (`min_price_bits &lt;= u64::MAX`)
-<a href=#318 id=318 data-nosnippet>318</a>/// - `5` = `BuyToken` with `u128` price (`max_price_bits &gt; u64::MAX`)
-<a href=#319 id=319 data-nosnippet>319</a>/// - `6` = `SellToken` with `u128` price (`min_price_bits &gt; u64::MAX`)
-<a href=#320 id=320 data-nosnippet>320</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
-<a href=#321 id=321 data-nosnippet>321</a></span><span class="kw">pub enum </span>BundleOpV2 {
-<a href=#322 id=322 data-nosnippet>322</a>    TransferXcr {
-<a href=#323 id=323 data-nosnippet>323</a>        to: Address,
-<a href=#324 id=324 data-nosnippet>324</a>        amount: Amount,
-<a href=#325 id=325 data-nosnippet>325</a>    },
-<a href=#326 id=326 data-nosnippet>326</a>    TransferAsset {
-<a href=#327 id=327 data-nosnippet>327</a>        asset_id: Hash32,
-<a href=#328 id=328 data-nosnippet>328</a>        to: Address,
-<a href=#329 id=329 data-nosnippet>329</a>        units: u64,
-<a href=#330 id=330 data-nosnippet>330</a>    },
-<a href=#331 id=331 data-nosnippet>331</a>    BuyToken {
-<a href=#332 id=332 data-nosnippet>332</a>        asset_id: Hash32,
-<a href=#333 id=333 data-nosnippet>333</a>        units: u64,
-<a href=#334 id=334 data-nosnippet>334</a>        max_price_bits: u128,
-<a href=#335 id=335 data-nosnippet>335</a>    },
-<a href=#336 id=336 data-nosnippet>336</a>    SellToken {
-<a href=#337 id=337 data-nosnippet>337</a>        asset_id: Hash32,
-<a href=#338 id=338 data-nosnippet>338</a>        units: u64,
-<a href=#339 id=339 data-nosnippet>339</a>        min_price_bits: u128,
-<a href=#340 id=340 data-nosnippet>340</a>    },
-<a href=#341 id=341 data-nosnippet>341</a>}
-<a href=#342 id=342 data-nosnippet>342</a>
-<a href=#343 id=343 data-nosnippet>343</a><span class="kw">impl </span>From&lt;BundleOp&gt; <span class="kw">for </span>BundleOpV2 {
-<a href=#344 id=344 data-nosnippet>344</a>    <span class="kw">fn </span>from(op: BundleOp) -&gt; <span class="self">Self </span>{
-<a href=#345 id=345 data-nosnippet>345</a>        <span class="kw">match </span>op {
-<a href=#346 id=346 data-nosnippet>346</a>            BundleOp::TransferXcr { to, amount } =&gt; <span class="self">Self</span>::TransferXcr { to, amount },
-<a href=#347 id=347 data-nosnippet>347</a>            BundleOp::TransferAsset {
-<a href=#348 id=348 data-nosnippet>348</a>                asset_id,
-<a href=#349 id=349 data-nosnippet>349</a>                to,
-<a href=#350 id=350 data-nosnippet>350</a>                units,
-<a href=#351 id=351 data-nosnippet>351</a>            } =&gt; <span class="self">Self</span>::TransferAsset {
-<a href=#352 id=352 data-nosnippet>352</a>                asset_id,
-<a href=#353 id=353 data-nosnippet>353</a>                to,
-<a href=#354 id=354 data-nosnippet>354</a>                units,
-<a href=#355 id=355 data-nosnippet>355</a>            },
-<a href=#356 id=356 data-nosnippet>356</a>            BundleOp::BuyToken {
-<a href=#357 id=357 data-nosnippet>357</a>                asset_id,
-<a href=#358 id=358 data-nosnippet>358</a>                units,
-<a href=#359 id=359 data-nosnippet>359</a>                max_price_bits,
-<a href=#360 id=360 data-nosnippet>360</a>            } =&gt; <span class="self">Self</span>::BuyToken {
-<a href=#361 id=361 data-nosnippet>361</a>                asset_id,
-<a href=#362 id=362 data-nosnippet>362</a>                units,
-<a href=#363 id=363 data-nosnippet>363</a>                max_price_bits: u128::from(max_price_bits),
-<a href=#364 id=364 data-nosnippet>364</a>            },
-<a href=#365 id=365 data-nosnippet>365</a>            BundleOp::SellToken {
-<a href=#366 id=366 data-nosnippet>366</a>                asset_id,
-<a href=#367 id=367 data-nosnippet>367</a>                units,
-<a href=#368 id=368 data-nosnippet>368</a>                min_price_bits,
-<a href=#369 id=369 data-nosnippet>369</a>            } =&gt; <span class="self">Self</span>::SellToken {
-<a href=#370 id=370 data-nosnippet>370</a>                asset_id,
+<a href=#218 id=218 data-nosnippet>218</a>            );
+<a href=#219 id=219 data-nosnippet>219</a>            pos += <span class="number">2</span>;
+<a href=#220 id=220 data-nosnippet>220</a>            <span class="kw">if </span>opcode == OP_ATOMIC_BUNDLE || opcode == <span class="kw">crate</span>::consensus_tx::opcodes::OP_BUNDLES {
+<a href=#221 id=221 data-nosnippet>221</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::NestedBundleOpcode(opcode));
+<a href=#222 id=222 data-nosnippet>222</a>            }
+<a href=#223 id=223 data-nosnippet>223</a>            <span class="kw">let </span>len_slice = bytes
+<a href=#224 id=224 data-nosnippet>224</a>                .get(pos..pos + <span class="number">4</span>)
+<a href=#225 id=225 data-nosnippet>225</a>                .ok_or(AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>;
+<a href=#226 id=226 data-nosnippet>226</a>            <span class="kw">let </span>plen = u32::from_le_bytes(
+<a href=#227 id=227 data-nosnippet>227</a>                len_slice
+<a href=#228 id=228 data-nosnippet>228</a>                    .try_into()
+<a href=#229 id=229 data-nosnippet>229</a>                    .map_err(|<span class="kw">_</span>| AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>,
+<a href=#230 id=230 data-nosnippet>230</a>            ) <span class="kw">as </span>usize;
+<a href=#231 id=231 data-nosnippet>231</a>            pos += <span class="number">4</span>;
+<a href=#232 id=232 data-nosnippet>232</a>            <span class="kw">if </span>plen &gt; MAX_ATOMIC_BUNDLE_OP_PAYLOAD_BYTES {
+<a href=#233 id=233 data-nosnippet>233</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::PayloadTooLarge {
+<a href=#234 id=234 data-nosnippet>234</a>                    len: plen,
+<a href=#235 id=235 data-nosnippet>235</a>                    max: MAX_ATOMIC_BUNDLE_OP_PAYLOAD_BYTES,
+<a href=#236 id=236 data-nosnippet>236</a>                });
+<a href=#237 id=237 data-nosnippet>237</a>            }
+<a href=#238 id=238 data-nosnippet>238</a>            <span class="kw">let </span>end = pos
+<a href=#239 id=239 data-nosnippet>239</a>                .checked_add(plen)
+<a href=#240 id=240 data-nosnippet>240</a>                .ok_or(AtomicBundleError::MalformedEncoding)<span class="question-mark">?</span>;
+<a href=#241 id=241 data-nosnippet>241</a>            <span class="kw">let </span>payload = bytes
+<a href=#242 id=242 data-nosnippet>242</a>                .get(pos..end)
+<a href=#243 id=243 data-nosnippet>243</a>                .ok_or(AtomicBundleError::MalformedEncoding)<span class="question-mark">?
+<a href=#244 id=244 data-nosnippet>244</a>                </span>.to_vec();
+<a href=#245 id=245 data-nosnippet>245</a>            pos = end;
+<a href=#246 id=246 data-nosnippet>246</a>            ops.push(AtomicBundleOp { opcode, payload });
+<a href=#247 id=247 data-nosnippet>247</a>        }
+<a href=#248 id=248 data-nosnippet>248</a>        <span class="kw">if </span>pos != bytes.len() {
+<a href=#249 id=249 data-nosnippet>249</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AtomicBundleError::MalformedEncoding);
+<a href=#250 id=250 data-nosnippet>250</a>        }
+<a href=#251 id=251 data-nosnippet>251</a>        <span class="prelude-val">Ok</span>(<span class="self">Self </span>{
+<a href=#252 id=252 data-nosnippet>252</a>            sender,
+<a href=#253 id=253 data-nosnippet>253</a>            nonce,
+<a href=#254 id=254 data-nosnippet>254</a>            expiry_epoch,
+<a href=#255 id=255 data-nosnippet>255</a>            max_fee_bits,
+<a href=#256 id=256 data-nosnippet>256</a>            ops,
+<a href=#257 id=257 data-nosnippet>257</a>        })
+<a href=#258 id=258 data-nosnippet>258</a>    }
+<a href=#259 id=259 data-nosnippet>259</a>
+<a href=#260 id=260 data-nosnippet>260</a>    <span class="doccomment">/// Canonical chain-domain signing digest committing to every header field and length-delimited
+<a href=#261 id=261 data-nosnippet>261</a>    /// inner operation.
+<a href=#262 id=262 data-nosnippet>262</a>    </span><span class="kw">pub fn </span>signing_digest(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain) -&gt; Hash32 {
+<a href=#263 id=263 data-nosnippet>263</a>        <span class="kw">let </span>ops_len = u32::try_from(<span class="self">self</span>.ops.len()).unwrap_or(u32::MAX);
+<a href=#264 id=264 data-nosnippet>264</a>        <span class="kw">let </span>payload_total: usize = <span class="self">self
+<a href=#265 id=265 data-nosnippet>265</a>            </span>.ops
+<a href=#266 id=266 data-nosnippet>266</a>            .iter()
+<a href=#267 id=267 data-nosnippet>267</a>            .take(ops_len <span class="kw">as </span>usize)
+<a href=#268 id=268 data-nosnippet>268</a>            .fold(<span class="number">0usize</span>, |acc, o| {
+<a href=#269 id=269 data-nosnippet>269</a>                acc.saturating_add(<span class="number">6usize</span>.saturating_add(o.payload.len()))
+<a href=#270 id=270 data-nosnippet>270</a>            });
+<a href=#271 id=271 data-nosnippet>271</a>        <span class="kw">let </span><span class="kw-2">mut </span>flat_ops = Vec::with_capacity(<span class="number">4usize</span>.saturating_add(payload_total));
+<a href=#272 id=272 data-nosnippet>272</a>        flat_ops.extend_from_slice(<span class="kw-2">&amp;</span>ops_len.to_le_bytes());
+<a href=#273 id=273 data-nosnippet>273</a>        <span class="kw">for </span>op <span class="kw">in </span><span class="self">self</span>.ops.iter().take(ops_len <span class="kw">as </span>usize) {
+<a href=#274 id=274 data-nosnippet>274</a>            <span class="kw">let </span>plen = u32::try_from(op.payload.len()).unwrap_or(u32::MAX);
+<a href=#275 id=275 data-nosnippet>275</a>            flat_ops.extend_from_slice(<span class="kw-2">&amp;</span>op.opcode.to_le_bytes());
+<a href=#276 id=276 data-nosnippet>276</a>            flat_ops.extend_from_slice(<span class="kw-2">&amp;</span>plen.to_le_bytes());
+<a href=#277 id=277 data-nosnippet>277</a>            flat_ops.extend_from_slice(<span class="kw-2">&amp;</span>op.payload[..plen <span class="kw">as </span>usize]);
+<a href=#278 id=278 data-nosnippet>278</a>        }
+<a href=#279 id=279 data-nosnippet>279</a>        chain_domain_hash(
+<a href=#280 id=280 data-nosnippet>280</a>            <span class="string">"XCR.ATOMIC_BUNDLE.V1"</span>,
+<a href=#281 id=281 data-nosnippet>281</a>            chain,
+<a href=#282 id=282 data-nosnippet>282</a>            <span class="kw-2">&amp;</span>[
+<a href=#283 id=283 data-nosnippet>283</a>                <span class="self">self</span>.sender.as_bytes(),
+<a href=#284 id=284 data-nosnippet>284</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.nonce.to_le_bytes(),
+<a href=#285 id=285 data-nosnippet>285</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.expiry_epoch.to_le_bytes(),
+<a href=#286 id=286 data-nosnippet>286</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.max_fee_bits.to_le_bytes(),
+<a href=#287 id=287 data-nosnippet>287</a>                <span class="kw-2">&amp;</span>flat_ops,
+<a href=#288 id=288 data-nosnippet>288</a>            ],
+<a href=#289 id=289 data-nosnippet>289</a>        )
+<a href=#290 id=290 data-nosnippet>290</a>    }
+<a href=#291 id=291 data-nosnippet>291</a>
+<a href=#292 id=292 data-nosnippet>292</a>    <span class="doccomment">/// Signs `self` with any suite-agile stateless PQ `Keypair` (including `SLH-DSA-256s` `0x07`).
+<a href=#293 id=293 data-nosnippet>293</a>    </span><span class="kw">pub fn </span>sign(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain, kp: <span class="kw-2">&amp;mut </span>Keypair) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;, <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str&gt; {
+<a href=#294 id=294 data-nosnippet>294</a>        <span class="self">self</span>.validate().map_err(|<span class="kw">_</span>| <span class="string">"invalid AtomicOpBundle"</span>)<span class="question-mark">?</span>;
+<a href=#295 id=295 data-nosnippet>295</a>        <span class="kw">if </span>!is_agile_pq_scheme(kp.public_key().scheme) {
+<a href=#296 id=296 data-nosnippet>296</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"AtomicOpBundle signer must use a stateless agile PQ scheme"</span>);
+<a href=#297 id=297 data-nosnippet>297</a>        }
+<a href=#298 id=298 data-nosnippet>298</a>        <span class="kw">let </span>digest = <span class="self">self</span>.signing_digest(chain);
+<a href=#299 id=299 data-nosnippet>299</a>        sign_agile_envelope(kp, digest.as_bytes()).map_err(|<span class="kw">_</span>| <span class="string">"failed to sign AtomicOpBundle"</span>)
+<a href=#300 id=300 data-nosnippet>300</a>    }
+<a href=#301 id=301 data-nosnippet>301</a>
+<a href=#302 id=302 data-nosnippet>302</a>    <span class="doccomment">/// Verifies `sig_bytes` over `self.signing_digest(chain)` against the ledger's
+<a href=#303 id=303 data-nosnippet>303</a>    /// [`crate::key_rotation::AccountKeys`] view (accepting `SLH-DSA-256s`, `SlhDsa`,
+<a href=#304 id=304 data-nosnippet>304</a>    /// `HybridMlDsa87`, `HybridSchnorr25519MlDsa65`, and `HybridMultisig`).
+<a href=#305 id=305 data-nosnippet>305</a>    </span><span class="attr">#[must_use]
+<a href=#306 id=306 data-nosnippet>306</a>    </span><span class="kw">pub fn </span>verify_sig_in(
+<a href=#307 id=307 data-nosnippet>307</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#308 id=308 data-nosnippet>308</a>        keys: <span class="kw-2">&amp;</span><span class="kw">dyn </span><span class="kw">crate</span>::key_rotation::AccountKeys,
+<a href=#309 id=309 data-nosnippet>309</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#310 id=310 data-nosnippet>310</a>        sender_pubkey: <span class="kw-2">&amp;</span>PublicKey,
+<a href=#311 id=311 data-nosnippet>311</a>        sig_bytes: <span class="kw-2">&amp;</span>[u8],
+<a href=#312 id=312 data-nosnippet>312</a>    ) -&gt; bool {
+<a href=#313 id=313 data-nosnippet>313</a>        <span class="kw">if </span><span class="self">self</span>.validate().is_err()
+<a href=#314 id=314 data-nosnippet>314</a>            || !<span class="kw">crate</span>::key_rotation::may_act(keys, <span class="kw-2">&amp;</span><span class="self">self</span>.sender, sender_pubkey)
+<a href=#315 id=315 data-nosnippet>315</a>        {
+<a href=#316 id=316 data-nosnippet>316</a>            <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#317 id=317 data-nosnippet>317</a>        }
+<a href=#318 id=318 data-nosnippet>318</a>        <span class="kw">let </span>digest = <span class="self">self</span>.signing_digest(chain);
+<a href=#319 id=319 data-nosnippet>319</a>        verify_agile_account_signature_bytes(
+<a href=#320 id=320 data-nosnippet>320</a>            sender_pubkey,
+<a href=#321 id=321 data-nosnippet>321</a>            digest.as_bytes(),
+<a href=#322 id=322 data-nosnippet>322</a>            sig_bytes,
+<a href=#323 id=323 data-nosnippet>323</a>            <span class="prelude-val">None</span>,
+<a href=#324 id=324 data-nosnippet>324</a>            <span class="prelude-val">None</span>,
+<a href=#325 id=325 data-nosnippet>325</a>        )
+<a href=#326 id=326 data-nosnippet>326</a>        .is_ok()
+<a href=#327 id=327 data-nosnippet>327</a>    }
+<a href=#328 id=328 data-nosnippet>328</a>}
+<a href=#329 id=329 data-nosnippet>329</a>
+<a href=#330 id=330 data-nosnippet>330</a><span class="doccomment">/// Wide-price (`u128`) successor to [`BundleOp`] eliminating the `u64::MAX` (`~18.44M XCR`)
+<a href=#331 id=331 data-nosnippet>331</a>/// per-unit price cap so high-denomination assets on the `u128` order book trade cleanly inside
+<a href=#332 id=332 data-nosnippet>332</a>/// atomic bundles (`[M-03]`).
+<a href=#333 id=333 data-nosnippet>333</a>///
+<a href=#334 id=334 data-nosnippet>334</a>/// Wire tags are 100% backwards-compatible with [`BundleOp`]:
+<a href=#335 id=335 data-nosnippet>335</a>/// - `1` = `TransferXcr`
+<a href=#336 id=336 data-nosnippet>336</a>/// - `2` = `TransferAsset`
+<a href=#337 id=337 data-nosnippet>337</a>/// - `3` = `BuyToken` with `u64` price (`max_price_bits &lt;= u64::MAX`)
+<a href=#338 id=338 data-nosnippet>338</a>/// - `4` = `SellToken` with `u64` price (`min_price_bits &lt;= u64::MAX`)
+<a href=#339 id=339 data-nosnippet>339</a>/// - `5` = `BuyToken` with `u128` price (`max_price_bits &gt; u64::MAX`)
+<a href=#340 id=340 data-nosnippet>340</a>/// - `6` = `SellToken` with `u128` price (`min_price_bits &gt; u64::MAX`)
+<a href=#341 id=341 data-nosnippet>341</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#342 id=342 data-nosnippet>342</a></span><span class="kw">pub enum </span>BundleOpV2 {
+<a href=#343 id=343 data-nosnippet>343</a>    TransferXcr {
+<a href=#344 id=344 data-nosnippet>344</a>        to: Address,
+<a href=#345 id=345 data-nosnippet>345</a>        amount: Amount,
+<a href=#346 id=346 data-nosnippet>346</a>    },
+<a href=#347 id=347 data-nosnippet>347</a>    TransferAsset {
+<a href=#348 id=348 data-nosnippet>348</a>        asset_id: Hash32,
+<a href=#349 id=349 data-nosnippet>349</a>        to: Address,
+<a href=#350 id=350 data-nosnippet>350</a>        units: u64,
+<a href=#351 id=351 data-nosnippet>351</a>    },
+<a href=#352 id=352 data-nosnippet>352</a>    BuyToken {
+<a href=#353 id=353 data-nosnippet>353</a>        asset_id: Hash32,
+<a href=#354 id=354 data-nosnippet>354</a>        units: u64,
+<a href=#355 id=355 data-nosnippet>355</a>        max_price_bits: u128,
+<a href=#356 id=356 data-nosnippet>356</a>    },
+<a href=#357 id=357 data-nosnippet>357</a>    SellToken {
+<a href=#358 id=358 data-nosnippet>358</a>        asset_id: Hash32,
+<a href=#359 id=359 data-nosnippet>359</a>        units: u64,
+<a href=#360 id=360 data-nosnippet>360</a>        min_price_bits: u128,
+<a href=#361 id=361 data-nosnippet>361</a>    },
+<a href=#362 id=362 data-nosnippet>362</a>}
+<a href=#363 id=363 data-nosnippet>363</a>
+<a href=#364 id=364 data-nosnippet>364</a><span class="kw">impl </span>From&lt;BundleOp&gt; <span class="kw">for </span>BundleOpV2 {
+<a href=#365 id=365 data-nosnippet>365</a>    <span class="kw">fn </span>from(op: BundleOp) -&gt; <span class="self">Self </span>{
+<a href=#366 id=366 data-nosnippet>366</a>        <span class="kw">match </span>op {
+<a href=#367 id=367 data-nosnippet>367</a>            BundleOp::TransferXcr { to, amount } =&gt; <span class="self">Self</span>::TransferXcr { to, amount },
+<a href=#368 id=368 data-nosnippet>368</a>            BundleOp::TransferAsset {
+<a href=#369 id=369 data-nosnippet>369</a>                asset_id,
+<a href=#370 id=370 data-nosnippet>370</a>                to,
 <a href=#371 id=371 data-nosnippet>371</a>                units,
-<a href=#372 id=372 data-nosnippet>372</a>                min_price_bits: u128::from(min_price_bits),
-<a href=#373 id=373 data-nosnippet>373</a>            },
-<a href=#374 id=374 data-nosnippet>374</a>        }
-<a href=#375 id=375 data-nosnippet>375</a>    }
-<a href=#376 id=376 data-nosnippet>376</a>}
-<a href=#377 id=377 data-nosnippet>377</a>
-<a href=#378 id=378 data-nosnippet>378</a><span class="kw">impl </span>BundleOpV2 {
-<a href=#379 id=379 data-nosnippet>379</a>    <span class="doccomment">/// Canonical encoding: emits compact legacy tags `3`/`4` when price fits in `u64` (byte-identical
-<a href=#380 id=380 data-nosnippet>380</a>    /// to [`BundleOp`]) and wide tags `5`/`6` when price exceeds `u64::MAX`.
-<a href=#381 id=381 data-nosnippet>381</a>    </span><span class="kw">pub fn </span>encode_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) {
-<a href=#382 id=382 data-nosnippet>382</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#383 id=383 data-nosnippet>383</a>            <span class="self">Self</span>::TransferXcr { to, amount } =&gt; {
-<a href=#384 id=384 data-nosnippet>384</a>                out.push(<span class="number">1</span>);
-<a href=#385 id=385 data-nosnippet>385</a>                out.extend_from_slice(to.as_bytes());
-<a href=#386 id=386 data-nosnippet>386</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>amount.bits().to_le_bytes());
-<a href=#387 id=387 data-nosnippet>387</a>            }
-<a href=#388 id=388 data-nosnippet>388</a>            <span class="self">Self</span>::TransferAsset {
-<a href=#389 id=389 data-nosnippet>389</a>                asset_id,
-<a href=#390 id=390 data-nosnippet>390</a>                to,
-<a href=#391 id=391 data-nosnippet>391</a>                units,
-<a href=#392 id=392 data-nosnippet>392</a>            } =&gt; {
-<a href=#393 id=393 data-nosnippet>393</a>                out.push(<span class="number">2</span>);
-<a href=#394 id=394 data-nosnippet>394</a>                out.extend_from_slice(asset_id.as_bytes());
-<a href=#395 id=395 data-nosnippet>395</a>                out.extend_from_slice(to.as_bytes());
-<a href=#396 id=396 data-nosnippet>396</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
-<a href=#397 id=397 data-nosnippet>397</a>            }
-<a href=#398 id=398 data-nosnippet>398</a>            <span class="self">Self</span>::BuyToken {
-<a href=#399 id=399 data-nosnippet>399</a>                asset_id,
-<a href=#400 id=400 data-nosnippet>400</a>                units,
-<a href=#401 id=401 data-nosnippet>401</a>                max_price_bits,
-<a href=#402 id=402 data-nosnippet>402</a>            } =&gt; {
-<a href=#403 id=403 data-nosnippet>403</a>                <span class="kw">if let </span><span class="prelude-val">Ok</span>(mp64) = u64::try_from(<span class="kw-2">*</span>max_price_bits) {
-<a href=#404 id=404 data-nosnippet>404</a>                    out.push(<span class="number">3</span>);
-<a href=#405 id=405 data-nosnippet>405</a>                    out.extend_from_slice(asset_id.as_bytes());
-<a href=#406 id=406 data-nosnippet>406</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
-<a href=#407 id=407 data-nosnippet>407</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>mp64.to_le_bytes());
-<a href=#408 id=408 data-nosnippet>408</a>                } <span class="kw">else </span>{
-<a href=#409 id=409 data-nosnippet>409</a>                    out.push(<span class="number">5</span>);
-<a href=#410 id=410 data-nosnippet>410</a>                    out.extend_from_slice(asset_id.as_bytes());
-<a href=#411 id=411 data-nosnippet>411</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
-<a href=#412 id=412 data-nosnippet>412</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>max_price_bits.to_le_bytes());
-<a href=#413 id=413 data-nosnippet>413</a>                }
-<a href=#414 id=414 data-nosnippet>414</a>            }
-<a href=#415 id=415 data-nosnippet>415</a>            <span class="self">Self</span>::SellToken {
-<a href=#416 id=416 data-nosnippet>416</a>                asset_id,
-<a href=#417 id=417 data-nosnippet>417</a>                units,
-<a href=#418 id=418 data-nosnippet>418</a>                min_price_bits,
-<a href=#419 id=419 data-nosnippet>419</a>            } =&gt; {
-<a href=#420 id=420 data-nosnippet>420</a>                <span class="kw">if let </span><span class="prelude-val">Ok</span>(mp64) = u64::try_from(<span class="kw-2">*</span>min_price_bits) {
-<a href=#421 id=421 data-nosnippet>421</a>                    out.push(<span class="number">4</span>);
-<a href=#422 id=422 data-nosnippet>422</a>                    out.extend_from_slice(asset_id.as_bytes());
-<a href=#423 id=423 data-nosnippet>423</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
-<a href=#424 id=424 data-nosnippet>424</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>mp64.to_le_bytes());
-<a href=#425 id=425 data-nosnippet>425</a>                } <span class="kw">else </span>{
-<a href=#426 id=426 data-nosnippet>426</a>                    out.push(<span class="number">6</span>);
-<a href=#427 id=427 data-nosnippet>427</a>                    out.extend_from_slice(asset_id.as_bytes());
-<a href=#428 id=428 data-nosnippet>428</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
-<a href=#429 id=429 data-nosnippet>429</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>min_price_bits.to_le_bytes());
-<a href=#430 id=430 data-nosnippet>430</a>                }
-<a href=#431 id=431 data-nosnippet>431</a>            }
-<a href=#432 id=432 data-nosnippet>432</a>        }
-<a href=#433 id=433 data-nosnippet>433</a>    }
-<a href=#434 id=434 data-nosnippet>434</a>
-<a href=#435 id=435 data-nosnippet>435</a>    <span class="doccomment">/// Decodes a canonical [`BundleOpV2`] (tags `1..=6`), rejecting non-canonical wide tags whose
-<a href=#436 id=436 data-nosnippet>436</a>    /// price fits in `u64`.
-<a href=#437 id=437 data-nosnippet>437</a>    </span><span class="kw">pub fn </span>decode_at(bytes: <span class="kw-2">&amp;</span>[u8], pos: <span class="kw-2">&amp;mut </span>usize) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#438 id=438 data-nosnippet>438</a>        <span class="kw">let </span>tag = <span class="kw-2">*</span>bytes.get(<span class="kw-2">*</span>pos)<span class="question-mark">?</span>;
-<a href=#439 id=439 data-nosnippet>439</a>        <span class="kw-2">*</span>pos += <span class="number">1</span>;
-<a href=#440 id=440 data-nosnippet>440</a>        <span class="kw">match </span>tag {
-<a href=#441 id=441 data-nosnippet>441</a>            <span class="number">1</span>..=<span class="number">4 </span>=&gt; {
-<a href=#442 id=442 data-nosnippet>442</a>                <span class="kw-2">*</span>pos -= <span class="number">1</span>;
-<a href=#443 id=443 data-nosnippet>443</a>                BundleOp::decode_at(bytes, pos).map(<span class="self">Self</span>::from)
-<a href=#444 id=444 data-nosnippet>444</a>            }
-<a href=#445 id=445 data-nosnippet>445</a>            <span class="number">5 </span>=&gt; {
-<a href=#446 id=446 data-nosnippet>446</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#447 id=447 data-nosnippet>447</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
-<a href=#448 id=448 data-nosnippet>448</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#449 id=449 data-nosnippet>449</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
-<a href=#450 id=450 data-nosnippet>450</a>                <span class="kw">let </span>mp = u128::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">16</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#451 id=451 data-nosnippet>451</a>                <span class="kw-2">*</span>pos += <span class="number">16</span>;
-<a href=#452 id=452 data-nosnippet>452</a>                <span class="kw">if </span>mp &lt;= u128::from(u64::MAX) {
-<a href=#453 id=453 data-nosnippet>453</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#454 id=454 data-nosnippet>454</a>                }
-<a href=#455 id=455 data-nosnippet>455</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::BuyToken {
-<a href=#456 id=456 data-nosnippet>456</a>                    asset_id: aid,
-<a href=#457 id=457 data-nosnippet>457</a>                    units,
-<a href=#458 id=458 data-nosnippet>458</a>                    max_price_bits: mp,
-<a href=#459 id=459 data-nosnippet>459</a>                })
-<a href=#460 id=460 data-nosnippet>460</a>            }
-<a href=#461 id=461 data-nosnippet>461</a>            <span class="number">6 </span>=&gt; {
-<a href=#462 id=462 data-nosnippet>462</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#463 id=463 data-nosnippet>463</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
-<a href=#464 id=464 data-nosnippet>464</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#465 id=465 data-nosnippet>465</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
-<a href=#466 id=466 data-nosnippet>466</a>                <span class="kw">let </span>mp = u128::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">16</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#467 id=467 data-nosnippet>467</a>                <span class="kw-2">*</span>pos += <span class="number">16</span>;
-<a href=#468 id=468 data-nosnippet>468</a>                <span class="kw">if </span>mp &lt;= u128::from(u64::MAX) {
-<a href=#469 id=469 data-nosnippet>469</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#470 id=470 data-nosnippet>470</a>                }
-<a href=#471 id=471 data-nosnippet>471</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::SellToken {
-<a href=#472 id=472 data-nosnippet>472</a>                    asset_id: aid,
-<a href=#473 id=473 data-nosnippet>473</a>                    units,
-<a href=#474 id=474 data-nosnippet>474</a>                    min_price_bits: mp,
-<a href=#475 id=475 data-nosnippet>475</a>                })
-<a href=#476 id=476 data-nosnippet>476</a>            }
-<a href=#477 id=477 data-nosnippet>477</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
-<a href=#478 id=478 data-nosnippet>478</a>        }
-<a href=#479 id=479 data-nosnippet>479</a>    }
-<a href=#480 id=480 data-nosnippet>480</a>}
-<a href=#481 id=481 data-nosnippet>481</a>
-<a href=#482 id=482 data-nosnippet>482</a><span class="doccomment">/// Encodes `1..=16` [`BundleOpV2`] operations canonically (byte-identical to [`encode_bundle_ops`]
-<a href=#483 id=483 data-nosnippet>483</a>/// when all prices fit in `u64`).
-<a href=#484 id=484 data-nosnippet>484</a></span><span class="kw">pub fn </span>encode_bundle_ops_v2(ops: <span class="kw-2">&amp;</span>[BundleOpV2]) -&gt; Vec&lt;u8&gt; {
-<a href=#485 id=485 data-nosnippet>485</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">1 </span>+ ops.len() * <span class="number">56</span>);
-<a href=#486 id=486 data-nosnippet>486</a>    out.push(ops.len() <span class="kw">as </span>u8);
-<a href=#487 id=487 data-nosnippet>487</a>    <span class="kw">for </span>op <span class="kw">in </span>ops {
-<a href=#488 id=488 data-nosnippet>488</a>        op.encode_into(<span class="kw-2">&amp;mut </span>out);
-<a href=#489 id=489 data-nosnippet>489</a>    }
-<a href=#490 id=490 data-nosnippet>490</a>    out
-<a href=#491 id=491 data-nosnippet>491</a>}
-<a href=#492 id=492 data-nosnippet>492</a>
-<a href=#493 id=493 data-nosnippet>493</a><span class="doccomment">/// Decodes `1..=16` [`BundleOpV2`] operations, accepting both legacy V1 ops (tags `1..=4`) and
-<a href=#494 id=494 data-nosnippet>494</a>/// wide `u128`-price V2 ops (tags `5..=6`).
-<a href=#495 id=495 data-nosnippet>495</a></span><span class="kw">pub fn </span>decode_bundle_ops_v2(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;Vec&lt;BundleOpV2&gt;&gt; {
-<a href=#496 id=496 data-nosnippet>496</a>    <span class="kw">let </span>count = <span class="kw-2">*</span>bytes.first()<span class="question-mark">? </span><span class="kw">as </span>usize;
-<a href=#497 id=497 data-nosnippet>497</a>    <span class="kw">if </span>!(<span class="number">1</span>..=<span class="number">16</span>).contains(<span class="kw-2">&amp;</span>count) {
-<a href=#498 id=498 data-nosnippet>498</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#499 id=499 data-nosnippet>499</a>    }
-<a href=#500 id=500 data-nosnippet>500</a>    <span class="kw">let </span><span class="kw-2">mut </span>pos = <span class="number">1usize</span>;
-<a href=#501 id=501 data-nosnippet>501</a>    <span class="kw">let </span><span class="kw-2">mut </span>ops = Vec::with_capacity(count);
-<a href=#502 id=502 data-nosnippet>502</a>    <span class="kw">for _ in </span><span class="number">0</span>..count {
-<a href=#503 id=503 data-nosnippet>503</a>        ops.push(BundleOpV2::decode_at(bytes, <span class="kw-2">&amp;mut </span>pos)<span class="question-mark">?</span>);
-<a href=#504 id=504 data-nosnippet>504</a>    }
-<a href=#505 id=505 data-nosnippet>505</a>    (pos == bytes.len()).then_some(ops)
-<a href=#506 id=506 data-nosnippet>506</a>}
-<a href=#507 id=507 data-nosnippet>507</a>
-<a href=#508 id=508 data-nosnippet>508</a><span class="doccomment">/// Signs a wide-price [`BundleOpV2`] bundle using an explicit `Keypair` (supporting rotated
-<a href=#509 id=509 data-nosnippet>509</a>/// accounts and `SLH-DSA-256s` `0x07`).
-<a href=#510 id=510 data-nosnippet>510</a></span><span class="kw">pub fn </span>sign_bundle_v2_with_keypair(
-<a href=#511 id=511 data-nosnippet>511</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#512 id=512 data-nosnippet>512</a>    sender: Address,
-<a href=#513 id=513 data-nosnippet>513</a>    kp: <span class="kw-2">&amp;mut </span>Keypair,
-<a href=#514 id=514 data-nosnippet>514</a>    ops: <span class="kw-2">&amp;</span>[BundleOpV2],
-<a href=#515 id=515 data-nosnippet>515</a>    max_xcr_debit: Amount,
-<a href=#516 id=516 data-nosnippet>516</a>    fee: Amount,
-<a href=#517 id=517 data-nosnippet>517</a>    salt: [u8; <span class="number">16</span>],
-<a href=#518 id=518 data-nosnippet>518</a>) -&gt; <span class="prelude-ty">Result</span>&lt;SignedBundle, <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str&gt; {
-<a href=#519 id=519 data-nosnippet>519</a>    <span class="kw">if </span>ops.is_empty() || ops.len() &gt; <span class="number">16 </span>{
-<a href=#520 id=520 data-nosnippet>520</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Bundle requires 1..=16 operations"</span>);
+<a href=#372 id=372 data-nosnippet>372</a>            } =&gt; <span class="self">Self</span>::TransferAsset {
+<a href=#373 id=373 data-nosnippet>373</a>                asset_id,
+<a href=#374 id=374 data-nosnippet>374</a>                to,
+<a href=#375 id=375 data-nosnippet>375</a>                units,
+<a href=#376 id=376 data-nosnippet>376</a>            },
+<a href=#377 id=377 data-nosnippet>377</a>            BundleOp::BuyToken {
+<a href=#378 id=378 data-nosnippet>378</a>                asset_id,
+<a href=#379 id=379 data-nosnippet>379</a>                units,
+<a href=#380 id=380 data-nosnippet>380</a>                max_price_bits,
+<a href=#381 id=381 data-nosnippet>381</a>            } =&gt; <span class="self">Self</span>::BuyToken {
+<a href=#382 id=382 data-nosnippet>382</a>                asset_id,
+<a href=#383 id=383 data-nosnippet>383</a>                units,
+<a href=#384 id=384 data-nosnippet>384</a>                max_price_bits: u128::from(max_price_bits),
+<a href=#385 id=385 data-nosnippet>385</a>            },
+<a href=#386 id=386 data-nosnippet>386</a>            BundleOp::SellToken {
+<a href=#387 id=387 data-nosnippet>387</a>                asset_id,
+<a href=#388 id=388 data-nosnippet>388</a>                units,
+<a href=#389 id=389 data-nosnippet>389</a>                min_price_bits,
+<a href=#390 id=390 data-nosnippet>390</a>            } =&gt; <span class="self">Self</span>::SellToken {
+<a href=#391 id=391 data-nosnippet>391</a>                asset_id,
+<a href=#392 id=392 data-nosnippet>392</a>                units,
+<a href=#393 id=393 data-nosnippet>393</a>                min_price_bits: u128::from(min_price_bits),
+<a href=#394 id=394 data-nosnippet>394</a>            },
+<a href=#395 id=395 data-nosnippet>395</a>        }
+<a href=#396 id=396 data-nosnippet>396</a>    }
+<a href=#397 id=397 data-nosnippet>397</a>}
+<a href=#398 id=398 data-nosnippet>398</a>
+<a href=#399 id=399 data-nosnippet>399</a><span class="kw">impl </span>BundleOpV2 {
+<a href=#400 id=400 data-nosnippet>400</a>    <span class="doccomment">/// Canonical encoding: emits compact legacy tags `3`/`4` when price fits in `u64` (byte-identical
+<a href=#401 id=401 data-nosnippet>401</a>    /// to [`BundleOp`]) and wide tags `5`/`6` when price exceeds `u64::MAX`.
+<a href=#402 id=402 data-nosnippet>402</a>    </span><span class="kw">pub fn </span>encode_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) {
+<a href=#403 id=403 data-nosnippet>403</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#404 id=404 data-nosnippet>404</a>            <span class="self">Self</span>::TransferXcr { to, amount } =&gt; {
+<a href=#405 id=405 data-nosnippet>405</a>                out.push(<span class="number">1</span>);
+<a href=#406 id=406 data-nosnippet>406</a>                out.extend_from_slice(to.as_bytes());
+<a href=#407 id=407 data-nosnippet>407</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>amount.bits().to_le_bytes());
+<a href=#408 id=408 data-nosnippet>408</a>            }
+<a href=#409 id=409 data-nosnippet>409</a>            <span class="self">Self</span>::TransferAsset {
+<a href=#410 id=410 data-nosnippet>410</a>                asset_id,
+<a href=#411 id=411 data-nosnippet>411</a>                to,
+<a href=#412 id=412 data-nosnippet>412</a>                units,
+<a href=#413 id=413 data-nosnippet>413</a>            } =&gt; {
+<a href=#414 id=414 data-nosnippet>414</a>                out.push(<span class="number">2</span>);
+<a href=#415 id=415 data-nosnippet>415</a>                out.extend_from_slice(asset_id.as_bytes());
+<a href=#416 id=416 data-nosnippet>416</a>                out.extend_from_slice(to.as_bytes());
+<a href=#417 id=417 data-nosnippet>417</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
+<a href=#418 id=418 data-nosnippet>418</a>            }
+<a href=#419 id=419 data-nosnippet>419</a>            <span class="self">Self</span>::BuyToken {
+<a href=#420 id=420 data-nosnippet>420</a>                asset_id,
+<a href=#421 id=421 data-nosnippet>421</a>                units,
+<a href=#422 id=422 data-nosnippet>422</a>                max_price_bits,
+<a href=#423 id=423 data-nosnippet>423</a>            } =&gt; {
+<a href=#424 id=424 data-nosnippet>424</a>                <span class="kw">if let </span><span class="prelude-val">Ok</span>(mp64) = u64::try_from(<span class="kw-2">*</span>max_price_bits) {
+<a href=#425 id=425 data-nosnippet>425</a>                    out.push(<span class="number">3</span>);
+<a href=#426 id=426 data-nosnippet>426</a>                    out.extend_from_slice(asset_id.as_bytes());
+<a href=#427 id=427 data-nosnippet>427</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
+<a href=#428 id=428 data-nosnippet>428</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>mp64.to_le_bytes());
+<a href=#429 id=429 data-nosnippet>429</a>                } <span class="kw">else </span>{
+<a href=#430 id=430 data-nosnippet>430</a>                    out.push(<span class="number">5</span>);
+<a href=#431 id=431 data-nosnippet>431</a>                    out.extend_from_slice(asset_id.as_bytes());
+<a href=#432 id=432 data-nosnippet>432</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
+<a href=#433 id=433 data-nosnippet>433</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>max_price_bits.to_le_bytes());
+<a href=#434 id=434 data-nosnippet>434</a>                }
+<a href=#435 id=435 data-nosnippet>435</a>            }
+<a href=#436 id=436 data-nosnippet>436</a>            <span class="self">Self</span>::SellToken {
+<a href=#437 id=437 data-nosnippet>437</a>                asset_id,
+<a href=#438 id=438 data-nosnippet>438</a>                units,
+<a href=#439 id=439 data-nosnippet>439</a>                min_price_bits,
+<a href=#440 id=440 data-nosnippet>440</a>            } =&gt; {
+<a href=#441 id=441 data-nosnippet>441</a>                <span class="kw">if let </span><span class="prelude-val">Ok</span>(mp64) = u64::try_from(<span class="kw-2">*</span>min_price_bits) {
+<a href=#442 id=442 data-nosnippet>442</a>                    out.push(<span class="number">4</span>);
+<a href=#443 id=443 data-nosnippet>443</a>                    out.extend_from_slice(asset_id.as_bytes());
+<a href=#444 id=444 data-nosnippet>444</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
+<a href=#445 id=445 data-nosnippet>445</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>mp64.to_le_bytes());
+<a href=#446 id=446 data-nosnippet>446</a>                } <span class="kw">else </span>{
+<a href=#447 id=447 data-nosnippet>447</a>                    out.push(<span class="number">6</span>);
+<a href=#448 id=448 data-nosnippet>448</a>                    out.extend_from_slice(asset_id.as_bytes());
+<a href=#449 id=449 data-nosnippet>449</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
+<a href=#450 id=450 data-nosnippet>450</a>                    out.extend_from_slice(<span class="kw-2">&amp;</span>min_price_bits.to_le_bytes());
+<a href=#451 id=451 data-nosnippet>451</a>                }
+<a href=#452 id=452 data-nosnippet>452</a>            }
+<a href=#453 id=453 data-nosnippet>453</a>        }
+<a href=#454 id=454 data-nosnippet>454</a>    }
+<a href=#455 id=455 data-nosnippet>455</a>
+<a href=#456 id=456 data-nosnippet>456</a>    <span class="doccomment">/// Decodes a canonical [`BundleOpV2`] (tags `1..=6`), rejecting non-canonical wide tags whose
+<a href=#457 id=457 data-nosnippet>457</a>    /// price fits in `u64`.
+<a href=#458 id=458 data-nosnippet>458</a>    </span><span class="kw">pub fn </span>decode_at(bytes: <span class="kw-2">&amp;</span>[u8], pos: <span class="kw-2">&amp;mut </span>usize) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#459 id=459 data-nosnippet>459</a>        <span class="kw">let </span>tag = <span class="kw-2">*</span>bytes.get(<span class="kw-2">*</span>pos)<span class="question-mark">?</span>;
+<a href=#460 id=460 data-nosnippet>460</a>        <span class="kw-2">*</span>pos += <span class="number">1</span>;
+<a href=#461 id=461 data-nosnippet>461</a>        <span class="kw">match </span>tag {
+<a href=#462 id=462 data-nosnippet>462</a>            <span class="number">1</span>..=<span class="number">4 </span>=&gt; {
+<a href=#463 id=463 data-nosnippet>463</a>                <span class="kw-2">*</span>pos -= <span class="number">1</span>;
+<a href=#464 id=464 data-nosnippet>464</a>                BundleOp::decode_at(bytes, pos).map(<span class="self">Self</span>::from)
+<a href=#465 id=465 data-nosnippet>465</a>            }
+<a href=#466 id=466 data-nosnippet>466</a>            <span class="number">5 </span>=&gt; {
+<a href=#467 id=467 data-nosnippet>467</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#468 id=468 data-nosnippet>468</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
+<a href=#469 id=469 data-nosnippet>469</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#470 id=470 data-nosnippet>470</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
+<a href=#471 id=471 data-nosnippet>471</a>                <span class="kw">let </span>mp = u128::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">16</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#472 id=472 data-nosnippet>472</a>                <span class="kw-2">*</span>pos += <span class="number">16</span>;
+<a href=#473 id=473 data-nosnippet>473</a>                <span class="kw">if </span>mp &lt;= u128::from(u64::MAX) {
+<a href=#474 id=474 data-nosnippet>474</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#475 id=475 data-nosnippet>475</a>                }
+<a href=#476 id=476 data-nosnippet>476</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::BuyToken {
+<a href=#477 id=477 data-nosnippet>477</a>                    asset_id: aid,
+<a href=#478 id=478 data-nosnippet>478</a>                    units,
+<a href=#479 id=479 data-nosnippet>479</a>                    max_price_bits: mp,
+<a href=#480 id=480 data-nosnippet>480</a>                })
+<a href=#481 id=481 data-nosnippet>481</a>            }
+<a href=#482 id=482 data-nosnippet>482</a>            <span class="number">6 </span>=&gt; {
+<a href=#483 id=483 data-nosnippet>483</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#484 id=484 data-nosnippet>484</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
+<a href=#485 id=485 data-nosnippet>485</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#486 id=486 data-nosnippet>486</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
+<a href=#487 id=487 data-nosnippet>487</a>                <span class="kw">let </span>mp = u128::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">16</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#488 id=488 data-nosnippet>488</a>                <span class="kw-2">*</span>pos += <span class="number">16</span>;
+<a href=#489 id=489 data-nosnippet>489</a>                <span class="kw">if </span>mp &lt;= u128::from(u64::MAX) {
+<a href=#490 id=490 data-nosnippet>490</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#491 id=491 data-nosnippet>491</a>                }
+<a href=#492 id=492 data-nosnippet>492</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::SellToken {
+<a href=#493 id=493 data-nosnippet>493</a>                    asset_id: aid,
+<a href=#494 id=494 data-nosnippet>494</a>                    units,
+<a href=#495 id=495 data-nosnippet>495</a>                    min_price_bits: mp,
+<a href=#496 id=496 data-nosnippet>496</a>                })
+<a href=#497 id=497 data-nosnippet>497</a>            }
+<a href=#498 id=498 data-nosnippet>498</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#499 id=499 data-nosnippet>499</a>        }
+<a href=#500 id=500 data-nosnippet>500</a>    }
+<a href=#501 id=501 data-nosnippet>501</a>}
+<a href=#502 id=502 data-nosnippet>502</a>
+<a href=#503 id=503 data-nosnippet>503</a><span class="doccomment">/// Encodes `1..=16` [`BundleOpV2`] operations canonically (byte-identical to [`encode_bundle_ops`]
+<a href=#504 id=504 data-nosnippet>504</a>/// when all prices fit in `u64`).
+<a href=#505 id=505 data-nosnippet>505</a></span><span class="kw">pub fn </span>encode_bundle_ops_v2(ops: <span class="kw-2">&amp;</span>[BundleOpV2]) -&gt; Vec&lt;u8&gt; {
+<a href=#506 id=506 data-nosnippet>506</a>    <span class="kw">let </span>count = u8::try_from(ops.len()).unwrap_or(u8::MAX);
+<a href=#507 id=507 data-nosnippet>507</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">1usize</span>.saturating_add(usize::from(count).saturating_mul(<span class="number">56</span>)));
+<a href=#508 id=508 data-nosnippet>508</a>    out.push(count);
+<a href=#509 id=509 data-nosnippet>509</a>    <span class="kw">for </span>op <span class="kw">in </span>ops.iter().take(usize::from(count)) {
+<a href=#510 id=510 data-nosnippet>510</a>        op.encode_into(<span class="kw-2">&amp;mut </span>out);
+<a href=#511 id=511 data-nosnippet>511</a>    }
+<a href=#512 id=512 data-nosnippet>512</a>    out
+<a href=#513 id=513 data-nosnippet>513</a>}
+<a href=#514 id=514 data-nosnippet>514</a>
+<a href=#515 id=515 data-nosnippet>515</a><span class="doccomment">/// Decodes `1..=16` [`BundleOpV2`] operations, accepting both legacy V1 ops (tags `1..=4`) and
+<a href=#516 id=516 data-nosnippet>516</a>/// wide `u128`-price V2 ops (tags `5..=6`).
+<a href=#517 id=517 data-nosnippet>517</a></span><span class="kw">pub fn </span>decode_bundle_ops_v2(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;Vec&lt;BundleOpV2&gt;&gt; {
+<a href=#518 id=518 data-nosnippet>518</a>    <span class="kw">let </span>count = <span class="kw-2">*</span>bytes.first()<span class="question-mark">? </span><span class="kw">as </span>usize;
+<a href=#519 id=519 data-nosnippet>519</a>    <span class="kw">if </span>!(<span class="number">1</span>..=<span class="number">16</span>).contains(<span class="kw-2">&amp;</span>count) {
+<a href=#520 id=520 data-nosnippet>520</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
 <a href=#521 id=521 data-nosnippet>521</a>    }
-<a href=#522 id=522 data-nosnippet>522</a>    <span class="kw">let </span>ops_bytes = encode_bundle_ops_v2(ops);
-<a href=#523 id=523 data-nosnippet>523</a>    <span class="kw">let </span>batch_id = bundle_digest(chain, <span class="kw-2">&amp;</span>sender, <span class="kw-2">&amp;</span>ops_bytes, max_xcr_debit, fee, <span class="kw-2">&amp;</span>salt);
-<a href=#524 id=524 data-nosnippet>524</a>    <span class="kw">let </span>signature_bytes = <span class="kw">crate</span>::keys::sign_self_contained(kp, batch_id.as_bytes());
-<a href=#525 id=525 data-nosnippet>525</a>    <span class="prelude-val">Ok</span>((
-<a href=#526 id=526 data-nosnippet>526</a>        sender,
-<a href=#527 id=527 data-nosnippet>527</a>        kp.public_key(),
-<a href=#528 id=528 data-nosnippet>528</a>        ops_bytes,
-<a href=#529 id=529 data-nosnippet>529</a>        batch_id,
-<a href=#530 id=530 data-nosnippet>530</a>        signature_bytes,
-<a href=#531 id=531 data-nosnippet>531</a>    ))
-<a href=#532 id=532 data-nosnippet>532</a>}
-<a href=#533 id=533 data-nosnippet>533</a><span class="doccomment">/// Single step inside an all-or-nothing composable `Bundle`.
-<a href=#534 id=534 data-nosnippet>534</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
-<a href=#535 id=535 data-nosnippet>535</a></span><span class="kw">pub enum </span>BundleOp {
-<a href=#536 id=536 data-nosnippet>536</a>    TransferXcr {
-<a href=#537 id=537 data-nosnippet>537</a>        to: Address,
-<a href=#538 id=538 data-nosnippet>538</a>        amount: Amount,
-<a href=#539 id=539 data-nosnippet>539</a>    },
-<a href=#540 id=540 data-nosnippet>540</a>    TransferAsset {
-<a href=#541 id=541 data-nosnippet>541</a>        asset_id: Hash32,
-<a href=#542 id=542 data-nosnippet>542</a>        to: Address,
-<a href=#543 id=543 data-nosnippet>543</a>        units: u64,
-<a href=#544 id=544 data-nosnippet>544</a>    },
-<a href=#545 id=545 data-nosnippet>545</a>    BuyToken {
-<a href=#546 id=546 data-nosnippet>546</a>        asset_id: Hash32,
-<a href=#547 id=547 data-nosnippet>547</a>        units: u64,
-<a href=#548 id=548 data-nosnippet>548</a>        max_price_bits: u64,
-<a href=#549 id=549 data-nosnippet>549</a>    },
-<a href=#550 id=550 data-nosnippet>550</a>    SellToken {
-<a href=#551 id=551 data-nosnippet>551</a>        asset_id: Hash32,
-<a href=#552 id=552 data-nosnippet>552</a>        units: u64,
-<a href=#553 id=553 data-nosnippet>553</a>        min_price_bits: u64,
-<a href=#554 id=554 data-nosnippet>554</a>    },
-<a href=#555 id=555 data-nosnippet>555</a>}
-<a href=#556 id=556 data-nosnippet>556</a>
-<a href=#557 id=557 data-nosnippet>557</a><span class="kw">impl </span>BundleOp {
-<a href=#558 id=558 data-nosnippet>558</a>    <span class="kw">pub fn </span>encode_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) {
-<a href=#559 id=559 data-nosnippet>559</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#560 id=560 data-nosnippet>560</a>            <span class="self">Self</span>::TransferXcr { to, amount } =&gt; {
-<a href=#561 id=561 data-nosnippet>561</a>                out.push(<span class="number">1</span>);
-<a href=#562 id=562 data-nosnippet>562</a>                out.extend_from_slice(to.as_bytes());
-<a href=#563 id=563 data-nosnippet>563</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>amount.bits().to_le_bytes());
-<a href=#564 id=564 data-nosnippet>564</a>            }
-<a href=#565 id=565 data-nosnippet>565</a>            <span class="self">Self</span>::TransferAsset {
-<a href=#566 id=566 data-nosnippet>566</a>                asset_id,
-<a href=#567 id=567 data-nosnippet>567</a>                to,
-<a href=#568 id=568 data-nosnippet>568</a>                units,
-<a href=#569 id=569 data-nosnippet>569</a>            } =&gt; {
-<a href=#570 id=570 data-nosnippet>570</a>                out.push(<span class="number">2</span>);
-<a href=#571 id=571 data-nosnippet>571</a>                out.extend_from_slice(asset_id.as_bytes());
-<a href=#572 id=572 data-nosnippet>572</a>                out.extend_from_slice(to.as_bytes());
-<a href=#573 id=573 data-nosnippet>573</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
-<a href=#574 id=574 data-nosnippet>574</a>            }
-<a href=#575 id=575 data-nosnippet>575</a>            <span class="self">Self</span>::BuyToken {
-<a href=#576 id=576 data-nosnippet>576</a>                asset_id,
-<a href=#577 id=577 data-nosnippet>577</a>                units,
-<a href=#578 id=578 data-nosnippet>578</a>                max_price_bits,
-<a href=#579 id=579 data-nosnippet>579</a>            } =&gt; {
-<a href=#580 id=580 data-nosnippet>580</a>                out.push(<span class="number">3</span>);
-<a href=#581 id=581 data-nosnippet>581</a>                out.extend_from_slice(asset_id.as_bytes());
-<a href=#582 id=582 data-nosnippet>582</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
-<a href=#583 id=583 data-nosnippet>583</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>max_price_bits.to_le_bytes());
-<a href=#584 id=584 data-nosnippet>584</a>            }
-<a href=#585 id=585 data-nosnippet>585</a>            <span class="self">Self</span>::SellToken {
-<a href=#586 id=586 data-nosnippet>586</a>                asset_id,
-<a href=#587 id=587 data-nosnippet>587</a>                units,
-<a href=#588 id=588 data-nosnippet>588</a>                min_price_bits,
-<a href=#589 id=589 data-nosnippet>589</a>            } =&gt; {
-<a href=#590 id=590 data-nosnippet>590</a>                out.push(<span class="number">4</span>);
-<a href=#591 id=591 data-nosnippet>591</a>                out.extend_from_slice(asset_id.as_bytes());
-<a href=#592 id=592 data-nosnippet>592</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
-<a href=#593 id=593 data-nosnippet>593</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>min_price_bits.to_le_bytes());
-<a href=#594 id=594 data-nosnippet>594</a>            }
-<a href=#595 id=595 data-nosnippet>595</a>        }
-<a href=#596 id=596 data-nosnippet>596</a>    }
-<a href=#597 id=597 data-nosnippet>597</a>
-<a href=#598 id=598 data-nosnippet>598</a>    <span class="kw">pub fn </span>decode_at(bytes: <span class="kw-2">&amp;</span>[u8], pos: <span class="kw-2">&amp;mut </span>usize) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#599 id=599 data-nosnippet>599</a>        <span class="kw">let </span>tag = <span class="kw-2">*</span>bytes.get(<span class="kw-2">*</span>pos)<span class="question-mark">?</span>;
-<a href=#600 id=600 data-nosnippet>600</a>        <span class="kw-2">*</span>pos += <span class="number">1</span>;
-<a href=#601 id=601 data-nosnippet>601</a>        <span class="kw">match </span>tag {
-<a href=#602 id=602 data-nosnippet>602</a>            <span class="number">1 </span>=&gt; {
-<a href=#603 id=603 data-nosnippet>603</a>                <span class="kw">let </span>to = Address::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#604 id=604 data-nosnippet>604</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
-<a href=#605 id=605 data-nosnippet>605</a>                <span class="kw">let </span>amt = u128::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">16</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#606 id=606 data-nosnippet>606</a>                <span class="kw-2">*</span>pos += <span class="number">16</span>;
-<a href=#607 id=607 data-nosnippet>607</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::TransferXcr {
-<a href=#608 id=608 data-nosnippet>608</a>                    to,
-<a href=#609 id=609 data-nosnippet>609</a>                    amount: Amount::from_bits(amt),
-<a href=#610 id=610 data-nosnippet>610</a>                })
-<a href=#611 id=611 data-nosnippet>611</a>            }
-<a href=#612 id=612 data-nosnippet>612</a>            <span class="number">2 </span>=&gt; {
-<a href=#613 id=613 data-nosnippet>613</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#614 id=614 data-nosnippet>614</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
-<a href=#615 id=615 data-nosnippet>615</a>                <span class="kw">let </span>to = Address::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#616 id=616 data-nosnippet>616</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
-<a href=#617 id=617 data-nosnippet>617</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#618 id=618 data-nosnippet>618</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
-<a href=#619 id=619 data-nosnippet>619</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::TransferAsset {
-<a href=#620 id=620 data-nosnippet>620</a>                    asset_id: aid,
-<a href=#621 id=621 data-nosnippet>621</a>                    to,
-<a href=#622 id=622 data-nosnippet>622</a>                    units,
-<a href=#623 id=623 data-nosnippet>623</a>                })
-<a href=#624 id=624 data-nosnippet>624</a>            }
-<a href=#625 id=625 data-nosnippet>625</a>            <span class="number">3 </span>=&gt; {
-<a href=#626 id=626 data-nosnippet>626</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#627 id=627 data-nosnippet>627</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
-<a href=#628 id=628 data-nosnippet>628</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#629 id=629 data-nosnippet>629</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
-<a href=#630 id=630 data-nosnippet>630</a>                <span class="kw">let </span>mp = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#631 id=631 data-nosnippet>631</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
-<a href=#632 id=632 data-nosnippet>632</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::BuyToken {
-<a href=#633 id=633 data-nosnippet>633</a>                    asset_id: aid,
-<a href=#634 id=634 data-nosnippet>634</a>                    units,
-<a href=#635 id=635 data-nosnippet>635</a>                    max_price_bits: mp,
-<a href=#636 id=636 data-nosnippet>636</a>                })
-<a href=#637 id=637 data-nosnippet>637</a>            }
-<a href=#638 id=638 data-nosnippet>638</a>            <span class="number">4 </span>=&gt; {
-<a href=#639 id=639 data-nosnippet>639</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#640 id=640 data-nosnippet>640</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
-<a href=#641 id=641 data-nosnippet>641</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#642 id=642 data-nosnippet>642</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
-<a href=#643 id=643 data-nosnippet>643</a>                <span class="kw">let </span>mp = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
-<a href=#644 id=644 data-nosnippet>644</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
-<a href=#645 id=645 data-nosnippet>645</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::SellToken {
-<a href=#646 id=646 data-nosnippet>646</a>                    asset_id: aid,
-<a href=#647 id=647 data-nosnippet>647</a>                    units,
-<a href=#648 id=648 data-nosnippet>648</a>                    min_price_bits: mp,
-<a href=#649 id=649 data-nosnippet>649</a>                })
-<a href=#650 id=650 data-nosnippet>650</a>            }
-<a href=#651 id=651 data-nosnippet>651</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
-<a href=#652 id=652 data-nosnippet>652</a>        }
-<a href=#653 id=653 data-nosnippet>653</a>    }
-<a href=#654 id=654 data-nosnippet>654</a>}
-<a href=#655 id=655 data-nosnippet>655</a>
-<a href=#656 id=656 data-nosnippet>656</a><span class="kw">pub fn </span>encode_bundle_ops(ops: <span class="kw-2">&amp;</span>[BundleOp]) -&gt; Vec&lt;u8&gt; {
-<a href=#657 id=657 data-nosnippet>657</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">1 </span>+ ops.len() * <span class="number">48</span>);
-<a href=#658 id=658 data-nosnippet>658</a>    out.push(ops.len() <span class="kw">as </span>u8);
-<a href=#659 id=659 data-nosnippet>659</a>    <span class="kw">for </span>op <span class="kw">in </span>ops {
-<a href=#660 id=660 data-nosnippet>660</a>        op.encode_into(<span class="kw-2">&amp;mut </span>out);
-<a href=#661 id=661 data-nosnippet>661</a>    }
-<a href=#662 id=662 data-nosnippet>662</a>    out
-<a href=#663 id=663 data-nosnippet>663</a>}
-<a href=#664 id=664 data-nosnippet>664</a>
-<a href=#665 id=665 data-nosnippet>665</a><span class="kw">pub fn </span>decode_bundle_ops(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;Vec&lt;BundleOp&gt;&gt; {
-<a href=#666 id=666 data-nosnippet>666</a>    <span class="kw">let </span>count = <span class="kw-2">*</span>bytes.first()<span class="question-mark">? </span><span class="kw">as </span>usize;
-<a href=#667 id=667 data-nosnippet>667</a>    <span class="kw">if </span>!(<span class="number">1</span>..=<span class="number">16</span>).contains(<span class="kw-2">&amp;</span>count) {
-<a href=#668 id=668 data-nosnippet>668</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#669 id=669 data-nosnippet>669</a>    }
-<a href=#670 id=670 data-nosnippet>670</a>    <span class="kw">let </span><span class="kw-2">mut </span>pos = <span class="number">1usize</span>;
-<a href=#671 id=671 data-nosnippet>671</a>    <span class="kw">let </span><span class="kw-2">mut </span>ops = Vec::with_capacity(count);
-<a href=#672 id=672 data-nosnippet>672</a>    <span class="kw">for _ in </span><span class="number">0</span>..count {
-<a href=#673 id=673 data-nosnippet>673</a>        ops.push(BundleOp::decode_at(bytes, <span class="kw-2">&amp;mut </span>pos)<span class="question-mark">?</span>);
-<a href=#674 id=674 data-nosnippet>674</a>    }
-<a href=#675 id=675 data-nosnippet>675</a>    (pos == bytes.len()).then_some(ops)
+<a href=#522 id=522 data-nosnippet>522</a>    <span class="kw">let </span><span class="kw-2">mut </span>pos = <span class="number">1usize</span>;
+<a href=#523 id=523 data-nosnippet>523</a>    <span class="kw">let </span><span class="kw-2">mut </span>ops = Vec::with_capacity(count);
+<a href=#524 id=524 data-nosnippet>524</a>    <span class="kw">for _ in </span><span class="number">0</span>..count {
+<a href=#525 id=525 data-nosnippet>525</a>        ops.push(BundleOpV2::decode_at(bytes, <span class="kw-2">&amp;mut </span>pos)<span class="question-mark">?</span>);
+<a href=#526 id=526 data-nosnippet>526</a>    }
+<a href=#527 id=527 data-nosnippet>527</a>    (pos == bytes.len()).then_some(ops)
+<a href=#528 id=528 data-nosnippet>528</a>}
+<a href=#529 id=529 data-nosnippet>529</a>
+<a href=#530 id=530 data-nosnippet>530</a><span class="doccomment">/// Signs a wide-price [`BundleOpV2`] bundle using an explicit `Keypair` (supporting rotated
+<a href=#531 id=531 data-nosnippet>531</a>/// accounts and `SLH-DSA-256s` `0x07`).
+<a href=#532 id=532 data-nosnippet>532</a></span><span class="kw">pub fn </span>sign_bundle_v2_with_keypair(
+<a href=#533 id=533 data-nosnippet>533</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#534 id=534 data-nosnippet>534</a>    sender: Address,
+<a href=#535 id=535 data-nosnippet>535</a>    kp: <span class="kw-2">&amp;mut </span>Keypair,
+<a href=#536 id=536 data-nosnippet>536</a>    ops: <span class="kw-2">&amp;</span>[BundleOpV2],
+<a href=#537 id=537 data-nosnippet>537</a>    max_xcr_debit: Amount,
+<a href=#538 id=538 data-nosnippet>538</a>    fee: Amount,
+<a href=#539 id=539 data-nosnippet>539</a>    salt: [u8; <span class="number">16</span>],
+<a href=#540 id=540 data-nosnippet>540</a>) -&gt; <span class="prelude-ty">Result</span>&lt;SignedBundle, <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str&gt; {
+<a href=#541 id=541 data-nosnippet>541</a>    <span class="kw">if </span>ops.is_empty() || ops.len() &gt; <span class="number">16 </span>{
+<a href=#542 id=542 data-nosnippet>542</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Bundle requires 1..=16 operations"</span>);
+<a href=#543 id=543 data-nosnippet>543</a>    }
+<a href=#544 id=544 data-nosnippet>544</a>    <span class="kw">let </span>ops_bytes = encode_bundle_ops_v2(ops);
+<a href=#545 id=545 data-nosnippet>545</a>    <span class="kw">let </span>batch_id = bundle_digest(chain, <span class="kw-2">&amp;</span>sender, <span class="kw-2">&amp;</span>ops_bytes, max_xcr_debit, fee, <span class="kw-2">&amp;</span>salt);
+<a href=#546 id=546 data-nosnippet>546</a>    <span class="kw">let </span>signature_bytes = <span class="kw">crate</span>::keys::sign_self_contained(kp, batch_id.as_bytes());
+<a href=#547 id=547 data-nosnippet>547</a>    <span class="prelude-val">Ok</span>((
+<a href=#548 id=548 data-nosnippet>548</a>        sender,
+<a href=#549 id=549 data-nosnippet>549</a>        kp.public_key(),
+<a href=#550 id=550 data-nosnippet>550</a>        ops_bytes,
+<a href=#551 id=551 data-nosnippet>551</a>        batch_id,
+<a href=#552 id=552 data-nosnippet>552</a>        signature_bytes,
+<a href=#553 id=553 data-nosnippet>553</a>    ))
+<a href=#554 id=554 data-nosnippet>554</a>}
+<a href=#555 id=555 data-nosnippet>555</a><span class="doccomment">/// Single step inside an all-or-nothing composable `Bundle`.
+<a href=#556 id=556 data-nosnippet>556</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#557 id=557 data-nosnippet>557</a></span><span class="kw">pub enum </span>BundleOp {
+<a href=#558 id=558 data-nosnippet>558</a>    TransferXcr {
+<a href=#559 id=559 data-nosnippet>559</a>        to: Address,
+<a href=#560 id=560 data-nosnippet>560</a>        amount: Amount,
+<a href=#561 id=561 data-nosnippet>561</a>    },
+<a href=#562 id=562 data-nosnippet>562</a>    TransferAsset {
+<a href=#563 id=563 data-nosnippet>563</a>        asset_id: Hash32,
+<a href=#564 id=564 data-nosnippet>564</a>        to: Address,
+<a href=#565 id=565 data-nosnippet>565</a>        units: u64,
+<a href=#566 id=566 data-nosnippet>566</a>    },
+<a href=#567 id=567 data-nosnippet>567</a>    BuyToken {
+<a href=#568 id=568 data-nosnippet>568</a>        asset_id: Hash32,
+<a href=#569 id=569 data-nosnippet>569</a>        units: u64,
+<a href=#570 id=570 data-nosnippet>570</a>        max_price_bits: u64,
+<a href=#571 id=571 data-nosnippet>571</a>    },
+<a href=#572 id=572 data-nosnippet>572</a>    SellToken {
+<a href=#573 id=573 data-nosnippet>573</a>        asset_id: Hash32,
+<a href=#574 id=574 data-nosnippet>574</a>        units: u64,
+<a href=#575 id=575 data-nosnippet>575</a>        min_price_bits: u64,
+<a href=#576 id=576 data-nosnippet>576</a>    },
+<a href=#577 id=577 data-nosnippet>577</a>}
+<a href=#578 id=578 data-nosnippet>578</a>
+<a href=#579 id=579 data-nosnippet>579</a><span class="kw">impl </span>BundleOp {
+<a href=#580 id=580 data-nosnippet>580</a>    <span class="kw">pub fn </span>encode_into(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) {
+<a href=#581 id=581 data-nosnippet>581</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#582 id=582 data-nosnippet>582</a>            <span class="self">Self</span>::TransferXcr { to, amount } =&gt; {
+<a href=#583 id=583 data-nosnippet>583</a>                out.push(<span class="number">1</span>);
+<a href=#584 id=584 data-nosnippet>584</a>                out.extend_from_slice(to.as_bytes());
+<a href=#585 id=585 data-nosnippet>585</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>amount.bits().to_le_bytes());
+<a href=#586 id=586 data-nosnippet>586</a>            }
+<a href=#587 id=587 data-nosnippet>587</a>            <span class="self">Self</span>::TransferAsset {
+<a href=#588 id=588 data-nosnippet>588</a>                asset_id,
+<a href=#589 id=589 data-nosnippet>589</a>                to,
+<a href=#590 id=590 data-nosnippet>590</a>                units,
+<a href=#591 id=591 data-nosnippet>591</a>            } =&gt; {
+<a href=#592 id=592 data-nosnippet>592</a>                out.push(<span class="number">2</span>);
+<a href=#593 id=593 data-nosnippet>593</a>                out.extend_from_slice(asset_id.as_bytes());
+<a href=#594 id=594 data-nosnippet>594</a>                out.extend_from_slice(to.as_bytes());
+<a href=#595 id=595 data-nosnippet>595</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
+<a href=#596 id=596 data-nosnippet>596</a>            }
+<a href=#597 id=597 data-nosnippet>597</a>            <span class="self">Self</span>::BuyToken {
+<a href=#598 id=598 data-nosnippet>598</a>                asset_id,
+<a href=#599 id=599 data-nosnippet>599</a>                units,
+<a href=#600 id=600 data-nosnippet>600</a>                max_price_bits,
+<a href=#601 id=601 data-nosnippet>601</a>            } =&gt; {
+<a href=#602 id=602 data-nosnippet>602</a>                out.push(<span class="number">3</span>);
+<a href=#603 id=603 data-nosnippet>603</a>                out.extend_from_slice(asset_id.as_bytes());
+<a href=#604 id=604 data-nosnippet>604</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
+<a href=#605 id=605 data-nosnippet>605</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>max_price_bits.to_le_bytes());
+<a href=#606 id=606 data-nosnippet>606</a>            }
+<a href=#607 id=607 data-nosnippet>607</a>            <span class="self">Self</span>::SellToken {
+<a href=#608 id=608 data-nosnippet>608</a>                asset_id,
+<a href=#609 id=609 data-nosnippet>609</a>                units,
+<a href=#610 id=610 data-nosnippet>610</a>                min_price_bits,
+<a href=#611 id=611 data-nosnippet>611</a>            } =&gt; {
+<a href=#612 id=612 data-nosnippet>612</a>                out.push(<span class="number">4</span>);
+<a href=#613 id=613 data-nosnippet>613</a>                out.extend_from_slice(asset_id.as_bytes());
+<a href=#614 id=614 data-nosnippet>614</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>units.to_le_bytes());
+<a href=#615 id=615 data-nosnippet>615</a>                out.extend_from_slice(<span class="kw-2">&amp;</span>min_price_bits.to_le_bytes());
+<a href=#616 id=616 data-nosnippet>616</a>            }
+<a href=#617 id=617 data-nosnippet>617</a>        }
+<a href=#618 id=618 data-nosnippet>618</a>    }
+<a href=#619 id=619 data-nosnippet>619</a>
+<a href=#620 id=620 data-nosnippet>620</a>    <span class="kw">pub fn </span>decode_at(bytes: <span class="kw-2">&amp;</span>[u8], pos: <span class="kw-2">&amp;mut </span>usize) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#621 id=621 data-nosnippet>621</a>        <span class="kw">let </span>tag = <span class="kw-2">*</span>bytes.get(<span class="kw-2">*</span>pos)<span class="question-mark">?</span>;
+<a href=#622 id=622 data-nosnippet>622</a>        <span class="kw-2">*</span>pos += <span class="number">1</span>;
+<a href=#623 id=623 data-nosnippet>623</a>        <span class="kw">match </span>tag {
+<a href=#624 id=624 data-nosnippet>624</a>            <span class="number">1 </span>=&gt; {
+<a href=#625 id=625 data-nosnippet>625</a>                <span class="kw">let </span>to = Address::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#626 id=626 data-nosnippet>626</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
+<a href=#627 id=627 data-nosnippet>627</a>                <span class="kw">let </span>amt = u128::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">16</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#628 id=628 data-nosnippet>628</a>                <span class="kw-2">*</span>pos += <span class="number">16</span>;
+<a href=#629 id=629 data-nosnippet>629</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::TransferXcr {
+<a href=#630 id=630 data-nosnippet>630</a>                    to,
+<a href=#631 id=631 data-nosnippet>631</a>                    amount: Amount::from_bits(amt),
+<a href=#632 id=632 data-nosnippet>632</a>                })
+<a href=#633 id=633 data-nosnippet>633</a>            }
+<a href=#634 id=634 data-nosnippet>634</a>            <span class="number">2 </span>=&gt; {
+<a href=#635 id=635 data-nosnippet>635</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#636 id=636 data-nosnippet>636</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
+<a href=#637 id=637 data-nosnippet>637</a>                <span class="kw">let </span>to = Address::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#638 id=638 data-nosnippet>638</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
+<a href=#639 id=639 data-nosnippet>639</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#640 id=640 data-nosnippet>640</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
+<a href=#641 id=641 data-nosnippet>641</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::TransferAsset {
+<a href=#642 id=642 data-nosnippet>642</a>                    asset_id: aid,
+<a href=#643 id=643 data-nosnippet>643</a>                    to,
+<a href=#644 id=644 data-nosnippet>644</a>                    units,
+<a href=#645 id=645 data-nosnippet>645</a>                })
+<a href=#646 id=646 data-nosnippet>646</a>            }
+<a href=#647 id=647 data-nosnippet>647</a>            <span class="number">3 </span>=&gt; {
+<a href=#648 id=648 data-nosnippet>648</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#649 id=649 data-nosnippet>649</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
+<a href=#650 id=650 data-nosnippet>650</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#651 id=651 data-nosnippet>651</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
+<a href=#652 id=652 data-nosnippet>652</a>                <span class="kw">let </span>mp = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#653 id=653 data-nosnippet>653</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
+<a href=#654 id=654 data-nosnippet>654</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::BuyToken {
+<a href=#655 id=655 data-nosnippet>655</a>                    asset_id: aid,
+<a href=#656 id=656 data-nosnippet>656</a>                    units,
+<a href=#657 id=657 data-nosnippet>657</a>                    max_price_bits: mp,
+<a href=#658 id=658 data-nosnippet>658</a>                })
+<a href=#659 id=659 data-nosnippet>659</a>            }
+<a href=#660 id=660 data-nosnippet>660</a>            <span class="number">4 </span>=&gt; {
+<a href=#661 id=661 data-nosnippet>661</a>                <span class="kw">let </span>aid = Hash32::from_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">32</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#662 id=662 data-nosnippet>662</a>                <span class="kw-2">*</span>pos += <span class="number">32</span>;
+<a href=#663 id=663 data-nosnippet>663</a>                <span class="kw">let </span>units = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#664 id=664 data-nosnippet>664</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
+<a href=#665 id=665 data-nosnippet>665</a>                <span class="kw">let </span>mp = u64::from_le_bytes(bytes.get(<span class="kw-2">*</span>pos..<span class="kw-2">*</span>pos + <span class="number">8</span>)<span class="question-mark">?</span>.try_into().ok()<span class="question-mark">?</span>);
+<a href=#666 id=666 data-nosnippet>666</a>                <span class="kw-2">*</span>pos += <span class="number">8</span>;
+<a href=#667 id=667 data-nosnippet>667</a>                <span class="prelude-val">Some</span>(<span class="self">Self</span>::SellToken {
+<a href=#668 id=668 data-nosnippet>668</a>                    asset_id: aid,
+<a href=#669 id=669 data-nosnippet>669</a>                    units,
+<a href=#670 id=670 data-nosnippet>670</a>                    min_price_bits: mp,
+<a href=#671 id=671 data-nosnippet>671</a>                })
+<a href=#672 id=672 data-nosnippet>672</a>            }
+<a href=#673 id=673 data-nosnippet>673</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#674 id=674 data-nosnippet>674</a>        }
+<a href=#675 id=675 data-nosnippet>675</a>    }
 <a href=#676 id=676 data-nosnippet>676</a>}
 <a href=#677 id=677 data-nosnippet>677</a>
-<a href=#678 id=678 data-nosnippet>678</a><span class="kw">pub fn </span>bundle_digest(
-<a href=#679 id=679 data-nosnippet>679</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#680 id=680 data-nosnippet>680</a>    sender: <span class="kw-2">&amp;</span>Address,
-<a href=#681 id=681 data-nosnippet>681</a>    ops_bytes: <span class="kw-2">&amp;</span>[u8],
-<a href=#682 id=682 data-nosnippet>682</a>    max_xcr_debit: Amount,
-<a href=#683 id=683 data-nosnippet>683</a>    fee: Amount,
-<a href=#684 id=684 data-nosnippet>684</a>    salt: <span class="kw-2">&amp;</span>[u8; <span class="number">16</span>],
-<a href=#685 id=685 data-nosnippet>685</a>) -&gt; Hash32 {
-<a href=#686 id=686 data-nosnippet>686</a>    chain_domain_hash(
-<a href=#687 id=687 data-nosnippet>687</a>        <span class="string">"XCR.BUNDLE.V2"</span>,
-<a href=#688 id=688 data-nosnippet>688</a>        chain,
-<a href=#689 id=689 data-nosnippet>689</a>        <span class="kw-2">&amp;</span>[
-<a href=#690 id=690 data-nosnippet>690</a>            sender.as_bytes(),
-<a href=#691 id=691 data-nosnippet>691</a>            ops_bytes,
-<a href=#692 id=692 data-nosnippet>692</a>            <span class="kw-2">&amp;</span>max_xcr_debit.bits().to_le_bytes(),
-<a href=#693 id=693 data-nosnippet>693</a>            <span class="kw-2">&amp;</span>fee.bits().to_le_bytes(),
-<a href=#694 id=694 data-nosnippet>694</a>            salt,
-<a href=#695 id=695 data-nosnippet>695</a>        ],
-<a href=#696 id=696 data-nosnippet>696</a>    )
-<a href=#697 id=697 data-nosnippet>697</a>}
-<a href=#698 id=698 data-nosnippet>698</a>
-<a href=#699 id=699 data-nosnippet>699</a><span class="doccomment">/// Returns `true` if the bundle deadline has not expired at `now_unix`.
-<a href=#700 id=700 data-nosnippet>700</a></span><span class="attr">#[inline]
-<a href=#701 id=701 data-nosnippet>701</a></span><span class="kw">pub const fn </span>check_bundle_deadline(deadline_unix: u64, now_unix: u64) -&gt; bool {
-<a href=#702 id=702 data-nosnippet>702</a>    now_unix &lt;= deadline_unix
-<a href=#703 id=703 data-nosnippet>703</a>}
-<a href=#704 id=704 data-nosnippet>704</a>
-<a href=#705 id=705 data-nosnippet>705</a><span class="doccomment">/// V3 bundle digest binding `min_asset_out` post-conditions and `deadline_unix`.
-<a href=#706 id=706 data-nosnippet>706</a></span><span class="attr">#[allow(clippy::too_many_arguments)]
-<a href=#707 id=707 data-nosnippet>707</a></span><span class="kw">pub fn </span>bundle_digest_v2(
-<a href=#708 id=708 data-nosnippet>708</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#709 id=709 data-nosnippet>709</a>    sender: <span class="kw-2">&amp;</span>Address,
-<a href=#710 id=710 data-nosnippet>710</a>    ops_bytes: <span class="kw-2">&amp;</span>[u8],
-<a href=#711 id=711 data-nosnippet>711</a>    max_xcr_debit: Amount,
-<a href=#712 id=712 data-nosnippet>712</a>    min_asset_out: <span class="kw-2">&amp;</span>[(Hash32, u64)],
-<a href=#713 id=713 data-nosnippet>713</a>    deadline_unix: u64,
-<a href=#714 id=714 data-nosnippet>714</a>    fee: Amount,
-<a href=#715 id=715 data-nosnippet>715</a>    salt: <span class="kw-2">&amp;</span>[u8; <span class="number">16</span>],
-<a href=#716 id=716 data-nosnippet>716</a>) -&gt; Hash32 {
-<a href=#717 id=717 data-nosnippet>717</a>    <span class="kw">let </span><span class="kw-2">mut </span>guards = Vec::with_capacity(<span class="number">4 </span>+ min_asset_out.len() * <span class="number">40</span>);
-<a href=#718 id=718 data-nosnippet>718</a>    guards.extend_from_slice(<span class="kw-2">&amp;</span>(min_asset_out.len() <span class="kw">as </span>u32).to_le_bytes());
-<a href=#719 id=719 data-nosnippet>719</a>    <span class="kw">for </span>(asset_id, min_units) <span class="kw">in </span>min_asset_out {
-<a href=#720 id=720 data-nosnippet>720</a>        guards.extend_from_slice(asset_id.as_bytes());
-<a href=#721 id=721 data-nosnippet>721</a>        guards.extend_from_slice(<span class="kw-2">&amp;</span>min_units.to_le_bytes());
-<a href=#722 id=722 data-nosnippet>722</a>    }
-<a href=#723 id=723 data-nosnippet>723</a>    chain_domain_hash(
-<a href=#724 id=724 data-nosnippet>724</a>        <span class="string">"XCR.BUNDLE.V3"</span>,
-<a href=#725 id=725 data-nosnippet>725</a>        chain,
-<a href=#726 id=726 data-nosnippet>726</a>        <span class="kw-2">&amp;</span>[
-<a href=#727 id=727 data-nosnippet>727</a>            sender.as_bytes(),
-<a href=#728 id=728 data-nosnippet>728</a>            ops_bytes,
-<a href=#729 id=729 data-nosnippet>729</a>            <span class="kw-2">&amp;</span>max_xcr_debit.bits().to_le_bytes(),
-<a href=#730 id=730 data-nosnippet>730</a>            <span class="kw-2">&amp;</span>guards,
-<a href=#731 id=731 data-nosnippet>731</a>            <span class="kw-2">&amp;</span>deadline_unix.to_le_bytes(),
-<a href=#732 id=732 data-nosnippet>732</a>            <span class="kw-2">&amp;</span>fee.bits().to_le_bytes(),
-<a href=#733 id=733 data-nosnippet>733</a>            salt,
-<a href=#734 id=734 data-nosnippet>734</a>        ],
-<a href=#735 id=735 data-nosnippet>735</a>    )
-<a href=#736 id=736 data-nosnippet>736</a>}
-<a href=#737 id=737 data-nosnippet>737</a>
-<a href=#738 id=738 data-nosnippet>738</a><span class="kw">pub type </span>SignedBundle = (Address, PublicKey, Vec&lt;u8&gt;, Hash32, Vec&lt;u8&gt;);
-<a href=#739 id=739 data-nosnippet>739</a>
-<a href=#740 id=740 data-nosnippet>740</a><span class="kw">pub fn </span>sign_bundle(
-<a href=#741 id=741 data-nosnippet>741</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#742 id=742 data-nosnippet>742</a>    master_seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
-<a href=#743 id=743 data-nosnippet>743</a>    ops: <span class="kw-2">&amp;</span>[BundleOp],
-<a href=#744 id=744 data-nosnippet>744</a>    max_xcr_debit: Amount,
-<a href=#745 id=745 data-nosnippet>745</a>    fee: Amount,
-<a href=#746 id=746 data-nosnippet>746</a>    salt: [u8; <span class="number">16</span>],
-<a href=#747 id=747 data-nosnippet>747</a>) -&gt; <span class="prelude-ty">Result</span>&lt;SignedBundle, <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str&gt; {
-<a href=#748 id=748 data-nosnippet>748</a>    <span class="kw">if </span>ops.is_empty() || ops.len() &gt; <span class="number">16 </span>{
-<a href=#749 id=749 data-nosnippet>749</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Bundle requires 1..=16 operations"</span>);
-<a href=#750 id=750 data-nosnippet>750</a>    }
-<a href=#751 id=751 data-nosnippet>751</a>    <span class="kw">let </span>ops_bytes = encode_bundle_ops(ops);
-<a href=#752 id=752 data-nosnippet>752</a>    <span class="kw">let </span><span class="kw-2">mut </span>kp = <span class="kw">crate</span>::keys::account_keypair(master_seed);
-<a href=#753 id=753 data-nosnippet>753</a>    <span class="kw">let </span>sender = kp.address();
-<a href=#754 id=754 data-nosnippet>754</a>    <span class="kw">let </span>batch_id = bundle_digest(chain, <span class="kw-2">&amp;</span>sender, <span class="kw-2">&amp;</span>ops_bytes, max_xcr_debit, fee, <span class="kw-2">&amp;</span>salt);
-<a href=#755 id=755 data-nosnippet>755</a>    <span class="kw">let </span>signature_bytes = <span class="kw">crate</span>::keys::sign_self_contained(<span class="kw-2">&amp;mut </span>kp, batch_id.as_bytes());
-<a href=#756 id=756 data-nosnippet>756</a>    <span class="prelude-val">Ok</span>((
-<a href=#757 id=757 data-nosnippet>757</a>        sender,
-<a href=#758 id=758 data-nosnippet>758</a>        kp.public_key(),
-<a href=#759 id=759 data-nosnippet>759</a>        ops_bytes,
-<a href=#760 id=760 data-nosnippet>760</a>        batch_id,
-<a href=#761 id=761 data-nosnippet>761</a>        signature_bytes,
-<a href=#762 id=762 data-nosnippet>762</a>    ))
-<a href=#763 id=763 data-nosnippet>763</a>}
-<a href=#764 id=764 data-nosnippet>764</a><span class="doccomment">/// Checks an account's own signature `signature_bytes` over `digest`: `pubkey` may act for `sender` and
-<a href=#765 id=765 data-nosnippet>765</a>/// signed it.
-<a href=#766 id=766 data-nosnippet>766</a>///
-<a href=#767 id=767 data-nosnippet>767</a>/// Stateless: valid if the account has not rotated its key. A node checks through the
-<a href=#768 id=768 data-nosnippet>768</a>/// ledger with [`verify_bundle_sig_in`] (`docs/KEY_ROTATION_PLAN.md` §4, problem 1).
-<a href=#769 id=769 data-nosnippet>769</a></span><span class="kw">pub fn </span>verify_bundle_sig(
-<a href=#770 id=770 data-nosnippet>770</a>    pubkey: <span class="kw-2">&amp;</span>PublicKey,
-<a href=#771 id=771 data-nosnippet>771</a>    sender: <span class="kw-2">&amp;</span>Address,
-<a href=#772 id=772 data-nosnippet>772</a>    digest: <span class="kw-2">&amp;</span>Hash32,
-<a href=#773 id=773 data-nosnippet>773</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
-<a href=#774 id=774 data-nosnippet>774</a>) -&gt; bool {
-<a href=#775 id=775 data-nosnippet>775</a>    verify_bundle_sig_in(
-<a href=#776 id=776 data-nosnippet>776</a>        <span class="kw-2">&amp;</span><span class="kw">crate</span>::key_rotation::NotRotated,
-<a href=#777 id=777 data-nosnippet>777</a>        pubkey,
-<a href=#778 id=778 data-nosnippet>778</a>        sender,
-<a href=#779 id=779 data-nosnippet>779</a>        digest,
-<a href=#780 id=780 data-nosnippet>780</a>        signature_bytes,
-<a href=#781 id=781 data-nosnippet>781</a>    )
-<a href=#782 id=782 data-nosnippet>782</a>}
-<a href=#783 id=783 data-nosnippet>783</a>
-<a href=#784 id=784 data-nosnippet>784</a><span class="doccomment">/// [`verify_bundle_sig`] as the ledger `keys` says: `pubkey` must be the key that may act for
-<a href=#785 id=785 data-nosnippet>785</a>/// `sender` now ([`crate::key_rotation::authorised_spend_key`]).
-<a href=#786 id=786 data-nosnippet>786</a></span><span class="kw">pub fn </span>verify_bundle_sig_in(
-<a href=#787 id=787 data-nosnippet>787</a>    keys: <span class="kw-2">&amp;</span><span class="kw">dyn </span><span class="kw">crate</span>::key_rotation::AccountKeys,
-<a href=#788 id=788 data-nosnippet>788</a>    pubkey: <span class="kw-2">&amp;</span>PublicKey,
-<a href=#789 id=789 data-nosnippet>789</a>    sender: <span class="kw-2">&amp;</span>Address,
-<a href=#790 id=790 data-nosnippet>790</a>    digest: <span class="kw-2">&amp;</span>Hash32,
-<a href=#791 id=791 data-nosnippet>791</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
-<a href=#792 id=792 data-nosnippet>792</a>) -&gt; bool {
-<a href=#793 id=793 data-nosnippet>793</a>    <span class="kw">crate</span>::key_rotation::verify_account_sig_in(keys, sender, pubkey, digest, signature_bytes)
-<a href=#794 id=794 data-nosnippet>794</a>}
-<a href=#795 id=795 data-nosnippet>795</a><span class="attr">#[cfg(test)]
-<a href=#796 id=796 data-nosnippet>796</a></span><span class="kw">mod </span>tests {
-<a href=#797 id=797 data-nosnippet>797</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#798 id=798 data-nosnippet>798</a>
-<a href=#799 id=799 data-nosnippet>799</a>    <span class="attr">#[test]
-<a href=#800 id=800 data-nosnippet>800</a>    </span><span class="kw">fn </span>bundle_codec_roundtrip() {
-<a href=#801 id=801 data-nosnippet>801</a>        <span class="kw">let </span>r1 = Address::from_bytes([<span class="number">0x10</span>; <span class="number">32</span>]);
-<a href=#802 id=802 data-nosnippet>802</a>        <span class="kw">let </span>r2 = Address::from_bytes([<span class="number">0x20</span>; <span class="number">32</span>]);
-<a href=#803 id=803 data-nosnippet>803</a>        <span class="kw">let </span>ops = <span class="macro">vec!</span>[
-<a href=#804 id=804 data-nosnippet>804</a>            BundleOp::TransferXcr {
-<a href=#805 id=805 data-nosnippet>805</a>                to: r1,
-<a href=#806 id=806 data-nosnippet>806</a>                amount: Amount::from_credits(<span class="number">1</span>).unwrap(),
-<a href=#807 id=807 data-nosnippet>807</a>            },
-<a href=#808 id=808 data-nosnippet>808</a>            BundleOp::TransferAsset {
-<a href=#809 id=809 data-nosnippet>809</a>                asset_id: Hash32::from_bytes([<span class="number">0xAA</span>; <span class="number">32</span>]),
-<a href=#810 id=810 data-nosnippet>810</a>                to: r2,
-<a href=#811 id=811 data-nosnippet>811</a>                units: <span class="number">25</span>,
-<a href=#812 id=812 data-nosnippet>812</a>            },
-<a href=#813 id=813 data-nosnippet>813</a>        ];
-<a href=#814 id=814 data-nosnippet>814</a>        <span class="kw">let </span>(bsnd, bpk, raw, bid, bsig) = sign_bundle(
-<a href=#815 id=815 data-nosnippet>815</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
-<a href=#816 id=816 data-nosnippet>816</a>            <span class="kw-2">&amp;</span>[<span class="number">0x42</span>; <span class="number">32</span>],
-<a href=#817 id=817 data-nosnippet>817</a>            <span class="kw-2">&amp;</span>ops,
-<a href=#818 id=818 data-nosnippet>818</a>            Amount::from_credits(<span class="number">2</span>).unwrap(),
-<a href=#819 id=819 data-nosnippet>819</a>            Amount::from_bits(<span class="number">500</span>),
-<a href=#820 id=820 data-nosnippet>820</a>            [<span class="number">5u8</span>; <span class="number">16</span>],
-<a href=#821 id=821 data-nosnippet>821</a>        )
-<a href=#822 id=822 data-nosnippet>822</a>        .unwrap();
-<a href=#823 id=823 data-nosnippet>823</a>        <span class="macro">assert_eq!</span>(decode_bundle_ops(<span class="kw-2">&amp;</span>raw).unwrap(), ops);
-<a href=#824 id=824 data-nosnippet>824</a>        <span class="macro">assert!</span>(verify_bundle_sig(<span class="kw-2">&amp;</span>bpk, <span class="kw-2">&amp;</span>bsnd, <span class="kw-2">&amp;</span>bid, <span class="kw-2">&amp;</span>bsig));
-<a href=#825 id=825 data-nosnippet>825</a>    }
+<a href=#678 id=678 data-nosnippet>678</a><span class="kw">pub fn </span>encode_bundle_ops(ops: <span class="kw-2">&amp;</span>[BundleOp]) -&gt; Vec&lt;u8&gt; {
+<a href=#679 id=679 data-nosnippet>679</a>    <span class="kw">let </span>count = u8::try_from(ops.len()).unwrap_or(u8::MAX);
+<a href=#680 id=680 data-nosnippet>680</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(<span class="number">1usize</span>.saturating_add(usize::from(count).saturating_mul(<span class="number">48</span>)));
+<a href=#681 id=681 data-nosnippet>681</a>    out.push(count);
+<a href=#682 id=682 data-nosnippet>682</a>    <span class="kw">for </span>op <span class="kw">in </span>ops.iter().take(usize::from(count)) {
+<a href=#683 id=683 data-nosnippet>683</a>        op.encode_into(<span class="kw-2">&amp;mut </span>out);
+<a href=#684 id=684 data-nosnippet>684</a>    }
+<a href=#685 id=685 data-nosnippet>685</a>    out
+<a href=#686 id=686 data-nosnippet>686</a>}
+<a href=#687 id=687 data-nosnippet>687</a>
+<a href=#688 id=688 data-nosnippet>688</a><span class="kw">pub fn </span>decode_bundle_ops(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;Vec&lt;BundleOp&gt;&gt; {
+<a href=#689 id=689 data-nosnippet>689</a>    <span class="kw">let </span>count = <span class="kw-2">*</span>bytes.first()<span class="question-mark">? </span><span class="kw">as </span>usize;
+<a href=#690 id=690 data-nosnippet>690</a>    <span class="kw">if </span>!(<span class="number">1</span>..=<span class="number">16</span>).contains(<span class="kw-2">&amp;</span>count) {
+<a href=#691 id=691 data-nosnippet>691</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#692 id=692 data-nosnippet>692</a>    }
+<a href=#693 id=693 data-nosnippet>693</a>    <span class="kw">let </span><span class="kw-2">mut </span>pos = <span class="number">1usize</span>;
+<a href=#694 id=694 data-nosnippet>694</a>    <span class="kw">let </span><span class="kw-2">mut </span>ops = Vec::with_capacity(count);
+<a href=#695 id=695 data-nosnippet>695</a>    <span class="kw">for _ in </span><span class="number">0</span>..count {
+<a href=#696 id=696 data-nosnippet>696</a>        ops.push(BundleOp::decode_at(bytes, <span class="kw-2">&amp;mut </span>pos)<span class="question-mark">?</span>);
+<a href=#697 id=697 data-nosnippet>697</a>    }
+<a href=#698 id=698 data-nosnippet>698</a>    (pos == bytes.len()).then_some(ops)
+<a href=#699 id=699 data-nosnippet>699</a>}
+<a href=#700 id=700 data-nosnippet>700</a>
+<a href=#701 id=701 data-nosnippet>701</a><span class="kw">pub fn </span>bundle_digest(
+<a href=#702 id=702 data-nosnippet>702</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#703 id=703 data-nosnippet>703</a>    sender: <span class="kw-2">&amp;</span>Address,
+<a href=#704 id=704 data-nosnippet>704</a>    ops_bytes: <span class="kw-2">&amp;</span>[u8],
+<a href=#705 id=705 data-nosnippet>705</a>    max_xcr_debit: Amount,
+<a href=#706 id=706 data-nosnippet>706</a>    fee: Amount,
+<a href=#707 id=707 data-nosnippet>707</a>    salt: <span class="kw-2">&amp;</span>[u8; <span class="number">16</span>],
+<a href=#708 id=708 data-nosnippet>708</a>) -&gt; Hash32 {
+<a href=#709 id=709 data-nosnippet>709</a>    chain_domain_hash(
+<a href=#710 id=710 data-nosnippet>710</a>        <span class="string">"XCR.BUNDLE.V2"</span>,
+<a href=#711 id=711 data-nosnippet>711</a>        chain,
+<a href=#712 id=712 data-nosnippet>712</a>        <span class="kw-2">&amp;</span>[
+<a href=#713 id=713 data-nosnippet>713</a>            sender.as_bytes(),
+<a href=#714 id=714 data-nosnippet>714</a>            ops_bytes,
+<a href=#715 id=715 data-nosnippet>715</a>            <span class="kw-2">&amp;</span>max_xcr_debit.bits().to_le_bytes(),
+<a href=#716 id=716 data-nosnippet>716</a>            <span class="kw-2">&amp;</span>fee.bits().to_le_bytes(),
+<a href=#717 id=717 data-nosnippet>717</a>            salt,
+<a href=#718 id=718 data-nosnippet>718</a>        ],
+<a href=#719 id=719 data-nosnippet>719</a>    )
+<a href=#720 id=720 data-nosnippet>720</a>}
+<a href=#721 id=721 data-nosnippet>721</a>
+<a href=#722 id=722 data-nosnippet>722</a><span class="doccomment">/// Returns `true` if the bundle deadline has not expired at `now_unix`.
+<a href=#723 id=723 data-nosnippet>723</a></span><span class="attr">#[inline]
+<a href=#724 id=724 data-nosnippet>724</a>#[must_use]
+<a href=#725 id=725 data-nosnippet>725</a></span><span class="kw">pub const fn </span>check_bundle_deadline(deadline_unix: u64, now_unix: u64) -&gt; bool {
+<a href=#726 id=726 data-nosnippet>726</a>    now_unix &lt;= deadline_unix
+<a href=#727 id=727 data-nosnippet>727</a>}
+<a href=#728 id=728 data-nosnippet>728</a>
+<a href=#729 id=729 data-nosnippet>729</a><span class="doccomment">/// V3 bundle digest binding `min_asset_out` post-conditions and `deadline_unix`.
+<a href=#730 id=730 data-nosnippet>730</a></span><span class="attr">#[allow(clippy::too_many_arguments)]
+<a href=#731 id=731 data-nosnippet>731</a></span><span class="kw">pub fn </span>bundle_digest_v2(
+<a href=#732 id=732 data-nosnippet>732</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#733 id=733 data-nosnippet>733</a>    sender: <span class="kw-2">&amp;</span>Address,
+<a href=#734 id=734 data-nosnippet>734</a>    ops_bytes: <span class="kw-2">&amp;</span>[u8],
+<a href=#735 id=735 data-nosnippet>735</a>    max_xcr_debit: Amount,
+<a href=#736 id=736 data-nosnippet>736</a>    min_asset_out: <span class="kw-2">&amp;</span>[(Hash32, u64)],
+<a href=#737 id=737 data-nosnippet>737</a>    deadline_unix: u64,
+<a href=#738 id=738 data-nosnippet>738</a>    fee: Amount,
+<a href=#739 id=739 data-nosnippet>739</a>    salt: <span class="kw-2">&amp;</span>[u8; <span class="number">16</span>],
+<a href=#740 id=740 data-nosnippet>740</a>) -&gt; Hash32 {
+<a href=#741 id=741 data-nosnippet>741</a>    <span class="kw">let </span>guard_count = u32::try_from(min_asset_out.len()).unwrap_or(u32::MAX);
+<a href=#742 id=742 data-nosnippet>742</a>    <span class="kw">let </span><span class="kw-2">mut </span>guards =
+<a href=#743 id=743 data-nosnippet>743</a>        Vec::with_capacity(<span class="number">4usize</span>.saturating_add((guard_count <span class="kw">as </span>usize).saturating_mul(<span class="number">40</span>)));
+<a href=#744 id=744 data-nosnippet>744</a>    guards.extend_from_slice(<span class="kw-2">&amp;</span>guard_count.to_le_bytes());
+<a href=#745 id=745 data-nosnippet>745</a>    <span class="kw">for </span>(asset_id, min_units) <span class="kw">in </span>min_asset_out.iter().take(guard_count <span class="kw">as </span>usize) {
+<a href=#746 id=746 data-nosnippet>746</a>        guards.extend_from_slice(asset_id.as_bytes());
+<a href=#747 id=747 data-nosnippet>747</a>        guards.extend_from_slice(<span class="kw-2">&amp;</span>min_units.to_le_bytes());
+<a href=#748 id=748 data-nosnippet>748</a>    }
+<a href=#749 id=749 data-nosnippet>749</a>    chain_domain_hash(
+<a href=#750 id=750 data-nosnippet>750</a>        <span class="string">"XCR.BUNDLE.V3"</span>,
+<a href=#751 id=751 data-nosnippet>751</a>        chain,
+<a href=#752 id=752 data-nosnippet>752</a>        <span class="kw-2">&amp;</span>[
+<a href=#753 id=753 data-nosnippet>753</a>            sender.as_bytes(),
+<a href=#754 id=754 data-nosnippet>754</a>            ops_bytes,
+<a href=#755 id=755 data-nosnippet>755</a>            <span class="kw-2">&amp;</span>max_xcr_debit.bits().to_le_bytes(),
+<a href=#756 id=756 data-nosnippet>756</a>            <span class="kw-2">&amp;</span>guards,
+<a href=#757 id=757 data-nosnippet>757</a>            <span class="kw-2">&amp;</span>deadline_unix.to_le_bytes(),
+<a href=#758 id=758 data-nosnippet>758</a>            <span class="kw-2">&amp;</span>fee.bits().to_le_bytes(),
+<a href=#759 id=759 data-nosnippet>759</a>            salt,
+<a href=#760 id=760 data-nosnippet>760</a>        ],
+<a href=#761 id=761 data-nosnippet>761</a>    )
+<a href=#762 id=762 data-nosnippet>762</a>}
+<a href=#763 id=763 data-nosnippet>763</a>
+<a href=#764 id=764 data-nosnippet>764</a><span class="kw">pub type </span>SignedBundle = (Address, PublicKey, Vec&lt;u8&gt;, Hash32, Vec&lt;u8&gt;);
+<a href=#765 id=765 data-nosnippet>765</a>
+<a href=#766 id=766 data-nosnippet>766</a><span class="kw">pub fn </span>sign_bundle(
+<a href=#767 id=767 data-nosnippet>767</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#768 id=768 data-nosnippet>768</a>    master_seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#769 id=769 data-nosnippet>769</a>    ops: <span class="kw-2">&amp;</span>[BundleOp],
+<a href=#770 id=770 data-nosnippet>770</a>    max_xcr_debit: Amount,
+<a href=#771 id=771 data-nosnippet>771</a>    fee: Amount,
+<a href=#772 id=772 data-nosnippet>772</a>    salt: [u8; <span class="number">16</span>],
+<a href=#773 id=773 data-nosnippet>773</a>) -&gt; <span class="prelude-ty">Result</span>&lt;SignedBundle, <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str&gt; {
+<a href=#774 id=774 data-nosnippet>774</a>    <span class="kw">if </span>ops.is_empty() || ops.len() &gt; <span class="number">16 </span>{
+<a href=#775 id=775 data-nosnippet>775</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Bundle requires 1..=16 operations"</span>);
+<a href=#776 id=776 data-nosnippet>776</a>    }
+<a href=#777 id=777 data-nosnippet>777</a>    <span class="kw">let </span>ops_bytes = encode_bundle_ops(ops);
+<a href=#778 id=778 data-nosnippet>778</a>    <span class="kw">let </span><span class="kw-2">mut </span>kp = <span class="kw">crate</span>::keys::account_keypair(master_seed);
+<a href=#779 id=779 data-nosnippet>779</a>    <span class="kw">let </span>sender = kp.address();
+<a href=#780 id=780 data-nosnippet>780</a>    <span class="kw">let </span>batch_id = bundle_digest(chain, <span class="kw-2">&amp;</span>sender, <span class="kw-2">&amp;</span>ops_bytes, max_xcr_debit, fee, <span class="kw-2">&amp;</span>salt);
+<a href=#781 id=781 data-nosnippet>781</a>    <span class="kw">let </span>signature_bytes = <span class="kw">crate</span>::keys::sign_self_contained(<span class="kw-2">&amp;mut </span>kp, batch_id.as_bytes());
+<a href=#782 id=782 data-nosnippet>782</a>    <span class="prelude-val">Ok</span>((
+<a href=#783 id=783 data-nosnippet>783</a>        sender,
+<a href=#784 id=784 data-nosnippet>784</a>        kp.public_key(),
+<a href=#785 id=785 data-nosnippet>785</a>        ops_bytes,
+<a href=#786 id=786 data-nosnippet>786</a>        batch_id,
+<a href=#787 id=787 data-nosnippet>787</a>        signature_bytes,
+<a href=#788 id=788 data-nosnippet>788</a>    ))
+<a href=#789 id=789 data-nosnippet>789</a>}
+<a href=#790 id=790 data-nosnippet>790</a><span class="doccomment">/// Checks an account's own signature `signature_bytes` over `digest`: `pubkey` may act for `sender` and
+<a href=#791 id=791 data-nosnippet>791</a>/// signed it.
+<a href=#792 id=792 data-nosnippet>792</a>///
+<a href=#793 id=793 data-nosnippet>793</a>/// Stateless: valid if the account has not rotated its key. A node checks through the
+<a href=#794 id=794 data-nosnippet>794</a>/// ledger with [`verify_bundle_sig_in`] (`docs/KEY_ROTATION_PLAN.md` §4, problem 1).
+<a href=#795 id=795 data-nosnippet>795</a></span><span class="attr">#[must_use]
+<a href=#796 id=796 data-nosnippet>796</a></span><span class="kw">pub fn </span>verify_bundle_sig(
+<a href=#797 id=797 data-nosnippet>797</a>    pubkey: <span class="kw-2">&amp;</span>PublicKey,
+<a href=#798 id=798 data-nosnippet>798</a>    sender: <span class="kw-2">&amp;</span>Address,
+<a href=#799 id=799 data-nosnippet>799</a>    digest: <span class="kw-2">&amp;</span>Hash32,
+<a href=#800 id=800 data-nosnippet>800</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
+<a href=#801 id=801 data-nosnippet>801</a>) -&gt; bool {
+<a href=#802 id=802 data-nosnippet>802</a>    verify_bundle_sig_in(
+<a href=#803 id=803 data-nosnippet>803</a>        <span class="kw-2">&amp;</span><span class="kw">crate</span>::key_rotation::NotRotated,
+<a href=#804 id=804 data-nosnippet>804</a>        pubkey,
+<a href=#805 id=805 data-nosnippet>805</a>        sender,
+<a href=#806 id=806 data-nosnippet>806</a>        digest,
+<a href=#807 id=807 data-nosnippet>807</a>        signature_bytes,
+<a href=#808 id=808 data-nosnippet>808</a>    )
+<a href=#809 id=809 data-nosnippet>809</a>}
+<a href=#810 id=810 data-nosnippet>810</a>
+<a href=#811 id=811 data-nosnippet>811</a><span class="doccomment">/// [`verify_bundle_sig`] as the ledger `keys` says: `pubkey` must be the key that may act for
+<a href=#812 id=812 data-nosnippet>812</a>/// `sender` now ([`crate::key_rotation::authorised_spend_key`]).
+<a href=#813 id=813 data-nosnippet>813</a></span><span class="attr">#[must_use]
+<a href=#814 id=814 data-nosnippet>814</a></span><span class="kw">pub fn </span>verify_bundle_sig_in(
+<a href=#815 id=815 data-nosnippet>815</a>    keys: <span class="kw-2">&amp;</span><span class="kw">dyn </span><span class="kw">crate</span>::key_rotation::AccountKeys,
+<a href=#816 id=816 data-nosnippet>816</a>    pubkey: <span class="kw-2">&amp;</span>PublicKey,
+<a href=#817 id=817 data-nosnippet>817</a>    sender: <span class="kw-2">&amp;</span>Address,
+<a href=#818 id=818 data-nosnippet>818</a>    digest: <span class="kw-2">&amp;</span>Hash32,
+<a href=#819 id=819 data-nosnippet>819</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
+<a href=#820 id=820 data-nosnippet>820</a>) -&gt; bool {
+<a href=#821 id=821 data-nosnippet>821</a>    <span class="kw">crate</span>::key_rotation::verify_account_sig_in(keys, sender, pubkey, digest, signature_bytes)
+<a href=#822 id=822 data-nosnippet>822</a>}
+<a href=#823 id=823 data-nosnippet>823</a><span class="attr">#[cfg(test)]
+<a href=#824 id=824 data-nosnippet>824</a></span><span class="kw">mod </span>tests {
+<a href=#825 id=825 data-nosnippet>825</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
 <a href=#826 id=826 data-nosnippet>826</a>
 <a href=#827 id=827 data-nosnippet>827</a>    <span class="attr">#[test]
-<a href=#828 id=828 data-nosnippet>828</a>    </span><span class="kw">fn </span>atomic_op_bundle_roundtrip_bounds_and_nested_rejection() {
-<a href=#829 id=829 data-nosnippet>829</a>        <span class="kw">let </span>sender = Address::from_bytes([<span class="number">0x33</span>; <span class="number">32</span>]);
-<a href=#830 id=830 data-nosnippet>830</a>        <span class="kw">let </span>bundle = AtomicOpBundle {
-<a href=#831 id=831 data-nosnippet>831</a>            sender,
-<a href=#832 id=832 data-nosnippet>832</a>            nonce: <span class="number">7</span>,
-<a href=#833 id=833 data-nosnippet>833</a>            expiry_epoch: <span class="number">1_200</span>,
-<a href=#834 id=834 data-nosnippet>834</a>            max_fee_bits: <span class="number">50_000</span>,
-<a href=#835 id=835 data-nosnippet>835</a>            ops: <span class="macro">vec!</span>[
-<a href=#836 id=836 data-nosnippet>836</a>                AtomicBundleOp {
-<a href=#837 id=837 data-nosnippet>837</a>                    opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_AMM_POOLS,
-<a href=#838 id=838 data-nosnippet>838</a>                    payload: <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>],
-<a href=#839 id=839 data-nosnippet>839</a>                },
-<a href=#840 id=840 data-nosnippet>840</a>                AtomicBundleOp {
-<a href=#841 id=841 data-nosnippet>841</a>                    opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_TOKENS,
-<a href=#842 id=842 data-nosnippet>842</a>                    payload: <span class="macro">vec!</span>[<span class="number">9</span>, <span class="number">8</span>, <span class="number">7</span>],
-<a href=#843 id=843 data-nosnippet>843</a>                },
-<a href=#844 id=844 data-nosnippet>844</a>            ],
-<a href=#845 id=845 data-nosnippet>845</a>        };
-<a href=#846 id=846 data-nosnippet>846</a>
-<a href=#847 id=847 data-nosnippet>847</a>        <span class="comment">// Roundtrip + signing digest sensitivity.
-<a href=#848 id=848 data-nosnippet>848</a>        </span><span class="kw">let </span>encoded = bundle.encode().unwrap();
-<a href=#849 id=849 data-nosnippet>849</a>        <span class="kw">let </span>decoded = AtomicOpBundle::decode(<span class="kw-2">&amp;</span>encoded).unwrap();
-<a href=#850 id=850 data-nosnippet>850</a>        <span class="macro">assert_eq!</span>(decoded, bundle);
-<a href=#851 id=851 data-nosnippet>851</a>        <span class="kw">let </span>d1 = bundle.signing_digest(<span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN);
-<a href=#852 id=852 data-nosnippet>852</a>        <span class="kw">let </span><span class="kw-2">mut </span>modified = bundle.clone();
-<a href=#853 id=853 data-nosnippet>853</a>        modified.nonce += <span class="number">1</span>;
-<a href=#854 id=854 data-nosnippet>854</a>        <span class="macro">assert_ne!</span>(d1, modified.signing_digest(<span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN));
-<a href=#855 id=855 data-nosnippet>855</a>
-<a href=#856 id=856 data-nosnippet>856</a>        <span class="comment">// Trailing byte rejected.
-<a href=#857 id=857 data-nosnippet>857</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>trailing = encoded;
-<a href=#858 id=858 data-nosnippet>858</a>        trailing.push(<span class="number">0</span>);
-<a href=#859 id=859 data-nosnippet>859</a>        <span class="macro">assert_eq!</span>(
-<a href=#860 id=860 data-nosnippet>860</a>            AtomicOpBundle::decode(<span class="kw-2">&amp;</span>trailing),
-<a href=#861 id=861 data-nosnippet>861</a>            <span class="prelude-val">Err</span>(AtomicBundleError::MalformedEncoding)
-<a href=#862 id=862 data-nosnippet>862</a>        );
-<a href=#863 id=863 data-nosnippet>863</a>
-<a href=#864 id=864 data-nosnippet>864</a>        <span class="comment">// Empty bundle rejected on encode &amp; decode.
-<a href=#865 id=865 data-nosnippet>865</a>        </span><span class="kw">let </span>empty = AtomicOpBundle {
-<a href=#866 id=866 data-nosnippet>866</a>            ops: Vec::new(),
-<a href=#867 id=867 data-nosnippet>867</a>            ..bundle.clone()
-<a href=#868 id=868 data-nosnippet>868</a>        };
-<a href=#869 id=869 data-nosnippet>869</a>        <span class="macro">assert_eq!</span>(empty.encode(), <span class="prelude-val">Err</span>(AtomicBundleError::Empty));
-<a href=#870 id=870 data-nosnippet>870</a>        <span class="kw">let </span><span class="kw-2">mut </span>raw_empty = <span class="macro">vec!</span>[<span class="number">0u8</span>; <span class="number">65</span>];
-<a href=#871 id=871 data-nosnippet>871</a>        raw_empty[<span class="number">64</span>] = <span class="number">0</span>;
-<a href=#872 id=872 data-nosnippet>872</a>        <span class="macro">assert_eq!</span>(
-<a href=#873 id=873 data-nosnippet>873</a>            AtomicOpBundle::decode(<span class="kw-2">&amp;</span>raw_empty),
-<a href=#874 id=874 data-nosnippet>874</a>            <span class="prelude-val">Err</span>(AtomicBundleError::Empty)
-<a href=#875 id=875 data-nosnippet>875</a>        );
-<a href=#876 id=876 data-nosnippet>876</a>
-<a href=#877 id=877 data-nosnippet>877</a>        <span class="comment">// Exactly 8 ops succeed; 9 ops rejected.
-<a href=#878 id=878 data-nosnippet>878</a>        </span><span class="kw">let </span>eight_ops: Vec&lt;AtomicBundleOp&gt; = (<span class="number">0</span>..MAX_ATOMIC_BUNDLE_OPS)
-<a href=#879 id=879 data-nosnippet>879</a>            .map(|i| AtomicBundleOp {
-<a href=#880 id=880 data-nosnippet>880</a>                opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_TOKENS,
-<a href=#881 id=881 data-nosnippet>881</a>                payload: <span class="macro">vec!</span>[i <span class="kw">as </span>u8],
-<a href=#882 id=882 data-nosnippet>882</a>            })
-<a href=#883 id=883 data-nosnippet>883</a>            .collect();
-<a href=#884 id=884 data-nosnippet>884</a>        <span class="kw">let </span>at_cap = AtomicOpBundle {
-<a href=#885 id=885 data-nosnippet>885</a>            ops: eight_ops.clone(),
-<a href=#886 id=886 data-nosnippet>886</a>            ..bundle.clone()
-<a href=#887 id=887 data-nosnippet>887</a>        };
-<a href=#888 id=888 data-nosnippet>888</a>        <span class="macro">assert_eq!</span>(
-<a href=#889 id=889 data-nosnippet>889</a>            AtomicOpBundle::decode(<span class="kw-2">&amp;</span>at_cap.encode().unwrap()).unwrap(),
-<a href=#890 id=890 data-nosnippet>890</a>            at_cap
-<a href=#891 id=891 data-nosnippet>891</a>        );
-<a href=#892 id=892 data-nosnippet>892</a>
-<a href=#893 id=893 data-nosnippet>893</a>        <span class="kw">let </span><span class="kw-2">mut </span>nine_ops = eight_ops;
-<a href=#894 id=894 data-nosnippet>894</a>        nine_ops.push(AtomicBundleOp {
-<a href=#895 id=895 data-nosnippet>895</a>            opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_TOKENS,
-<a href=#896 id=896 data-nosnippet>896</a>            payload: <span class="macro">vec!</span>[<span class="number">0xff</span>],
-<a href=#897 id=897 data-nosnippet>897</a>        });
-<a href=#898 id=898 data-nosnippet>898</a>        <span class="kw">let </span>over_cap = AtomicOpBundle {
-<a href=#899 id=899 data-nosnippet>899</a>            ops: nine_ops,
-<a href=#900 id=900 data-nosnippet>900</a>            ..bundle.clone()
-<a href=#901 id=901 data-nosnippet>901</a>        };
-<a href=#902 id=902 data-nosnippet>902</a>        <span class="macro">assert_eq!</span>(
-<a href=#903 id=903 data-nosnippet>903</a>            over_cap.encode(),
-<a href=#904 id=904 data-nosnippet>904</a>            <span class="prelude-val">Err</span>(AtomicBundleError::TooManyOps {
-<a href=#905 id=905 data-nosnippet>905</a>                count: <span class="number">9</span>,
-<a href=#906 id=906 data-nosnippet>906</a>                max: MAX_ATOMIC_BUNDLE_OPS
-<a href=#907 id=907 data-nosnippet>907</a>            })
-<a href=#908 id=908 data-nosnippet>908</a>        );
-<a href=#909 id=909 data-nosnippet>909</a>
-<a href=#910 id=910 data-nosnippet>910</a>        <span class="comment">// Nested bundle opcodes (`OP_ATOMIC_BUNDLE` and legacy `OP_BUNDLES`) strictly rejected.
-<a href=#911 id=911 data-nosnippet>911</a>        </span><span class="kw">for </span>nested_op <span class="kw">in </span>[OP_ATOMIC_BUNDLE, <span class="kw">crate</span>::consensus_tx::opcodes::OP_BUNDLES] {
-<a href=#912 id=912 data-nosnippet>912</a>            <span class="kw">let </span>nested = AtomicOpBundle {
-<a href=#913 id=913 data-nosnippet>913</a>                ops: <span class="macro">vec!</span>[AtomicBundleOp {
-<a href=#914 id=914 data-nosnippet>914</a>                    opcode: nested_op,
-<a href=#915 id=915 data-nosnippet>915</a>                    payload: <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>],
-<a href=#916 id=916 data-nosnippet>916</a>                }],
-<a href=#917 id=917 data-nosnippet>917</a>                ..bundle.clone()
-<a href=#918 id=918 data-nosnippet>918</a>            };
-<a href=#919 id=919 data-nosnippet>919</a>            <span class="macro">assert_eq!</span>(
-<a href=#920 id=920 data-nosnippet>920</a>                nested.encode(),
-<a href=#921 id=921 data-nosnippet>921</a>                <span class="prelude-val">Err</span>(AtomicBundleError::NestedBundleOpcode(nested_op))
-<a href=#922 id=922 data-nosnippet>922</a>            );
-<a href=#923 id=923 data-nosnippet>923</a>            <span class="comment">// Also rejected if crafted directly on the wire.
-<a href=#924 id=924 data-nosnippet>924</a>            </span><span class="kw">let </span><span class="kw-2">mut </span>crafted = Vec::new();
-<a href=#925 id=925 data-nosnippet>925</a>            crafted.extend_from_slice(sender.as_bytes());
-<a href=#926 id=926 data-nosnippet>926</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">1u64</span>.to_le_bytes());
-<a href=#927 id=927 data-nosnippet>927</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">100u64</span>.to_le_bytes());
-<a href=#928 id=928 data-nosnippet>928</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">500u128</span>.to_le_bytes());
-<a href=#929 id=929 data-nosnippet>929</a>            crafted.push(<span class="number">1</span>);
-<a href=#930 id=930 data-nosnippet>930</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span>nested_op.to_le_bytes());
-<a href=#931 id=931 data-nosnippet>931</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">2u32</span>.to_le_bytes());
-<a href=#932 id=932 data-nosnippet>932</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span>[<span class="number">1</span>, <span class="number">2</span>]);
-<a href=#933 id=933 data-nosnippet>933</a>            <span class="macro">assert_eq!</span>(
-<a href=#934 id=934 data-nosnippet>934</a>                AtomicOpBundle::decode(<span class="kw-2">&amp;</span>crafted),
-<a href=#935 id=935 data-nosnippet>935</a>                <span class="prelude-val">Err</span>(AtomicBundleError::NestedBundleOpcode(nested_op))
-<a href=#936 id=936 data-nosnippet>936</a>            );
-<a href=#937 id=937 data-nosnippet>937</a>        }
-<a href=#938 id=938 data-nosnippet>938</a>    }
-<a href=#939 id=939 data-nosnippet>939</a>
-<a href=#940 id=940 data-nosnippet>940</a>    <span class="attr">#[test]
-<a href=#941 id=941 data-nosnippet>941</a>    </span><span class="kw">fn </span>bundle_op_v2_supports_u128_prices_and_atomic_bundle_verifies_slh_dsa_256s() {
-<a href=#942 id=942 data-nosnippet>942</a>        <span class="kw">let </span>asset = Hash32([<span class="number">0xaa</span>; <span class="number">32</span>]);
-<a href=#943 id=943 data-nosnippet>943</a>        <span class="kw">let </span>wide_buy_price = u128::from(u64::MAX) + <span class="number">1_000_000_000_000</span>;
-<a href=#944 id=944 data-nosnippet>944</a>        <span class="kw">let </span>wide_sell_price = u128::from(u64::MAX) + <span class="number">2_000_000_000_000</span>;
-<a href=#945 id=945 data-nosnippet>945</a>
-<a href=#946 id=946 data-nosnippet>946</a>        <span class="comment">// 1. Wide u128 prices (&gt; u64::MAX) roundtrip cleanly in BundleOpV2 (`[M-03]`).
-<a href=#947 id=947 data-nosnippet>947</a>        </span><span class="kw">let </span>v2_ops = <span class="macro">alloc::vec!</span>[
-<a href=#948 id=948 data-nosnippet>948</a>            BundleOpV2::BuyToken {
-<a href=#949 id=949 data-nosnippet>949</a>                asset_id: asset,
-<a href=#950 id=950 data-nosnippet>950</a>                units: <span class="number">3</span>,
-<a href=#951 id=951 data-nosnippet>951</a>                max_price_bits: wide_buy_price,
-<a href=#952 id=952 data-nosnippet>952</a>            },
-<a href=#953 id=953 data-nosnippet>953</a>            BundleOpV2::SellToken {
-<a href=#954 id=954 data-nosnippet>954</a>                asset_id: asset,
-<a href=#955 id=955 data-nosnippet>955</a>                units: <span class="number">2</span>,
-<a href=#956 id=956 data-nosnippet>956</a>                min_price_bits: wide_sell_price,
-<a href=#957 id=957 data-nosnippet>957</a>            },
-<a href=#958 id=958 data-nosnippet>958</a>        ];
-<a href=#959 id=959 data-nosnippet>959</a>        <span class="kw">let </span>encoded_v2 = encode_bundle_ops_v2(<span class="kw-2">&amp;</span>v2_ops);
-<a href=#960 id=960 data-nosnippet>960</a>        <span class="macro">assert_eq!</span>(decode_bundle_ops_v2(<span class="kw-2">&amp;</span>encoded_v2), <span class="prelude-val">Some</span>(v2_ops.clone()));
-<a href=#961 id=961 data-nosnippet>961</a>
-<a href=#962 id=962 data-nosnippet>962</a>        <span class="comment">// 2. Small prices (&lt;= u64::MAX) emit byte-identical V1 wire encoding and decode seamlessly.
-<a href=#963 id=963 data-nosnippet>963</a>        </span><span class="kw">let </span>legacy_ops = <span class="macro">alloc::vec!</span>[
-<a href=#964 id=964 data-nosnippet>964</a>            BundleOp::BuyToken {
-<a href=#965 id=965 data-nosnippet>965</a>                asset_id: asset,
-<a href=#966 id=966 data-nosnippet>966</a>                units: <span class="number">5</span>,
-<a href=#967 id=967 data-nosnippet>967</a>                max_price_bits: <span class="number">42_000</span>,
-<a href=#968 id=968 data-nosnippet>968</a>            },
-<a href=#969 id=969 data-nosnippet>969</a>            BundleOp::SellToken {
-<a href=#970 id=970 data-nosnippet>970</a>                asset_id: asset,
-<a href=#971 id=971 data-nosnippet>971</a>                units: <span class="number">4</span>,
-<a href=#972 id=972 data-nosnippet>972</a>                min_price_bits: <span class="number">41_000</span>,
-<a href=#973 id=973 data-nosnippet>973</a>            },
-<a href=#974 id=974 data-nosnippet>974</a>        ];
-<a href=#975 id=975 data-nosnippet>975</a>        <span class="kw">let </span>converted: Vec&lt;BundleOpV2&gt; = legacy_ops.iter().cloned().map(BundleOpV2::from).collect();
-<a href=#976 id=976 data-nosnippet>976</a>        <span class="kw">let </span>raw_v1 = encode_bundle_ops(<span class="kw-2">&amp;</span>legacy_ops);
-<a href=#977 id=977 data-nosnippet>977</a>        <span class="macro">assert_eq!</span>(encode_bundle_ops_v2(<span class="kw-2">&amp;</span>converted), raw_v1);
-<a href=#978 id=978 data-nosnippet>978</a>        <span class="macro">assert_eq!</span>(decode_bundle_ops_v2(<span class="kw-2">&amp;</span>raw_v1), <span class="prelude-val">Some</span>(converted));
-<a href=#979 id=979 data-nosnippet>979</a>
-<a href=#980 id=980 data-nosnippet>980</a>        <span class="comment">// 3. Non-canonical wide tag (tag 5/6 carrying a price that fits in u64) is refused!
-<a href=#981 id=981 data-nosnippet>981</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>non_canonical = <span class="macro">alloc::vec!</span>[<span class="number">1u8</span>, <span class="number">5u8</span>];
-<a href=#982 id=982 data-nosnippet>982</a>        non_canonical.extend_from_slice(asset.as_bytes());
-<a href=#983 id=983 data-nosnippet>983</a>        non_canonical.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">1u64</span>.to_le_bytes());
-<a href=#984 id=984 data-nosnippet>984</a>        non_canonical.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">100u128</span>.to_le_bytes());
-<a href=#985 id=985 data-nosnippet>985</a>        <span class="macro">assert!</span>(decode_bundle_ops_v2(<span class="kw-2">&amp;</span>non_canonical).is_none());
-<a href=#986 id=986 data-nosnippet>986</a>
-<a href=#987 id=987 data-nosnippet>987</a>        <span class="comment">// 4. Sign &amp; verify BundleOpV2 and AtomicOpBundle with SLH-DSA-256s (`0x07`, 29,857 B)!
-<a href=#988 id=988 data-nosnippet>988</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>slh256 = Keypair::from_seed(xcr_crypto::SignatureScheme::SlhDsa256s, [<span class="number">0x51</span>; <span class="number">32</span>]);
-<a href=#989 id=989 data-nosnippet>989</a>        <span class="kw">let </span>sender = slh256.address();
-<a href=#990 id=990 data-nosnippet>990</a>        <span class="kw">let </span>(s_addr, s_pk, ops_bytes, batch_id, sig) = sign_bundle_v2_with_keypair(
-<a href=#991 id=991 data-nosnippet>991</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
-<a href=#992 id=992 data-nosnippet>992</a>            sender,
-<a href=#993 id=993 data-nosnippet>993</a>            <span class="kw-2">&amp;mut </span>slh256,
-<a href=#994 id=994 data-nosnippet>994</a>            <span class="kw-2">&amp;</span>v2_ops,
-<a href=#995 id=995 data-nosnippet>995</a>            Amount::from_credits(<span class="number">1_000</span>).unwrap(),
-<a href=#996 id=996 data-nosnippet>996</a>            Amount::from_bits(<span class="number">1_000_000</span>),
-<a href=#997 id=997 data-nosnippet>997</a>            [<span class="number">0x11</span>; <span class="number">16</span>],
-<a href=#998 id=998 data-nosnippet>998</a>        )
-<a href=#999 id=999 data-nosnippet>999</a>        .unwrap();
-<a href=#1000 id=1000 data-nosnippet>1000</a>        <span class="macro">assert_eq!</span>(sig.len(), xcr_crypto::SLH_DSA_256S_WIRE_SIG_BYTES);
-<a href=#1001 id=1001 data-nosnippet>1001</a>        <span class="macro">assert_eq!</span>(decode_bundle_ops_v2(<span class="kw-2">&amp;</span>ops_bytes), <span class="prelude-val">Some</span>(v2_ops));
-<a href=#1002 id=1002 data-nosnippet>1002</a>        <span class="macro">assert!</span>(verify_bundle_sig(<span class="kw-2">&amp;</span>s_pk, <span class="kw-2">&amp;</span>s_addr, <span class="kw-2">&amp;</span>batch_id, <span class="kw-2">&amp;</span>sig));
-<a href=#1003 id=1003 data-nosnippet>1003</a>
-<a href=#1004 id=1004 data-nosnippet>1004</a>        <span class="kw">let </span>atomic = AtomicOpBundle {
-<a href=#1005 id=1005 data-nosnippet>1005</a>            sender,
-<a href=#1006 id=1006 data-nosnippet>1006</a>            nonce: <span class="number">1</span>,
-<a href=#1007 id=1007 data-nosnippet>1007</a>            expiry_epoch: <span class="number">500</span>,
-<a href=#1008 id=1008 data-nosnippet>1008</a>            max_fee_bits: <span class="number">10_000_000</span>,
-<a href=#1009 id=1009 data-nosnippet>1009</a>            ops: <span class="macro">alloc::vec!</span>[AtomicBundleOp {
-<a href=#1010 id=1010 data-nosnippet>1010</a>                opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_ORDER_BOOK,
-<a href=#1011 id=1011 data-nosnippet>1011</a>                payload: ops_bytes,
-<a href=#1012 id=1012 data-nosnippet>1012</a>            }],
-<a href=#1013 id=1013 data-nosnippet>1013</a>        };
-<a href=#1014 id=1014 data-nosnippet>1014</a>        <span class="kw">let </span>atomic_sig = atomic.sign(<span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN, <span class="kw-2">&amp;mut </span>slh256).unwrap();
-<a href=#1015 id=1015 data-nosnippet>1015</a>        <span class="macro">assert_eq!</span>(atomic_sig.len(), xcr_crypto::SLH_DSA_256S_WIRE_SIG_BYTES);
-<a href=#1016 id=1016 data-nosnippet>1016</a>        <span class="macro">assert!</span>(atomic.verify_sig_in(
-<a href=#1017 id=1017 data-nosnippet>1017</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::key_rotation::NotRotated,
-<a href=#1018 id=1018 data-nosnippet>1018</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
-<a href=#1019 id=1019 data-nosnippet>1019</a>            <span class="kw-2">&amp;</span>s_pk,
-<a href=#1020 id=1020 data-nosnippet>1020</a>            <span class="kw-2">&amp;</span>atomic_sig
-<a href=#1021 id=1021 data-nosnippet>1021</a>        ));
-<a href=#1022 id=1022 data-nosnippet>1022</a>    }
-<a href=#1023 id=1023 data-nosnippet>1023</a>}
+<a href=#828 id=828 data-nosnippet>828</a>    </span><span class="kw">fn </span>bundle_codec_roundtrip() {
+<a href=#829 id=829 data-nosnippet>829</a>        <span class="kw">let </span>r1 = Address::from_bytes([<span class="number">0x10</span>; <span class="number">32</span>]);
+<a href=#830 id=830 data-nosnippet>830</a>        <span class="kw">let </span>r2 = Address::from_bytes([<span class="number">0x20</span>; <span class="number">32</span>]);
+<a href=#831 id=831 data-nosnippet>831</a>        <span class="kw">let </span>ops = <span class="macro">vec!</span>[
+<a href=#832 id=832 data-nosnippet>832</a>            BundleOp::TransferXcr {
+<a href=#833 id=833 data-nosnippet>833</a>                to: r1,
+<a href=#834 id=834 data-nosnippet>834</a>                amount: Amount::from_credits(<span class="number">1</span>).unwrap(),
+<a href=#835 id=835 data-nosnippet>835</a>            },
+<a href=#836 id=836 data-nosnippet>836</a>            BundleOp::TransferAsset {
+<a href=#837 id=837 data-nosnippet>837</a>                asset_id: Hash32::from_bytes([<span class="number">0xAA</span>; <span class="number">32</span>]),
+<a href=#838 id=838 data-nosnippet>838</a>                to: r2,
+<a href=#839 id=839 data-nosnippet>839</a>                units: <span class="number">25</span>,
+<a href=#840 id=840 data-nosnippet>840</a>            },
+<a href=#841 id=841 data-nosnippet>841</a>        ];
+<a href=#842 id=842 data-nosnippet>842</a>        <span class="kw">let </span>(bsnd, bpk, raw, bid, bsig) = sign_bundle(
+<a href=#843 id=843 data-nosnippet>843</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
+<a href=#844 id=844 data-nosnippet>844</a>            <span class="kw-2">&amp;</span>[<span class="number">0x42</span>; <span class="number">32</span>],
+<a href=#845 id=845 data-nosnippet>845</a>            <span class="kw-2">&amp;</span>ops,
+<a href=#846 id=846 data-nosnippet>846</a>            Amount::from_credits(<span class="number">2</span>).unwrap(),
+<a href=#847 id=847 data-nosnippet>847</a>            Amount::from_bits(<span class="number">500</span>),
+<a href=#848 id=848 data-nosnippet>848</a>            [<span class="number">5u8</span>; <span class="number">16</span>],
+<a href=#849 id=849 data-nosnippet>849</a>        )
+<a href=#850 id=850 data-nosnippet>850</a>        .unwrap();
+<a href=#851 id=851 data-nosnippet>851</a>        <span class="macro">assert_eq!</span>(decode_bundle_ops(<span class="kw-2">&amp;</span>raw).unwrap(), ops);
+<a href=#852 id=852 data-nosnippet>852</a>        <span class="macro">assert!</span>(verify_bundle_sig(<span class="kw-2">&amp;</span>bpk, <span class="kw-2">&amp;</span>bsnd, <span class="kw-2">&amp;</span>bid, <span class="kw-2">&amp;</span>bsig));
+<a href=#853 id=853 data-nosnippet>853</a>    }
+<a href=#854 id=854 data-nosnippet>854</a>
+<a href=#855 id=855 data-nosnippet>855</a>    <span class="attr">#[test]
+<a href=#856 id=856 data-nosnippet>856</a>    </span><span class="kw">fn </span>atomic_op_bundle_roundtrip_bounds_and_nested_rejection() {
+<a href=#857 id=857 data-nosnippet>857</a>        <span class="kw">let </span>sender = Address::from_bytes([<span class="number">0x33</span>; <span class="number">32</span>]);
+<a href=#858 id=858 data-nosnippet>858</a>        <span class="kw">let </span>bundle = AtomicOpBundle {
+<a href=#859 id=859 data-nosnippet>859</a>            sender,
+<a href=#860 id=860 data-nosnippet>860</a>            nonce: <span class="number">7</span>,
+<a href=#861 id=861 data-nosnippet>861</a>            expiry_epoch: <span class="number">1_200</span>,
+<a href=#862 id=862 data-nosnippet>862</a>            max_fee_bits: <span class="number">50_000</span>,
+<a href=#863 id=863 data-nosnippet>863</a>            ops: <span class="macro">vec!</span>[
+<a href=#864 id=864 data-nosnippet>864</a>                AtomicBundleOp {
+<a href=#865 id=865 data-nosnippet>865</a>                    opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_AMM_POOLS,
+<a href=#866 id=866 data-nosnippet>866</a>                    payload: <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>],
+<a href=#867 id=867 data-nosnippet>867</a>                },
+<a href=#868 id=868 data-nosnippet>868</a>                AtomicBundleOp {
+<a href=#869 id=869 data-nosnippet>869</a>                    opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_TOKENS,
+<a href=#870 id=870 data-nosnippet>870</a>                    payload: <span class="macro">vec!</span>[<span class="number">9</span>, <span class="number">8</span>, <span class="number">7</span>],
+<a href=#871 id=871 data-nosnippet>871</a>                },
+<a href=#872 id=872 data-nosnippet>872</a>            ],
+<a href=#873 id=873 data-nosnippet>873</a>        };
+<a href=#874 id=874 data-nosnippet>874</a>
+<a href=#875 id=875 data-nosnippet>875</a>        <span class="comment">// Roundtrip + signing digest sensitivity.
+<a href=#876 id=876 data-nosnippet>876</a>        </span><span class="kw">let </span>encoded = bundle.encode().unwrap();
+<a href=#877 id=877 data-nosnippet>877</a>        <span class="kw">let </span>decoded = AtomicOpBundle::decode(<span class="kw-2">&amp;</span>encoded).unwrap();
+<a href=#878 id=878 data-nosnippet>878</a>        <span class="macro">assert_eq!</span>(decoded, bundle);
+<a href=#879 id=879 data-nosnippet>879</a>        <span class="kw">let </span>d1 = bundle.signing_digest(<span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN);
+<a href=#880 id=880 data-nosnippet>880</a>        <span class="kw">let </span><span class="kw-2">mut </span>modified = bundle.clone();
+<a href=#881 id=881 data-nosnippet>881</a>        modified.nonce += <span class="number">1</span>;
+<a href=#882 id=882 data-nosnippet>882</a>        <span class="macro">assert_ne!</span>(d1, modified.signing_digest(<span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN));
+<a href=#883 id=883 data-nosnippet>883</a>
+<a href=#884 id=884 data-nosnippet>884</a>        <span class="comment">// Trailing byte rejected.
+<a href=#885 id=885 data-nosnippet>885</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>trailing = encoded;
+<a href=#886 id=886 data-nosnippet>886</a>        trailing.push(<span class="number">0</span>);
+<a href=#887 id=887 data-nosnippet>887</a>        <span class="macro">assert_eq!</span>(
+<a href=#888 id=888 data-nosnippet>888</a>            AtomicOpBundle::decode(<span class="kw-2">&amp;</span>trailing),
+<a href=#889 id=889 data-nosnippet>889</a>            <span class="prelude-val">Err</span>(AtomicBundleError::MalformedEncoding)
+<a href=#890 id=890 data-nosnippet>890</a>        );
+<a href=#891 id=891 data-nosnippet>891</a>
+<a href=#892 id=892 data-nosnippet>892</a>        <span class="comment">// Empty bundle rejected on encode &amp; decode.
+<a href=#893 id=893 data-nosnippet>893</a>        </span><span class="kw">let </span>empty = AtomicOpBundle {
+<a href=#894 id=894 data-nosnippet>894</a>            ops: Vec::new(),
+<a href=#895 id=895 data-nosnippet>895</a>            ..bundle.clone()
+<a href=#896 id=896 data-nosnippet>896</a>        };
+<a href=#897 id=897 data-nosnippet>897</a>        <span class="macro">assert_eq!</span>(empty.encode(), <span class="prelude-val">Err</span>(AtomicBundleError::Empty));
+<a href=#898 id=898 data-nosnippet>898</a>        <span class="kw">let </span><span class="kw-2">mut </span>raw_empty = <span class="macro">vec!</span>[<span class="number">0u8</span>; <span class="number">65</span>];
+<a href=#899 id=899 data-nosnippet>899</a>        raw_empty[<span class="number">64</span>] = <span class="number">0</span>;
+<a href=#900 id=900 data-nosnippet>900</a>        <span class="macro">assert_eq!</span>(
+<a href=#901 id=901 data-nosnippet>901</a>            AtomicOpBundle::decode(<span class="kw-2">&amp;</span>raw_empty),
+<a href=#902 id=902 data-nosnippet>902</a>            <span class="prelude-val">Err</span>(AtomicBundleError::Empty)
+<a href=#903 id=903 data-nosnippet>903</a>        );
+<a href=#904 id=904 data-nosnippet>904</a>
+<a href=#905 id=905 data-nosnippet>905</a>        <span class="comment">// Exactly 8 ops succeed; 9 ops rejected.
+<a href=#906 id=906 data-nosnippet>906</a>        </span><span class="kw">let </span>eight_ops: Vec&lt;AtomicBundleOp&gt; = (<span class="number">0</span>..MAX_ATOMIC_BUNDLE_OPS)
+<a href=#907 id=907 data-nosnippet>907</a>            .map(|i| AtomicBundleOp {
+<a href=#908 id=908 data-nosnippet>908</a>                opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_TOKENS,
+<a href=#909 id=909 data-nosnippet>909</a>                payload: <span class="macro">vec!</span>[i <span class="kw">as </span>u8],
+<a href=#910 id=910 data-nosnippet>910</a>            })
+<a href=#911 id=911 data-nosnippet>911</a>            .collect();
+<a href=#912 id=912 data-nosnippet>912</a>        <span class="kw">let </span>at_cap = AtomicOpBundle {
+<a href=#913 id=913 data-nosnippet>913</a>            ops: eight_ops.clone(),
+<a href=#914 id=914 data-nosnippet>914</a>            ..bundle.clone()
+<a href=#915 id=915 data-nosnippet>915</a>        };
+<a href=#916 id=916 data-nosnippet>916</a>        <span class="macro">assert_eq!</span>(
+<a href=#917 id=917 data-nosnippet>917</a>            AtomicOpBundle::decode(<span class="kw-2">&amp;</span>at_cap.encode().unwrap()).unwrap(),
+<a href=#918 id=918 data-nosnippet>918</a>            at_cap
+<a href=#919 id=919 data-nosnippet>919</a>        );
+<a href=#920 id=920 data-nosnippet>920</a>
+<a href=#921 id=921 data-nosnippet>921</a>        <span class="kw">let </span><span class="kw-2">mut </span>nine_ops = eight_ops;
+<a href=#922 id=922 data-nosnippet>922</a>        nine_ops.push(AtomicBundleOp {
+<a href=#923 id=923 data-nosnippet>923</a>            opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_TOKENS,
+<a href=#924 id=924 data-nosnippet>924</a>            payload: <span class="macro">vec!</span>[<span class="number">0xff</span>],
+<a href=#925 id=925 data-nosnippet>925</a>        });
+<a href=#926 id=926 data-nosnippet>926</a>        <span class="kw">let </span>over_cap = AtomicOpBundle {
+<a href=#927 id=927 data-nosnippet>927</a>            ops: nine_ops,
+<a href=#928 id=928 data-nosnippet>928</a>            ..bundle.clone()
+<a href=#929 id=929 data-nosnippet>929</a>        };
+<a href=#930 id=930 data-nosnippet>930</a>        <span class="macro">assert_eq!</span>(
+<a href=#931 id=931 data-nosnippet>931</a>            over_cap.encode(),
+<a href=#932 id=932 data-nosnippet>932</a>            <span class="prelude-val">Err</span>(AtomicBundleError::TooManyOps {
+<a href=#933 id=933 data-nosnippet>933</a>                count: <span class="number">9</span>,
+<a href=#934 id=934 data-nosnippet>934</a>                max: MAX_ATOMIC_BUNDLE_OPS
+<a href=#935 id=935 data-nosnippet>935</a>            })
+<a href=#936 id=936 data-nosnippet>936</a>        );
+<a href=#937 id=937 data-nosnippet>937</a>
+<a href=#938 id=938 data-nosnippet>938</a>        <span class="comment">// Nested bundle opcodes (`OP_ATOMIC_BUNDLE` and legacy `OP_BUNDLES`) strictly rejected.
+<a href=#939 id=939 data-nosnippet>939</a>        </span><span class="kw">for </span>nested_op <span class="kw">in </span>[OP_ATOMIC_BUNDLE, <span class="kw">crate</span>::consensus_tx::opcodes::OP_BUNDLES] {
+<a href=#940 id=940 data-nosnippet>940</a>            <span class="kw">let </span>nested = AtomicOpBundle {
+<a href=#941 id=941 data-nosnippet>941</a>                ops: <span class="macro">vec!</span>[AtomicBundleOp {
+<a href=#942 id=942 data-nosnippet>942</a>                    opcode: nested_op,
+<a href=#943 id=943 data-nosnippet>943</a>                    payload: <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>],
+<a href=#944 id=944 data-nosnippet>944</a>                }],
+<a href=#945 id=945 data-nosnippet>945</a>                ..bundle.clone()
+<a href=#946 id=946 data-nosnippet>946</a>            };
+<a href=#947 id=947 data-nosnippet>947</a>            <span class="macro">assert_eq!</span>(
+<a href=#948 id=948 data-nosnippet>948</a>                nested.encode(),
+<a href=#949 id=949 data-nosnippet>949</a>                <span class="prelude-val">Err</span>(AtomicBundleError::NestedBundleOpcode(nested_op))
+<a href=#950 id=950 data-nosnippet>950</a>            );
+<a href=#951 id=951 data-nosnippet>951</a>            <span class="comment">// Also rejected if crafted directly on the wire.
+<a href=#952 id=952 data-nosnippet>952</a>            </span><span class="kw">let </span><span class="kw-2">mut </span>crafted = Vec::new();
+<a href=#953 id=953 data-nosnippet>953</a>            crafted.extend_from_slice(sender.as_bytes());
+<a href=#954 id=954 data-nosnippet>954</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">1u64</span>.to_le_bytes());
+<a href=#955 id=955 data-nosnippet>955</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">100u64</span>.to_le_bytes());
+<a href=#956 id=956 data-nosnippet>956</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">500u128</span>.to_le_bytes());
+<a href=#957 id=957 data-nosnippet>957</a>            crafted.push(<span class="number">1</span>);
+<a href=#958 id=958 data-nosnippet>958</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span>nested_op.to_le_bytes());
+<a href=#959 id=959 data-nosnippet>959</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">2u32</span>.to_le_bytes());
+<a href=#960 id=960 data-nosnippet>960</a>            crafted.extend_from_slice(<span class="kw-2">&amp;</span>[<span class="number">1</span>, <span class="number">2</span>]);
+<a href=#961 id=961 data-nosnippet>961</a>            <span class="macro">assert_eq!</span>(
+<a href=#962 id=962 data-nosnippet>962</a>                AtomicOpBundle::decode(<span class="kw-2">&amp;</span>crafted),
+<a href=#963 id=963 data-nosnippet>963</a>                <span class="prelude-val">Err</span>(AtomicBundleError::NestedBundleOpcode(nested_op))
+<a href=#964 id=964 data-nosnippet>964</a>            );
+<a href=#965 id=965 data-nosnippet>965</a>        }
+<a href=#966 id=966 data-nosnippet>966</a>    }
+<a href=#967 id=967 data-nosnippet>967</a>
+<a href=#968 id=968 data-nosnippet>968</a>    <span class="attr">#[test]
+<a href=#969 id=969 data-nosnippet>969</a>    </span><span class="kw">fn </span>bundle_op_v2_supports_u128_prices_and_atomic_bundle_verifies_slh_dsa_256s() {
+<a href=#970 id=970 data-nosnippet>970</a>        <span class="kw">let </span>asset = Hash32([<span class="number">0xaa</span>; <span class="number">32</span>]);
+<a href=#971 id=971 data-nosnippet>971</a>        <span class="kw">let </span>wide_buy_price = u128::from(u64::MAX) + <span class="number">1_000_000_000_000</span>;
+<a href=#972 id=972 data-nosnippet>972</a>        <span class="kw">let </span>wide_sell_price = u128::from(u64::MAX) + <span class="number">2_000_000_000_000</span>;
+<a href=#973 id=973 data-nosnippet>973</a>
+<a href=#974 id=974 data-nosnippet>974</a>        <span class="comment">// 1. Wide u128 prices (&gt; u64::MAX) roundtrip cleanly in BundleOpV2 (`[M-03]`).
+<a href=#975 id=975 data-nosnippet>975</a>        </span><span class="kw">let </span>v2_ops = <span class="macro">alloc::vec!</span>[
+<a href=#976 id=976 data-nosnippet>976</a>            BundleOpV2::BuyToken {
+<a href=#977 id=977 data-nosnippet>977</a>                asset_id: asset,
+<a href=#978 id=978 data-nosnippet>978</a>                units: <span class="number">3</span>,
+<a href=#979 id=979 data-nosnippet>979</a>                max_price_bits: wide_buy_price,
+<a href=#980 id=980 data-nosnippet>980</a>            },
+<a href=#981 id=981 data-nosnippet>981</a>            BundleOpV2::SellToken {
+<a href=#982 id=982 data-nosnippet>982</a>                asset_id: asset,
+<a href=#983 id=983 data-nosnippet>983</a>                units: <span class="number">2</span>,
+<a href=#984 id=984 data-nosnippet>984</a>                min_price_bits: wide_sell_price,
+<a href=#985 id=985 data-nosnippet>985</a>            },
+<a href=#986 id=986 data-nosnippet>986</a>        ];
+<a href=#987 id=987 data-nosnippet>987</a>        <span class="kw">let </span>encoded_v2 = encode_bundle_ops_v2(<span class="kw-2">&amp;</span>v2_ops);
+<a href=#988 id=988 data-nosnippet>988</a>        <span class="macro">assert_eq!</span>(decode_bundle_ops_v2(<span class="kw-2">&amp;</span>encoded_v2), <span class="prelude-val">Some</span>(v2_ops.clone()));
+<a href=#989 id=989 data-nosnippet>989</a>
+<a href=#990 id=990 data-nosnippet>990</a>        <span class="comment">// 2. Small prices (&lt;= u64::MAX) emit byte-identical V1 wire encoding and decode seamlessly.
+<a href=#991 id=991 data-nosnippet>991</a>        </span><span class="kw">let </span>legacy_ops = <span class="macro">alloc::vec!</span>[
+<a href=#992 id=992 data-nosnippet>992</a>            BundleOp::BuyToken {
+<a href=#993 id=993 data-nosnippet>993</a>                asset_id: asset,
+<a href=#994 id=994 data-nosnippet>994</a>                units: <span class="number">5</span>,
+<a href=#995 id=995 data-nosnippet>995</a>                max_price_bits: <span class="number">42_000</span>,
+<a href=#996 id=996 data-nosnippet>996</a>            },
+<a href=#997 id=997 data-nosnippet>997</a>            BundleOp::SellToken {
+<a href=#998 id=998 data-nosnippet>998</a>                asset_id: asset,
+<a href=#999 id=999 data-nosnippet>999</a>                units: <span class="number">4</span>,
+<a href=#1000 id=1000 data-nosnippet>1000</a>                min_price_bits: <span class="number">41_000</span>,
+<a href=#1001 id=1001 data-nosnippet>1001</a>            },
+<a href=#1002 id=1002 data-nosnippet>1002</a>        ];
+<a href=#1003 id=1003 data-nosnippet>1003</a>        <span class="kw">let </span>converted: Vec&lt;BundleOpV2&gt; = legacy_ops.iter().cloned().map(BundleOpV2::from).collect();
+<a href=#1004 id=1004 data-nosnippet>1004</a>        <span class="kw">let </span>raw_v1 = encode_bundle_ops(<span class="kw-2">&amp;</span>legacy_ops);
+<a href=#1005 id=1005 data-nosnippet>1005</a>        <span class="macro">assert_eq!</span>(encode_bundle_ops_v2(<span class="kw-2">&amp;</span>converted), raw_v1);
+<a href=#1006 id=1006 data-nosnippet>1006</a>        <span class="macro">assert_eq!</span>(decode_bundle_ops_v2(<span class="kw-2">&amp;</span>raw_v1), <span class="prelude-val">Some</span>(converted));
+<a href=#1007 id=1007 data-nosnippet>1007</a>
+<a href=#1008 id=1008 data-nosnippet>1008</a>        <span class="comment">// 3. Non-canonical wide tag (tag 5/6 carrying a price that fits in u64) is refused!
+<a href=#1009 id=1009 data-nosnippet>1009</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>non_canonical = <span class="macro">alloc::vec!</span>[<span class="number">1u8</span>, <span class="number">5u8</span>];
+<a href=#1010 id=1010 data-nosnippet>1010</a>        non_canonical.extend_from_slice(asset.as_bytes());
+<a href=#1011 id=1011 data-nosnippet>1011</a>        non_canonical.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">1u64</span>.to_le_bytes());
+<a href=#1012 id=1012 data-nosnippet>1012</a>        non_canonical.extend_from_slice(<span class="kw-2">&amp;</span><span class="number">100u128</span>.to_le_bytes());
+<a href=#1013 id=1013 data-nosnippet>1013</a>        <span class="macro">assert!</span>(decode_bundle_ops_v2(<span class="kw-2">&amp;</span>non_canonical).is_none());
+<a href=#1014 id=1014 data-nosnippet>1014</a>
+<a href=#1015 id=1015 data-nosnippet>1015</a>        <span class="comment">// 4. Sign &amp; verify BundleOpV2 and AtomicOpBundle with SLH-DSA-256s (`0x07`, 29,857 B)!
+<a href=#1016 id=1016 data-nosnippet>1016</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>slh256 = Keypair::from_seed(xcr_crypto::SignatureScheme::SlhDsa256s, [<span class="number">0x51</span>; <span class="number">32</span>]);
+<a href=#1017 id=1017 data-nosnippet>1017</a>        <span class="kw">let </span>sender = slh256.address();
+<a href=#1018 id=1018 data-nosnippet>1018</a>        <span class="kw">let </span>(s_addr, s_pk, ops_bytes, batch_id, sig) = sign_bundle_v2_with_keypair(
+<a href=#1019 id=1019 data-nosnippet>1019</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
+<a href=#1020 id=1020 data-nosnippet>1020</a>            sender,
+<a href=#1021 id=1021 data-nosnippet>1021</a>            <span class="kw-2">&amp;mut </span>slh256,
+<a href=#1022 id=1022 data-nosnippet>1022</a>            <span class="kw-2">&amp;</span>v2_ops,
+<a href=#1023 id=1023 data-nosnippet>1023</a>            Amount::from_credits(<span class="number">1_000</span>).unwrap(),
+<a href=#1024 id=1024 data-nosnippet>1024</a>            Amount::from_bits(<span class="number">1_000_000</span>),
+<a href=#1025 id=1025 data-nosnippet>1025</a>            [<span class="number">0x11</span>; <span class="number">16</span>],
+<a href=#1026 id=1026 data-nosnippet>1026</a>        )
+<a href=#1027 id=1027 data-nosnippet>1027</a>        .unwrap();
+<a href=#1028 id=1028 data-nosnippet>1028</a>        <span class="macro">assert_eq!</span>(sig.len(), xcr_crypto::SLH_DSA_256S_WIRE_SIG_BYTES);
+<a href=#1029 id=1029 data-nosnippet>1029</a>        <span class="macro">assert_eq!</span>(decode_bundle_ops_v2(<span class="kw-2">&amp;</span>ops_bytes), <span class="prelude-val">Some</span>(v2_ops));
+<a href=#1030 id=1030 data-nosnippet>1030</a>        <span class="macro">assert!</span>(verify_bundle_sig(<span class="kw-2">&amp;</span>s_pk, <span class="kw-2">&amp;</span>s_addr, <span class="kw-2">&amp;</span>batch_id, <span class="kw-2">&amp;</span>sig));
+<a href=#1031 id=1031 data-nosnippet>1031</a>
+<a href=#1032 id=1032 data-nosnippet>1032</a>        <span class="kw">let </span>atomic = AtomicOpBundle {
+<a href=#1033 id=1033 data-nosnippet>1033</a>            sender,
+<a href=#1034 id=1034 data-nosnippet>1034</a>            nonce: <span class="number">1</span>,
+<a href=#1035 id=1035 data-nosnippet>1035</a>            expiry_epoch: <span class="number">500</span>,
+<a href=#1036 id=1036 data-nosnippet>1036</a>            max_fee_bits: <span class="number">10_000_000</span>,
+<a href=#1037 id=1037 data-nosnippet>1037</a>            ops: <span class="macro">alloc::vec!</span>[AtomicBundleOp {
+<a href=#1038 id=1038 data-nosnippet>1038</a>                opcode: <span class="kw">crate</span>::consensus_tx::opcodes::OP_ORDER_BOOK,
+<a href=#1039 id=1039 data-nosnippet>1039</a>                payload: ops_bytes,
+<a href=#1040 id=1040 data-nosnippet>1040</a>            }],
+<a href=#1041 id=1041 data-nosnippet>1041</a>        };
+<a href=#1042 id=1042 data-nosnippet>1042</a>        <span class="kw">let </span>atomic_sig = atomic.sign(<span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN, <span class="kw-2">&amp;mut </span>slh256).unwrap();
+<a href=#1043 id=1043 data-nosnippet>1043</a>        <span class="macro">assert_eq!</span>(atomic_sig.len(), xcr_crypto::SLH_DSA_256S_WIRE_SIG_BYTES);
+<a href=#1044 id=1044 data-nosnippet>1044</a>        <span class="macro">assert!</span>(atomic.verify_sig_in(
+<a href=#1045 id=1045 data-nosnippet>1045</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::key_rotation::NotRotated,
+<a href=#1046 id=1046 data-nosnippet>1046</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
+<a href=#1047 id=1047 data-nosnippet>1047</a>            <span class="kw-2">&amp;</span>s_pk,
+<a href=#1048 id=1048 data-nosnippet>1048</a>            <span class="kw-2">&amp;</span>atomic_sig
+<a href=#1049 id=1049 data-nosnippet>1049</a>        ));
+<a href=#1050 id=1050 data-nosnippet>1050</a>    }
+<a href=#1051 id=1051 data-nosnippet>1051</a>}
 </code></pre></div></section></main></body></html>

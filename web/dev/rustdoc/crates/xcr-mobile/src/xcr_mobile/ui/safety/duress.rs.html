@@ -123,9 +123,9 @@
 <a href=#123 id=123 data-nosnippet>123</a>                <span class="macro">format!</span>(<span class="string">"Use a PIN of {MIN_DURESS_PIN_LEN}+ characters"</span>),
 <a href=#124 id=124 data-nosnippet>124</a>                <span class="bool-val">false</span>,
 <a href=#125 id=125 data-nosnippet>125</a>            )
-<a href=#126 id=126 data-nosnippet>126</a>        } <span class="kw">else if </span>st.pin != st.pin_again {
+<a href=#126 id=126 data-nosnippet>126</a>        } <span class="kw">else if </span>!<span class="kw">crate</span>::core::controller::safety::ct_eq_secret_text(<span class="kw-2">&amp;</span>st.pin, <span class="kw-2">&amp;</span>st.pin_again) {
 <a href=#127 id=127 data-nosnippet>127</a>            (<span class="string">"The PINs don't match"</span>.to_owned(), <span class="bool-val">false</span>)
-<a href=#128 id=128 data-nosnippet>128</a>        } <span class="kw">else if </span>st.pin == st.passcode {
+<a href=#128 id=128 data-nosnippet>128</a>        } <span class="kw">else if </span><span class="kw">crate</span>::core::controller::safety::ct_eq_secret_text(<span class="kw-2">&amp;</span>st.pin, <span class="kw-2">&amp;</span>st.passcode) {
 <a href=#129 id=129 data-nosnippet>129</a>            (<span class="string">"Use a PIN that isn't your passcode"</span>.to_owned(), <span class="bool-val">false</span>)
 <a href=#130 id=130 data-nosnippet>130</a>        } <span class="kw">else if </span>snap.busy.is_some() {
 <a href=#131 id=131 data-nosnippet>131</a>            (<span class="string">"Please wait…"</span>.to_owned(), <span class="bool-val">false</span>)

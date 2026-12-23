@@ -67,37 +67,38 @@
 <a href=#67 id=67 data-nosnippet>67</a>    /// [`MAX_FREE_TRANSFERS_PRUNE_PER_SEAL`] oldest entries in `free_transfers_used_today` with
 <a href=#68 id=68 data-nosnippet>68</a>    /// `day &lt; min_keep_day` and removing their `free_transfer_slot_leaf_hash` from `state_tree`
 <a href=#69 id=69 data-nosnippet>69</a>    /// when `update_acc` is true (`EX-05`, `DA-P4-HIGH-05`).
-<a href=#70 id=70 data-nosnippet>70</a>    </span><span class="kw">pub fn </span>apply_prune_free_transfers_before_day(
-<a href=#71 id=71 data-nosnippet>71</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#72 id=72 data-nosnippet>72</a>        min_keep_day: u64,
-<a href=#73 id=73 data-nosnippet>73</a>        update_acc: bool,
-<a href=#74 id=74 data-nosnippet>74</a>    ) -&gt; usize {
-<a href=#75 id=75 data-nosnippet>75</a>        <span class="kw">let </span>stale =
-<a href=#76 id=76 data-nosnippet>76</a>            <span class="self">self</span>.free_transfers_before_day_capped(min_keep_day, MAX_FREE_TRANSFERS_PRUNE_PER_SEAL);
-<a href=#77 id=77 data-nosnippet>77</a>        <span class="kw">if </span>stale.is_empty() {
-<a href=#78 id=78 data-nosnippet>78</a>            <span class="kw">return </span><span class="number">0</span>;
-<a href=#79 id=79 data-nosnippet>79</a>        }
-<a href=#80 id=80 data-nosnippet>80</a>        <span class="kw">let </span>in_sync = <span class="self">self</span>.free_transfers_by_day_in_sync();
-<a href=#81 id=81 data-nosnippet>81</a>        <span class="kw">for </span>((snd, day), used) <span class="kw">in </span><span class="kw-2">&amp;</span>stale {
-<a href=#82 id=82 data-nosnippet>82</a>            <span class="kw">let </span>removed = <span class="self">self</span>.free_transfers_used_today.remove(<span class="kw-2">&amp;</span>(<span class="kw-2">*</span>snd, <span class="kw-2">*</span>day));
-<a href=#83 id=83 data-nosnippet>83</a>            <span class="kw">if </span>in_sync {
-<a href=#84 id=84 data-nosnippet>84</a>                <span class="self">self</span>.adjust_free_transfer_index((<span class="kw-2">*</span>snd, <span class="kw-2">*</span>day), removed.is_some(), <span class="bool-val">false</span>);
-<a href=#85 id=85 data-nosnippet>85</a>            }
-<a href=#86 id=86 data-nosnippet>86</a>            <span class="kw">if </span>update_acc &amp;&amp; <span class="kw-2">*</span>used &gt; <span class="number">0 </span>{
-<a href=#87 id=87 data-nosnippet>87</a>                <span class="kw">let </span>old_h = free_transfer_slot_leaf_hash(snd, <span class="kw-2">*</span>day, <span class="kw-2">*</span>used);
-<a href=#88 id=88 data-nosnippet>88</a>                <span class="self">self</span>.state_tree.replace(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>old_h), <span class="prelude-val">None</span>);
-<a href=#89 id=89 data-nosnippet>89</a>            }
-<a href=#90 id=90 data-nosnippet>90</a>        }
-<a href=#91 id=91 data-nosnippet>91</a>        <span class="kw">if </span>!in_sync {
-<a href=#92 id=92 data-nosnippet>92</a>            <span class="self">self</span>.rebuild_free_transfers_by_day_index();
-<a href=#93 id=93 data-nosnippet>93</a>        }
-<a href=#94 id=94 data-nosnippet>94</a>        stale.len()
-<a href=#95 id=95 data-nosnippet>95</a>    }
-<a href=#96 id=96 data-nosnippet>96</a>
-<a href=#97 id=97 data-nosnippet>97</a>    <span class="doccomment">/// Prunes free-transfer counters strictly older than `min_day - 1`, keeping `state_tree`
-<a href=#98 id=98 data-nosnippet>98</a>    /// synchronized (`STATE-01`) and preserving the `±1` day safety margin.
-<a href=#99 id=99 data-nosnippet>99</a>    </span><span class="kw">pub fn </span>prune_free_transfers_before_day(<span class="kw-2">&amp;mut </span><span class="self">self</span>, min_day: u64) -&gt; usize {
-<a href=#100 id=100 data-nosnippet>100</a>        <span class="self">self</span>.apply_prune_free_transfers_before_day(min_day.saturating_sub(<span class="number">1</span>), <span class="bool-val">true</span>)
-<a href=#101 id=101 data-nosnippet>101</a>    }
-<a href=#102 id=102 data-nosnippet>102</a>}
+<a href=#70 id=70 data-nosnippet>70</a>    </span><span class="attr">#[must_use]
+<a href=#71 id=71 data-nosnippet>71</a>    </span><span class="kw">pub fn </span>apply_prune_free_transfers_before_day(
+<a href=#72 id=72 data-nosnippet>72</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#73 id=73 data-nosnippet>73</a>        min_keep_day: u64,
+<a href=#74 id=74 data-nosnippet>74</a>        update_acc: bool,
+<a href=#75 id=75 data-nosnippet>75</a>    ) -&gt; usize {
+<a href=#76 id=76 data-nosnippet>76</a>        <span class="kw">let </span>stale =
+<a href=#77 id=77 data-nosnippet>77</a>            <span class="self">self</span>.free_transfers_before_day_capped(min_keep_day, MAX_FREE_TRANSFERS_PRUNE_PER_SEAL);
+<a href=#78 id=78 data-nosnippet>78</a>        <span class="kw">if </span>stale.is_empty() {
+<a href=#79 id=79 data-nosnippet>79</a>            <span class="kw">return </span><span class="number">0</span>;
+<a href=#80 id=80 data-nosnippet>80</a>        }
+<a href=#81 id=81 data-nosnippet>81</a>        <span class="kw">let </span>in_sync = <span class="self">self</span>.free_transfers_by_day_in_sync();
+<a href=#82 id=82 data-nosnippet>82</a>        <span class="kw">for </span>((snd, day), used) <span class="kw">in </span><span class="kw-2">&amp;</span>stale {
+<a href=#83 id=83 data-nosnippet>83</a>            <span class="kw">let </span>removed = <span class="self">self</span>.free_transfers_used_today.remove(<span class="kw-2">&amp;</span>(<span class="kw-2">*</span>snd, <span class="kw-2">*</span>day));
+<a href=#84 id=84 data-nosnippet>84</a>            <span class="kw">if </span>in_sync {
+<a href=#85 id=85 data-nosnippet>85</a>                <span class="self">self</span>.adjust_free_transfer_index((<span class="kw-2">*</span>snd, <span class="kw-2">*</span>day), removed.is_some(), <span class="bool-val">false</span>);
+<a href=#86 id=86 data-nosnippet>86</a>            }
+<a href=#87 id=87 data-nosnippet>87</a>            <span class="kw">if </span>update_acc &amp;&amp; <span class="kw-2">*</span>used &gt; <span class="number">0 </span>{
+<a href=#88 id=88 data-nosnippet>88</a>                <span class="kw">let </span>old_h = free_transfer_slot_leaf_hash(snd, <span class="kw-2">*</span>day, <span class="kw-2">*</span>used);
+<a href=#89 id=89 data-nosnippet>89</a>                <span class="self">self</span>.state_tree.replace(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>old_h), <span class="prelude-val">None</span>);
+<a href=#90 id=90 data-nosnippet>90</a>            }
+<a href=#91 id=91 data-nosnippet>91</a>        }
+<a href=#92 id=92 data-nosnippet>92</a>        <span class="kw">if </span>!in_sync {
+<a href=#93 id=93 data-nosnippet>93</a>            <span class="self">self</span>.rebuild_free_transfers_by_day_index();
+<a href=#94 id=94 data-nosnippet>94</a>        }
+<a href=#95 id=95 data-nosnippet>95</a>        stale.len()
+<a href=#96 id=96 data-nosnippet>96</a>    }
+<a href=#97 id=97 data-nosnippet>97</a>
+<a href=#98 id=98 data-nosnippet>98</a>    <span class="doccomment">/// Prunes free-transfer counters strictly older than `min_day - 1`, keeping `state_tree`
+<a href=#99 id=99 data-nosnippet>99</a>    /// synchronized (`STATE-01`) and preserving the `±1` day safety margin.
+<a href=#100 id=100 data-nosnippet>100</a>    </span><span class="kw">pub fn </span>prune_free_transfers_before_day(<span class="kw-2">&amp;mut </span><span class="self">self</span>, min_day: u64) -&gt; usize {
+<a href=#101 id=101 data-nosnippet>101</a>        <span class="self">self</span>.apply_prune_free_transfers_before_day(min_day.saturating_sub(<span class="number">1</span>), <span class="bool-val">true</span>)
+<a href=#102 id=102 data-nosnippet>102</a>    }
+<a href=#103 id=103 data-nosnippet>103</a>}
 </code></pre></div></section></main></body></html>

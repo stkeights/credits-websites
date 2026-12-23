@@ -3,7 +3,7 @@
     ledger: &amp;LedgerState,
     sealing_epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
     settled_fees: <a class="struct" href="../../xcr_primitives/amount/struct.Amount.html" title="struct xcr_primitives::amount::Amount">Amount</a>,
-    sealed_shares: &amp;[(ComputeShare, PublicKey, PublicKey)],
+    sealed_shares: &amp;[(ComputeShare, <a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>, <a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>)],
     verified: &amp;<a class="struct" href="../seal/struct.VerifiedSeal.html" title="struct xcr_epoch_kernel::seal::VerifiedSeal">VerifiedSeal</a>,
     outcome: &amp;<a class="struct" href="../seal/struct.SealOutcome.html" title="struct xcr_epoch_kernel::seal::SealOutcome">SealOutcome</a>,
 ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/vec/struct.Vec.html" title="struct alloc::vec::Vec">Vec</a>&lt;WalRecord&gt;, <a class="enum" href="enum.SealApplyPlanError.html" title="enum xcr_epoch_kernel::seal_apply_plan::SealApplyPlanError">SealApplyPlanError</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Builds the exact deterministic settlement [<code>WalRecord</code>] batch for a verified epoch seal,

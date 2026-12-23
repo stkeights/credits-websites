@@ -277,63 +277,68 @@
 <a href=#277 id=277 data-nosnippet>277</a>        <span class="comment">// Every counted vote is a real batch-of-one signature, verified against the committee
 <a href=#278 id=278 data-nosnippet>278</a>        // entry (`docs/QUANTUM_READINESS.md` §3.3). One-time (WOTS+) keys never sign per-transaction
 <a href=#279 id=279 data-nosnippet>279</a>        // votes: every vote would burn one of their limited one-time keys.
-<a href=#280 id=280 data-nosnippet>280</a>        </span><span class="kw">let </span>batch = VoteBatch::new(<span class="macro">vec!</span>[tx.id]).expect(<span class="string">"a batch of one transaction"</span>);
-<a href=#281 id=281 data-nosnippet>281</a>        <span class="kw">let </span><span class="kw-2">mut </span>votes = Vec::new();
-<a href=#282 id=282 data-nosnippet>282</a>        <span class="kw">let </span><span class="kw-2">mut </span>signed_weight = <span class="number">0u64</span>;
-<a href=#283 id=283 data-nosnippet>283</a>        <span class="kw">for </span>(val_addr, val_kp) <span class="kw">in </span>validator_signers.iter_mut() {
-<a href=#284 id=284 data-nosnippet>284</a>            <span class="kw">if </span>val_kp.is_stateful()
-<a href=#285 id=285 data-nosnippet>285</a>                || <span class="self">self</span>.committee.get_member(val_addr).is_none()
-<a href=#286 id=286 data-nosnippet>286</a>                || votes.iter().any(|v: <span class="kw-2">&amp;</span>BatchVote| v.validator == <span class="kw-2">*</span>val_addr)
-<a href=#287 id=287 data-nosnippet>287</a>            {
-<a href=#288 id=288 data-nosnippet>288</a>                <span class="kw">continue</span>;
-<a href=#289 id=289 data-nosnippet>289</a>            }
-<a href=#290 id=290 data-nosnippet>290</a>            <span class="kw">let </span>sig = batch.sign(val_kp, <span class="kw-2">&amp;</span><span class="self">self</span>.chain, <span class="self">self</span>.committee.epoch);
-<a href=#291 id=291 data-nosnippet>291</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(vote) = batch.vote(<span class="number">0</span>, <span class="kw-2">*</span>val_addr, <span class="kw-2">&amp;</span>sig) <span class="kw">else </span>{
-<a href=#292 id=292 data-nosnippet>292</a>                <span class="kw">continue</span>;
-<a href=#293 id=293 data-nosnippet>293</a>            };
-<a href=#294 id=294 data-nosnippet>294</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(weight) = vote.verify(<span class="kw-2">&amp;</span><span class="self">self</span>.chain, <span class="kw-2">&amp;</span><span class="self">self</span>.committee, <span class="kw-2">&amp;</span>tx.id, <span class="prelude-val">None</span>) {
-<a href=#295 id=295 data-nosnippet>295</a>                signed_weight = signed_weight.saturating_add(weight);
-<a href=#296 id=296 data-nosnippet>296</a>                votes.push(vote);
-<a href=#297 id=297 data-nosnippet>297</a>            }
-<a href=#298 id=298 data-nosnippet>298</a>        }
-<a href=#299 id=299 data-nosnippet>299</a>
-<a href=#300 id=300 data-nosnippet>300</a>        <span class="comment">// CONS-12: Confirm 2f+1 quorum weight BEFORE locking `(from, nonce)` so a failed quorum
-<a href=#301 id=301 data-nosnippet>301</a>        // during rising base fees can never permanently freeze the sender's Account!
-<a href=#302 id=302 data-nosnippet>302</a>        </span><span class="kw">let </span>required = <span class="self">self</span>.committee.quorum_threshold();
-<a href=#303 id=303 data-nosnippet>303</a>        <span class="kw">if </span>signed_weight &lt; required {
-<a href=#304 id=304 data-nosnippet>304</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(ConsensusError::InsufficientQuorumWeight {
-<a href=#305 id=305 data-nosnippet>305</a>                collected: signed_weight,
-<a href=#306 id=306 data-nosnippet>306</a>                required,
-<a href=#307 id=307 data-nosnippet>307</a>            });
-<a href=#308 id=308 data-nosnippet>308</a>        }
-<a href=#309 id=309 data-nosnippet>309</a>
-<a href=#310 id=310 data-nosnippet>310</a>        <span class="self">self</span>.non_equivocation_locks.insert((<span class="kw-2">*</span>from, <span class="kw-2">*</span>nonce), tx.id);
-<a href=#311 id=311 data-nosnippet>311</a>
-<a href=#312 id=312 data-nosnippet>312</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>((<span class="kw">_</span>, account_slot)) = <span class="self">self</span>.accounts.get_mut(from) {
-<a href=#313 id=313 data-nosnippet>313</a>            <span class="kw-2">*</span>account_slot = next_account;
-<a href=#314 id=314 data-nosnippet>314</a>        }
-<a href=#315 id=315 data-nosnippet>315</a>        <span class="self">self</span>.collected_epoch_fees = <span class="self">self</span>.collected_epoch_fees.saturating_add(<span class="kw-2">*</span>fee);
-<a href=#316 id=316 data-nosnippet>316</a>        <span class="kw">let </span>fee_split = <span class="kw">if </span><span class="self">self</span>.supply_line {
-<a href=#317 id=317 data-nosnippet>317</a>            FeeSplit::charged_for_seal(<span class="kw-2">*</span>fee)
-<a href=#318 id=318 data-nosnippet>318</a>        } <span class="kw">else </span>{
-<a href=#319 id=319 data-nosnippet>319</a>            FeeSplit::compute(<span class="kw-2">*</span>fee)
-<a href=#320 id=320 data-nosnippet>320</a>        };
-<a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(bundle) = newly_published {
-<a href=#322 id=322 data-nosnippet>322</a>            <span class="self">self</span>.key_bundles.entry(<span class="kw-2">*</span>from).or_insert(bundle);
-<a href=#323 id=323 data-nosnippet>323</a>        }
-<a href=#324 id=324 data-nosnippet>324</a>
-<a href=#325 id=325 data-nosnippet>325</a>        <span class="prelude-val">Ok</span>(FinalityCertificate {
-<a href=#326 id=326 data-nosnippet>326</a>            tx_id: tx.id,
-<a href=#327 id=327 data-nosnippet>327</a>            epoch: <span class="self">self</span>.committee.epoch,
-<a href=#328 id=328 data-nosnippet>328</a>            signed_weight,
-<a href=#329 id=329 data-nosnippet>329</a>            quorum_threshold: required,
-<a href=#330 id=330 data-nosnippet>330</a>            estimated_latency_ms: <span class="self">self</span>.committee.fast_path_quorum_latency_ms(),
-<a href=#331 id=331 data-nosnippet>331</a>            fee_split,
-<a href=#332 id=332 data-nosnippet>332</a>            quorum_certificate: QuorumCertificate {
-<a href=#333 id=333 data-nosnippet>333</a>                epoch: <span class="self">self</span>.committee.epoch,
-<a href=#334 id=334 data-nosnippet>334</a>                votes,
-<a href=#335 id=335 data-nosnippet>335</a>            },
-<a href=#336 id=336 data-nosnippet>336</a>        })
-<a href=#337 id=337 data-nosnippet>337</a>    }
-<a href=#338 id=338 data-nosnippet>338</a>}
+<a href=#280 id=280 data-nosnippet>280</a>        </span><span class="kw">let </span><span class="prelude-val">Some</span>(batch) = VoteBatch::new(<span class="macro">vec!</span>[tx.id]) <span class="kw">else </span>{
+<a href=#281 id=281 data-nosnippet>281</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(ConsensusError::InsufficientQuorumWeight {
+<a href=#282 id=282 data-nosnippet>282</a>                collected: <span class="number">0</span>,
+<a href=#283 id=283 data-nosnippet>283</a>                required: <span class="self">self</span>.committee.quorum_threshold(),
+<a href=#284 id=284 data-nosnippet>284</a>            });
+<a href=#285 id=285 data-nosnippet>285</a>        };
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">let </span><span class="kw-2">mut </span>votes = Vec::new();
+<a href=#287 id=287 data-nosnippet>287</a>        <span class="kw">let </span><span class="kw-2">mut </span>signed_weight = <span class="number">0u64</span>;
+<a href=#288 id=288 data-nosnippet>288</a>        <span class="kw">for </span>(val_addr, val_kp) <span class="kw">in </span>validator_signers.iter_mut() {
+<a href=#289 id=289 data-nosnippet>289</a>            <span class="kw">if </span>val_kp.is_stateful()
+<a href=#290 id=290 data-nosnippet>290</a>                || <span class="self">self</span>.committee.get_member(val_addr).is_none()
+<a href=#291 id=291 data-nosnippet>291</a>                || votes.iter().any(|v: <span class="kw-2">&amp;</span>BatchVote| v.validator == <span class="kw-2">*</span>val_addr)
+<a href=#292 id=292 data-nosnippet>292</a>            {
+<a href=#293 id=293 data-nosnippet>293</a>                <span class="kw">continue</span>;
+<a href=#294 id=294 data-nosnippet>294</a>            }
+<a href=#295 id=295 data-nosnippet>295</a>            <span class="kw">let </span>sig = batch.sign(val_kp, <span class="kw-2">&amp;</span><span class="self">self</span>.chain, <span class="self">self</span>.committee.epoch);
+<a href=#296 id=296 data-nosnippet>296</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(vote) = batch.vote(<span class="number">0</span>, <span class="kw-2">*</span>val_addr, <span class="kw-2">&amp;</span>sig) <span class="kw">else </span>{
+<a href=#297 id=297 data-nosnippet>297</a>                <span class="kw">continue</span>;
+<a href=#298 id=298 data-nosnippet>298</a>            };
+<a href=#299 id=299 data-nosnippet>299</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(weight) = vote.verify(<span class="kw-2">&amp;</span><span class="self">self</span>.chain, <span class="kw-2">&amp;</span><span class="self">self</span>.committee, <span class="kw-2">&amp;</span>tx.id, <span class="prelude-val">None</span>) {
+<a href=#300 id=300 data-nosnippet>300</a>                signed_weight = signed_weight.saturating_add(weight);
+<a href=#301 id=301 data-nosnippet>301</a>                votes.push(vote);
+<a href=#302 id=302 data-nosnippet>302</a>            }
+<a href=#303 id=303 data-nosnippet>303</a>        }
+<a href=#304 id=304 data-nosnippet>304</a>
+<a href=#305 id=305 data-nosnippet>305</a>        <span class="comment">// CONS-12: Confirm 2f+1 quorum weight BEFORE locking `(from, nonce)` so a failed quorum
+<a href=#306 id=306 data-nosnippet>306</a>        // during rising base fees can never permanently freeze the sender's Account!
+<a href=#307 id=307 data-nosnippet>307</a>        </span><span class="kw">let </span>required = <span class="self">self</span>.committee.quorum_threshold();
+<a href=#308 id=308 data-nosnippet>308</a>        <span class="kw">if </span>signed_weight &lt; required {
+<a href=#309 id=309 data-nosnippet>309</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(ConsensusError::InsufficientQuorumWeight {
+<a href=#310 id=310 data-nosnippet>310</a>                collected: signed_weight,
+<a href=#311 id=311 data-nosnippet>311</a>                required,
+<a href=#312 id=312 data-nosnippet>312</a>            });
+<a href=#313 id=313 data-nosnippet>313</a>        }
+<a href=#314 id=314 data-nosnippet>314</a>
+<a href=#315 id=315 data-nosnippet>315</a>        <span class="self">self</span>.non_equivocation_locks.insert((<span class="kw-2">*</span>from, <span class="kw-2">*</span>nonce), tx.id);
+<a href=#316 id=316 data-nosnippet>316</a>
+<a href=#317 id=317 data-nosnippet>317</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>((<span class="kw">_</span>, account_slot)) = <span class="self">self</span>.accounts.get_mut(from) {
+<a href=#318 id=318 data-nosnippet>318</a>            <span class="kw-2">*</span>account_slot = next_account;
+<a href=#319 id=319 data-nosnippet>319</a>        }
+<a href=#320 id=320 data-nosnippet>320</a>        <span class="self">self</span>.collected_epoch_fees = <span class="self">self</span>.collected_epoch_fees.saturating_add(<span class="kw-2">*</span>fee);
+<a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">let </span>fee_split = <span class="kw">if </span><span class="self">self</span>.supply_line {
+<a href=#322 id=322 data-nosnippet>322</a>            FeeSplit::charged_for_seal(<span class="kw-2">*</span>fee)
+<a href=#323 id=323 data-nosnippet>323</a>        } <span class="kw">else </span>{
+<a href=#324 id=324 data-nosnippet>324</a>            FeeSplit::compute(<span class="kw-2">*</span>fee)
+<a href=#325 id=325 data-nosnippet>325</a>        };
+<a href=#326 id=326 data-nosnippet>326</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(bundle) = newly_published {
+<a href=#327 id=327 data-nosnippet>327</a>            <span class="self">self</span>.key_bundles.entry(<span class="kw-2">*</span>from).or_insert(bundle);
+<a href=#328 id=328 data-nosnippet>328</a>        }
+<a href=#329 id=329 data-nosnippet>329</a>
+<a href=#330 id=330 data-nosnippet>330</a>        <span class="prelude-val">Ok</span>(FinalityCertificate {
+<a href=#331 id=331 data-nosnippet>331</a>            tx_id: tx.id,
+<a href=#332 id=332 data-nosnippet>332</a>            epoch: <span class="self">self</span>.committee.epoch,
+<a href=#333 id=333 data-nosnippet>333</a>            signed_weight,
+<a href=#334 id=334 data-nosnippet>334</a>            quorum_threshold: required,
+<a href=#335 id=335 data-nosnippet>335</a>            estimated_latency_ms: <span class="self">self</span>.committee.fast_path_quorum_latency_ms(),
+<a href=#336 id=336 data-nosnippet>336</a>            fee_split,
+<a href=#337 id=337 data-nosnippet>337</a>            quorum_certificate: QuorumCertificate {
+<a href=#338 id=338 data-nosnippet>338</a>                epoch: <span class="self">self</span>.committee.epoch,
+<a href=#339 id=339 data-nosnippet>339</a>                votes,
+<a href=#340 id=340 data-nosnippet>340</a>            },
+<a href=#341 id=341 data-nosnippet>341</a>        })
+<a href=#342 id=342 data-nosnippet>342</a>    }
+<a href=#343 id=343 data-nosnippet>343</a>}
 </code></pre></div></section></main></body></html>

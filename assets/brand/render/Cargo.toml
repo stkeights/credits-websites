@@ -9,5 +9,11 @@ description = "Renders the Credits logo SVGs in assets/brand to the PNG sizes ex
 # Its own workspace: a one-off asset tool, not part of the Credits build.
 [workspace]
 
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+overflow-checks = true
+
 [dependencies]
 resvg = "0.45"

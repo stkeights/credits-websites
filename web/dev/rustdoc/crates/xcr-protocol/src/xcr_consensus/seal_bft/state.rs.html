@@ -234,7 +234,7 @@
 <a href=#234 id=234 data-nosnippet>234</a>        out.push(v_flag);
 <a href=#235 id=235 data-nosnippet>235</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>v_round.to_le_bytes());
 <a href=#236 id=236 data-nosnippet>236</a>        out.extend_from_slice(v_id.as_bytes());
-<a href=#237 id=237 data-nosnippet>237</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>(kept <span class="kw">as </span>u32).to_le_bytes());
+<a href=#237 id=237 data-nosnippet>237</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>u32::try_from(kept).unwrap_or(u32::MAX).to_le_bytes());
 <a href=#238 id=238 data-nosnippet>238</a>        <span class="kw">for </span>(<span class="kw-2">&amp;</span>(round, kind), id) <span class="kw">in </span><span class="self">self</span>.signed.iter().skip(skip) {
 <a href=#239 id=239 data-nosnippet>239</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>round.to_le_bytes());
 <a href=#240 id=240 data-nosnippet>240</a>            out.push(kind <span class="kw">as </span>u8);
@@ -246,7 +246,7 @@
 <a href=#246 id=246 data-nosnippet>246</a>                .unwrap_or((<span class="prelude-val">None</span>, <span class="prelude-val">None</span>));
 <a href=#247 id=247 data-nosnippet>247</a>            encode_ext_tail(reported_unix, wide_state_commitment, <span class="kw-2">&amp;mut </span>out);
 <a href=#248 id=248 data-nosnippet>248</a>        }
-<a href=#249 id=249 data-nosnippet>249</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>(prop_kept <span class="kw">as </span>u32).to_le_bytes());
+<a href=#249 id=249 data-nosnippet>249</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>u32::try_from(prop_kept).unwrap_or(u32::MAX).to_le_bytes());
 <a href=#250 id=250 data-nosnippet>250</a>        <span class="kw">for </span>(<span class="kw-2">&amp;</span>round, <span class="kw-2">&amp;</span>(valid_round, seal_id)) <span class="kw">in </span><span class="self">self</span>.proposed.iter().skip(prop_skip) {
 <a href=#251 id=251 data-nosnippet>251</a>            out.extend_from_slice(<span class="kw-2">&amp;</span>round.to_le_bytes());
 <a href=#252 id=252 data-nosnippet>252</a>            out.push(u8::from(valid_round.is_some()));

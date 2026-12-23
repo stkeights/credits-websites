@@ -54,7 +54,7 @@
 <a href=#54 id=54 data-nosnippet>54</a>/// - Periodic columns are public, repeat with a power-of-two period, and are indexed by row.
 <a href=#55 id=55 data-nosnippet>55</a>/// - `constraint_degree` bounds every constraint's degree in the trace and periodic columns
 <a href=#56 id=56 data-nosnippet>56</a>///   together (a periodic column counts like a trace column).
-<a href=#57 id=57 data-nosnippet>57</a></span><span class="kw">pub trait </span>Air: Sync {
+<a href=#57 id=57 data-nosnippet>57</a></span><span class="kw">pub trait </span>Air: <span class="kw">crate</span>::__sealed::Sealed + Sync {
 <a href=#58 id=58 data-nosnippet>58</a>    <span class="doccomment">/// A unique statement name, bound into the transcript (with [`Air::public_inputs`]).
 <a href=#59 id=59 data-nosnippet>59</a>    </span><span class="kw">fn </span>id(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str;
 <a href=#60 id=60 data-nosnippet>60</a>    <span class="kw">fn </span>width(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize;

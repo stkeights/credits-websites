@@ -4,7 +4,7 @@
     // Required method
     fn <a href="#tymethod.persist_used_signatures_bytes" class="fn">persist_used_signatures_bytes</a>(
         &amp;mut self,
-        key_root: <a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
+        key_root: Hash32,
         expected_prev_used: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
         next_used: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
         encoded_counter: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
@@ -12,7 +12,7 @@
 }</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Durable write-before-sign storage sink for <a href="struct.ForsLeafGuard.html" title="struct xcr_crypto::fors::ForsLeafGuard"><code>ForsLeafGuard</code></a> (<code>ID-06</code> / <code>M-02</code>).</p>
 </div></details><h2 id="required-associated-types" class="section-header">Required Associated Types<a href="#required-associated-types" class="anchor">§</a></h2><div class="methods"><section id="associatedtype.Error" class="method"><a class="src rightside" href="../../src/xcr_crypto/fors.rs.html#152">Source</a><h4 class="code-header">type <a href="#associatedtype.Error" class="associatedtype">Error</a></h4></section></div><h2 id="required-methods" class="section-header">Required Methods<a href="#required-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="tymethod.persist_used_signatures_bytes" class="method"><a class="src rightside" href="../../src/xcr_crypto/fors.rs.html#159-165">Source</a><h4 class="code-header">fn <a href="#tymethod.persist_used_signatures_bytes" class="fn">persist_used_signatures_bytes</a>(
     &amp;mut self,
-    key_root: <a class="struct" href="../../xcr_primitives/ids/struct.Hash32.html" title="struct xcr_primitives::ids::Hash32">Hash32</a>,
+    key_root: Hash32,
     expected_prev_used: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
     next_used: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u32.html">u32</a>,
     encoded_counter: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],

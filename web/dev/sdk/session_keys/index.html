@@ -107,7 +107,7 @@
 <h3><code>xcr_sdk::LimitedKeyGrant</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct LimitedKeyGrant</code></pre>
 <p>Owner-signed delegation grant bundled with the ephemeral <code>session_secret</code> (<code>xcrlimitkey1_&lt;hex&gt;</code>).</p>
-<details class="members"><summary>Public fields and methods (35)</summary><ul>
+<details class="members"><summary>Public fields and methods (36)</summary><ul>
 <li><code>pub session_id: Hash32</code></li>
 <li><code>pub owner: Address</code></li>
 <li><code>pub owner_pubkey: PublicKey</code></li>
@@ -132,7 +132,8 @@
 <li><code>pub fn issue_with_policy(chain: &amp;ChainDomain, owner_master_seed: &amp;[u8; 32], max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32], allowed_opcodes: Vec&lt;u16&gt;, per_asset_caps: Vec&lt;(Hash32, Amount)&gt;, allowed_recipients: Option&lt;Vec&lt;Address&gt;&gt;, p256_webauthn_pk: Option&lt;Vec&lt;u8&gt;&gt;) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a V3 <code>LimitedKeyGrant</code> committing cryptographically to extended <code>allowed_opcodes</code>, <code>per_asset_caps</code>, <code>allowed_recipients</code>, and optional <code>p256_webauthn_pk</code>.</span></li>
 <li><code>pub fn has_valid_session_p256_pk(&amp;self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> when <code>p256_webauthn_pk</code>, if present, is a valid SEC1 P-256 public key.</span></li>
 <li><code>pub fn check_v3_policy(&amp;self, recipient: &amp;Address, opcode: u16, asset_id: &amp;Hash32, amount: Amount) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Deterministically verifies all V2 &amp; V3 policy restrictions attached to this grant (<code>08 HIGH-10</code>):</span></li>
-<li><code>pub fn verify_session_spend_signature(&amp;self, spend_id: &amp;Hash32, actor_pubkey: &amp;PublicKey, actor_signature_bytes: &amp;[u8]) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Verifies the delegated spend signature over <code>spend_id</code> (<code>08 HIGH-10</code>):</span></li>
+<li><code>pub fn verify_session_spend_signature(&amp;self, spend_id: &amp;Hash32, actor_pubkey: &amp;PublicKey, actor_signature_bytes: &amp;[u8]) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Verifies the delegated spend signature over <code>spend_id</code> (<code>08 HIGH-10</code>, <code>P0-1</code>):</span></li>
+<li><code>pub fn verify_session_spend_signature_with_webauthn_policy(&amp;self, spend_id: &amp;Hash32, actor_pubkey: &amp;PublicKey, actor_signature_bytes: &amp;[u8], expected_rp_id_hash: &amp;[u8; 32], expected_origin: &amp;[u8]) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Like <code>Self::verify_session_spend_signature</code>, binding WebAuthn assertions (<code>mode 0x02</code>) strictly to <code>(expected_rp_id_hash, expected_origin)</code> with <code>require_uv = true</code> via <code>verify_webauthn_p256_strict</code> (<code>P0-1</code>).</span></li>
 <li><code>pub fn public_grant(&amp;self) -&gt; Self</code><br><span class="muted">Public-only certificate stripped of <code>session_secret</code> for network transmission.</span></li>
 <li><code>pub fn verify_grant(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">Verifies owner authorization over <code>session_id</code>.</span></li>
 <li><code>pub fn verify_grant_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">The same check as the ledger <code>keys</code> says: the key must be the one that may act for the account now.</span></li>
@@ -156,6 +157,11 @@
 </ul></details>
 </article>
 <h2 id="functions">Functions</h2>
+<article class="ref-item" id="credits_webauthn_rp_id_hash">
+<h3><code>xcr_sdk::session_keys::credits_webauthn_rp_id_hash</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn credits_webauthn_rp_id_hash() -&gt; [u8; 32]</code></pre>
+<p>Returns <code>SHA-256(CREDITS_WEBAUTHN_RP_ID)</code> used for strict WebAuthn <code>rpIdHash</code> verification.</p>
+</article>
 <article class="ref-item" id="encode_p256_session_sig">
 <h3><code>xcr_sdk::session_keys::encode_p256_session_sig</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn encode_p256_session_sig(sig_rs: &amp;[u8; P256_SIGNATURE_BYTES]) -&gt; Vec&lt;u8&gt;</code></pre>
@@ -244,6 +250,16 @@
 <h3><code>xcr_sdk::session_keys::MAX_SESSION_WEBAUTHN_CLIENT_JSON</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_SESSION_WEBAUTHN_CLIENT_JSON: usize</code></pre>
 <p>Maximum <code>client_data_json</code> length in a WebAuthn session assertion.</p>
+</article>
+<article class="ref-item" id="CREDITS_WEBAUTHN_RP_ID">
+<h3><code>xcr_sdk::session_keys::CREDITS_WEBAUTHN_RP_ID</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CREDITS_WEBAUTHN_RP_ID: &amp;str</code></pre>
+<p>Canonical Credits WebAuthn Relying Party ID enforced by <code>LimitedKeyGrant::verify_session_spend_signature</code> for <code>SESSION_P256_MODE_WEBAUTHN</code> assertions (<code>P0-1</code>).</p>
+</article>
+<article class="ref-item" id="CREDITS_WEBAUTHN_ORIGIN">
+<h3><code>xcr_sdk::session_keys::CREDITS_WEBAUTHN_ORIGIN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const CREDITS_WEBAUTHN_ORIGIN: &amp;str</code></pre>
+<p>Canonical Credits WebAuthn origin enforced by <code>LimitedKeyGrant::verify_session_spend_signature</code> for <code>SESSION_P256_MODE_WEBAUTHN</code> assertions (<code>P0-1</code>).</p>
 </article>
 </div>
 </main>

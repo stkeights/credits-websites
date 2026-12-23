@@ -144,12 +144,12 @@
 <a href=#144 id=144 data-nosnippet>144</a><span class="doccomment">/// `2^256 mod p = 2^32 + 977`.
 <a href=#145 id=145 data-nosnippet>145</a></span><span class="kw">const </span>SECP256K1_RED_C: u128 = <span class="number">0x1_0000_03d1</span>;
 <a href=#146 id=146 data-nosnippet>146</a>
-<a href=#147 id=147 data-nosnippet>147</a><span class="kw">fn </span>fp_from_be_bytes(bytes: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; [u64; <span class="number">4</span>] {
+<a href=#147 id=147 data-nosnippet>147</a><span class="kw">fn </span>fp_from_be_bytes(b: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) -&gt; [u64; <span class="number">4</span>] {
 <a href=#148 id=148 data-nosnippet>148</a>    [
-<a href=#149 id=149 data-nosnippet>149</a>        u64::from_be_bytes(bytes[<span class="number">24</span>..<span class="number">32</span>].try_into().unwrap()),
-<a href=#150 id=150 data-nosnippet>150</a>        u64::from_be_bytes(bytes[<span class="number">16</span>..<span class="number">24</span>].try_into().unwrap()),
-<a href=#151 id=151 data-nosnippet>151</a>        u64::from_be_bytes(bytes[<span class="number">8</span>..<span class="number">16</span>].try_into().unwrap()),
-<a href=#152 id=152 data-nosnippet>152</a>        u64::from_be_bytes(bytes[<span class="number">0</span>..<span class="number">8</span>].try_into().unwrap()),
+<a href=#149 id=149 data-nosnippet>149</a>        u64::from_be_bytes([b[<span class="number">24</span>], b[<span class="number">25</span>], b[<span class="number">26</span>], b[<span class="number">27</span>], b[<span class="number">28</span>], b[<span class="number">29</span>], b[<span class="number">30</span>], b[<span class="number">31</span>]]),
+<a href=#150 id=150 data-nosnippet>150</a>        u64::from_be_bytes([b[<span class="number">16</span>], b[<span class="number">17</span>], b[<span class="number">18</span>], b[<span class="number">19</span>], b[<span class="number">20</span>], b[<span class="number">21</span>], b[<span class="number">22</span>], b[<span class="number">23</span>]]),
+<a href=#151 id=151 data-nosnippet>151</a>        u64::from_be_bytes([b[<span class="number">8</span>], b[<span class="number">9</span>], b[<span class="number">10</span>], b[<span class="number">11</span>], b[<span class="number">12</span>], b[<span class="number">13</span>], b[<span class="number">14</span>], b[<span class="number">15</span>]]),
+<a href=#152 id=152 data-nosnippet>152</a>        u64::from_be_bytes([b[<span class="number">0</span>], b[<span class="number">1</span>], b[<span class="number">2</span>], b[<span class="number">3</span>], b[<span class="number">4</span>], b[<span class="number">5</span>], b[<span class="number">6</span>], b[<span class="number">7</span>]]),
 <a href=#153 id=153 data-nosnippet>153</a>    ]
 <a href=#154 id=154 data-nosnippet>154</a>}
 <a href=#155 id=155 data-nosnippet>155</a>

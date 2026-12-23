@@ -101,9 +101,9 @@
 <a href=#101 id=101 data-nosnippet>101</a>        }
 <a href=#102 id=102 data-nosnippet>102</a>        NodeRpcResponse::Peers { peers } =&gt; {
 <a href=#103 id=103 data-nosnippet>103</a>            out.push(PEERS_TAG);
-<a href=#104 id=104 data-nosnippet>104</a>            <span class="kw">let </span>n = peers.len().min(MAX_PEERS_IN_REPLY);
-<a href=#105 id=105 data-nosnippet>105</a>            U16.put(<span class="kw-2">&amp;</span>(n <span class="kw">as </span>u16), out);
-<a href=#106 id=106 data-nosnippet>106</a>            <span class="kw">for </span>peer <span class="kw">in </span><span class="kw-2">&amp;</span>peers[..n] {
+<a href=#104 id=104 data-nosnippet>104</a>            <span class="kw">let </span>n = u16::try_from(peers.len().min(MAX_PEERS_IN_REPLY)).unwrap_or(u16::MAX);
+<a href=#105 id=105 data-nosnippet>105</a>            U16.put(<span class="kw-2">&amp;</span>n, out);
+<a href=#106 id=106 data-nosnippet>106</a>            <span class="kw">for </span>peer <span class="kw">in </span><span class="kw-2">&amp;</span>peers[..usize::from(n)] {
 <a href=#107 id=107 data-nosnippet>107</a>                <span class="kw">crate</span>::peer::encode_socket_addr(peer, out);
 <a href=#108 id=108 data-nosnippet>108</a>            }
 <a href=#109 id=109 data-nosnippet>109</a>        }

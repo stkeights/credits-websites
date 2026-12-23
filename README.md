@@ -74,6 +74,10 @@ The `Websites` workflow checks out `xcr-protocol`, `xcr-core` and `xcr-gateway` 
 - Adding a JSON-RPC method (`crates/xcr-http-kit/src/jsonrpc.rs`) or HTTP route (`crates/xcr-gateway/src/headless_gateway.rs`) in `xcr-gateway` requires an entry in `JSONRPC_DOCS` / `HTTP_DOCS`.
 - When a document in [`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs) (`WHITEPAPER`, `CLAIMS`, `CONSENSUS_PONC`, `QUANTUM_READINESS`, `ZK_COMPLIANCE`, `UPGRADES`, `SECURITY`) or `xcr-core`'s `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches those sources).
 
+## Security & Audit Posture
+
+Credits enforces zero third-party Rust dependencies across its shipping protocol, node, console, gateway, keys, explorer, and web-wallet workspaces, with custom hand-rolled Rust cryptography verified against official NIST, RFC, Wycheproof, Miden, differential, fuzz, and formal verification suites. No independent third-party security audit has been completed prior to Mainnet launch; a formal audit of `xcr-protocol` and `xcr-core` is planned post-launch. See [`xcr-org/.github/blob/main/docs/SECURITY.md`](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md) for the full threat model, known limitations, and private vulnerability reporting instructions.
+
 ## Contributing
 
 Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the project's [governance and release process](https://github.com/xcr-org/.github/blob/main/docs/GOVERNANCE.md). Please report security issues privately through [GitHub Security Advisories](https://github.com/xcr-org/xcr-core/security/advisories/new).

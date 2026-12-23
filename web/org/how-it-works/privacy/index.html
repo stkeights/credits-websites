@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Privacy specification · Credits Project</title>
 <meta name="description" content="How Credits keeps payments private while letting you show a shop or an auditor what it needs: stealth addresses, the private pool and receipts.">
@@ -213,10 +213,16 @@
 <hr>
 <h2 id="2-base-layer-privacy">2. Base-layer privacy <a class="heading-anchor" href="#2-base-layer-privacy" aria-label="Link to this section">#</a></h2>
 <p><strong>Private by default (active from Mainnet genesis).</strong> Private-by-default payments are active from Mainnet genesis as well as on the practice network and development networks (<code>ProtocolRules::shielded_pool_deposits: true</code>, section 3).</p>
-<p>Every ordinary payment hides its sender, recipient, and amount by default. Only the user can open their own payments to an auditor, tax agent, or authority—through viewing keys and per-payment receipts they choose to share. On any custom schedule with deposits disabled, an ordinary payment (<code>FastTransfer</code>) shows its sender and amount, a stealth address hides only the recipient, and the wallet says so in one line before it pays (<code>xcr_wallet::private_default</code>).</p>
+<p>Every ordinary payment hides its sender, recipient, and amount by default. Only the user can open their own payments to an auditor, tax agent, or authority—through viewing keys and per-payment receipts they choose to share.</p>
+<p>On any custom schedule with deposits disabled, an ordinary payment (<code>FastTransfer</code>) shows its sender and amount, a stealth address hides only the recipient, and the wallet says so in one line before it pays (<code>xcr_wallet::private_default</code>).</p>
 <p>How it works:</p>
 <ul>
-<li><strong>Genesis-enabled STARK privacy.</strong> Shielded-pool deposits ship open from Mainnet Epoch 0 (<code>ProtocolRules::shielded_pool_deposits: true</code>), supporting both Suite <code>0x01</code> (SHA-256, <code>MAX_POOL_TX_BYTES = 100 KiB</code>) and Suite <code>0x02</code> (SHA3-384, <code>MAX_POOL_TX_BYTES_PQ128 = 256 KiB</code>) STARKs, 60-bit note range checks, native-only <code>asset_id == ZERO</code>, on-chain turnstile conservation checks, and <code>CleanSet</code> (<code>XCS3</code>). On any custom schedule with <code>shielded_pool_deposits: false</code>, an ordinary payment falls back to a public Account payment and the wallet states so explicitly.</li>
+<li><strong>Genesis-enabled STARK privacy.</strong> Shielded-pool deposits ship open from Mainnet Epoch 0 (<code>ProtocolRules::shielded_pool_deposits: true</code>), supporting:
+<ul>
+<li>Suite <code>0x01</code> (SHA-256, <code>MAX_POOL_TX_BYTES = 100 KiB</code>) and Suite <code>0x02</code> (SHA3-384, <code>MAX_POOL_TX_BYTES_PQ128 = 256 KiB</code>) STARKs;</li>
+<li>60-bit note range checks, native-only <code>asset_id == ZERO</code>, on-chain turnstile conservation checks, and <code>CleanSet</code> (<code>XCS3</code>).</li>
+<li>On any custom schedule with <code>shielded_pool_deposits: false</code>, an ordinary payment falls back to a public Account payment and the wallet states so explicitly.</li>
+</ul></li>
 <li><strong>Every ordinary payment is a pool spend.</strong> The wallet pays from its shielded notes (section 3). The spend is final in one round trip—about 150–250 ms after it is sent—when the committee certifies its nullifiers, and settles into the note tree when the epoch is sealed (<a href="../../how-it-works/consensus/">CONSENSUS_PONC.md</a> §4.3.1). Making the proof comes first, on the device (below).</li>
 <li><strong>Public Accounts remain explicit.</strong> Public Accounts stay available for mining rewards, exchanges, and anyone who chooses public payments. A public send is an explicit choice in the wallet and the CLI (<code>--public</code>), never a silent fallback:
 <ul>
@@ -227,14 +233,25 @@
 <li><strong>Auto-shielding from an Account.</strong> Mining rewards arrive in the miner's Account. The wallet moves funds into the pool (a deposit: a contract operation charged to the Account's daily limit and confirmed at the next seal) up to a user-configured private balance target, which defaults to the Account's daily limit.
 <ul>
 <li><strong>Safety split:</strong> Funds above the target stay in the Account under its daily limit and Safety Vault rescue, preserving theft protection over most of a large balance.</li>
-<li><strong>Automatic top-up:</strong> Because <code>shielded_pool_deposits</code> is <code>true</code> from Mainnet genesis (section 3), private-by-default routing and auto-shielding are active from Epoch 0. Whenever the wallet contacts a node to check its balance or make a private payment (while deposits are open at that node's epoch), it makes one deposit for the gap up to the target—capped by what the Account holds and its daily limit allows, and skipped when that amount does not exceed the fee.</li>
+<li><strong>Automatic top-up:</strong> Because <code>shielded_pool_deposits</code> is <code>true</code> from Mainnet genesis (section 3), private-by-default routing and auto-shielding are active from Epoch 0.
+<ul>
+<li>Whenever the wallet contacts a node to check its balance or make a private payment (while deposits are open at that node's epoch), it makes one deposit for the gap up to the target—capped by what the Account holds and its daily limit allows, and skipped when that amount does not exceed the fee.</li>
+</ul></li>
 <li><strong>Configuration:</strong> A public payment does not shield first, since it pays from the Account. The target is stored beside the wallet (<code>xcr-cli pool-target --amount &lt;XCR&gt;</code>); setting it to <code>0</code> turns auto-shield off.</li>
 </ul></li>
 <li><strong>Fees.</strong> A pool spend pays the network minimum fee from inside the pool. The three free transfers a day belong to an Account and do not apply to pool spends, which name no account to count them against.</li>
 <li><strong>Proving on phones.</strong> A one- or two-note spend proof takes about 1.3 s on the reference desktop (<code>xcr-stark</code>, release build); on a phone it is expected to take a few seconds. It is made before sending and is not part of the confirmation time. A wallet keeps its notes consolidated so that a payment needs at most two of them.</li>
-<li><strong>How a recipient confirms receipt.</strong> The recipient's wallet queries a node for the spend's status (<code>GetPoolSpendStatus</code>, using the transaction id from the sender's receipt, section 5.1). Once final, the node returns the spend's certificate epoch and encrypted outputs; the wallet decrypts its output with its incoming viewing key and displays the payment as received (<code>xcr-cli pool-status --to &lt;TX_ID&gt;</code>). The note becomes spendable once the next seal places it in the tree.</li>
-<li><strong>User-controlled disclosure only.</strong> No node, validator, or issuer holds a key that opens a payment. A user can export their incoming viewing key (<code>xcrivk1_</code>, every payment received) or full viewing key (<code>xcrfvk1_</code>, every payment received and sent, yielding full balance and history) from the wallet (<code>xcr-cli pool-keys</code>) so an auditor, tax agent, or authority can scan the pool (<code>xcr-cli pool-audit</code>). To prove one payment and nothing else, the user shares that payment's receipt (section 5.1). Neither a viewing key nor a receipt can spend.</li>
+<li><strong>How a recipient confirms receipt.</strong> The recipient's wallet queries a node for the spend's status (<code>GetPoolSpendStatus</code>, using the transaction id from the sender's receipt, section 5.1).
+<ul>
+<li>Once final, the node returns the spend's certificate epoch and encrypted outputs; the wallet decrypts its output with its incoming viewing key and displays the payment as received (<code>xcr-cli pool-status --to &lt;TX_ID&gt;</code>). The note becomes spendable once the next seal places it in the tree.</li>
+</ul></li>
+<li><strong>User-controlled disclosure only.</strong> No node, validator, or issuer holds a key that opens a payment:
+<ul>
+<li><strong>Viewing keys (<code>xcr-cli pool-keys</code>):</strong> Export an incoming viewing key (<code>xcrivk1_</code>, every payment received) or full viewing key (<code>xcrfvk1_</code>, every payment received and sent, yielding full balance and history) so an auditor, tax agent, or authority can scan the pool (<code>xcr-cli pool-audit</code>).</li>
+<li><strong>Single-payment receipts:</strong> To prove one payment and nothing else, share that payment's receipt (section 5.1). Neither a viewing key nor a receipt can spend.</li>
+</ul></li>
 </ul>
+<div class="banner" role="note"><div class="banner-body"><p><strong>Practical takeaway for privacy users:</strong> Everyday spends route through the shielded pool automatically, while funds above your private balance target stay protected in your Account under its daily limit and Safety Vault rescue. You never need to expose your full wallet history to prove a single payment.</p></div></div>
 <h3 id="21-stealth-addresses-addressprivate">2.1 Stealth addresses (<code>address/private:</code>) <a class="heading-anchor" href="#21-stealth-addresses-addressprivate" aria-label="Link to this section">#</a></h3>
 <p>A recipient publishes a reusable stealth address made of three parts: an X25519 scan key, an ML-KEM-768 scan key, and the commitment to a hybrid (Schnorr + ML-DSA-65) spend key. To pay it:</p>
 <ol>
@@ -249,6 +266,11 @@
 </ol>
 <p>A full private address is 1,248 bytes (<code>2,520</code> characters in <code>address/private:…</code>; shielded pool addresses use <code>address/shielded:…</code>). Wallets can instead share a <strong>short code</strong> (<code>xcrsid1_…</code>): the payer's wallet fetches the full address from the network and checks it against the code's hash, so a dishonest node can't redirect the payment.</p>
 <h3 id="22-pedersen-commitments-bulletproofs-and-compact-plaintext-mode-ifr-11">2.2 Pedersen commitments, Bulletproofs and compact plaintext mode (<code>IFR-11</code>) <a class="heading-anchor" href="#22-pedersen-commitments-bulletproofs-and-compact-plaintext-mode-ifr-11" aria-label="Link to this section">#</a></h3>
+<p>An ordinary fast-path payment (<code>FastTransfer</code>, <code>BatchFastTransfer</code>, or <code>DirectStealthTransfer</code>) shows its amount in clear; its stealth address hides the recipient. Hiding sender, recipient and amount together is what the shielded pool (§3) is for.</p>
+<p>Under <strong><code>IFR-11</code></strong> (compact plaintext mode, active across <code>xcr-node</code> and <code>xcr-wallet</code>), plaintext-amount <code>FastTransfer</code>, <code>BatchFastTransfer</code>, and <code>DirectStealthTransfer</code> payments carry a <strong>0-byte</strong> <code>bulletproof_672</code> paired with a deterministic plaintext commitment (<code>plaintext_fast_transfer_commitment</code> / <code>plain_wire_value_commitment</code>).</p>
+<p>Validators check <code>amount + fee</code> with checked 128-bit arithmetic (<code>Amount(u128)</code>) without running unnecessary 672-byte Bulletproof IPA verification (<code>crates/xcr-node/src/mesh_node/payment_verify.rs</code>).</p>
+<p>Optional 672-byte <code>BulletproofRange64</code> payloads remain accepted on legacy <code>FastTransfer</code> envelopes (decoded strictly in the prime-order subgroup) and are used by <code>ConfidentialTransferProof</code>. Proof of reserves (§6) is 100% curve-free Goldilocks STARK.</p>
+<p>&lt;details&gt; &lt;summary&gt;&lt;strong&gt;Technical Deep-Dive: Curve25519 Pedersen Commitments &amp;amp; Bulletproofs Math&lt;/strong&gt;&lt;/summary&gt;</p>
 <p>For confidential-amount proofs and legacy proof-of-reserves, Credits commits to amounts on Curve25519 (<math><semantics><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><mi>d</mi><msup><mi>x</mi><mn>2</mn></msup><msup><mi>y</mi><mn>2</mn></msup><mtext>\bmod</mtext><msup><mn>2</mn><mrow><mn>255</mn></mrow></msup><mo>−</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">-x^2 + y^2 = 1 + d x^2 y^2 \bmod 2^{255}-19</annotation></semantics></math>, subgroup order <math><semantics><mrow><mtext>\ell</mtext></mrow><annotation encoding="application/x-tex">\ell</annotation></semantics></math>):</p>
 <div class="math-block"><math display="block"><semantics><mrow><mi>C</mi><mo>(</mo><mi>v</mi><mo>,</mo><mi>γ</mi><mo>)</mo><mo>=</mo><mi>v</mi><mo>⋅</mo><mi>B</mi><mo>+</mo><mi>γ</mi><mo>⋅</mo><mi>H</mi></mrow><annotation encoding="application/x-tex">C(v, \gamma) = v \cdot B + \gamma \cdot H</annotation></semantics></math></div>
 <p>Here <math><semantics><mrow><mi>H</mi><mo>=</mo><mn>8</mn><mo>⋅</mo><mtext>HashToCurve</mtext><mo>(</mo><mtext>&quot;XCR.PEDERSEN.H.V1&quot;</mtext><mo>)</mo></mrow><annotation encoding="application/x-tex">H = 8 \cdot \text{HashToCurve}(\text{&quot;XCR.PEDERSEN.H.V1&quot;})</annotation></semantics></math>, which has no known discrete logarithm relative to <math><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math>.</p>
@@ -257,9 +279,7 @@
 <li><strong>Balance</strong> (<code>ConfidentialTransferProof</code>). Validators check that value is conserved directly on the commitments, with a Schnorr proof on <math><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math>:</li>
 </ol>
 <div class="math-block"><math display="block"><semantics><mrow><mo>∑</mo><msub><mi>C</mi><mrow><mtext>in</mtext></mrow></msub><mo>−</mo><mo>∑</mo><msub><mi>C</mi><mrow><mtext>out</mtext></mrow></msub><mo>−</mo><mtext>fee</mtext><mo>⋅</mo><mi>B</mi><mo>=</mo><msub><mi>r</mi><mrow><mtext>excess</mtext></mrow></msub><mo>⋅</mo><mi>H</mi></mrow><annotation encoding="application/x-tex">\sum C_{\text{in}} - \sum C_{\text{out}} - \text{fee} \cdot B = r_{\text{excess}} \cdot H</annotation></semantics></math></div>
-<p>An ordinary fast-path payment (<code>FastTransfer</code>, <code>BatchFastTransfer</code>, or <code>DirectStealthTransfer</code>) shows its amount in clear; its stealth address hides the recipient. Hiding sender, recipient and amount together is what the shielded pool (§3) is for.</p>
-<p>Under <strong><code>IFR-11</code></strong> (compact plaintext mode, active across <code>xcr-node</code> and <code>xcr-wallet</code>), plaintext-amount <code>FastTransfer</code>, <code>BatchFastTransfer</code>, and <code>DirectStealthTransfer</code> payments carry a <strong>0-byte</strong> <code>bulletproof_672</code> paired with a deterministic plaintext commitment (<code>plaintext_fast_transfer_commitment</code> / <code>plain_wire_value_commitment</code>). Validators check <code>amount + fee</code> with checked 128-bit arithmetic (<code>Amount(u128)</code>) without running unnecessary 672-byte Bulletproof IPA verification (<code>crates/xcr-node/src/mesh_node/payment_verify.rs</code>).</p>
-<p>Optional 672-byte <code>BulletproofRange64</code> payloads remain accepted on legacy <code>FastTransfer</code> envelopes (decoded strictly in the prime-order subgroup) and are used by <code>ConfidentialTransferProof</code>. Proof of reserves (§6) is 100% curve-free Goldilocks STARK.</p>
+<p>&lt;/details&gt;</p>
 <hr>
 <h2 id="3-the-shielded-pool-xcr-stark-and-xcr-stark-circuits">3. The shielded pool (<code>xcr-stark</code> and <code>xcr-stark-circuits</code>) <a class="heading-anchor" href="#3-the-shielded-pool-xcr-stark-and-xcr-stark-circuits" aria-label="Link to this section">#</a></h2>
 <p>For users who want sender, recipient and amount all hidden, with protection that survives quantum computers:</p>
@@ -291,12 +311,17 @@ The proof is bound to the rest of the transaction, so it is also the spend autho
 <li>A deposit adds its exact amount; a withdrawal, estate sweep, and fee each subtract theirs with checked, non-wrapping arithmetic.</li>
 <li>The ledger re-verifies that no pool record creates money both on write and on start-up WAL replay, and a syncing node adopts the pool total only inside a committee-certified state root.</li>
 </ul></li>
-<li><strong>Fast confirmation (active).</strong> On networks with <code>fast_pool_spends</code> enabled (development networks, Mainnet from genesis, and the practice network from epoch 1,000,000), a spend moving money within the pool or out to an Account is final once the committee certifies its nullifiers in one round trip. It settles at the epoch's seal, which must list every spend the committee voted for (<a href="../../how-it-works/consensus/">CONSENSUS_PONC.md</a> §4.3.1). Deposits into the pool remain contract operations confirmed at the seal.</li>
+<li><strong>Fast confirmation (active).</strong> On networks with <code>fast_pool_spends</code> enabled (development networks, Mainnet from genesis, and the practice network from epoch 1,000,000), a spend moving money within the pool or out to an Account is final once the committee certifies its nullifiers in one round trip.
+<ul>
+<li>It settles at the epoch's seal, which must list every spend the committee voted for (<a href="../../how-it-works/consensus/">CONSENSUS_PONC.md</a> §4.3.1). Deposits into the pool remain contract operations confirmed at the seal.</li>
+</ul></li>
 </ul>
 <p><strong>Open on Mainnet from genesis.</strong> Under the permanently frozen protocol rules (<code>crates/consensus/xcr-consensus/src/rules.rs</code>), <code>shielded_pool_deposits</code> is <code>true</code> from Mainnet genesis as well as on the practice network and local development networks, with no deposit cap beyond the Account daily limit. Stealth payments (section 2.1) also work from day one.</p>
 <p>On any custom or test schedule where <code>shielded_pool_deposits</code> is <code>false</code>, nodes refuse deposits (<code>crates/contracts/xcr-state-transition/src/pq_pool.rs</code>) while spending and withdrawing existing notes are never gated, so nobody's notes can be shut in.</p>
+<div class="banner" role="note"><div class="banner-body"><p><strong>Turnstile Supply Guarantee:</strong> Even if an adversary somehow forged a zero-knowledge spend proof, the on-chain turnstile strictly caps cumulative withdrawals at cumulative deposits in checked integer bits—making hidden inflation mathematically impossible.</p></div></div>
 <hr>
 <h2 id="4-proofs-of-innocence-privacy-pools">4. Proofs of Innocence (Privacy Pools) <a class="heading-anchor" href="#4-proofs-of-innocence-privacy-pools" aria-label="Link to this section">#</a></h2>
+<div class="banner" role="note"><div class="banner-body"><p><strong>Practical takeaway for banks, exchanges &amp;amp; regulated merchants:</strong> You can require a <code>CleanOriginProof</code> against any compliance or regional clean-set root you trust (<code>xcr-cli pool-accept-clean</code>) before submitting a payment. You verify clean provenance cryptographically at the edge without learning the payer's balance, history, or identity—while base-layer validators stay completely neutral.</p></div></div>
 <p>When paying a regulated merchant, payroll provider or institution:</p>
 <ol>
 <li><strong>Clean sets, published at the edge.</strong> Compliance groups, security researchers, or regional institutions publish Merkle roots <math><semantics><mrow><msub><mi>R</mi><mrow><mtext>clean</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">R_{\text{clean}}</annotation></semantics></math> of pool notes they consider clean—checked deposits excluding known theft or ransomware proceeds, plus carried-forward outputs (item 6) whose inputs all proved clean against their set.
@@ -311,7 +336,8 @@ The proof is bound to the rest of the transaction, so it is also the spend autho
 <li>the proof is bound to the payment's transaction id.</li>
 </ul>
 <p>The wallet (<code>xcr-wallet</code>, <code>build_innocent_payment</code>) spends only notes from the clean set, never merges notes first, and hands the recipient the payment and its proofs (<code>xcr_stark_circuits::association_set_proof::PoolInnocence</code>, about 68 KB per spent note) without submitting it (<code>xcr-cli pool-pay-clean</code>).</p></li>
-<li><strong>What the recipient checks.</strong> The recipient's wallet (<code>accept_innocent_payment</code>; <code>xcr-cli pool-accept-clean</code>) verifies that there is one proof per spent note—each naming that note's nullifier and this transaction against an accepted clean set—and that the payment's spend proof and every clean-origin proof verify. Only then does it submit the payment, accepting the funds only if the network accepts that exact transaction (a node already holding it counts). This guarantees:
+<li><p><strong>What the recipient checks.</strong> The recipient's wallet (<code>accept_innocent_payment</code>; <code>xcr-cli pool-accept-clean</code>) verifies that there is one proof per spent note—each naming that note's nullifier and this transaction against an accepted clean set—and that the payment's spend proof and every clean-origin proof verify.</p>
+<p>Only then does it submit the payment, accepting the funds only if the network accepts that exact transaction (a node already holding it counts). This guarantees:</p>
 <ul>
 <li>a proof about a clean note can't vouch for a payment that spends another note;</li>
 <li>a proof can't be moved to another transaction;</li>
@@ -320,15 +346,18 @@ The proof is bound to the rest of the transaction, so it is also the spend autho
 </ul></li>
 <li><strong>What the recipient learns.</strong> The clean-set root, the spend nullifiers (already public in the transaction), one exclusion nullifier per note and the proofs. It learns no Merkle path, leaf, leaf position, note commitment, value or owner. Validators never see or check the proof.</li>
 <li><strong>Public payments.</strong> A payment from a public Account spends no note, and its source is public, so it carries no Proof of Innocence. The earlier membership proof that the SDK attached to fast-path payments was not bound to the funds being spent and revealed the leaf, so it has been removed.</li>
-<li><p><strong>Carry-forward.</strong> Active. Proofs carry forward to a payment's outputs, so received money and change can prove clean again. Because a payment's outputs (the recipient's note and the payer's change) are new notes not yet in any clean set, either party sends the payment and its proofs to the set's publisher (<code>xcr-wallet</code>, <code>admit_innocent_payment</code>; <code>xcr-cli pool-carry-forward</code>). The publisher adds the outputs to its set only when:</p>
+<li><strong>Carry-forward.</strong> Active today: proofs carry forward to a payment's outputs, so received money and change can prove clean again without any consensus change. Either party sends the payment and its proofs to the set's publisher (<code>xcr-wallet</code>, <code>admit_innocent_payment</code>; <code>xcr-cli pool-carry-forward</code>).</li>
+</ol>
+<p>&lt;details&gt; &lt;summary&gt;&lt;strong&gt;Technical Deep-Dive: Publisher Carry-Forward Admission Rules&lt;/strong&gt;&lt;/summary&gt;</p>
+<p>Because a payment's outputs (the recipient's note and the payer's change) are new notes not yet in any clean set, the publisher adds the outputs to its set only when:</p>
 <ul>
 <li>every note the payment spends carries a valid proof against a root this publisher has published (a proof against another set, or one that leaves a spent note uncovered, adds nothing);</li>
 <li>every proof is bound to this payment (a proof replayed from another payment adds nothing);</li>
 <li>the network has accepted this very payment;</li>
 <li>each output commitment appears exactly once in the pool, so its position is unambiguous.</li>
 </ul>
-<p>The publisher then adds <math><semantics><mrow><mi>H</mi><mo>(</mo><mtext>\mathit</mtext><mrow><mi>c</mi><mi>m</mi></mrow><mo>,</mo><mtext>\mathit</mtext><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi></mrow><mo>)</mo></mrow><annotation encoding="application/x-tex">H(\mathit{cm}, \mathit{position})</annotation></semantics></math> for each output; re-submitting an already carried-forward payment adds nothing. The publisher learns only what is already public (the payment, its nullifiers, output commitments, and pool positions) plus the zero-knowledge proofs—never which leaf was spent, the amounts, or the owners. No consensus change is involved.</p></li>
-</ol>
+<p>The publisher then adds <math><semantics><mrow><mi>H</mi><mo>(</mo><mtext>\mathit</mtext><mrow><mi>c</mi><mi>m</mi></mrow><mo>,</mo><mtext>\mathit</mtext><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi></mrow><mo>)</mo></mrow><annotation encoding="application/x-tex">H(\mathit{cm}, \mathit{position})</annotation></semantics></math> for each output; re-submitting an already carried-forward payment adds nothing. The publisher learns only what is already public (the payment, its nullifiers, output commitments, and pool positions) plus the zero-knowledge proofs—never which leaf was spent, the amounts, or the owners. No consensus change is involved.</p>
+<p>&lt;/details&gt;</p>
 <hr>
 <h2 id="5-encrypted-iso-20022-receipts-optional">5. Encrypted ISO 20022 receipts (optional) <a class="heading-anchor" href="#5-encrypted-iso-20022-receipts-optional" aria-label="Link to this section">#</a></h2>
 <p>For receipts, invoices, payroll and accounting, a payment can carry an end-to-end encrypted <code>Iso20022Memo</code>:</p>
@@ -358,8 +387,10 @@ The proof is bound to the rest of the transaction, so it is also the spend autho
 </tbody>
 </table>
 </div>
-<p><strong>Private refunds.</strong> The return address is a complete stealth output (one-time address, ephemeral keys, KEM ciphertext, view tag) that the customer's wallet derived to its own private address. A shop refunds by paying that output and announcing it with the customer's pre-sealed note. The customer's ordinary scan finds it, and on chain it looks like any other private payment. The shop never learns an address the customer uses again. One refund per return address.</p>
+<p><strong>Private refunds.</strong> The return address is a complete stealth output (one-time address, ephemeral keys, KEM ciphertext, view tag) that the customer's wallet derived to its own private address.</p>
+<p>A shop refunds by paying that output and announcing it with the customer's pre-sealed note. The customer's ordinary scan finds it, and on chain it looks like any other private payment. The shop never learns an address the customer uses again. One refund per return address.</p>
 <p><strong>Kept private:</strong> the receipt's contents from everyone but the recipient; the customer's long-term addresses from the shop.</p>
+<div class="banner" role="note"><div class="banner-body"><p><strong>Practical takeaway for exchanges &amp;amp; merchants:</strong> <code>xcrreceipt1_</code> lets you collect Travel Rule (IVMS101) and ISO 20022 invoice metadata directly from the customer's wallet—sealed end-to-end with X25519 + ML-KEM-768 and never posted on-chain—while enabling seamless one-time private refunds.</p></div></div>
 <hr>
 <h2 id="6-private-proof-of-reserves">6. Private proof of reserves <a class="heading-anchor" href="#6-private-proof-of-reserves" aria-label="Link to this section">#</a></h2>
 <p>A business holding customers' XCR can prove it holds at least what it owes them without showing what it owes or to whom (<code>xcr_sdk::reserves</code>).</p>
@@ -375,12 +406,10 @@ The proof is bound to the rest of the transaction, so it is also the spend autho
 <p><strong>Verification.</strong> A verifier checks the <code>PqSolvencyProof</code> in constant time (&lt; 1 ms, independent of customer count), verifies each hybrid ownership proof against the challenge, and reads each account's live balance from a node (it must still hold at least what was counted). Legacy curve-based V1/V2 reports are refused.</p>
 <p><strong>Customer inclusion check.</strong> Each customer receives an entry (<code>xcrreserve1_</code>, V2) carrying their <code>PqCustomerSumSibling</code> Merkle-sum path and verifies it against their own customer id and minimum expected balance (<code>check_entry</code>):</p>
 <ul>
-<li><p>The leaf's tag is recomputed from the id the customer supplies (not one written in the entry), and the Merkle-sum branch must open to <code>customer_tree_root</code> at the declared index and depth with at least the expected balance.</p></li>
-<li><p>An entry made for another customer, with a tampered sibling sum, or counting less is refused, preventing one leaf from being handed to multiple customers. The verifier also refuses any report with a duplicate customer tag or duplicate account.</p></li>
-<li><p><strong>Kept private:</strong> every customer's balance and identity, and the total owed (so also the surplus).</p></li>
-<li><p><strong>Shown:</strong> the accounts counted and their balances (public on chain anyway), and the number of leaves (padding can blur it).</p></li>
-<li><p><strong>Limits:</strong> a report is a snapshot. A verifier sees today's balances, so funds moved out afterwards are caught, but funds borrowed for the moment of the check are not. Customers who never check their entry give no assurance that their own balance was included. A business could omit liabilities it owes to people who don't check.</p></li>
+<li>The leaf's tag is recomputed from the id the customer supplies (not one written in the entry), and the Merkle-sum branch must open to <code>customer_tree_root</code> at the declared index and depth with at least the expected balance.</li>
+<li>An entry made for another customer, with a tampered sibling sum, or counting less is refused, preventing one leaf from being handed to multiple customers. The verifier also refuses any report with a duplicate customer tag or duplicate account.</li>
 </ul>
+<div class="banner" role="note"><div class="banner-body"><p><strong>Disclosure Scope &amp;amp; Snapshot Limits</strong> - <strong>Kept private:</strong> every customer's balance and identity, and the total owed (so also the surplus). - <strong>Shown:</strong> the accounts counted and their balances (public on chain anyway), and the number of leaves (padding can blur it). - <strong>Limits:</strong> a report is a snapshot. A verifier sees today's balances, so funds moved out afterwards are caught, but funds borrowed for the moment of the check are not. Customers who never check their entry give no assurance that their own balance was included. A business could omit liabilities it owes to people who don't check.</p></div></div>
 <p class="source-note">This page is generated from <a href="https://github.com/xcr-org/.github/blob/main/docs/ZK_COMPLIANCE.md"><code>docs/ZK_COMPLIANCE.md</code></a>, which is the source of truth.</p>
 </article>
 </div>

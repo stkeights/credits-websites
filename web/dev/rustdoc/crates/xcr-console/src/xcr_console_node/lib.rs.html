@@ -4,38 +4,44 @@
 <a href=#4 id=4 data-nosnippet>4</a>//!
 <a href=#5 id=5 data-nosnippet>5</a>//! 100% safe Rust (`#![forbid(unsafe_code)]`).
 <a href=#6 id=6 data-nosnippet>6</a>
-<a href=#7 id=7 data-nosnippet>7</a></span><span class="kw">pub mod </span>headless;
-<a href=#8 id=8 data-nosnippet>8</a><span class="kw">pub mod </span>layout;
-<a href=#9 id=9 data-nosnippet>9</a><span class="kw">pub mod </span>lifecycle;
-<a href=#10 id=10 data-nosnippet>10</a><span class="kw">pub mod </span>readiness;
-<a href=#11 id=11 data-nosnippet>11</a><span class="kw">pub mod </span>telemetry;
-<a href=#12 id=12 data-nosnippet>12</a><span class="kw">pub mod </span>wal;
-<a href=#13 id=13 data-nosnippet>13</a>
-<a href=#14 id=14 data-nosnippet>14</a><span class="kw">pub use </span>headless::{run_daemon_with_stop_flag, run_peer_with_stop_flag, try_dispatch};
-<a href=#15 id=15 data-nosnippet>15</a><span class="kw">pub use </span>layout::{
-<a href=#16 id=16 data-nosnippet>16</a>    Layout, NETWORK_MODE_AUTO, NETWORK_MODE_TESTNET_ONLY, NETWORK_MODE_TESTNET_PINNED, TempLayout,
-<a href=#17 id=17 data-nosnippet>17</a>    derive_mainnet_cutover_dir,
-<a href=#18 id=18 data-nosnippet>18</a>};
-<a href=#19 id=19 data-nosnippet>19</a><span class="kw">pub use </span>lifecycle::{
-<a href=#20 id=20 data-nosnippet>20</a>    CutoverDaemonInfo, GRACEFUL_SHUTDOWN_TIMEOUT, GRACEFUL_STOP_POLL_INTERVAL,
-<a href=#21 id=21 data-nosnippet>21</a>    MAINNET_STAGED_PAY_TO_DOMAIN_FILE, MAINNET_STAGED_PAY_TO_FILE,
-<a href=#22 id=22 data-nosnippet>22</a>    MAINNET_STAGED_PAY_TO_OWNER_FILE, MAINNET_STAGED_PAY_TO_POLICY_DOMAIN_FILE,
-<a href=#23 id=23 data-nosnippet>23</a>    MAINNET_STAGED_PAY_TO_POLICY_FILE, MAX_NODE_LOG_BYTES, MAX_ROTATED_LOG_FILES,
-<a href=#24 id=24 data-nosnippet>24</a>    NODE_IDENTITY_FILE, NODE_LOCK_FILE, NodeLockGuard, NodeStatus, PAY_TO_HANDLE_MIGRATE_FILE,
-<a href=#25 id=25 data-nosnippet>25</a>    PayToCutoverMigration, RotatingNodeLog, SEED_DNS_TIMEOUT, START_NODE, STOP_REQUEST_FILE,
-<a href=#26 id=26 data-nosnippet>26</a>    describe_reward_routing, detect_cutover_testnet_daemon, format_reward_chain_domain_tag,
-<a href=#27 id=27 data-nosnippet>27</a>    format_reward_chain_domain_tag_exact, is_node_lock_held, load_reward_policy_from_dir,
-<a href=#28 id=28 data-nosnippet>28</a>    local_rpc, migrate_pay_to_for_mainnet_cutover, read_pay_to_target,
-<a href=#29 id=29 data-nosnippet>29</a>    rotate_log_file_copy_truncate, run_at, run_at_with_stop_flag, run_blocking,
-<a href=#30 id=30 data-nosnippet>30</a>    save_reward_policy_to_dir, seed_peers, select_bind_addr, stage_mainnet_pay_to,
-<a href=#31 id=31 data-nosnippet>31</a>    stage_mainnet_reward_policy, start_detached, start_detached_at, status, status_at, stop,
-<a href=#32 id=32 data-nosnippet>32</a>    stop_at, try_acquire_node_lock, validate_node_log_file_path, verify_existing_node_identity,
-<a href=#33 id=33 data-nosnippet>33</a>    verify_reward_chain_domain_tag, verify_staged_mainnet_policy,
-<a href=#34 id=34 data-nosnippet>34</a>};
-<a href=#35 id=35 data-nosnippet>35</a><span class="kw">pub use </span>readiness::{ReadinessCheck, ReadinessReport, check_readiness};
-<a href=#36 id=36 data-nosnippet>36</a><span class="kw">pub use </span>telemetry::{
-<a href=#37 id=37 data-nosnippet>37</a>    Account, LiveData, LiveSnapshot, Net, TelemetryPeerPool, Via, bits_to_credits_f64,
-<a href=#38 id=38 data-nosnippet>38</a>    fetch_snapshot, format_bits_xcr, tail_log_lines,
-<a href=#39 id=39 data-nosnippet>39</a>};
-<a href=#40 id=40 data-nosnippet>40</a><span class="kw">pub use </span>xcr_consensus::{MAINNET_GENESIS_ISO8601, MAINNET_GENESIS_UNIX};
+<a href=#7 id=7 data-nosnippet>7</a></span><span class="attr">#![forbid(unsafe_code)]
+<a href=#8 id=8 data-nosnippet>8</a>
+<a href=#9 id=9 data-nosnippet>9</a></span><span class="kw">pub mod </span>headless;
+<a href=#10 id=10 data-nosnippet>10</a><span class="kw">pub mod </span>layout;
+<a href=#11 id=11 data-nosnippet>11</a><span class="kw">pub mod </span>lifecycle;
+<a href=#12 id=12 data-nosnippet>12</a><span class="kw">pub mod </span>readiness;
+<a href=#13 id=13 data-nosnippet>13</a><span class="kw">pub mod </span>telemetry;
+<a href=#14 id=14 data-nosnippet>14</a><span class="kw">pub mod </span>wal;
+<a href=#15 id=15 data-nosnippet>15</a>
+<a href=#16 id=16 data-nosnippet>16</a><span class="kw">pub use </span>headless::{
+<a href=#17 id=17 data-nosnippet>17</a>    LOG_FORMAT_ENV, LogFormat, format_headless_log_line, format_startup_banner,
+<a href=#18 id=18 data-nosnippet>18</a>    format_startup_banner_with_format, run_daemon_with_stop_flag, run_peer_with_stop_flag,
+<a href=#19 id=19 data-nosnippet>19</a>    try_dispatch,
+<a href=#20 id=20 data-nosnippet>20</a>};
+<a href=#21 id=21 data-nosnippet>21</a><span class="kw">pub use </span>layout::{
+<a href=#22 id=22 data-nosnippet>22</a>    Layout, NETWORK_MODE_AUTO, NETWORK_MODE_TESTNET_ONLY, NETWORK_MODE_TESTNET_PINNED, TempLayout,
+<a href=#23 id=23 data-nosnippet>23</a>    derive_mainnet_cutover_dir,
+<a href=#24 id=24 data-nosnippet>24</a>};
+<a href=#25 id=25 data-nosnippet>25</a><span class="kw">pub use </span>lifecycle::{
+<a href=#26 id=26 data-nosnippet>26</a>    CutoverDaemonInfo, GRACEFUL_SHUTDOWN_TIMEOUT, GRACEFUL_STOP_POLL_INTERVAL,
+<a href=#27 id=27 data-nosnippet>27</a>    MAINNET_STAGED_PAY_TO_DOMAIN_FILE, MAINNET_STAGED_PAY_TO_FILE,
+<a href=#28 id=28 data-nosnippet>28</a>    MAINNET_STAGED_PAY_TO_OWNER_FILE, MAINNET_STAGED_PAY_TO_POLICY_DOMAIN_FILE,
+<a href=#29 id=29 data-nosnippet>29</a>    MAINNET_STAGED_PAY_TO_POLICY_FILE, MAX_NODE_LOG_BYTES, MAX_ROTATED_LOG_FILES,
+<a href=#30 id=30 data-nosnippet>30</a>    NODE_IDENTITY_FILE, NODE_LOCK_FILE, NodeLockGuard, NodeStatus, PAY_TO_HANDLE_MIGRATE_FILE,
+<a href=#31 id=31 data-nosnippet>31</a>    PayToCutoverMigration, RotatingNodeLog, SEED_DNS_TIMEOUT, START_NODE, STOP_REQUEST_FILE,
+<a href=#32 id=32 data-nosnippet>32</a>    describe_reward_routing, detect_cutover_testnet_daemon, format_reward_chain_domain_tag,
+<a href=#33 id=33 data-nosnippet>33</a>    format_reward_chain_domain_tag_exact, is_node_lock_held, load_reward_policy_from_dir,
+<a href=#34 id=34 data-nosnippet>34</a>    local_rpc, migrate_pay_to_for_mainnet_cutover, read_pay_to_target,
+<a href=#35 id=35 data-nosnippet>35</a>    rotate_log_file_copy_truncate, run_at, run_at_with_stop_flag, run_blocking,
+<a href=#36 id=36 data-nosnippet>36</a>    save_reward_policy_to_dir, seed_peers, select_bind_addr, stage_mainnet_pay_to,
+<a href=#37 id=37 data-nosnippet>37</a>    stage_mainnet_reward_policy, start_detached, start_detached_at, status, status_at, stop,
+<a href=#38 id=38 data-nosnippet>38</a>    stop_at, try_acquire_node_lock, validate_node_log_file_path, verify_existing_node_identity,
+<a href=#39 id=39 data-nosnippet>39</a>    verify_reward_chain_domain_tag, verify_staged_mainnet_policy,
+<a href=#40 id=40 data-nosnippet>40</a>};
+<a href=#41 id=41 data-nosnippet>41</a><span class="kw">pub use </span>readiness::{ReadinessCheck, ReadinessReport, check_readiness};
+<a href=#42 id=42 data-nosnippet>42</a><span class="kw">pub use </span>telemetry::{
+<a href=#43 id=43 data-nosnippet>43</a>    Account, LiveData, LiveSnapshot, Net, TelemetryPeerPool, Via, bits_to_credits_f64,
+<a href=#44 id=44 data-nosnippet>44</a>    fetch_snapshot, format_bits_xcr, tail_log_lines,
+<a href=#45 id=45 data-nosnippet>45</a>};
+<a href=#46 id=46 data-nosnippet>46</a><span class="kw">pub use </span>xcr_consensus::{MAINNET_GENESIS_ISO8601, MAINNET_GENESIS_UNIX};
 </code></pre></div></section></main></body></html>

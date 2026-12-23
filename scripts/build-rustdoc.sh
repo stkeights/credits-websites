@@ -72,6 +72,9 @@ echo "Workspace root: $workspace_root"
 echo "Output root:    $crates_out_root"
 echo ""
 
+caller_rustdocflags="${RUSTDOCFLAGS:-}"
+caller_target_dir="${CARGO_TARGET_DIR:-}"
+
 for repo in "${repos[@]}"; do
   repo_dir="$workspace_root/$repo"
   if [ ! -f "$repo_dir/Cargo.toml" ]; then
@@ -80,17 +83,43 @@ for repo in "${repos[@]}"; do
   fi
 
   echo "=== Building $repo ==="
-  rm -rf "$repo_dir/target/doc"
+  if [ -n "$caller_target_dir" ]; then
+    effective_target_dir="$caller_target_dir/$repo"
+  else
+    effective_target_dir="$repo_dir/target"
+  fi
+  rm -rf "$effective_target_dir/doc"
+
+  repo_rustdocflags="$caller_rustdocflags"
+  case " $repo_rustdocflags " in
+    *" -D warnings "*|*" -Dwarnings "*) ;;
+    *) repo_rustdocflags="${repo_rustdocflags:+$repo_rustdocflags }-D warnings" ;;
+  esac
+  if [ -n "${HOME:-}" ] && [ "${HOME#* }" = "$HOME" ]; then
+    repo_rustdocflags="$repo_rustdocflags --remap-path-prefix=${HOME%/}=/user"
+  fi
+  if [ -n "${CARGO_HOME:-}" ] && [ "${CARGO_HOME#* }" = "$CARGO_HOME" ]; then
+    repo_rustdocflags="$repo_rustdocflags --remap-path-prefix=${CARGO_HOME%/}=/cargo"
+  fi
+  if [ "${workspace_root#* }" = "$workspace_root" ]; then
+    repo_rustdocflags="$repo_rustdocflags --remap-path-prefix=${workspace_root%/}=/xcr"
+  fi
+  if [ "${repo_dir#* }" = "$repo_dir" ]; then
+    repo_rustdocflags="$repo_rustdocflags --remap-path-prefix=${repo_dir%/}=/$repo"
+  fi
+  if [ "${effective_target_dir#* }" = "$effective_target_dir" ]; then
+    repo_rustdocflags="$repo_rustdocflags --remap-path-prefix=${effective_target_dir%/}=/$repo/target"
+  fi
 
   doc_flags=(--no-deps --workspace)
   if [ "$repo" = "xcr-protocol" ]; then
     doc_flags+=(--all-features)
   fi
 
-  if ! (cd "$repo_dir" && cargo doc "${doc_flags[@]}" --offline); then
+  if ! (cd "$repo_dir" && CARGO_TARGET_DIR="$effective_target_dir" RUSTDOCFLAGS="$repo_rustdocflags" cargo doc "${doc_flags[@]}" --offline); then
     if [ "${XCR_ONLINE_FALLBACK:-0}" = "1" ]; then
       echo "build-rustdoc: $repo offline build failed; retrying with CARGO_NET_GIT_FETCH_WITH_CLI=true" >&2
-      (cd "$repo_dir" && CARGO_NET_GIT_FETCH_WITH_CLI=true cargo doc "${doc_flags[@]}")
+      (cd "$repo_dir" && CARGO_TARGET_DIR="$effective_target_dir" RUSTDOCFLAGS="$repo_rustdocflags" CARGO_NET_GIT_FETCH_WITH_CLI=true cargo doc "${doc_flags[@]}")
     else
       echo "build-rustdoc: cargo doc --offline failed for $repo (set XCR_ONLINE_FALLBACK=1 to allow git fetch)" >&2
       exit 1
@@ -100,7 +129,7 @@ for repo in "${repos[@]}"; do
   dst_repo="$crates_out_root/$repo"
   rm -rf "$dst_repo"
   mkdir -p "$dst_repo"
-  cp -R "$repo_dir/target/doc/." "$dst_repo/"
+  cp -R "$effective_target_dir/doc/." "$dst_repo/"
   rm -f "$dst_repo/.lock"
 done
 
@@ -213,7 +242,7 @@ for repo in repos:
         "<head>\n"
         '<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; img-src \'self\'; script-src \'self\'; style-src \'self\'; font-src \'self\'; connect-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">\n'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; img-src \'self\'; script-src \'self\'; style-src \'self\'; font-src \'self\'; connect-src \'self\'; object-src \'none\'; frame-src \'none\'; base-uri \'none\'; form-action \'none\'">\n'
         '<meta name="referrer" content="no-referrer">\n'
         '<meta name="color-scheme" content="light dark">\n'
         f"<title>{repo_esc} · Rust API docs · Credits for developers</title>\n"

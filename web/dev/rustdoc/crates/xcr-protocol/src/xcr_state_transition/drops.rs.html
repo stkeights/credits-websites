@@ -80,332 +80,344 @@
 <a href=#80 id=80 data-nosnippet>80</a>        signature_bytes,
 <a href=#81 id=81 data-nosnippet>81</a>    } = req
 <a href=#82 id=82 data-nosnippet>82</a>    <span class="kw">else </span>{
-<a href=#83 id=83 data-nosnippet>83</a>        <span class="macro">unreachable!</span>(<span class="string">"dispatched by request type"</span>)
-<a href=#84 id=84 data-nosnippet>84</a>    };
-<a href=#85 id=85 data-nosnippet>85</a>    {
-<a href=#86 id=86 data-nosnippet>86</a>        <span class="kw">if </span>state.spent_nullifiers.contains(drop_id) {
-<a href=#87 id=87 data-nosnippet>87</a>            <span class="kw">return </span>unchanged(state, <span class="kw-2">*</span>drop_id, <span class="kw-2">*</span>each_amount, <span class="string">"drop recorded"</span>);
-<a href=#88 id=88 data-nosnippet>88</a>        }
-<a href=#89 id=89 data-nosnippet>89</a>        <span class="kw">let </span>expected = drop_create_digest(
-<a href=#90 id=90 data-nosnippet>90</a>            chain,
-<a href=#91 id=91 data-nosnippet>91</a>            creator,
-<a href=#92 id=92 data-nosnippet>92</a>            <span class="kw-2">*</span>each_amount,
-<a href=#93 id=93 data-nosnippet>93</a>            <span class="kw-2">*</span>max_claims,
-<a href=#94 id=94 data-nosnippet>94</a>            claim_key_root,
-<a href=#95 id=95 data-nosnippet>95</a>            <span class="kw-2">*</span>expiry_unix,
-<a href=#96 id=96 data-nosnippet>96</a>            <span class="kw-2">*</span>fee,
-<a href=#97 id=97 data-nosnippet>97</a>        );
-<a href=#98 id=98 data-nosnippet>98</a>        <span class="kw">if </span>expected != <span class="kw-2">*</span>drop_id
-<a href=#99 id=99 data-nosnippet>99</a>            || each_amount.is_zero()
-<a href=#100 id=100 data-nosnippet>100</a>            || <span class="kw-2">*</span>each_amount &lt; min_fee
-<a href=#101 id=101 data-nosnippet>101</a>            || !(<span class="number">1</span>..=<span class="number">100</span>).contains(max_claims)
-<a href=#102 id=102 data-nosnippet>102</a>            || require_weight_fee(req, <span class="kw-2">*</span>fee, ctx).is_err()
-<a href=#103 id=103 data-nosnippet>103</a>            || !verify_gift_or_burn_sig_in(state, creator_pubkey, creator, drop_id, signature_bytes)
-<a href=#104 id=104 data-nosnippet>104</a>        {
-<a href=#105 id=105 data-nosnippet>105</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"invalid CreateDrop"</span>);
-<a href=#106 id=106 data-nosnippet>106</a>        }
-<a href=#107 id=107 data-nosnippet>107</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = check_expiry_bounds(<span class="kw-2">*</span>expiry_unix, ctx.now_unix) {
-<a href=#108 id=108 data-nosnippet>108</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
-<a href=#109 id=109 data-nosnippet>109</a>        }
-<a href=#110 id=110 data-nosnippet>110</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(total_pool_bits) = each_amount.bits().checked_mul(u128::from(<span class="kw-2">*</span>max_claims)) <span class="kw">else </span>{
-<a href=#111 id=111 data-nosnippet>111</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop amount overflow"</span>);
-<a href=#112 id=112 data-nosnippet>112</a>        };
-<a href=#113 id=113 data-nosnippet>113</a>        <span class="kw">let </span>pool_amt = Amount::from_bits(total_pool_bits);
-<a href=#114 id=114 data-nosnippet>114</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(tot) = pool_amt.checked_add(<span class="kw-2">*</span>fee) <span class="kw">else </span>{
-<a href=#115 id=115 data-nosnippet>115</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"overflow"</span>);
+<a href=#83 id=83 data-nosnippet>83</a>        <span class="kw">return </span><span class="kw">crate</span>::reject(
+<a href=#84 id=84 data-nosnippet>84</a>            state,
+<a href=#85 id=85 data-nosnippet>85</a>            xcr_primitives::Hash32::ZERO,
+<a href=#86 id=86 data-nosnippet>86</a>            <span class="string">"unexpected request variant"</span>,
+<a href=#87 id=87 data-nosnippet>87</a>        );
+<a href=#88 id=88 data-nosnippet>88</a>    };
+<a href=#89 id=89 data-nosnippet>89</a>    {
+<a href=#90 id=90 data-nosnippet>90</a>        <span class="kw">if </span>state.spent_nullifiers.contains(drop_id) {
+<a href=#91 id=91 data-nosnippet>91</a>            <span class="kw">return </span>unchanged(state, <span class="kw-2">*</span>drop_id, <span class="kw-2">*</span>each_amount, <span class="string">"drop recorded"</span>);
+<a href=#92 id=92 data-nosnippet>92</a>        }
+<a href=#93 id=93 data-nosnippet>93</a>        <span class="kw">let </span>expected = drop_create_digest(
+<a href=#94 id=94 data-nosnippet>94</a>            chain,
+<a href=#95 id=95 data-nosnippet>95</a>            creator,
+<a href=#96 id=96 data-nosnippet>96</a>            <span class="kw-2">*</span>each_amount,
+<a href=#97 id=97 data-nosnippet>97</a>            <span class="kw-2">*</span>max_claims,
+<a href=#98 id=98 data-nosnippet>98</a>            claim_key_root,
+<a href=#99 id=99 data-nosnippet>99</a>            <span class="kw-2">*</span>expiry_unix,
+<a href=#100 id=100 data-nosnippet>100</a>            <span class="kw-2">*</span>fee,
+<a href=#101 id=101 data-nosnippet>101</a>        );
+<a href=#102 id=102 data-nosnippet>102</a>        <span class="kw">if </span>expected != <span class="kw-2">*</span>drop_id
+<a href=#103 id=103 data-nosnippet>103</a>            || each_amount.is_zero()
+<a href=#104 id=104 data-nosnippet>104</a>            || <span class="kw-2">*</span>each_amount &lt; min_fee
+<a href=#105 id=105 data-nosnippet>105</a>            || !(<span class="number">1</span>..=<span class="number">100</span>).contains(max_claims)
+<a href=#106 id=106 data-nosnippet>106</a>            || require_weight_fee(req, <span class="kw-2">*</span>fee, ctx).is_err()
+<a href=#107 id=107 data-nosnippet>107</a>            || !verify_gift_or_burn_sig_in(state, creator_pubkey, creator, drop_id, signature_bytes)
+<a href=#108 id=108 data-nosnippet>108</a>        {
+<a href=#109 id=109 data-nosnippet>109</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"invalid CreateDrop"</span>);
+<a href=#110 id=110 data-nosnippet>110</a>        }
+<a href=#111 id=111 data-nosnippet>111</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = check_expiry_bounds(<span class="kw-2">*</span>expiry_unix, ctx.now_unix) {
+<a href=#112 id=112 data-nosnippet>112</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
+<a href=#113 id=113 data-nosnippet>113</a>        }
+<a href=#114 id=114 data-nosnippet>114</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(total_pool_bits) = each_amount.bits().checked_mul(u128::from(<span class="kw-2">*</span>max_claims)) <span class="kw">else </span>{
+<a href=#115 id=115 data-nosnippet>115</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop amount overflow"</span>);
 <a href=#116 id=116 data-nosnippet>116</a>        };
-<a href=#117 id=117 data-nosnippet>117</a>        <span class="kw">let </span>c_new = <span class="kw">match </span>debit_balance_checked(state, creator, tot) {
-<a href=#118 id=118 data-nosnippet>118</a>            <span class="prelude-val">Ok</span>(b) =&gt; b,
-<a href=#119 id=119 data-nosnippet>119</a>            <span class="prelude-val">Err</span>(err) =&gt; <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err),
+<a href=#117 id=117 data-nosnippet>117</a>        <span class="kw">let </span>pool_amt = Amount::from_bits(total_pool_bits);
+<a href=#118 id=118 data-nosnippet>118</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(tot) = pool_amt.checked_add(<span class="kw-2">*</span>fee) <span class="kw">else </span>{
+<a href=#119 id=119 data-nosnippet>119</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"overflow"</span>);
 <a href=#120 id=120 data-nosnippet>120</a>        };
-<a href=#121 id=121 data-nosnippet>121</a>        <span class="kw">let </span>fs = charge_split(ctx.legacy_supply_floor_bps, <span class="kw-2">*</span>fee);
-<a href=#122 id=122 data-nosnippet>122</a>        records.push(WalRecord::UpsertHeldFundsOrBurn {
-<a href=#123 id=123 data-nosnippet>123</a>            tx_id: <span class="kw-2">*</span>drop_id,
-<a href=#124 id=124 data-nosnippet>124</a>            held_payment: <span class="prelude-val">None</span>,
-<a href=#125 id=125 data-nosnippet>125</a>            drop_entry: <span class="prelude-val">Some</span>(StoredDrop {
-<a href=#126 id=126 data-nosnippet>126</a>                drop_id: <span class="kw-2">*</span>drop_id,
-<a href=#127 id=127 data-nosnippet>127</a>                creator: <span class="kw-2">*</span>creator,
-<a href=#128 id=128 data-nosnippet>128</a>                each_amount: <span class="kw-2">*</span>each_amount,
-<a href=#129 id=129 data-nosnippet>129</a>                remaining_claims: <span class="kw-2">*</span>max_claims,
-<a href=#130 id=130 data-nosnippet>130</a>                claim_key_root: <span class="kw-2">*</span>claim_key_root,
-<a href=#131 id=131 data-nosnippet>131</a>                expiry_unix: <span class="kw-2">*</span>expiry_unix,
-<a href=#132 id=132 data-nosnippet>132</a>                claimants: Vec::new(),
-<a href=#133 id=133 data-nosnippet>133</a>            }),
-<a href=#134 id=134 data-nosnippet>134</a>            auto_onboard_account: <span class="prelude-val">None</span>,
-<a href=#135 id=135 data-nosnippet>135</a>            asset_supply_update: <span class="prelude-val">None</span>,
-<a href=#136 id=136 data-nosnippet>136</a>            asset_updates: Vec::new(),
-<a href=#137 id=137 data-nosnippet>137</a>            account_updates: <span class="macro">vec!</span>[(<span class="kw-2">*</span>creator, c_new)],
-<a href=#138 id=138 data-nosnippet>138</a>            total_burned_delta: fs.burned,
-<a href=#139 id=139 data-nosnippet>139</a>        });
-<a href=#140 id=140 data-nosnippet>140</a>        Change::receipt(
-<a href=#141 id=141 data-nosnippet>141</a>            records,
-<a href=#142 id=142 data-nosnippet>142</a>            <span class="prelude-val">Some</span>(fs),
-<a href=#143 id=143 data-nosnippet>143</a>            <span class="kw-2">*</span>drop_id,
-<a href=#144 id=144 data-nosnippet>144</a>            pool_amt,
-<a href=#145 id=145 data-nosnippet>145</a>            <span class="macro">format!</span>(
-<a href=#146 id=146 data-nosnippet>146</a>                <span class="string">"funded drop ({max_claims} claims x {} = {})"</span>,
-<a href=#147 id=147 data-nosnippet>147</a>                each_amount.format_symbolic(),
-<a href=#148 id=148 data-nosnippet>148</a>                pool_amt.format_symbolic()
-<a href=#149 id=149 data-nosnippet>149</a>            ),
-<a href=#150 id=150 data-nosnippet>150</a>        )
-<a href=#151 id=151 data-nosnippet>151</a>    }
-<a href=#152 id=152 data-nosnippet>152</a>}
-<a href=#153 id=153 data-nosnippet>153</a>
-<a href=#154 id=154 data-nosnippet>154</a><span class="doccomment">/// Runs a [`NodeRpcRequest::ClaimDrop`] at the seal's time.
-<a href=#155 id=155 data-nosnippet>155</a></span><span class="kw">pub fn </span>claim(chain: <span class="kw-2">&amp;</span>ChainDomain, req: <span class="kw-2">&amp;</span>NodeRpcRequest, state: <span class="kw-2">&amp;</span>LedgerState, ctx: <span class="kw-2">&amp;</span>Ctx) -&gt; Outcome {
-<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">let </span>now_unix = ctx.now_unix;
-<a href=#157 id=157 data-nosnippet>157</a>    <span class="kw">let </span>NodeRpcRequest::ClaimDrop {
-<a href=#158 id=158 data-nosnippet>158</a>        drop_id,
-<a href=#159 id=159 data-nosnippet>159</a>        claimant,
-<a href=#160 id=160 data-nosnippet>160</a>        claimant_pubkey,
-<a href=#161 id=161 data-nosnippet>161</a>        claimant_sig,
-<a href=#162 id=162 data-nosnippet>162</a>        claim_pubkey,
-<a href=#163 id=163 data-nosnippet>163</a>        claim_sig,
-<a href=#164 id=164 data-nosnippet>164</a>    } = req
-<a href=#165 id=165 data-nosnippet>165</a>    <span class="kw">else </span>{
-<a href=#166 id=166 data-nosnippet>166</a>        <span class="macro">unreachable!</span>(<span class="string">"dispatched by request type"</span>)
-<a href=#167 id=167 data-nosnippet>167</a>    };
-<a href=#168 id=168 data-nosnippet>168</a>    <span class="kw">let </span>claim_tx = drop_claim_tx_id(drop_id, claimant);
-<a href=#169 id=169 data-nosnippet>169</a>    <span class="kw">if </span>state.spent_nullifiers.contains(<span class="kw-2">&amp;</span>claim_tx) {
-<a href=#170 id=170 data-nosnippet>170</a>        <span class="kw">return </span>unchanged(state, claim_tx, Amount::ZERO, <span class="string">"drop claimed"</span>);
-<a href=#171 id=171 data-nosnippet>171</a>    }
-<a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">if </span>ctx.hybrid_accounts_only &amp;&amp; !claimant_pubkey.scheme.is_quantum_safe_account() {
-<a href=#173 id=173 data-nosnippet>173</a>        <span class="kw">return </span>reject(
-<a href=#174 id=174 data-nosnippet>174</a>            state,
-<a href=#175 id=175 data-nosnippet>175</a>            claim_tx,
-<a href=#176 id=176 data-nosnippet>176</a>            <span class="string">"hybrid post-quantum account key required on this network"</span>,
-<a href=#177 id=177 data-nosnippet>177</a>        );
-<a href=#178 id=178 data-nosnippet>178</a>    }
-<a href=#179 id=179 data-nosnippet>179</a>    <span class="kw">if </span>!may_act(state, claimant, claimant_pubkey) {
-<a href=#180 id=180 data-nosnippet>180</a>        <span class="kw">return </span>reject(state, claim_tx, <span class="string">"claimant pubkey mismatch"</span>);
-<a href=#181 id=181 data-nosnippet>181</a>    }
-<a href=#182 id=182 data-nosnippet>182</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="kw-2">mut </span>rp) = state.drops.get(drop_id).cloned() <span class="kw">else </span>{
-<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop not found or empty"</span>);
-<a href=#184 id=184 data-nosnippet>184</a>    };
-<a href=#185 id=185 data-nosnippet>185</a>    <span class="kw">if </span>rp.remaining_claims == <span class="number">0 </span>{
-<a href=#186 id=186 data-nosnippet>186</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop fully claimed"</span>);
-<a href=#187 id=187 data-nosnippet>187</a>    }
-<a href=#188 id=188 data-nosnippet>188</a>    <span class="kw">if </span>now_unix &gt;= rp.expiry_unix {
-<a href=#189 id=189 data-nosnippet>189</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop expired"</span>);
-<a href=#190 id=190 data-nosnippet>190</a>    }
-<a href=#191 id=191 data-nosnippet>191</a>    <span class="kw">if </span>!verify_drop_claim_in(
-<a href=#192 id=192 data-nosnippet>192</a>        state,
-<a href=#193 id=193 data-nosnippet>193</a>        chain,
-<a href=#194 id=194 data-nosnippet>194</a>        <span class="kw-2">&amp;</span>rp.claim_key_root,
-<a href=#195 id=195 data-nosnippet>195</a>        drop_id,
-<a href=#196 id=196 data-nosnippet>196</a>        claimant,
-<a href=#197 id=197 data-nosnippet>197</a>        claimant_pubkey,
-<a href=#198 id=198 data-nosnippet>198</a>        claimant_sig,
-<a href=#199 id=199 data-nosnippet>199</a>        claim_pubkey,
-<a href=#200 id=200 data-nosnippet>200</a>        claim_sig,
-<a href=#201 id=201 data-nosnippet>201</a>    ) {
-<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"invalid drop claim signature"</span>);
-<a href=#203 id=203 data-nosnippet>203</a>    }
-<a href=#204 id=204 data-nosnippet>204</a>    <span class="kw">if </span>rp.claimants.contains(claimant) {
-<a href=#205 id=205 data-nosnippet>205</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"Pocket already claimed this drop"</span>);
-<a href=#206 id=206 data-nosnippet>206</a>    }
-<a href=#207 id=207 data-nosnippet>207</a>    <span class="kw">let </span>each = rp.each_amount;
-<a href=#208 id=208 data-nosnippet>208</a>    rp.remaining_claims -= <span class="number">1</span>;
-<a href=#209 id=209 data-nosnippet>209</a>    rp.claimants.push(<span class="kw-2">*</span>claimant);
-<a href=#210 id=210 data-nosnippet>210</a>    <span class="kw">let </span>rem = rp.remaining_claims;
-<a href=#211 id=211 data-nosnippet>211</a>    <span class="kw">let </span><span class="kw-2">mut </span>extra_records = Vec::new();
-<a href=#212 id=212 data-nosnippet>212</a>    <span class="kw">let </span><span class="kw-2">mut </span>accounts: BTreeMap&lt;Address, Amount&gt; = BTreeMap::new();
-<a href=#213 id=213 data-nosnippet>213</a>    <span class="kw">let </span><span class="kw-2">mut </span>stubs: BTreeMap&lt;Address, ArchivedAccountStub&gt; = BTreeMap::new();
-<a href=#214 id=214 data-nosnippet>214</a>    <span class="kw">let </span>(<span class="kw-2">mut </span>onboard, msg) = <span class="kw">if </span>state.accounts.contains_key(claimant) {
-<a href=#215 id=215 data-nosnippet>215</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(err) =
-<a href=#216 id=216 data-nosnippet>216</a>            credit_account_or_archived(state, <span class="kw-2">&amp;mut </span>accounts, <span class="kw-2">&amp;mut </span>stubs, claimant, each)
-<a href=#217 id=217 data-nosnippet>217</a>        {
-<a href=#218 id=218 data-nosnippet>218</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
-<a href=#219 id=219 data-nosnippet>219</a>        }
-<a href=#220 id=220 data-nosnippet>220</a>        (
-<a href=#221 id=221 data-nosnippet>221</a>            <span class="prelude-val">None</span>,
-<a href=#222 id=222 data-nosnippet>222</a>            <span class="macro">format!</span>(
-<a href=#223 id=223 data-nosnippet>223</a>                <span class="string">"claimed {} from drop ({rem} claims remaining)"</span>,
-<a href=#224 id=224 data-nosnippet>224</a>                each.format_symbolic()
-<a href=#225 id=225 data-nosnippet>225</a>            ),
-<a href=#226 id=226 data-nosnippet>226</a>        )
-<a href=#227 id=227 data-nosnippet>227</a>    } <span class="kw">else if </span>state.is_archived(claimant) {
-<a href=#228 id=228 data-nosnippet>228</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(err) =
-<a href=#229 id=229 data-nosnippet>229</a>            credit_account_or_archived(state, <span class="kw-2">&amp;mut </span>accounts, <span class="kw-2">&amp;mut </span>stubs, claimant, each)
-<a href=#230 id=230 data-nosnippet>230</a>        {
-<a href=#231 id=231 data-nosnippet>231</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
-<a href=#232 id=232 data-nosnippet>232</a>        }
-<a href=#233 id=233 data-nosnippet>233</a>        (
-<a href=#234 id=234 data-nosnippet>234</a>            <span class="prelude-val">None</span>,
-<a href=#235 id=235 data-nosnippet>235</a>            <span class="macro">format!</span>(
-<a href=#236 id=236 data-nosnippet>236</a>                <span class="string">"claimed {} from drop into archived stub ({rem} claims remaining)"</span>,
-<a href=#237 id=237 data-nosnippet>237</a>                each.format_symbolic()
-<a href=#238 id=238 data-nosnippet>238</a>            ),
-<a href=#239 id=239 data-nosnippet>239</a>        )
-<a href=#240 id=240 data-nosnippet>240</a>    } <span class="kw">else </span>{
-<a href=#241 id=241 data-nosnippet>241</a>        <span class="kw">let </span>(<span class="kw-2">mut </span>st, clear_rec) = <span class="kw">match </span>auto_onboard_account(
-<a href=#242 id=242 data-nosnippet>242</a>            state,
-<a href=#243 id=243 data-nosnippet>243</a>            claimant,
-<a href=#244 id=244 data-nosnippet>244</a>            each,
-<a href=#245 id=245 data-nosnippet>245</a>            xcr_primitives::DEFAULT_ACCOUNT_DAILY_LIMIT,
-<a href=#246 id=246 data-nosnippet>246</a>        ) {
-<a href=#247 id=247 data-nosnippet>247</a>            <span class="prelude-val">Ok</span>(v) =&gt; v,
-<a href=#248 id=248 data-nosnippet>248</a>            <span class="prelude-val">Err</span>(err) =&gt; <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err),
-<a href=#249 id=249 data-nosnippet>249</a>        };
-<a href=#250 id=250 data-nosnippet>250</a>        st.current_day = ctx.now_unix / <span class="number">86_400</span>;
-<a href=#251 id=251 data-nosnippet>251</a>        extra_records.extend(clear_rec);
-<a href=#252 id=252 data-nosnippet>252</a>        (
-<a href=#253 id=253 data-nosnippet>253</a>            <span class="prelude-val">Some</span>((<span class="kw-2">*</span>claimant, <span class="kw-2">*</span>claimant_pubkey, st)),
-<a href=#254 id=254 data-nosnippet>254</a>            <span class="macro">format!</span>(
-<a href=#255 id=255 data-nosnippet>255</a>                <span class="string">"auto-onboarded Pocket &amp; claimed {} ({rem} claims remaining)"</span>,
-<a href=#256 id=256 data-nosnippet>256</a>                each.format_symbolic()
-<a href=#257 id=257 data-nosnippet>257</a>            ),
-<a href=#258 id=258 data-nosnippet>258</a>        )
-<a href=#259 id=259 data-nosnippet>259</a>    };
-<a href=#260 id=260 data-nosnippet>260</a>    <span class="comment">// `DA-P4-HIGH-02`: Refund any locked state-rent bond when the final claim closes the drop.
-<a href=#261 id=261 data-nosnippet>261</a>    </span><span class="kw">if </span>rem == <span class="number">0
-<a href=#262 id=262 data-nosnippet>262</a>        </span>&amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>((bond_owner, bond_bits)) = state.locked_state_bond_with_owner(drop_id)
-<a href=#263 id=263 data-nosnippet>263</a>    {
-<a href=#264 id=264 data-nosnippet>264</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>((addr, <span class="kw">_</span>, <span class="kw-2">ref mut </span>st)) = onboard
-<a href=#265 id=265 data-nosnippet>265</a>            &amp;&amp; addr == bond_owner
-<a href=#266 id=266 data-nosnippet>266</a>        {
-<a href=#267 id=267 data-nosnippet>267</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(next_bal) = st.balance.checked_add(Amount::from_bits(bond_bits)) <span class="kw">else </span>{
-<a href=#268 id=268 data-nosnippet>268</a>                <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"overflow on state bond refund"</span>);
-<a href=#269 id=269 data-nosnippet>269</a>            };
-<a href=#270 id=270 data-nosnippet>270</a>            st.balance = next_bal;
-<a href=#271 id=271 data-nosnippet>271</a>        } <span class="kw">else if let </span><span class="prelude-val">Err</span>(err) = credit_account_or_archived(
-<a href=#272 id=272 data-nosnippet>272</a>            state,
-<a href=#273 id=273 data-nosnippet>273</a>            <span class="kw-2">&amp;mut </span>accounts,
-<a href=#274 id=274 data-nosnippet>274</a>            <span class="kw-2">&amp;mut </span>stubs,
-<a href=#275 id=275 data-nosnippet>275</a>            <span class="kw-2">&amp;</span>bond_owner,
-<a href=#276 id=276 data-nosnippet>276</a>            Amount::from_bits(bond_bits),
-<a href=#277 id=277 data-nosnippet>277</a>        ) {
-<a href=#278 id=278 data-nosnippet>278</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
-<a href=#279 id=279 data-nosnippet>279</a>        }
-<a href=#280 id=280 data-nosnippet>280</a>        extra_records.push(WalRecord::SetStateBondLockWithOwner {
-<a href=#281 id=281 data-nosnippet>281</a>            object_id: <span class="kw-2">*</span>drop_id,
-<a href=#282 id=282 data-nosnippet>282</a>            owner: bond_owner,
-<a href=#283 id=283 data-nosnippet>283</a>            locked_bond_bits: <span class="number">0</span>,
-<a href=#284 id=284 data-nosnippet>284</a>        });
-<a href=#285 id=285 data-nosnippet>285</a>    }
-<a href=#286 id=286 data-nosnippet>286</a>    extra_records.extend(archive_stub_record(stubs));
-<a href=#287 id=287 data-nosnippet>287</a>    write_drop_record(
-<a href=#288 id=288 data-nosnippet>288</a>        claim_tx,
-<a href=#289 id=289 data-nosnippet>289</a>        rp,
-<a href=#290 id=290 data-nosnippet>290</a>        onboard,
-<a href=#291 id=291 data-nosnippet>291</a>        accounts.into_iter().collect(),
-<a href=#292 id=292 data-nosnippet>292</a>        extra_records,
-<a href=#293 id=293 data-nosnippet>293</a>        each,
-<a href=#294 id=294 data-nosnippet>294</a>        msg,
-<a href=#295 id=295 data-nosnippet>295</a>    )
-<a href=#296 id=296 data-nosnippet>296</a>}
-<a href=#297 id=297 data-nosnippet>297</a>
-<a href=#298 id=298 data-nosnippet>298</a><span class="doccomment">/// Runs a [`NodeRpcRequest::ReclaimDrop`] at the seal's time.
-<a href=#299 id=299 data-nosnippet>299</a></span><span class="kw">pub fn </span>reclaim(
-<a href=#300 id=300 data-nosnippet>300</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#301 id=301 data-nosnippet>301</a>    req: <span class="kw-2">&amp;</span>NodeRpcRequest,
-<a href=#302 id=302 data-nosnippet>302</a>    state: <span class="kw-2">&amp;</span>LedgerState,
-<a href=#303 id=303 data-nosnippet>303</a>    ctx: <span class="kw-2">&amp;</span>Ctx,
-<a href=#304 id=304 data-nosnippet>304</a>) -&gt; Outcome {
-<a href=#305 id=305 data-nosnippet>305</a>    <span class="kw">let </span>now_unix = ctx.now_unix;
-<a href=#306 id=306 data-nosnippet>306</a>    <span class="kw">let </span>NodeRpcRequest::ReclaimDrop {
-<a href=#307 id=307 data-nosnippet>307</a>        drop_id,
-<a href=#308 id=308 data-nosnippet>308</a>        creator,
-<a href=#309 id=309 data-nosnippet>309</a>        creator_pubkey,
-<a href=#310 id=310 data-nosnippet>310</a>        signature_bytes,
-<a href=#311 id=311 data-nosnippet>311</a>    } = req
-<a href=#312 id=312 data-nosnippet>312</a>    <span class="kw">else </span>{
-<a href=#313 id=313 data-nosnippet>313</a>        <span class="macro">unreachable!</span>(<span class="string">"dispatched by request type"</span>)
-<a href=#314 id=314 data-nosnippet>314</a>    };
-<a href=#315 id=315 data-nosnippet>315</a>    <span class="kw">let </span>reclaim_tx = drop_reclaim_tx_id(drop_id, creator);
-<a href=#316 id=316 data-nosnippet>316</a>    <span class="kw">if </span>state.spent_nullifiers.contains(<span class="kw-2">&amp;</span>reclaim_tx) {
-<a href=#317 id=317 data-nosnippet>317</a>        <span class="kw">return </span>unchanged(state, reclaim_tx, Amount::ZERO, <span class="string">"drop reclaimed"</span>);
-<a href=#318 id=318 data-nosnippet>318</a>    }
-<a href=#319 id=319 data-nosnippet>319</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="kw-2">mut </span>rp) = state.drops.get(drop_id).cloned() <span class="kw">else </span>{
-<a href=#320 id=320 data-nosnippet>320</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop not found or empty"</span>);
-<a href=#321 id=321 data-nosnippet>321</a>    };
-<a href=#322 id=322 data-nosnippet>322</a>    <span class="kw">if </span><span class="kw-2">*</span>creator != rp.creator
-<a href=#323 id=323 data-nosnippet>323</a>        || !verify_gift_or_burn_sig_in(
-<a href=#324 id=324 data-nosnippet>324</a>            state,
-<a href=#325 id=325 data-nosnippet>325</a>            creator_pubkey,
-<a href=#326 id=326 data-nosnippet>326</a>            creator,
-<a href=#327 id=327 data-nosnippet>327</a>            <span class="kw-2">&amp;</span>drop_reclaim_digest(chain, drop_id, creator),
-<a href=#328 id=328 data-nosnippet>328</a>            signature_bytes,
-<a href=#329 id=329 data-nosnippet>329</a>        )
-<a href=#330 id=330 data-nosnippet>330</a>    {
-<a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"only the drop's creator can reclaim it"</span>);
-<a href=#332 id=332 data-nosnippet>332</a>    }
-<a href=#333 id=333 data-nosnippet>333</a>    <span class="kw">if </span>now_unix &lt; rp.expiry_unix {
-<a href=#334 id=334 data-nosnippet>334</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop has not expired yet"</span>);
-<a href=#335 id=335 data-nosnippet>335</a>    }
-<a href=#336 id=336 data-nosnippet>336</a>    <span class="kw">if </span>rp.remaining_claims == <span class="number">0 </span>{
-<a href=#337 id=337 data-nosnippet>337</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop fully claimed"</span>);
-<a href=#338 id=338 data-nosnippet>338</a>    }
-<a href=#339 id=339 data-nosnippet>339</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(refund_bits) = rp
-<a href=#340 id=340 data-nosnippet>340</a>        .each_amount
-<a href=#341 id=341 data-nosnippet>341</a>        .bits()
-<a href=#342 id=342 data-nosnippet>342</a>        .checked_mul(u128::from(rp.remaining_claims))
-<a href=#343 id=343 data-nosnippet>343</a>    <span class="kw">else </span>{
-<a href=#344 id=344 data-nosnippet>344</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"overflow"</span>);
-<a href=#345 id=345 data-nosnippet>345</a>    };
-<a href=#346 id=346 data-nosnippet>346</a>    <span class="kw">let </span>refund = Amount::from_bits(refund_bits);
-<a href=#347 id=347 data-nosnippet>347</a>    <span class="kw">let </span><span class="kw-2">mut </span>accounts: BTreeMap&lt;Address, Amount&gt; = BTreeMap::new();
-<a href=#348 id=348 data-nosnippet>348</a>    <span class="kw">let </span><span class="kw-2">mut </span>stubs: BTreeMap&lt;Address, ArchivedAccountStub&gt; = BTreeMap::new();
-<a href=#349 id=349 data-nosnippet>349</a>    <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = credit_account_or_archived(state, <span class="kw-2">&amp;mut </span>accounts, <span class="kw-2">&amp;mut </span>stubs, creator, refund)
-<a href=#350 id=350 data-nosnippet>350</a>    {
-<a href=#351 id=351 data-nosnippet>351</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
-<a href=#352 id=352 data-nosnippet>352</a>    }
-<a href=#353 id=353 data-nosnippet>353</a>    <span class="kw">let </span>extra_records: Vec&lt;WalRecord&gt; = archive_stub_record(stubs).into_iter().collect();
-<a href=#354 id=354 data-nosnippet>354</a>    rp.remaining_claims = <span class="number">0</span>;
-<a href=#355 id=355 data-nosnippet>355</a>    <span class="kw">let </span>msg = <span class="macro">format!</span>(
-<a href=#356 id=356 data-nosnippet>356</a>        <span class="string">"reclaimed {} left in expired drop"</span>,
-<a href=#357 id=357 data-nosnippet>357</a>        refund.format_symbolic()
-<a href=#358 id=358 data-nosnippet>358</a>    );
-<a href=#359 id=359 data-nosnippet>359</a>    write_drop_record(
-<a href=#360 id=360 data-nosnippet>360</a>        reclaim_tx,
-<a href=#361 id=361 data-nosnippet>361</a>        rp,
-<a href=#362 id=362 data-nosnippet>362</a>        <span class="prelude-val">None</span>,
-<a href=#363 id=363 data-nosnippet>363</a>        accounts.into_iter().collect(),
-<a href=#364 id=364 data-nosnippet>364</a>        extra_records,
-<a href=#365 id=365 data-nosnippet>365</a>        refund,
-<a href=#366 id=366 data-nosnippet>366</a>        msg,
-<a href=#367 id=367 data-nosnippet>367</a>    )
-<a href=#368 id=368 data-nosnippet>368</a>}
-<a href=#369 id=369 data-nosnippet>369</a>
-<a href=#370 id=370 data-nosnippet>370</a><span class="doccomment">/// Id recorded for one Account's claim of a drop, so a retried request is answered as already done.
-<a href=#371 id=371 data-nosnippet>371</a></span><span class="kw">fn </span>drop_claim_tx_id(drop_id: <span class="kw-2">&amp;</span>Hash32, actor: <span class="kw-2">&amp;</span>Address) -&gt; Hash32 {
-<a href=#372 id=372 data-nosnippet>372</a>    domain_hash(
-<a href=#373 id=373 data-nosnippet>373</a>        <span class="string">"XCR.DROP.CLAIM_TX.V1"</span>,
-<a href=#374 id=374 data-nosnippet>374</a>        <span class="kw-2">&amp;</span>[drop_id.as_bytes(), actor.as_bytes()],
-<a href=#375 id=375 data-nosnippet>375</a>    )
-<a href=#376 id=376 data-nosnippet>376</a>}
-<a href=#377 id=377 data-nosnippet>377</a>
-<a href=#378 id=378 data-nosnippet>378</a><span class="doccomment">/// Id recorded for the creator's reclaim of an expired drop, domain-separated from
-<a href=#379 id=379 data-nosnippet>379</a>/// [`drop_claim_tx_id`] so a creator who self-claimed one share can still reclaim the remainder.
-<a href=#380 id=380 data-nosnippet>380</a></span><span class="kw">fn </span>drop_reclaim_tx_id(drop_id: <span class="kw-2">&amp;</span>Hash32, creator: <span class="kw-2">&amp;</span>Address) -&gt; Hash32 {
-<a href=#381 id=381 data-nosnippet>381</a>    domain_hash(
-<a href=#382 id=382 data-nosnippet>382</a>        <span class="string">"XCR.DROP.RECLAIM_TX.V1"</span>,
-<a href=#383 id=383 data-nosnippet>383</a>        <span class="kw-2">&amp;</span>[drop_id.as_bytes(), creator.as_bytes()],
-<a href=#384 id=384 data-nosnippet>384</a>    )
-<a href=#385 id=385 data-nosnippet>385</a>}
-<a href=#386 id=386 data-nosnippet>386</a>
-<a href=#387 id=387 data-nosnippet>387</a><span class="kw">fn </span>write_drop_record(
-<a href=#388 id=388 data-nosnippet>388</a>    tx_id: Hash32,
-<a href=#389 id=389 data-nosnippet>389</a>    rp: StoredDrop,
-<a href=#390 id=390 data-nosnippet>390</a>    onboard: <span class="prelude-ty">Option</span>&lt;(Address, xcr_crypto::PublicKey, AccountState)&gt;,
-<a href=#391 id=391 data-nosnippet>391</a>    account_updates: Vec&lt;(Address, Amount)&gt;,
-<a href=#392 id=392 data-nosnippet>392</a>    extra_records: Vec&lt;WalRecord&gt;,
-<a href=#393 id=393 data-nosnippet>393</a>    payout: Amount,
-<a href=#394 id=394 data-nosnippet>394</a>    msg: String,
-<a href=#395 id=395 data-nosnippet>395</a>) -&gt; Outcome {
-<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">let </span>drop_id = rp.drop_id;
-<a href=#397 id=397 data-nosnippet>397</a>    <span class="kw">let </span><span class="kw-2">mut </span>records = Vec::with_capacity(<span class="number">1 </span>+ extra_records.len());
-<a href=#398 id=398 data-nosnippet>398</a>    records.push(WalRecord::UpsertHeldFundsOrBurn {
-<a href=#399 id=399 data-nosnippet>399</a>        tx_id,
-<a href=#400 id=400 data-nosnippet>400</a>        held_payment: <span class="prelude-val">None</span>,
-<a href=#401 id=401 data-nosnippet>401</a>        drop_entry: <span class="prelude-val">Some</span>(rp),
-<a href=#402 id=402 data-nosnippet>402</a>        auto_onboard_account: onboard,
-<a href=#403 id=403 data-nosnippet>403</a>        asset_supply_update: <span class="prelude-val">None</span>,
-<a href=#404 id=404 data-nosnippet>404</a>        asset_updates: Vec::new(),
-<a href=#405 id=405 data-nosnippet>405</a>        account_updates,
-<a href=#406 id=406 data-nosnippet>406</a>        total_burned_delta: Amount::ZERO,
-<a href=#407 id=407 data-nosnippet>407</a>    });
-<a href=#408 id=408 data-nosnippet>408</a>    records.extend(extra_records);
-<a href=#409 id=409 data-nosnippet>409</a>    Change::receipt(records, <span class="prelude-val">None</span>, drop_id, payout, msg)
-<a href=#410 id=410 data-nosnippet>410</a>}
+<a href=#121 id=121 data-nosnippet>121</a>        <span class="kw">let </span>c_new = <span class="kw">match </span>debit_balance_checked(state, creator, tot) {
+<a href=#122 id=122 data-nosnippet>122</a>            <span class="prelude-val">Ok</span>(b) =&gt; b,
+<a href=#123 id=123 data-nosnippet>123</a>            <span class="prelude-val">Err</span>(err) =&gt; <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err),
+<a href=#124 id=124 data-nosnippet>124</a>        };
+<a href=#125 id=125 data-nosnippet>125</a>        <span class="kw">let </span>fs = charge_split(ctx.legacy_supply_floor_bps, <span class="kw-2">*</span>fee);
+<a href=#126 id=126 data-nosnippet>126</a>        records.push(WalRecord::UpsertHeldFundsOrBurn {
+<a href=#127 id=127 data-nosnippet>127</a>            tx_id: <span class="kw-2">*</span>drop_id,
+<a href=#128 id=128 data-nosnippet>128</a>            held_payment: <span class="prelude-val">None</span>,
+<a href=#129 id=129 data-nosnippet>129</a>            drop_entry: <span class="prelude-val">Some</span>(StoredDrop {
+<a href=#130 id=130 data-nosnippet>130</a>                drop_id: <span class="kw-2">*</span>drop_id,
+<a href=#131 id=131 data-nosnippet>131</a>                creator: <span class="kw-2">*</span>creator,
+<a href=#132 id=132 data-nosnippet>132</a>                each_amount: <span class="kw-2">*</span>each_amount,
+<a href=#133 id=133 data-nosnippet>133</a>                remaining_claims: <span class="kw-2">*</span>max_claims,
+<a href=#134 id=134 data-nosnippet>134</a>                claim_key_root: <span class="kw-2">*</span>claim_key_root,
+<a href=#135 id=135 data-nosnippet>135</a>                expiry_unix: <span class="kw-2">*</span>expiry_unix,
+<a href=#136 id=136 data-nosnippet>136</a>                claimants: Vec::new(),
+<a href=#137 id=137 data-nosnippet>137</a>            }),
+<a href=#138 id=138 data-nosnippet>138</a>            auto_onboard_account: <span class="prelude-val">None</span>,
+<a href=#139 id=139 data-nosnippet>139</a>            asset_supply_update: <span class="prelude-val">None</span>,
+<a href=#140 id=140 data-nosnippet>140</a>            asset_updates: Vec::new(),
+<a href=#141 id=141 data-nosnippet>141</a>            account_updates: <span class="macro">vec!</span>[(<span class="kw-2">*</span>creator, c_new)],
+<a href=#142 id=142 data-nosnippet>142</a>            total_burned_delta: fs.burned,
+<a href=#143 id=143 data-nosnippet>143</a>        });
+<a href=#144 id=144 data-nosnippet>144</a>        Change::receipt(
+<a href=#145 id=145 data-nosnippet>145</a>            records,
+<a href=#146 id=146 data-nosnippet>146</a>            <span class="prelude-val">Some</span>(fs),
+<a href=#147 id=147 data-nosnippet>147</a>            <span class="kw-2">*</span>drop_id,
+<a href=#148 id=148 data-nosnippet>148</a>            pool_amt,
+<a href=#149 id=149 data-nosnippet>149</a>            <span class="macro">format!</span>(
+<a href=#150 id=150 data-nosnippet>150</a>                <span class="string">"funded drop ({max_claims} claims x {} = {})"</span>,
+<a href=#151 id=151 data-nosnippet>151</a>                each_amount.format_symbolic(),
+<a href=#152 id=152 data-nosnippet>152</a>                pool_amt.format_symbolic()
+<a href=#153 id=153 data-nosnippet>153</a>            ),
+<a href=#154 id=154 data-nosnippet>154</a>        )
+<a href=#155 id=155 data-nosnippet>155</a>    }
+<a href=#156 id=156 data-nosnippet>156</a>}
+<a href=#157 id=157 data-nosnippet>157</a>
+<a href=#158 id=158 data-nosnippet>158</a><span class="doccomment">/// Runs a [`NodeRpcRequest::ClaimDrop`] at the seal's time.
+<a href=#159 id=159 data-nosnippet>159</a></span><span class="kw">pub fn </span>claim(chain: <span class="kw-2">&amp;</span>ChainDomain, req: <span class="kw-2">&amp;</span>NodeRpcRequest, state: <span class="kw-2">&amp;</span>LedgerState, ctx: <span class="kw-2">&amp;</span>Ctx) -&gt; Outcome {
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">let </span>now_unix = ctx.now_unix;
+<a href=#161 id=161 data-nosnippet>161</a>    <span class="kw">let </span>NodeRpcRequest::ClaimDrop {
+<a href=#162 id=162 data-nosnippet>162</a>        drop_id,
+<a href=#163 id=163 data-nosnippet>163</a>        claimant,
+<a href=#164 id=164 data-nosnippet>164</a>        claimant_pubkey,
+<a href=#165 id=165 data-nosnippet>165</a>        claimant_sig,
+<a href=#166 id=166 data-nosnippet>166</a>        claim_pubkey,
+<a href=#167 id=167 data-nosnippet>167</a>        claim_sig,
+<a href=#168 id=168 data-nosnippet>168</a>    } = req
+<a href=#169 id=169 data-nosnippet>169</a>    <span class="kw">else </span>{
+<a href=#170 id=170 data-nosnippet>170</a>        <span class="kw">return </span><span class="kw">crate</span>::reject(
+<a href=#171 id=171 data-nosnippet>171</a>            state,
+<a href=#172 id=172 data-nosnippet>172</a>            xcr_primitives::Hash32::ZERO,
+<a href=#173 id=173 data-nosnippet>173</a>            <span class="string">"unexpected request variant"</span>,
+<a href=#174 id=174 data-nosnippet>174</a>        );
+<a href=#175 id=175 data-nosnippet>175</a>    };
+<a href=#176 id=176 data-nosnippet>176</a>    <span class="kw">let </span>claim_tx = drop_claim_tx_id(drop_id, claimant);
+<a href=#177 id=177 data-nosnippet>177</a>    <span class="kw">if </span>state.spent_nullifiers.contains(<span class="kw-2">&amp;</span>claim_tx) {
+<a href=#178 id=178 data-nosnippet>178</a>        <span class="kw">return </span>unchanged(state, claim_tx, Amount::ZERO, <span class="string">"drop claimed"</span>);
+<a href=#179 id=179 data-nosnippet>179</a>    }
+<a href=#180 id=180 data-nosnippet>180</a>    <span class="kw">if </span>ctx.hybrid_accounts_only &amp;&amp; !claimant_pubkey.scheme.is_quantum_safe_account() {
+<a href=#181 id=181 data-nosnippet>181</a>        <span class="kw">return </span>reject(
+<a href=#182 id=182 data-nosnippet>182</a>            state,
+<a href=#183 id=183 data-nosnippet>183</a>            claim_tx,
+<a href=#184 id=184 data-nosnippet>184</a>            <span class="string">"hybrid post-quantum account key required on this network"</span>,
+<a href=#185 id=185 data-nosnippet>185</a>        );
+<a href=#186 id=186 data-nosnippet>186</a>    }
+<a href=#187 id=187 data-nosnippet>187</a>    <span class="kw">if </span>!may_act(state, claimant, claimant_pubkey) {
+<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">return </span>reject(state, claim_tx, <span class="string">"claimant pubkey mismatch"</span>);
+<a href=#189 id=189 data-nosnippet>189</a>    }
+<a href=#190 id=190 data-nosnippet>190</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="kw-2">mut </span>rp) = state.drops.get(drop_id).cloned() <span class="kw">else </span>{
+<a href=#191 id=191 data-nosnippet>191</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop not found or empty"</span>);
+<a href=#192 id=192 data-nosnippet>192</a>    };
+<a href=#193 id=193 data-nosnippet>193</a>    <span class="kw">if </span>rp.remaining_claims == <span class="number">0 </span>{
+<a href=#194 id=194 data-nosnippet>194</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop fully claimed"</span>);
+<a href=#195 id=195 data-nosnippet>195</a>    }
+<a href=#196 id=196 data-nosnippet>196</a>    <span class="kw">if </span>now_unix &gt;= rp.expiry_unix {
+<a href=#197 id=197 data-nosnippet>197</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop expired"</span>);
+<a href=#198 id=198 data-nosnippet>198</a>    }
+<a href=#199 id=199 data-nosnippet>199</a>    <span class="kw">if </span>!verify_drop_claim_in(
+<a href=#200 id=200 data-nosnippet>200</a>        state,
+<a href=#201 id=201 data-nosnippet>201</a>        chain,
+<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw-2">&amp;</span>rp.claim_key_root,
+<a href=#203 id=203 data-nosnippet>203</a>        drop_id,
+<a href=#204 id=204 data-nosnippet>204</a>        claimant,
+<a href=#205 id=205 data-nosnippet>205</a>        claimant_pubkey,
+<a href=#206 id=206 data-nosnippet>206</a>        claimant_sig,
+<a href=#207 id=207 data-nosnippet>207</a>        claim_pubkey,
+<a href=#208 id=208 data-nosnippet>208</a>        claim_sig,
+<a href=#209 id=209 data-nosnippet>209</a>    ) {
+<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"invalid drop claim signature"</span>);
+<a href=#211 id=211 data-nosnippet>211</a>    }
+<a href=#212 id=212 data-nosnippet>212</a>    <span class="kw">if </span>rp.claimants.contains(claimant) {
+<a href=#213 id=213 data-nosnippet>213</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"Pocket already claimed this drop"</span>);
+<a href=#214 id=214 data-nosnippet>214</a>    }
+<a href=#215 id=215 data-nosnippet>215</a>    <span class="kw">let </span>each = rp.each_amount;
+<a href=#216 id=216 data-nosnippet>216</a>    rp.remaining_claims -= <span class="number">1</span>;
+<a href=#217 id=217 data-nosnippet>217</a>    rp.claimants.push(<span class="kw-2">*</span>claimant);
+<a href=#218 id=218 data-nosnippet>218</a>    <span class="kw">let </span>rem = rp.remaining_claims;
+<a href=#219 id=219 data-nosnippet>219</a>    <span class="kw">let </span><span class="kw-2">mut </span>extra_records = Vec::new();
+<a href=#220 id=220 data-nosnippet>220</a>    <span class="kw">let </span><span class="kw-2">mut </span>accounts: BTreeMap&lt;Address, Amount&gt; = BTreeMap::new();
+<a href=#221 id=221 data-nosnippet>221</a>    <span class="kw">let </span><span class="kw-2">mut </span>stubs: BTreeMap&lt;Address, ArchivedAccountStub&gt; = BTreeMap::new();
+<a href=#222 id=222 data-nosnippet>222</a>    <span class="kw">let </span>(<span class="kw-2">mut </span>onboard, msg) = <span class="kw">if </span>state.accounts.contains_key(claimant) {
+<a href=#223 id=223 data-nosnippet>223</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(err) =
+<a href=#224 id=224 data-nosnippet>224</a>            credit_account_or_archived(state, <span class="kw-2">&amp;mut </span>accounts, <span class="kw-2">&amp;mut </span>stubs, claimant, each)
+<a href=#225 id=225 data-nosnippet>225</a>        {
+<a href=#226 id=226 data-nosnippet>226</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
+<a href=#227 id=227 data-nosnippet>227</a>        }
+<a href=#228 id=228 data-nosnippet>228</a>        (
+<a href=#229 id=229 data-nosnippet>229</a>            <span class="prelude-val">None</span>,
+<a href=#230 id=230 data-nosnippet>230</a>            <span class="macro">format!</span>(
+<a href=#231 id=231 data-nosnippet>231</a>                <span class="string">"claimed {} from drop ({rem} claims remaining)"</span>,
+<a href=#232 id=232 data-nosnippet>232</a>                each.format_symbolic()
+<a href=#233 id=233 data-nosnippet>233</a>            ),
+<a href=#234 id=234 data-nosnippet>234</a>        )
+<a href=#235 id=235 data-nosnippet>235</a>    } <span class="kw">else if </span>state.is_archived(claimant) {
+<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(err) =
+<a href=#237 id=237 data-nosnippet>237</a>            credit_account_or_archived(state, <span class="kw-2">&amp;mut </span>accounts, <span class="kw-2">&amp;mut </span>stubs, claimant, each)
+<a href=#238 id=238 data-nosnippet>238</a>        {
+<a href=#239 id=239 data-nosnippet>239</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
+<a href=#240 id=240 data-nosnippet>240</a>        }
+<a href=#241 id=241 data-nosnippet>241</a>        (
+<a href=#242 id=242 data-nosnippet>242</a>            <span class="prelude-val">None</span>,
+<a href=#243 id=243 data-nosnippet>243</a>            <span class="macro">format!</span>(
+<a href=#244 id=244 data-nosnippet>244</a>                <span class="string">"claimed {} from drop into archived stub ({rem} claims remaining)"</span>,
+<a href=#245 id=245 data-nosnippet>245</a>                each.format_symbolic()
+<a href=#246 id=246 data-nosnippet>246</a>            ),
+<a href=#247 id=247 data-nosnippet>247</a>        )
+<a href=#248 id=248 data-nosnippet>248</a>    } <span class="kw">else </span>{
+<a href=#249 id=249 data-nosnippet>249</a>        <span class="kw">let </span>(<span class="kw-2">mut </span>st, clear_rec) = <span class="kw">match </span>auto_onboard_account(
+<a href=#250 id=250 data-nosnippet>250</a>            state,
+<a href=#251 id=251 data-nosnippet>251</a>            claimant,
+<a href=#252 id=252 data-nosnippet>252</a>            each,
+<a href=#253 id=253 data-nosnippet>253</a>            xcr_primitives::DEFAULT_ACCOUNT_DAILY_LIMIT,
+<a href=#254 id=254 data-nosnippet>254</a>        ) {
+<a href=#255 id=255 data-nosnippet>255</a>            <span class="prelude-val">Ok</span>(v) =&gt; v,
+<a href=#256 id=256 data-nosnippet>256</a>            <span class="prelude-val">Err</span>(err) =&gt; <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err),
+<a href=#257 id=257 data-nosnippet>257</a>        };
+<a href=#258 id=258 data-nosnippet>258</a>        st.current_day = ctx.now_unix / <span class="number">86_400</span>;
+<a href=#259 id=259 data-nosnippet>259</a>        extra_records.extend(clear_rec);
+<a href=#260 id=260 data-nosnippet>260</a>        (
+<a href=#261 id=261 data-nosnippet>261</a>            <span class="prelude-val">Some</span>((<span class="kw-2">*</span>claimant, <span class="kw-2">*</span>claimant_pubkey, st)),
+<a href=#262 id=262 data-nosnippet>262</a>            <span class="macro">format!</span>(
+<a href=#263 id=263 data-nosnippet>263</a>                <span class="string">"auto-onboarded Pocket &amp; claimed {} ({rem} claims remaining)"</span>,
+<a href=#264 id=264 data-nosnippet>264</a>                each.format_symbolic()
+<a href=#265 id=265 data-nosnippet>265</a>            ),
+<a href=#266 id=266 data-nosnippet>266</a>        )
+<a href=#267 id=267 data-nosnippet>267</a>    };
+<a href=#268 id=268 data-nosnippet>268</a>    <span class="comment">// `DA-P4-HIGH-02`: Refund any locked state-rent bond when the final claim closes the drop.
+<a href=#269 id=269 data-nosnippet>269</a>    </span><span class="kw">if </span>rem == <span class="number">0
+<a href=#270 id=270 data-nosnippet>270</a>        </span>&amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>((bond_owner, bond_bits)) = state.locked_state_bond_with_owner(drop_id)
+<a href=#271 id=271 data-nosnippet>271</a>    {
+<a href=#272 id=272 data-nosnippet>272</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>((addr, <span class="kw">_</span>, <span class="kw-2">ref mut </span>st)) = onboard
+<a href=#273 id=273 data-nosnippet>273</a>            &amp;&amp; addr == bond_owner
+<a href=#274 id=274 data-nosnippet>274</a>        {
+<a href=#275 id=275 data-nosnippet>275</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(next_bal) = st.balance.checked_add(Amount::from_bits(bond_bits)) <span class="kw">else </span>{
+<a href=#276 id=276 data-nosnippet>276</a>                <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"overflow on state bond refund"</span>);
+<a href=#277 id=277 data-nosnippet>277</a>            };
+<a href=#278 id=278 data-nosnippet>278</a>            st.balance = next_bal;
+<a href=#279 id=279 data-nosnippet>279</a>        } <span class="kw">else if let </span><span class="prelude-val">Err</span>(err) = credit_account_or_archived(
+<a href=#280 id=280 data-nosnippet>280</a>            state,
+<a href=#281 id=281 data-nosnippet>281</a>            <span class="kw-2">&amp;mut </span>accounts,
+<a href=#282 id=282 data-nosnippet>282</a>            <span class="kw-2">&amp;mut </span>stubs,
+<a href=#283 id=283 data-nosnippet>283</a>            <span class="kw-2">&amp;</span>bond_owner,
+<a href=#284 id=284 data-nosnippet>284</a>            Amount::from_bits(bond_bits),
+<a href=#285 id=285 data-nosnippet>285</a>        ) {
+<a href=#286 id=286 data-nosnippet>286</a>            <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
+<a href=#287 id=287 data-nosnippet>287</a>        }
+<a href=#288 id=288 data-nosnippet>288</a>        extra_records.push(WalRecord::SetStateBondLockWithOwner {
+<a href=#289 id=289 data-nosnippet>289</a>            object_id: <span class="kw-2">*</span>drop_id,
+<a href=#290 id=290 data-nosnippet>290</a>            owner: bond_owner,
+<a href=#291 id=291 data-nosnippet>291</a>            locked_bond_bits: <span class="number">0</span>,
+<a href=#292 id=292 data-nosnippet>292</a>        });
+<a href=#293 id=293 data-nosnippet>293</a>    }
+<a href=#294 id=294 data-nosnippet>294</a>    extra_records.extend(archive_stub_record(stubs));
+<a href=#295 id=295 data-nosnippet>295</a>    write_drop_record(
+<a href=#296 id=296 data-nosnippet>296</a>        claim_tx,
+<a href=#297 id=297 data-nosnippet>297</a>        rp,
+<a href=#298 id=298 data-nosnippet>298</a>        onboard,
+<a href=#299 id=299 data-nosnippet>299</a>        accounts.into_iter().collect(),
+<a href=#300 id=300 data-nosnippet>300</a>        extra_records,
+<a href=#301 id=301 data-nosnippet>301</a>        each,
+<a href=#302 id=302 data-nosnippet>302</a>        msg,
+<a href=#303 id=303 data-nosnippet>303</a>    )
+<a href=#304 id=304 data-nosnippet>304</a>}
+<a href=#305 id=305 data-nosnippet>305</a>
+<a href=#306 id=306 data-nosnippet>306</a><span class="doccomment">/// Runs a [`NodeRpcRequest::ReclaimDrop`] at the seal's time.
+<a href=#307 id=307 data-nosnippet>307</a></span><span class="kw">pub fn </span>reclaim(
+<a href=#308 id=308 data-nosnippet>308</a>    chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#309 id=309 data-nosnippet>309</a>    req: <span class="kw-2">&amp;</span>NodeRpcRequest,
+<a href=#310 id=310 data-nosnippet>310</a>    state: <span class="kw-2">&amp;</span>LedgerState,
+<a href=#311 id=311 data-nosnippet>311</a>    ctx: <span class="kw-2">&amp;</span>Ctx,
+<a href=#312 id=312 data-nosnippet>312</a>) -&gt; Outcome {
+<a href=#313 id=313 data-nosnippet>313</a>    <span class="kw">let </span>now_unix = ctx.now_unix;
+<a href=#314 id=314 data-nosnippet>314</a>    <span class="kw">let </span>NodeRpcRequest::ReclaimDrop {
+<a href=#315 id=315 data-nosnippet>315</a>        drop_id,
+<a href=#316 id=316 data-nosnippet>316</a>        creator,
+<a href=#317 id=317 data-nosnippet>317</a>        creator_pubkey,
+<a href=#318 id=318 data-nosnippet>318</a>        signature_bytes,
+<a href=#319 id=319 data-nosnippet>319</a>    } = req
+<a href=#320 id=320 data-nosnippet>320</a>    <span class="kw">else </span>{
+<a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">return </span><span class="kw">crate</span>::reject(
+<a href=#322 id=322 data-nosnippet>322</a>            state,
+<a href=#323 id=323 data-nosnippet>323</a>            xcr_primitives::Hash32::ZERO,
+<a href=#324 id=324 data-nosnippet>324</a>            <span class="string">"unexpected request variant"</span>,
+<a href=#325 id=325 data-nosnippet>325</a>        );
+<a href=#326 id=326 data-nosnippet>326</a>    };
+<a href=#327 id=327 data-nosnippet>327</a>    <span class="kw">let </span>reclaim_tx = drop_reclaim_tx_id(drop_id, creator);
+<a href=#328 id=328 data-nosnippet>328</a>    <span class="kw">if </span>state.spent_nullifiers.contains(<span class="kw-2">&amp;</span>reclaim_tx) {
+<a href=#329 id=329 data-nosnippet>329</a>        <span class="kw">return </span>unchanged(state, reclaim_tx, Amount::ZERO, <span class="string">"drop reclaimed"</span>);
+<a href=#330 id=330 data-nosnippet>330</a>    }
+<a href=#331 id=331 data-nosnippet>331</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="kw-2">mut </span>rp) = state.drops.get(drop_id).cloned() <span class="kw">else </span>{
+<a href=#332 id=332 data-nosnippet>332</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop not found or empty"</span>);
+<a href=#333 id=333 data-nosnippet>333</a>    };
+<a href=#334 id=334 data-nosnippet>334</a>    <span class="kw">if </span><span class="kw-2">*</span>creator != rp.creator
+<a href=#335 id=335 data-nosnippet>335</a>        || !verify_gift_or_burn_sig_in(
+<a href=#336 id=336 data-nosnippet>336</a>            state,
+<a href=#337 id=337 data-nosnippet>337</a>            creator_pubkey,
+<a href=#338 id=338 data-nosnippet>338</a>            creator,
+<a href=#339 id=339 data-nosnippet>339</a>            <span class="kw-2">&amp;</span>drop_reclaim_digest(chain, drop_id, creator),
+<a href=#340 id=340 data-nosnippet>340</a>            signature_bytes,
+<a href=#341 id=341 data-nosnippet>341</a>        )
+<a href=#342 id=342 data-nosnippet>342</a>    {
+<a href=#343 id=343 data-nosnippet>343</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"only the drop's creator can reclaim it"</span>);
+<a href=#344 id=344 data-nosnippet>344</a>    }
+<a href=#345 id=345 data-nosnippet>345</a>    <span class="kw">if </span>now_unix &lt; rp.expiry_unix {
+<a href=#346 id=346 data-nosnippet>346</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop has not expired yet"</span>);
+<a href=#347 id=347 data-nosnippet>347</a>    }
+<a href=#348 id=348 data-nosnippet>348</a>    <span class="kw">if </span>rp.remaining_claims == <span class="number">0 </span>{
+<a href=#349 id=349 data-nosnippet>349</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"drop fully claimed"</span>);
+<a href=#350 id=350 data-nosnippet>350</a>    }
+<a href=#351 id=351 data-nosnippet>351</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(refund_bits) = rp
+<a href=#352 id=352 data-nosnippet>352</a>        .each_amount
+<a href=#353 id=353 data-nosnippet>353</a>        .bits()
+<a href=#354 id=354 data-nosnippet>354</a>        .checked_mul(u128::from(rp.remaining_claims))
+<a href=#355 id=355 data-nosnippet>355</a>    <span class="kw">else </span>{
+<a href=#356 id=356 data-nosnippet>356</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, <span class="string">"overflow"</span>);
+<a href=#357 id=357 data-nosnippet>357</a>    };
+<a href=#358 id=358 data-nosnippet>358</a>    <span class="kw">let </span>refund = Amount::from_bits(refund_bits);
+<a href=#359 id=359 data-nosnippet>359</a>    <span class="kw">let </span><span class="kw-2">mut </span>accounts: BTreeMap&lt;Address, Amount&gt; = BTreeMap::new();
+<a href=#360 id=360 data-nosnippet>360</a>    <span class="kw">let </span><span class="kw-2">mut </span>stubs: BTreeMap&lt;Address, ArchivedAccountStub&gt; = BTreeMap::new();
+<a href=#361 id=361 data-nosnippet>361</a>    <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = credit_account_or_archived(state, <span class="kw-2">&amp;mut </span>accounts, <span class="kw-2">&amp;mut </span>stubs, creator, refund)
+<a href=#362 id=362 data-nosnippet>362</a>    {
+<a href=#363 id=363 data-nosnippet>363</a>        <span class="kw">return </span>reject(state, <span class="kw-2">*</span>drop_id, err);
+<a href=#364 id=364 data-nosnippet>364</a>    }
+<a href=#365 id=365 data-nosnippet>365</a>    <span class="kw">let </span>extra_records: Vec&lt;WalRecord&gt; = archive_stub_record(stubs).into_iter().collect();
+<a href=#366 id=366 data-nosnippet>366</a>    rp.remaining_claims = <span class="number">0</span>;
+<a href=#367 id=367 data-nosnippet>367</a>    <span class="kw">let </span>msg = <span class="macro">format!</span>(
+<a href=#368 id=368 data-nosnippet>368</a>        <span class="string">"reclaimed {} left in expired drop"</span>,
+<a href=#369 id=369 data-nosnippet>369</a>        refund.format_symbolic()
+<a href=#370 id=370 data-nosnippet>370</a>    );
+<a href=#371 id=371 data-nosnippet>371</a>    write_drop_record(
+<a href=#372 id=372 data-nosnippet>372</a>        reclaim_tx,
+<a href=#373 id=373 data-nosnippet>373</a>        rp,
+<a href=#374 id=374 data-nosnippet>374</a>        <span class="prelude-val">None</span>,
+<a href=#375 id=375 data-nosnippet>375</a>        accounts.into_iter().collect(),
+<a href=#376 id=376 data-nosnippet>376</a>        extra_records,
+<a href=#377 id=377 data-nosnippet>377</a>        refund,
+<a href=#378 id=378 data-nosnippet>378</a>        msg,
+<a href=#379 id=379 data-nosnippet>379</a>    )
+<a href=#380 id=380 data-nosnippet>380</a>}
+<a href=#381 id=381 data-nosnippet>381</a>
+<a href=#382 id=382 data-nosnippet>382</a><span class="doccomment">/// Id recorded for one Account's claim of a drop, so a retried request is answered as already done.
+<a href=#383 id=383 data-nosnippet>383</a></span><span class="kw">fn </span>drop_claim_tx_id(drop_id: <span class="kw-2">&amp;</span>Hash32, actor: <span class="kw-2">&amp;</span>Address) -&gt; Hash32 {
+<a href=#384 id=384 data-nosnippet>384</a>    domain_hash(
+<a href=#385 id=385 data-nosnippet>385</a>        <span class="string">"XCR.DROP.CLAIM_TX.V1"</span>,
+<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw-2">&amp;</span>[drop_id.as_bytes(), actor.as_bytes()],
+<a href=#387 id=387 data-nosnippet>387</a>    )
+<a href=#388 id=388 data-nosnippet>388</a>}
+<a href=#389 id=389 data-nosnippet>389</a>
+<a href=#390 id=390 data-nosnippet>390</a><span class="doccomment">/// Id recorded for the creator's reclaim of an expired drop, domain-separated from
+<a href=#391 id=391 data-nosnippet>391</a>/// [`drop_claim_tx_id`] so a creator who self-claimed one share can still reclaim the remainder.
+<a href=#392 id=392 data-nosnippet>392</a></span><span class="kw">fn </span>drop_reclaim_tx_id(drop_id: <span class="kw-2">&amp;</span>Hash32, creator: <span class="kw-2">&amp;</span>Address) -&gt; Hash32 {
+<a href=#393 id=393 data-nosnippet>393</a>    domain_hash(
+<a href=#394 id=394 data-nosnippet>394</a>        <span class="string">"XCR.DROP.RECLAIM_TX.V1"</span>,
+<a href=#395 id=395 data-nosnippet>395</a>        <span class="kw-2">&amp;</span>[drop_id.as_bytes(), creator.as_bytes()],
+<a href=#396 id=396 data-nosnippet>396</a>    )
+<a href=#397 id=397 data-nosnippet>397</a>}
+<a href=#398 id=398 data-nosnippet>398</a>
+<a href=#399 id=399 data-nosnippet>399</a><span class="kw">fn </span>write_drop_record(
+<a href=#400 id=400 data-nosnippet>400</a>    tx_id: Hash32,
+<a href=#401 id=401 data-nosnippet>401</a>    rp: StoredDrop,
+<a href=#402 id=402 data-nosnippet>402</a>    onboard: <span class="prelude-ty">Option</span>&lt;(Address, xcr_crypto::PublicKey, AccountState)&gt;,
+<a href=#403 id=403 data-nosnippet>403</a>    account_updates: Vec&lt;(Address, Amount)&gt;,
+<a href=#404 id=404 data-nosnippet>404</a>    extra_records: Vec&lt;WalRecord&gt;,
+<a href=#405 id=405 data-nosnippet>405</a>    payout: Amount,
+<a href=#406 id=406 data-nosnippet>406</a>    msg: String,
+<a href=#407 id=407 data-nosnippet>407</a>) -&gt; Outcome {
+<a href=#408 id=408 data-nosnippet>408</a>    <span class="kw">let </span>drop_id = rp.drop_id;
+<a href=#409 id=409 data-nosnippet>409</a>    <span class="kw">let </span><span class="kw-2">mut </span>records = Vec::with_capacity(<span class="number">1 </span>+ extra_records.len());
+<a href=#410 id=410 data-nosnippet>410</a>    records.push(WalRecord::UpsertHeldFundsOrBurn {
+<a href=#411 id=411 data-nosnippet>411</a>        tx_id,
+<a href=#412 id=412 data-nosnippet>412</a>        held_payment: <span class="prelude-val">None</span>,
+<a href=#413 id=413 data-nosnippet>413</a>        drop_entry: <span class="prelude-val">Some</span>(rp),
+<a href=#414 id=414 data-nosnippet>414</a>        auto_onboard_account: onboard,
+<a href=#415 id=415 data-nosnippet>415</a>        asset_supply_update: <span class="prelude-val">None</span>,
+<a href=#416 id=416 data-nosnippet>416</a>        asset_updates: Vec::new(),
+<a href=#417 id=417 data-nosnippet>417</a>        account_updates,
+<a href=#418 id=418 data-nosnippet>418</a>        total_burned_delta: Amount::ZERO,
+<a href=#419 id=419 data-nosnippet>419</a>    });
+<a href=#420 id=420 data-nosnippet>420</a>    records.extend(extra_records);
+<a href=#421 id=421 data-nosnippet>421</a>    Change::receipt(records, <span class="prelude-val">None</span>, drop_id, payout, msg)
+<a href=#422 id=422 data-nosnippet>422</a>}
 </code></pre></div></section></main></body></html>

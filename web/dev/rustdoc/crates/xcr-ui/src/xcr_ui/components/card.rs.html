@@ -111,223 +111,224 @@
 <a href=#111 id=111 data-nosnippet>111</a>
 <a href=#112 id=112 data-nosnippet>112</a><span class="doccomment">/// Which way a [`StatTile`]'s change went. The words say it too; colour is never alone.
 <a href=#113 id=113 data-nosnippet>113</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-<a href=#114 id=114 data-nosnippet>114</a></span><span class="kw">pub enum </span>Trend {
-<a href=#115 id=115 data-nosnippet>115</a>    Up,
-<a href=#116 id=116 data-nosnippet>116</a>    Down,
-<a href=#117 id=117 data-nosnippet>117</a>    Flat,
-<a href=#118 id=118 data-nosnippet>118</a>}
-<a href=#119 id=119 data-nosnippet>119</a>
-<a href=#120 id=120 data-nosnippet>120</a><span class="doccomment">/// A change under a stat: "Up 4.2% this week".
-<a href=#121 id=121 data-nosnippet>121</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
-<a href=#122 id=122 data-nosnippet>122</a></span><span class="kw">pub struct </span>Change {
-<a href=#123 id=123 data-nosnippet>123</a>    <span class="kw">pub </span>trend: Trend,
-<a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">pub </span>text: String,
-<a href=#125 id=125 data-nosnippet>125</a>}
-<a href=#126 id=126 data-nosnippet>126</a>
-<a href=#127 id=127 data-nosnippet>127</a><span class="kw">impl </span>Change {
-<a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">pub fn </span>new(trend: Trend, text: <span class="kw">impl </span>Into&lt;String&gt;) -&gt; <span class="self">Self </span>{
-<a href=#129 id=129 data-nosnippet>129</a>        <span class="self">Self </span>{
-<a href=#130 id=130 data-nosnippet>130</a>            trend,
-<a href=#131 id=131 data-nosnippet>131</a>            text: text.into(),
-<a href=#132 id=132 data-nosnippet>132</a>        }
-<a href=#133 id=133 data-nosnippet>133</a>    }
-<a href=#134 id=134 data-nosnippet>134</a>}
-<a href=#135 id=135 data-nosnippet>135</a>
-<a href=#136 id=136 data-nosnippet>136</a><span class="doccomment">/// A stat tile: label, value, optional change and sparkline, and a tinted icon tile on the
-<a href=#137 id=137 data-nosnippet>137</a>/// right. For the desktop overview row and the network site.
-<a href=#138 id=138 data-nosnippet>138</a></span><span class="attr">#[must_use]
-<a href=#139 id=139 data-nosnippet>139</a>#[derive(Clone, Debug)]
-<a href=#140 id=140 data-nosnippet>140</a></span><span class="kw">pub struct </span>StatTile&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#141 id=141 data-nosnippet>141</a>    label: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str,
-<a href=#142 id=142 data-nosnippet>142</a>    value: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str,
-<a href=#143 id=143 data-nosnippet>143</a>    unit: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>str&gt;,
-<a href=#144 id=144 data-nosnippet>144</a>    change: <span class="prelude-ty">Option</span>&lt;Change&gt;,
-<a href=#145 id=145 data-nosnippet>145</a>    sparkline: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>[f32]&gt;,
-<a href=#146 id=146 data-nosnippet>146</a>    icon: <span class="prelude-ty">Option</span>&lt;(Icon, Tone)&gt;,
-<a href=#147 id=147 data-nosnippet>147</a>}
-<a href=#148 id=148 data-nosnippet>148</a>
-<a href=#149 id=149 data-nosnippet>149</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; StatTile&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#150 id=150 data-nosnippet>150</a>    <span class="kw">pub fn </span>new(label: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str, value: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str) -&gt; <span class="self">Self </span>{
-<a href=#151 id=151 data-nosnippet>151</a>        <span class="self">Self </span>{
-<a href=#152 id=152 data-nosnippet>152</a>            label,
-<a href=#153 id=153 data-nosnippet>153</a>            value,
-<a href=#154 id=154 data-nosnippet>154</a>            unit: <span class="prelude-val">None</span>,
-<a href=#155 id=155 data-nosnippet>155</a>            change: <span class="prelude-val">None</span>,
-<a href=#156 id=156 data-nosnippet>156</a>            sparkline: <span class="prelude-val">None</span>,
-<a href=#157 id=157 data-nosnippet>157</a>            icon: <span class="prelude-val">None</span>,
-<a href=#158 id=158 data-nosnippet>158</a>        }
-<a href=#159 id=159 data-nosnippet>159</a>    }
-<a href=#160 id=160 data-nosnippet>160</a>
-<a href=#161 id=161 data-nosnippet>161</a>    <span class="doccomment">/// A unit after the value, smaller: "XCR".
-<a href=#162 id=162 data-nosnippet>162</a>    </span><span class="kw">pub fn </span>unit(<span class="kw-2">mut </span><span class="self">self</span>, unit: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str) -&gt; <span class="self">Self </span>{
-<a href=#163 id=163 data-nosnippet>163</a>        <span class="self">self</span>.unit = <span class="prelude-val">Some</span>(unit);
-<a href=#164 id=164 data-nosnippet>164</a>        <span class="self">self
-<a href=#165 id=165 data-nosnippet>165</a>    </span>}
-<a href=#166 id=166 data-nosnippet>166</a>
-<a href=#167 id=167 data-nosnippet>167</a>    <span class="kw">pub fn </span>change(<span class="kw-2">mut </span><span class="self">self</span>, change: Change) -&gt; <span class="self">Self </span>{
-<a href=#168 id=168 data-nosnippet>168</a>        <span class="self">self</span>.change = <span class="prelude-val">Some</span>(change);
-<a href=#169 id=169 data-nosnippet>169</a>        <span class="self">self
-<a href=#170 id=170 data-nosnippet>170</a>    </span>}
-<a href=#171 id=171 data-nosnippet>171</a>
-<a href=#172 id=172 data-nosnippet>172</a>    <span class="doccomment">/// Recent values, oldest first, drawn as a line under the value.
-<a href=#173 id=173 data-nosnippet>173</a>    </span><span class="kw">pub fn </span>sparkline(<span class="kw-2">mut </span><span class="self">self</span>, values: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[f32]) -&gt; <span class="self">Self </span>{
-<a href=#174 id=174 data-nosnippet>174</a>        <span class="self">self</span>.sparkline = <span class="prelude-val">Some</span>(values);
-<a href=#175 id=175 data-nosnippet>175</a>        <span class="self">self
-<a href=#176 id=176 data-nosnippet>176</a>    </span>}
-<a href=#177 id=177 data-nosnippet>177</a>
-<a href=#178 id=178 data-nosnippet>178</a>    <span class="kw">pub fn </span>icon(<span class="kw-2">mut </span><span class="self">self</span>, icon: Icon, tone: Tone) -&gt; <span class="self">Self </span>{
-<a href=#179 id=179 data-nosnippet>179</a>        <span class="self">self</span>.icon = <span class="prelude-val">Some</span>((icon, tone));
-<a href=#180 id=180 data-nosnippet>180</a>        <span class="self">self
-<a href=#181 id=181 data-nosnippet>181</a>    </span>}
-<a href=#182 id=182 data-nosnippet>182</a>
-<a href=#183 id=183 data-nosnippet>183</a>    <span class="kw">pub fn </span>show(<span class="self">self</span>, ui: <span class="kw-2">&amp;mut </span>Ui, theme: <span class="kw-2">&amp;</span>Theme) -&gt; Response {
-<a href=#184 id=184 data-nosnippet>184</a>        <span class="kw">let </span>pal = <span class="kw-2">&amp;</span>theme.pal;
-<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>out = pal.card().show(ui, |ui| {
-<a href=#186 id=186 data-nosnippet>186</a>            <span class="kw">let </span>avail = ui.available_width().max(<span class="number">1.0</span>);
-<a href=#187 id=187 data-nosnippet>187</a>            ui.set_width(avail);
-<a href=#188 id=188 data-nosnippet>188</a>            ui.horizontal_top(|ui| {
-<a href=#189 id=189 data-nosnippet>189</a>                <span class="kw">let </span>tile = <span class="number">40.0</span>;
-<a href=#190 id=190 data-nosnippet>190</a>                <span class="kw">let </span>text_w = (avail
-<a href=#191 id=191 data-nosnippet>191</a>                    - <span class="kw">if </span><span class="self">self</span>.icon.is_some() {
-<a href=#192 id=192 data-nosnippet>192</a>                        tile + space::SM
-<a href=#193 id=193 data-nosnippet>193</a>                    } <span class="kw">else </span>{
-<a href=#194 id=194 data-nosnippet>194</a>                        <span class="number">0.0
-<a href=#195 id=195 data-nosnippet>195</a>                    </span>})
-<a href=#196 id=196 data-nosnippet>196</a>                .max(<span class="number">16.0</span>);
-<a href=#197 id=197 data-nosnippet>197</a>                ui.vertical(|ui| {
-<a href=#198 id=198 data-nosnippet>198</a>                    ui.set_width(text_w);
-<a href=#199 id=199 data-nosnippet>199</a>                    ui.set_max_width(text_w);
-<a href=#200 id=200 data-nosnippet>200</a>                    ui.spacing_mut().item_spacing.y = space::XXS;
-<a href=#201 id=201 data-nosnippet>201</a>                    <span class="kw">let </span>label_g = line(
-<a href=#202 id=202 data-nosnippet>202</a>                        ui,
-<a href=#203 id=203 data-nosnippet>203</a>                        <span class="self">self</span>.label,
-<a href=#204 id=204 data-nosnippet>204</a>                        TextRole::Subhead.font_weighted(Weight::Medium),
-<a href=#205 id=205 data-nosnippet>205</a>                        pal.text_muted,
-<a href=#206 id=206 data-nosnippet>206</a>                        text_w,
-<a href=#207 id=207 data-nosnippet>207</a>                    );
-<a href=#208 id=208 data-nosnippet>208</a>                    <span class="kw">let </span>(lr, <span class="kw">_</span>) = ui.allocate_exact_size(
-<a href=#209 id=209 data-nosnippet>209</a>                        Vec2::new(label_g.size().x.min(text_w), label_g.size().y),
-<a href=#210 id=210 data-nosnippet>210</a>                        Sense::hover(),
-<a href=#211 id=211 data-nosnippet>211</a>                    );
-<a href=#212 id=212 data-nosnippet>212</a>                    ui.painter_at(lr).galley(lr.min, label_g, pal.text_muted);
-<a href=#213 id=213 data-nosnippet>213</a>
-<a href=#214 id=214 data-nosnippet>214</a>                    <span class="comment">// Measure unit first and subtract (unit_w + 6.0) before ellipsizing value
-<a href=#215 id=215 data-nosnippet>215</a>                    // so the figure and unit never overflow the tile's inner padding.
-<a href=#216 id=216 data-nosnippet>216</a>                    </span><span class="kw">let </span>role = <span class="kw">if </span>theme.phone() {
-<a href=#217 id=217 data-nosnippet>217</a>                        TextRole::Title2
-<a href=#218 id=218 data-nosnippet>218</a>                    } <span class="kw">else </span>{
-<a href=#219 id=219 data-nosnippet>219</a>                        TextRole::Title1
-<a href=#220 id=220 data-nosnippet>220</a>                    };
-<a href=#221 id=221 data-nosnippet>221</a>                    <span class="kw">let </span>unit = <span class="self">self</span>.unit.filter(|u| !u.is_empty()).map(|u| {
-<a href=#222 id=222 data-nosnippet>222</a>                        line(
-<a href=#223 id=223 data-nosnippet>223</a>                            ui,
-<a href=#224 id=224 data-nosnippet>224</a>                            u,
-<a href=#225 id=225 data-nosnippet>225</a>                            TextRole::Subhead.font_weighted(Weight::Medium),
-<a href=#226 id=226 data-nosnippet>226</a>                            pal.text_muted,
-<a href=#227 id=227 data-nosnippet>227</a>                            (text_w * <span class="number">0.45</span>).max(<span class="number">16.0</span>),
-<a href=#228 id=228 data-nosnippet>228</a>                        )
-<a href=#229 id=229 data-nosnippet>229</a>                    });
-<a href=#230 id=230 data-nosnippet>230</a>                    <span class="kw">let </span>unit_reserve = unit.as_ref().map_or(<span class="number">0.0</span>, |u| u.size().x + <span class="number">6.0</span>);
-<a href=#231 id=231 data-nosnippet>231</a>                    <span class="kw">let </span>max_val_w = (text_w - unit_reserve).max(<span class="number">16.0</span>);
-<a href=#232 id=232 data-nosnippet>232</a>                    <span class="kw">let </span>value = line(ui, <span class="self">self</span>.value, role.font(), pal.text, max_val_w);
-<a href=#233 id=233 data-nosnippet>233</a>                    <span class="kw">let </span>h = value.size().y;
-<a href=#234 id=234 data-nosnippet>234</a>                    <span class="kw">let </span>w = (value.size().x + unit_reserve).min(text_w);
-<a href=#235 id=235 data-nosnippet>235</a>                    <span class="kw">let </span>(r, <span class="kw">_</span>) = ui.allocate_exact_size(Vec2::new(w, h), Sense::hover());
-<a href=#236 id=236 data-nosnippet>236</a>                    <span class="kw">let </span>base = r.top() + <span class="kw">super</span>::baseline(<span class="kw-2">&amp;</span>value);
-<a href=#237 id=237 data-nosnippet>237</a>                    <span class="kw">let </span>p = ui.painter_at(r);
-<a href=#238 id=238 data-nosnippet>238</a>                    p.galley(r.min, value.clone(), pal.text);
-<a href=#239 id=239 data-nosnippet>239</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(u) = unit {
-<a href=#240 id=240 data-nosnippet>240</a>                        <span class="kw">let </span>pos =
-<a href=#241 id=241 data-nosnippet>241</a>                            Pos2::new(r.left() + value.size().x + <span class="number">6.0</span>, base - <span class="kw">super</span>::baseline(<span class="kw-2">&amp;</span>u));
-<a href=#242 id=242 data-nosnippet>242</a>                        p.galley(pos, u, pal.text_muted);
-<a href=#243 id=243 data-nosnippet>243</a>                    }
-<a href=#244 id=244 data-nosnippet>244</a>
-<a href=#245 id=245 data-nosnippet>245</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(c) = <span class="kw-2">&amp;</span><span class="self">self</span>.change {
-<a href=#246 id=246 data-nosnippet>246</a>                        <span class="kw">let </span>(color, icon) = <span class="kw">match </span>c.trend {
-<a href=#247 id=247 data-nosnippet>247</a>                            Trend::Up =&gt; (pal.success, Icon::ArrowUp),
-<a href=#248 id=248 data-nosnippet>248</a>                            Trend::Down =&gt; (pal.danger, Icon::ArrowDown),
-<a href=#249 id=249 data-nosnippet>249</a>                            Trend::Flat =&gt; (pal.text_muted, Icon::Remove),
-<a href=#250 id=250 data-nosnippet>250</a>                        };
-<a href=#251 id=251 data-nosnippet>251</a>                        ui.horizontal(|ui| {
-<a href=#252 id=252 data-nosnippet>252</a>                            ui.spacing_mut().item_spacing.x = space::XXS;
-<a href=#253 id=253 data-nosnippet>253</a>                            <span class="kw">let </span>icon_side = <span class="number">14.0</span>;
-<a href=#254 id=254 data-nosnippet>254</a>                            <span class="kw">let </span>(ir, <span class="kw">_</span>) =
-<a href=#255 id=255 data-nosnippet>255</a>                                ui.allocate_exact_size(Vec2::splat(icon_side), Sense::hover());
-<a href=#256 id=256 data-nosnippet>256</a>                            icon.paint(
-<a href=#257 id=257 data-nosnippet>257</a>                                ui.painter(),
-<a href=#258 id=258 data-nosnippet>258</a>                                ir.center(),
-<a href=#259 id=259 data-nosnippet>259</a>                                icon_side,
-<a href=#260 id=260 data-nosnippet>260</a>                                color,
-<a href=#261 id=261 data-nosnippet>261</a>                                IconStyle::Regular,
-<a href=#262 id=262 data-nosnippet>262</a>                            );
-<a href=#263 id=263 data-nosnippet>263</a>                            <span class="kw">let </span>cap_w = (text_w - icon_side - space::XXS).max(<span class="number">16.0</span>);
-<a href=#264 id=264 data-nosnippet>264</a>                            <span class="kw">let </span>cg = line(ui, <span class="kw-2">&amp;</span>c.text, TextRole::Caption.font(), color, cap_w);
-<a href=#265 id=265 data-nosnippet>265</a>                            <span class="kw">let </span>(cr, <span class="kw">_</span>) = ui.allocate_exact_size(
-<a href=#266 id=266 data-nosnippet>266</a>                                Vec2::new(cg.size().x.min(cap_w), cg.size().y),
-<a href=#267 id=267 data-nosnippet>267</a>                                Sense::hover(),
-<a href=#268 id=268 data-nosnippet>268</a>                            );
-<a href=#269 id=269 data-nosnippet>269</a>                            ui.painter_at(cr).galley(cr.min, cg, color);
-<a href=#270 id=270 data-nosnippet>270</a>                        });
-<a href=#271 id=271 data-nosnippet>271</a>                    }
-<a href=#272 id=272 data-nosnippet>272</a>                });
-<a href=#273 id=273 data-nosnippet>273</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>((icon, tone)) = <span class="self">self</span>.icon {
-<a href=#274 id=274 data-nosnippet>274</a>                    <span class="kw">let </span>(fg, soft) = pal.tone(tone);
-<a href=#275 id=275 data-nosnippet>275</a>                    <span class="kw">let </span>(r, <span class="kw">_</span>) = ui.allocate_exact_size(Vec2::splat(tile), Sense::hover());
-<a href=#276 id=276 data-nosnippet>276</a>                    ui.painter().rect_filled(r, CornerRadius::same(<span class="number">10</span>), soft);
-<a href=#277 id=277 data-nosnippet>277</a>                    icon.paint(ui.painter(), r.center(), <span class="number">22.0</span>, fg, IconStyle::Regular);
-<a href=#278 id=278 data-nosnippet>278</a>                }
-<a href=#279 id=279 data-nosnippet>279</a>            });
-<a href=#280 id=280 data-nosnippet>280</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(values) = <span class="self">self</span>.sparkline {
-<a href=#281 id=281 data-nosnippet>281</a>                ui.add_space(space::XS);
-<a href=#282 id=282 data-nosnippet>282</a>                sparkline(ui, theme, values, <span class="number">36.0</span>);
-<a href=#283 id=283 data-nosnippet>283</a>            }
-<a href=#284 id=284 data-nosnippet>284</a>        });
-<a href=#285 id=285 data-nosnippet>285</a>        <span class="kw">let </span>label = <span class="macro">format!</span>(<span class="string">"{}: {}"</span>, <span class="self">self</span>.label, <span class="self">self</span>.value);
-<a href=#286 id=286 data-nosnippet>286</a>        out.response
-<a href=#287 id=287 data-nosnippet>287</a>            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, <span class="bool-val">true</span>, <span class="kw-2">&amp;</span>label));
-<a href=#288 id=288 data-nosnippet>288</a>        out.response
-<a href=#289 id=289 data-nosnippet>289</a>    }
-<a href=#290 id=290 data-nosnippet>290</a>}
-<a href=#291 id=291 data-nosnippet>291</a>
-<a href=#292 id=292 data-nosnippet>292</a><span class="doccomment">/// A small line chart filling the available width.
-<a href=#293 id=293 data-nosnippet>293</a></span><span class="kw">fn </span>sparkline(ui: <span class="kw-2">&amp;mut </span>Ui, theme: <span class="kw-2">&amp;</span>Theme, values: <span class="kw-2">&amp;</span>[f32], height: f32) {
-<a href=#294 id=294 data-nosnippet>294</a>    <span class="kw">let </span>pal = <span class="kw-2">&amp;</span>theme.pal;
-<a href=#295 id=295 data-nosnippet>295</a>    <span class="kw">let </span>(rect, <span class="kw">_</span>) = ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
-<a href=#296 id=296 data-nosnippet>296</a>    <span class="kw">let </span>finite: Vec&lt;f32&gt; = values.iter().copied().filter(|v| v.is_finite()).collect();
-<a href=#297 id=297 data-nosnippet>297</a>    <span class="kw">if </span>finite.len() &lt; <span class="number">2 </span>{
-<a href=#298 id=298 data-nosnippet>298</a>        <span class="kw">return</span>;
-<a href=#299 id=299 data-nosnippet>299</a>    }
-<a href=#300 id=300 data-nosnippet>300</a>    <span class="kw">let </span>(lo, hi) = finite
-<a href=#301 id=301 data-nosnippet>301</a>        .iter()
-<a href=#302 id=302 data-nosnippet>302</a>        .fold((f32::MAX, f32::MIN), |(a, b), v| (a.min(<span class="kw-2">*</span>v), b.max(<span class="kw-2">*</span>v)));
-<a href=#303 id=303 data-nosnippet>303</a>    <span class="kw">let </span>span = (f64::from(hi) - f64::from(lo)).max(f64::from(f32::EPSILON));
-<a href=#304 id=304 data-nosnippet>304</a>    <span class="kw">let </span>inner = rect.shrink2(Vec2::new(<span class="number">0.0</span>, <span class="number">2.0</span>));
-<a href=#305 id=305 data-nosnippet>305</a>    <span class="kw">let </span>points: Vec&lt;Pos2&gt; = finite
-<a href=#306 id=306 data-nosnippet>306</a>        .iter()
-<a href=#307 id=307 data-nosnippet>307</a>        .enumerate()
-<a href=#308 id=308 data-nosnippet>308</a>        .map(|(i, v)| {
-<a href=#309 id=309 data-nosnippet>309</a>            <span class="kw">let </span>norm = ((f64::from(<span class="kw-2">*</span>v) - f64::from(lo)) / span) <span class="kw">as </span>f32;
-<a href=#310 id=310 data-nosnippet>310</a>            Pos2::new(
-<a href=#311 id=311 data-nosnippet>311</a>                inner.left() + inner.width() * i <span class="kw">as </span>f32 / (finite.len() - <span class="number">1</span>) <span class="kw">as </span>f32,
-<a href=#312 id=312 data-nosnippet>312</a>                inner.bottom() - inner.height() * norm,
-<a href=#313 id=313 data-nosnippet>313</a>            )
-<a href=#314 id=314 data-nosnippet>314</a>        })
-<a href=#315 id=315 data-nosnippet>315</a>        .collect();
-<a href=#316 id=316 data-nosnippet>316</a>    <span class="comment">// A soft area under the line: one quad per segment, so it stays convex.
-<a href=#317 id=317 data-nosnippet>317</a>    </span><span class="kw">let </span>area = pal
-<a href=#318 id=318 data-nosnippet>318</a>        .primary
-<a href=#319 id=319 data-nosnippet>319</a>        .gamma_multiply(<span class="kw">if </span>pal.is_dark { <span class="number">0.22 </span>} <span class="kw">else </span>{ <span class="number">0.12 </span>});
-<a href=#320 id=320 data-nosnippet>320</a>    <span class="kw">for </span>w <span class="kw">in </span>points.windows(<span class="number">2</span>) {
-<a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">let </span>quad = <span class="macro">vec!</span>[
-<a href=#322 id=322 data-nosnippet>322</a>            w[<span class="number">0</span>],
-<a href=#323 id=323 data-nosnippet>323</a>            w[<span class="number">1</span>],
-<a href=#324 id=324 data-nosnippet>324</a>            Pos2::new(w[<span class="number">1</span>].x, rect.bottom()),
-<a href=#325 id=325 data-nosnippet>325</a>            Pos2::new(w[<span class="number">0</span>].x, rect.bottom()),
-<a href=#326 id=326 data-nosnippet>326</a>        ];
-<a href=#327 id=327 data-nosnippet>327</a>        ui.painter()
-<a href=#328 id=328 data-nosnippet>328</a>            .add(Shape::convex_polygon(quad, area, Stroke::NONE));
-<a href=#329 id=329 data-nosnippet>329</a>    }
-<a href=#330 id=330 data-nosnippet>330</a>    ui.painter()
-<a href=#331 id=331 data-nosnippet>331</a>        .add(Shape::line(points, Stroke::new(<span class="number">2.0_f32</span>, pal.primary)));
-<a href=#332 id=332 data-nosnippet>332</a>}
+<a href=#114 id=114 data-nosnippet>114</a>#[non_exhaustive]
+<a href=#115 id=115 data-nosnippet>115</a></span><span class="kw">pub enum </span>Trend {
+<a href=#116 id=116 data-nosnippet>116</a>    Up,
+<a href=#117 id=117 data-nosnippet>117</a>    Down,
+<a href=#118 id=118 data-nosnippet>118</a>    Flat,
+<a href=#119 id=119 data-nosnippet>119</a>}
+<a href=#120 id=120 data-nosnippet>120</a>
+<a href=#121 id=121 data-nosnippet>121</a><span class="doccomment">/// A change under a stat: "Up 4.2% this week".
+<a href=#122 id=122 data-nosnippet>122</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#123 id=123 data-nosnippet>123</a></span><span class="kw">pub struct </span>Change {
+<a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">pub </span>trend: Trend,
+<a href=#125 id=125 data-nosnippet>125</a>    <span class="kw">pub </span>text: String,
+<a href=#126 id=126 data-nosnippet>126</a>}
+<a href=#127 id=127 data-nosnippet>127</a>
+<a href=#128 id=128 data-nosnippet>128</a><span class="kw">impl </span>Change {
+<a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">pub fn </span>new(trend: Trend, text: <span class="kw">impl </span>Into&lt;String&gt;) -&gt; <span class="self">Self </span>{
+<a href=#130 id=130 data-nosnippet>130</a>        <span class="self">Self </span>{
+<a href=#131 id=131 data-nosnippet>131</a>            trend,
+<a href=#132 id=132 data-nosnippet>132</a>            text: text.into(),
+<a href=#133 id=133 data-nosnippet>133</a>        }
+<a href=#134 id=134 data-nosnippet>134</a>    }
+<a href=#135 id=135 data-nosnippet>135</a>}
+<a href=#136 id=136 data-nosnippet>136</a>
+<a href=#137 id=137 data-nosnippet>137</a><span class="doccomment">/// A stat tile: label, value, optional change and sparkline, and a tinted icon tile on the
+<a href=#138 id=138 data-nosnippet>138</a>/// right. For the desktop overview row and the network site.
+<a href=#139 id=139 data-nosnippet>139</a></span><span class="attr">#[must_use]
+<a href=#140 id=140 data-nosnippet>140</a>#[derive(Clone, Debug)]
+<a href=#141 id=141 data-nosnippet>141</a></span><span class="kw">pub struct </span>StatTile&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#142 id=142 data-nosnippet>142</a>    label: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str,
+<a href=#143 id=143 data-nosnippet>143</a>    value: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str,
+<a href=#144 id=144 data-nosnippet>144</a>    unit: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>str&gt;,
+<a href=#145 id=145 data-nosnippet>145</a>    change: <span class="prelude-ty">Option</span>&lt;Change&gt;,
+<a href=#146 id=146 data-nosnippet>146</a>    sparkline: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>[f32]&gt;,
+<a href=#147 id=147 data-nosnippet>147</a>    icon: <span class="prelude-ty">Option</span>&lt;(Icon, Tone)&gt;,
+<a href=#148 id=148 data-nosnippet>148</a>}
+<a href=#149 id=149 data-nosnippet>149</a>
+<a href=#150 id=150 data-nosnippet>150</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; StatTile&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#151 id=151 data-nosnippet>151</a>    <span class="kw">pub fn </span>new(label: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str, value: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str) -&gt; <span class="self">Self </span>{
+<a href=#152 id=152 data-nosnippet>152</a>        <span class="self">Self </span>{
+<a href=#153 id=153 data-nosnippet>153</a>            label,
+<a href=#154 id=154 data-nosnippet>154</a>            value,
+<a href=#155 id=155 data-nosnippet>155</a>            unit: <span class="prelude-val">None</span>,
+<a href=#156 id=156 data-nosnippet>156</a>            change: <span class="prelude-val">None</span>,
+<a href=#157 id=157 data-nosnippet>157</a>            sparkline: <span class="prelude-val">None</span>,
+<a href=#158 id=158 data-nosnippet>158</a>            icon: <span class="prelude-val">None</span>,
+<a href=#159 id=159 data-nosnippet>159</a>        }
+<a href=#160 id=160 data-nosnippet>160</a>    }
+<a href=#161 id=161 data-nosnippet>161</a>
+<a href=#162 id=162 data-nosnippet>162</a>    <span class="doccomment">/// A unit after the value, smaller: "XCR".
+<a href=#163 id=163 data-nosnippet>163</a>    </span><span class="kw">pub fn </span>unit(<span class="kw-2">mut </span><span class="self">self</span>, unit: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str) -&gt; <span class="self">Self </span>{
+<a href=#164 id=164 data-nosnippet>164</a>        <span class="self">self</span>.unit = <span class="prelude-val">Some</span>(unit);
+<a href=#165 id=165 data-nosnippet>165</a>        <span class="self">self
+<a href=#166 id=166 data-nosnippet>166</a>    </span>}
+<a href=#167 id=167 data-nosnippet>167</a>
+<a href=#168 id=168 data-nosnippet>168</a>    <span class="kw">pub fn </span>change(<span class="kw-2">mut </span><span class="self">self</span>, change: Change) -&gt; <span class="self">Self </span>{
+<a href=#169 id=169 data-nosnippet>169</a>        <span class="self">self</span>.change = <span class="prelude-val">Some</span>(change);
+<a href=#170 id=170 data-nosnippet>170</a>        <span class="self">self
+<a href=#171 id=171 data-nosnippet>171</a>    </span>}
+<a href=#172 id=172 data-nosnippet>172</a>
+<a href=#173 id=173 data-nosnippet>173</a>    <span class="doccomment">/// Recent values, oldest first, drawn as a line under the value.
+<a href=#174 id=174 data-nosnippet>174</a>    </span><span class="kw">pub fn </span>sparkline(<span class="kw-2">mut </span><span class="self">self</span>, values: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[f32]) -&gt; <span class="self">Self </span>{
+<a href=#175 id=175 data-nosnippet>175</a>        <span class="self">self</span>.sparkline = <span class="prelude-val">Some</span>(values);
+<a href=#176 id=176 data-nosnippet>176</a>        <span class="self">self
+<a href=#177 id=177 data-nosnippet>177</a>    </span>}
+<a href=#178 id=178 data-nosnippet>178</a>
+<a href=#179 id=179 data-nosnippet>179</a>    <span class="kw">pub fn </span>icon(<span class="kw-2">mut </span><span class="self">self</span>, icon: Icon, tone: Tone) -&gt; <span class="self">Self </span>{
+<a href=#180 id=180 data-nosnippet>180</a>        <span class="self">self</span>.icon = <span class="prelude-val">Some</span>((icon, tone));
+<a href=#181 id=181 data-nosnippet>181</a>        <span class="self">self
+<a href=#182 id=182 data-nosnippet>182</a>    </span>}
+<a href=#183 id=183 data-nosnippet>183</a>
+<a href=#184 id=184 data-nosnippet>184</a>    <span class="kw">pub fn </span>show(<span class="self">self</span>, ui: <span class="kw-2">&amp;mut </span>Ui, theme: <span class="kw-2">&amp;</span>Theme) -&gt; Response {
+<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>pal = <span class="kw-2">&amp;</span>theme.pal;
+<a href=#186 id=186 data-nosnippet>186</a>        <span class="kw">let </span>out = pal.card().show(ui, |ui| {
+<a href=#187 id=187 data-nosnippet>187</a>            <span class="kw">let </span>avail = ui.available_width().max(<span class="number">1.0</span>);
+<a href=#188 id=188 data-nosnippet>188</a>            ui.set_width(avail);
+<a href=#189 id=189 data-nosnippet>189</a>            ui.horizontal_top(|ui| {
+<a href=#190 id=190 data-nosnippet>190</a>                <span class="kw">let </span>tile = <span class="number">40.0</span>;
+<a href=#191 id=191 data-nosnippet>191</a>                <span class="kw">let </span>text_w = (avail
+<a href=#192 id=192 data-nosnippet>192</a>                    - <span class="kw">if </span><span class="self">self</span>.icon.is_some() {
+<a href=#193 id=193 data-nosnippet>193</a>                        tile + space::SM
+<a href=#194 id=194 data-nosnippet>194</a>                    } <span class="kw">else </span>{
+<a href=#195 id=195 data-nosnippet>195</a>                        <span class="number">0.0
+<a href=#196 id=196 data-nosnippet>196</a>                    </span>})
+<a href=#197 id=197 data-nosnippet>197</a>                .max(<span class="number">16.0</span>);
+<a href=#198 id=198 data-nosnippet>198</a>                ui.vertical(|ui| {
+<a href=#199 id=199 data-nosnippet>199</a>                    ui.set_width(text_w);
+<a href=#200 id=200 data-nosnippet>200</a>                    ui.set_max_width(text_w);
+<a href=#201 id=201 data-nosnippet>201</a>                    ui.spacing_mut().item_spacing.y = space::XXS;
+<a href=#202 id=202 data-nosnippet>202</a>                    <span class="kw">let </span>label_g = line(
+<a href=#203 id=203 data-nosnippet>203</a>                        ui,
+<a href=#204 id=204 data-nosnippet>204</a>                        <span class="self">self</span>.label,
+<a href=#205 id=205 data-nosnippet>205</a>                        TextRole::Subhead.font_weighted(Weight::Medium),
+<a href=#206 id=206 data-nosnippet>206</a>                        pal.text_muted,
+<a href=#207 id=207 data-nosnippet>207</a>                        text_w,
+<a href=#208 id=208 data-nosnippet>208</a>                    );
+<a href=#209 id=209 data-nosnippet>209</a>                    <span class="kw">let </span>(lr, <span class="kw">_</span>) = ui.allocate_exact_size(
+<a href=#210 id=210 data-nosnippet>210</a>                        Vec2::new(label_g.size().x.min(text_w), label_g.size().y),
+<a href=#211 id=211 data-nosnippet>211</a>                        Sense::hover(),
+<a href=#212 id=212 data-nosnippet>212</a>                    );
+<a href=#213 id=213 data-nosnippet>213</a>                    ui.painter_at(lr).galley(lr.min, label_g, pal.text_muted);
+<a href=#214 id=214 data-nosnippet>214</a>
+<a href=#215 id=215 data-nosnippet>215</a>                    <span class="comment">// Measure unit first and subtract (unit_w + 6.0) before ellipsizing value
+<a href=#216 id=216 data-nosnippet>216</a>                    // so the figure and unit never overflow the tile's inner padding.
+<a href=#217 id=217 data-nosnippet>217</a>                    </span><span class="kw">let </span>role = <span class="kw">if </span>theme.phone() {
+<a href=#218 id=218 data-nosnippet>218</a>                        TextRole::Title2
+<a href=#219 id=219 data-nosnippet>219</a>                    } <span class="kw">else </span>{
+<a href=#220 id=220 data-nosnippet>220</a>                        TextRole::Title1
+<a href=#221 id=221 data-nosnippet>221</a>                    };
+<a href=#222 id=222 data-nosnippet>222</a>                    <span class="kw">let </span>unit = <span class="self">self</span>.unit.filter(|u| !u.is_empty()).map(|u| {
+<a href=#223 id=223 data-nosnippet>223</a>                        line(
+<a href=#224 id=224 data-nosnippet>224</a>                            ui,
+<a href=#225 id=225 data-nosnippet>225</a>                            u,
+<a href=#226 id=226 data-nosnippet>226</a>                            TextRole::Subhead.font_weighted(Weight::Medium),
+<a href=#227 id=227 data-nosnippet>227</a>                            pal.text_muted,
+<a href=#228 id=228 data-nosnippet>228</a>                            (text_w * <span class="number">0.45</span>).max(<span class="number">16.0</span>),
+<a href=#229 id=229 data-nosnippet>229</a>                        )
+<a href=#230 id=230 data-nosnippet>230</a>                    });
+<a href=#231 id=231 data-nosnippet>231</a>                    <span class="kw">let </span>unit_reserve = unit.as_ref().map_or(<span class="number">0.0</span>, |u| u.size().x + <span class="number">6.0</span>);
+<a href=#232 id=232 data-nosnippet>232</a>                    <span class="kw">let </span>max_val_w = (text_w - unit_reserve).max(<span class="number">16.0</span>);
+<a href=#233 id=233 data-nosnippet>233</a>                    <span class="kw">let </span>value = line(ui, <span class="self">self</span>.value, role.font(), pal.text, max_val_w);
+<a href=#234 id=234 data-nosnippet>234</a>                    <span class="kw">let </span>h = value.size().y;
+<a href=#235 id=235 data-nosnippet>235</a>                    <span class="kw">let </span>w = (value.size().x + unit_reserve).min(text_w);
+<a href=#236 id=236 data-nosnippet>236</a>                    <span class="kw">let </span>(r, <span class="kw">_</span>) = ui.allocate_exact_size(Vec2::new(w, h), Sense::hover());
+<a href=#237 id=237 data-nosnippet>237</a>                    <span class="kw">let </span>base = r.top() + <span class="kw">super</span>::baseline(<span class="kw-2">&amp;</span>value);
+<a href=#238 id=238 data-nosnippet>238</a>                    <span class="kw">let </span>p = ui.painter_at(r);
+<a href=#239 id=239 data-nosnippet>239</a>                    p.galley(r.min, value.clone(), pal.text);
+<a href=#240 id=240 data-nosnippet>240</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(u) = unit {
+<a href=#241 id=241 data-nosnippet>241</a>                        <span class="kw">let </span>pos =
+<a href=#242 id=242 data-nosnippet>242</a>                            Pos2::new(r.left() + value.size().x + <span class="number">6.0</span>, base - <span class="kw">super</span>::baseline(<span class="kw-2">&amp;</span>u));
+<a href=#243 id=243 data-nosnippet>243</a>                        p.galley(pos, u, pal.text_muted);
+<a href=#244 id=244 data-nosnippet>244</a>                    }
+<a href=#245 id=245 data-nosnippet>245</a>
+<a href=#246 id=246 data-nosnippet>246</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(c) = <span class="kw-2">&amp;</span><span class="self">self</span>.change {
+<a href=#247 id=247 data-nosnippet>247</a>                        <span class="kw">let </span>(color, icon) = <span class="kw">match </span>c.trend {
+<a href=#248 id=248 data-nosnippet>248</a>                            Trend::Up =&gt; (pal.success, Icon::ArrowUp),
+<a href=#249 id=249 data-nosnippet>249</a>                            Trend::Down =&gt; (pal.danger, Icon::ArrowDown),
+<a href=#250 id=250 data-nosnippet>250</a>                            Trend::Flat =&gt; (pal.text_muted, Icon::Remove),
+<a href=#251 id=251 data-nosnippet>251</a>                        };
+<a href=#252 id=252 data-nosnippet>252</a>                        ui.horizontal(|ui| {
+<a href=#253 id=253 data-nosnippet>253</a>                            ui.spacing_mut().item_spacing.x = space::XXS;
+<a href=#254 id=254 data-nosnippet>254</a>                            <span class="kw">let </span>icon_side = <span class="number">14.0</span>;
+<a href=#255 id=255 data-nosnippet>255</a>                            <span class="kw">let </span>(ir, <span class="kw">_</span>) =
+<a href=#256 id=256 data-nosnippet>256</a>                                ui.allocate_exact_size(Vec2::splat(icon_side), Sense::hover());
+<a href=#257 id=257 data-nosnippet>257</a>                            icon.paint(
+<a href=#258 id=258 data-nosnippet>258</a>                                ui.painter(),
+<a href=#259 id=259 data-nosnippet>259</a>                                ir.center(),
+<a href=#260 id=260 data-nosnippet>260</a>                                icon_side,
+<a href=#261 id=261 data-nosnippet>261</a>                                color,
+<a href=#262 id=262 data-nosnippet>262</a>                                IconStyle::Regular,
+<a href=#263 id=263 data-nosnippet>263</a>                            );
+<a href=#264 id=264 data-nosnippet>264</a>                            <span class="kw">let </span>cap_w = (text_w - icon_side - space::XXS).max(<span class="number">16.0</span>);
+<a href=#265 id=265 data-nosnippet>265</a>                            <span class="kw">let </span>cg = line(ui, <span class="kw-2">&amp;</span>c.text, TextRole::Caption.font(), color, cap_w);
+<a href=#266 id=266 data-nosnippet>266</a>                            <span class="kw">let </span>(cr, <span class="kw">_</span>) = ui.allocate_exact_size(
+<a href=#267 id=267 data-nosnippet>267</a>                                Vec2::new(cg.size().x.min(cap_w), cg.size().y),
+<a href=#268 id=268 data-nosnippet>268</a>                                Sense::hover(),
+<a href=#269 id=269 data-nosnippet>269</a>                            );
+<a href=#270 id=270 data-nosnippet>270</a>                            ui.painter_at(cr).galley(cr.min, cg, color);
+<a href=#271 id=271 data-nosnippet>271</a>                        });
+<a href=#272 id=272 data-nosnippet>272</a>                    }
+<a href=#273 id=273 data-nosnippet>273</a>                });
+<a href=#274 id=274 data-nosnippet>274</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>((icon, tone)) = <span class="self">self</span>.icon {
+<a href=#275 id=275 data-nosnippet>275</a>                    <span class="kw">let </span>(fg, soft) = pal.tone(tone);
+<a href=#276 id=276 data-nosnippet>276</a>                    <span class="kw">let </span>(r, <span class="kw">_</span>) = ui.allocate_exact_size(Vec2::splat(tile), Sense::hover());
+<a href=#277 id=277 data-nosnippet>277</a>                    ui.painter().rect_filled(r, CornerRadius::same(<span class="number">10</span>), soft);
+<a href=#278 id=278 data-nosnippet>278</a>                    icon.paint(ui.painter(), r.center(), <span class="number">22.0</span>, fg, IconStyle::Regular);
+<a href=#279 id=279 data-nosnippet>279</a>                }
+<a href=#280 id=280 data-nosnippet>280</a>            });
+<a href=#281 id=281 data-nosnippet>281</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(values) = <span class="self">self</span>.sparkline {
+<a href=#282 id=282 data-nosnippet>282</a>                ui.add_space(space::XS);
+<a href=#283 id=283 data-nosnippet>283</a>                sparkline(ui, theme, values, <span class="number">36.0</span>);
+<a href=#284 id=284 data-nosnippet>284</a>            }
+<a href=#285 id=285 data-nosnippet>285</a>        });
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">let </span>label = <span class="macro">format!</span>(<span class="string">"{}: {}"</span>, <span class="self">self</span>.label, <span class="self">self</span>.value);
+<a href=#287 id=287 data-nosnippet>287</a>        out.response
+<a href=#288 id=288 data-nosnippet>288</a>            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, <span class="bool-val">true</span>, <span class="kw-2">&amp;</span>label));
+<a href=#289 id=289 data-nosnippet>289</a>        out.response
+<a href=#290 id=290 data-nosnippet>290</a>    }
+<a href=#291 id=291 data-nosnippet>291</a>}
+<a href=#292 id=292 data-nosnippet>292</a>
+<a href=#293 id=293 data-nosnippet>293</a><span class="doccomment">/// A small line chart filling the available width.
+<a href=#294 id=294 data-nosnippet>294</a></span><span class="kw">fn </span>sparkline(ui: <span class="kw-2">&amp;mut </span>Ui, theme: <span class="kw-2">&amp;</span>Theme, values: <span class="kw-2">&amp;</span>[f32], height: f32) {
+<a href=#295 id=295 data-nosnippet>295</a>    <span class="kw">let </span>pal = <span class="kw-2">&amp;</span>theme.pal;
+<a href=#296 id=296 data-nosnippet>296</a>    <span class="kw">let </span>(rect, <span class="kw">_</span>) = ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
+<a href=#297 id=297 data-nosnippet>297</a>    <span class="kw">let </span>finite: Vec&lt;f32&gt; = values.iter().copied().filter(|v| v.is_finite()).collect();
+<a href=#298 id=298 data-nosnippet>298</a>    <span class="kw">if </span>finite.len() &lt; <span class="number">2 </span>{
+<a href=#299 id=299 data-nosnippet>299</a>        <span class="kw">return</span>;
+<a href=#300 id=300 data-nosnippet>300</a>    }
+<a href=#301 id=301 data-nosnippet>301</a>    <span class="kw">let </span>(lo, hi) = finite
+<a href=#302 id=302 data-nosnippet>302</a>        .iter()
+<a href=#303 id=303 data-nosnippet>303</a>        .fold((f32::MAX, f32::MIN), |(a, b), v| (a.min(<span class="kw-2">*</span>v), b.max(<span class="kw-2">*</span>v)));
+<a href=#304 id=304 data-nosnippet>304</a>    <span class="kw">let </span>span = (f64::from(hi) - f64::from(lo)).max(f64::from(f32::EPSILON));
+<a href=#305 id=305 data-nosnippet>305</a>    <span class="kw">let </span>inner = rect.shrink2(Vec2::new(<span class="number">0.0</span>, <span class="number">2.0</span>));
+<a href=#306 id=306 data-nosnippet>306</a>    <span class="kw">let </span>points: Vec&lt;Pos2&gt; = finite
+<a href=#307 id=307 data-nosnippet>307</a>        .iter()
+<a href=#308 id=308 data-nosnippet>308</a>        .enumerate()
+<a href=#309 id=309 data-nosnippet>309</a>        .map(|(i, v)| {
+<a href=#310 id=310 data-nosnippet>310</a>            <span class="kw">let </span>norm = ((f64::from(<span class="kw-2">*</span>v) - f64::from(lo)) / span) <span class="kw">as </span>f32;
+<a href=#311 id=311 data-nosnippet>311</a>            Pos2::new(
+<a href=#312 id=312 data-nosnippet>312</a>                inner.left() + inner.width() * i <span class="kw">as </span>f32 / (finite.len() - <span class="number">1</span>) <span class="kw">as </span>f32,
+<a href=#313 id=313 data-nosnippet>313</a>                inner.bottom() - inner.height() * norm,
+<a href=#314 id=314 data-nosnippet>314</a>            )
+<a href=#315 id=315 data-nosnippet>315</a>        })
+<a href=#316 id=316 data-nosnippet>316</a>        .collect();
+<a href=#317 id=317 data-nosnippet>317</a>    <span class="comment">// A soft area under the line: one quad per segment, so it stays convex.
+<a href=#318 id=318 data-nosnippet>318</a>    </span><span class="kw">let </span>area = pal
+<a href=#319 id=319 data-nosnippet>319</a>        .primary
+<a href=#320 id=320 data-nosnippet>320</a>        .gamma_multiply(<span class="kw">if </span>pal.is_dark { <span class="number">0.22 </span>} <span class="kw">else </span>{ <span class="number">0.12 </span>});
+<a href=#321 id=321 data-nosnippet>321</a>    <span class="kw">for </span>w <span class="kw">in </span>points.windows(<span class="number">2</span>) {
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw">let </span>quad = <span class="macro">vec!</span>[
+<a href=#323 id=323 data-nosnippet>323</a>            w[<span class="number">0</span>],
+<a href=#324 id=324 data-nosnippet>324</a>            w[<span class="number">1</span>],
+<a href=#325 id=325 data-nosnippet>325</a>            Pos2::new(w[<span class="number">1</span>].x, rect.bottom()),
+<a href=#326 id=326 data-nosnippet>326</a>            Pos2::new(w[<span class="number">0</span>].x, rect.bottom()),
+<a href=#327 id=327 data-nosnippet>327</a>        ];
+<a href=#328 id=328 data-nosnippet>328</a>        ui.painter()
+<a href=#329 id=329 data-nosnippet>329</a>            .add(Shape::convex_polygon(quad, area, Stroke::NONE));
+<a href=#330 id=330 data-nosnippet>330</a>    }
+<a href=#331 id=331 data-nosnippet>331</a>    ui.painter()
+<a href=#332 id=332 data-nosnippet>332</a>        .add(Shape::line(points, Stroke::new(<span class="number">2.0_f32</span>, pal.primary)));
+<a href=#333 id=333 data-nosnippet>333</a>}
 </code></pre></div></section></main></body></html>

@@ -56,7 +56,7 @@
 <a href=#56 id=56 data-nosnippet>56</a>
 <a href=#57 id=57 data-nosnippet>57</a>    <span class="doccomment">/// Takes `address` out of hot `accounts`, keeping the totals and (with `update_acc`) the
 <a href=#58 id=58 data-nosnippet>58</a>    /// state tree in step. Only archiving removes an account (`archive_plan` / `archive_accounts_root_only`).
-<a href=#59 id=59 data-nosnippet>59</a>    </span><span class="kw">pub fn </span>remove_account_mem(
+<a href=#59 id=59 data-nosnippet>59</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>remove_account_mem(
 <a href=#60 id=60 data-nosnippet>60</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
 <a href=#61 id=61 data-nosnippet>61</a>        address: <span class="kw-2">&amp;</span>Address,
 <a href=#62 id=62 data-nosnippet>62</a>        update_acc: bool,
@@ -171,7 +171,7 @@
 <a href=#171 id=171 data-nosnippet>171</a>        }
 <a href=#172 id=172 data-nosnippet>172</a>    }
 <a href=#173 id=173 data-nosnippet>173</a>
-<a href=#174 id=174 data-nosnippet>174</a>    <span class="kw">pub fn </span>remove_stealth_utxo_mem(<span class="kw-2">&amp;mut </span><span class="self">self</span>, addr: <span class="kw-2">&amp;</span>Address, update_acc: bool) {
+<a href=#174 id=174 data-nosnippet>174</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>remove_stealth_utxo_mem(<span class="kw-2">&amp;mut </span><span class="self">self</span>, addr: <span class="kw-2">&amp;</span>Address, update_acc: bool) {
 <a href=#175 id=175 data-nosnippet>175</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(old_amt) = <span class="self">self</span>.stealth_utxos.remove(addr) {
 <a href=#176 id=176 data-nosnippet>176</a>            <span class="self">self</span>.stealth_utxos_total_bits =
 <a href=#177 id=177 data-nosnippet>177</a>                <span class="self">self</span>.stealth_utxos_total_bits.saturating_sub(old_amt.bits());
@@ -250,7 +250,7 @@
 <a href=#250 id=250 data-nosnippet>250</a>            }
 <a href=#251 id=251 data-nosnippet>251</a>        }
 <a href=#252 id=252 data-nosnippet>252</a>        <span class="kw">if </span>enforce_burn &amp;&amp; !<span class="self">self</span>.apply_burn(active_epoch, fee_burned) {
-<a href=#253 id=253 data-nosnippet>253</a>            <span class="macro">unreachable!</span>(<span class="string">"burn preconditions were verified before mutation"</span>);
+<a href=#253 id=253 data-nosnippet>253</a>            <span class="kw">return </span><span class="bool-val">false</span>;
 <a href=#254 id=254 data-nosnippet>254</a>        }
 <a href=#255 id=255 data-nosnippet>255</a>        <span class="self">self</span>.insert_nullifier_mem(claim_nullifier, update_acc);
 <a href=#256 id=256 data-nosnippet>256</a>        <span class="comment">// A claim runs only at a seal, so it shows its claimant alive at the seal's epoch.

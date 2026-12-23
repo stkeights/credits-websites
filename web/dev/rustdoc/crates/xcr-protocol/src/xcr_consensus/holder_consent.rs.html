@@ -51,7 +51,7 @@
 <a href=#51 id=51 data-nosnippet>51</a><span class="kw">use </span>alloc::vec::Vec;
 <a href=#52 id=52 data-nosnippet>52</a>
 <a href=#53 id=53 data-nosnippet>53</a><span class="kw">use </span>xcr_crypto::{chain_domain_hash, domain_hash};
-<a href=#54 id=54 data-nosnippet>54</a><span class="kw">use </span>xcr_primitives::{Address, Amount, ChainDomain, EpochId, Hash32};
+<a href=#54 id=54 data-nosnippet>54</a><span class="kw">use </span>xcr_primitives::{Address, Amount, ChainDomain, EpochId, Hash32, U256};
 <a href=#55 id=55 data-nosnippet>55</a>
 <a href=#56 id=56 data-nosnippet>56</a><span class="doccomment">/// How long before a signalling window opens the holder snapshot is taken (30 days).
 <a href=#57 id=57 data-nosnippet>57</a></span><span class="kw">pub const </span>HOLDER_SNAPSHOT_EPOCHS: u64 = <span class="number">43_200</span>;
@@ -218,695 +218,686 @@
 <a href=#218 id=218 data-nosnippet>218</a>    }
 <a href=#219 id=219 data-nosnippet>219</a>}
 <a href=#220 id=220 data-nosnippet>220</a>
-<a href=#221 id=221 data-nosnippet>221</a><span class="doccomment">/// Exact `256`-bit product `(hi, lo)` of two `u128` integers, preventing saturation bugs.
-<a href=#222 id=222 data-nosnippet>222</a></span><span class="attr">#[inline]
-<a href=#223 id=223 data-nosnippet>223</a></span><span class="kw">const fn </span>mul_u128_wide(a: u128, b: u128) -&gt; (u128, u128) {
-<a href=#224 id=224 data-nosnippet>224</a>    <span class="kw">let </span>mask = <span class="number">0xffff_ffff_ffff_ffffu128</span>;
-<a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">let </span>a_lo = a &amp; mask;
-<a href=#226 id=226 data-nosnippet>226</a>    <span class="kw">let </span>a_hi = a &gt;&gt; <span class="number">64</span>;
-<a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">let </span>b_lo = b &amp; mask;
-<a href=#228 id=228 data-nosnippet>228</a>    <span class="kw">let </span>b_hi = b &gt;&gt; <span class="number">64</span>;
-<a href=#229 id=229 data-nosnippet>229</a>    <span class="kw">let </span>ll = a_lo * b_lo;
-<a href=#230 id=230 data-nosnippet>230</a>    <span class="kw">let </span>lh = a_lo * b_hi;
-<a href=#231 id=231 data-nosnippet>231</a>    <span class="kw">let </span>hl = a_hi * b_lo;
-<a href=#232 id=232 data-nosnippet>232</a>    <span class="kw">let </span>hh = a_hi * b_hi;
-<a href=#233 id=233 data-nosnippet>233</a>    <span class="kw">let </span>(mid, carry1) = lh.overflowing_add(hl);
-<a href=#234 id=234 data-nosnippet>234</a>    <span class="kw">let </span>(lo, carry2) = ll.overflowing_add(mid &lt;&lt; <span class="number">64</span>);
-<a href=#235 id=235 data-nosnippet>235</a>    <span class="kw">let </span>hi = hh + (mid &gt;&gt; <span class="number">64</span>) + ((carry1 <span class="kw">as </span>u128) &lt;&lt; <span class="number">64</span>) + (carry2 <span class="kw">as </span>u128);
-<a href=#236 id=236 data-nosnippet>236</a>    (hi, lo)
-<a href=#237 id=237 data-nosnippet>237</a>}
-<a href=#238 id=238 data-nosnippet>238</a>
-<a href=#239 id=239 data-nosnippet>239</a><span class="doccomment">/// Holders refuse a change when, over its window, the snapshot pool is non-empty, the weight
-<a href=#240 id=240 data-nosnippet>240</a>/// signalling no is more than the weight signalling yes, **and** at least [`HOLDER_REFUSAL_BPS`]
-<a href=#241 id=241 data-nosnippet>241</a>/// of the value the pool held at the snapshot. Uses exact 256-bit comparison so large `u128`
-<a href=#242 id=242 data-nosnippet>242</a>/// values never saturate. With an empty pool nobody can refuse.
-<a href=#243 id=243 data-nosnippet>243</a></span><span class="kw">pub fn </span>holders_refuse(yes_weight: u128, no_weight: u128, pool_value_at_snapshot: u128) -&gt; bool {
-<a href=#244 id=244 data-nosnippet>244</a>    <span class="kw">if </span>pool_value_at_snapshot == <span class="number">0 </span>|| no_weight &lt;= yes_weight || no_weight == <span class="number">0 </span>{
-<a href=#245 id=245 data-nosnippet>245</a>        <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#246 id=246 data-nosnippet>246</a>    }
-<a href=#247 id=247 data-nosnippet>247</a>    <span class="kw">let </span>lhs = mul_u128_wide(no_weight, <span class="number">10_000</span>);
-<a href=#248 id=248 data-nosnippet>248</a>    <span class="kw">let </span>rhs = mul_u128_wide(pool_value_at_snapshot, HOLDER_REFUSAL_BPS);
-<a href=#249 id=249 data-nosnippet>249</a>    lhs.<span class="number">0 </span>&gt; rhs.<span class="number">0 </span>|| (lhs.<span class="number">0 </span>== rhs.<span class="number">0 </span>&amp;&amp; lhs.<span class="number">1 </span>&gt;= rhs.<span class="number">1</span>)
-<a href=#250 id=250 data-nosnippet>250</a>}
-<a href=#251 id=251 data-nosnippet>251</a>
-<a href=#252 id=252 data-nosnippet>252</a><span class="doccomment">/// Yes / no choice byte on the wire (matches `xcr_stark_circuits::holder_signal::HolderChoice`).
-<a href=#253 id=253 data-nosnippet>253</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-<a href=#254 id=254 data-nosnippet>254</a>#[repr(u8)]
-<a href=#255 id=255 data-nosnippet>255</a></span><span class="kw">pub enum </span>HolderChoiceWire {
-<a href=#256 id=256 data-nosnippet>256</a>    No = <span class="number">0</span>,
-<a href=#257 id=257 data-nosnippet>257</a>    Yes = <span class="number">1</span>,
-<a href=#258 id=258 data-nosnippet>258</a>}
-<a href=#259 id=259 data-nosnippet>259</a>
-<a href=#260 id=260 data-nosnippet>260</a><span class="kw">impl </span>HolderChoiceWire {
-<a href=#261 id=261 data-nosnippet>261</a>    <span class="kw">pub const fn </span>to_byte(<span class="self">self</span>) -&gt; u8 {
-<a href=#262 id=262 data-nosnippet>262</a>        <span class="self">self </span><span class="kw">as </span>u8
-<a href=#263 id=263 data-nosnippet>263</a>    }
-<a href=#264 id=264 data-nosnippet>264</a>
-<a href=#265 id=265 data-nosnippet>265</a>    <span class="kw">pub const fn </span>from_byte(b: u8) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#266 id=266 data-nosnippet>266</a>        <span class="kw">match </span>b {
-<a href=#267 id=267 data-nosnippet>267</a>            <span class="number">0 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::No),
-<a href=#268 id=268 data-nosnippet>268</a>            <span class="number">1 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::Yes),
-<a href=#269 id=269 data-nosnippet>269</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
-<a href=#270 id=270 data-nosnippet>270</a>        }
-<a href=#271 id=271 data-nosnippet>271</a>    }
-<a href=#272 id=272 data-nosnippet>272</a>
-<a href=#273 id=273 data-nosnippet>273</a>    <span class="kw">pub const fn </span>is_yes(<span class="self">self</span>) -&gt; bool {
-<a href=#274 id=274 data-nosnippet>274</a>        <span class="macro">matches!</span>(<span class="self">self</span>, <span class="self">Self</span>::Yes)
-<a href=#275 id=275 data-nosnippet>275</a>    }
-<a href=#276 id=276 data-nosnippet>276</a>}
-<a href=#277 id=277 data-nosnippet>277</a>
-<a href=#278 id=278 data-nosnippet>278</a><span class="doccomment">/// Public fields of a holder signal as sealed (matches the STARK statement wire layout with
-<a href=#279 id=279 data-nosnippet>279</a>/// full 128-bit `value` so notes exceeding `u64::MAX` ≈ 18.45M XCR never truncate).
-<a href=#280 id=280 data-nosnippet>280</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
-<a href=#281 id=281 data-nosnippet>281</a></span><span class="kw">pub struct </span>SealedHolderSignal {
-<a href=#282 id=282 data-nosnippet>282</a>    <span class="kw">pub </span>snapshot_root: [u8; <span class="number">32</span>],
-<a href=#283 id=283 data-nosnippet>283</a>    <span class="kw">pub </span>unspent_root: [u8; <span class="number">32</span>],
-<a href=#284 id=284 data-nosnippet>284</a>    <span class="kw">pub </span>proposal: [u8; <span class="number">32</span>],
-<a href=#285 id=285 data-nosnippet>285</a>    <span class="kw">pub </span>choice: HolderChoiceWire,
-<a href=#286 id=286 data-nosnippet>286</a>    <span class="kw">pub </span>value: u128,
-<a href=#287 id=287 data-nosnippet>287</a>    <span class="kw">pub </span>signal_nullifier: [u8; <span class="number">32</span>],
-<a href=#288 id=288 data-nosnippet>288</a>    <span class="doccomment">/// Deployment version this signal votes on (`RuleEntry::rules.version`).
-<a href=#289 id=289 data-nosnippet>289</a>    </span><span class="kw">pub </span>version: u16,
-<a href=#290 id=290 data-nosnippet>290</a>    <span class="doccomment">/// Pool value at the snapshot, committed with the op so every node tallies the same refuse bar.
-<a href=#291 id=291 data-nosnippet>291</a>    </span><span class="kw">pub </span>pool_value_at_snapshot: u128,
-<a href=#292 id=292 data-nosnippet>292</a>    <span class="doccomment">/// STARK proof bytes (`HolderSignalProof::to_bytes`). Empty is refused by [`decode_holder_signal_op`].
-<a href=#293 id=293 data-nosnippet>293</a>    </span><span class="kw">pub </span>proof: Vec&lt;u8&gt;,
-<a href=#294 id=294 data-nosnippet>294</a>}
-<a href=#295 id=295 data-nosnippet>295</a>
-<a href=#296 id=296 data-nosnippet>296</a><span class="kw">impl </span>SealedHolderSignal {
-<a href=#297 id=297 data-nosnippet>297</a>    <span class="doccomment">/// Statement body size (without version / pool / proof): `32 + 32 + 32 + 1 + 16 + 32 = 145` bytes
-<a href=#298 id=298 data-nosnippet>298</a>    /// (matching the 128-bit `value` `HolderSignalStatement` layout, `HIGH-06`).
-<a href=#299 id=299 data-nosnippet>299</a>    </span><span class="kw">pub const </span>STATEMENT_BYTES: usize = <span class="number">32 </span>+ <span class="number">32 </span>+ <span class="number">32 </span>+ <span class="number">1 </span>+ <span class="number">16 </span>+ <span class="number">32</span>;
-<a href=#300 id=300 data-nosnippet>300</a>
-<a href=#301 id=301 data-nosnippet>301</a>    <span class="doccomment">/// Canonical 145-byte `u128` statement encoding:
-<a href=#302 id=302 data-nosnippet>302</a>    /// `snapshot_root (32) ‖ unspent_root (32) ‖ proposal (32) ‖ choice (1) ‖ value_u128_le (16) ‖ signal_nullifier (32)`.
-<a href=#303 id=303 data-nosnippet>303</a>    </span><span class="kw">pub fn </span>statement_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; [u8; <span class="self">Self</span>::STATEMENT_BYTES] {
-<a href=#304 id=304 data-nosnippet>304</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = [<span class="number">0u8</span>; <span class="self">Self</span>::STATEMENT_BYTES];
-<a href=#305 id=305 data-nosnippet>305</a>        out[<span class="number">0</span>..<span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.snapshot_root);
-<a href=#306 id=306 data-nosnippet>306</a>        out[<span class="number">32</span>..<span class="number">64</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.unspent_root);
-<a href=#307 id=307 data-nosnippet>307</a>        out[<span class="number">64</span>..<span class="number">96</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.proposal);
-<a href=#308 id=308 data-nosnippet>308</a>        out[<span class="number">96</span>] = <span class="self">self</span>.choice.to_byte();
-<a href=#309 id=309 data-nosnippet>309</a>        out[<span class="number">97</span>..<span class="number">113</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.value.to_le_bytes());
-<a href=#310 id=310 data-nosnippet>310</a>        out[<span class="number">113</span>..<span class="number">145</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.signal_nullifier);
-<a href=#311 id=311 data-nosnippet>311</a>        out
-<a href=#312 id=312 data-nosnippet>312</a>    }
-<a href=#313 id=313 data-nosnippet>313</a>
-<a href=#314 id=314 data-nosnippet>314</a>    <span class="doccomment">/// Parses the canonical 145-byte `u128` statement prefix produced by [`Self::statement_bytes`].
-<a href=#315 id=315 data-nosnippet>315</a>    </span><span class="attr">#[allow(clippy::type_complexity)]
-<a href=#316 id=316 data-nosnippet>316</a>    </span><span class="kw">pub fn </span>parse_statement_bytes(
-<a href=#317 id=317 data-nosnippet>317</a>        bytes: <span class="kw-2">&amp;</span>[u8; <span class="self">Self</span>::STATEMENT_BYTES],
-<a href=#318 id=318 data-nosnippet>318</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;(
-<a href=#319 id=319 data-nosnippet>319</a>        [u8; <span class="number">32</span>],
-<a href=#320 id=320 data-nosnippet>320</a>        [u8; <span class="number">32</span>],
-<a href=#321 id=321 data-nosnippet>321</a>        [u8; <span class="number">32</span>],
-<a href=#322 id=322 data-nosnippet>322</a>        HolderChoiceWire,
-<a href=#323 id=323 data-nosnippet>323</a>        u128,
-<a href=#324 id=324 data-nosnippet>324</a>        [u8; <span class="number">32</span>],
-<a href=#325 id=325 data-nosnippet>325</a>    )&gt; {
-<a href=#326 id=326 data-nosnippet>326</a>        <span class="kw">let </span>choice = HolderChoiceWire::from_byte(bytes[<span class="number">96</span>])<span class="question-mark">?</span>;
-<a href=#327 id=327 data-nosnippet>327</a>        <span class="kw">let </span>value = u128::from_le_bytes(bytes[<span class="number">97</span>..<span class="number">113</span>].try_into().ok()<span class="question-mark">?</span>);
-<a href=#328 id=328 data-nosnippet>328</a>        <span class="prelude-val">Some</span>((
-<a href=#329 id=329 data-nosnippet>329</a>            bytes[<span class="number">0</span>..<span class="number">32</span>].try_into().ok()<span class="question-mark">?</span>,
-<a href=#330 id=330 data-nosnippet>330</a>            bytes[<span class="number">32</span>..<span class="number">64</span>].try_into().ok()<span class="question-mark">?</span>,
-<a href=#331 id=331 data-nosnippet>331</a>            bytes[<span class="number">64</span>..<span class="number">96</span>].try_into().ok()<span class="question-mark">?</span>,
-<a href=#332 id=332 data-nosnippet>332</a>            choice,
-<a href=#333 id=333 data-nosnippet>333</a>            value,
-<a href=#334 id=334 data-nosnippet>334</a>            bytes[<span class="number">113</span>..<span class="number">145</span>].try_into().ok()<span class="question-mark">?</span>,
-<a href=#335 id=335 data-nosnippet>335</a>        ))
-<a href=#336 id=336 data-nosnippet>336</a>    }
-<a href=#337 id=337 data-nosnippet>337</a>}
-<a href=#338 id=338 data-nosnippet>338</a>
-<a href=#339 id=339 data-nosnippet>339</a><span class="doccomment">/// Domain for the sealed-op id a seal lists in its body.
-<a href=#340 id=340 data-nosnippet>340</a></span><span class="kw">pub const </span>HOLDER_SIGNAL_OP_DOMAIN: <span class="kw-2">&amp;</span>str = <span class="string">"XCR.HOLDER.SIGNAL.OP.V1"</span>;
-<a href=#341 id=341 data-nosnippet>341</a>
-<a href=#342 id=342 data-nosnippet>342</a><span class="doccomment">/// Largest STARK proof a sealed holder signal may carry.
-<a href=#343 id=343 data-nosnippet>343</a></span><span class="kw">pub const </span>MAX_HOLDER_SIGNAL_PROOF_BYTES: usize = <span class="number">256 </span>* <span class="number">1024</span>;
-<a href=#344 id=344 data-nosnippet>344</a>
-<a href=#345 id=345 data-nosnippet>345</a><span class="doccomment">/// Encodes a holder signal as sealed-operation bytes: statement (145 B `u128`) ‖ version ‖ pool ‖ proof.
-<a href=#346 id=346 data-nosnippet>346</a></span><span class="kw">pub fn </span>encode_holder_signal_op(signal: <span class="kw-2">&amp;</span>SealedHolderSignal) -&gt; Vec&lt;u8&gt; {
-<a href=#347 id=347 data-nosnippet>347</a>    <span class="kw">let </span><span class="kw-2">mut </span>out =
-<a href=#348 id=348 data-nosnippet>348</a>        Vec::with_capacity(SealedHolderSignal::STATEMENT_BYTES + <span class="number">2 </span>+ <span class="number">16 </span>+ <span class="number">4 </span>+ signal.proof.len());
-<a href=#349 id=349 data-nosnippet>349</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>signal.statement_bytes());
-<a href=#350 id=350 data-nosnippet>350</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>signal.version.to_le_bytes());
-<a href=#351 id=351 data-nosnippet>351</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>signal.pool_value_at_snapshot.to_le_bytes());
-<a href=#352 id=352 data-nosnippet>352</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>(signal.proof.len() <span class="kw">as </span>u32).to_le_bytes());
-<a href=#353 id=353 data-nosnippet>353</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>signal.proof);
-<a href=#354 id=354 data-nosnippet>354</a>    out
-<a href=#355 id=355 data-nosnippet>355</a>}
-<a href=#356 id=356 data-nosnippet>356</a>
-<a href=#357 id=357 data-nosnippet>357</a><span class="doccomment">/// Parses [`encode_holder_signal_op`]. Refuses truncated bodies, unknown choice bytes, empty
-<a href=#358 id=358 data-nosnippet>358</a>/// proofs, and proofs above [`MAX_HOLDER_SIGNAL_PROOF_BYTES`].
-<a href=#359 id=359 data-nosnippet>359</a></span><span class="kw">pub fn </span>decode_holder_signal_op(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;SealedHolderSignal&gt; {
-<a href=#360 id=360 data-nosnippet>360</a>    <span class="kw">const </span>HEAD: usize = SealedHolderSignal::STATEMENT_BYTES + <span class="number">2 </span>+ <span class="number">16 </span>+ <span class="number">4</span>;
-<a href=#361 id=361 data-nosnippet>361</a>    <span class="kw">if </span>bytes.len() &lt; HEAD {
-<a href=#362 id=362 data-nosnippet>362</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#363 id=363 data-nosnippet>363</a>    }
-<a href=#364 id=364 data-nosnippet>364</a>    <span class="kw">let </span>stmt_arr: [u8; SealedHolderSignal::STATEMENT_BYTES] = bytes
-<a href=#365 id=365 data-nosnippet>365</a>        [<span class="number">0</span>..SealedHolderSignal::STATEMENT_BYTES]
-<a href=#366 id=366 data-nosnippet>366</a>        .try_into()
-<a href=#367 id=367 data-nosnippet>367</a>        .ok()<span class="question-mark">?</span>;
-<a href=#368 id=368 data-nosnippet>368</a>    <span class="kw">let </span>(snapshot_root, unspent_root, proposal, choice, value, signal_nullifier) =
-<a href=#369 id=369 data-nosnippet>369</a>        SealedHolderSignal::parse_statement_bytes(<span class="kw-2">&amp;</span>stmt_arr)<span class="question-mark">?</span>;
-<a href=#370 id=370 data-nosnippet>370</a>    <span class="kw">let </span>version = u16::from_le_bytes(bytes[<span class="number">145</span>..<span class="number">147</span>].try_into().ok()<span class="question-mark">?</span>);
-<a href=#371 id=371 data-nosnippet>371</a>    <span class="kw">let </span>pool_value_at_snapshot = u128::from_le_bytes(bytes[<span class="number">147</span>..<span class="number">163</span>].try_into().ok()<span class="question-mark">?</span>);
-<a href=#372 id=372 data-nosnippet>372</a>    <span class="kw">let </span>proof_len = u32::from_le_bytes(bytes[<span class="number">163</span>..<span class="number">167</span>].try_into().ok()<span class="question-mark">?</span>) <span class="kw">as </span>usize;
-<a href=#373 id=373 data-nosnippet>373</a>    <span class="kw">if </span>proof_len == <span class="number">0 </span>|| proof_len &gt; MAX_HOLDER_SIGNAL_PROOF_BYTES {
-<a href=#374 id=374 data-nosnippet>374</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#375 id=375 data-nosnippet>375</a>    }
-<a href=#376 id=376 data-nosnippet>376</a>    <span class="kw">if </span>bytes.len() != HEAD + proof_len {
-<a href=#377 id=377 data-nosnippet>377</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#378 id=378 data-nosnippet>378</a>    }
-<a href=#379 id=379 data-nosnippet>379</a>    <span class="prelude-val">Some</span>(SealedHolderSignal {
-<a href=#380 id=380 data-nosnippet>380</a>        snapshot_root,
-<a href=#381 id=381 data-nosnippet>381</a>        unspent_root,
-<a href=#382 id=382 data-nosnippet>382</a>        proposal,
-<a href=#383 id=383 data-nosnippet>383</a>        choice,
-<a href=#384 id=384 data-nosnippet>384</a>        value,
-<a href=#385 id=385 data-nosnippet>385</a>        signal_nullifier,
-<a href=#386 id=386 data-nosnippet>386</a>        version,
-<a href=#387 id=387 data-nosnippet>387</a>        pool_value_at_snapshot,
-<a href=#388 id=388 data-nosnippet>388</a>        proof: bytes[<span class="number">167</span>..].to_vec(),
-<a href=#389 id=389 data-nosnippet>389</a>    })
-<a href=#390 id=390 data-nosnippet>390</a>}
-<a href=#391 id=391 data-nosnippet>391</a>
-<a href=#392 id=392 data-nosnippet>392</a><span class="doccomment">/// Seal body op id for an encoded holder signal.
-<a href=#393 id=393 data-nosnippet>393</a></span><span class="kw">pub fn </span>holder_signal_op_id(encoded: <span class="kw-2">&amp;</span>[u8]) -&gt; Hash32 {
-<a href=#394 id=394 data-nosnippet>394</a>    domain_hash(HOLDER_SIGNAL_OP_DOMAIN, <span class="kw-2">&amp;</span>[encoded])
-<a href=#395 id=395 data-nosnippet>395</a>}
-<a href=#396 id=396 data-nosnippet>396</a>
-<a href=#397 id=397 data-nosnippet>397</a><span class="doccomment">/// Domain for transparent snapshot-weighted holder signals.
-<a href=#398 id=398 data-nosnippet>398</a></span><span class="kw">pub const </span>TRANSPARENT_HOLDER_SIGNAL_DOMAIN: <span class="kw-2">&amp;</span>str = <span class="string">"XCR.HOLDER.TRANSPARENT.SIGNAL.V1"</span>;
-<a href=#399 id=399 data-nosnippet>399</a>
-<a href=#400 id=400 data-nosnippet>400</a><span class="doccomment">/// Transparent snapshot-weighted holder veto signal, enabling the holder veto from genesis
-<a href=#401 id=401 data-nosnippet>401</a>/// alongside shielded ZK signals while the shielded pool is closed or small.
-<a href=#402 id=402 data-nosnippet>402</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
-<a href=#403 id=403 data-nosnippet>403</a></span><span class="kw">pub struct </span>TransparentHolderSignal {
-<a href=#404 id=404 data-nosnippet>404</a>    <span class="kw">pub </span>voter: Address,
-<a href=#405 id=405 data-nosnippet>405</a>    <span class="kw">pub </span>proposal: [u8; <span class="number">32</span>],
-<a href=#406 id=406 data-nosnippet>406</a>    <span class="kw">pub </span>version: u16,
-<a href=#407 id=407 data-nosnippet>407</a>    <span class="kw">pub </span>choice: HolderChoiceWire,
-<a href=#408 id=408 data-nosnippet>408</a>    <span class="kw">pub </span>snapshot_balance: Amount,
-<a href=#409 id=409 data-nosnippet>409</a>    <span class="kw">pub </span>snapshot_epoch: EpochId,
-<a href=#410 id=410 data-nosnippet>410</a>    <span class="kw">pub </span>signature: Vec&lt;u8&gt;,
-<a href=#411 id=411 data-nosnippet>411</a>}
-<a href=#412 id=412 data-nosnippet>412</a>
-<a href=#413 id=413 data-nosnippet>413</a><span class="kw">impl </span>TransparentHolderSignal {
-<a href=#414 id=414 data-nosnippet>414</a>    <span class="doccomment">/// Chain-bound signing digest that `voter` signs over.
-<a href=#415 id=415 data-nosnippet>415</a>    </span><span class="kw">pub fn </span>signing_digest(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain) -&gt; Hash32 {
-<a href=#416 id=416 data-nosnippet>416</a>        chain_domain_hash(
-<a href=#417 id=417 data-nosnippet>417</a>            TRANSPARENT_HOLDER_SIGNAL_DOMAIN,
-<a href=#418 id=418 data-nosnippet>418</a>            chain,
-<a href=#419 id=419 data-nosnippet>419</a>            <span class="kw-2">&amp;</span>[
-<a href=#420 id=420 data-nosnippet>420</a>                <span class="self">self</span>.voter.as_bytes(),
-<a href=#421 id=421 data-nosnippet>421</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.proposal,
-<a href=#422 id=422 data-nosnippet>422</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.version.to_le_bytes(),
-<a href=#423 id=423 data-nosnippet>423</a>                <span class="kw-2">&amp;</span>[<span class="self">self</span>.choice.to_byte()],
-<a href=#424 id=424 data-nosnippet>424</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.snapshot_balance.bits().to_le_bytes(),
-<a href=#425 id=425 data-nosnippet>425</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.snapshot_epoch.<span class="number">0</span>.to_le_bytes(),
-<a href=#426 id=426 data-nosnippet>426</a>            ],
-<a href=#427 id=427 data-nosnippet>427</a>        )
-<a href=#428 id=428 data-nosnippet>428</a>    }
-<a href=#429 id=429 data-nosnippet>429</a>
-<a href=#430 id=430 data-nosnippet>430</a>    <span class="doccomment">/// Deterministic per-`(proposal, voter)` nullifier (domain-separated from shielded nullifiers).
-<a href=#431 id=431 data-nosnippet>431</a>    </span><span class="kw">pub fn </span>nullifier(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; [u8; <span class="number">32</span>] {
-<a href=#432 id=432 data-nosnippet>432</a>        domain_hash(
-<a href=#433 id=433 data-nosnippet>433</a>            <span class="string">"XCR.HOLDER.TRANSPARENT.NF.V1"</span>,
-<a href=#434 id=434 data-nosnippet>434</a>            <span class="kw-2">&amp;</span>[
-<a href=#435 id=435 data-nosnippet>435</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.proposal,
-<a href=#436 id=436 data-nosnippet>436</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.version.to_le_bytes(),
-<a href=#437 id=437 data-nosnippet>437</a>                <span class="self">self</span>.voter.as_bytes(),
-<a href=#438 id=438 data-nosnippet>438</a>            ],
-<a href=#439 id=439 data-nosnippet>439</a>        )
-<a href=#440 id=440 data-nosnippet>440</a>        .<span class="number">0
-<a href=#441 id=441 data-nosnippet>441</a>    </span>}
-<a href=#442 id=442 data-nosnippet>442</a>}
-<a href=#443 id=443 data-nosnippet>443</a>
-<a href=#444 id=444 data-nosnippet>444</a><span class="doccomment">/// Phase-2 STARK-aggregated holder tally proof hook.
-<a href=#445 id=445 data-nosnippet>445</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
-<a href=#446 id=446 data-nosnippet>446</a></span><span class="kw">pub struct </span>AggregatedHolderTally {
-<a href=#447 id=447 data-nosnippet>447</a>    <span class="kw">pub </span>proposal_id: [u8; <span class="number">32</span>],
-<a href=#448 id=448 data-nosnippet>448</a>    <span class="kw">pub </span>yes_weight: u128,
-<a href=#449 id=449 data-nosnippet>449</a>    <span class="kw">pub </span>no_weight: u128,
-<a href=#450 id=450 data-nosnippet>450</a>    <span class="kw">pub </span>voter_count: u64,
-<a href=#451 id=451 data-nosnippet>451</a>    <span class="kw">pub </span>proof_suite_id: u8,
-<a href=#452 id=452 data-nosnippet>452</a>    <span class="kw">pub </span>proof: Vec&lt;u8&gt;,
+<a href=#221 id=221 data-nosnippet>221</a><span class="doccomment">/// Holders refuse a change when, over its window, the snapshot pool is non-empty, the weight
+<a href=#222 id=222 data-nosnippet>222</a>/// signalling no is more than the weight signalling yes, **and** at least [`HOLDER_REFUSAL_BPS`]
+<a href=#223 id=223 data-nosnippet>223</a>/// of the value the pool held at the snapshot. Uses exact 256-bit comparison so large `u128`
+<a href=#224 id=224 data-nosnippet>224</a>/// values never saturate. With an empty pool nobody can refuse.
+<a href=#225 id=225 data-nosnippet>225</a>///
+<a href=#226 id=226 data-nosnippet>226</a>/// ```
+<a href=#227 id=227 data-nosnippet>227</a>/// use xcr_consensus::holders_refuse;
+<a href=#228 id=228 data-nosnippet>228</a>///
+<a href=#229 id=229 data-nosnippet>229</a>/// assert!(!holders_refuse(0, 999, 10_000));
+<a href=#230 id=230 data-nosnippet>230</a>/// assert!(holders_refuse(0, 1_000, 10_000));
+<a href=#231 id=231 data-nosnippet>231</a>/// assert!(!holders_refuse(1_000, 1_000, 10_000));
+<a href=#232 id=232 data-nosnippet>232</a>/// ```
+<a href=#233 id=233 data-nosnippet>233</a></span><span class="attr">#[must_use]
+<a href=#234 id=234 data-nosnippet>234</a></span><span class="kw">pub fn </span>holders_refuse(yes_weight: u128, no_weight: u128, pool_value_at_snapshot: u128) -&gt; bool {
+<a href=#235 id=235 data-nosnippet>235</a>    <span class="kw">if </span>pool_value_at_snapshot == <span class="number">0 </span>|| no_weight &lt;= yes_weight || no_weight == <span class="number">0 </span>{
+<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#237 id=237 data-nosnippet>237</a>    }
+<a href=#238 id=238 data-nosnippet>238</a>    <span class="kw">let </span>lhs = U256::mul_u128_wide(no_weight, <span class="number">10_000</span>);
+<a href=#239 id=239 data-nosnippet>239</a>    <span class="kw">let </span>rhs = U256::mul_u128_wide(pool_value_at_snapshot, HOLDER_REFUSAL_BPS);
+<a href=#240 id=240 data-nosnippet>240</a>    lhs &gt;= rhs
+<a href=#241 id=241 data-nosnippet>241</a>}
+<a href=#242 id=242 data-nosnippet>242</a>
+<a href=#243 id=243 data-nosnippet>243</a><span class="doccomment">/// Yes / no choice byte on the wire (matches `xcr_stark_circuits::holder_signal::HolderChoice`).
+<a href=#244 id=244 data-nosnippet>244</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+<a href=#245 id=245 data-nosnippet>245</a>#[repr(u8)]
+<a href=#246 id=246 data-nosnippet>246</a></span><span class="kw">pub enum </span>HolderChoiceWire {
+<a href=#247 id=247 data-nosnippet>247</a>    No = <span class="number">0</span>,
+<a href=#248 id=248 data-nosnippet>248</a>    Yes = <span class="number">1</span>,
+<a href=#249 id=249 data-nosnippet>249</a>}
+<a href=#250 id=250 data-nosnippet>250</a>
+<a href=#251 id=251 data-nosnippet>251</a><span class="kw">impl </span>HolderChoiceWire {
+<a href=#252 id=252 data-nosnippet>252</a>    <span class="kw">pub const fn </span>to_byte(<span class="self">self</span>) -&gt; u8 {
+<a href=#253 id=253 data-nosnippet>253</a>        <span class="self">self </span><span class="kw">as </span>u8
+<a href=#254 id=254 data-nosnippet>254</a>    }
+<a href=#255 id=255 data-nosnippet>255</a>
+<a href=#256 id=256 data-nosnippet>256</a>    <span class="kw">pub const fn </span>from_byte(b: u8) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#257 id=257 data-nosnippet>257</a>        <span class="kw">match </span>b {
+<a href=#258 id=258 data-nosnippet>258</a>            <span class="number">0 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::No),
+<a href=#259 id=259 data-nosnippet>259</a>            <span class="number">1 </span>=&gt; <span class="prelude-val">Some</span>(<span class="self">Self</span>::Yes),
+<a href=#260 id=260 data-nosnippet>260</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#261 id=261 data-nosnippet>261</a>        }
+<a href=#262 id=262 data-nosnippet>262</a>    }
+<a href=#263 id=263 data-nosnippet>263</a>
+<a href=#264 id=264 data-nosnippet>264</a>    <span class="kw">pub const fn </span>is_yes(<span class="self">self</span>) -&gt; bool {
+<a href=#265 id=265 data-nosnippet>265</a>        <span class="macro">matches!</span>(<span class="self">self</span>, <span class="self">Self</span>::Yes)
+<a href=#266 id=266 data-nosnippet>266</a>    }
+<a href=#267 id=267 data-nosnippet>267</a>}
+<a href=#268 id=268 data-nosnippet>268</a>
+<a href=#269 id=269 data-nosnippet>269</a><span class="doccomment">/// Public fields of a holder signal as sealed (matches the STARK statement wire layout with
+<a href=#270 id=270 data-nosnippet>270</a>/// full 128-bit `value` so notes exceeding `u64::MAX` ≈ 18.45M XCR never truncate).
+<a href=#271 id=271 data-nosnippet>271</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#272 id=272 data-nosnippet>272</a></span><span class="kw">pub struct </span>SealedHolderSignal {
+<a href=#273 id=273 data-nosnippet>273</a>    <span class="kw">pub </span>snapshot_root: [u8; <span class="number">32</span>],
+<a href=#274 id=274 data-nosnippet>274</a>    <span class="kw">pub </span>unspent_root: [u8; <span class="number">32</span>],
+<a href=#275 id=275 data-nosnippet>275</a>    <span class="kw">pub </span>proposal: [u8; <span class="number">32</span>],
+<a href=#276 id=276 data-nosnippet>276</a>    <span class="kw">pub </span>choice: HolderChoiceWire,
+<a href=#277 id=277 data-nosnippet>277</a>    <span class="kw">pub </span>value: u128,
+<a href=#278 id=278 data-nosnippet>278</a>    <span class="kw">pub </span>signal_nullifier: [u8; <span class="number">32</span>],
+<a href=#279 id=279 data-nosnippet>279</a>    <span class="doccomment">/// Deployment version this signal votes on (`RuleEntry::rules.version`).
+<a href=#280 id=280 data-nosnippet>280</a>    </span><span class="kw">pub </span>version: u16,
+<a href=#281 id=281 data-nosnippet>281</a>    <span class="doccomment">/// Pool value at the snapshot, committed with the op so every node tallies the same refuse bar.
+<a href=#282 id=282 data-nosnippet>282</a>    </span><span class="kw">pub </span>pool_value_at_snapshot: u128,
+<a href=#283 id=283 data-nosnippet>283</a>    <span class="doccomment">/// STARK proof bytes (`HolderSignalProof::to_bytes`). Empty is refused by [`decode_holder_signal_op`].
+<a href=#284 id=284 data-nosnippet>284</a>    </span><span class="kw">pub </span>proof: Vec&lt;u8&gt;,
+<a href=#285 id=285 data-nosnippet>285</a>}
+<a href=#286 id=286 data-nosnippet>286</a>
+<a href=#287 id=287 data-nosnippet>287</a><span class="kw">impl </span>SealedHolderSignal {
+<a href=#288 id=288 data-nosnippet>288</a>    <span class="doccomment">/// Statement body size (without version / pool / proof): `32 + 32 + 32 + 1 + 16 + 32 = 145` bytes
+<a href=#289 id=289 data-nosnippet>289</a>    /// (matching the 128-bit `value` `HolderSignalStatement` layout, `HIGH-06`).
+<a href=#290 id=290 data-nosnippet>290</a>    </span><span class="kw">pub const </span>STATEMENT_BYTES: usize = <span class="number">32 </span>+ <span class="number">32 </span>+ <span class="number">32 </span>+ <span class="number">1 </span>+ <span class="number">16 </span>+ <span class="number">32</span>;
+<a href=#291 id=291 data-nosnippet>291</a>
+<a href=#292 id=292 data-nosnippet>292</a>    <span class="doccomment">/// Canonical 145-byte `u128` statement encoding:
+<a href=#293 id=293 data-nosnippet>293</a>    /// `snapshot_root (32) ‖ unspent_root (32) ‖ proposal (32) ‖ choice (1) ‖ value_u128_le (16) ‖ signal_nullifier (32)`.
+<a href=#294 id=294 data-nosnippet>294</a>    </span><span class="kw">pub fn </span>statement_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; [u8; <span class="self">Self</span>::STATEMENT_BYTES] {
+<a href=#295 id=295 data-nosnippet>295</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = [<span class="number">0u8</span>; <span class="self">Self</span>::STATEMENT_BYTES];
+<a href=#296 id=296 data-nosnippet>296</a>        out[<span class="number">0</span>..<span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.snapshot_root);
+<a href=#297 id=297 data-nosnippet>297</a>        out[<span class="number">32</span>..<span class="number">64</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.unspent_root);
+<a href=#298 id=298 data-nosnippet>298</a>        out[<span class="number">64</span>..<span class="number">96</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.proposal);
+<a href=#299 id=299 data-nosnippet>299</a>        out[<span class="number">96</span>] = <span class="self">self</span>.choice.to_byte();
+<a href=#300 id=300 data-nosnippet>300</a>        out[<span class="number">97</span>..<span class="number">113</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.value.to_le_bytes());
+<a href=#301 id=301 data-nosnippet>301</a>        out[<span class="number">113</span>..<span class="number">145</span>].copy_from_slice(<span class="kw-2">&amp;</span><span class="self">self</span>.signal_nullifier);
+<a href=#302 id=302 data-nosnippet>302</a>        out
+<a href=#303 id=303 data-nosnippet>303</a>    }
+<a href=#304 id=304 data-nosnippet>304</a>
+<a href=#305 id=305 data-nosnippet>305</a>    <span class="doccomment">/// Parses the canonical 145-byte `u128` statement prefix produced by [`Self::statement_bytes`].
+<a href=#306 id=306 data-nosnippet>306</a>    </span><span class="attr">#[allow(clippy::type_complexity)]
+<a href=#307 id=307 data-nosnippet>307</a>    </span><span class="kw">pub fn </span>parse_statement_bytes(
+<a href=#308 id=308 data-nosnippet>308</a>        bytes: <span class="kw-2">&amp;</span>[u8; <span class="self">Self</span>::STATEMENT_BYTES],
+<a href=#309 id=309 data-nosnippet>309</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;(
+<a href=#310 id=310 data-nosnippet>310</a>        [u8; <span class="number">32</span>],
+<a href=#311 id=311 data-nosnippet>311</a>        [u8; <span class="number">32</span>],
+<a href=#312 id=312 data-nosnippet>312</a>        [u8; <span class="number">32</span>],
+<a href=#313 id=313 data-nosnippet>313</a>        HolderChoiceWire,
+<a href=#314 id=314 data-nosnippet>314</a>        u128,
+<a href=#315 id=315 data-nosnippet>315</a>        [u8; <span class="number">32</span>],
+<a href=#316 id=316 data-nosnippet>316</a>    )&gt; {
+<a href=#317 id=317 data-nosnippet>317</a>        <span class="kw">let </span>choice = HolderChoiceWire::from_byte(bytes[<span class="number">96</span>])<span class="question-mark">?</span>;
+<a href=#318 id=318 data-nosnippet>318</a>        <span class="kw">let </span>value = u128::from_le_bytes(bytes[<span class="number">97</span>..<span class="number">113</span>].try_into().ok()<span class="question-mark">?</span>);
+<a href=#319 id=319 data-nosnippet>319</a>        <span class="prelude-val">Some</span>((
+<a href=#320 id=320 data-nosnippet>320</a>            bytes[<span class="number">0</span>..<span class="number">32</span>].try_into().ok()<span class="question-mark">?</span>,
+<a href=#321 id=321 data-nosnippet>321</a>            bytes[<span class="number">32</span>..<span class="number">64</span>].try_into().ok()<span class="question-mark">?</span>,
+<a href=#322 id=322 data-nosnippet>322</a>            bytes[<span class="number">64</span>..<span class="number">96</span>].try_into().ok()<span class="question-mark">?</span>,
+<a href=#323 id=323 data-nosnippet>323</a>            choice,
+<a href=#324 id=324 data-nosnippet>324</a>            value,
+<a href=#325 id=325 data-nosnippet>325</a>            bytes[<span class="number">113</span>..<span class="number">145</span>].try_into().ok()<span class="question-mark">?</span>,
+<a href=#326 id=326 data-nosnippet>326</a>        ))
+<a href=#327 id=327 data-nosnippet>327</a>    }
+<a href=#328 id=328 data-nosnippet>328</a>}
+<a href=#329 id=329 data-nosnippet>329</a>
+<a href=#330 id=330 data-nosnippet>330</a><span class="doccomment">/// Domain for the sealed-op id a seal lists in its body.
+<a href=#331 id=331 data-nosnippet>331</a></span><span class="kw">pub const </span>HOLDER_SIGNAL_OP_DOMAIN: <span class="kw-2">&amp;</span>str = <span class="string">"XCR.HOLDER.SIGNAL.OP.V1"</span>;
+<a href=#332 id=332 data-nosnippet>332</a>
+<a href=#333 id=333 data-nosnippet>333</a><span class="doccomment">/// Largest STARK proof a sealed holder signal may carry.
+<a href=#334 id=334 data-nosnippet>334</a></span><span class="kw">pub const </span>MAX_HOLDER_SIGNAL_PROOF_BYTES: usize = <span class="number">256 </span>* <span class="number">1024</span>;
+<a href=#335 id=335 data-nosnippet>335</a>
+<a href=#336 id=336 data-nosnippet>336</a><span class="doccomment">/// Encodes a holder signal as sealed-operation bytes: statement (145 B `u128`) ‖ version ‖ pool ‖ proof.
+<a href=#337 id=337 data-nosnippet>337</a></span><span class="kw">pub fn </span>encode_holder_signal_op(signal: <span class="kw-2">&amp;</span>SealedHolderSignal) -&gt; Vec&lt;u8&gt; {
+<a href=#338 id=338 data-nosnippet>338</a>    <span class="kw">let </span><span class="kw-2">mut </span>out =
+<a href=#339 id=339 data-nosnippet>339</a>        Vec::with_capacity(SealedHolderSignal::STATEMENT_BYTES + <span class="number">2 </span>+ <span class="number">16 </span>+ <span class="number">4 </span>+ signal.proof.len());
+<a href=#340 id=340 data-nosnippet>340</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>signal.statement_bytes());
+<a href=#341 id=341 data-nosnippet>341</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>signal.version.to_le_bytes());
+<a href=#342 id=342 data-nosnippet>342</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>signal.pool_value_at_snapshot.to_le_bytes());
+<a href=#343 id=343 data-nosnippet>343</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>(signal.proof.len() <span class="kw">as </span>u32).to_le_bytes());
+<a href=#344 id=344 data-nosnippet>344</a>    out.extend_from_slice(<span class="kw-2">&amp;</span>signal.proof);
+<a href=#345 id=345 data-nosnippet>345</a>    out
+<a href=#346 id=346 data-nosnippet>346</a>}
+<a href=#347 id=347 data-nosnippet>347</a>
+<a href=#348 id=348 data-nosnippet>348</a><span class="doccomment">/// Parses [`encode_holder_signal_op`]. Refuses truncated bodies, unknown choice bytes, empty
+<a href=#349 id=349 data-nosnippet>349</a>/// proofs, and proofs above [`MAX_HOLDER_SIGNAL_PROOF_BYTES`].
+<a href=#350 id=350 data-nosnippet>350</a></span><span class="kw">pub fn </span>decode_holder_signal_op(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;SealedHolderSignal&gt; {
+<a href=#351 id=351 data-nosnippet>351</a>    <span class="kw">const </span>HEAD: usize = SealedHolderSignal::STATEMENT_BYTES + <span class="number">2 </span>+ <span class="number">16 </span>+ <span class="number">4</span>;
+<a href=#352 id=352 data-nosnippet>352</a>    <span class="kw">if </span>bytes.len() &lt; HEAD {
+<a href=#353 id=353 data-nosnippet>353</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#354 id=354 data-nosnippet>354</a>    }
+<a href=#355 id=355 data-nosnippet>355</a>    <span class="kw">let </span>stmt_arr: [u8; SealedHolderSignal::STATEMENT_BYTES] = bytes
+<a href=#356 id=356 data-nosnippet>356</a>        [<span class="number">0</span>..SealedHolderSignal::STATEMENT_BYTES]
+<a href=#357 id=357 data-nosnippet>357</a>        .try_into()
+<a href=#358 id=358 data-nosnippet>358</a>        .ok()<span class="question-mark">?</span>;
+<a href=#359 id=359 data-nosnippet>359</a>    <span class="kw">let </span>(snapshot_root, unspent_root, proposal, choice, value, signal_nullifier) =
+<a href=#360 id=360 data-nosnippet>360</a>        SealedHolderSignal::parse_statement_bytes(<span class="kw-2">&amp;</span>stmt_arr)<span class="question-mark">?</span>;
+<a href=#361 id=361 data-nosnippet>361</a>    <span class="kw">let </span>version = u16::from_le_bytes(bytes[<span class="number">145</span>..<span class="number">147</span>].try_into().ok()<span class="question-mark">?</span>);
+<a href=#362 id=362 data-nosnippet>362</a>    <span class="kw">let </span>pool_value_at_snapshot = u128::from_le_bytes(bytes[<span class="number">147</span>..<span class="number">163</span>].try_into().ok()<span class="question-mark">?</span>);
+<a href=#363 id=363 data-nosnippet>363</a>    <span class="kw">let </span>proof_len = u32::from_le_bytes(bytes[<span class="number">163</span>..<span class="number">167</span>].try_into().ok()<span class="question-mark">?</span>) <span class="kw">as </span>usize;
+<a href=#364 id=364 data-nosnippet>364</a>    <span class="kw">if </span>proof_len == <span class="number">0 </span>|| proof_len &gt; MAX_HOLDER_SIGNAL_PROOF_BYTES {
+<a href=#365 id=365 data-nosnippet>365</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#366 id=366 data-nosnippet>366</a>    }
+<a href=#367 id=367 data-nosnippet>367</a>    <span class="kw">if </span>bytes.len() != HEAD + proof_len {
+<a href=#368 id=368 data-nosnippet>368</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#369 id=369 data-nosnippet>369</a>    }
+<a href=#370 id=370 data-nosnippet>370</a>    <span class="prelude-val">Some</span>(SealedHolderSignal {
+<a href=#371 id=371 data-nosnippet>371</a>        snapshot_root,
+<a href=#372 id=372 data-nosnippet>372</a>        unspent_root,
+<a href=#373 id=373 data-nosnippet>373</a>        proposal,
+<a href=#374 id=374 data-nosnippet>374</a>        choice,
+<a href=#375 id=375 data-nosnippet>375</a>        value,
+<a href=#376 id=376 data-nosnippet>376</a>        signal_nullifier,
+<a href=#377 id=377 data-nosnippet>377</a>        version,
+<a href=#378 id=378 data-nosnippet>378</a>        pool_value_at_snapshot,
+<a href=#379 id=379 data-nosnippet>379</a>        proof: bytes[<span class="number">167</span>..].to_vec(),
+<a href=#380 id=380 data-nosnippet>380</a>    })
+<a href=#381 id=381 data-nosnippet>381</a>}
+<a href=#382 id=382 data-nosnippet>382</a>
+<a href=#383 id=383 data-nosnippet>383</a><span class="doccomment">/// Seal body op id for an encoded holder signal.
+<a href=#384 id=384 data-nosnippet>384</a></span><span class="kw">pub fn </span>holder_signal_op_id(encoded: <span class="kw-2">&amp;</span>[u8]) -&gt; Hash32 {
+<a href=#385 id=385 data-nosnippet>385</a>    domain_hash(HOLDER_SIGNAL_OP_DOMAIN, <span class="kw-2">&amp;</span>[encoded])
+<a href=#386 id=386 data-nosnippet>386</a>}
+<a href=#387 id=387 data-nosnippet>387</a>
+<a href=#388 id=388 data-nosnippet>388</a><span class="doccomment">/// Domain for transparent snapshot-weighted holder signals.
+<a href=#389 id=389 data-nosnippet>389</a></span><span class="kw">pub const </span>TRANSPARENT_HOLDER_SIGNAL_DOMAIN: <span class="kw-2">&amp;</span>str = <span class="string">"XCR.HOLDER.TRANSPARENT.SIGNAL.V1"</span>;
+<a href=#390 id=390 data-nosnippet>390</a>
+<a href=#391 id=391 data-nosnippet>391</a><span class="doccomment">/// Transparent snapshot-weighted holder veto signal, enabling the holder veto from genesis
+<a href=#392 id=392 data-nosnippet>392</a>/// alongside shielded ZK signals while the shielded pool is closed or small.
+<a href=#393 id=393 data-nosnippet>393</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#394 id=394 data-nosnippet>394</a></span><span class="kw">pub struct </span>TransparentHolderSignal {
+<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">pub </span>voter: Address,
+<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">pub </span>proposal: [u8; <span class="number">32</span>],
+<a href=#397 id=397 data-nosnippet>397</a>    <span class="kw">pub </span>version: u16,
+<a href=#398 id=398 data-nosnippet>398</a>    <span class="kw">pub </span>choice: HolderChoiceWire,
+<a href=#399 id=399 data-nosnippet>399</a>    <span class="kw">pub </span>snapshot_balance: Amount,
+<a href=#400 id=400 data-nosnippet>400</a>    <span class="kw">pub </span>snapshot_epoch: EpochId,
+<a href=#401 id=401 data-nosnippet>401</a>    <span class="kw">pub </span>signature: Vec&lt;u8&gt;,
+<a href=#402 id=402 data-nosnippet>402</a>}
+<a href=#403 id=403 data-nosnippet>403</a>
+<a href=#404 id=404 data-nosnippet>404</a><span class="kw">impl </span>TransparentHolderSignal {
+<a href=#405 id=405 data-nosnippet>405</a>    <span class="doccomment">/// Chain-bound signing digest that `voter` signs over.
+<a href=#406 id=406 data-nosnippet>406</a>    </span><span class="kw">pub fn </span>signing_digest(<span class="kw-2">&amp;</span><span class="self">self</span>, chain: <span class="kw-2">&amp;</span>ChainDomain) -&gt; Hash32 {
+<a href=#407 id=407 data-nosnippet>407</a>        chain_domain_hash(
+<a href=#408 id=408 data-nosnippet>408</a>            TRANSPARENT_HOLDER_SIGNAL_DOMAIN,
+<a href=#409 id=409 data-nosnippet>409</a>            chain,
+<a href=#410 id=410 data-nosnippet>410</a>            <span class="kw-2">&amp;</span>[
+<a href=#411 id=411 data-nosnippet>411</a>                <span class="self">self</span>.voter.as_bytes(),
+<a href=#412 id=412 data-nosnippet>412</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.proposal,
+<a href=#413 id=413 data-nosnippet>413</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.version.to_le_bytes(),
+<a href=#414 id=414 data-nosnippet>414</a>                <span class="kw-2">&amp;</span>[<span class="self">self</span>.choice.to_byte()],
+<a href=#415 id=415 data-nosnippet>415</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.snapshot_balance.bits().to_le_bytes(),
+<a href=#416 id=416 data-nosnippet>416</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.snapshot_epoch.<span class="number">0</span>.to_le_bytes(),
+<a href=#417 id=417 data-nosnippet>417</a>            ],
+<a href=#418 id=418 data-nosnippet>418</a>        )
+<a href=#419 id=419 data-nosnippet>419</a>    }
+<a href=#420 id=420 data-nosnippet>420</a>
+<a href=#421 id=421 data-nosnippet>421</a>    <span class="doccomment">/// Deterministic per-`(proposal, voter)` nullifier (domain-separated from shielded nullifiers).
+<a href=#422 id=422 data-nosnippet>422</a>    </span><span class="kw">pub fn </span>nullifier(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; [u8; <span class="number">32</span>] {
+<a href=#423 id=423 data-nosnippet>423</a>        domain_hash(
+<a href=#424 id=424 data-nosnippet>424</a>            <span class="string">"XCR.HOLDER.TRANSPARENT.NF.V1"</span>,
+<a href=#425 id=425 data-nosnippet>425</a>            <span class="kw-2">&amp;</span>[
+<a href=#426 id=426 data-nosnippet>426</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.proposal,
+<a href=#427 id=427 data-nosnippet>427</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.version.to_le_bytes(),
+<a href=#428 id=428 data-nosnippet>428</a>                <span class="self">self</span>.voter.as_bytes(),
+<a href=#429 id=429 data-nosnippet>429</a>            ],
+<a href=#430 id=430 data-nosnippet>430</a>        )
+<a href=#431 id=431 data-nosnippet>431</a>        .<span class="number">0
+<a href=#432 id=432 data-nosnippet>432</a>    </span>}
+<a href=#433 id=433 data-nosnippet>433</a>}
+<a href=#434 id=434 data-nosnippet>434</a>
+<a href=#435 id=435 data-nosnippet>435</a><span class="doccomment">/// Phase-2 STARK-aggregated holder tally proof hook.
+<a href=#436 id=436 data-nosnippet>436</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#437 id=437 data-nosnippet>437</a></span><span class="kw">pub struct </span>AggregatedHolderTally {
+<a href=#438 id=438 data-nosnippet>438</a>    <span class="kw">pub </span>proposal_id: [u8; <span class="number">32</span>],
+<a href=#439 id=439 data-nosnippet>439</a>    <span class="kw">pub </span>yes_weight: u128,
+<a href=#440 id=440 data-nosnippet>440</a>    <span class="kw">pub </span>no_weight: u128,
+<a href=#441 id=441 data-nosnippet>441</a>    <span class="kw">pub </span>voter_count: u64,
+<a href=#442 id=442 data-nosnippet>442</a>    <span class="kw">pub </span>proof_suite_id: u8,
+<a href=#443 id=443 data-nosnippet>443</a>    <span class="kw">pub </span>proof: Vec&lt;u8&gt;,
+<a href=#444 id=444 data-nosnippet>444</a>}
+<a href=#445 id=445 data-nosnippet>445</a>
+<a href=#446 id=446 data-nosnippet>446</a><span class="doccomment">/// Censorship-evidence bundle hook for proving valid holder signals were omitted from seals (`C-05`).
+<a href=#447 id=447 data-nosnippet>447</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#448 id=448 data-nosnippet>448</a></span><span class="kw">pub struct </span>CensorshipEvidenceBundle {
+<a href=#449 id=449 data-nosnippet>449</a>    <span class="kw">pub </span>proposal_id: [u8; <span class="number">32</span>],
+<a href=#450 id=450 data-nosnippet>450</a>    <span class="kw">pub </span>epoch: EpochId,
+<a href=#451 id=451 data-nosnippet>451</a>    <span class="kw">pub </span>excluded_signal_digests: Vec&lt;Hash32&gt;,
+<a href=#452 id=452 data-nosnippet>452</a>    <span class="kw">pub </span>validator_attestations: Vec&lt;(Address, Vec&lt;u8&gt;)&gt;,
 <a href=#453 id=453 data-nosnippet>453</a>}
 <a href=#454 id=454 data-nosnippet>454</a>
-<a href=#455 id=455 data-nosnippet>455</a><span class="doccomment">/// Censorship-evidence bundle hook for proving valid holder signals were omitted from seals (`C-05`).
-<a href=#456 id=456 data-nosnippet>456</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
-<a href=#457 id=457 data-nosnippet>457</a></span><span class="kw">pub struct </span>CensorshipEvidenceBundle {
-<a href=#458 id=458 data-nosnippet>458</a>    <span class="kw">pub </span>proposal_id: [u8; <span class="number">32</span>],
-<a href=#459 id=459 data-nosnippet>459</a>    <span class="kw">pub </span>epoch: EpochId,
-<a href=#460 id=460 data-nosnippet>460</a>    <span class="kw">pub </span>excluded_signal_digests: Vec&lt;Hash32&gt;,
-<a href=#461 id=461 data-nosnippet>461</a>    <span class="kw">pub </span>validator_attestations: Vec&lt;(Address, Vec&lt;u8&gt;)&gt;,
-<a href=#462 id=462 data-nosnippet>462</a>}
-<a href=#463 id=463 data-nosnippet>463</a>
-<a href=#464 id=464 data-nosnippet>464</a><span class="doccomment">/// Counts a decoded sealed signal into `tally` against the authoritative `authoritative_pool_value`
-<a href=#465 id=465 data-nosnippet>465</a>/// from `LedgerState`. Does not verify the STARK (callers verify first); enforces nullifier-once
-<a href=#466 id=466 data-nosnippet>466</a>/// and authoritative snapshot pool value equality.
-<a href=#467 id=467 data-nosnippet>467</a></span><span class="kw">pub fn </span>count_sealed_holder_signal(
-<a href=#468 id=468 data-nosnippet>468</a>    tally: <span class="kw-2">&amp;mut </span>HolderTally,
-<a href=#469 id=469 data-nosnippet>469</a>    signal: <span class="kw-2">&amp;</span>SealedHolderSignal,
-<a href=#470 id=470 data-nosnippet>470</a>    authoritative_pool_value: u128,
-<a href=#471 id=471 data-nosnippet>471</a>) -&gt; bool {
-<a href=#472 id=472 data-nosnippet>472</a>    tally.count_with_snapshot(
-<a href=#473 id=473 data-nosnippet>473</a>        signal.signal_nullifier,
-<a href=#474 id=474 data-nosnippet>474</a>        signal.value,
-<a href=#475 id=475 data-nosnippet>475</a>        signal.choice.is_yes(),
-<a href=#476 id=476 data-nosnippet>476</a>        signal.pool_value_at_snapshot,
-<a href=#477 id=477 data-nosnippet>477</a>        authoritative_pool_value,
-<a href=#478 id=478 data-nosnippet>478</a>    )
-<a href=#479 id=479 data-nosnippet>479</a>}
-<a href=#480 id=480 data-nosnippet>480</a>
-<a href=#481 id=481 data-nosnippet>481</a><span class="doccomment">/// One deployment's holder tally as the ledger stores it after a seal, preserving both shielded
-<a href=#482 id=482 data-nosnippet>482</a>/// and transparent snapshot weights &amp; metadata across WAL / catch-up restarts (`HIGH-06`).
-<a href=#483 id=483 data-nosnippet>483</a></span><span class="attr">#[derive(Clone, Debug, Default, PartialEq, Eq)]
-<a href=#484 id=484 data-nosnippet>484</a></span><span class="kw">pub struct </span>HolderTallyRow {
-<a href=#485 id=485 data-nosnippet>485</a>    <span class="kw">pub </span>version: u16,
-<a href=#486 id=486 data-nosnippet>486</a>    <span class="kw">pub </span>yes_weight: u128,
-<a href=#487 id=487 data-nosnippet>487</a>    <span class="kw">pub </span>no_weight: u128,
-<a href=#488 id=488 data-nosnippet>488</a>    <span class="kw">pub </span>pool_value_at_snapshot: u128,
-<a href=#489 id=489 data-nosnippet>489</a>    <span class="kw">pub </span>nullifiers: Vec&lt;[u8; <span class="number">32</span>]&gt;,
-<a href=#490 id=490 data-nosnippet>490</a>    <span class="kw">pub </span>transparent_yes_weight: u128,
-<a href=#491 id=491 data-nosnippet>491</a>    <span class="kw">pub </span>transparent_no_weight: u128,
-<a href=#492 id=492 data-nosnippet>492</a>    <span class="kw">pub </span>snapshot_transparent_supply: <span class="prelude-ty">Option</span>&lt;u128&gt;,
-<a href=#493 id=493 data-nosnippet>493</a>    <span class="kw">pub </span>transparent_context: <span class="prelude-ty">Option</span>&lt;([u8; <span class="number">32</span>], u16, EpochId)&gt;,
-<a href=#494 id=494 data-nosnippet>494</a>}
-<a href=#495 id=495 data-nosnippet>495</a>
-<a href=#496 id=496 data-nosnippet>496</a><span class="kw">impl </span>HolderTallyRow {
-<a href=#497 id=497 data-nosnippet>497</a>    <span class="doccomment">/// Constructs a shielded-only [`HolderTallyRow`] with zeroed transparent fields.
-<a href=#498 id=498 data-nosnippet>498</a>    </span><span class="kw">pub fn </span>new_shielded(
-<a href=#499 id=499 data-nosnippet>499</a>        version: u16,
-<a href=#500 id=500 data-nosnippet>500</a>        yes_weight: u128,
-<a href=#501 id=501 data-nosnippet>501</a>        no_weight: u128,
-<a href=#502 id=502 data-nosnippet>502</a>        pool_value_at_snapshot: u128,
-<a href=#503 id=503 data-nosnippet>503</a>        nullifiers: Vec&lt;[u8; <span class="number">32</span>]&gt;,
-<a href=#504 id=504 data-nosnippet>504</a>    ) -&gt; <span class="self">Self </span>{
-<a href=#505 id=505 data-nosnippet>505</a>        <span class="self">Self </span>{
-<a href=#506 id=506 data-nosnippet>506</a>            version,
-<a href=#507 id=507 data-nosnippet>507</a>            yes_weight,
-<a href=#508 id=508 data-nosnippet>508</a>            no_weight,
-<a href=#509 id=509 data-nosnippet>509</a>            pool_value_at_snapshot,
-<a href=#510 id=510 data-nosnippet>510</a>            nullifiers,
-<a href=#511 id=511 data-nosnippet>511</a>            transparent_yes_weight: <span class="number">0</span>,
-<a href=#512 id=512 data-nosnippet>512</a>            transparent_no_weight: <span class="number">0</span>,
-<a href=#513 id=513 data-nosnippet>513</a>            snapshot_transparent_supply: <span class="prelude-val">None</span>,
-<a href=#514 id=514 data-nosnippet>514</a>            transparent_context: <span class="prelude-val">None</span>,
-<a href=#515 id=515 data-nosnippet>515</a>        }
-<a href=#516 id=516 data-nosnippet>516</a>    }
-<a href=#517 id=517 data-nosnippet>517</a>}
-<a href=#518 id=518 data-nosnippet>518</a>
-<a href=#519 id=519 data-nosnippet>519</a><span class="kw">impl </span>HolderTally {
-<a href=#520 id=520 data-nosnippet>520</a>    <span class="doccomment">/// Snapshot rows for WAL / catch-up (`nullifiers` sorted), preserving transparent snapshot
-<a href=#521 id=521 data-nosnippet>521</a>    /// metadata (`HIGH-06`).
-<a href=#522 id=522 data-nosnippet>522</a>    </span><span class="kw">pub fn </span>to_row(<span class="kw-2">&amp;</span><span class="self">self</span>, version: u16, pool_value_at_snapshot: u128) -&gt; HolderTallyRow {
-<a href=#523 id=523 data-nosnippet>523</a>        <span class="kw">let </span><span class="kw-2">mut </span>nullifiers: Vec&lt;[u8; <span class="number">32</span>]&gt; = <span class="self">self</span>.counted.iter().copied().collect();
-<a href=#524 id=524 data-nosnippet>524</a>        nullifiers.sort_unstable();
-<a href=#525 id=525 data-nosnippet>525</a>        HolderTallyRow {
-<a href=#526 id=526 data-nosnippet>526</a>            version,
-<a href=#527 id=527 data-nosnippet>527</a>            yes_weight: <span class="self">self</span>.yes_weight,
-<a href=#528 id=528 data-nosnippet>528</a>            no_weight: <span class="self">self</span>.no_weight,
-<a href=#529 id=529 data-nosnippet>529</a>            pool_value_at_snapshot,
-<a href=#530 id=530 data-nosnippet>530</a>            nullifiers,
-<a href=#531 id=531 data-nosnippet>531</a>            transparent_yes_weight: <span class="self">self</span>.transparent_yes_weight,
-<a href=#532 id=532 data-nosnippet>532</a>            transparent_no_weight: <span class="self">self</span>.transparent_no_weight,
-<a href=#533 id=533 data-nosnippet>533</a>            snapshot_transparent_supply: <span class="self">self</span>.snapshot_transparent_supply,
-<a href=#534 id=534 data-nosnippet>534</a>            transparent_context: <span class="self">self</span>.transparent_context,
+<a href=#455 id=455 data-nosnippet>455</a><span class="doccomment">/// Counts a decoded sealed signal into `tally` against the authoritative `authoritative_pool_value`
+<a href=#456 id=456 data-nosnippet>456</a>/// from `LedgerState`. Does not verify the STARK (callers verify first); enforces nullifier-once
+<a href=#457 id=457 data-nosnippet>457</a>/// and authoritative snapshot pool value equality.
+<a href=#458 id=458 data-nosnippet>458</a></span><span class="kw">pub fn </span>count_sealed_holder_signal(
+<a href=#459 id=459 data-nosnippet>459</a>    tally: <span class="kw-2">&amp;mut </span>HolderTally,
+<a href=#460 id=460 data-nosnippet>460</a>    signal: <span class="kw-2">&amp;</span>SealedHolderSignal,
+<a href=#461 id=461 data-nosnippet>461</a>    authoritative_pool_value: u128,
+<a href=#462 id=462 data-nosnippet>462</a>) -&gt; bool {
+<a href=#463 id=463 data-nosnippet>463</a>    tally.count_with_snapshot(
+<a href=#464 id=464 data-nosnippet>464</a>        signal.signal_nullifier,
+<a href=#465 id=465 data-nosnippet>465</a>        signal.value,
+<a href=#466 id=466 data-nosnippet>466</a>        signal.choice.is_yes(),
+<a href=#467 id=467 data-nosnippet>467</a>        signal.pool_value_at_snapshot,
+<a href=#468 id=468 data-nosnippet>468</a>        authoritative_pool_value,
+<a href=#469 id=469 data-nosnippet>469</a>    )
+<a href=#470 id=470 data-nosnippet>470</a>}
+<a href=#471 id=471 data-nosnippet>471</a>
+<a href=#472 id=472 data-nosnippet>472</a><span class="doccomment">/// One deployment's holder tally as the ledger stores it after a seal, preserving both shielded
+<a href=#473 id=473 data-nosnippet>473</a>/// and transparent snapshot weights &amp; metadata across WAL / catch-up restarts (`HIGH-06`).
+<a href=#474 id=474 data-nosnippet>474</a></span><span class="attr">#[derive(Clone, Debug, Default, PartialEq, Eq)]
+<a href=#475 id=475 data-nosnippet>475</a></span><span class="kw">pub struct </span>HolderTallyRow {
+<a href=#476 id=476 data-nosnippet>476</a>    <span class="kw">pub </span>version: u16,
+<a href=#477 id=477 data-nosnippet>477</a>    <span class="kw">pub </span>yes_weight: u128,
+<a href=#478 id=478 data-nosnippet>478</a>    <span class="kw">pub </span>no_weight: u128,
+<a href=#479 id=479 data-nosnippet>479</a>    <span class="kw">pub </span>pool_value_at_snapshot: u128,
+<a href=#480 id=480 data-nosnippet>480</a>    <span class="kw">pub </span>nullifiers: Vec&lt;[u8; <span class="number">32</span>]&gt;,
+<a href=#481 id=481 data-nosnippet>481</a>    <span class="kw">pub </span>transparent_yes_weight: u128,
+<a href=#482 id=482 data-nosnippet>482</a>    <span class="kw">pub </span>transparent_no_weight: u128,
+<a href=#483 id=483 data-nosnippet>483</a>    <span class="kw">pub </span>snapshot_transparent_supply: <span class="prelude-ty">Option</span>&lt;u128&gt;,
+<a href=#484 id=484 data-nosnippet>484</a>    <span class="kw">pub </span>transparent_context: <span class="prelude-ty">Option</span>&lt;([u8; <span class="number">32</span>], u16, EpochId)&gt;,
+<a href=#485 id=485 data-nosnippet>485</a>}
+<a href=#486 id=486 data-nosnippet>486</a>
+<a href=#487 id=487 data-nosnippet>487</a><span class="kw">impl </span>HolderTallyRow {
+<a href=#488 id=488 data-nosnippet>488</a>    <span class="doccomment">/// Constructs a shielded-only [`HolderTallyRow`] with zeroed transparent fields.
+<a href=#489 id=489 data-nosnippet>489</a>    </span><span class="kw">pub fn </span>new_shielded(
+<a href=#490 id=490 data-nosnippet>490</a>        version: u16,
+<a href=#491 id=491 data-nosnippet>491</a>        yes_weight: u128,
+<a href=#492 id=492 data-nosnippet>492</a>        no_weight: u128,
+<a href=#493 id=493 data-nosnippet>493</a>        pool_value_at_snapshot: u128,
+<a href=#494 id=494 data-nosnippet>494</a>        nullifiers: Vec&lt;[u8; <span class="number">32</span>]&gt;,
+<a href=#495 id=495 data-nosnippet>495</a>    ) -&gt; <span class="self">Self </span>{
+<a href=#496 id=496 data-nosnippet>496</a>        <span class="self">Self </span>{
+<a href=#497 id=497 data-nosnippet>497</a>            version,
+<a href=#498 id=498 data-nosnippet>498</a>            yes_weight,
+<a href=#499 id=499 data-nosnippet>499</a>            no_weight,
+<a href=#500 id=500 data-nosnippet>500</a>            pool_value_at_snapshot,
+<a href=#501 id=501 data-nosnippet>501</a>            nullifiers,
+<a href=#502 id=502 data-nosnippet>502</a>            transparent_yes_weight: <span class="number">0</span>,
+<a href=#503 id=503 data-nosnippet>503</a>            transparent_no_weight: <span class="number">0</span>,
+<a href=#504 id=504 data-nosnippet>504</a>            snapshot_transparent_supply: <span class="prelude-val">None</span>,
+<a href=#505 id=505 data-nosnippet>505</a>            transparent_context: <span class="prelude-val">None</span>,
+<a href=#506 id=506 data-nosnippet>506</a>        }
+<a href=#507 id=507 data-nosnippet>507</a>    }
+<a href=#508 id=508 data-nosnippet>508</a>}
+<a href=#509 id=509 data-nosnippet>509</a>
+<a href=#510 id=510 data-nosnippet>510</a><span class="kw">impl </span>HolderTally {
+<a href=#511 id=511 data-nosnippet>511</a>    <span class="doccomment">/// Snapshot rows for WAL / catch-up (`nullifiers` sorted), preserving transparent snapshot
+<a href=#512 id=512 data-nosnippet>512</a>    /// metadata (`HIGH-06`).
+<a href=#513 id=513 data-nosnippet>513</a>    </span><span class="kw">pub fn </span>to_row(<span class="kw-2">&amp;</span><span class="self">self</span>, version: u16, pool_value_at_snapshot: u128) -&gt; HolderTallyRow {
+<a href=#514 id=514 data-nosnippet>514</a>        <span class="kw">let </span><span class="kw-2">mut </span>nullifiers: Vec&lt;[u8; <span class="number">32</span>]&gt; = <span class="self">self</span>.counted.iter().copied().collect();
+<a href=#515 id=515 data-nosnippet>515</a>        nullifiers.sort_unstable();
+<a href=#516 id=516 data-nosnippet>516</a>        HolderTallyRow {
+<a href=#517 id=517 data-nosnippet>517</a>            version,
+<a href=#518 id=518 data-nosnippet>518</a>            yes_weight: <span class="self">self</span>.yes_weight,
+<a href=#519 id=519 data-nosnippet>519</a>            no_weight: <span class="self">self</span>.no_weight,
+<a href=#520 id=520 data-nosnippet>520</a>            pool_value_at_snapshot,
+<a href=#521 id=521 data-nosnippet>521</a>            nullifiers,
+<a href=#522 id=522 data-nosnippet>522</a>            transparent_yes_weight: <span class="self">self</span>.transparent_yes_weight,
+<a href=#523 id=523 data-nosnippet>523</a>            transparent_no_weight: <span class="self">self</span>.transparent_no_weight,
+<a href=#524 id=524 data-nosnippet>524</a>            snapshot_transparent_supply: <span class="self">self</span>.snapshot_transparent_supply,
+<a href=#525 id=525 data-nosnippet>525</a>            transparent_context: <span class="self">self</span>.transparent_context,
+<a href=#526 id=526 data-nosnippet>526</a>        }
+<a href=#527 id=527 data-nosnippet>527</a>    }
+<a href=#528 id=528 data-nosnippet>528</a>
+<a href=#529 id=529 data-nosnippet>529</a>    <span class="doccomment">/// Restores a row written by [`Self::to_row`], preserving transparent snapshot metadata
+<a href=#530 id=530 data-nosnippet>530</a>    /// (`HIGH-06`).
+<a href=#531 id=531 data-nosnippet>531</a>    </span><span class="kw">pub fn </span>from_row(row: <span class="kw-2">&amp;</span>HolderTallyRow) -&gt; <span class="self">Self </span>{
+<a href=#532 id=532 data-nosnippet>532</a>        <span class="kw">let </span><span class="kw-2">mut </span>counted = BTreeSet::new();
+<a href=#533 id=533 data-nosnippet>533</a>        <span class="kw">for </span>nf <span class="kw">in </span><span class="kw-2">&amp;</span>row.nullifiers {
+<a href=#534 id=534 data-nosnippet>534</a>            counted.insert(<span class="kw-2">*</span>nf);
 <a href=#535 id=535 data-nosnippet>535</a>        }
-<a href=#536 id=536 data-nosnippet>536</a>    }
-<a href=#537 id=537 data-nosnippet>537</a>
-<a href=#538 id=538 data-nosnippet>538</a>    <span class="doccomment">/// Restores a row written by [`Self::to_row`], preserving transparent snapshot metadata
-<a href=#539 id=539 data-nosnippet>539</a>    /// (`HIGH-06`).
-<a href=#540 id=540 data-nosnippet>540</a>    </span><span class="kw">pub fn </span>from_row(row: <span class="kw-2">&amp;</span>HolderTallyRow) -&gt; <span class="self">Self </span>{
-<a href=#541 id=541 data-nosnippet>541</a>        <span class="kw">let </span><span class="kw-2">mut </span>counted = BTreeSet::new();
-<a href=#542 id=542 data-nosnippet>542</a>        <span class="kw">for </span>nf <span class="kw">in </span><span class="kw-2">&amp;</span>row.nullifiers {
-<a href=#543 id=543 data-nosnippet>543</a>            counted.insert(<span class="kw-2">*</span>nf);
-<a href=#544 id=544 data-nosnippet>544</a>        }
-<a href=#545 id=545 data-nosnippet>545</a>        <span class="self">Self </span>{
-<a href=#546 id=546 data-nosnippet>546</a>            yes_weight: row.yes_weight,
-<a href=#547 id=547 data-nosnippet>547</a>            no_weight: row.no_weight,
-<a href=#548 id=548 data-nosnippet>548</a>            transparent_yes_weight: row.transparent_yes_weight,
-<a href=#549 id=549 data-nosnippet>549</a>            transparent_no_weight: row.transparent_no_weight,
-<a href=#550 id=550 data-nosnippet>550</a>            counted,
-<a href=#551 id=551 data-nosnippet>551</a>            snapshot_pool_value: (row.pool_value_at_snapshot &gt; <span class="number">0</span>)
-<a href=#552 id=552 data-nosnippet>552</a>                .then_some(row.pool_value_at_snapshot),
-<a href=#553 id=553 data-nosnippet>553</a>            snapshot_transparent_supply: row.snapshot_transparent_supply.filter(|<span class="kw-2">&amp;</span>v| v &gt; <span class="number">0</span>),
-<a href=#554 id=554 data-nosnippet>554</a>            transparent_context: row.transparent_context,
-<a href=#555 id=555 data-nosnippet>555</a>        }
-<a href=#556 id=556 data-nosnippet>556</a>    }
-<a href=#557 id=557 data-nosnippet>557</a>}
-<a href=#558 id=558 data-nosnippet>558</a>
-<a href=#559 id=559 data-nosnippet>559</a><span class="attr">#[cfg(test)]
-<a href=#560 id=560 data-nosnippet>560</a></span><span class="kw">mod </span>tests {
-<a href=#561 id=561 data-nosnippet>561</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#562 id=562 data-nosnippet>562</a>
-<a href=#563 id=563 data-nosnippet>563</a>    <span class="doccomment">/// Holders refuse only with more no than yes and at least a tenth of the pool's value at the
-<a href=#564 id=564 data-nosnippet>564</a>    /// snapshot; silence never refuses, and a note counts once.
-<a href=#565 id=565 data-nosnippet>565</a>    </span><span class="attr">#[test]
-<a href=#566 id=566 data-nosnippet>566</a>    </span><span class="kw">fn </span>holders_refuse_with_a_tenth_of_the_pool_and_more_no_than_yes() {
-<a href=#567 id=567 data-nosnippet>567</a>        <span class="kw">let </span>pool = <span class="number">1_000_000u128</span>;
-<a href=#568 id=568 data-nosnippet>568</a>        <span class="comment">// Silence is consent.
-<a href=#569 id=569 data-nosnippet>569</a>        </span><span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">0</span>, pool));
-<a href=#570 id=570 data-nosnippet>570</a>        <span class="macro">assert!</span>(!HolderTally::default().refuses(pool));
-<a href=#571 id=571 data-nosnippet>571</a>        <span class="comment">// A tenth of the pool saying no, nobody saying yes: refused; one bit less is not.
-<a href=#572 id=572 data-nosnippet>572</a>        </span><span class="macro">assert!</span>(holders_refuse(<span class="number">0</span>, <span class="number">100_000</span>, pool));
-<a href=#573 id=573 data-nosnippet>573</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">99_999</span>, pool));
-<a href=#574 id=574 data-nosnippet>574</a>        <span class="comment">// More yes than no keeps the change, however much says no.
-<a href=#575 id=575 data-nosnippet>575</a>        </span><span class="macro">assert!</span>(!holders_refuse(<span class="number">600_000</span>, <span class="number">400_000</span>, pool));
-<a href=#576 id=576 data-nosnippet>576</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">400_000</span>, <span class="number">400_000</span>, pool));
-<a href=#577 id=577 data-nosnippet>577</a>        <span class="macro">assert!</span>(holders_refuse(<span class="number">399_999</span>, <span class="number">400_000</span>, pool));
-<a href=#578 id=578 data-nosnippet>578</a>        <span class="comment">// An empty pool can never refuse anything (M-2).
-<a href=#579 id=579 data-nosnippet>579</a>        </span><span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>));
-<a href=#580 id=580 data-nosnippet>580</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>));
-<a href=#581 id=581 data-nosnippet>581</a>
-<a href=#582 id=582 data-nosnippet>582</a>        <span class="kw">let </span><span class="kw-2">mut </span>t = HolderTally::default();
-<a href=#583 id=583 data-nosnippet>583</a>        <span class="macro">assert!</span>(t.count([<span class="number">1</span>; <span class="number">32</span>], <span class="number">60_000</span>, <span class="bool-val">false</span>));
-<a href=#584 id=584 data-nosnippet>584</a>        <span class="macro">assert!</span>(t.count([<span class="number">2</span>; <span class="number">32</span>], <span class="number">50_000</span>, <span class="bool-val">false</span>));
-<a href=#585 id=585 data-nosnippet>585</a>        <span class="comment">// The same note again, even changing its mind, is not counted.
-<a href=#586 id=586 data-nosnippet>586</a>        </span><span class="macro">assert!</span>(!t.count([<span class="number">1</span>; <span class="number">32</span>], <span class="number">60_000</span>, <span class="bool-val">true</span>));
-<a href=#587 id=587 data-nosnippet>587</a>        <span class="macro">assert_eq!</span>((t.yes_weight, t.no_weight), (<span class="number">0</span>, <span class="number">110_000</span>));
-<a href=#588 id=588 data-nosnippet>588</a>        <span class="macro">assert!</span>(t.refuses(pool));
-<a href=#589 id=589 data-nosnippet>589</a>        <span class="macro">assert!</span>(t.count([<span class="number">3</span>; <span class="number">32</span>], <span class="number">200_000</span>, <span class="bool-val">true</span>));
-<a href=#590 id=590 data-nosnippet>590</a>        <span class="macro">assert!</span>(!t.refuses(pool));
-<a href=#591 id=591 data-nosnippet>591</a>    }
-<a href=#592 id=592 data-nosnippet>592</a>
-<a href=#593 id=593 data-nosnippet>593</a>    <span class="attr">#[test]
-<a href=#594 id=594 data-nosnippet>594</a>    </span><span class="kw">fn </span>the_snapshot_is_thirty_days_before_the_window() {
-<a href=#595 id=595 data-nosnippet>595</a>        <span class="macro">assert_eq!</span>(HOLDER_SNAPSHOT_EPOCHS, <span class="number">43_200</span>);
-<a href=#596 id=596 data-nosnippet>596</a>        <span class="macro">assert_eq!</span>(HOLDER_REFUSAL_BPS, <span class="number">1_000</span>);
-<a href=#597 id=597 data-nosnippet>597</a>        <span class="macro">assert_eq!</span>(holder_snapshot_epoch(EpochId(<span class="number">100_000</span>)), EpochId(<span class="number">56_800</span>));
-<a href=#598 id=598 data-nosnippet>598</a>        <span class="macro">assert_eq!</span>(holder_snapshot_epoch(EpochId(<span class="number">1_000</span>)), EpochId(<span class="number">0</span>));
-<a href=#599 id=599 data-nosnippet>599</a>    }
-<a href=#600 id=600 data-nosnippet>600</a>
-<a href=#601 id=601 data-nosnippet>601</a>    <span class="attr">#[test]
-<a href=#602 id=602 data-nosnippet>602</a>    </span><span class="kw">fn </span>sealed_holder_signal_round_trips_and_pins_op_id() {
-<a href=#603 id=603 data-nosnippet>603</a>        <span class="kw">let </span>signal = SealedHolderSignal {
-<a href=#604 id=604 data-nosnippet>604</a>            snapshot_root: [<span class="number">0x11</span>; <span class="number">32</span>],
-<a href=#605 id=605 data-nosnippet>605</a>            unspent_root: [<span class="number">0x22</span>; <span class="number">32</span>],
-<a href=#606 id=606 data-nosnippet>606</a>            proposal: [<span class="number">0x33</span>; <span class="number">32</span>],
-<a href=#607 id=607 data-nosnippet>607</a>            choice: HolderChoiceWire::No,
-<a href=#608 id=608 data-nosnippet>608</a>            value: <span class="number">100_000</span>,
-<a href=#609 id=609 data-nosnippet>609</a>            signal_nullifier: [<span class="number">0x44</span>; <span class="number">32</span>],
-<a href=#610 id=610 data-nosnippet>610</a>            version: <span class="number">2</span>,
-<a href=#611 id=611 data-nosnippet>611</a>            pool_value_at_snapshot: <span class="number">1_000_000</span>,
-<a href=#612 id=612 data-nosnippet>612</a>            proof: <span class="macro">vec!</span>[<span class="number">0xAB</span>; <span class="number">64</span>],
-<a href=#613 id=613 data-nosnippet>613</a>        };
-<a href=#614 id=614 data-nosnippet>614</a>        <span class="kw">let </span>encoded = encode_holder_signal_op(<span class="kw-2">&amp;</span>signal);
-<a href=#615 id=615 data-nosnippet>615</a>        <span class="macro">assert_eq!</span>(decode_holder_signal_op(<span class="kw-2">&amp;</span>encoded).as_ref(), <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>signal));
-<a href=#616 id=616 data-nosnippet>616</a>        <span class="macro">assert!</span>(decode_holder_signal_op(<span class="kw-2">&amp;</span>encoded[..encoded.len() - <span class="number">1</span>]).is_none());
-<a href=#617 id=617 data-nosnippet>617</a>        <span class="macro">assert!</span>(decode_holder_signal_op(<span class="kw-2">&amp;</span>[]).is_none());
-<a href=#618 id=618 data-nosnippet>618</a>        <span class="kw">let </span><span class="kw-2">mut </span>empty_proof = signal.clone();
-<a href=#619 id=619 data-nosnippet>619</a>        empty_proof.proof.clear();
-<a href=#620 id=620 data-nosnippet>620</a>        <span class="macro">assert!</span>(decode_holder_signal_op(<span class="kw-2">&amp;</span>encode_holder_signal_op(<span class="kw-2">&amp;</span>empty_proof)).is_none());
-<a href=#621 id=621 data-nosnippet>621</a>
-<a href=#622 id=622 data-nosnippet>622</a>        <span class="kw">let </span>id = holder_signal_op_id(<span class="kw-2">&amp;</span>encoded);
-<a href=#623 id=623 data-nosnippet>623</a>        <span class="macro">assert_ne!</span>(id, Hash32::ZERO);
-<a href=#624 id=624 data-nosnippet>624</a>        <span class="macro">assert_eq!</span>(id, holder_signal_op_id(<span class="kw-2">&amp;</span>encoded));
-<a href=#625 id=625 data-nosnippet>625</a>
-<a href=#626 id=626 data-nosnippet>626</a>        <span class="kw">let </span><span class="kw-2">mut </span>tally = HolderTally::default();
-<a href=#627 id=627 data-nosnippet>627</a>        <span class="kw">let </span>auth_pool = signal.pool_value_at_snapshot;
-<a href=#628 id=628 data-nosnippet>628</a>        <span class="comment">// Rejects signal whose claimed pool_value differs from authoritative ledger pool value.
-<a href=#629 id=629 data-nosnippet>629</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>spoofed_first = signal.clone();
-<a href=#630 id=630 data-nosnippet>630</a>        spoofed_first.pool_value_at_snapshot = <span class="number">1</span>;
-<a href=#631 id=631 data-nosnippet>631</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(
-<a href=#632 id=632 data-nosnippet>632</a>            <span class="kw-2">&amp;mut </span>tally,
-<a href=#633 id=633 data-nosnippet>633</a>            <span class="kw-2">&amp;</span>spoofed_first,
-<a href=#634 id=634 data-nosnippet>634</a>            auth_pool
-<a href=#635 id=635 data-nosnippet>635</a>        ));
-<a href=#636 id=636 data-nosnippet>636</a>        <span class="macro">assert_eq!</span>(tally.snapshot_pool_value(), <span class="prelude-val">None</span>);
-<a href=#637 id=637 data-nosnippet>637</a>        <span class="comment">// Rejects signal whose value exceeds authoritative pool value.
-<a href=#638 id=638 data-nosnippet>638</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>oversized = signal.clone();
-<a href=#639 id=639 data-nosnippet>639</a>        oversized.pool_value_at_snapshot = <span class="number">50</span>;
-<a href=#640 id=640 data-nosnippet>640</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(<span class="kw-2">&amp;mut </span>tally, <span class="kw-2">&amp;</span>oversized, <span class="number">50</span>));
-<a href=#641 id=641 data-nosnippet>641</a>
-<a href=#642 id=642 data-nosnippet>642</a>        <span class="macro">assert!</span>(count_sealed_holder_signal(<span class="kw-2">&amp;mut </span>tally, <span class="kw-2">&amp;</span>signal, auth_pool));
-<a href=#643 id=643 data-nosnippet>643</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(<span class="kw-2">&amp;mut </span>tally, <span class="kw-2">&amp;</span>signal, auth_pool));
-<a href=#644 id=644 data-nosnippet>644</a>        <span class="comment">// M-2: A second signal naming a different `pool_value_at_snapshot` is rejected without
-<a href=#645 id=645 data-nosnippet>645</a>        // mutating the frozen snapshot value or weights.
-<a href=#646 id=646 data-nosnippet>646</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>mismatched = signal.clone();
-<a href=#647 id=647 data-nosnippet>647</a>        mismatched.signal_nullifier = [<span class="number">0x55</span>; <span class="number">32</span>];
-<a href=#648 id=648 data-nosnippet>648</a>        mismatched.pool_value_at_snapshot = <span class="number">1</span>;
-<a href=#649 id=649 data-nosnippet>649</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(
-<a href=#650 id=650 data-nosnippet>650</a>            <span class="kw-2">&amp;mut </span>tally,
-<a href=#651 id=651 data-nosnippet>651</a>            <span class="kw-2">&amp;</span>mismatched,
-<a href=#652 id=652 data-nosnippet>652</a>            auth_pool
-<a href=#653 id=653 data-nosnippet>653</a>        ));
-<a href=#654 id=654 data-nosnippet>654</a>        <span class="macro">assert_eq!</span>(
-<a href=#655 id=655 data-nosnippet>655</a>            tally.snapshot_pool_value(),
-<a href=#656 id=656 data-nosnippet>656</a>            <span class="prelude-val">Some</span>(signal.pool_value_at_snapshot)
-<a href=#657 id=657 data-nosnippet>657</a>        );
-<a href=#658 id=658 data-nosnippet>658</a>        <span class="macro">assert_eq!</span>(tally.no_weight, signal.value);
-<a href=#659 id=659 data-nosnippet>659</a>        <span class="macro">assert!</span>(tally.refuses(signal.pool_value_at_snapshot));
-<a href=#660 id=660 data-nosnippet>660</a>
-<a href=#661 id=661 data-nosnippet>661</a>        <span class="kw">let </span>row = tally.to_row(signal.version, signal.pool_value_at_snapshot);
-<a href=#662 id=662 data-nosnippet>662</a>        <span class="kw">let </span>restored = HolderTally::from_row(<span class="kw-2">&amp;</span>row);
-<a href=#663 id=663 data-nosnippet>663</a>        <span class="macro">assert_eq!</span>(restored.yes_weight, tally.yes_weight);
-<a href=#664 id=664 data-nosnippet>664</a>        <span class="macro">assert_eq!</span>(restored.no_weight, tally.no_weight);
-<a href=#665 id=665 data-nosnippet>665</a>        <span class="macro">assert!</span>(restored.refuses(signal.pool_value_at_snapshot));
-<a href=#666 id=666 data-nosnippet>666</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(
-<a href=#667 id=667 data-nosnippet>667</a>            <span class="kw-2">&amp;mut </span>HolderTally::from_row(<span class="kw-2">&amp;</span>row),
-<a href=#668 id=668 data-nosnippet>668</a>            <span class="kw-2">&amp;</span>signal,
-<a href=#669 id=669 data-nosnippet>669</a>            auth_pool
-<a href=#670 id=670 data-nosnippet>670</a>        ));
-<a href=#671 id=671 data-nosnippet>671</a>
-<a href=#672 id=672 data-nosnippet>672</a>        <span class="comment">// P1 #19: transparent supply is stored separately from shielded `snapshot_pool_value`
-<a href=#673 id=673 data-nosnippet>673</a>        // and enforces `(proposal, version, snapshot_epoch)` consistency across transparent signals.
-<a href=#674 id=674 data-nosnippet>674</a>        </span><span class="kw">let </span>t_sig1 = TransparentHolderSignal {
-<a href=#675 id=675 data-nosnippet>675</a>            voter: Address::from_bytes([<span class="number">0x01</span>; <span class="number">32</span>]),
-<a href=#676 id=676 data-nosnippet>676</a>            proposal: signal.proposal,
-<a href=#677 id=677 data-nosnippet>677</a>            version: signal.version,
-<a href=#678 id=678 data-nosnippet>678</a>            choice: HolderChoiceWire::No,
-<a href=#679 id=679 data-nosnippet>679</a>            snapshot_balance: Amount::from_bits(<span class="number">50_000</span>),
-<a href=#680 id=680 data-nosnippet>680</a>            snapshot_epoch: EpochId(<span class="number">100</span>),
-<a href=#681 id=681 data-nosnippet>681</a>            signature: <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>],
-<a href=#682 id=682 data-nosnippet>682</a>        };
-<a href=#683 id=683 data-nosnippet>683</a>        <span class="kw">let </span>auth_supply = <span class="number">9_000_000u128</span>; <span class="comment">// distinct from auth_pool (1_000_000)
-<a href=#684 id=684 data-nosnippet>684</a>        </span><span class="macro">assert!</span>(tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig1, auth_supply));
-<a href=#685 id=685 data-nosnippet>685</a>        <span class="macro">assert_eq!</span>(tally.snapshot_pool_value(), <span class="prelude-val">Some</span>(auth_pool));
-<a href=#686 id=686 data-nosnippet>686</a>        <span class="macro">assert_eq!</span>(tally.snapshot_transparent_supply, <span class="prelude-val">Some</span>(auth_supply));
-<a href=#687 id=687 data-nosnippet>687</a>        <span class="comment">// Duplicate transparent voter rejected.
-<a href=#688 id=688 data-nosnippet>688</a>        </span><span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig1, auth_supply));
-<a href=#689 id=689 data-nosnippet>689</a>        <span class="comment">// Mismatched supply, proposal, version, or snapshot_epoch rejected.
-<a href=#690 id=690 data-nosnippet>690</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>t_sig2 = t_sig1.clone();
-<a href=#691 id=691 data-nosnippet>691</a>        t_sig2.voter = Address::from_bytes([<span class="number">0x02</span>; <span class="number">32</span>]);
-<a href=#692 id=692 data-nosnippet>692</a>        <span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig2, auth_supply + <span class="number">1</span>));
-<a href=#693 id=693 data-nosnippet>693</a>        t_sig2.proposal = [<span class="number">0x99</span>; <span class="number">32</span>];
-<a href=#694 id=694 data-nosnippet>694</a>        <span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig2, auth_supply));
-<a href=#695 id=695 data-nosnippet>695</a>        t_sig2.proposal = signal.proposal;
-<a href=#696 id=696 data-nosnippet>696</a>        t_sig2.version = signal.version + <span class="number">1</span>;
-<a href=#697 id=697 data-nosnippet>697</a>        <span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig2, auth_supply));
-<a href=#698 id=698 data-nosnippet>698</a>        t_sig2.version = signal.version;
-<a href=#699 id=699 data-nosnippet>699</a>        t_sig2.snapshot_epoch = EpochId(<span class="number">101</span>);
-<a href=#700 id=700 data-nosnippet>700</a>        <span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig2, auth_supply));
-<a href=#701 id=701 data-nosnippet>701</a>    }
-<a href=#702 id=702 data-nosnippet>702</a>
-<a href=#703 id=703 data-nosnippet>703</a>    <span class="doccomment">/// Refusal boundary pins: exact tenth, silence, yes≥no, unspent-at-snapshot params frozen.
-<a href=#704 id=704 data-nosnippet>704</a>    </span><span class="attr">#[test]
-<a href=#705 id=705 data-nosnippet>705</a>    </span><span class="kw">fn </span>refusal_boundaries_are_pinned() {
-<a href=#706 id=706 data-nosnippet>706</a>        <span class="kw">const </span>POOL: u128 = <span class="number">10_000</span>;
-<a href=#707 id=707 data-nosnippet>707</a>        <span class="kw">let </span>tenth = POOL * HOLDER_REFUSAL_BPS / <span class="number">10_000</span>;
-<a href=#708 id=708 data-nosnippet>708</a>        <span class="macro">assert_eq!</span>(tenth, <span class="number">1_000</span>);
-<a href=#709 id=709 data-nosnippet>709</a>        <span class="macro">assert!</span>(holders_refuse(<span class="number">0</span>, tenth, POOL));
-<a href=#710 id=710 data-nosnippet>710</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, tenth - <span class="number">1</span>, POOL));
-<a href=#711 id=711 data-nosnippet>711</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">0</span>, POOL), <span class="string">"silence is consent"</span>);
-<a href=#712 id=712 data-nosnippet>712</a>        <span class="macro">assert!</span>(
-<a href=#713 id=713 data-nosnippet>713</a>            !holders_refuse(tenth, tenth, POOL),
-<a href=#714 id=714 data-nosnippet>714</a>            <span class="string">"yes == no is not refuse"
-<a href=#715 id=715 data-nosnippet>715</a>        </span>);
-<a href=#716 id=716 data-nosnippet>716</a>        <span class="macro">assert!</span>(holders_refuse(tenth - <span class="number">1</span>, tenth, POOL));
-<a href=#717 id=717 data-nosnippet>717</a>        <span class="macro">assert_eq!</span>(
-<a href=#718 id=718 data-nosnippet>718</a>            holder_snapshot_epoch(EpochId(HOLDER_SNAPSHOT_EPOCHS)),
-<a href=#719 id=719 data-nosnippet>719</a>            EpochId(<span class="number">0</span>)
-<a href=#720 id=720 data-nosnippet>720</a>        );
-<a href=#721 id=721 data-nosnippet>721</a>        <span class="macro">assert_eq!</span>(
-<a href=#722 id=722 data-nosnippet>722</a>            holder_snapshot_epoch(EpochId(HOLDER_SNAPSHOT_EPOCHS + <span class="number">7</span>)),
-<a href=#723 id=723 data-nosnippet>723</a>            EpochId(<span class="number">7</span>)
-<a href=#724 id=724 data-nosnippet>724</a>        );
-<a href=#725 id=725 data-nosnippet>725</a>    }
-<a href=#726 id=726 data-nosnippet>726</a>
-<a href=#727 id=727 data-nosnippet>727</a>    <span class="attr">#[test]
-<a href=#728 id=728 data-nosnippet>728</a>    </span><span class="kw">fn </span>a_tally_under_the_ten_percent_line_does_not_trip_and_silence_is_not_a_refusal() {
-<a href=#729 id=729 data-nosnippet>729</a>        <span class="kw">const </span>POOL: u128 = <span class="number">1_000_000</span>;
-<a href=#730 id=730 data-nosnippet>730</a>        <span class="kw">let </span>line = POOL * HOLDER_REFUSAL_BPS / <span class="number">10_000</span>;
-<a href=#731 id=731 data-nosnippet>731</a>        <span class="macro">assert_eq!</span>(line, <span class="number">100_000</span>);
-<a href=#732 id=732 data-nosnippet>732</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, line - <span class="number">1</span>, POOL), <span class="string">"under the 10% line"</span>);
-<a href=#733 id=733 data-nosnippet>733</a>        <span class="macro">assert!</span>(holders_refuse(<span class="number">0</span>, line, POOL), <span class="string">"at the 10% line"</span>);
-<a href=#734 id=734 data-nosnippet>734</a>        <span class="macro">assert!</span>(holders_refuse(<span class="number">0</span>, line + <span class="number">1</span>, POOL), <span class="string">"above the 10% line"</span>);
-<a href=#735 id=735 data-nosnippet>735</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">0</span>, POOL), <span class="string">"silence is not a refusal"</span>);
-<a href=#736 id=736 data-nosnippet>736</a>        <span class="macro">assert!</span>(!HolderTally::default().refuses(POOL));
-<a href=#737 id=737 data-nosnippet>737</a>    }
-<a href=#738 id=738 data-nosnippet>738</a>
-<a href=#739 id=739 data-nosnippet>739</a>    <span class="attr">#[test]
-<a href=#740 id=740 data-nosnippet>740</a>    </span><span class="kw">fn </span>holder_signals_exceeding_u64_max_never_truncate() {
-<a href=#741 id=741 data-nosnippet>741</a>        <span class="comment">// 50,000,000 XCR in 12-decimal bits (well above u64::MAX ~ 18.45M XCR).
-<a href=#742 id=742 data-nosnippet>742</a>        </span><span class="kw">let </span>huge_note: u128 = <span class="number">50_000_000u128 </span>* xcr_primitives::BITS_PER_CREDIT;
-<a href=#743 id=743 data-nosnippet>743</a>        <span class="macro">assert!</span>(huge_note &gt; u128::from(u64::MAX));
-<a href=#744 id=744 data-nosnippet>744</a>        <span class="kw">let </span>huge_pool: u128 = <span class="number">400_000_000u128 </span>* xcr_primitives::BITS_PER_CREDIT;
-<a href=#745 id=745 data-nosnippet>745</a>
-<a href=#746 id=746 data-nosnippet>746</a>        <span class="kw">let </span>signal = SealedHolderSignal {
-<a href=#747 id=747 data-nosnippet>747</a>            snapshot_root: [<span class="number">0x12</span>; <span class="number">32</span>],
-<a href=#748 id=748 data-nosnippet>748</a>            unspent_root: [<span class="number">0x34</span>; <span class="number">32</span>],
-<a href=#749 id=749 data-nosnippet>749</a>            proposal: [<span class="number">0x56</span>; <span class="number">32</span>],
-<a href=#750 id=750 data-nosnippet>750</a>            choice: HolderChoiceWire::No,
-<a href=#751 id=751 data-nosnippet>751</a>            value: huge_note,
-<a href=#752 id=752 data-nosnippet>752</a>            signal_nullifier: [<span class="number">0x78</span>; <span class="number">32</span>],
-<a href=#753 id=753 data-nosnippet>753</a>            version: <span class="number">2</span>,
-<a href=#754 id=754 data-nosnippet>754</a>            pool_value_at_snapshot: huge_pool,
-<a href=#755 id=755 data-nosnippet>755</a>            proof: <span class="macro">vec!</span>[<span class="number">0xcd</span>; <span class="number">32</span>],
-<a href=#756 id=756 data-nosnippet>756</a>        };
-<a href=#757 id=757 data-nosnippet>757</a>        <span class="kw">let </span>encoded = encode_holder_signal_op(<span class="kw-2">&amp;</span>signal);
-<a href=#758 id=758 data-nosnippet>758</a>        <span class="kw">let </span>decoded = decode_holder_signal_op(<span class="kw-2">&amp;</span>encoded).expect(<span class="string">"u128 signal decodes"</span>);
-<a href=#759 id=759 data-nosnippet>759</a>        <span class="macro">assert_eq!</span>(decoded, signal);
-<a href=#760 id=760 data-nosnippet>760</a>        <span class="macro">assert_eq!</span>(decoded.value, huge_note);
-<a href=#761 id=761 data-nosnippet>761</a>
+<a href=#536 id=536 data-nosnippet>536</a>        <span class="self">Self </span>{
+<a href=#537 id=537 data-nosnippet>537</a>            yes_weight: row.yes_weight,
+<a href=#538 id=538 data-nosnippet>538</a>            no_weight: row.no_weight,
+<a href=#539 id=539 data-nosnippet>539</a>            transparent_yes_weight: row.transparent_yes_weight,
+<a href=#540 id=540 data-nosnippet>540</a>            transparent_no_weight: row.transparent_no_weight,
+<a href=#541 id=541 data-nosnippet>541</a>            counted,
+<a href=#542 id=542 data-nosnippet>542</a>            snapshot_pool_value: (row.pool_value_at_snapshot &gt; <span class="number">0</span>)
+<a href=#543 id=543 data-nosnippet>543</a>                .then_some(row.pool_value_at_snapshot),
+<a href=#544 id=544 data-nosnippet>544</a>            snapshot_transparent_supply: row.snapshot_transparent_supply.filter(|<span class="kw-2">&amp;</span>v| v &gt; <span class="number">0</span>),
+<a href=#545 id=545 data-nosnippet>545</a>            transparent_context: row.transparent_context,
+<a href=#546 id=546 data-nosnippet>546</a>        }
+<a href=#547 id=547 data-nosnippet>547</a>    }
+<a href=#548 id=548 data-nosnippet>548</a>}
+<a href=#549 id=549 data-nosnippet>549</a>
+<a href=#550 id=550 data-nosnippet>550</a><span class="attr">#[cfg(test)]
+<a href=#551 id=551 data-nosnippet>551</a></span><span class="kw">mod </span>tests {
+<a href=#552 id=552 data-nosnippet>552</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#553 id=553 data-nosnippet>553</a>
+<a href=#554 id=554 data-nosnippet>554</a>    <span class="doccomment">/// Holders refuse only with more no than yes and at least a tenth of the pool's value at the
+<a href=#555 id=555 data-nosnippet>555</a>    /// snapshot; silence never refuses, and a note counts once.
+<a href=#556 id=556 data-nosnippet>556</a>    </span><span class="attr">#[test]
+<a href=#557 id=557 data-nosnippet>557</a>    </span><span class="kw">fn </span>holders_refuse_with_a_tenth_of_the_pool_and_more_no_than_yes() {
+<a href=#558 id=558 data-nosnippet>558</a>        <span class="kw">let </span>pool = <span class="number">1_000_000u128</span>;
+<a href=#559 id=559 data-nosnippet>559</a>        <span class="comment">// Silence is consent.
+<a href=#560 id=560 data-nosnippet>560</a>        </span><span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">0</span>, pool));
+<a href=#561 id=561 data-nosnippet>561</a>        <span class="macro">assert!</span>(!HolderTally::default().refuses(pool));
+<a href=#562 id=562 data-nosnippet>562</a>        <span class="comment">// A tenth of the pool saying no, nobody saying yes: refused; one bit less is not.
+<a href=#563 id=563 data-nosnippet>563</a>        </span><span class="macro">assert!</span>(holders_refuse(<span class="number">0</span>, <span class="number">100_000</span>, pool));
+<a href=#564 id=564 data-nosnippet>564</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">99_999</span>, pool));
+<a href=#565 id=565 data-nosnippet>565</a>        <span class="comment">// More yes than no keeps the change, however much says no.
+<a href=#566 id=566 data-nosnippet>566</a>        </span><span class="macro">assert!</span>(!holders_refuse(<span class="number">600_000</span>, <span class="number">400_000</span>, pool));
+<a href=#567 id=567 data-nosnippet>567</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">400_000</span>, <span class="number">400_000</span>, pool));
+<a href=#568 id=568 data-nosnippet>568</a>        <span class="macro">assert!</span>(holders_refuse(<span class="number">399_999</span>, <span class="number">400_000</span>, pool));
+<a href=#569 id=569 data-nosnippet>569</a>        <span class="comment">// An empty pool can never refuse anything (M-2).
+<a href=#570 id=570 data-nosnippet>570</a>        </span><span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>));
+<a href=#571 id=571 data-nosnippet>571</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>));
+<a href=#572 id=572 data-nosnippet>572</a>
+<a href=#573 id=573 data-nosnippet>573</a>        <span class="kw">let </span><span class="kw-2">mut </span>t = HolderTally::default();
+<a href=#574 id=574 data-nosnippet>574</a>        <span class="macro">assert!</span>(t.count([<span class="number">1</span>; <span class="number">32</span>], <span class="number">60_000</span>, <span class="bool-val">false</span>));
+<a href=#575 id=575 data-nosnippet>575</a>        <span class="macro">assert!</span>(t.count([<span class="number">2</span>; <span class="number">32</span>], <span class="number">50_000</span>, <span class="bool-val">false</span>));
+<a href=#576 id=576 data-nosnippet>576</a>        <span class="comment">// The same note again, even changing its mind, is not counted.
+<a href=#577 id=577 data-nosnippet>577</a>        </span><span class="macro">assert!</span>(!t.count([<span class="number">1</span>; <span class="number">32</span>], <span class="number">60_000</span>, <span class="bool-val">true</span>));
+<a href=#578 id=578 data-nosnippet>578</a>        <span class="macro">assert_eq!</span>((t.yes_weight, t.no_weight), (<span class="number">0</span>, <span class="number">110_000</span>));
+<a href=#579 id=579 data-nosnippet>579</a>        <span class="macro">assert!</span>(t.refuses(pool));
+<a href=#580 id=580 data-nosnippet>580</a>        <span class="macro">assert!</span>(t.count([<span class="number">3</span>; <span class="number">32</span>], <span class="number">200_000</span>, <span class="bool-val">true</span>));
+<a href=#581 id=581 data-nosnippet>581</a>        <span class="macro">assert!</span>(!t.refuses(pool));
+<a href=#582 id=582 data-nosnippet>582</a>    }
+<a href=#583 id=583 data-nosnippet>583</a>
+<a href=#584 id=584 data-nosnippet>584</a>    <span class="attr">#[test]
+<a href=#585 id=585 data-nosnippet>585</a>    </span><span class="kw">fn </span>the_snapshot_is_thirty_days_before_the_window() {
+<a href=#586 id=586 data-nosnippet>586</a>        <span class="macro">assert_eq!</span>(HOLDER_SNAPSHOT_EPOCHS, <span class="number">43_200</span>);
+<a href=#587 id=587 data-nosnippet>587</a>        <span class="macro">assert_eq!</span>(HOLDER_REFUSAL_BPS, <span class="number">1_000</span>);
+<a href=#588 id=588 data-nosnippet>588</a>        <span class="macro">assert_eq!</span>(holder_snapshot_epoch(EpochId(<span class="number">100_000</span>)), EpochId(<span class="number">56_800</span>));
+<a href=#589 id=589 data-nosnippet>589</a>        <span class="macro">assert_eq!</span>(holder_snapshot_epoch(EpochId(<span class="number">1_000</span>)), EpochId(<span class="number">0</span>));
+<a href=#590 id=590 data-nosnippet>590</a>    }
+<a href=#591 id=591 data-nosnippet>591</a>
+<a href=#592 id=592 data-nosnippet>592</a>    <span class="attr">#[test]
+<a href=#593 id=593 data-nosnippet>593</a>    </span><span class="kw">fn </span>sealed_holder_signal_round_trips_and_pins_op_id() {
+<a href=#594 id=594 data-nosnippet>594</a>        <span class="kw">let </span>signal = SealedHolderSignal {
+<a href=#595 id=595 data-nosnippet>595</a>            snapshot_root: [<span class="number">0x11</span>; <span class="number">32</span>],
+<a href=#596 id=596 data-nosnippet>596</a>            unspent_root: [<span class="number">0x22</span>; <span class="number">32</span>],
+<a href=#597 id=597 data-nosnippet>597</a>            proposal: [<span class="number">0x33</span>; <span class="number">32</span>],
+<a href=#598 id=598 data-nosnippet>598</a>            choice: HolderChoiceWire::No,
+<a href=#599 id=599 data-nosnippet>599</a>            value: <span class="number">100_000</span>,
+<a href=#600 id=600 data-nosnippet>600</a>            signal_nullifier: [<span class="number">0x44</span>; <span class="number">32</span>],
+<a href=#601 id=601 data-nosnippet>601</a>            version: <span class="number">2</span>,
+<a href=#602 id=602 data-nosnippet>602</a>            pool_value_at_snapshot: <span class="number">1_000_000</span>,
+<a href=#603 id=603 data-nosnippet>603</a>            proof: <span class="macro">vec!</span>[<span class="number">0xAB</span>; <span class="number">64</span>],
+<a href=#604 id=604 data-nosnippet>604</a>        };
+<a href=#605 id=605 data-nosnippet>605</a>        <span class="kw">let </span>encoded = encode_holder_signal_op(<span class="kw-2">&amp;</span>signal);
+<a href=#606 id=606 data-nosnippet>606</a>        <span class="macro">assert_eq!</span>(decode_holder_signal_op(<span class="kw-2">&amp;</span>encoded).as_ref(), <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>signal));
+<a href=#607 id=607 data-nosnippet>607</a>        <span class="macro">assert!</span>(decode_holder_signal_op(<span class="kw-2">&amp;</span>encoded[..encoded.len() - <span class="number">1</span>]).is_none());
+<a href=#608 id=608 data-nosnippet>608</a>        <span class="macro">assert!</span>(decode_holder_signal_op(<span class="kw-2">&amp;</span>[]).is_none());
+<a href=#609 id=609 data-nosnippet>609</a>        <span class="kw">let </span><span class="kw-2">mut </span>empty_proof = signal.clone();
+<a href=#610 id=610 data-nosnippet>610</a>        empty_proof.proof.clear();
+<a href=#611 id=611 data-nosnippet>611</a>        <span class="macro">assert!</span>(decode_holder_signal_op(<span class="kw-2">&amp;</span>encode_holder_signal_op(<span class="kw-2">&amp;</span>empty_proof)).is_none());
+<a href=#612 id=612 data-nosnippet>612</a>
+<a href=#613 id=613 data-nosnippet>613</a>        <span class="kw">let </span>id = holder_signal_op_id(<span class="kw-2">&amp;</span>encoded);
+<a href=#614 id=614 data-nosnippet>614</a>        <span class="macro">assert_ne!</span>(id, Hash32::ZERO);
+<a href=#615 id=615 data-nosnippet>615</a>        <span class="macro">assert_eq!</span>(id, holder_signal_op_id(<span class="kw-2">&amp;</span>encoded));
+<a href=#616 id=616 data-nosnippet>616</a>
+<a href=#617 id=617 data-nosnippet>617</a>        <span class="kw">let </span><span class="kw-2">mut </span>tally = HolderTally::default();
+<a href=#618 id=618 data-nosnippet>618</a>        <span class="kw">let </span>auth_pool = signal.pool_value_at_snapshot;
+<a href=#619 id=619 data-nosnippet>619</a>        <span class="comment">// Rejects signal whose claimed pool_value differs from authoritative ledger pool value.
+<a href=#620 id=620 data-nosnippet>620</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>spoofed_first = signal.clone();
+<a href=#621 id=621 data-nosnippet>621</a>        spoofed_first.pool_value_at_snapshot = <span class="number">1</span>;
+<a href=#622 id=622 data-nosnippet>622</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(
+<a href=#623 id=623 data-nosnippet>623</a>            <span class="kw-2">&amp;mut </span>tally,
+<a href=#624 id=624 data-nosnippet>624</a>            <span class="kw-2">&amp;</span>spoofed_first,
+<a href=#625 id=625 data-nosnippet>625</a>            auth_pool
+<a href=#626 id=626 data-nosnippet>626</a>        ));
+<a href=#627 id=627 data-nosnippet>627</a>        <span class="macro">assert_eq!</span>(tally.snapshot_pool_value(), <span class="prelude-val">None</span>);
+<a href=#628 id=628 data-nosnippet>628</a>        <span class="comment">// Rejects signal whose value exceeds authoritative pool value.
+<a href=#629 id=629 data-nosnippet>629</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>oversized = signal.clone();
+<a href=#630 id=630 data-nosnippet>630</a>        oversized.pool_value_at_snapshot = <span class="number">50</span>;
+<a href=#631 id=631 data-nosnippet>631</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(<span class="kw-2">&amp;mut </span>tally, <span class="kw-2">&amp;</span>oversized, <span class="number">50</span>));
+<a href=#632 id=632 data-nosnippet>632</a>
+<a href=#633 id=633 data-nosnippet>633</a>        <span class="macro">assert!</span>(count_sealed_holder_signal(<span class="kw-2">&amp;mut </span>tally, <span class="kw-2">&amp;</span>signal, auth_pool));
+<a href=#634 id=634 data-nosnippet>634</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(<span class="kw-2">&amp;mut </span>tally, <span class="kw-2">&amp;</span>signal, auth_pool));
+<a href=#635 id=635 data-nosnippet>635</a>        <span class="comment">// M-2: A second signal naming a different `pool_value_at_snapshot` is rejected without
+<a href=#636 id=636 data-nosnippet>636</a>        // mutating the frozen snapshot value or weights.
+<a href=#637 id=637 data-nosnippet>637</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>mismatched = signal.clone();
+<a href=#638 id=638 data-nosnippet>638</a>        mismatched.signal_nullifier = [<span class="number">0x55</span>; <span class="number">32</span>];
+<a href=#639 id=639 data-nosnippet>639</a>        mismatched.pool_value_at_snapshot = <span class="number">1</span>;
+<a href=#640 id=640 data-nosnippet>640</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(
+<a href=#641 id=641 data-nosnippet>641</a>            <span class="kw-2">&amp;mut </span>tally,
+<a href=#642 id=642 data-nosnippet>642</a>            <span class="kw-2">&amp;</span>mismatched,
+<a href=#643 id=643 data-nosnippet>643</a>            auth_pool
+<a href=#644 id=644 data-nosnippet>644</a>        ));
+<a href=#645 id=645 data-nosnippet>645</a>        <span class="macro">assert_eq!</span>(
+<a href=#646 id=646 data-nosnippet>646</a>            tally.snapshot_pool_value(),
+<a href=#647 id=647 data-nosnippet>647</a>            <span class="prelude-val">Some</span>(signal.pool_value_at_snapshot)
+<a href=#648 id=648 data-nosnippet>648</a>        );
+<a href=#649 id=649 data-nosnippet>649</a>        <span class="macro">assert_eq!</span>(tally.no_weight, signal.value);
+<a href=#650 id=650 data-nosnippet>650</a>        <span class="macro">assert!</span>(tally.refuses(signal.pool_value_at_snapshot));
+<a href=#651 id=651 data-nosnippet>651</a>
+<a href=#652 id=652 data-nosnippet>652</a>        <span class="kw">let </span>row = tally.to_row(signal.version, signal.pool_value_at_snapshot);
+<a href=#653 id=653 data-nosnippet>653</a>        <span class="kw">let </span>restored = HolderTally::from_row(<span class="kw-2">&amp;</span>row);
+<a href=#654 id=654 data-nosnippet>654</a>        <span class="macro">assert_eq!</span>(restored.yes_weight, tally.yes_weight);
+<a href=#655 id=655 data-nosnippet>655</a>        <span class="macro">assert_eq!</span>(restored.no_weight, tally.no_weight);
+<a href=#656 id=656 data-nosnippet>656</a>        <span class="macro">assert!</span>(restored.refuses(signal.pool_value_at_snapshot));
+<a href=#657 id=657 data-nosnippet>657</a>        <span class="macro">assert!</span>(!count_sealed_holder_signal(
+<a href=#658 id=658 data-nosnippet>658</a>            <span class="kw-2">&amp;mut </span>HolderTally::from_row(<span class="kw-2">&amp;</span>row),
+<a href=#659 id=659 data-nosnippet>659</a>            <span class="kw-2">&amp;</span>signal,
+<a href=#660 id=660 data-nosnippet>660</a>            auth_pool
+<a href=#661 id=661 data-nosnippet>661</a>        ));
+<a href=#662 id=662 data-nosnippet>662</a>
+<a href=#663 id=663 data-nosnippet>663</a>        <span class="comment">// P1 #19: transparent supply is stored separately from shielded `snapshot_pool_value`
+<a href=#664 id=664 data-nosnippet>664</a>        // and enforces `(proposal, version, snapshot_epoch)` consistency across transparent signals.
+<a href=#665 id=665 data-nosnippet>665</a>        </span><span class="kw">let </span>t_sig1 = TransparentHolderSignal {
+<a href=#666 id=666 data-nosnippet>666</a>            voter: Address::from_bytes([<span class="number">0x01</span>; <span class="number">32</span>]),
+<a href=#667 id=667 data-nosnippet>667</a>            proposal: signal.proposal,
+<a href=#668 id=668 data-nosnippet>668</a>            version: signal.version,
+<a href=#669 id=669 data-nosnippet>669</a>            choice: HolderChoiceWire::No,
+<a href=#670 id=670 data-nosnippet>670</a>            snapshot_balance: Amount::from_bits(<span class="number">50_000</span>),
+<a href=#671 id=671 data-nosnippet>671</a>            snapshot_epoch: EpochId(<span class="number">100</span>),
+<a href=#672 id=672 data-nosnippet>672</a>            signature: <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>],
+<a href=#673 id=673 data-nosnippet>673</a>        };
+<a href=#674 id=674 data-nosnippet>674</a>        <span class="kw">let </span>auth_supply = <span class="number">9_000_000u128</span>; <span class="comment">// distinct from auth_pool (1_000_000)
+<a href=#675 id=675 data-nosnippet>675</a>        </span><span class="macro">assert!</span>(tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig1, auth_supply));
+<a href=#676 id=676 data-nosnippet>676</a>        <span class="macro">assert_eq!</span>(tally.snapshot_pool_value(), <span class="prelude-val">Some</span>(auth_pool));
+<a href=#677 id=677 data-nosnippet>677</a>        <span class="macro">assert_eq!</span>(tally.snapshot_transparent_supply, <span class="prelude-val">Some</span>(auth_supply));
+<a href=#678 id=678 data-nosnippet>678</a>        <span class="comment">// Duplicate transparent voter rejected.
+<a href=#679 id=679 data-nosnippet>679</a>        </span><span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig1, auth_supply));
+<a href=#680 id=680 data-nosnippet>680</a>        <span class="comment">// Mismatched supply, proposal, version, or snapshot_epoch rejected.
+<a href=#681 id=681 data-nosnippet>681</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>t_sig2 = t_sig1.clone();
+<a href=#682 id=682 data-nosnippet>682</a>        t_sig2.voter = Address::from_bytes([<span class="number">0x02</span>; <span class="number">32</span>]);
+<a href=#683 id=683 data-nosnippet>683</a>        <span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig2, auth_supply + <span class="number">1</span>));
+<a href=#684 id=684 data-nosnippet>684</a>        t_sig2.proposal = [<span class="number">0x99</span>; <span class="number">32</span>];
+<a href=#685 id=685 data-nosnippet>685</a>        <span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig2, auth_supply));
+<a href=#686 id=686 data-nosnippet>686</a>        t_sig2.proposal = signal.proposal;
+<a href=#687 id=687 data-nosnippet>687</a>        t_sig2.version = signal.version + <span class="number">1</span>;
+<a href=#688 id=688 data-nosnippet>688</a>        <span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig2, auth_supply));
+<a href=#689 id=689 data-nosnippet>689</a>        t_sig2.version = signal.version;
+<a href=#690 id=690 data-nosnippet>690</a>        t_sig2.snapshot_epoch = EpochId(<span class="number">101</span>);
+<a href=#691 id=691 data-nosnippet>691</a>        <span class="macro">assert!</span>(!tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig2, auth_supply));
+<a href=#692 id=692 data-nosnippet>692</a>    }
+<a href=#693 id=693 data-nosnippet>693</a>
+<a href=#694 id=694 data-nosnippet>694</a>    <span class="doccomment">/// Refusal boundary pins: exact tenth, silence, yes≥no, unspent-at-snapshot params frozen.
+<a href=#695 id=695 data-nosnippet>695</a>    </span><span class="attr">#[test]
+<a href=#696 id=696 data-nosnippet>696</a>    </span><span class="kw">fn </span>refusal_boundaries_are_pinned() {
+<a href=#697 id=697 data-nosnippet>697</a>        <span class="kw">const </span>POOL: u128 = <span class="number">10_000</span>;
+<a href=#698 id=698 data-nosnippet>698</a>        <span class="kw">let </span>tenth = POOL * HOLDER_REFUSAL_BPS / <span class="number">10_000</span>;
+<a href=#699 id=699 data-nosnippet>699</a>        <span class="macro">assert_eq!</span>(tenth, <span class="number">1_000</span>);
+<a href=#700 id=700 data-nosnippet>700</a>        <span class="macro">assert!</span>(holders_refuse(<span class="number">0</span>, tenth, POOL));
+<a href=#701 id=701 data-nosnippet>701</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, tenth - <span class="number">1</span>, POOL));
+<a href=#702 id=702 data-nosnippet>702</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">0</span>, POOL), <span class="string">"silence is consent"</span>);
+<a href=#703 id=703 data-nosnippet>703</a>        <span class="macro">assert!</span>(
+<a href=#704 id=704 data-nosnippet>704</a>            !holders_refuse(tenth, tenth, POOL),
+<a href=#705 id=705 data-nosnippet>705</a>            <span class="string">"yes == no is not refuse"
+<a href=#706 id=706 data-nosnippet>706</a>        </span>);
+<a href=#707 id=707 data-nosnippet>707</a>        <span class="macro">assert!</span>(holders_refuse(tenth - <span class="number">1</span>, tenth, POOL));
+<a href=#708 id=708 data-nosnippet>708</a>        <span class="macro">assert_eq!</span>(
+<a href=#709 id=709 data-nosnippet>709</a>            holder_snapshot_epoch(EpochId(HOLDER_SNAPSHOT_EPOCHS)),
+<a href=#710 id=710 data-nosnippet>710</a>            EpochId(<span class="number">0</span>)
+<a href=#711 id=711 data-nosnippet>711</a>        );
+<a href=#712 id=712 data-nosnippet>712</a>        <span class="macro">assert_eq!</span>(
+<a href=#713 id=713 data-nosnippet>713</a>            holder_snapshot_epoch(EpochId(HOLDER_SNAPSHOT_EPOCHS + <span class="number">7</span>)),
+<a href=#714 id=714 data-nosnippet>714</a>            EpochId(<span class="number">7</span>)
+<a href=#715 id=715 data-nosnippet>715</a>        );
+<a href=#716 id=716 data-nosnippet>716</a>    }
+<a href=#717 id=717 data-nosnippet>717</a>
+<a href=#718 id=718 data-nosnippet>718</a>    <span class="attr">#[test]
+<a href=#719 id=719 data-nosnippet>719</a>    </span><span class="kw">fn </span>a_tally_under_the_ten_percent_line_does_not_trip_and_silence_is_not_a_refusal() {
+<a href=#720 id=720 data-nosnippet>720</a>        <span class="kw">const </span>POOL: u128 = <span class="number">1_000_000</span>;
+<a href=#721 id=721 data-nosnippet>721</a>        <span class="kw">let </span>line = POOL * HOLDER_REFUSAL_BPS / <span class="number">10_000</span>;
+<a href=#722 id=722 data-nosnippet>722</a>        <span class="macro">assert_eq!</span>(line, <span class="number">100_000</span>);
+<a href=#723 id=723 data-nosnippet>723</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, line - <span class="number">1</span>, POOL), <span class="string">"under the 10% line"</span>);
+<a href=#724 id=724 data-nosnippet>724</a>        <span class="macro">assert!</span>(holders_refuse(<span class="number">0</span>, line, POOL), <span class="string">"at the 10% line"</span>);
+<a href=#725 id=725 data-nosnippet>725</a>        <span class="macro">assert!</span>(holders_refuse(<span class="number">0</span>, line + <span class="number">1</span>, POOL), <span class="string">"above the 10% line"</span>);
+<a href=#726 id=726 data-nosnippet>726</a>        <span class="macro">assert!</span>(!holders_refuse(<span class="number">0</span>, <span class="number">0</span>, POOL), <span class="string">"silence is not a refusal"</span>);
+<a href=#727 id=727 data-nosnippet>727</a>        <span class="macro">assert!</span>(!HolderTally::default().refuses(POOL));
+<a href=#728 id=728 data-nosnippet>728</a>    }
+<a href=#729 id=729 data-nosnippet>729</a>
+<a href=#730 id=730 data-nosnippet>730</a>    <span class="attr">#[test]
+<a href=#731 id=731 data-nosnippet>731</a>    </span><span class="kw">fn </span>holder_signals_exceeding_u64_max_never_truncate() {
+<a href=#732 id=732 data-nosnippet>732</a>        <span class="comment">// 50,000,000 XCR in 12-decimal bits (well above u64::MAX ~ 18.45M XCR).
+<a href=#733 id=733 data-nosnippet>733</a>        </span><span class="kw">let </span>huge_note: u128 = <span class="number">50_000_000u128 </span>* xcr_primitives::BITS_PER_CREDIT;
+<a href=#734 id=734 data-nosnippet>734</a>        <span class="macro">assert!</span>(huge_note &gt; u128::from(u64::MAX));
+<a href=#735 id=735 data-nosnippet>735</a>        <span class="kw">let </span>huge_pool: u128 = <span class="number">400_000_000u128 </span>* xcr_primitives::BITS_PER_CREDIT;
+<a href=#736 id=736 data-nosnippet>736</a>
+<a href=#737 id=737 data-nosnippet>737</a>        <span class="kw">let </span>signal = SealedHolderSignal {
+<a href=#738 id=738 data-nosnippet>738</a>            snapshot_root: [<span class="number">0x12</span>; <span class="number">32</span>],
+<a href=#739 id=739 data-nosnippet>739</a>            unspent_root: [<span class="number">0x34</span>; <span class="number">32</span>],
+<a href=#740 id=740 data-nosnippet>740</a>            proposal: [<span class="number">0x56</span>; <span class="number">32</span>],
+<a href=#741 id=741 data-nosnippet>741</a>            choice: HolderChoiceWire::No,
+<a href=#742 id=742 data-nosnippet>742</a>            value: huge_note,
+<a href=#743 id=743 data-nosnippet>743</a>            signal_nullifier: [<span class="number">0x78</span>; <span class="number">32</span>],
+<a href=#744 id=744 data-nosnippet>744</a>            version: <span class="number">2</span>,
+<a href=#745 id=745 data-nosnippet>745</a>            pool_value_at_snapshot: huge_pool,
+<a href=#746 id=746 data-nosnippet>746</a>            proof: <span class="macro">vec!</span>[<span class="number">0xcd</span>; <span class="number">32</span>],
+<a href=#747 id=747 data-nosnippet>747</a>        };
+<a href=#748 id=748 data-nosnippet>748</a>        <span class="kw">let </span>encoded = encode_holder_signal_op(<span class="kw-2">&amp;</span>signal);
+<a href=#749 id=749 data-nosnippet>749</a>        <span class="kw">let </span>decoded = decode_holder_signal_op(<span class="kw-2">&amp;</span>encoded).expect(<span class="string">"u128 signal decodes"</span>);
+<a href=#750 id=750 data-nosnippet>750</a>        <span class="macro">assert_eq!</span>(decoded, signal);
+<a href=#751 id=751 data-nosnippet>751</a>        <span class="macro">assert_eq!</span>(decoded.value, huge_note);
+<a href=#752 id=752 data-nosnippet>752</a>
+<a href=#753 id=753 data-nosnippet>753</a>        <span class="kw">let </span><span class="kw-2">mut </span>tally = HolderTally::default();
+<a href=#754 id=754 data-nosnippet>754</a>        <span class="macro">assert!</span>(count_sealed_holder_signal(<span class="kw-2">&amp;mut </span>tally, <span class="kw-2">&amp;</span>decoded, huge_pool));
+<a href=#755 id=755 data-nosnippet>755</a>        <span class="macro">assert_eq!</span>(tally.no_weight, huge_note);
+<a href=#756 id=756 data-nosnippet>756</a>        <span class="comment">// 50M / 400M = 12.5% &gt;= 10% -&gt; refuses!
+<a href=#757 id=757 data-nosnippet>757</a>        </span><span class="macro">assert!</span>(tally.refuses(huge_pool));
+<a href=#758 id=758 data-nosnippet>758</a>    }
+<a href=#759 id=759 data-nosnippet>759</a>
+<a href=#760 id=760 data-nosnippet>760</a>    <span class="attr">#[test]
+<a href=#761 id=761 data-nosnippet>761</a>    </span><span class="kw">fn </span>high06_transparent_and_shielded_denominators_are_separated_and_round_trip() {
 <a href=#762 id=762 data-nosnippet>762</a>        <span class="kw">let </span><span class="kw-2">mut </span>tally = HolderTally::default();
-<a href=#763 id=763 data-nosnippet>763</a>        <span class="macro">assert!</span>(count_sealed_holder_signal(<span class="kw-2">&amp;mut </span>tally, <span class="kw-2">&amp;</span>decoded, huge_pool));
-<a href=#764 id=764 data-nosnippet>764</a>        <span class="macro">assert_eq!</span>(tally.no_weight, huge_note);
-<a href=#765 id=765 data-nosnippet>765</a>        <span class="comment">// 50M / 400M = 12.5% &gt;= 10% -&gt; refuses!
-<a href=#766 id=766 data-nosnippet>766</a>        </span><span class="macro">assert!</span>(tally.refuses(huge_pool));
-<a href=#767 id=767 data-nosnippet>767</a>    }
-<a href=#768 id=768 data-nosnippet>768</a>
-<a href=#769 id=769 data-nosnippet>769</a>    <span class="attr">#[test]
-<a href=#770 id=770 data-nosnippet>770</a>    </span><span class="kw">fn </span>high06_transparent_and_shielded_denominators_are_separated_and_round_trip() {
-<a href=#771 id=771 data-nosnippet>771</a>        <span class="kw">let </span><span class="kw-2">mut </span>tally = HolderTally::default();
-<a href=#772 id=772 data-nosnippet>772</a>        <span class="kw">let </span>small_pool = <span class="number">100_000u128</span>;
-<a href=#773 id=773 data-nosnippet>773</a>        <span class="kw">let </span>large_transparent_supply = <span class="number">10_000_000u128</span>;
-<a href=#774 id=774 data-nosnippet>774</a>
-<a href=#775 id=775 data-nosnippet>775</a>        <span class="comment">// A 1% transparent holder (100_000 / 10_000_000) votes No.
-<a href=#776 id=776 data-nosnippet>776</a>        // Under the old denominator-mixing bug, 100_000 was compared against `small_pool` (100_000)
-<a href=#777 id=777 data-nosnippet>777</a>        // and falsely triggered a 100% refusal!
-<a href=#778 id=778 data-nosnippet>778</a>        </span><span class="kw">let </span>t_sig = TransparentHolderSignal {
-<a href=#779 id=779 data-nosnippet>779</a>            voter: Address::from_bytes([<span class="number">0x11</span>; <span class="number">32</span>]),
-<a href=#780 id=780 data-nosnippet>780</a>            proposal: [<span class="number">0xaa</span>; <span class="number">32</span>],
-<a href=#781 id=781 data-nosnippet>781</a>            version: <span class="number">3</span>,
-<a href=#782 id=782 data-nosnippet>782</a>            choice: HolderChoiceWire::No,
-<a href=#783 id=783 data-nosnippet>783</a>            snapshot_balance: Amount::from_bits(<span class="number">100_000</span>),
-<a href=#784 id=784 data-nosnippet>784</a>            snapshot_epoch: EpochId(<span class="number">500</span>),
-<a href=#785 id=785 data-nosnippet>785</a>            signature: <span class="macro">vec!</span>[<span class="number">0x99</span>; <span class="number">4</span>],
-<a href=#786 id=786 data-nosnippet>786</a>        };
-<a href=#787 id=787 data-nosnippet>787</a>        <span class="macro">assert!</span>(tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig, large_transparent_supply));
-<a href=#788 id=788 data-nosnippet>788</a>        <span class="macro">assert_eq!</span>(tally.no_weight, <span class="number">0</span>);
-<a href=#789 id=789 data-nosnippet>789</a>        <span class="macro">assert_eq!</span>(tally.transparent_no_weight, <span class="number">100_000</span>);
-<a href=#790 id=790 data-nosnippet>790</a>        <span class="macro">assert!</span>(
-<a href=#791 id=791 data-nosnippet>791</a>            !tally.refuses(small_pool),
-<a href=#792 id=792 data-nosnippet>792</a>            <span class="string">"1% of combined supply (100k / 10.1M) must NEVER trigger a 10% refusal"
-<a href=#793 id=793 data-nosnippet>793</a>        </span>);
-<a href=#794 id=794 data-nosnippet>794</a>        <span class="macro">assert!</span>(!tally.refuses_transparent(large_transparent_supply));
-<a href=#795 id=795 data-nosnippet>795</a>        <span class="macro">assert!</span>(!tally.refuses_shielded(small_pool));
-<a href=#796 id=796 data-nosnippet>796</a>
-<a href=#797 id=797 data-nosnippet>797</a>        <span class="comment">// Round-trip via `to_row`/`from_row` MUST preserve transparent weights &amp; metadata!
-<a href=#798 id=798 data-nosnippet>798</a>        </span><span class="kw">let </span>row = tally.to_row(<span class="number">3</span>, small_pool);
-<a href=#799 id=799 data-nosnippet>799</a>        <span class="macro">assert_eq!</span>(row.transparent_no_weight, <span class="number">100_000</span>);
-<a href=#800 id=800 data-nosnippet>800</a>        <span class="macro">assert_eq!</span>(
-<a href=#801 id=801 data-nosnippet>801</a>            row.snapshot_transparent_supply,
-<a href=#802 id=802 data-nosnippet>802</a>            <span class="prelude-val">Some</span>(large_transparent_supply)
-<a href=#803 id=803 data-nosnippet>803</a>        );
-<a href=#804 id=804 data-nosnippet>804</a>        <span class="macro">assert_eq!</span>(row.transparent_context, <span class="prelude-val">Some</span>(([<span class="number">0xaa</span>; <span class="number">32</span>], <span class="number">3</span>, EpochId(<span class="number">500</span>))));
-<a href=#805 id=805 data-nosnippet>805</a>        <span class="kw">let </span><span class="kw-2">mut </span>restored = HolderTally::from_row(<span class="kw-2">&amp;</span>row);
-<a href=#806 id=806 data-nosnippet>806</a>        <span class="macro">assert_eq!</span>(restored.yes_weight, tally.yes_weight);
-<a href=#807 id=807 data-nosnippet>807</a>        <span class="macro">assert_eq!</span>(restored.no_weight, tally.no_weight);
-<a href=#808 id=808 data-nosnippet>808</a>        <span class="macro">assert_eq!</span>(
-<a href=#809 id=809 data-nosnippet>809</a>            restored.transparent_yes_weight,
-<a href=#810 id=810 data-nosnippet>810</a>            tally.transparent_yes_weight
-<a href=#811 id=811 data-nosnippet>811</a>        );
-<a href=#812 id=812 data-nosnippet>812</a>        <span class="macro">assert_eq!</span>(restored.transparent_no_weight, tally.transparent_no_weight);
-<a href=#813 id=813 data-nosnippet>813</a>        <span class="macro">assert_eq!</span>(
-<a href=#814 id=814 data-nosnippet>814</a>            restored.snapshot_transparent_supply,
-<a href=#815 id=815 data-nosnippet>815</a>            tally.snapshot_transparent_supply
-<a href=#816 id=816 data-nosnippet>816</a>        );
-<a href=#817 id=817 data-nosnippet>817</a>        <span class="macro">assert_eq!</span>(restored.transparent_context(), tally.transparent_context());
-<a href=#818 id=818 data-nosnippet>818</a>        <span class="macro">assert_eq!</span>(restored.snapshot_pool_value(), <span class="prelude-val">Some</span>(small_pool));
-<a href=#819 id=819 data-nosnippet>819</a>        <span class="macro">assert!</span>(!restored.refuses(small_pool));
-<a href=#820 id=820 data-nosnippet>820</a>
-<a href=#821 id=821 data-nosnippet>821</a>        <span class="comment">// After restart, conflicting transparent supply or epoch MUST still be rejected!
-<a href=#822 id=822 data-nosnippet>822</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>bad_t_sig = t_sig.clone();
-<a href=#823 id=823 data-nosnippet>823</a>        bad_t_sig.voter = Address::from_bytes([<span class="number">0x22</span>; <span class="number">32</span>]);
-<a href=#824 id=824 data-nosnippet>824</a>        <span class="macro">assert!</span>(!restored.count_transparent_signal(<span class="kw-2">&amp;</span>bad_t_sig, large_transparent_supply + <span class="number">1</span>));
-<a href=#825 id=825 data-nosnippet>825</a>        bad_t_sig.snapshot_epoch = EpochId(<span class="number">501</span>);
-<a href=#826 id=826 data-nosnippet>826</a>        <span class="macro">assert!</span>(!restored.count_transparent_signal(<span class="kw-2">&amp;</span>bad_t_sig, large_transparent_supply));
-<a href=#827 id=827 data-nosnippet>827</a>
-<a href=#828 id=828 data-nosnippet>828</a>        <span class="comment">// A genuine &gt;= 10% combined refusal (1_010_000 / 10_100_000 = 10%) DOES refuse!
-<a href=#829 id=829 data-nosnippet>829</a>        </span><span class="kw">let </span>big_no = TransparentHolderSignal {
-<a href=#830 id=830 data-nosnippet>830</a>            voter: Address::from_bytes([<span class="number">0x33</span>; <span class="number">32</span>]),
-<a href=#831 id=831 data-nosnippet>831</a>            proposal: [<span class="number">0xaa</span>; <span class="number">32</span>],
-<a href=#832 id=832 data-nosnippet>832</a>            version: <span class="number">3</span>,
-<a href=#833 id=833 data-nosnippet>833</a>            choice: HolderChoiceWire::No,
-<a href=#834 id=834 data-nosnippet>834</a>            snapshot_balance: Amount::from_bits(<span class="number">910_000</span>),
-<a href=#835 id=835 data-nosnippet>835</a>            snapshot_epoch: EpochId(<span class="number">500</span>),
-<a href=#836 id=836 data-nosnippet>836</a>            signature: <span class="macro">vec!</span>[<span class="number">0x99</span>; <span class="number">4</span>],
-<a href=#837 id=837 data-nosnippet>837</a>        };
-<a href=#838 id=838 data-nosnippet>838</a>        <span class="macro">assert!</span>(restored.count_transparent_signal(<span class="kw-2">&amp;</span>big_no, large_transparent_supply));
-<a href=#839 id=839 data-nosnippet>839</a>        <span class="macro">assert!</span>(restored.refuses(small_pool));
-<a href=#840 id=840 data-nosnippet>840</a>
-<a href=#841 id=841 data-nosnippet>841</a>        <span class="comment">// Statement bytes alignment: 145B `u128` prefix round-trips cleanly.
-<a href=#842 id=842 data-nosnippet>842</a>        </span><span class="kw">let </span>sig = SealedHolderSignal {
-<a href=#843 id=843 data-nosnippet>843</a>            snapshot_root: [<span class="number">1</span>; <span class="number">32</span>],
-<a href=#844 id=844 data-nosnippet>844</a>            unspent_root: [<span class="number">2</span>; <span class="number">32</span>],
-<a href=#845 id=845 data-nosnippet>845</a>            proposal: [<span class="number">3</span>; <span class="number">32</span>],
-<a href=#846 id=846 data-nosnippet>846</a>            choice: HolderChoiceWire::Yes,
-<a href=#847 id=847 data-nosnippet>847</a>            value: u128::from(u64::MAX) + <span class="number">42</span>,
-<a href=#848 id=848 data-nosnippet>848</a>            signal_nullifier: [<span class="number">4</span>; <span class="number">32</span>],
-<a href=#849 id=849 data-nosnippet>849</a>            version: <span class="number">7</span>,
-<a href=#850 id=850 data-nosnippet>850</a>            pool_value_at_snapshot: u128::from(u64::MAX) * <span class="number">10</span>,
-<a href=#851 id=851 data-nosnippet>851</a>            proof: <span class="macro">vec!</span>[<span class="number">0xab</span>; <span class="number">16</span>],
-<a href=#852 id=852 data-nosnippet>852</a>        };
-<a href=#853 id=853 data-nosnippet>853</a>        <span class="kw">let </span>stmt = sig.statement_bytes();
-<a href=#854 id=854 data-nosnippet>854</a>        <span class="macro">assert_eq!</span>(stmt.len(), <span class="number">145</span>);
-<a href=#855 id=855 data-nosnippet>855</a>        <span class="macro">assert_eq!</span>(
-<a href=#856 id=856 data-nosnippet>856</a>            SealedHolderSignal::parse_statement_bytes(<span class="kw-2">&amp;</span>stmt),
-<a href=#857 id=857 data-nosnippet>857</a>            <span class="prelude-val">Some</span>((
-<a href=#858 id=858 data-nosnippet>858</a>                [<span class="number">1</span>; <span class="number">32</span>],
-<a href=#859 id=859 data-nosnippet>859</a>                [<span class="number">2</span>; <span class="number">32</span>],
-<a href=#860 id=860 data-nosnippet>860</a>                [<span class="number">3</span>; <span class="number">32</span>],
-<a href=#861 id=861 data-nosnippet>861</a>                HolderChoiceWire::Yes,
-<a href=#862 id=862 data-nosnippet>862</a>                u128::from(u64::MAX) + <span class="number">42</span>,
-<a href=#863 id=863 data-nosnippet>863</a>                [<span class="number">4</span>; <span class="number">32</span>]
-<a href=#864 id=864 data-nosnippet>864</a>            ))
-<a href=#865 id=865 data-nosnippet>865</a>        );
-<a href=#866 id=866 data-nosnippet>866</a>    }
-<a href=#867 id=867 data-nosnippet>867</a>
-<a href=#868 id=868 data-nosnippet>868</a>    <span class="attr">#[test]
-<a href=#869 id=869 data-nosnippet>869</a>    </span><span class="kw">fn </span>s1_03_one_bit_transparent_signal_never_dilutes_or_defeats_shielded_veto() {
-<a href=#870 id=870 data-nosnippet>870</a>        <span class="kw">let </span>pool_value = <span class="number">1_000_000u128</span>;
-<a href=#871 id=871 data-nosnippet>871</a>        <span class="kw">let </span>huge_transparent_supply = <span class="number">1_000_000_000_000u128</span>; <span class="comment">// 1,000,000x larger than pool
-<a href=#872 id=872 data-nosnippet>872</a>
-<a href=#873 id=873 data-nosnippet>873</a>        // Shielded holders vote 100% No (or exact 10% No) against the shielded snapshot pool.
-<a href=#874 id=874 data-nosnippet>874</a>        </span><span class="kw">for </span>shielded_no <span class="kw">in </span>[<span class="number">100_000u128</span>, pool_value] {
-<a href=#875 id=875 data-nosnippet>875</a>            <span class="kw">for </span>attacker_choice <span class="kw">in </span>[HolderChoiceWire::Yes, HolderChoiceWire::No] {
-<a href=#876 id=876 data-nosnippet>876</a>                <span class="kw">let </span><span class="kw-2">mut </span>tally = HolderTally::default();
-<a href=#877 id=877 data-nosnippet>877</a>                <span class="macro">assert!</span>(tally.count_with_snapshot(
-<a href=#878 id=878 data-nosnippet>878</a>                    [<span class="number">0xaa</span>; <span class="number">32</span>],
-<a href=#879 id=879 data-nosnippet>879</a>                    shielded_no,
-<a href=#880 id=880 data-nosnippet>880</a>                    <span class="bool-val">false</span>,
-<a href=#881 id=881 data-nosnippet>881</a>                    pool_value,
-<a href=#882 id=882 data-nosnippet>882</a>                    pool_value,
-<a href=#883 id=883 data-nosnippet>883</a>                ));
-<a href=#884 id=884 data-nosnippet>884</a>                <span class="macro">assert!</span>(
-<a href=#885 id=885 data-nosnippet>885</a>                    tally.refuses(pool_value),
-<a href=#886 id=886 data-nosnippet>886</a>                    <span class="string">"shielded_no={shielded_no} &gt;= 10% of pool must refuse before transparent vote"
-<a href=#887 id=887 data-nosnippet>887</a>                </span>);
-<a href=#888 id=888 data-nosnippet>888</a>
-<a href=#889 id=889 data-nosnippet>889</a>                <span class="comment">// Attacker casts a 1-bit transparent signal (either Yes or No).
-<a href=#890 id=890 data-nosnippet>890</a>                </span><span class="kw">let </span>dust_transparent = TransparentHolderSignal {
-<a href=#891 id=891 data-nosnippet>891</a>                    voter: Address::from_bytes([<span class="number">0xee</span>; <span class="number">32</span>]),
-<a href=#892 id=892 data-nosnippet>892</a>                    proposal: [<span class="number">0x11</span>; <span class="number">32</span>],
-<a href=#893 id=893 data-nosnippet>893</a>                    version: <span class="number">4</span>,
-<a href=#894 id=894 data-nosnippet>894</a>                    choice: attacker_choice,
-<a href=#895 id=895 data-nosnippet>895</a>                    snapshot_balance: Amount::from_bits(<span class="number">1</span>),
-<a href=#896 id=896 data-nosnippet>896</a>                    snapshot_epoch: EpochId(<span class="number">200</span>),
-<a href=#897 id=897 data-nosnippet>897</a>                    signature: <span class="macro">vec!</span>[<span class="number">0x01</span>; <span class="number">4</span>],
-<a href=#898 id=898 data-nosnippet>898</a>                };
-<a href=#899 id=899 data-nosnippet>899</a>                <span class="macro">assert!</span>(tally.count_transparent_signal(<span class="kw-2">&amp;</span>dust_transparent, huge_transparent_supply));
-<a href=#900 id=900 data-nosnippet>900</a>
-<a href=#901 id=901 data-nosnippet>901</a>                <span class="comment">// 1-bit transparent signal MUST NEVER dilute the shielded veto!
-<a href=#902 id=902 data-nosnippet>902</a>                </span><span class="macro">assert!</span>(tally.refuses_shielded(pool_value));
-<a href=#903 id=903 data-nosnippet>903</a>                <span class="macro">assert!</span>(!tally.refuses_transparent(huge_transparent_supply));
-<a href=#904 id=904 data-nosnippet>904</a>                <span class="macro">assert!</span>(
-<a href=#905 id=905 data-nosnippet>905</a>                    tally.refuses(pool_value),
-<a href=#906 id=906 data-nosnippet>906</a>                    <span class="string">"1-bit transparent {attacker_choice:?} vote must NEVER defeat a shielded veto"
-<a href=#907 id=907 data-nosnippet>907</a>                </span>);
-<a href=#908 id=908 data-nosnippet>908</a>            }
-<a href=#909 id=909 data-nosnippet>909</a>        }
-<a href=#910 id=910 data-nosnippet>910</a>    }
-<a href=#911 id=911 data-nosnippet>911</a>}
+<a href=#763 id=763 data-nosnippet>763</a>        <span class="kw">let </span>small_pool = <span class="number">100_000u128</span>;
+<a href=#764 id=764 data-nosnippet>764</a>        <span class="kw">let </span>large_transparent_supply = <span class="number">10_000_000u128</span>;
+<a href=#765 id=765 data-nosnippet>765</a>
+<a href=#766 id=766 data-nosnippet>766</a>        <span class="comment">// A 1% transparent holder (100_000 / 10_000_000) votes No.
+<a href=#767 id=767 data-nosnippet>767</a>        // Under the old denominator-mixing bug, 100_000 was compared against `small_pool` (100_000)
+<a href=#768 id=768 data-nosnippet>768</a>        // and falsely triggered a 100% refusal!
+<a href=#769 id=769 data-nosnippet>769</a>        </span><span class="kw">let </span>t_sig = TransparentHolderSignal {
+<a href=#770 id=770 data-nosnippet>770</a>            voter: Address::from_bytes([<span class="number">0x11</span>; <span class="number">32</span>]),
+<a href=#771 id=771 data-nosnippet>771</a>            proposal: [<span class="number">0xaa</span>; <span class="number">32</span>],
+<a href=#772 id=772 data-nosnippet>772</a>            version: <span class="number">3</span>,
+<a href=#773 id=773 data-nosnippet>773</a>            choice: HolderChoiceWire::No,
+<a href=#774 id=774 data-nosnippet>774</a>            snapshot_balance: Amount::from_bits(<span class="number">100_000</span>),
+<a href=#775 id=775 data-nosnippet>775</a>            snapshot_epoch: EpochId(<span class="number">500</span>),
+<a href=#776 id=776 data-nosnippet>776</a>            signature: <span class="macro">vec!</span>[<span class="number">0x99</span>; <span class="number">4</span>],
+<a href=#777 id=777 data-nosnippet>777</a>        };
+<a href=#778 id=778 data-nosnippet>778</a>        <span class="macro">assert!</span>(tally.count_transparent_signal(<span class="kw-2">&amp;</span>t_sig, large_transparent_supply));
+<a href=#779 id=779 data-nosnippet>779</a>        <span class="macro">assert_eq!</span>(tally.no_weight, <span class="number">0</span>);
+<a href=#780 id=780 data-nosnippet>780</a>        <span class="macro">assert_eq!</span>(tally.transparent_no_weight, <span class="number">100_000</span>);
+<a href=#781 id=781 data-nosnippet>781</a>        <span class="macro">assert!</span>(
+<a href=#782 id=782 data-nosnippet>782</a>            !tally.refuses(small_pool),
+<a href=#783 id=783 data-nosnippet>783</a>            <span class="string">"1% of combined supply (100k / 10.1M) must NEVER trigger a 10% refusal"
+<a href=#784 id=784 data-nosnippet>784</a>        </span>);
+<a href=#785 id=785 data-nosnippet>785</a>        <span class="macro">assert!</span>(!tally.refuses_transparent(large_transparent_supply));
+<a href=#786 id=786 data-nosnippet>786</a>        <span class="macro">assert!</span>(!tally.refuses_shielded(small_pool));
+<a href=#787 id=787 data-nosnippet>787</a>
+<a href=#788 id=788 data-nosnippet>788</a>        <span class="comment">// Round-trip via `to_row`/`from_row` MUST preserve transparent weights &amp; metadata!
+<a href=#789 id=789 data-nosnippet>789</a>        </span><span class="kw">let </span>row = tally.to_row(<span class="number">3</span>, small_pool);
+<a href=#790 id=790 data-nosnippet>790</a>        <span class="macro">assert_eq!</span>(row.transparent_no_weight, <span class="number">100_000</span>);
+<a href=#791 id=791 data-nosnippet>791</a>        <span class="macro">assert_eq!</span>(
+<a href=#792 id=792 data-nosnippet>792</a>            row.snapshot_transparent_supply,
+<a href=#793 id=793 data-nosnippet>793</a>            <span class="prelude-val">Some</span>(large_transparent_supply)
+<a href=#794 id=794 data-nosnippet>794</a>        );
+<a href=#795 id=795 data-nosnippet>795</a>        <span class="macro">assert_eq!</span>(row.transparent_context, <span class="prelude-val">Some</span>(([<span class="number">0xaa</span>; <span class="number">32</span>], <span class="number">3</span>, EpochId(<span class="number">500</span>))));
+<a href=#796 id=796 data-nosnippet>796</a>        <span class="kw">let </span><span class="kw-2">mut </span>restored = HolderTally::from_row(<span class="kw-2">&amp;</span>row);
+<a href=#797 id=797 data-nosnippet>797</a>        <span class="macro">assert_eq!</span>(restored.yes_weight, tally.yes_weight);
+<a href=#798 id=798 data-nosnippet>798</a>        <span class="macro">assert_eq!</span>(restored.no_weight, tally.no_weight);
+<a href=#799 id=799 data-nosnippet>799</a>        <span class="macro">assert_eq!</span>(
+<a href=#800 id=800 data-nosnippet>800</a>            restored.transparent_yes_weight,
+<a href=#801 id=801 data-nosnippet>801</a>            tally.transparent_yes_weight
+<a href=#802 id=802 data-nosnippet>802</a>        );
+<a href=#803 id=803 data-nosnippet>803</a>        <span class="macro">assert_eq!</span>(restored.transparent_no_weight, tally.transparent_no_weight);
+<a href=#804 id=804 data-nosnippet>804</a>        <span class="macro">assert_eq!</span>(
+<a href=#805 id=805 data-nosnippet>805</a>            restored.snapshot_transparent_supply,
+<a href=#806 id=806 data-nosnippet>806</a>            tally.snapshot_transparent_supply
+<a href=#807 id=807 data-nosnippet>807</a>        );
+<a href=#808 id=808 data-nosnippet>808</a>        <span class="macro">assert_eq!</span>(restored.transparent_context(), tally.transparent_context());
+<a href=#809 id=809 data-nosnippet>809</a>        <span class="macro">assert_eq!</span>(restored.snapshot_pool_value(), <span class="prelude-val">Some</span>(small_pool));
+<a href=#810 id=810 data-nosnippet>810</a>        <span class="macro">assert!</span>(!restored.refuses(small_pool));
+<a href=#811 id=811 data-nosnippet>811</a>
+<a href=#812 id=812 data-nosnippet>812</a>        <span class="comment">// After restart, conflicting transparent supply or epoch MUST still be rejected!
+<a href=#813 id=813 data-nosnippet>813</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>bad_t_sig = t_sig.clone();
+<a href=#814 id=814 data-nosnippet>814</a>        bad_t_sig.voter = Address::from_bytes([<span class="number">0x22</span>; <span class="number">32</span>]);
+<a href=#815 id=815 data-nosnippet>815</a>        <span class="macro">assert!</span>(!restored.count_transparent_signal(<span class="kw-2">&amp;</span>bad_t_sig, large_transparent_supply + <span class="number">1</span>));
+<a href=#816 id=816 data-nosnippet>816</a>        bad_t_sig.snapshot_epoch = EpochId(<span class="number">501</span>);
+<a href=#817 id=817 data-nosnippet>817</a>        <span class="macro">assert!</span>(!restored.count_transparent_signal(<span class="kw-2">&amp;</span>bad_t_sig, large_transparent_supply));
+<a href=#818 id=818 data-nosnippet>818</a>
+<a href=#819 id=819 data-nosnippet>819</a>        <span class="comment">// A genuine &gt;= 10% combined refusal (1_010_000 / 10_100_000 = 10%) DOES refuse!
+<a href=#820 id=820 data-nosnippet>820</a>        </span><span class="kw">let </span>big_no = TransparentHolderSignal {
+<a href=#821 id=821 data-nosnippet>821</a>            voter: Address::from_bytes([<span class="number">0x33</span>; <span class="number">32</span>]),
+<a href=#822 id=822 data-nosnippet>822</a>            proposal: [<span class="number">0xaa</span>; <span class="number">32</span>],
+<a href=#823 id=823 data-nosnippet>823</a>            version: <span class="number">3</span>,
+<a href=#824 id=824 data-nosnippet>824</a>            choice: HolderChoiceWire::No,
+<a href=#825 id=825 data-nosnippet>825</a>            snapshot_balance: Amount::from_bits(<span class="number">910_000</span>),
+<a href=#826 id=826 data-nosnippet>826</a>            snapshot_epoch: EpochId(<span class="number">500</span>),
+<a href=#827 id=827 data-nosnippet>827</a>            signature: <span class="macro">vec!</span>[<span class="number">0x99</span>; <span class="number">4</span>],
+<a href=#828 id=828 data-nosnippet>828</a>        };
+<a href=#829 id=829 data-nosnippet>829</a>        <span class="macro">assert!</span>(restored.count_transparent_signal(<span class="kw-2">&amp;</span>big_no, large_transparent_supply));
+<a href=#830 id=830 data-nosnippet>830</a>        <span class="macro">assert!</span>(restored.refuses(small_pool));
+<a href=#831 id=831 data-nosnippet>831</a>
+<a href=#832 id=832 data-nosnippet>832</a>        <span class="comment">// Statement bytes alignment: 145B `u128` prefix round-trips cleanly.
+<a href=#833 id=833 data-nosnippet>833</a>        </span><span class="kw">let </span>sig = SealedHolderSignal {
+<a href=#834 id=834 data-nosnippet>834</a>            snapshot_root: [<span class="number">1</span>; <span class="number">32</span>],
+<a href=#835 id=835 data-nosnippet>835</a>            unspent_root: [<span class="number">2</span>; <span class="number">32</span>],
+<a href=#836 id=836 data-nosnippet>836</a>            proposal: [<span class="number">3</span>; <span class="number">32</span>],
+<a href=#837 id=837 data-nosnippet>837</a>            choice: HolderChoiceWire::Yes,
+<a href=#838 id=838 data-nosnippet>838</a>            value: u128::from(u64::MAX) + <span class="number">42</span>,
+<a href=#839 id=839 data-nosnippet>839</a>            signal_nullifier: [<span class="number">4</span>; <span class="number">32</span>],
+<a href=#840 id=840 data-nosnippet>840</a>            version: <span class="number">7</span>,
+<a href=#841 id=841 data-nosnippet>841</a>            pool_value_at_snapshot: u128::from(u64::MAX) * <span class="number">10</span>,
+<a href=#842 id=842 data-nosnippet>842</a>            proof: <span class="macro">vec!</span>[<span class="number">0xab</span>; <span class="number">16</span>],
+<a href=#843 id=843 data-nosnippet>843</a>        };
+<a href=#844 id=844 data-nosnippet>844</a>        <span class="kw">let </span>stmt = sig.statement_bytes();
+<a href=#845 id=845 data-nosnippet>845</a>        <span class="macro">assert_eq!</span>(stmt.len(), <span class="number">145</span>);
+<a href=#846 id=846 data-nosnippet>846</a>        <span class="macro">assert_eq!</span>(
+<a href=#847 id=847 data-nosnippet>847</a>            SealedHolderSignal::parse_statement_bytes(<span class="kw-2">&amp;</span>stmt),
+<a href=#848 id=848 data-nosnippet>848</a>            <span class="prelude-val">Some</span>((
+<a href=#849 id=849 data-nosnippet>849</a>                [<span class="number">1</span>; <span class="number">32</span>],
+<a href=#850 id=850 data-nosnippet>850</a>                [<span class="number">2</span>; <span class="number">32</span>],
+<a href=#851 id=851 data-nosnippet>851</a>                [<span class="number">3</span>; <span class="number">32</span>],
+<a href=#852 id=852 data-nosnippet>852</a>                HolderChoiceWire::Yes,
+<a href=#853 id=853 data-nosnippet>853</a>                u128::from(u64::MAX) + <span class="number">42</span>,
+<a href=#854 id=854 data-nosnippet>854</a>                [<span class="number">4</span>; <span class="number">32</span>]
+<a href=#855 id=855 data-nosnippet>855</a>            ))
+<a href=#856 id=856 data-nosnippet>856</a>        );
+<a href=#857 id=857 data-nosnippet>857</a>    }
+<a href=#858 id=858 data-nosnippet>858</a>
+<a href=#859 id=859 data-nosnippet>859</a>    <span class="attr">#[test]
+<a href=#860 id=860 data-nosnippet>860</a>    </span><span class="kw">fn </span>s1_03_one_bit_transparent_signal_never_dilutes_or_defeats_shielded_veto() {
+<a href=#861 id=861 data-nosnippet>861</a>        <span class="kw">let </span>pool_value = <span class="number">1_000_000u128</span>;
+<a href=#862 id=862 data-nosnippet>862</a>        <span class="kw">let </span>huge_transparent_supply = <span class="number">1_000_000_000_000u128</span>; <span class="comment">// 1,000,000x larger than pool
+<a href=#863 id=863 data-nosnippet>863</a>
+<a href=#864 id=864 data-nosnippet>864</a>        // Shielded holders vote 100% No (or exact 10% No) against the shielded snapshot pool.
+<a href=#865 id=865 data-nosnippet>865</a>        </span><span class="kw">for </span>shielded_no <span class="kw">in </span>[<span class="number">100_000u128</span>, pool_value] {
+<a href=#866 id=866 data-nosnippet>866</a>            <span class="kw">for </span>attacker_choice <span class="kw">in </span>[HolderChoiceWire::Yes, HolderChoiceWire::No] {
+<a href=#867 id=867 data-nosnippet>867</a>                <span class="kw">let </span><span class="kw-2">mut </span>tally = HolderTally::default();
+<a href=#868 id=868 data-nosnippet>868</a>                <span class="macro">assert!</span>(tally.count_with_snapshot(
+<a href=#869 id=869 data-nosnippet>869</a>                    [<span class="number">0xaa</span>; <span class="number">32</span>],
+<a href=#870 id=870 data-nosnippet>870</a>                    shielded_no,
+<a href=#871 id=871 data-nosnippet>871</a>                    <span class="bool-val">false</span>,
+<a href=#872 id=872 data-nosnippet>872</a>                    pool_value,
+<a href=#873 id=873 data-nosnippet>873</a>                    pool_value,
+<a href=#874 id=874 data-nosnippet>874</a>                ));
+<a href=#875 id=875 data-nosnippet>875</a>                <span class="macro">assert!</span>(
+<a href=#876 id=876 data-nosnippet>876</a>                    tally.refuses(pool_value),
+<a href=#877 id=877 data-nosnippet>877</a>                    <span class="string">"shielded_no={shielded_no} &gt;= 10% of pool must refuse before transparent vote"
+<a href=#878 id=878 data-nosnippet>878</a>                </span>);
+<a href=#879 id=879 data-nosnippet>879</a>
+<a href=#880 id=880 data-nosnippet>880</a>                <span class="comment">// Attacker casts a 1-bit transparent signal (either Yes or No).
+<a href=#881 id=881 data-nosnippet>881</a>                </span><span class="kw">let </span>dust_transparent = TransparentHolderSignal {
+<a href=#882 id=882 data-nosnippet>882</a>                    voter: Address::from_bytes([<span class="number">0xee</span>; <span class="number">32</span>]),
+<a href=#883 id=883 data-nosnippet>883</a>                    proposal: [<span class="number">0x11</span>; <span class="number">32</span>],
+<a href=#884 id=884 data-nosnippet>884</a>                    version: <span class="number">4</span>,
+<a href=#885 id=885 data-nosnippet>885</a>                    choice: attacker_choice,
+<a href=#886 id=886 data-nosnippet>886</a>                    snapshot_balance: Amount::from_bits(<span class="number">1</span>),
+<a href=#887 id=887 data-nosnippet>887</a>                    snapshot_epoch: EpochId(<span class="number">200</span>),
+<a href=#888 id=888 data-nosnippet>888</a>                    signature: <span class="macro">vec!</span>[<span class="number">0x01</span>; <span class="number">4</span>],
+<a href=#889 id=889 data-nosnippet>889</a>                };
+<a href=#890 id=890 data-nosnippet>890</a>                <span class="macro">assert!</span>(tally.count_transparent_signal(<span class="kw-2">&amp;</span>dust_transparent, huge_transparent_supply));
+<a href=#891 id=891 data-nosnippet>891</a>
+<a href=#892 id=892 data-nosnippet>892</a>                <span class="comment">// 1-bit transparent signal MUST NEVER dilute the shielded veto!
+<a href=#893 id=893 data-nosnippet>893</a>                </span><span class="macro">assert!</span>(tally.refuses_shielded(pool_value));
+<a href=#894 id=894 data-nosnippet>894</a>                <span class="macro">assert!</span>(!tally.refuses_transparent(huge_transparent_supply));
+<a href=#895 id=895 data-nosnippet>895</a>                <span class="macro">assert!</span>(
+<a href=#896 id=896 data-nosnippet>896</a>                    tally.refuses(pool_value),
+<a href=#897 id=897 data-nosnippet>897</a>                    <span class="string">"1-bit transparent {attacker_choice:?} vote must NEVER defeat a shielded veto"
+<a href=#898 id=898 data-nosnippet>898</a>                </span>);
+<a href=#899 id=899 data-nosnippet>899</a>            }
+<a href=#900 id=900 data-nosnippet>900</a>        }
+<a href=#901 id=901 data-nosnippet>901</a>    }
+<a href=#902 id=902 data-nosnippet>902</a>}
 </code></pre></div></section></main></body></html>

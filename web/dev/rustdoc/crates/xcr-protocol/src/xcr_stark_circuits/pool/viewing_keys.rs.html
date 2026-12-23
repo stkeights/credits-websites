@@ -174,233 +174,235 @@
 <a href=#174 id=174 data-nosnippet>174</a>        }
 <a href=#175 id=175 data-nosnippet>175</a>        <span class="kw">let </span>owner_d = diversify_owner(<span class="kw-2">&amp;</span><span class="self">self</span>.owner, diversifier);
 <a href=#176 id=176 data-nosnippet>176</a>        <span class="kw">let </span>(<span class="kw">_</span>, kem_dk_d) = derive_diversified_kem_keypair(<span class="kw-2">&amp;</span><span class="self">self</span>.kem_dk, diversifier);
-<a href=#177 id=177 data-nosnippet>177</a>        <span class="self">Self</span>::from_parts(owner_d, kem_dk_d)
-<a href=#178 id=178 data-nosnippet>178</a>            .expect(<span class="string">"derived diversified ML-KEM-768 decapsulation key is always valid"</span>)
-<a href=#179 id=179 data-nosnippet>179</a>    }
-<a href=#180 id=180 data-nosnippet>180</a>
-<a href=#181 id=181 data-nosnippet>181</a>    <span class="doccomment">/// Evaluates a 35-byte [`CompactNoteHeader`] against the diversified address `diversifier`.
-<a href=#182 id=182 data-nosnippet>182</a>    </span><span class="kw">pub fn </span>matches_compact_header_diversified(
-<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#184 id=184 data-nosnippet>184</a>        header: <span class="kw-2">&amp;</span>CompactNoteHeader,
-<a href=#185 id=185 data-nosnippet>185</a>        diversifier: <span class="kw-2">&amp;</span>[u8; DIVERSIFIER_BYTES],
-<a href=#186 id=186 data-nosnippet>186</a>    ) -&gt; bool {
-<a href=#187 id=187 data-nosnippet>187</a>        <span class="kw">if </span>diversifier == <span class="kw-2">&amp;</span>[<span class="number">0u8</span>; DIVERSIFIER_BYTES] {
-<a href=#188 id=188 data-nosnippet>188</a>            <span class="kw">return </span><span class="self">self</span>.matches_compact_header(header);
-<a href=#189 id=189 data-nosnippet>189</a>        }
-<a href=#190 id=190 data-nosnippet>190</a>        <span class="self">self</span>.diversified_viewing_key(diversifier)
-<a href=#191 id=191 data-nosnippet>191</a>            .matches_compact_header(header)
-<a href=#192 id=192 data-nosnippet>192</a>    }
-<a href=#193 id=193 data-nosnippet>193</a>
-<a href=#194 id=194 data-nosnippet>194</a>    <span class="doccomment">/// Decrypts `out` if it was sent to this key's canonical base address (and its commitment
-<a href=#195 id=195 data-nosnippet>195</a>    /// matches the contents), returning `(note, ran_ml_kem)`.
-<a href=#196 id=196 data-nosnippet>196</a>    </span><span class="kw">pub fn </span>decrypt_with_stats(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;</span>EncryptedNote) -&gt; (<span class="prelude-ty">Option</span>&lt;Note&gt;, bool) {
-<a href=#197 id=197 data-nosnippet>197</a>        <span class="self">self</span>.decrypt_for_owner_with_stats(out, <span class="kw-2">&amp;</span><span class="self">self</span>.owner, [<span class="number">0u8</span>; DIVERSIFIER_BYTES])
-<a href=#198 id=198 data-nosnippet>198</a>    }
-<a href=#199 id=199 data-nosnippet>199</a>
-<a href=#200 id=200 data-nosnippet>200</a>    <span class="doccomment">/// Decrypts `out` addressed to a diversified address derived from `diversifier`, returning
-<a href=#201 id=201 data-nosnippet>201</a>    /// `(note, ran_ml_kem)`.
-<a href=#202 id=202 data-nosnippet>202</a>    </span><span class="kw">pub fn </span>decrypt_diversified_with_stats(
-<a href=#203 id=203 data-nosnippet>203</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#204 id=204 data-nosnippet>204</a>        out: <span class="kw-2">&amp;</span>EncryptedNote,
-<a href=#205 id=205 data-nosnippet>205</a>        diversifier: <span class="kw-2">&amp;</span>[u8; DIVERSIFIER_BYTES],
-<a href=#206 id=206 data-nosnippet>206</a>    ) -&gt; (<span class="prelude-ty">Option</span>&lt;Note&gt;, bool) {
-<a href=#207 id=207 data-nosnippet>207</a>        <span class="kw">if </span>diversifier == <span class="kw-2">&amp;</span>[<span class="number">0u8</span>; DIVERSIFIER_BYTES] {
-<a href=#208 id=208 data-nosnippet>208</a>            <span class="kw">return </span><span class="self">self</span>.decrypt_with_stats(out);
-<a href=#209 id=209 data-nosnippet>209</a>        }
-<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">let </span>div_ivk = <span class="self">self</span>.diversified_viewing_key(diversifier);
-<a href=#211 id=211 data-nosnippet>211</a>        div_ivk.decrypt_for_owner_with_stats(out, <span class="kw-2">&amp;</span>div_ivk.owner, <span class="kw-2">*</span>diversifier)
-<a href=#212 id=212 data-nosnippet>212</a>    }
-<a href=#213 id=213 data-nosnippet>213</a>
-<a href=#214 id=214 data-nosnippet>214</a>    <span class="doccomment">/// Decrypts `out` addressed to a diversified address derived from `diversifier`.
-<a href=#215 id=215 data-nosnippet>215</a>    </span><span class="kw">pub fn </span>decrypt_diversified(
-<a href=#216 id=216 data-nosnippet>216</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#217 id=217 data-nosnippet>217</a>        out: <span class="kw-2">&amp;</span>EncryptedNote,
-<a href=#218 id=218 data-nosnippet>218</a>        diversifier: <span class="kw-2">&amp;</span>[u8; DIVERSIFIER_BYTES],
-<a href=#219 id=219 data-nosnippet>219</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;Note&gt; {
-<a href=#220 id=220 data-nosnippet>220</a>        <span class="self">self</span>.decrypt_diversified_with_stats(out, diversifier).<span class="number">0
-<a href=#221 id=221 data-nosnippet>221</a>    </span>}
-<a href=#222 id=222 data-nosnippet>222</a>
-<a href=#223 id=223 data-nosnippet>223</a>    <span class="kw">fn </span>decrypt_for_owner_with_stats(
-<a href=#224 id=224 data-nosnippet>224</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#225 id=225 data-nosnippet>225</a>        out: <span class="kw-2">&amp;</span>EncryptedNote,
-<a href=#226 id=226 data-nosnippet>226</a>        expected_owner: <span class="kw-2">&amp;</span>Digest,
-<a href=#227 id=227 data-nosnippet>227</a>        diversifier: [u8; DIVERSIFIER_BYTES],
-<a href=#228 id=228 data-nosnippet>228</a>    ) -&gt; (<span class="prelude-ty">Option</span>&lt;Note&gt;, bool) {
-<a href=#229 id=229 data-nosnippet>229</a>        <span class="kw">if </span>!out.pq_view_tag
-<a href=#230 id=230 data-nosnippet>230</a>            &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(eph_pub) = <span class="kw-2">&amp;</span>out.ephemeral_x25519
-<a href=#231 id=231 data-nosnippet>231</a>        {
-<a href=#232 id=232 data-nosnippet>232</a>            <span class="kw">if </span>!xcr_crypto::is_canonical_high_order_x25519_point(eph_pub) {
-<a href=#233 id=233 data-nosnippet>233</a>                <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">false</span>);
-<a href=#234 id=234 data-nosnippet>234</a>            }
-<a href=#235 id=235 data-nosnippet>235</a>            <span class="kw">let </span><span class="kw-2">mut </span>x_ss = xcr_crypto::x25519(<span class="kw-2">&amp;</span><span class="self">self</span>.scan_sk, eph_pub);
-<a href=#236 id=236 data-nosnippet>236</a>            <span class="kw">let </span>is_zero = ct_eq_slice(<span class="kw-2">&amp;</span>x_ss, <span class="kw-2">&amp;</span>[<span class="number">0u8</span>; <span class="number">32</span>]);
-<a href=#237 id=237 data-nosnippet>237</a>            <span class="kw">let </span>tag_matches = cheap_kex_view_tag(<span class="kw-2">&amp;</span>x_ss, eph_pub, <span class="kw-2">&amp;</span>out.cm) == out.view_tag;
-<a href=#238 id=238 data-nosnippet>238</a>            zeroize_bytes(<span class="kw-2">&amp;mut </span>x_ss);
-<a href=#239 id=239 data-nosnippet>239</a>            <span class="kw">if </span>is_zero || !tag_matches {
-<a href=#240 id=240 data-nosnippet>240</a>                <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">false</span>);
-<a href=#241 id=241 data-nosnippet>241</a>            }
-<a href=#242 id=242 data-nosnippet>242</a>        }
-<a href=#243 id=243 data-nosnippet>243</a>        <span class="kw">let </span><span class="prelude-val">Ok</span>(<span class="kw-2">mut </span>kem_ss) = <span class="self">self</span>.prepared_kem_dk.decapsulate(<span class="kw-2">&amp;</span>out.kem_ciphertext) <span class="kw">else </span>{
-<a href=#244 id=244 data-nosnippet>244</a>            <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
-<a href=#245 id=245 data-nosnippet>245</a>        };
-<a href=#246 id=246 data-nosnippet>246</a>        <span class="kw">let </span><span class="kw-2">mut </span>enc_ss = <span class="kw">if </span>out.pq_view_tag {
-<a href=#247 id=247 data-nosnippet>247</a>            <span class="kw">match </span><span class="kw-2">&amp;</span>out.ephemeral_x25519 {
-<a href=#248 id=248 data-nosnippet>248</a>                <span class="prelude-val">Some</span>(eph_pub) =&gt; {
-<a href=#249 id=249 data-nosnippet>249</a>                    <span class="kw">if </span>!xcr_crypto::is_canonical_high_order_x25519_point(eph_pub) {
-<a href=#250 id=250 data-nosnippet>250</a>                        zeroize_bytes(<span class="kw-2">&amp;mut </span>kem_ss);
-<a href=#251 id=251 data-nosnippet>251</a>                        <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
-<a href=#252 id=252 data-nosnippet>252</a>                    }
-<a href=#253 id=253 data-nosnippet>253</a>                    <span class="kw">let </span><span class="kw-2">mut </span>x_ss = xcr_crypto::x25519(<span class="kw-2">&amp;</span><span class="self">self</span>.scan_sk, eph_pub);
-<a href=#254 id=254 data-nosnippet>254</a>                    <span class="kw">let </span>is_zero = ct_eq_slice(<span class="kw-2">&amp;</span>x_ss, <span class="kw-2">&amp;</span>[<span class="number">0u8</span>; <span class="number">32</span>]);
-<a href=#255 id=255 data-nosnippet>255</a>                    <span class="kw">let </span>ok = !is_zero
-<a href=#256 id=256 data-nosnippet>256</a>                        &amp;&amp; pq_view_tag_v3(<span class="kw-2">&amp;</span>x_ss, <span class="kw-2">&amp;</span>kem_ss, eph_pub, <span class="kw-2">&amp;</span>out.cm) == out.view_tag;
-<a href=#257 id=257 data-nosnippet>257</a>                    <span class="kw">if </span>!ok {
-<a href=#258 id=258 data-nosnippet>258</a>                        zeroize_bytes(<span class="kw-2">&amp;mut </span>x_ss);
-<a href=#259 id=259 data-nosnippet>259</a>                        zeroize_bytes(<span class="kw-2">&amp;mut </span>kem_ss);
-<a href=#260 id=260 data-nosnippet>260</a>                        <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
-<a href=#261 id=261 data-nosnippet>261</a>                    }
-<a href=#262 id=262 data-nosnippet>262</a>                    <span class="kw">let </span>combined = derive_note_shared_secret_v3(
-<a href=#263 id=263 data-nosnippet>263</a>                        <span class="kw-2">&amp;</span>x_ss,
-<a href=#264 id=264 data-nosnippet>264</a>                        <span class="kw-2">&amp;</span>kem_ss,
-<a href=#265 id=265 data-nosnippet>265</a>                        eph_pub,
-<a href=#266 id=266 data-nosnippet>266</a>                        <span class="kw-2">&amp;</span>out.kem_ciphertext,
-<a href=#267 id=267 data-nosnippet>267</a>                        <span class="kw-2">&amp;</span>out.cm,
-<a href=#268 id=268 data-nosnippet>268</a>                    );
-<a href=#269 id=269 data-nosnippet>269</a>                    zeroize_bytes(<span class="kw-2">&amp;mut </span>x_ss);
-<a href=#270 id=270 data-nosnippet>270</a>                    zeroize_bytes(<span class="kw-2">&amp;mut </span>kem_ss);
-<a href=#271 id=271 data-nosnippet>271</a>                    combined
-<a href=#272 id=272 data-nosnippet>272</a>                }
-<a href=#273 id=273 data-nosnippet>273</a>                <span class="prelude-val">None </span>=&gt; {
-<a href=#274 id=274 data-nosnippet>274</a>                    <span class="kw">if </span>note_view_tag(<span class="kw-2">&amp;</span>kem_ss) != out.view_tag {
-<a href=#275 id=275 data-nosnippet>275</a>                        zeroize_bytes(<span class="kw-2">&amp;mut </span>kem_ss);
-<a href=#276 id=276 data-nosnippet>276</a>                        <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
-<a href=#277 id=277 data-nosnippet>277</a>                    }
-<a href=#278 id=278 data-nosnippet>278</a>                    kem_ss
-<a href=#279 id=279 data-nosnippet>279</a>                }
-<a href=#280 id=280 data-nosnippet>280</a>            }
-<a href=#281 id=281 data-nosnippet>281</a>        } <span class="kw">else </span>{
-<a href=#282 id=282 data-nosnippet>282</a>            kem_ss
-<a href=#283 id=283 data-nosnippet>283</a>        };
-<a href=#284 id=284 data-nosnippet>284</a>        <span class="kw">let </span>expected_mac = mac_for_note_ext(
-<a href=#285 id=285 data-nosnippet>285</a>            <span class="kw-2">&amp;</span>enc_ss,
-<a href=#286 id=286 data-nosnippet>286</a>            <span class="kw-2">&amp;</span>out.cm,
-<a href=#287 id=287 data-nosnippet>287</a>            out.view_tag,
-<a href=#288 id=288 data-nosnippet>288</a>            out.ephemeral_x25519.as_ref(),
-<a href=#289 id=289 data-nosnippet>289</a>            <span class="kw-2">&amp;</span>out.payload,
-<a href=#290 id=290 data-nosnippet>290</a>            out.pq_view_tag,
-<a href=#291 id=291 data-nosnippet>291</a>            <span class="kw-2">&amp;</span>out.scan_hint,
-<a href=#292 id=292 data-nosnippet>292</a>            <span class="kw-2">&amp;</span>out.out_ciphertext,
-<a href=#293 id=293 data-nosnippet>293</a>        );
-<a href=#294 id=294 data-nosnippet>294</a>        <span class="kw">if </span>!ct_eq_slice(<span class="kw-2">&amp;</span>expected_mac, <span class="kw-2">&amp;</span>out.mac) {
-<a href=#295 id=295 data-nosnippet>295</a>            zeroize_bytes(<span class="kw-2">&amp;mut </span>enc_ss);
-<a href=#296 id=296 data-nosnippet>296</a>            <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
-<a href=#297 id=297 data-nosnippet>297</a>        }
-<a href=#298 id=298 data-nosnippet>298</a>        <span class="kw">let </span><span class="kw-2">mut </span>plain = xor_keystream(<span class="kw-2">&amp;</span>enc_ss, <span class="kw-2">&amp;</span>out.payload);
-<a href=#299 id=299 data-nosnippet>299</a>        zeroize_bytes(<span class="kw-2">&amp;mut </span>enc_ss);
-<a href=#300 id=300 data-nosnippet>300</a>        <span class="kw">let </span>parsed = (|| -&gt; <span class="prelude-ty">Option</span>&lt;Note&gt; {
-<a href=#301 id=301 data-nosnippet>301</a>            <span class="kw">if </span>plain.len() != NOTE_PLAINTEXT_BYTES {
-<a href=#302 id=302 data-nosnippet>302</a>                <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#303 id=303 data-nosnippet>303</a>            }
-<a href=#304 id=304 data-nosnippet>304</a>            <span class="kw">let </span>value = u64::from_le_bytes(plain[..<span class="number">8</span>].try_into().ok()<span class="question-mark">?</span>);
-<a href=#305 id=305 data-nosnippet>305</a>            <span class="kw">let </span>r = [
-<a href=#306 id=306 data-nosnippet>306</a>                Fp::from_canonical(u64::from_le_bytes(plain[<span class="number">8</span>..<span class="number">16</span>].try_into().ok()<span class="question-mark">?</span>))<span class="question-mark">?</span>,
-<a href=#307 id=307 data-nosnippet>307</a>                Fp::from_canonical(u64::from_le_bytes(plain[<span class="number">16</span>..<span class="number">24</span>].try_into().ok()<span class="question-mark">?</span>))<span class="question-mark">?</span>,
-<a href=#308 id=308 data-nosnippet>308</a>                Fp::from_canonical(u64::from_le_bytes(plain[<span class="number">24</span>..<span class="number">32</span>].try_into().ok()<span class="question-mark">?</span>))<span class="question-mark">?</span>,
-<a href=#309 id=309 data-nosnippet>309</a>            ];
-<a href=#310 id=310 data-nosnippet>310</a>            <span class="kw">let </span>raw_meta = u16::from_le_bytes([plain[<span class="number">32</span>], plain[<span class="number">33</span>]]);
-<a href=#311 id=311 data-nosnippet>311</a>            <span class="kw">let </span>has_asset = (raw_meta &amp; NOTE_PLAIN_FLAG_ASSET) != <span class="number">0</span>;
-<a href=#312 id=312 data-nosnippet>312</a>            <span class="kw">let </span>memo_len = (raw_meta &amp; !NOTE_PLAIN_FLAG_ASSET) <span class="kw">as </span>usize;
-<a href=#313 id=313 data-nosnippet>313</a>            <span class="kw">let </span>(asset_id, memo) = <span class="kw">if </span>has_asset {
-<a href=#314 id=314 data-nosnippet>314</a>                <span class="kw">if </span>memo_len &gt; MAX_ASSET_MEMO_BYTES || plain[<span class="number">66 </span>+ memo_len..].iter().any(|<span class="kw-2">&amp;</span>b| b != <span class="number">0</span>)
-<a href=#315 id=315 data-nosnippet>315</a>                {
-<a href=#316 id=316 data-nosnippet>316</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#317 id=317 data-nosnippet>317</a>                }
-<a href=#318 id=318 data-nosnippet>318</a>                <span class="kw">let </span>asset_id: [u8; <span class="number">32</span>] = plain[<span class="number">34</span>..<span class="number">66</span>].try_into().ok()<span class="question-mark">?</span>;
-<a href=#319 id=319 data-nosnippet>319</a>                <span class="kw">if </span>asset_id == NATIVE_ASSET_ID {
-<a href=#320 id=320 data-nosnippet>320</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#321 id=321 data-nosnippet>321</a>                }
-<a href=#322 id=322 data-nosnippet>322</a>                (asset_id, plain[<span class="number">66</span>..<span class="number">66 </span>+ memo_len].to_vec())
-<a href=#323 id=323 data-nosnippet>323</a>            } <span class="kw">else </span>{
-<a href=#324 id=324 data-nosnippet>324</a>                <span class="kw">if </span>memo_len &gt; MEMO_PADDED_BYTES || plain[<span class="number">34 </span>+ memo_len..].iter().any(|<span class="kw-2">&amp;</span>b| b != <span class="number">0</span>) {
-<a href=#325 id=325 data-nosnippet>325</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#326 id=326 data-nosnippet>326</a>                }
-<a href=#327 id=327 data-nosnippet>327</a>                (NATIVE_ASSET_ID, plain[<span class="number">34</span>..<span class="number">34 </span>+ memo_len].to_vec())
-<a href=#328 id=328 data-nosnippet>328</a>            };
-<a href=#329 id=329 data-nosnippet>329</a>            <span class="kw">let </span>note = Note {
-<a href=#330 id=330 data-nosnippet>330</a>                owner: <span class="kw-2">*</span>expected_owner,
-<a href=#331 id=331 data-nosnippet>331</a>                value,
-<a href=#332 id=332 data-nosnippet>332</a>                r,
-<a href=#333 id=333 data-nosnippet>333</a>                memo,
-<a href=#334 id=334 data-nosnippet>334</a>                asset_id,
-<a href=#335 id=335 data-nosnippet>335</a>                script_root: DEFAULT_SCRIPT_ROOT,
-<a href=#336 id=336 data-nosnippet>336</a>                diversifier,
-<a href=#337 id=337 data-nosnippet>337</a>            };
-<a href=#338 id=338 data-nosnippet>338</a>            <span class="kw">let </span>cm_ok = ct_eq_slice(<span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>note.commitment()), <span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>out.cm));
-<a href=#339 id=339 data-nosnippet>339</a>            (value &lt;= MAX_NOTE_VALUE &amp;&amp; cm_ok).then_some(note)
-<a href=#340 id=340 data-nosnippet>340</a>        })();
-<a href=#341 id=341 data-nosnippet>341</a>        xcr_crypto::zeroize_vec(<span class="kw-2">&amp;mut </span>plain);
-<a href=#342 id=342 data-nosnippet>342</a>        (parsed, <span class="bool-val">true</span>)
-<a href=#343 id=343 data-nosnippet>343</a>    }
-<a href=#344 id=344 data-nosnippet>344</a>
-<a href=#345 id=345 data-nosnippet>345</a>    <span class="doccomment">/// Decrypts `out` if it was sent to this key (and its commitment matches the contents).
-<a href=#346 id=346 data-nosnippet>346</a>    </span><span class="kw">pub fn </span>decrypt(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;</span>EncryptedNote) -&gt; <span class="prelude-ty">Option</span>&lt;Note&gt; {
-<a href=#347 id=347 data-nosnippet>347</a>        <span class="self">self</span>.decrypt_with_stats(out).<span class="number">0
-<a href=#348 id=348 data-nosnippet>348</a>    </span>}
-<a href=#349 id=349 data-nosnippet>349</a>}
-<a href=#350 id=350 data-nosnippet>350</a>
-<a href=#351 id=351 data-nosnippet>351</a><span class="kw">impl </span>FullViewingKey {
-<a href=#352 id=352 data-nosnippet>352</a>    <span class="doccomment">/// `true` if `nf` spends this wallet's note `note` at `position` (in era 0).
-<a href=#353 id=353 data-nosnippet>353</a>    </span><span class="kw">pub fn </span>is_own_spend(<span class="kw-2">&amp;</span><span class="self">self</span>, note: <span class="kw-2">&amp;</span>Note, position: u32, nf: <span class="kw-2">&amp;</span>Digest) -&gt; bool {
-<a href=#354 id=354 data-nosnippet>354</a>        <span class="self">self</span>.is_own_spend_in_era(note, <span class="number">0</span>, position, nf)
-<a href=#355 id=355 data-nosnippet>355</a>    }
-<a href=#356 id=356 data-nosnippet>356</a>
-<a href=#357 id=357 data-nosnippet>357</a>    <span class="doccomment">/// `true` if `nf` spends this wallet's note `note` at `index` of note-tree era `era`.
-<a href=#358 id=358 data-nosnippet>358</a>    /// Supports both canonical base notes (`note.diversifier == [0; 16]`) and diversified notes
-<a href=#359 id=359 data-nosnippet>359</a>    /// (`note.owner == diversify_owner(&amp;self.incoming.owner, &amp;note.diversifier)`).
-<a href=#360 id=360 data-nosnippet>360</a>    </span><span class="kw">pub fn </span>is_own_spend_in_era(<span class="kw-2">&amp;</span><span class="self">self</span>, note: <span class="kw-2">&amp;</span>Note, era: u32, index: u32, nf: <span class="kw-2">&amp;</span>Digest) -&gt; bool {
-<a href=#361 id=361 data-nosnippet>361</a>        <span class="self">self</span>.is_own_spend_diversified_in_era(note, <span class="kw-2">&amp;</span>note.diversifier, era, index, nf)
-<a href=#362 id=362 data-nosnippet>362</a>    }
-<a href=#363 id=363 data-nosnippet>363</a>
-<a href=#364 id=364 data-nosnippet>364</a>    <span class="doccomment">/// Explicit-diversifier companion to [`Self::is_own_spend_in_era`].
-<a href=#365 id=365 data-nosnippet>365</a>    </span><span class="kw">pub fn </span>is_own_spend_diversified_in_era(
-<a href=#366 id=366 data-nosnippet>366</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#367 id=367 data-nosnippet>367</a>        note: <span class="kw-2">&amp;</span>Note,
-<a href=#368 id=368 data-nosnippet>368</a>        diversifier: <span class="kw-2">&amp;</span>[u8; DIVERSIFIER_BYTES],
-<a href=#369 id=369 data-nosnippet>369</a>        era: u32,
-<a href=#370 id=370 data-nosnippet>370</a>        index: u32,
-<a href=#371 id=371 data-nosnippet>371</a>        nf: <span class="kw-2">&amp;</span>Digest,
-<a href=#372 id=372 data-nosnippet>372</a>    ) -&gt; bool {
-<a href=#373 id=373 data-nosnippet>373</a>        <span class="kw">if </span>era &gt; MAX_NOTE_ERA {
-<a href=#374 id=374 data-nosnippet>374</a>            <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#375 id=375 data-nosnippet>375</a>        }
-<a href=#376 id=376 data-nosnippet>376</a>        <span class="kw">let </span>expected_owner = diversify_owner(<span class="kw-2">&amp;</span><span class="self">self</span>.incoming.owner, diversifier);
-<a href=#377 id=377 data-nosnippet>377</a>        <span class="kw">let </span>owner_ok = ct_eq_slice(<span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>note.owner), <span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>expected_owner));
-<a href=#378 id=378 data-nosnippet>378</a>        <span class="kw">let </span>expected_nf = nullifier_in_era(<span class="kw-2">&amp;</span>note.commitment(), <span class="kw-2">&amp;</span><span class="self">self</span>.nk, era, index);
-<a href=#379 id=379 data-nosnippet>379</a>        <span class="kw">let </span>nf_ok = ct_eq_slice(<span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>expected_nf), <span class="kw-2">&amp;</span>digest_bytes(nf));
-<a href=#380 id=380 data-nosnippet>380</a>        owner_ok &amp;&amp; nf_ok
-<a href=#381 id=381 data-nosnippet>381</a>    }
-<a href=#382 id=382 data-nosnippet>382</a>
-<a href=#383 id=383 data-nosnippet>383</a>    <span class="doccomment">/// `true` if `nf` spends this wallet's note `note` at 64-bit `global_position` (supports
-<a href=#384 id=384 data-nosnippet>384</a>    /// Era 1+ note positions `&gt; u32::MAX` with zero truncation).
-<a href=#385 id=385 data-nosnippet>385</a>    </span><span class="kw">pub fn </span>is_own_spend_global(<span class="kw-2">&amp;</span><span class="self">self</span>, note: <span class="kw-2">&amp;</span>Note, global_position: u64, nf: <span class="kw-2">&amp;</span>Digest) -&gt; bool {
-<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw">let </span><span class="prelude-val">Some</span>((era, local_idx)) = <span class="kw">super</span>::notes::split_global_position(global_position) <span class="kw">else </span>{
-<a href=#387 id=387 data-nosnippet>387</a>            <span class="kw">return </span><span class="bool-val">false</span>;
-<a href=#388 id=388 data-nosnippet>388</a>        };
-<a href=#389 id=389 data-nosnippet>389</a>        <span class="self">self</span>.is_own_spend_in_era(note, era, local_idx, nf)
-<a href=#390 id=390 data-nosnippet>390</a>    }
-<a href=#391 id=391 data-nosnippet>391</a>
-<a href=#392 id=392 data-nosnippet>392</a>    <span class="doccomment">/// `xcrfvk1_`: the incoming viewing key followed by `nk` (32 bytes).
-<a href=#393 id=393 data-nosnippet>393</a>    </span><span class="kw">pub fn </span>to_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
-<a href=#394 id=394 data-nosnippet>394</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = <span class="self">self</span>.incoming.to_bytes();
-<a href=#395 id=395 data-nosnippet>395</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>.nk));
-<a href=#396 id=396 data-nosnippet>396</a>        out
-<a href=#397 id=397 data-nosnippet>397</a>    }
-<a href=#398 id=398 data-nosnippet>398</a>
-<a href=#399 id=399 data-nosnippet>399</a>    <span class="kw">pub fn </span>from_bytes(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#400 id=400 data-nosnippet>400</a>        <span class="kw">let </span>split = bytes.len().checked_sub(<span class="number">32</span>)<span class="question-mark">?</span>;
-<a href=#401 id=401 data-nosnippet>401</a>        <span class="kw">let </span>incoming = IncomingViewingKey::from_bytes(<span class="kw-2">&amp;</span>bytes[..split])<span class="question-mark">?</span>;
-<a href=#402 id=402 data-nosnippet>402</a>        <span class="kw">let </span>nk = digest_from_bytes(<span class="kw-2">&amp;</span>bytes[split..])<span class="question-mark">?</span>;
-<a href=#403 id=403 data-nosnippet>403</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{ incoming, nk })
-<a href=#404 id=404 data-nosnippet>404</a>    }
-<a href=#405 id=405 data-nosnippet>405</a>}
+<a href=#177 id=177 data-nosnippet>177</a>        <span class="attr">#[allow(clippy::expect_used)]
+<a href=#178 id=178 data-nosnippet>178</a>        </span><span class="comment">// INVARIANT: derive_diversified_kem_keypair always produces a valid ML-KEM-768 dk.
+<a href=#179 id=179 data-nosnippet>179</a>        </span><span class="self">Self</span>::from_parts(owner_d, kem_dk_d)
+<a href=#180 id=180 data-nosnippet>180</a>            .expect(<span class="string">"derived diversified ML-KEM-768 decapsulation key is always valid"</span>)
+<a href=#181 id=181 data-nosnippet>181</a>    }
+<a href=#182 id=182 data-nosnippet>182</a>
+<a href=#183 id=183 data-nosnippet>183</a>    <span class="doccomment">/// Evaluates a 35-byte [`CompactNoteHeader`] against the diversified address `diversifier`.
+<a href=#184 id=184 data-nosnippet>184</a>    </span><span class="kw">pub fn </span>matches_compact_header_diversified(
+<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#186 id=186 data-nosnippet>186</a>        header: <span class="kw-2">&amp;</span>CompactNoteHeader,
+<a href=#187 id=187 data-nosnippet>187</a>        diversifier: <span class="kw-2">&amp;</span>[u8; DIVERSIFIER_BYTES],
+<a href=#188 id=188 data-nosnippet>188</a>    ) -&gt; bool {
+<a href=#189 id=189 data-nosnippet>189</a>        <span class="kw">if </span>diversifier == <span class="kw-2">&amp;</span>[<span class="number">0u8</span>; DIVERSIFIER_BYTES] {
+<a href=#190 id=190 data-nosnippet>190</a>            <span class="kw">return </span><span class="self">self</span>.matches_compact_header(header);
+<a href=#191 id=191 data-nosnippet>191</a>        }
+<a href=#192 id=192 data-nosnippet>192</a>        <span class="self">self</span>.diversified_viewing_key(diversifier)
+<a href=#193 id=193 data-nosnippet>193</a>            .matches_compact_header(header)
+<a href=#194 id=194 data-nosnippet>194</a>    }
+<a href=#195 id=195 data-nosnippet>195</a>
+<a href=#196 id=196 data-nosnippet>196</a>    <span class="doccomment">/// Decrypts `out` if it was sent to this key's canonical base address (and its commitment
+<a href=#197 id=197 data-nosnippet>197</a>    /// matches the contents), returning `(note, ran_ml_kem)`.
+<a href=#198 id=198 data-nosnippet>198</a>    </span><span class="kw">pub fn </span>decrypt_with_stats(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;</span>EncryptedNote) -&gt; (<span class="prelude-ty">Option</span>&lt;Note&gt;, bool) {
+<a href=#199 id=199 data-nosnippet>199</a>        <span class="self">self</span>.decrypt_for_owner_with_stats(out, <span class="kw-2">&amp;</span><span class="self">self</span>.owner, [<span class="number">0u8</span>; DIVERSIFIER_BYTES])
+<a href=#200 id=200 data-nosnippet>200</a>    }
+<a href=#201 id=201 data-nosnippet>201</a>
+<a href=#202 id=202 data-nosnippet>202</a>    <span class="doccomment">/// Decrypts `out` addressed to a diversified address derived from `diversifier`, returning
+<a href=#203 id=203 data-nosnippet>203</a>    /// `(note, ran_ml_kem)`.
+<a href=#204 id=204 data-nosnippet>204</a>    </span><span class="kw">pub fn </span>decrypt_diversified_with_stats(
+<a href=#205 id=205 data-nosnippet>205</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#206 id=206 data-nosnippet>206</a>        out: <span class="kw-2">&amp;</span>EncryptedNote,
+<a href=#207 id=207 data-nosnippet>207</a>        diversifier: <span class="kw-2">&amp;</span>[u8; DIVERSIFIER_BYTES],
+<a href=#208 id=208 data-nosnippet>208</a>    ) -&gt; (<span class="prelude-ty">Option</span>&lt;Note&gt;, bool) {
+<a href=#209 id=209 data-nosnippet>209</a>        <span class="kw">if </span>diversifier == <span class="kw-2">&amp;</span>[<span class="number">0u8</span>; DIVERSIFIER_BYTES] {
+<a href=#210 id=210 data-nosnippet>210</a>            <span class="kw">return </span><span class="self">self</span>.decrypt_with_stats(out);
+<a href=#211 id=211 data-nosnippet>211</a>        }
+<a href=#212 id=212 data-nosnippet>212</a>        <span class="kw">let </span>div_ivk = <span class="self">self</span>.diversified_viewing_key(diversifier);
+<a href=#213 id=213 data-nosnippet>213</a>        div_ivk.decrypt_for_owner_with_stats(out, <span class="kw-2">&amp;</span>div_ivk.owner, <span class="kw-2">*</span>diversifier)
+<a href=#214 id=214 data-nosnippet>214</a>    }
+<a href=#215 id=215 data-nosnippet>215</a>
+<a href=#216 id=216 data-nosnippet>216</a>    <span class="doccomment">/// Decrypts `out` addressed to a diversified address derived from `diversifier`.
+<a href=#217 id=217 data-nosnippet>217</a>    </span><span class="kw">pub fn </span>decrypt_diversified(
+<a href=#218 id=218 data-nosnippet>218</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#219 id=219 data-nosnippet>219</a>        out: <span class="kw-2">&amp;</span>EncryptedNote,
+<a href=#220 id=220 data-nosnippet>220</a>        diversifier: <span class="kw-2">&amp;</span>[u8; DIVERSIFIER_BYTES],
+<a href=#221 id=221 data-nosnippet>221</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;Note&gt; {
+<a href=#222 id=222 data-nosnippet>222</a>        <span class="self">self</span>.decrypt_diversified_with_stats(out, diversifier).<span class="number">0
+<a href=#223 id=223 data-nosnippet>223</a>    </span>}
+<a href=#224 id=224 data-nosnippet>224</a>
+<a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">fn </span>decrypt_for_owner_with_stats(
+<a href=#226 id=226 data-nosnippet>226</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#227 id=227 data-nosnippet>227</a>        out: <span class="kw-2">&amp;</span>EncryptedNote,
+<a href=#228 id=228 data-nosnippet>228</a>        expected_owner: <span class="kw-2">&amp;</span>Digest,
+<a href=#229 id=229 data-nosnippet>229</a>        diversifier: [u8; DIVERSIFIER_BYTES],
+<a href=#230 id=230 data-nosnippet>230</a>    ) -&gt; (<span class="prelude-ty">Option</span>&lt;Note&gt;, bool) {
+<a href=#231 id=231 data-nosnippet>231</a>        <span class="kw">if </span>!out.pq_view_tag
+<a href=#232 id=232 data-nosnippet>232</a>            &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(eph_pub) = <span class="kw-2">&amp;</span>out.ephemeral_x25519
+<a href=#233 id=233 data-nosnippet>233</a>        {
+<a href=#234 id=234 data-nosnippet>234</a>            <span class="kw">if </span>!xcr_crypto::is_canonical_high_order_x25519_point(eph_pub) {
+<a href=#235 id=235 data-nosnippet>235</a>                <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">false</span>);
+<a href=#236 id=236 data-nosnippet>236</a>            }
+<a href=#237 id=237 data-nosnippet>237</a>            <span class="kw">let </span><span class="kw-2">mut </span>x_ss = xcr_crypto::x25519(<span class="kw-2">&amp;</span><span class="self">self</span>.scan_sk, eph_pub);
+<a href=#238 id=238 data-nosnippet>238</a>            <span class="kw">let </span>is_zero = ct_eq_slice(<span class="kw-2">&amp;</span>x_ss, <span class="kw-2">&amp;</span>[<span class="number">0u8</span>; <span class="number">32</span>]);
+<a href=#239 id=239 data-nosnippet>239</a>            <span class="kw">let </span>tag_matches = cheap_kex_view_tag(<span class="kw-2">&amp;</span>x_ss, eph_pub, <span class="kw-2">&amp;</span>out.cm) == out.view_tag;
+<a href=#240 id=240 data-nosnippet>240</a>            zeroize_bytes(<span class="kw-2">&amp;mut </span>x_ss);
+<a href=#241 id=241 data-nosnippet>241</a>            <span class="kw">if </span>is_zero || !tag_matches {
+<a href=#242 id=242 data-nosnippet>242</a>                <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">false</span>);
+<a href=#243 id=243 data-nosnippet>243</a>            }
+<a href=#244 id=244 data-nosnippet>244</a>        }
+<a href=#245 id=245 data-nosnippet>245</a>        <span class="kw">let </span><span class="prelude-val">Ok</span>(<span class="kw-2">mut </span>kem_ss) = <span class="self">self</span>.prepared_kem_dk.decapsulate(<span class="kw-2">&amp;</span>out.kem_ciphertext) <span class="kw">else </span>{
+<a href=#246 id=246 data-nosnippet>246</a>            <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
+<a href=#247 id=247 data-nosnippet>247</a>        };
+<a href=#248 id=248 data-nosnippet>248</a>        <span class="kw">let </span><span class="kw-2">mut </span>enc_ss = <span class="kw">if </span>out.pq_view_tag {
+<a href=#249 id=249 data-nosnippet>249</a>            <span class="kw">match </span><span class="kw-2">&amp;</span>out.ephemeral_x25519 {
+<a href=#250 id=250 data-nosnippet>250</a>                <span class="prelude-val">Some</span>(eph_pub) =&gt; {
+<a href=#251 id=251 data-nosnippet>251</a>                    <span class="kw">if </span>!xcr_crypto::is_canonical_high_order_x25519_point(eph_pub) {
+<a href=#252 id=252 data-nosnippet>252</a>                        zeroize_bytes(<span class="kw-2">&amp;mut </span>kem_ss);
+<a href=#253 id=253 data-nosnippet>253</a>                        <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
+<a href=#254 id=254 data-nosnippet>254</a>                    }
+<a href=#255 id=255 data-nosnippet>255</a>                    <span class="kw">let </span><span class="kw-2">mut </span>x_ss = xcr_crypto::x25519(<span class="kw-2">&amp;</span><span class="self">self</span>.scan_sk, eph_pub);
+<a href=#256 id=256 data-nosnippet>256</a>                    <span class="kw">let </span>is_zero = ct_eq_slice(<span class="kw-2">&amp;</span>x_ss, <span class="kw-2">&amp;</span>[<span class="number">0u8</span>; <span class="number">32</span>]);
+<a href=#257 id=257 data-nosnippet>257</a>                    <span class="kw">let </span>ok = !is_zero
+<a href=#258 id=258 data-nosnippet>258</a>                        &amp;&amp; pq_view_tag_v3(<span class="kw-2">&amp;</span>x_ss, <span class="kw-2">&amp;</span>kem_ss, eph_pub, <span class="kw-2">&amp;</span>out.cm) == out.view_tag;
+<a href=#259 id=259 data-nosnippet>259</a>                    <span class="kw">if </span>!ok {
+<a href=#260 id=260 data-nosnippet>260</a>                        zeroize_bytes(<span class="kw-2">&amp;mut </span>x_ss);
+<a href=#261 id=261 data-nosnippet>261</a>                        zeroize_bytes(<span class="kw-2">&amp;mut </span>kem_ss);
+<a href=#262 id=262 data-nosnippet>262</a>                        <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
+<a href=#263 id=263 data-nosnippet>263</a>                    }
+<a href=#264 id=264 data-nosnippet>264</a>                    <span class="kw">let </span>combined = derive_note_shared_secret_v3(
+<a href=#265 id=265 data-nosnippet>265</a>                        <span class="kw-2">&amp;</span>x_ss,
+<a href=#266 id=266 data-nosnippet>266</a>                        <span class="kw-2">&amp;</span>kem_ss,
+<a href=#267 id=267 data-nosnippet>267</a>                        eph_pub,
+<a href=#268 id=268 data-nosnippet>268</a>                        <span class="kw-2">&amp;</span>out.kem_ciphertext,
+<a href=#269 id=269 data-nosnippet>269</a>                        <span class="kw-2">&amp;</span>out.cm,
+<a href=#270 id=270 data-nosnippet>270</a>                    );
+<a href=#271 id=271 data-nosnippet>271</a>                    zeroize_bytes(<span class="kw-2">&amp;mut </span>x_ss);
+<a href=#272 id=272 data-nosnippet>272</a>                    zeroize_bytes(<span class="kw-2">&amp;mut </span>kem_ss);
+<a href=#273 id=273 data-nosnippet>273</a>                    combined
+<a href=#274 id=274 data-nosnippet>274</a>                }
+<a href=#275 id=275 data-nosnippet>275</a>                <span class="prelude-val">None </span>=&gt; {
+<a href=#276 id=276 data-nosnippet>276</a>                    <span class="kw">if </span>note_view_tag(<span class="kw-2">&amp;</span>kem_ss) != out.view_tag {
+<a href=#277 id=277 data-nosnippet>277</a>                        zeroize_bytes(<span class="kw-2">&amp;mut </span>kem_ss);
+<a href=#278 id=278 data-nosnippet>278</a>                        <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
+<a href=#279 id=279 data-nosnippet>279</a>                    }
+<a href=#280 id=280 data-nosnippet>280</a>                    kem_ss
+<a href=#281 id=281 data-nosnippet>281</a>                }
+<a href=#282 id=282 data-nosnippet>282</a>            }
+<a href=#283 id=283 data-nosnippet>283</a>        } <span class="kw">else </span>{
+<a href=#284 id=284 data-nosnippet>284</a>            kem_ss
+<a href=#285 id=285 data-nosnippet>285</a>        };
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">let </span>expected_mac = mac_for_note_ext(
+<a href=#287 id=287 data-nosnippet>287</a>            <span class="kw-2">&amp;</span>enc_ss,
+<a href=#288 id=288 data-nosnippet>288</a>            <span class="kw-2">&amp;</span>out.cm,
+<a href=#289 id=289 data-nosnippet>289</a>            out.view_tag,
+<a href=#290 id=290 data-nosnippet>290</a>            out.ephemeral_x25519.as_ref(),
+<a href=#291 id=291 data-nosnippet>291</a>            <span class="kw-2">&amp;</span>out.payload,
+<a href=#292 id=292 data-nosnippet>292</a>            out.pq_view_tag,
+<a href=#293 id=293 data-nosnippet>293</a>            <span class="kw-2">&amp;</span>out.scan_hint,
+<a href=#294 id=294 data-nosnippet>294</a>            <span class="kw-2">&amp;</span>out.out_ciphertext,
+<a href=#295 id=295 data-nosnippet>295</a>        );
+<a href=#296 id=296 data-nosnippet>296</a>        <span class="kw">if </span>!ct_eq_slice(<span class="kw-2">&amp;</span>expected_mac, <span class="kw-2">&amp;</span>out.mac) {
+<a href=#297 id=297 data-nosnippet>297</a>            zeroize_bytes(<span class="kw-2">&amp;mut </span>enc_ss);
+<a href=#298 id=298 data-nosnippet>298</a>            <span class="kw">return </span>(<span class="prelude-val">None</span>, <span class="bool-val">true</span>);
+<a href=#299 id=299 data-nosnippet>299</a>        }
+<a href=#300 id=300 data-nosnippet>300</a>        <span class="kw">let </span><span class="kw-2">mut </span>plain = xor_keystream(<span class="kw-2">&amp;</span>enc_ss, <span class="kw-2">&amp;</span>out.payload);
+<a href=#301 id=301 data-nosnippet>301</a>        zeroize_bytes(<span class="kw-2">&amp;mut </span>enc_ss);
+<a href=#302 id=302 data-nosnippet>302</a>        <span class="kw">let </span>parsed = (|| -&gt; <span class="prelude-ty">Option</span>&lt;Note&gt; {
+<a href=#303 id=303 data-nosnippet>303</a>            <span class="kw">if </span>plain.len() != NOTE_PLAINTEXT_BYTES {
+<a href=#304 id=304 data-nosnippet>304</a>                <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#305 id=305 data-nosnippet>305</a>            }
+<a href=#306 id=306 data-nosnippet>306</a>            <span class="kw">let </span>value = u64::from_le_bytes(plain[..<span class="number">8</span>].try_into().ok()<span class="question-mark">?</span>);
+<a href=#307 id=307 data-nosnippet>307</a>            <span class="kw">let </span>r = [
+<a href=#308 id=308 data-nosnippet>308</a>                Fp::from_canonical(u64::from_le_bytes(plain[<span class="number">8</span>..<span class="number">16</span>].try_into().ok()<span class="question-mark">?</span>))<span class="question-mark">?</span>,
+<a href=#309 id=309 data-nosnippet>309</a>                Fp::from_canonical(u64::from_le_bytes(plain[<span class="number">16</span>..<span class="number">24</span>].try_into().ok()<span class="question-mark">?</span>))<span class="question-mark">?</span>,
+<a href=#310 id=310 data-nosnippet>310</a>                Fp::from_canonical(u64::from_le_bytes(plain[<span class="number">24</span>..<span class="number">32</span>].try_into().ok()<span class="question-mark">?</span>))<span class="question-mark">?</span>,
+<a href=#311 id=311 data-nosnippet>311</a>            ];
+<a href=#312 id=312 data-nosnippet>312</a>            <span class="kw">let </span>raw_meta = u16::from_le_bytes([plain[<span class="number">32</span>], plain[<span class="number">33</span>]]);
+<a href=#313 id=313 data-nosnippet>313</a>            <span class="kw">let </span>has_asset = (raw_meta &amp; NOTE_PLAIN_FLAG_ASSET) != <span class="number">0</span>;
+<a href=#314 id=314 data-nosnippet>314</a>            <span class="kw">let </span>memo_len = (raw_meta &amp; !NOTE_PLAIN_FLAG_ASSET) <span class="kw">as </span>usize;
+<a href=#315 id=315 data-nosnippet>315</a>            <span class="kw">let </span>(asset_id, memo) = <span class="kw">if </span>has_asset {
+<a href=#316 id=316 data-nosnippet>316</a>                <span class="kw">if </span>memo_len &gt; MAX_ASSET_MEMO_BYTES || plain[<span class="number">66 </span>+ memo_len..].iter().any(|<span class="kw-2">&amp;</span>b| b != <span class="number">0</span>)
+<a href=#317 id=317 data-nosnippet>317</a>                {
+<a href=#318 id=318 data-nosnippet>318</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#319 id=319 data-nosnippet>319</a>                }
+<a href=#320 id=320 data-nosnippet>320</a>                <span class="kw">let </span>asset_id: [u8; <span class="number">32</span>] = plain[<span class="number">34</span>..<span class="number">66</span>].try_into().ok()<span class="question-mark">?</span>;
+<a href=#321 id=321 data-nosnippet>321</a>                <span class="kw">if </span>asset_id == NATIVE_ASSET_ID {
+<a href=#322 id=322 data-nosnippet>322</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#323 id=323 data-nosnippet>323</a>                }
+<a href=#324 id=324 data-nosnippet>324</a>                (asset_id, plain[<span class="number">66</span>..<span class="number">66 </span>+ memo_len].to_vec())
+<a href=#325 id=325 data-nosnippet>325</a>            } <span class="kw">else </span>{
+<a href=#326 id=326 data-nosnippet>326</a>                <span class="kw">if </span>memo_len &gt; MEMO_PADDED_BYTES || plain[<span class="number">34 </span>+ memo_len..].iter().any(|<span class="kw-2">&amp;</span>b| b != <span class="number">0</span>) {
+<a href=#327 id=327 data-nosnippet>327</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#328 id=328 data-nosnippet>328</a>                }
+<a href=#329 id=329 data-nosnippet>329</a>                (NATIVE_ASSET_ID, plain[<span class="number">34</span>..<span class="number">34 </span>+ memo_len].to_vec())
+<a href=#330 id=330 data-nosnippet>330</a>            };
+<a href=#331 id=331 data-nosnippet>331</a>            <span class="kw">let </span>note = Note {
+<a href=#332 id=332 data-nosnippet>332</a>                owner: <span class="kw-2">*</span>expected_owner,
+<a href=#333 id=333 data-nosnippet>333</a>                value,
+<a href=#334 id=334 data-nosnippet>334</a>                r,
+<a href=#335 id=335 data-nosnippet>335</a>                memo,
+<a href=#336 id=336 data-nosnippet>336</a>                asset_id,
+<a href=#337 id=337 data-nosnippet>337</a>                script_root: DEFAULT_SCRIPT_ROOT,
+<a href=#338 id=338 data-nosnippet>338</a>                diversifier,
+<a href=#339 id=339 data-nosnippet>339</a>            };
+<a href=#340 id=340 data-nosnippet>340</a>            <span class="kw">let </span>cm_ok = ct_eq_slice(<span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>note.commitment()), <span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>out.cm));
+<a href=#341 id=341 data-nosnippet>341</a>            (value &lt;= MAX_NOTE_VALUE &amp;&amp; cm_ok).then_some(note)
+<a href=#342 id=342 data-nosnippet>342</a>        })();
+<a href=#343 id=343 data-nosnippet>343</a>        xcr_crypto::zeroize_vec(<span class="kw-2">&amp;mut </span>plain);
+<a href=#344 id=344 data-nosnippet>344</a>        (parsed, <span class="bool-val">true</span>)
+<a href=#345 id=345 data-nosnippet>345</a>    }
+<a href=#346 id=346 data-nosnippet>346</a>
+<a href=#347 id=347 data-nosnippet>347</a>    <span class="doccomment">/// Decrypts `out` if it was sent to this key (and its commitment matches the contents).
+<a href=#348 id=348 data-nosnippet>348</a>    </span><span class="kw">pub fn </span>decrypt(<span class="kw-2">&amp;</span><span class="self">self</span>, out: <span class="kw-2">&amp;</span>EncryptedNote) -&gt; <span class="prelude-ty">Option</span>&lt;Note&gt; {
+<a href=#349 id=349 data-nosnippet>349</a>        <span class="self">self</span>.decrypt_with_stats(out).<span class="number">0
+<a href=#350 id=350 data-nosnippet>350</a>    </span>}
+<a href=#351 id=351 data-nosnippet>351</a>}
+<a href=#352 id=352 data-nosnippet>352</a>
+<a href=#353 id=353 data-nosnippet>353</a><span class="kw">impl </span>FullViewingKey {
+<a href=#354 id=354 data-nosnippet>354</a>    <span class="doccomment">/// `true` if `nf` spends this wallet's note `note` at `position` (in era 0).
+<a href=#355 id=355 data-nosnippet>355</a>    </span><span class="kw">pub fn </span>is_own_spend(<span class="kw-2">&amp;</span><span class="self">self</span>, note: <span class="kw-2">&amp;</span>Note, position: u32, nf: <span class="kw-2">&amp;</span>Digest) -&gt; bool {
+<a href=#356 id=356 data-nosnippet>356</a>        <span class="self">self</span>.is_own_spend_in_era(note, <span class="number">0</span>, position, nf)
+<a href=#357 id=357 data-nosnippet>357</a>    }
+<a href=#358 id=358 data-nosnippet>358</a>
+<a href=#359 id=359 data-nosnippet>359</a>    <span class="doccomment">/// `true` if `nf` spends this wallet's note `note` at `index` of note-tree era `era`.
+<a href=#360 id=360 data-nosnippet>360</a>    /// Supports both canonical base notes (`note.diversifier == [0; 16]`) and diversified notes
+<a href=#361 id=361 data-nosnippet>361</a>    /// (`note.owner == diversify_owner(&amp;self.incoming.owner, &amp;note.diversifier)`).
+<a href=#362 id=362 data-nosnippet>362</a>    </span><span class="kw">pub fn </span>is_own_spend_in_era(<span class="kw-2">&amp;</span><span class="self">self</span>, note: <span class="kw-2">&amp;</span>Note, era: u32, index: u32, nf: <span class="kw-2">&amp;</span>Digest) -&gt; bool {
+<a href=#363 id=363 data-nosnippet>363</a>        <span class="self">self</span>.is_own_spend_diversified_in_era(note, <span class="kw-2">&amp;</span>note.diversifier, era, index, nf)
+<a href=#364 id=364 data-nosnippet>364</a>    }
+<a href=#365 id=365 data-nosnippet>365</a>
+<a href=#366 id=366 data-nosnippet>366</a>    <span class="doccomment">/// Explicit-diversifier companion to [`Self::is_own_spend_in_era`].
+<a href=#367 id=367 data-nosnippet>367</a>    </span><span class="kw">pub fn </span>is_own_spend_diversified_in_era(
+<a href=#368 id=368 data-nosnippet>368</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#369 id=369 data-nosnippet>369</a>        note: <span class="kw-2">&amp;</span>Note,
+<a href=#370 id=370 data-nosnippet>370</a>        diversifier: <span class="kw-2">&amp;</span>[u8; DIVERSIFIER_BYTES],
+<a href=#371 id=371 data-nosnippet>371</a>        era: u32,
+<a href=#372 id=372 data-nosnippet>372</a>        index: u32,
+<a href=#373 id=373 data-nosnippet>373</a>        nf: <span class="kw-2">&amp;</span>Digest,
+<a href=#374 id=374 data-nosnippet>374</a>    ) -&gt; bool {
+<a href=#375 id=375 data-nosnippet>375</a>        <span class="kw">if </span>era &gt; MAX_NOTE_ERA {
+<a href=#376 id=376 data-nosnippet>376</a>            <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#377 id=377 data-nosnippet>377</a>        }
+<a href=#378 id=378 data-nosnippet>378</a>        <span class="kw">let </span>expected_owner = diversify_owner(<span class="kw-2">&amp;</span><span class="self">self</span>.incoming.owner, diversifier);
+<a href=#379 id=379 data-nosnippet>379</a>        <span class="kw">let </span>owner_ok = ct_eq_slice(<span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>note.owner), <span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>expected_owner));
+<a href=#380 id=380 data-nosnippet>380</a>        <span class="kw">let </span>expected_nf = nullifier_in_era(<span class="kw-2">&amp;</span>note.commitment(), <span class="kw-2">&amp;</span><span class="self">self</span>.nk, era, index);
+<a href=#381 id=381 data-nosnippet>381</a>        <span class="kw">let </span>nf_ok = ct_eq_slice(<span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span>expected_nf), <span class="kw-2">&amp;</span>digest_bytes(nf));
+<a href=#382 id=382 data-nosnippet>382</a>        owner_ok &amp;&amp; nf_ok
+<a href=#383 id=383 data-nosnippet>383</a>    }
+<a href=#384 id=384 data-nosnippet>384</a>
+<a href=#385 id=385 data-nosnippet>385</a>    <span class="doccomment">/// `true` if `nf` spends this wallet's note `note` at 64-bit `global_position` (supports
+<a href=#386 id=386 data-nosnippet>386</a>    /// Era 1+ note positions `&gt; u32::MAX` with zero truncation).
+<a href=#387 id=387 data-nosnippet>387</a>    </span><span class="kw">pub fn </span>is_own_spend_global(<span class="kw-2">&amp;</span><span class="self">self</span>, note: <span class="kw-2">&amp;</span>Note, global_position: u64, nf: <span class="kw-2">&amp;</span>Digest) -&gt; bool {
+<a href=#388 id=388 data-nosnippet>388</a>        <span class="kw">let </span><span class="prelude-val">Some</span>((era, local_idx)) = <span class="kw">super</span>::notes::split_global_position(global_position) <span class="kw">else </span>{
+<a href=#389 id=389 data-nosnippet>389</a>            <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#390 id=390 data-nosnippet>390</a>        };
+<a href=#391 id=391 data-nosnippet>391</a>        <span class="self">self</span>.is_own_spend_in_era(note, era, local_idx, nf)
+<a href=#392 id=392 data-nosnippet>392</a>    }
+<a href=#393 id=393 data-nosnippet>393</a>
+<a href=#394 id=394 data-nosnippet>394</a>    <span class="doccomment">/// `xcrfvk1_`: the incoming viewing key followed by `nk` (32 bytes).
+<a href=#395 id=395 data-nosnippet>395</a>    </span><span class="kw">pub fn </span>to_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;u8&gt; {
+<a href=#396 id=396 data-nosnippet>396</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = <span class="self">self</span>.incoming.to_bytes();
+<a href=#397 id=397 data-nosnippet>397</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>digest_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>.nk));
+<a href=#398 id=398 data-nosnippet>398</a>        out
+<a href=#399 id=399 data-nosnippet>399</a>    }
+<a href=#400 id=400 data-nosnippet>400</a>
+<a href=#401 id=401 data-nosnippet>401</a>    <span class="kw">pub fn </span>from_bytes(bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#402 id=402 data-nosnippet>402</a>        <span class="kw">let </span>split = bytes.len().checked_sub(<span class="number">32</span>)<span class="question-mark">?</span>;
+<a href=#403 id=403 data-nosnippet>403</a>        <span class="kw">let </span>incoming = IncomingViewingKey::from_bytes(<span class="kw-2">&amp;</span>bytes[..split])<span class="question-mark">?</span>;
+<a href=#404 id=404 data-nosnippet>404</a>        <span class="kw">let </span>nk = digest_from_bytes(<span class="kw-2">&amp;</span>bytes[split..])<span class="question-mark">?</span>;
+<a href=#405 id=405 data-nosnippet>405</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{ incoming, nk })
+<a href=#406 id=406 data-nosnippet>406</a>    }
+<a href=#407 id=407 data-nosnippet>407</a>}
 </code></pre></div></section></main></body></html>

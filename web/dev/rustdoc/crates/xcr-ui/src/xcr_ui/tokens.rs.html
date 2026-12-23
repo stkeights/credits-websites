@@ -522,188 +522,190 @@
 <a href=#522 id=522 data-nosnippet>522</a>
 <a href=#523 id=523 data-nosnippet>523</a><span class="doccomment">/// The meaning of a status colour. Status always pairs colour with an icon and a word.
 <a href=#524 id=524 data-nosnippet>524</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-<a href=#525 id=525 data-nosnippet>525</a></span><span class="kw">pub enum </span>Tone {
-<a href=#526 id=526 data-nosnippet>526</a>    Neutral,
-<a href=#527 id=527 data-nosnippet>527</a>    Info,
-<a href=#528 id=528 data-nosnippet>528</a>    Success,
-<a href=#529 id=529 data-nosnippet>529</a>    Warning,
-<a href=#530 id=530 data-nosnippet>530</a>    Danger,
-<a href=#531 id=531 data-nosnippet>531</a>}
-<a href=#532 id=532 data-nosnippet>532</a>
-<a href=#533 id=533 data-nosnippet>533</a><span class="comment">// ---------------------------------------------------------------------------------------------
-<a href=#534 id=534 data-nosnippet>534</a>// Space, shape, motion
-<a href=#535 id=535 data-nosnippet>535</a>// ---------------------------------------------------------------------------------------------
-<a href=#536 id=536 data-nosnippet>536</a>
-<a href=#537 id=537 data-nosnippet>537</a></span><span class="doccomment">/// The 4-point spacing scale (§4): 4, 8, 12, 16, 20, 24, 32, 40, 56.
-<a href=#538 id=538 data-nosnippet>538</a></span><span class="kw">pub mod </span>space {
-<a href=#539 id=539 data-nosnippet>539</a>    <span class="kw">pub const </span>XXS: f32 = <span class="number">4.0</span>;
-<a href=#540 id=540 data-nosnippet>540</a>    <span class="kw">pub const </span>XS: f32 = <span class="number">8.0</span>;
-<a href=#541 id=541 data-nosnippet>541</a>    <span class="kw">pub const </span>SM: f32 = <span class="number">12.0</span>;
-<a href=#542 id=542 data-nosnippet>542</a>    <span class="kw">pub const </span>MD: f32 = <span class="number">16.0</span>;
-<a href=#543 id=543 data-nosnippet>543</a>    <span class="kw">pub const </span>LG: f32 = <span class="number">20.0</span>;
-<a href=#544 id=544 data-nosnippet>544</a>    <span class="kw">pub const </span>XL: f32 = <span class="number">24.0</span>;
-<a href=#545 id=545 data-nosnippet>545</a>    <span class="kw">pub const </span>XXL: f32 = <span class="number">32.0</span>;
-<a href=#546 id=546 data-nosnippet>546</a>    <span class="kw">pub const </span>XXXL: f32 = <span class="number">40.0</span>;
-<a href=#547 id=547 data-nosnippet>547</a>    <span class="kw">pub const </span>HUGE: f32 = <span class="number">56.0</span>;
-<a href=#548 id=548 data-nosnippet>548</a>    <span class="doccomment">/// Every step, smallest first.
-<a href=#549 id=549 data-nosnippet>549</a>    </span><span class="kw">pub const </span>SCALE: [f32; <span class="number">9</span>] = [XXS, XS, SM, MD, LG, XL, XXL, XXXL, HUGE];
-<a href=#550 id=550 data-nosnippet>550</a>
-<a href=#551 id=551 data-nosnippet>551</a>    <span class="doccomment">/// Phone screen margin.
-<a href=#552 id=552 data-nosnippet>552</a>    </span><span class="kw">pub const </span>SCREEN_MARGIN: f32 = MD;
-<a href=#553 id=553 data-nosnippet>553</a>    <span class="doccomment">/// Phone screen margin on larger phones (≥ 400 pt wide).
-<a href=#554 id=554 data-nosnippet>554</a>    </span><span class="kw">pub const </span>SCREEN_MARGIN_WIDE: f32 = LG;
-<a href=#555 id=555 data-nosnippet>555</a>    <span class="doccomment">/// Inside a card.
-<a href=#556 id=556 data-nosnippet>556</a>    </span><span class="kw">pub const </span>CARD_PADDING: f32 = MD;
-<a href=#557 id=557 data-nosnippet>557</a>    <span class="doccomment">/// Between cards.
-<a href=#558 id=558 data-nosnippet>558</a>    </span><span class="kw">pub const </span>CARD_GAP: f32 = SM;
-<a href=#559 id=559 data-nosnippet>559</a>    <span class="doccomment">/// Between sections.
-<a href=#560 id=560 data-nosnippet>560</a>    </span><span class="kw">pub const </span>SECTION_GAP: f32 = XL;
-<a href=#561 id=561 data-nosnippet>561</a>    <span class="doccomment">/// Desktop content gutter (24–32).
-<a href=#562 id=562 data-nosnippet>562</a>    </span><span class="kw">pub const </span>DESKTOP_GUTTER: f32 = XL;
-<a href=#563 id=563 data-nosnippet>563</a>    <span class="kw">pub const </span>DESKTOP_GUTTER_WIDE: f32 = XXL;
-<a href=#564 id=564 data-nosnippet>564</a>    <span class="doccomment">/// Between touch targets on phones.
-<a href=#565 id=565 data-nosnippet>565</a>    </span><span class="kw">pub const </span>TARGET_GAP: f32 = XS;
-<a href=#566 id=566 data-nosnippet>566</a>}
-<a href=#567 id=567 data-nosnippet>567</a>
-<a href=#568 id=568 data-nosnippet>568</a><span class="doccomment">/// Corner radii (§4), as egui's `u8` corner radius.
-<a href=#569 id=569 data-nosnippet>569</a></span><span class="kw">pub mod </span>radius {
-<a href=#570 id=570 data-nosnippet>570</a>    <span class="doccomment">/// Controls: buttons, inputs.
-<a href=#571 id=571 data-nosnippet>571</a>    </span><span class="kw">pub const </span>CONTROL: u8 = <span class="number">8</span>;
-<a href=#572 id=572 data-nosnippet>572</a>    <span class="doccomment">/// Status chips and small tags.
-<a href=#573 id=573 data-nosnippet>573</a>    </span><span class="kw">pub const </span>CHIP: u8 = <span class="number">8</span>;
-<a href=#574 id=574 data-nosnippet>574</a>    <span class="doccomment">/// Cards and stat tiles.
-<a href=#575 id=575 data-nosnippet>575</a>    </span><span class="kw">pub const </span>CARD: u8 = <span class="number">14</span>;
-<a href=#576 id=576 data-nosnippet>576</a>    <span class="doccomment">/// Sheets, dialogs and the balance card.
-<a href=#577 id=577 data-nosnippet>577</a>    </span><span class="kw">pub const </span>SHEET: u8 = <span class="number">20</span>;
-<a href=#578 id=578 data-nosnippet>578</a>    <span class="kw">pub const </span>BALANCE_CARD: u8 = <span class="number">20</span>;
-<a href=#579 id=579 data-nosnippet>579</a>    <span class="doccomment">/// A full pill: egui clamps the radius to half the shape's height.
-<a href=#580 id=580 data-nosnippet>580</a>    </span><span class="kw">pub const </span>PILL: u8 = u8::MAX;
-<a href=#581 id=581 data-nosnippet>581</a>}
-<a href=#582 id=582 data-nosnippet>582</a>
-<a href=#583 id=583 data-nosnippet>583</a><span class="doccomment">/// Motion (§4): 150–250 ms. Use [`motion::duration`] so "reduce motion" turns
-<a href=#584 id=584 data-nosnippet>584</a>/// animation off.
-<a href=#585 id=585 data-nosnippet>585</a></span><span class="kw">pub mod </span>motion {
-<a href=#586 id=586 data-nosnippet>586</a>    <span class="doccomment">/// Hover and press feedback, chips.
-<a href=#587 id=587 data-nosnippet>587</a>    </span><span class="kw">pub const </span>FAST: f32 = <span class="number">0.15</span>;
-<a href=#588 id=588 data-nosnippet>588</a>    <span class="doccomment">/// Most transitions.
-<a href=#589 id=589 data-nosnippet>589</a>    </span><span class="kw">pub const </span>BASE: f32 = <span class="number">0.2</span>;
-<a href=#590 id=590 data-nosnippet>590</a>    <span class="doccomment">/// Sheets sliding in.
-<a href=#591 id=591 data-nosnippet>591</a>    </span><span class="kw">pub const </span>SLOW: f32 = <span class="number">0.25</span>;
-<a href=#592 id=592 data-nosnippet>592</a>
-<a href=#593 id=593 data-nosnippet>593</a>    <span class="doccomment">/// `seconds`, or zero when the system asks to reduce motion.
-<a href=#594 id=594 data-nosnippet>594</a>    </span><span class="kw">pub fn </span>duration(seconds: f32, reduce_motion: bool) -&gt; f32 {
-<a href=#595 id=595 data-nosnippet>595</a>        <span class="kw">if </span>reduce_motion { <span class="number">0.0 </span>} <span class="kw">else </span>{ seconds }
-<a href=#596 id=596 data-nosnippet>596</a>    }
-<a href=#597 id=597 data-nosnippet>597</a>}
-<a href=#598 id=598 data-nosnippet>598</a>
-<a href=#599 id=599 data-nosnippet>599</a><span class="comment">// ---------------------------------------------------------------------------------------------
-<a href=#600 id=600 data-nosnippet>600</a>// Density
-<a href=#601 id=601 data-nosnippet>601</a>// ---------------------------------------------------------------------------------------------
-<a href=#602 id=602 data-nosnippet>602</a>
-<a href=#603 id=603 data-nosnippet>603</a></span><span class="doccomment">/// Phone or desktop metrics. Components take a `Density` because §4 and §6 give different
-<a href=#604 id=604 data-nosnippet>604</a>/// heights for a thumb and a pointer.
-<a href=#605 id=605 data-nosnippet>605</a></span><span class="attr">#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-<a href=#606 id=606 data-nosnippet>606</a></span><span class="kw">pub enum </span>Density {
-<a href=#607 id=607 data-nosnippet>607</a>    <span class="doccomment">/// Touch (phone): 48 pt targets, Title 2 screen titles, 24 px icons.
-<a href=#608 id=608 data-nosnippet>608</a>    </span><span class="attr">#[default]
-<a href=#609 id=609 data-nosnippet>609</a>    </span>Phone,
-<a href=#610 id=610 data-nosnippet>610</a>    <span class="doccomment">/// Pointer (desktop comfortable): 32 px minimum targets, 40 px buttons, Title 1 screen titles, 20 px icons.
-<a href=#611 id=611 data-nosnippet>611</a>    </span>Desktop,
-<a href=#612 id=612 data-nosnippet>612</a>    <span class="doccomment">/// Dense pointer layout: 32 px minimum targets, 36 px buttons, tighter row &amp; spacing metrics.
-<a href=#613 id=613 data-nosnippet>613</a>    </span>Compact,
-<a href=#614 id=614 data-nosnippet>614</a>    <span class="doccomment">/// Standard desktop pointer layout (matches [`Self::Desktop`]).
-<a href=#615 id=615 data-nosnippet>615</a>    </span>Comfortable,
-<a href=#616 id=616 data-nosnippet>616</a>    <span class="doccomment">/// Touch-first layout (matches [`Self::Phone`]).
-<a href=#617 id=617 data-nosnippet>617</a>    </span>Touch,
-<a href=#618 id=618 data-nosnippet>618</a>}
-<a href=#619 id=619 data-nosnippet>619</a>
-<a href=#620 id=620 data-nosnippet>620</a><span class="kw">impl </span>Density {
-<a href=#621 id=621 data-nosnippet>621</a>    <span class="doccomment">/// Whether this density uses touch-first metrics (`Phone` or `Touch`).
-<a href=#622 id=622 data-nosnippet>622</a>    </span><span class="kw">pub const fn </span>is_touch(<span class="self">self</span>) -&gt; bool {
-<a href=#623 id=623 data-nosnippet>623</a>        <span class="macro">matches!</span>(<span class="self">self</span>, <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch)
-<a href=#624 id=624 data-nosnippet>624</a>    }
-<a href=#625 id=625 data-nosnippet>625</a>
-<a href=#626 id=626 data-nosnippet>626</a>    <span class="doccomment">/// Smallest hit target: 48 on touch, 32 on desktop.
-<a href=#627 id=627 data-nosnippet>627</a>    </span><span class="kw">pub const fn </span>min_target(<span class="self">self</span>) -&gt; f32 {
-<a href=#628 id=628 data-nosnippet>628</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#629 id=629 data-nosnippet>629</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">48.0</span>,
-<a href=#630 id=630 data-nosnippet>630</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="number">32.0</span>,
-<a href=#631 id=631 data-nosnippet>631</a>        }
-<a href=#632 id=632 data-nosnippet>632</a>    }
-<a href=#633 id=633 data-nosnippet>633</a>
-<a href=#634 id=634 data-nosnippet>634</a>    <span class="doccomment">/// Button height: 48 on touch, 40 on desktop/comfortable, 36 on compact.
-<a href=#635 id=635 data-nosnippet>635</a>    </span><span class="kw">pub const fn </span>button_height(<span class="self">self</span>) -&gt; f32 {
-<a href=#636 id=636 data-nosnippet>636</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#637 id=637 data-nosnippet>637</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">48.0</span>,
-<a href=#638 id=638 data-nosnippet>638</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">40.0</span>,
-<a href=#639 id=639 data-nosnippet>639</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">36.0</span>,
-<a href=#640 id=640 data-nosnippet>640</a>        }
-<a href=#641 id=641 data-nosnippet>641</a>    }
-<a href=#642 id=642 data-nosnippet>642</a>
-<a href=#643 id=643 data-nosnippet>643</a>    <span class="doccomment">/// Small controls: segmented controls, toolbar buttons.
-<a href=#644 id=644 data-nosnippet>644</a>    </span><span class="kw">pub const fn </span>compact_height(<span class="self">self</span>) -&gt; f32 {
-<a href=#645 id=645 data-nosnippet>645</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#646 id=646 data-nosnippet>646</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">40.0</span>,
-<a href=#647 id=647 data-nosnippet>647</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="number">32.0</span>,
-<a href=#648 id=648 data-nosnippet>648</a>        }
-<a href=#649 id=649 data-nosnippet>649</a>    }
-<a href=#650 id=650 data-nosnippet>650</a>
-<a href=#651 id=651 data-nosnippet>651</a>    <span class="doccomment">/// Text inputs.
-<a href=#652 id=652 data-nosnippet>652</a>    </span><span class="kw">pub const fn </span>input_height(<span class="self">self</span>) -&gt; f32 {
-<a href=#653 id=653 data-nosnippet>653</a>        <span class="self">self</span>.button_height()
-<a href=#654 id=654 data-nosnippet>654</a>    }
-<a href=#655 id=655 data-nosnippet>655</a>
-<a href=#656 id=656 data-nosnippet>656</a>    <span class="doccomment">/// A list or activity row with a title and a subtitle.
-<a href=#657 id=657 data-nosnippet>657</a>    </span><span class="kw">pub const fn </span>row_height(<span class="self">self</span>) -&gt; f32 {
-<a href=#658 id=658 data-nosnippet>658</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#659 id=659 data-nosnippet>659</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">64.0</span>,
-<a href=#660 id=660 data-nosnippet>660</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">52.0</span>,
-<a href=#661 id=661 data-nosnippet>661</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">44.0</span>,
-<a href=#662 id=662 data-nosnippet>662</a>        }
-<a href=#663 id=663 data-nosnippet>663</a>    }
-<a href=#664 id=664 data-nosnippet>664</a>
-<a href=#665 id=665 data-nosnippet>665</a>    <span class="doccomment">/// The avatar or icon tile at the start of a row.
-<a href=#666 id=666 data-nosnippet>666</a>    </span><span class="kw">pub const fn </span>avatar(<span class="self">self</span>) -&gt; f32 {
-<a href=#667 id=667 data-nosnippet>667</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#668 id=668 data-nosnippet>668</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">40.0</span>,
-<a href=#669 id=669 data-nosnippet>669</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">32.0</span>,
-<a href=#670 id=670 data-nosnippet>670</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">28.0</span>,
-<a href=#671 id=671 data-nosnippet>671</a>        }
-<a href=#672 id=672 data-nosnippet>672</a>    }
-<a href=#673 id=673 data-nosnippet>673</a>
-<a href=#674 id=674 data-nosnippet>674</a>    <span class="doccomment">/// Icon size in controls and rows.
-<a href=#675 id=675 data-nosnippet>675</a>    </span><span class="kw">pub const fn </span>icon(<span class="self">self</span>) -&gt; f32 {
-<a href=#676 id=676 data-nosnippet>676</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#677 id=677 data-nosnippet>677</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">24.0</span>,
-<a href=#678 id=678 data-nosnippet>678</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">20.0</span>,
-<a href=#679 id=679 data-nosnippet>679</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">18.0</span>,
-<a href=#680 id=680 data-nosnippet>680</a>        }
-<a href=#681 id=681 data-nosnippet>681</a>    }
-<a href=#682 id=682 data-nosnippet>682</a>
-<a href=#683 id=683 data-nosnippet>683</a>    <span class="doccomment">/// The round quick-action buttons on the balance card.
-<a href=#684 id=684 data-nosnippet>684</a>    </span><span class="kw">pub const fn </span>quick_action(<span class="self">self</span>) -&gt; f32 {
-<a href=#685 id=685 data-nosnippet>685</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#686 id=686 data-nosnippet>686</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">52.0</span>,
-<a href=#687 id=687 data-nosnippet>687</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">44.0</span>,
-<a href=#688 id=688 data-nosnippet>688</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">40.0</span>,
-<a href=#689 id=689 data-nosnippet>689</a>        }
-<a href=#690 id=690 data-nosnippet>690</a>    }
-<a href=#691 id=691 data-nosnippet>691</a>
-<a href=#692 id=692 data-nosnippet>692</a>    <span class="doccomment">/// Screen margin (phones) or content gutter (desktop).
-<a href=#693 id=693 data-nosnippet>693</a>    </span><span class="kw">pub const fn </span>gutter(<span class="self">self</span>) -&gt; f32 {
-<a href=#694 id=694 data-nosnippet>694</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#695 id=695 data-nosnippet>695</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; space::SCREEN_MARGIN,
-<a href=#696 id=696 data-nosnippet>696</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; space::DESKTOP_GUTTER,
-<a href=#697 id=697 data-nosnippet>697</a>            <span class="self">Self</span>::Compact =&gt; space::MD,
-<a href=#698 id=698 data-nosnippet>698</a>        }
-<a href=#699 id=699 data-nosnippet>699</a>    }
-<a href=#700 id=700 data-nosnippet>700</a>
-<a href=#701 id=701 data-nosnippet>701</a>    <span class="doccomment">/// The type role for a screen title.
-<a href=#702 id=702 data-nosnippet>702</a>    </span><span class="kw">pub const fn </span>screen_title(<span class="self">self</span>) -&gt; <span class="kw">crate</span>::TextRole {
-<a href=#703 id=703 data-nosnippet>703</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#704 id=704 data-nosnippet>704</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="kw">crate</span>::TextRole::Title2,
-<a href=#705 id=705 data-nosnippet>705</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="kw">crate</span>::TextRole::Title1,
-<a href=#706 id=706 data-nosnippet>706</a>        }
-<a href=#707 id=707 data-nosnippet>707</a>    }
-<a href=#708 id=708 data-nosnippet>708</a>}
+<a href=#525 id=525 data-nosnippet>525</a>#[non_exhaustive]
+<a href=#526 id=526 data-nosnippet>526</a></span><span class="kw">pub enum </span>Tone {
+<a href=#527 id=527 data-nosnippet>527</a>    Neutral,
+<a href=#528 id=528 data-nosnippet>528</a>    Info,
+<a href=#529 id=529 data-nosnippet>529</a>    Success,
+<a href=#530 id=530 data-nosnippet>530</a>    Warning,
+<a href=#531 id=531 data-nosnippet>531</a>    Danger,
+<a href=#532 id=532 data-nosnippet>532</a>}
+<a href=#533 id=533 data-nosnippet>533</a>
+<a href=#534 id=534 data-nosnippet>534</a><span class="comment">// ---------------------------------------------------------------------------------------------
+<a href=#535 id=535 data-nosnippet>535</a>// Space, shape, motion
+<a href=#536 id=536 data-nosnippet>536</a>// ---------------------------------------------------------------------------------------------
+<a href=#537 id=537 data-nosnippet>537</a>
+<a href=#538 id=538 data-nosnippet>538</a></span><span class="doccomment">/// The 4-point spacing scale (§4): 4, 8, 12, 16, 20, 24, 32, 40, 56.
+<a href=#539 id=539 data-nosnippet>539</a></span><span class="kw">pub mod </span>space {
+<a href=#540 id=540 data-nosnippet>540</a>    <span class="kw">pub const </span>XXS: f32 = <span class="number">4.0</span>;
+<a href=#541 id=541 data-nosnippet>541</a>    <span class="kw">pub const </span>XS: f32 = <span class="number">8.0</span>;
+<a href=#542 id=542 data-nosnippet>542</a>    <span class="kw">pub const </span>SM: f32 = <span class="number">12.0</span>;
+<a href=#543 id=543 data-nosnippet>543</a>    <span class="kw">pub const </span>MD: f32 = <span class="number">16.0</span>;
+<a href=#544 id=544 data-nosnippet>544</a>    <span class="kw">pub const </span>LG: f32 = <span class="number">20.0</span>;
+<a href=#545 id=545 data-nosnippet>545</a>    <span class="kw">pub const </span>XL: f32 = <span class="number">24.0</span>;
+<a href=#546 id=546 data-nosnippet>546</a>    <span class="kw">pub const </span>XXL: f32 = <span class="number">32.0</span>;
+<a href=#547 id=547 data-nosnippet>547</a>    <span class="kw">pub const </span>XXXL: f32 = <span class="number">40.0</span>;
+<a href=#548 id=548 data-nosnippet>548</a>    <span class="kw">pub const </span>HUGE: f32 = <span class="number">56.0</span>;
+<a href=#549 id=549 data-nosnippet>549</a>    <span class="doccomment">/// Every step, smallest first.
+<a href=#550 id=550 data-nosnippet>550</a>    </span><span class="kw">pub const </span>SCALE: [f32; <span class="number">9</span>] = [XXS, XS, SM, MD, LG, XL, XXL, XXXL, HUGE];
+<a href=#551 id=551 data-nosnippet>551</a>
+<a href=#552 id=552 data-nosnippet>552</a>    <span class="doccomment">/// Phone screen margin.
+<a href=#553 id=553 data-nosnippet>553</a>    </span><span class="kw">pub const </span>SCREEN_MARGIN: f32 = MD;
+<a href=#554 id=554 data-nosnippet>554</a>    <span class="doccomment">/// Phone screen margin on larger phones (≥ 400 pt wide).
+<a href=#555 id=555 data-nosnippet>555</a>    </span><span class="kw">pub const </span>SCREEN_MARGIN_WIDE: f32 = LG;
+<a href=#556 id=556 data-nosnippet>556</a>    <span class="doccomment">/// Inside a card.
+<a href=#557 id=557 data-nosnippet>557</a>    </span><span class="kw">pub const </span>CARD_PADDING: f32 = MD;
+<a href=#558 id=558 data-nosnippet>558</a>    <span class="doccomment">/// Between cards.
+<a href=#559 id=559 data-nosnippet>559</a>    </span><span class="kw">pub const </span>CARD_GAP: f32 = SM;
+<a href=#560 id=560 data-nosnippet>560</a>    <span class="doccomment">/// Between sections.
+<a href=#561 id=561 data-nosnippet>561</a>    </span><span class="kw">pub const </span>SECTION_GAP: f32 = XL;
+<a href=#562 id=562 data-nosnippet>562</a>    <span class="doccomment">/// Desktop content gutter (24–32).
+<a href=#563 id=563 data-nosnippet>563</a>    </span><span class="kw">pub const </span>DESKTOP_GUTTER: f32 = XL;
+<a href=#564 id=564 data-nosnippet>564</a>    <span class="kw">pub const </span>DESKTOP_GUTTER_WIDE: f32 = XXL;
+<a href=#565 id=565 data-nosnippet>565</a>    <span class="doccomment">/// Between touch targets on phones.
+<a href=#566 id=566 data-nosnippet>566</a>    </span><span class="kw">pub const </span>TARGET_GAP: f32 = XS;
+<a href=#567 id=567 data-nosnippet>567</a>}
+<a href=#568 id=568 data-nosnippet>568</a>
+<a href=#569 id=569 data-nosnippet>569</a><span class="doccomment">/// Corner radii (§4), as egui's `u8` corner radius.
+<a href=#570 id=570 data-nosnippet>570</a></span><span class="kw">pub mod </span>radius {
+<a href=#571 id=571 data-nosnippet>571</a>    <span class="doccomment">/// Controls: buttons, inputs.
+<a href=#572 id=572 data-nosnippet>572</a>    </span><span class="kw">pub const </span>CONTROL: u8 = <span class="number">8</span>;
+<a href=#573 id=573 data-nosnippet>573</a>    <span class="doccomment">/// Status chips and small tags.
+<a href=#574 id=574 data-nosnippet>574</a>    </span><span class="kw">pub const </span>CHIP: u8 = <span class="number">8</span>;
+<a href=#575 id=575 data-nosnippet>575</a>    <span class="doccomment">/// Cards and stat tiles.
+<a href=#576 id=576 data-nosnippet>576</a>    </span><span class="kw">pub const </span>CARD: u8 = <span class="number">14</span>;
+<a href=#577 id=577 data-nosnippet>577</a>    <span class="doccomment">/// Sheets, dialogs and the balance card.
+<a href=#578 id=578 data-nosnippet>578</a>    </span><span class="kw">pub const </span>SHEET: u8 = <span class="number">20</span>;
+<a href=#579 id=579 data-nosnippet>579</a>    <span class="kw">pub const </span>BALANCE_CARD: u8 = <span class="number">20</span>;
+<a href=#580 id=580 data-nosnippet>580</a>    <span class="doccomment">/// A full pill: egui clamps the radius to half the shape's height.
+<a href=#581 id=581 data-nosnippet>581</a>    </span><span class="kw">pub const </span>PILL: u8 = u8::MAX;
+<a href=#582 id=582 data-nosnippet>582</a>}
+<a href=#583 id=583 data-nosnippet>583</a>
+<a href=#584 id=584 data-nosnippet>584</a><span class="doccomment">/// Motion (§4): 150–250 ms. Use [`motion::duration`] so "reduce motion" turns
+<a href=#585 id=585 data-nosnippet>585</a>/// animation off.
+<a href=#586 id=586 data-nosnippet>586</a></span><span class="kw">pub mod </span>motion {
+<a href=#587 id=587 data-nosnippet>587</a>    <span class="doccomment">/// Hover and press feedback, chips.
+<a href=#588 id=588 data-nosnippet>588</a>    </span><span class="kw">pub const </span>FAST: f32 = <span class="number">0.15</span>;
+<a href=#589 id=589 data-nosnippet>589</a>    <span class="doccomment">/// Most transitions.
+<a href=#590 id=590 data-nosnippet>590</a>    </span><span class="kw">pub const </span>BASE: f32 = <span class="number">0.2</span>;
+<a href=#591 id=591 data-nosnippet>591</a>    <span class="doccomment">/// Sheets sliding in.
+<a href=#592 id=592 data-nosnippet>592</a>    </span><span class="kw">pub const </span>SLOW: f32 = <span class="number">0.25</span>;
+<a href=#593 id=593 data-nosnippet>593</a>
+<a href=#594 id=594 data-nosnippet>594</a>    <span class="doccomment">/// `seconds`, or zero when the system asks to reduce motion.
+<a href=#595 id=595 data-nosnippet>595</a>    </span><span class="kw">pub fn </span>duration(seconds: f32, reduce_motion: bool) -&gt; f32 {
+<a href=#596 id=596 data-nosnippet>596</a>        <span class="kw">if </span>reduce_motion { <span class="number">0.0 </span>} <span class="kw">else </span>{ seconds }
+<a href=#597 id=597 data-nosnippet>597</a>    }
+<a href=#598 id=598 data-nosnippet>598</a>}
+<a href=#599 id=599 data-nosnippet>599</a>
+<a href=#600 id=600 data-nosnippet>600</a><span class="comment">// ---------------------------------------------------------------------------------------------
+<a href=#601 id=601 data-nosnippet>601</a>// Density
+<a href=#602 id=602 data-nosnippet>602</a>// ---------------------------------------------------------------------------------------------
+<a href=#603 id=603 data-nosnippet>603</a>
+<a href=#604 id=604 data-nosnippet>604</a></span><span class="doccomment">/// Phone or desktop metrics. Components take a `Density` because §4 and §6 give different
+<a href=#605 id=605 data-nosnippet>605</a>/// heights for a thumb and a pointer.
+<a href=#606 id=606 data-nosnippet>606</a></span><span class="attr">#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+<a href=#607 id=607 data-nosnippet>607</a>#[non_exhaustive]
+<a href=#608 id=608 data-nosnippet>608</a></span><span class="kw">pub enum </span>Density {
+<a href=#609 id=609 data-nosnippet>609</a>    <span class="doccomment">/// Touch (phone): 48 pt targets, Title 2 screen titles, 24 px icons.
+<a href=#610 id=610 data-nosnippet>610</a>    </span><span class="attr">#[default]
+<a href=#611 id=611 data-nosnippet>611</a>    </span>Phone,
+<a href=#612 id=612 data-nosnippet>612</a>    <span class="doccomment">/// Pointer (desktop comfortable): 32 px minimum targets, 40 px buttons, Title 1 screen titles, 20 px icons.
+<a href=#613 id=613 data-nosnippet>613</a>    </span>Desktop,
+<a href=#614 id=614 data-nosnippet>614</a>    <span class="doccomment">/// Dense pointer layout: 32 px minimum targets, 36 px buttons, tighter row &amp; spacing metrics.
+<a href=#615 id=615 data-nosnippet>615</a>    </span>Compact,
+<a href=#616 id=616 data-nosnippet>616</a>    <span class="doccomment">/// Standard desktop pointer layout (matches [`Self::Desktop`]).
+<a href=#617 id=617 data-nosnippet>617</a>    </span>Comfortable,
+<a href=#618 id=618 data-nosnippet>618</a>    <span class="doccomment">/// Touch-first layout (matches [`Self::Phone`]).
+<a href=#619 id=619 data-nosnippet>619</a>    </span>Touch,
+<a href=#620 id=620 data-nosnippet>620</a>}
+<a href=#621 id=621 data-nosnippet>621</a>
+<a href=#622 id=622 data-nosnippet>622</a><span class="kw">impl </span>Density {
+<a href=#623 id=623 data-nosnippet>623</a>    <span class="doccomment">/// Whether this density uses touch-first metrics (`Phone` or `Touch`).
+<a href=#624 id=624 data-nosnippet>624</a>    </span><span class="kw">pub const fn </span>is_touch(<span class="self">self</span>) -&gt; bool {
+<a href=#625 id=625 data-nosnippet>625</a>        <span class="macro">matches!</span>(<span class="self">self</span>, <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch)
+<a href=#626 id=626 data-nosnippet>626</a>    }
+<a href=#627 id=627 data-nosnippet>627</a>
+<a href=#628 id=628 data-nosnippet>628</a>    <span class="doccomment">/// Smallest hit target: 48 on touch, 32 on desktop.
+<a href=#629 id=629 data-nosnippet>629</a>    </span><span class="kw">pub const fn </span>min_target(<span class="self">self</span>) -&gt; f32 {
+<a href=#630 id=630 data-nosnippet>630</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#631 id=631 data-nosnippet>631</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">48.0</span>,
+<a href=#632 id=632 data-nosnippet>632</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="number">32.0</span>,
+<a href=#633 id=633 data-nosnippet>633</a>        }
+<a href=#634 id=634 data-nosnippet>634</a>    }
+<a href=#635 id=635 data-nosnippet>635</a>
+<a href=#636 id=636 data-nosnippet>636</a>    <span class="doccomment">/// Button height: 48 on touch, 40 on desktop/comfortable, 36 on compact.
+<a href=#637 id=637 data-nosnippet>637</a>    </span><span class="kw">pub const fn </span>button_height(<span class="self">self</span>) -&gt; f32 {
+<a href=#638 id=638 data-nosnippet>638</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#639 id=639 data-nosnippet>639</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">48.0</span>,
+<a href=#640 id=640 data-nosnippet>640</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">40.0</span>,
+<a href=#641 id=641 data-nosnippet>641</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">36.0</span>,
+<a href=#642 id=642 data-nosnippet>642</a>        }
+<a href=#643 id=643 data-nosnippet>643</a>    }
+<a href=#644 id=644 data-nosnippet>644</a>
+<a href=#645 id=645 data-nosnippet>645</a>    <span class="doccomment">/// Small controls: segmented controls, toolbar buttons.
+<a href=#646 id=646 data-nosnippet>646</a>    </span><span class="kw">pub const fn </span>compact_height(<span class="self">self</span>) -&gt; f32 {
+<a href=#647 id=647 data-nosnippet>647</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#648 id=648 data-nosnippet>648</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">40.0</span>,
+<a href=#649 id=649 data-nosnippet>649</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="number">32.0</span>,
+<a href=#650 id=650 data-nosnippet>650</a>        }
+<a href=#651 id=651 data-nosnippet>651</a>    }
+<a href=#652 id=652 data-nosnippet>652</a>
+<a href=#653 id=653 data-nosnippet>653</a>    <span class="doccomment">/// Text inputs.
+<a href=#654 id=654 data-nosnippet>654</a>    </span><span class="kw">pub const fn </span>input_height(<span class="self">self</span>) -&gt; f32 {
+<a href=#655 id=655 data-nosnippet>655</a>        <span class="self">self</span>.button_height()
+<a href=#656 id=656 data-nosnippet>656</a>    }
+<a href=#657 id=657 data-nosnippet>657</a>
+<a href=#658 id=658 data-nosnippet>658</a>    <span class="doccomment">/// A list or activity row with a title and a subtitle.
+<a href=#659 id=659 data-nosnippet>659</a>    </span><span class="kw">pub const fn </span>row_height(<span class="self">self</span>) -&gt; f32 {
+<a href=#660 id=660 data-nosnippet>660</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#661 id=661 data-nosnippet>661</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">64.0</span>,
+<a href=#662 id=662 data-nosnippet>662</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">52.0</span>,
+<a href=#663 id=663 data-nosnippet>663</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">44.0</span>,
+<a href=#664 id=664 data-nosnippet>664</a>        }
+<a href=#665 id=665 data-nosnippet>665</a>    }
+<a href=#666 id=666 data-nosnippet>666</a>
+<a href=#667 id=667 data-nosnippet>667</a>    <span class="doccomment">/// The avatar or icon tile at the start of a row.
+<a href=#668 id=668 data-nosnippet>668</a>    </span><span class="kw">pub const fn </span>avatar(<span class="self">self</span>) -&gt; f32 {
+<a href=#669 id=669 data-nosnippet>669</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#670 id=670 data-nosnippet>670</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">40.0</span>,
+<a href=#671 id=671 data-nosnippet>671</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">32.0</span>,
+<a href=#672 id=672 data-nosnippet>672</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">28.0</span>,
+<a href=#673 id=673 data-nosnippet>673</a>        }
+<a href=#674 id=674 data-nosnippet>674</a>    }
+<a href=#675 id=675 data-nosnippet>675</a>
+<a href=#676 id=676 data-nosnippet>676</a>    <span class="doccomment">/// Icon size in controls and rows.
+<a href=#677 id=677 data-nosnippet>677</a>    </span><span class="kw">pub const fn </span>icon(<span class="self">self</span>) -&gt; f32 {
+<a href=#678 id=678 data-nosnippet>678</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#679 id=679 data-nosnippet>679</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">24.0</span>,
+<a href=#680 id=680 data-nosnippet>680</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">20.0</span>,
+<a href=#681 id=681 data-nosnippet>681</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">18.0</span>,
+<a href=#682 id=682 data-nosnippet>682</a>        }
+<a href=#683 id=683 data-nosnippet>683</a>    }
+<a href=#684 id=684 data-nosnippet>684</a>
+<a href=#685 id=685 data-nosnippet>685</a>    <span class="doccomment">/// The round quick-action buttons on the balance card.
+<a href=#686 id=686 data-nosnippet>686</a>    </span><span class="kw">pub const fn </span>quick_action(<span class="self">self</span>) -&gt; f32 {
+<a href=#687 id=687 data-nosnippet>687</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#688 id=688 data-nosnippet>688</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">52.0</span>,
+<a href=#689 id=689 data-nosnippet>689</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">44.0</span>,
+<a href=#690 id=690 data-nosnippet>690</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">40.0</span>,
+<a href=#691 id=691 data-nosnippet>691</a>        }
+<a href=#692 id=692 data-nosnippet>692</a>    }
+<a href=#693 id=693 data-nosnippet>693</a>
+<a href=#694 id=694 data-nosnippet>694</a>    <span class="doccomment">/// Screen margin (phones) or content gutter (desktop).
+<a href=#695 id=695 data-nosnippet>695</a>    </span><span class="kw">pub const fn </span>gutter(<span class="self">self</span>) -&gt; f32 {
+<a href=#696 id=696 data-nosnippet>696</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#697 id=697 data-nosnippet>697</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; space::SCREEN_MARGIN,
+<a href=#698 id=698 data-nosnippet>698</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; space::DESKTOP_GUTTER,
+<a href=#699 id=699 data-nosnippet>699</a>            <span class="self">Self</span>::Compact =&gt; space::MD,
+<a href=#700 id=700 data-nosnippet>700</a>        }
+<a href=#701 id=701 data-nosnippet>701</a>    }
+<a href=#702 id=702 data-nosnippet>702</a>
+<a href=#703 id=703 data-nosnippet>703</a>    <span class="doccomment">/// The type role for a screen title.
+<a href=#704 id=704 data-nosnippet>704</a>    </span><span class="kw">pub const fn </span>screen_title(<span class="self">self</span>) -&gt; <span class="kw">crate</span>::TextRole {
+<a href=#705 id=705 data-nosnippet>705</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#706 id=706 data-nosnippet>706</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="kw">crate</span>::TextRole::Title2,
+<a href=#707 id=707 data-nosnippet>707</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="kw">crate</span>::TextRole::Title1,
+<a href=#708 id=708 data-nosnippet>708</a>        }
+<a href=#709 id=709 data-nosnippet>709</a>    }
+<a href=#710 id=710 data-nosnippet>710</a>}
 </code></pre></div></section></main></body></html>

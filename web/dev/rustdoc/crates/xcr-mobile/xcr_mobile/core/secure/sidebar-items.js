@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["BIOMETRIC_SEED","DEVICE_KEY"],"enum":["Biometric","Protection","SecureError"],"fn":["device_key","wallet_passphrase"],"struct":["MemoryStore"],"trait":["SecureStore"]};
+window.SIDEBAR_ITEMS = {"constant":["BIOMETRIC_SEED","DEVICE_KEY"],"enum":["Biometric","Protection","SecureError"],"fn":["device_key","wallet_passphrase"],"struct":["MemoryStore","ZeroizingBytes","ZeroizingString"],"trait":["SecureStore"]};

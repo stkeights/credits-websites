@@ -130,45 +130,47 @@
 <a href=#130 id=130 data-nosnippet>130</a>        }
 <a href=#131 id=131 data-nosnippet>131</a>        P2pMessage::SealPoolSpends { spends, releases } =&gt; {
 <a href=#132 id=132 data-nosnippet>132</a>            out.push(SEAL_POOL_SPENDS_TAG);
-<a href=#133 id=133 data-nosnippet>133</a>            U32.put(<span class="kw-2">&amp;</span>(spends.len() <span class="kw">as </span>u32), out);
-<a href=#134 id=134 data-nosnippet>134</a>            <span class="kw">for </span>id <span class="kw">in </span>spends {
-<a href=#135 id=135 data-nosnippet>135</a>                Hash.put(id, out);
-<a href=#136 id=136 data-nosnippet>136</a>            }
-<a href=#137 id=137 data-nosnippet>137</a>            U32.put(<span class="kw-2">&amp;</span>(releases.len() <span class="kw">as </span>u32), out);
-<a href=#138 id=138 data-nosnippet>138</a>            <span class="kw">for </span>id <span class="kw">in </span>releases {
-<a href=#139 id=139 data-nosnippet>139</a>                Hash.put(id, out);
-<a href=#140 id=140 data-nosnippet>140</a>            }
-<a href=#141 id=141 data-nosnippet>141</a>        }
-<a href=#142 id=142 data-nosnippet>142</a>        <span class="kw">_ </span>=&gt; <span class="macro">unreachable!</span>(<span class="string">"only Hello, GenesisSeal, and SealPoolSpends are written by hand"</span>),
-<a href=#143 id=143 data-nosnippet>143</a>    }
-<a href=#144 id=144 data-nosnippet>144</a>}
-<a href=#145 id=145 data-nosnippet>145</a>
-<a href=#146 id=146 data-nosnippet>146</a><span class="doccomment">/// `bytes` starts at the tag and runs to the end of the packet.
-<a href=#147 id=147 data-nosnippet>147</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>decode_special(tag: u8, bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;P2pMessage&gt; {
-<a href=#148 id=148 data-nosnippet>148</a>    <span class="kw">let </span>pos = <span class="kw-2">&amp;mut </span><span class="number">1usize</span>;
-<a href=#149 id=149 data-nosnippet>149</a>    <span class="kw">match </span>tag {
-<a href=#150 id=150 data-nosnippet>150</a>        <span class="comment">// Fields a later release appends are ignored (see `P2pMessage::Hello`).
-<a href=#151 id=151 data-nosnippet>151</a>        </span>HELLO_TAG =&gt; <span class="prelude-val">Some</span>(P2pMessage::Hello {
-<a href=#152 id=152 data-nosnippet>152</a>            chain_id_hash: Hash.take(bytes, pos)<span class="question-mark">?</span>,
-<a href=#153 id=153 data-nosnippet>153</a>            protocol_version: U16.take(bytes, pos)<span class="question-mark">?</span>,
-<a href=#154 id=154 data-nosnippet>154</a>            max_known_version: U16.take(bytes, pos)<span class="question-mark">?</span>,
-<a href=#155 id=155 data-nosnippet>155</a>            build_number: U64.take(bytes, pos)<span class="question-mark">?</span>,
-<a href=#156 id=156 data-nosnippet>156</a>            feature_bits: U64.take(bytes, pos)<span class="question-mark">?</span>,
-<a href=#157 id=157 data-nosnippet>157</a>        }),
-<a href=#158 id=158 data-nosnippet>158</a>        GENESIS_SEAL_TAG =&gt; {
-<a href=#159 id=159 data-nosnippet>159</a>            <span class="kw">let </span>time_unix = U64.take(bytes, pos)<span class="question-mark">?</span>;
-<a href=#160 id=160 data-nosnippet>160</a>            <span class="kw">let </span>settled_fees = Amt.take(bytes, pos)<span class="question-mark">?</span>;
-<a href=#161 id=161 data-nosnippet>161</a>            <span class="kw">let </span>shares = SealShares.take(bytes, pos)<span class="question-mark">?</span>;
-<a href=#162 id=162 data-nosnippet>162</a>            (settled_fees.is_zero() &amp;&amp; <span class="kw-2">*</span>pos == bytes.len())
-<a href=#163 id=163 data-nosnippet>163</a>                .then_some(P2pMessage::GenesisSeal { time_unix, shares })
-<a href=#164 id=164 data-nosnippet>164</a>        }
-<a href=#165 id=165 data-nosnippet>165</a>        SEAL_POOL_SPENDS_TAG =&gt; {
-<a href=#166 id=166 data-nosnippet>166</a>            <span class="kw">let </span>spends = UniqueSorted32(<span class="number">0</span>..=MAX_SEAL_POOL_SPENDS, Hash).take(bytes, pos)<span class="question-mark">?</span>;
-<a href=#167 id=167 data-nosnippet>167</a>            <span class="kw">let </span>releases = UniqueSorted32(<span class="number">0</span>..=MAX_SEAL_POOL_RELEASES, Hash).take(bytes, pos)<span class="question-mark">?</span>;
-<a href=#168 id=168 data-nosnippet>168</a>            ((!spends.is_empty() || !releases.is_empty()) &amp;&amp; <span class="kw-2">*</span>pos == bytes.len())
-<a href=#169 id=169 data-nosnippet>169</a>                .then_some(P2pMessage::SealPoolSpends { spends, releases })
-<a href=#170 id=170 data-nosnippet>170</a>        }
-<a href=#171 id=171 data-nosnippet>171</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
-<a href=#172 id=172 data-nosnippet>172</a>    }
-<a href=#173 id=173 data-nosnippet>173</a>}
+<a href=#133 id=133 data-nosnippet>133</a>            <span class="kw">let </span>spends_len = u32::try_from(spends.len()).unwrap_or(u32::MAX);
+<a href=#134 id=134 data-nosnippet>134</a>            U32.put(<span class="kw-2">&amp;</span>spends_len, out);
+<a href=#135 id=135 data-nosnippet>135</a>            <span class="kw">for </span>id <span class="kw">in </span>spends {
+<a href=#136 id=136 data-nosnippet>136</a>                Hash.put(id, out);
+<a href=#137 id=137 data-nosnippet>137</a>            }
+<a href=#138 id=138 data-nosnippet>138</a>            <span class="kw">let </span>releases_len = u32::try_from(releases.len()).unwrap_or(u32::MAX);
+<a href=#139 id=139 data-nosnippet>139</a>            U32.put(<span class="kw-2">&amp;</span>releases_len, out);
+<a href=#140 id=140 data-nosnippet>140</a>            <span class="kw">for </span>id <span class="kw">in </span>releases {
+<a href=#141 id=141 data-nosnippet>141</a>                Hash.put(id, out);
+<a href=#142 id=142 data-nosnippet>142</a>            }
+<a href=#143 id=143 data-nosnippet>143</a>        }
+<a href=#144 id=144 data-nosnippet>144</a>        <span class="kw">_ </span>=&gt; <span class="macro">unreachable!</span>(<span class="string">"only Hello, GenesisSeal, and SealPoolSpends are written by hand"</span>),
+<a href=#145 id=145 data-nosnippet>145</a>    }
+<a href=#146 id=146 data-nosnippet>146</a>}
+<a href=#147 id=147 data-nosnippet>147</a>
+<a href=#148 id=148 data-nosnippet>148</a><span class="doccomment">/// `bytes` starts at the tag and runs to the end of the packet.
+<a href=#149 id=149 data-nosnippet>149</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>decode_special(tag: u8, bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;P2pMessage&gt; {
+<a href=#150 id=150 data-nosnippet>150</a>    <span class="kw">let </span>pos = <span class="kw-2">&amp;mut </span><span class="number">1usize</span>;
+<a href=#151 id=151 data-nosnippet>151</a>    <span class="kw">match </span>tag {
+<a href=#152 id=152 data-nosnippet>152</a>        <span class="comment">// Fields a later release appends are ignored (see `P2pMessage::Hello`).
+<a href=#153 id=153 data-nosnippet>153</a>        </span>HELLO_TAG =&gt; <span class="prelude-val">Some</span>(P2pMessage::Hello {
+<a href=#154 id=154 data-nosnippet>154</a>            chain_id_hash: Hash.take(bytes, pos)<span class="question-mark">?</span>,
+<a href=#155 id=155 data-nosnippet>155</a>            protocol_version: U16.take(bytes, pos)<span class="question-mark">?</span>,
+<a href=#156 id=156 data-nosnippet>156</a>            max_known_version: U16.take(bytes, pos)<span class="question-mark">?</span>,
+<a href=#157 id=157 data-nosnippet>157</a>            build_number: U64.take(bytes, pos)<span class="question-mark">?</span>,
+<a href=#158 id=158 data-nosnippet>158</a>            feature_bits: U64.take(bytes, pos)<span class="question-mark">?</span>,
+<a href=#159 id=159 data-nosnippet>159</a>        }),
+<a href=#160 id=160 data-nosnippet>160</a>        GENESIS_SEAL_TAG =&gt; {
+<a href=#161 id=161 data-nosnippet>161</a>            <span class="kw">let </span>time_unix = U64.take(bytes, pos)<span class="question-mark">?</span>;
+<a href=#162 id=162 data-nosnippet>162</a>            <span class="kw">let </span>settled_fees = Amt.take(bytes, pos)<span class="question-mark">?</span>;
+<a href=#163 id=163 data-nosnippet>163</a>            <span class="kw">let </span>shares = SealShares.take(bytes, pos)<span class="question-mark">?</span>;
+<a href=#164 id=164 data-nosnippet>164</a>            (settled_fees.is_zero() &amp;&amp; <span class="kw-2">*</span>pos == bytes.len())
+<a href=#165 id=165 data-nosnippet>165</a>                .then_some(P2pMessage::GenesisSeal { time_unix, shares })
+<a href=#166 id=166 data-nosnippet>166</a>        }
+<a href=#167 id=167 data-nosnippet>167</a>        SEAL_POOL_SPENDS_TAG =&gt; {
+<a href=#168 id=168 data-nosnippet>168</a>            <span class="kw">let </span>spends = UniqueSorted32(<span class="number">0</span>..=MAX_SEAL_POOL_SPENDS, Hash).take(bytes, pos)<span class="question-mark">?</span>;
+<a href=#169 id=169 data-nosnippet>169</a>            <span class="kw">let </span>releases = UniqueSorted32(<span class="number">0</span>..=MAX_SEAL_POOL_RELEASES, Hash).take(bytes, pos)<span class="question-mark">?</span>;
+<a href=#170 id=170 data-nosnippet>170</a>            ((!spends.is_empty() || !releases.is_empty()) &amp;&amp; <span class="kw-2">*</span>pos == bytes.len())
+<a href=#171 id=171 data-nosnippet>171</a>                .then_some(P2pMessage::SealPoolSpends { spends, releases })
+<a href=#172 id=172 data-nosnippet>172</a>        }
+<a href=#173 id=173 data-nosnippet>173</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#174 id=174 data-nosnippet>174</a>    }
+<a href=#175 id=175 data-nosnippet>175</a>}
 </code></pre></div></section></main></body></html>

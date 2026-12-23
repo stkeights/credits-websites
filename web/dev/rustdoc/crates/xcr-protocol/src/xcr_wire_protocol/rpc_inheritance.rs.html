@@ -194,9 +194,9 @@
 <a href=#194 id=194 data-nosnippet>194</a>        U8.put(<span class="kw-2">&amp;</span>value.kem_alg, out);
 <a href=#195 id=195 data-nosnippet>195</a>        Raw.put(<span class="kw-2">&amp;</span>value.ephemeral_pub, out);
 <a href=#196 id=196 data-nosnippet>196</a>        U8.put(<span class="kw-2">&amp;</span>value.view_tag, out);
-<a href=#197 id=197 data-nosnippet>197</a>        <span class="kw">let </span>len = value.kem_ciphertext.len().min(u32::MAX <span class="kw">as </span>usize);
-<a href=#198 id=198 data-nosnippet>198</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>(len <span class="kw">as </span>u32).to_le_bytes());
-<a href=#199 id=199 data-nosnippet>199</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>value.kem_ciphertext[..len]);
+<a href=#197 id=197 data-nosnippet>197</a>        <span class="kw">let </span>len = u32::try_from(value.kem_ciphertext.len()).unwrap_or(u32::MAX);
+<a href=#198 id=198 data-nosnippet>198</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>len.to_le_bytes());
+<a href=#199 id=199 data-nosnippet>199</a>        out.extend_from_slice(<span class="kw-2">&amp;</span>value.kem_ciphertext[..len <span class="kw">as </span>usize]);
 <a href=#200 id=200 data-nosnippet>200</a>        Raw.put(<span class="kw-2">&amp;</span>value.sealed_note, out);
 <a href=#201 id=201 data-nosnippet>201</a>    }
 <a href=#202 id=202 data-nosnippet>202</a>    <span class="kw">fn </span>try_put(<span class="kw-2">&amp;</span><span class="self">self</span>, value: <span class="kw-2">&amp;</span>LegacyAllocation, out: <span class="kw-2">&amp;mut </span>Vec&lt;u8&gt;) -&gt; <span class="prelude-ty">Result</span>&lt;(), WireError&gt; {
@@ -316,7 +316,7 @@
 <a href=#316 id=316 data-nosnippet>316</a>        U64.put(<span class="kw-2">&amp;</span>value.grace_epochs, out);
 <a href=#317 id=317 data-nosnippet>317</a>        U8.put(<span class="kw-2">&amp;</span>value.deeds_recipient_index, out);
 <a href=#318 id=318 data-nosnippet>318</a>        Hash.put(<span class="kw-2">&amp;</span>value.pool_owner_commitment, out);
-<a href=#319 id=319 data-nosnippet>319</a>        <span class="kw">let </span>count = value.allocations.len().min(usize::from(u8::MAX)) <span class="kw">as </span>u8;
+<a href=#319 id=319 data-nosnippet>319</a>        <span class="kw">let </span>count = u8::try_from(value.allocations.len()).unwrap_or(u8::MAX);
 <a href=#320 id=320 data-nosnippet>320</a>        U8.put(<span class="kw-2">&amp;</span>count, out);
 <a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">for </span>alloc <span class="kw">in </span>value.allocations.iter().take(usize::from(count)) {
 <a href=#322 id=322 data-nosnippet>322</a>            Allocation.put(alloc, out);

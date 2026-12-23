@@ -74,7 +74,7 @@
 <a href=#74 id=74 data-nosnippet>74</a>                    nonce,
 <a href=#75 id=75 data-nosnippet>75</a>                    daily_limit,
 <a href=#76 id=76 data-nosnippet>76</a>                }) =&gt; (balance, nonce, daily_limit),
-<a href=#77 id=77 data-nosnippet>77</a>                <span class="kw">_ </span>=&gt; (Amount::ZERO, <span class="number">0</span>, Amount::from_credits(<span class="number">250</span>).unwrap()),
+<a href=#77 id=77 data-nosnippet>77</a>                <span class="kw">_ </span>=&gt; (Amount::ZERO, <span class="number">0</span>, xcr_primitives::DEFAULT_ACCOUNT_DAILY_LIMIT),
 <a href=#78 id=78 data-nosnippet>78</a>            },
 <a href=#79 id=79 data-nosnippet>79</a>            <span class="kw">_ </span>=&gt; (Amount::ZERO, <span class="number">0</span>, Amount::ZERO),
 <a href=#80 id=80 data-nosnippet>80</a>        };

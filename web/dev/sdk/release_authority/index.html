@@ -151,7 +151,7 @@
 <pre class="sig"><code>pub struct ReleaseAuthority</code></pre>
 <p>The pair of keys an updated version must be signed with.</p>
 <details class="members"><summary>Public fields and methods (18)</summary><ul>
-<li><code>pub fn new(classical_pubkey: [u8; 32], quantum_safe_key: PublicKey) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>None</code> unless <code>classical_pubkey</code> is a valid curve point and <code>quantum_safe_key</code> is a hybrid key or a multisig of hybrid keys.</span></li>
+<li><code>pub fn new(classical_pubkey: [u8; 32], quantum_safe_key: PublicKey) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>None</code> unless <code>classical_pubkey</code> is a canonical prime-order Edwards25519 point (rejecting the identity point and all 8-torsion / mixed-torsion points) and <code>quantum_safe_key</code> is a hybrid key or a multisig of hybrid keys.</span></li>
 <li><code>pub fn official() -&gt; Self</code><br><span class="muted">The authority compiled into this build.</span></li>
 <li><code>pub fn single_signer(master_seed: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">The authority of a single signer holding <code>master_seed</code> (<code>HybridSchnorr25519MlDsa65</code>).</span></li>
 <li><code>pub fn single_signer_slh_dsa_256s(master_seed: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">The authority of a single post-lattice <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) signer derived from <code>master_seed</code> (<code>[E-04]</code>).</span></li>

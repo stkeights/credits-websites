@@ -863,43 +863,109 @@
 <a href=#863 id=863 data-nosnippet>863</a>        }
 <a href=#864 id=864 data-nosnippet>864</a>    }
 <a href=#865 id=865 data-nosnippet>865</a>
-<a href=#866 id=866 data-nosnippet>866</a>    <span class="comment">// SAFETY: Both paths are NUL-terminated UTF-16. `MOVEFILE_REPLACE_EXISTING` performs an
-<a href=#867 id=867 data-nosnippet>867</a>    // atomic replacement on NTFS without deleting `dst` beforehand; `MOVEFILE_WRITE_THROUGH`
-<a href=#868 id=868 data-nosnippet>868</a>    // flushes the rename before returning.
-<a href=#869 id=869 data-nosnippet>869</a>    </span><span class="kw">let </span>move_ok = <span class="kw">unsafe </span>{
-<a href=#870 id=870 data-nosnippet>870</a>        MoveFileExW(
-<a href=#871 id=871 data-nosnippet>871</a>            tmp_wide.as_ptr(),
-<a href=#872 id=872 data-nosnippet>872</a>            dst_wide.as_ptr(),
-<a href=#873 id=873 data-nosnippet>873</a>            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
-<a href=#874 id=874 data-nosnippet>874</a>        )
-<a href=#875 id=875 data-nosnippet>875</a>    };
-<a href=#876 id=876 data-nosnippet>876</a>    <span class="kw">if </span>move_ok == <span class="number">0 </span>{
-<a href=#877 id=877 data-nosnippet>877</a>        <span class="kw">let </span>err = io::Error::last_os_error();
-<a href=#878 id=878 data-nosnippet>878</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(orig_attrs) = restored_attrs {
-<a href=#879 id=879 data-nosnippet>879</a>            <span class="comment">// SAFETY: `dst_wide` is NUL-terminated UTF-16.
-<a href=#880 id=880 data-nosnippet>880</a>            </span><span class="kw">let _ </span>= <span class="kw">unsafe </span>{ SetFileAttributesW(dst_wide.as_ptr(), orig_attrs) };
-<a href=#881 id=881 data-nosnippet>881</a>        }
-<a href=#882 id=882 data-nosnippet>882</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(err);
-<a href=#883 id=883 data-nosnippet>883</a>    }
-<a href=#884 id=884 data-nosnippet>884</a>
-<a href=#885 id=885 data-nosnippet>885</a>    <span class="kw">let </span>file = OpenOptions::new()
-<a href=#886 id=886 data-nosnippet>886</a>        .access_mode(
-<a href=#887 id=887 data-nosnippet>887</a>            FILE_READ_ATTRIBUTES | FILE_WRITE_DATA | FILE_APPEND_DATA | READ_CONTROL | WRITE_DAC,
-<a href=#888 id=888 data-nosnippet>888</a>        )
-<a href=#889 id=889 data-nosnippet>889</a>        .share_mode(FILE_SHARE_ALL)
-<a href=#890 id=890 data-nosnippet>890</a>        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_WRITE_THROUGH)
-<a href=#891 id=891 data-nosnippet>891</a>        .open(dst)<span class="question-mark">?</span>;
-<a href=#892 id=892 data-nosnippet>892</a>    verify_regular_non_reparse_file(<span class="kw-2">&amp;</span>file, dst)<span class="question-mark">?</span>;
-<a href=#893 id=893 data-nosnippet>893</a>
-<a href=#894 id=894 data-nosnippet>894</a>    <span class="comment">// Post-rename verification (defense-in-depth): verify the published destination still carries
-<a href=#895 id=895 data-nosnippet>895</a>    // the protected owner-only DACL and fail closed on any mismatch.
-<a href=#896 id=896 data-nosnippet>896</a>    </span>ensure_file_owner_only_acl(<span class="kw-2">&amp;</span>file, dst)<span class="question-mark">?</span>;
-<a href=#897 id=897 data-nosnippet>897</a>
-<a href=#898 id=898 data-nosnippet>898</a>    <span class="comment">// SAFETY: `file` is a valid open file handle with write access. `FlushFileBuffers` commits
-<a href=#899 id=899 data-nosnippet>899</a>    // file contents, security descriptor updates, and the NTFS `$LogFile` rename metadata.
-<a href=#900 id=900 data-nosnippet>900</a>    </span>check(<span class="kw">unsafe </span>{ FlushFileBuffers(file.as_raw_handle()) })<span class="question-mark">?</span>;
-<a href=#901 id=901 data-nosnippet>901</a>    drop(file);
-<a href=#902 id=902 data-nosnippet>902</a>
-<a href=#903 id=903 data-nosnippet>903</a>    xcr_durable_fs::sync_parent_dir(dst)
-<a href=#904 id=904 data-nosnippet>904</a>}
+<a href=#866 id=866 data-nosnippet>866</a>    <span class="kw">const </span>WIN_ERROR_ACCESS_DENIED: i32 = <span class="number">5</span>;
+<a href=#867 id=867 data-nosnippet>867</a>    <span class="kw">const </span>WIN_ERROR_SHARING_VIOLATION: i32 = <span class="number">32</span>;
+<a href=#868 id=868 data-nosnippet>868</a>    <span class="kw">const </span>WIN_RETRY_BACKOFF_MS: <span class="kw-2">&amp;</span>[u64] = <span class="kw-2">&amp;</span>[<span class="number">5</span>, <span class="number">10</span>, <span class="number">20</span>, <span class="number">40</span>];
+<a href=#869 id=869 data-nosnippet>869</a>
+<a href=#870 id=870 data-nosnippet>870</a>    <span class="kw">let </span>attempt_move = || -&gt; io::Result&lt;()&gt; {
+<a href=#871 id=871 data-nosnippet>871</a>        <span class="comment">// SAFETY: Both paths are NUL-terminated UTF-16. `MOVEFILE_REPLACE_EXISTING` performs an
+<a href=#872 id=872 data-nosnippet>872</a>        // atomic replacement on NTFS without deleting `dst` beforehand; `MOVEFILE_WRITE_THROUGH`
+<a href=#873 id=873 data-nosnippet>873</a>        // flushes the rename before returning.
+<a href=#874 id=874 data-nosnippet>874</a>        </span><span class="kw">let </span>move_ok = <span class="kw">unsafe </span>{
+<a href=#875 id=875 data-nosnippet>875</a>            MoveFileExW(
+<a href=#876 id=876 data-nosnippet>876</a>                tmp_wide.as_ptr(),
+<a href=#877 id=877 data-nosnippet>877</a>                dst_wide.as_ptr(),
+<a href=#878 id=878 data-nosnippet>878</a>                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+<a href=#879 id=879 data-nosnippet>879</a>            )
+<a href=#880 id=880 data-nosnippet>880</a>        };
+<a href=#881 id=881 data-nosnippet>881</a>        <span class="kw">if </span>move_ok == <span class="number">0 </span>{
+<a href=#882 id=882 data-nosnippet>882</a>            <span class="prelude-val">Err</span>(io::Error::last_os_error())
+<a href=#883 id=883 data-nosnippet>883</a>        } <span class="kw">else </span>{
+<a href=#884 id=884 data-nosnippet>884</a>            <span class="prelude-val">Ok</span>(())
+<a href=#885 id=885 data-nosnippet>885</a>        }
+<a href=#886 id=886 data-nosnippet>886</a>    };
+<a href=#887 id=887 data-nosnippet>887</a>
+<a href=#888 id=888 data-nosnippet>888</a>    <span class="kw">let </span><span class="kw-2">mut </span>move_res = attempt_move();
+<a href=#889 id=889 data-nosnippet>889</a>    <span class="kw">if let </span><span class="prelude-val">Err</span>(<span class="kw-2">ref </span>err) = move_res
+<a href=#890 id=890 data-nosnippet>890</a>        &amp;&amp; <span class="macro">matches!</span>(
+<a href=#891 id=891 data-nosnippet>891</a>            err.raw_os_error(),
+<a href=#892 id=892 data-nosnippet>892</a>            <span class="prelude-val">Some</span>(WIN_ERROR_ACCESS_DENIED | WIN_ERROR_SHARING_VIOLATION)
+<a href=#893 id=893 data-nosnippet>893</a>        )
+<a href=#894 id=894 data-nosnippet>894</a>    {
+<a href=#895 id=895 data-nosnippet>895</a>        <span class="kw">for </span><span class="kw-2">&amp;</span>delay_ms <span class="kw">in </span>WIN_RETRY_BACKOFF_MS {
+<a href=#896 id=896 data-nosnippet>896</a>            std::thread::sleep(std::time::Duration::from_millis(delay_ms));
+<a href=#897 id=897 data-nosnippet>897</a>            move_res = attempt_move();
+<a href=#898 id=898 data-nosnippet>898</a>            <span class="kw">match </span>move_res {
+<a href=#899 id=899 data-nosnippet>899</a>                <span class="prelude-val">Ok</span>(()) =&gt; <span class="kw">break</span>,
+<a href=#900 id=900 data-nosnippet>900</a>                <span class="prelude-val">Err</span>(<span class="kw-2">ref </span>retry_err)
+<a href=#901 id=901 data-nosnippet>901</a>                    <span class="kw">if </span><span class="macro">matches!</span>(
+<a href=#902 id=902 data-nosnippet>902</a>                        retry_err.raw_os_error(),
+<a href=#903 id=903 data-nosnippet>903</a>                        <span class="prelude-val">Some</span>(WIN_ERROR_ACCESS_DENIED | WIN_ERROR_SHARING_VIOLATION)
+<a href=#904 id=904 data-nosnippet>904</a>                    ) =&gt;
+<a href=#905 id=905 data-nosnippet>905</a>                {
+<a href=#906 id=906 data-nosnippet>906</a>                    <span class="kw">continue</span>;
+<a href=#907 id=907 data-nosnippet>907</a>                }
+<a href=#908 id=908 data-nosnippet>908</a>                <span class="prelude-val">Err</span>(<span class="kw">_</span>) =&gt; <span class="kw">break</span>,
+<a href=#909 id=909 data-nosnippet>909</a>            }
+<a href=#910 id=910 data-nosnippet>910</a>        }
+<a href=#911 id=911 data-nosnippet>911</a>    }
+<a href=#912 id=912 data-nosnippet>912</a>    <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = move_res {
+<a href=#913 id=913 data-nosnippet>913</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(orig_attrs) = restored_attrs {
+<a href=#914 id=914 data-nosnippet>914</a>            <span class="comment">// SAFETY: `dst_wide` is NUL-terminated UTF-16.
+<a href=#915 id=915 data-nosnippet>915</a>            </span><span class="kw">let _ </span>= <span class="kw">unsafe </span>{ SetFileAttributesW(dst_wide.as_ptr(), orig_attrs) };
+<a href=#916 id=916 data-nosnippet>916</a>        }
+<a href=#917 id=917 data-nosnippet>917</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(err);
+<a href=#918 id=918 data-nosnippet>918</a>    }
+<a href=#919 id=919 data-nosnippet>919</a>
+<a href=#920 id=920 data-nosnippet>920</a>    <span class="kw">let </span>open_dst = || {
+<a href=#921 id=921 data-nosnippet>921</a>        OpenOptions::new()
+<a href=#922 id=922 data-nosnippet>922</a>            .access_mode(
+<a href=#923 id=923 data-nosnippet>923</a>                FILE_READ_ATTRIBUTES
+<a href=#924 id=924 data-nosnippet>924</a>                    | FILE_WRITE_DATA
+<a href=#925 id=925 data-nosnippet>925</a>                    | FILE_APPEND_DATA
+<a href=#926 id=926 data-nosnippet>926</a>                    | READ_CONTROL
+<a href=#927 id=927 data-nosnippet>927</a>                    | WRITE_DAC,
+<a href=#928 id=928 data-nosnippet>928</a>            )
+<a href=#929 id=929 data-nosnippet>929</a>            .share_mode(FILE_SHARE_ALL)
+<a href=#930 id=930 data-nosnippet>930</a>            .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_WRITE_THROUGH)
+<a href=#931 id=931 data-nosnippet>931</a>            .open(dst)
+<a href=#932 id=932 data-nosnippet>932</a>    };
+<a href=#933 id=933 data-nosnippet>933</a>    <span class="kw">let </span><span class="kw-2">mut </span>file_res = open_dst();
+<a href=#934 id=934 data-nosnippet>934</a>    <span class="kw">if let </span><span class="prelude-val">Err</span>(<span class="kw-2">ref </span>err) = file_res
+<a href=#935 id=935 data-nosnippet>935</a>        &amp;&amp; <span class="macro">matches!</span>(
+<a href=#936 id=936 data-nosnippet>936</a>            err.raw_os_error(),
+<a href=#937 id=937 data-nosnippet>937</a>            <span class="prelude-val">Some</span>(WIN_ERROR_ACCESS_DENIED | WIN_ERROR_SHARING_VIOLATION)
+<a href=#938 id=938 data-nosnippet>938</a>        )
+<a href=#939 id=939 data-nosnippet>939</a>    {
+<a href=#940 id=940 data-nosnippet>940</a>        <span class="kw">for </span><span class="kw-2">&amp;</span>delay_ms <span class="kw">in </span>WIN_RETRY_BACKOFF_MS {
+<a href=#941 id=941 data-nosnippet>941</a>            std::thread::sleep(std::time::Duration::from_millis(delay_ms));
+<a href=#942 id=942 data-nosnippet>942</a>            file_res = open_dst();
+<a href=#943 id=943 data-nosnippet>943</a>            <span class="kw">match </span>file_res {
+<a href=#944 id=944 data-nosnippet>944</a>                <span class="prelude-val">Ok</span>(<span class="kw">_</span>) =&gt; <span class="kw">break</span>,
+<a href=#945 id=945 data-nosnippet>945</a>                <span class="prelude-val">Err</span>(<span class="kw-2">ref </span>retry_err)
+<a href=#946 id=946 data-nosnippet>946</a>                    <span class="kw">if </span><span class="macro">matches!</span>(
+<a href=#947 id=947 data-nosnippet>947</a>                        retry_err.raw_os_error(),
+<a href=#948 id=948 data-nosnippet>948</a>                        <span class="prelude-val">Some</span>(WIN_ERROR_ACCESS_DENIED | WIN_ERROR_SHARING_VIOLATION)
+<a href=#949 id=949 data-nosnippet>949</a>                    ) =&gt;
+<a href=#950 id=950 data-nosnippet>950</a>                {
+<a href=#951 id=951 data-nosnippet>951</a>                    <span class="kw">continue</span>;
+<a href=#952 id=952 data-nosnippet>952</a>                }
+<a href=#953 id=953 data-nosnippet>953</a>                <span class="prelude-val">Err</span>(<span class="kw">_</span>) =&gt; <span class="kw">break</span>,
+<a href=#954 id=954 data-nosnippet>954</a>            }
+<a href=#955 id=955 data-nosnippet>955</a>        }
+<a href=#956 id=956 data-nosnippet>956</a>    }
+<a href=#957 id=957 data-nosnippet>957</a>    <span class="kw">let </span>file = file_res<span class="question-mark">?</span>;
+<a href=#958 id=958 data-nosnippet>958</a>    verify_regular_non_reparse_file(<span class="kw-2">&amp;</span>file, dst)<span class="question-mark">?</span>;
+<a href=#959 id=959 data-nosnippet>959</a>
+<a href=#960 id=960 data-nosnippet>960</a>    <span class="comment">// Post-rename verification (defense-in-depth): verify the published destination still carries
+<a href=#961 id=961 data-nosnippet>961</a>    // the protected owner-only DACL and fail closed on any mismatch.
+<a href=#962 id=962 data-nosnippet>962</a>    </span>ensure_file_owner_only_acl(<span class="kw-2">&amp;</span>file, dst)<span class="question-mark">?</span>;
+<a href=#963 id=963 data-nosnippet>963</a>
+<a href=#964 id=964 data-nosnippet>964</a>    <span class="comment">// SAFETY: `file` is a valid open file handle with write access. `FlushFileBuffers` commits
+<a href=#965 id=965 data-nosnippet>965</a>    // file contents, security descriptor updates, and the NTFS `$LogFile` rename metadata.
+<a href=#966 id=966 data-nosnippet>966</a>    </span>check(<span class="kw">unsafe </span>{ FlushFileBuffers(file.as_raw_handle()) })<span class="question-mark">?</span>;
+<a href=#967 id=967 data-nosnippet>967</a>    drop(file);
+<a href=#968 id=968 data-nosnippet>968</a>
+<a href=#969 id=969 data-nosnippet>969</a>    xcr_durable_fs::sync_parent_dir(dst)
+<a href=#970 id=970 data-nosnippet>970</a>}
 </code></pre></div></section></main></body></html>

@@ -242,115 +242,117 @@
 <a href=#242 id=242 data-nosnippet>242</a>
 <a href=#243 id=243 data-nosnippet>243</a>    <span class="doccomment">/// XCR-21: every shape of spend and legacy-sweep proof the pool accepts has at least 100
 <a href=#244 id=244 data-nosnippet>244</a>    /// bits of *proven* soundness under the consensus parameters.
-<a href=#245 id=245 data-nosnippet>245</a>    </span><span class="attr">#[test]
-<a href=#246 id=246 data-nosnippet>246</a>    </span><span class="kw">fn </span>every_pool_statement_shape_has_100_proven_bits() {
-<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">let </span>d = |t: u64| [Fp::new(t), Fp::ZERO, Fp::ZERO, Fp::ZERO];
-<a href=#248 id=248 data-nosnippet>248</a>        <span class="kw">for </span>(i, o) <span class="kw">in </span>[(<span class="number">0</span>, <span class="number">1</span>), (<span class="number">0</span>, <span class="number">2</span>), (<span class="number">1</span>, <span class="number">1</span>), (<span class="number">1</span>, <span class="number">2</span>), (<span class="number">2</span>, <span class="number">1</span>), (<span class="number">2</span>, <span class="number">2</span>)] {
-<a href=#249 id=249 data-nosnippet>249</a>            <span class="kw">let </span>air = SpendAir::new(SpendStatement {
-<a href=#250 id=250 data-nosnippet>250</a>                root: d(<span class="number">1</span>),
-<a href=#251 id=251 data-nosnippet>251</a>                era: <span class="number">0</span>,
-<a href=#252 id=252 data-nosnippet>252</a>                asset_id: Hash32::ZERO,
-<a href=#253 id=253 data-nosnippet>253</a>                nullifiers: (<span class="number">0</span>..i).map(|k| d(<span class="number">10 </span>+ k <span class="kw">as </span>u64)).collect(),
-<a href=#254 id=254 data-nosnippet>254</a>                commitments: (<span class="number">0</span>..o).map(|k| d(<span class="number">20 </span>+ k <span class="kw">as </span>u64)).collect(),
-<a href=#255 id=255 data-nosnippet>255</a>                value_balance: <span class="number">0</span>,
-<a href=#256 id=256 data-nosnippet>256</a>                binding: [<span class="number">0</span>; <span class="number">32</span>],
-<a href=#257 id=257 data-nosnippet>257</a>            })
-<a href=#258 id=258 data-nosnippet>258</a>            .unwrap();
-<a href=#259 id=259 data-nosnippet>259</a>            <span class="kw">let </span>r = StarkParams::DEFAULT.proven_security(<span class="kw-2">&amp;</span>air).unwrap();
-<a href=#260 id=260 data-nosnippet>260</a>            <span class="macro">assert!</span>(r.proven_bits &gt;= <span class="number">100.0</span>, <span class="string">"spend {i}x{o}: {r:?}"</span>);
-<a href=#261 id=261 data-nosnippet>261</a>        }
-<a href=#262 id=262 data-nosnippet>262</a>        <span class="kw">for </span>i <span class="kw">in </span><span class="number">1</span>..=<span class="number">2 </span>{
-<a href=#263 id=263 data-nosnippet>263</a>            <span class="kw">let </span>air = LegacySweepAir::new(LegacySweepStatement {
-<a href=#264 id=264 data-nosnippet>264</a>                root: d(<span class="number">1</span>),
-<a href=#265 id=265 data-nosnippet>265</a>                era: <span class="number">0</span>,
-<a href=#266 id=266 data-nosnippet>266</a>                owner: d(<span class="number">2</span>),
-<a href=#267 id=267 data-nosnippet>267</a>                lk: d(<span class="number">3</span>),
-<a href=#268 id=268 data-nosnippet>268</a>                nullifiers: (<span class="number">0</span>..i).map(|k| d(<span class="number">10 </span>+ k <span class="kw">as </span>u64)).collect(),
-<a href=#269 id=269 data-nosnippet>269</a>                commitments: <span class="macro">vec!</span>[d(<span class="number">20</span>)],
-<a href=#270 id=270 data-nosnippet>270</a>                value_balance: <span class="number">1</span>,
-<a href=#271 id=271 data-nosnippet>271</a>                binding: [<span class="number">0</span>; <span class="number">32</span>],
-<a href=#272 id=272 data-nosnippet>272</a>            })
-<a href=#273 id=273 data-nosnippet>273</a>            .unwrap();
-<a href=#274 id=274 data-nosnippet>274</a>            <span class="kw">let </span>r = StarkParams::DEFAULT.proven_security(<span class="kw-2">&amp;</span>air).unwrap();
-<a href=#275 id=275 data-nosnippet>275</a>            <span class="macro">assert!</span>(r.proven_bits &gt;= <span class="number">100.0</span>, <span class="string">"legacy sweep {i}: {r:?}"</span>);
-<a href=#276 id=276 data-nosnippet>276</a>        }
-<a href=#277 id=277 data-nosnippet>277</a>    }
-<a href=#278 id=278 data-nosnippet>278</a>
-<a href=#279 id=279 data-nosnippet>279</a>    <span class="attr">#[test]
-<a href=#280 id=280 data-nosnippet>280</a>    </span><span class="kw">fn </span>every_pool_statement_shape_under_pq128_sha3_384_breaks_sha256_bht_cap() {
-<a href=#281 id=281 data-nosnippet>281</a>        <span class="kw">let </span>d = |t: u64| [Fp::new(t), Fp::ZERO, Fp::ZERO, Fp::ZERO];
-<a href=#282 id=282 data-nosnippet>282</a>        <span class="kw">for </span>asset_id <span class="kw">in </span>[Hash32::ZERO, Hash32([<span class="number">0xA5</span>; <span class="number">32</span>])] {
-<a href=#283 id=283 data-nosnippet>283</a>            <span class="kw">for </span>(i, o) <span class="kw">in </span>[(<span class="number">0</span>, <span class="number">1</span>), (<span class="number">0</span>, <span class="number">2</span>), (<span class="number">1</span>, <span class="number">1</span>), (<span class="number">1</span>, <span class="number">2</span>), (<span class="number">2</span>, <span class="number">1</span>), (<span class="number">2</span>, <span class="number">2</span>)] {
-<a href=#284 id=284 data-nosnippet>284</a>                <span class="kw">let </span>air = SpendAir::new(SpendStatement {
-<a href=#285 id=285 data-nosnippet>285</a>                    root: d(<span class="number">1</span>),
-<a href=#286 id=286 data-nosnippet>286</a>                    era: <span class="number">0</span>,
-<a href=#287 id=287 data-nosnippet>287</a>                    asset_id,
-<a href=#288 id=288 data-nosnippet>288</a>                    nullifiers: (<span class="number">0</span>..i).map(|k| d(<span class="number">10 </span>+ k <span class="kw">as </span>u64)).collect(),
-<a href=#289 id=289 data-nosnippet>289</a>                    commitments: (<span class="number">0</span>..o).map(|k| d(<span class="number">20 </span>+ k <span class="kw">as </span>u64)).collect(),
-<a href=#290 id=290 data-nosnippet>290</a>                    value_balance: <span class="number">0</span>,
-<a href=#291 id=291 data-nosnippet>291</a>                    binding: [<span class="number">0</span>; <span class="number">32</span>],
-<a href=#292 id=292 data-nosnippet>292</a>                })
-<a href=#293 id=293 data-nosnippet>293</a>                .unwrap();
-<a href=#294 id=294 data-nosnippet>294</a>                <span class="kw">let </span>r = StarkParams::PQ_128
-<a href=#295 id=295 data-nosnippet>295</a>                    .proven_security_with_mode(<span class="kw-2">&amp;</span>air, xcr_stark::DigestMode::Sha3_384)
-<a href=#296 id=296 data-nosnippet>296</a>                    .unwrap();
-<a href=#297 id=297 data-nosnippet>297</a>                <span class="macro">assert!</span>(
-<a href=#298 id=298 data-nosnippet>298</a>                    r.quantum_proven_bits &gt; <span class="number">100.0</span>,
-<a href=#299 id=299 data-nosnippet>299</a>                    <span class="string">"spend pq128 {i}x{o} asset={asset_id}: {r:?}"
-<a href=#300 id=300 data-nosnippet>300</a>                </span>);
-<a href=#301 id=301 data-nosnippet>301</a>                <span class="macro">assert!</span>(
-<a href=#302 id=302 data-nosnippet>302</a>                    r.proven_bits &gt;= <span class="number">120.0</span>,
-<a href=#303 id=303 data-nosnippet>303</a>                    <span class="string">"spend pq128 classical {i}x{o} asset={asset_id}: {r:?}"
-<a href=#304 id=304 data-nosnippet>304</a>                </span>);
-<a href=#305 id=305 data-nosnippet>305</a>            }
-<a href=#306 id=306 data-nosnippet>306</a>        }
-<a href=#307 id=307 data-nosnippet>307</a>        <span class="kw">for </span>i <span class="kw">in </span><span class="number">1</span>..=<span class="number">2 </span>{
-<a href=#308 id=308 data-nosnippet>308</a>            <span class="kw">let </span>air = LegacySweepAir::new(LegacySweepStatement {
-<a href=#309 id=309 data-nosnippet>309</a>                root: d(<span class="number">1</span>),
-<a href=#310 id=310 data-nosnippet>310</a>                era: <span class="number">0</span>,
-<a href=#311 id=311 data-nosnippet>311</a>                owner: d(<span class="number">2</span>),
-<a href=#312 id=312 data-nosnippet>312</a>                lk: d(<span class="number">3</span>),
-<a href=#313 id=313 data-nosnippet>313</a>                nullifiers: (<span class="number">0</span>..i).map(|k| d(<span class="number">10 </span>+ k <span class="kw">as </span>u64)).collect(),
-<a href=#314 id=314 data-nosnippet>314</a>                commitments: <span class="macro">vec!</span>[d(<span class="number">20</span>)],
-<a href=#315 id=315 data-nosnippet>315</a>                value_balance: <span class="number">1</span>,
-<a href=#316 id=316 data-nosnippet>316</a>                binding: [<span class="number">0</span>; <span class="number">32</span>],
-<a href=#317 id=317 data-nosnippet>317</a>            })
-<a href=#318 id=318 data-nosnippet>318</a>            .unwrap();
-<a href=#319 id=319 data-nosnippet>319</a>            <span class="kw">let </span>r = StarkParams::PQ_128
-<a href=#320 id=320 data-nosnippet>320</a>                .proven_security_with_mode(<span class="kw-2">&amp;</span>air, xcr_stark::DigestMode::Sha3_384)
-<a href=#321 id=321 data-nosnippet>321</a>                .unwrap();
-<a href=#322 id=322 data-nosnippet>322</a>            <span class="macro">assert!</span>(
-<a href=#323 id=323 data-nosnippet>323</a>                r.quantum_proven_bits &gt; <span class="number">100.0</span>,
-<a href=#324 id=324 data-nosnippet>324</a>                <span class="string">"legacy sweep pq128 {i}: {r:?}"
-<a href=#325 id=325 data-nosnippet>325</a>            </span>);
-<a href=#326 id=326 data-nosnippet>326</a>            <span class="macro">assert!</span>(
-<a href=#327 id=327 data-nosnippet>327</a>                r.proven_bits &gt;= <span class="number">120.0</span>,
-<a href=#328 id=328 data-nosnippet>328</a>                <span class="string">"legacy sweep pq128 classical {i}: {r:?}"
-<a href=#329 id=329 data-nosnippet>329</a>            </span>);
-<a href=#330 id=330 data-nosnippet>330</a>        }
-<a href=#331 id=331 data-nosnippet>331</a>    }
-<a href=#332 id=332 data-nosnippet>332</a>
-<a href=#333 id=333 data-nosnippet>333</a>    <span class="attr">#[test]
-<a href=#334 id=334 data-nosnippet>334</a>    </span><span class="kw">fn </span>schedules_leave_room_for_every_range_check() {
-<a href=#335 id=335 data-nosnippet>335</a>        <span class="kw">for </span>has_asset <span class="kw">in </span>[<span class="bool-val">false</span>, <span class="bool-val">true</span>] {
-<a href=#336 id=336 data-nosnippet>336</a>            <span class="kw">for </span>(i, o) <span class="kw">in </span>[(<span class="number">0</span>, <span class="number">1</span>), (<span class="number">0</span>, <span class="number">2</span>), (<span class="number">1</span>, <span class="number">1</span>), (<span class="number">1</span>, <span class="number">2</span>), (<span class="number">2</span>, <span class="number">1</span>), (<span class="number">2</span>, <span class="number">2</span>)] {
-<a href=#337 id=337 data-nosnippet>337</a>                <span class="kw">let </span>s = schedule_with_asset(i, o, has_asset);
-<a href=#338 id=338 data-nosnippet>338</a>                <span class="kw">let </span>rc_cycles: Vec&lt;usize&gt; = s
-<a href=#339 id=339 data-nosnippet>339</a>                    .iter()
-<a href=#340 id=340 data-nosnippet>340</a>                    .enumerate()
-<a href=#341 id=341 data-nosnippet>341</a>                    .filter(|(<span class="kw">_</span>, k)| <span class="macro">matches!</span>(k, Kind::Out(<span class="kw">_</span>) | Kind::Cm(<span class="kw">_</span>)))
-<a href=#342 id=342 data-nosnippet>342</a>                    .map(|(c, <span class="kw">_</span>)| c)
-<a href=#343 id=343 data-nosnippet>343</a>                    .collect();
-<a href=#344 id=344 data-nosnippet>344</a>                <span class="kw">let </span>last_rc = <span class="kw-2">*</span>rc_cycles.last().unwrap();
-<a href=#345 id=345 data-nosnippet>345</a>                <span class="macro">assert!</span>(CYCLE * s.len() &gt;= CYCLE * last_rc + VALUE_BITS + <span class="number">2</span>);
-<a href=#346 id=346 data-nosnippet>346</a>                <span class="comment">// Range windows never overlap across outputs and inputs.
-<a href=#347 id=347 data-nosnippet>347</a>                </span><span class="macro">assert!</span>(
-<a href=#348 id=348 data-nosnippet>348</a>                    rc_cycles
-<a href=#349 id=349 data-nosnippet>349</a>                        .windows(<span class="number">2</span>)
-<a href=#350 id=350 data-nosnippet>350</a>                        .all(|w| CYCLE * (w[<span class="number">1</span>] - w[<span class="number">0</span>]) &gt; VALUE_BITS + <span class="number">1</span>)
-<a href=#351 id=351 data-nosnippet>351</a>                );
-<a href=#352 id=352 data-nosnippet>352</a>            }
-<a href=#353 id=353 data-nosnippet>353</a>        }
-<a href=#354 id=354 data-nosnippet>354</a>    }
-<a href=#355 id=355 data-nosnippet>355</a>}
+<a href=#245 id=245 data-nosnippet>245</a>    </span><span class="attr">#[cfg(feature = <span class="string">"release-suite"</span>)]
+<a href=#246 id=246 data-nosnippet>246</a>    #[test]
+<a href=#247 id=247 data-nosnippet>247</a>    </span><span class="kw">fn </span>every_pool_statement_shape_has_100_proven_bits() {
+<a href=#248 id=248 data-nosnippet>248</a>        <span class="kw">let </span>d = |t: u64| [Fp::new(t), Fp::ZERO, Fp::ZERO, Fp::ZERO];
+<a href=#249 id=249 data-nosnippet>249</a>        <span class="kw">for </span>(i, o) <span class="kw">in </span>[(<span class="number">0</span>, <span class="number">1</span>), (<span class="number">0</span>, <span class="number">2</span>), (<span class="number">1</span>, <span class="number">1</span>), (<span class="number">1</span>, <span class="number">2</span>), (<span class="number">2</span>, <span class="number">1</span>), (<span class="number">2</span>, <span class="number">2</span>)] {
+<a href=#250 id=250 data-nosnippet>250</a>            <span class="kw">let </span>air = SpendAir::new(SpendStatement {
+<a href=#251 id=251 data-nosnippet>251</a>                root: d(<span class="number">1</span>),
+<a href=#252 id=252 data-nosnippet>252</a>                era: <span class="number">0</span>,
+<a href=#253 id=253 data-nosnippet>253</a>                asset_id: Hash32::ZERO,
+<a href=#254 id=254 data-nosnippet>254</a>                nullifiers: (<span class="number">0</span>..i).map(|k| d(<span class="number">10 </span>+ k <span class="kw">as </span>u64)).collect(),
+<a href=#255 id=255 data-nosnippet>255</a>                commitments: (<span class="number">0</span>..o).map(|k| d(<span class="number">20 </span>+ k <span class="kw">as </span>u64)).collect(),
+<a href=#256 id=256 data-nosnippet>256</a>                value_balance: <span class="number">0</span>,
+<a href=#257 id=257 data-nosnippet>257</a>                binding: [<span class="number">0</span>; <span class="number">32</span>],
+<a href=#258 id=258 data-nosnippet>258</a>            })
+<a href=#259 id=259 data-nosnippet>259</a>            .unwrap();
+<a href=#260 id=260 data-nosnippet>260</a>            <span class="kw">let </span>r = StarkParams::DEFAULT.proven_security(<span class="kw-2">&amp;</span>air).unwrap();
+<a href=#261 id=261 data-nosnippet>261</a>            <span class="macro">assert!</span>(r.proven_bits &gt;= <span class="number">100.0</span>, <span class="string">"spend {i}x{o}: {r:?}"</span>);
+<a href=#262 id=262 data-nosnippet>262</a>        }
+<a href=#263 id=263 data-nosnippet>263</a>        <span class="kw">for </span>i <span class="kw">in </span><span class="number">1</span>..=<span class="number">2 </span>{
+<a href=#264 id=264 data-nosnippet>264</a>            <span class="kw">let </span>air = LegacySweepAir::new(LegacySweepStatement {
+<a href=#265 id=265 data-nosnippet>265</a>                root: d(<span class="number">1</span>),
+<a href=#266 id=266 data-nosnippet>266</a>                era: <span class="number">0</span>,
+<a href=#267 id=267 data-nosnippet>267</a>                owner: d(<span class="number">2</span>),
+<a href=#268 id=268 data-nosnippet>268</a>                lk: d(<span class="number">3</span>),
+<a href=#269 id=269 data-nosnippet>269</a>                nullifiers: (<span class="number">0</span>..i).map(|k| d(<span class="number">10 </span>+ k <span class="kw">as </span>u64)).collect(),
+<a href=#270 id=270 data-nosnippet>270</a>                commitments: <span class="macro">vec!</span>[d(<span class="number">20</span>)],
+<a href=#271 id=271 data-nosnippet>271</a>                value_balance: <span class="number">1</span>,
+<a href=#272 id=272 data-nosnippet>272</a>                binding: [<span class="number">0</span>; <span class="number">32</span>],
+<a href=#273 id=273 data-nosnippet>273</a>            })
+<a href=#274 id=274 data-nosnippet>274</a>            .unwrap();
+<a href=#275 id=275 data-nosnippet>275</a>            <span class="kw">let </span>r = StarkParams::DEFAULT.proven_security(<span class="kw-2">&amp;</span>air).unwrap();
+<a href=#276 id=276 data-nosnippet>276</a>            <span class="macro">assert!</span>(r.proven_bits &gt;= <span class="number">100.0</span>, <span class="string">"legacy sweep {i}: {r:?}"</span>);
+<a href=#277 id=277 data-nosnippet>277</a>        }
+<a href=#278 id=278 data-nosnippet>278</a>    }
+<a href=#279 id=279 data-nosnippet>279</a>
+<a href=#280 id=280 data-nosnippet>280</a>    <span class="attr">#[cfg(feature = <span class="string">"release-suite"</span>)]
+<a href=#281 id=281 data-nosnippet>281</a>    #[test]
+<a href=#282 id=282 data-nosnippet>282</a>    </span><span class="kw">fn </span>every_pool_statement_shape_under_pq128_sha3_384_breaks_sha256_bht_cap() {
+<a href=#283 id=283 data-nosnippet>283</a>        <span class="kw">let </span>d = |t: u64| [Fp::new(t), Fp::ZERO, Fp::ZERO, Fp::ZERO];
+<a href=#284 id=284 data-nosnippet>284</a>        <span class="kw">for </span>asset_id <span class="kw">in </span>[Hash32::ZERO, Hash32([<span class="number">0xA5</span>; <span class="number">32</span>])] {
+<a href=#285 id=285 data-nosnippet>285</a>            <span class="kw">for </span>(i, o) <span class="kw">in </span>[(<span class="number">0</span>, <span class="number">1</span>), (<span class="number">0</span>, <span class="number">2</span>), (<span class="number">1</span>, <span class="number">1</span>), (<span class="number">1</span>, <span class="number">2</span>), (<span class="number">2</span>, <span class="number">1</span>), (<span class="number">2</span>, <span class="number">2</span>)] {
+<a href=#286 id=286 data-nosnippet>286</a>                <span class="kw">let </span>air = SpendAir::new(SpendStatement {
+<a href=#287 id=287 data-nosnippet>287</a>                    root: d(<span class="number">1</span>),
+<a href=#288 id=288 data-nosnippet>288</a>                    era: <span class="number">0</span>,
+<a href=#289 id=289 data-nosnippet>289</a>                    asset_id,
+<a href=#290 id=290 data-nosnippet>290</a>                    nullifiers: (<span class="number">0</span>..i).map(|k| d(<span class="number">10 </span>+ k <span class="kw">as </span>u64)).collect(),
+<a href=#291 id=291 data-nosnippet>291</a>                    commitments: (<span class="number">0</span>..o).map(|k| d(<span class="number">20 </span>+ k <span class="kw">as </span>u64)).collect(),
+<a href=#292 id=292 data-nosnippet>292</a>                    value_balance: <span class="number">0</span>,
+<a href=#293 id=293 data-nosnippet>293</a>                    binding: [<span class="number">0</span>; <span class="number">32</span>],
+<a href=#294 id=294 data-nosnippet>294</a>                })
+<a href=#295 id=295 data-nosnippet>295</a>                .unwrap();
+<a href=#296 id=296 data-nosnippet>296</a>                <span class="kw">let </span>r = StarkParams::PQ_128
+<a href=#297 id=297 data-nosnippet>297</a>                    .proven_security_with_mode(<span class="kw-2">&amp;</span>air, xcr_stark::DigestMode::Sha3_384)
+<a href=#298 id=298 data-nosnippet>298</a>                    .unwrap();
+<a href=#299 id=299 data-nosnippet>299</a>                <span class="macro">assert!</span>(
+<a href=#300 id=300 data-nosnippet>300</a>                    r.quantum_proven_bits &gt; <span class="number">100.0</span>,
+<a href=#301 id=301 data-nosnippet>301</a>                    <span class="string">"spend pq128 {i}x{o} asset={asset_id}: {r:?}"
+<a href=#302 id=302 data-nosnippet>302</a>                </span>);
+<a href=#303 id=303 data-nosnippet>303</a>                <span class="macro">assert!</span>(
+<a href=#304 id=304 data-nosnippet>304</a>                    r.proven_bits &gt;= <span class="number">120.0</span>,
+<a href=#305 id=305 data-nosnippet>305</a>                    <span class="string">"spend pq128 classical {i}x{o} asset={asset_id}: {r:?}"
+<a href=#306 id=306 data-nosnippet>306</a>                </span>);
+<a href=#307 id=307 data-nosnippet>307</a>            }
+<a href=#308 id=308 data-nosnippet>308</a>        }
+<a href=#309 id=309 data-nosnippet>309</a>        <span class="kw">for </span>i <span class="kw">in </span><span class="number">1</span>..=<span class="number">2 </span>{
+<a href=#310 id=310 data-nosnippet>310</a>            <span class="kw">let </span>air = LegacySweepAir::new(LegacySweepStatement {
+<a href=#311 id=311 data-nosnippet>311</a>                root: d(<span class="number">1</span>),
+<a href=#312 id=312 data-nosnippet>312</a>                era: <span class="number">0</span>,
+<a href=#313 id=313 data-nosnippet>313</a>                owner: d(<span class="number">2</span>),
+<a href=#314 id=314 data-nosnippet>314</a>                lk: d(<span class="number">3</span>),
+<a href=#315 id=315 data-nosnippet>315</a>                nullifiers: (<span class="number">0</span>..i).map(|k| d(<span class="number">10 </span>+ k <span class="kw">as </span>u64)).collect(),
+<a href=#316 id=316 data-nosnippet>316</a>                commitments: <span class="macro">vec!</span>[d(<span class="number">20</span>)],
+<a href=#317 id=317 data-nosnippet>317</a>                value_balance: <span class="number">1</span>,
+<a href=#318 id=318 data-nosnippet>318</a>                binding: [<span class="number">0</span>; <span class="number">32</span>],
+<a href=#319 id=319 data-nosnippet>319</a>            })
+<a href=#320 id=320 data-nosnippet>320</a>            .unwrap();
+<a href=#321 id=321 data-nosnippet>321</a>            <span class="kw">let </span>r = StarkParams::PQ_128
+<a href=#322 id=322 data-nosnippet>322</a>                .proven_security_with_mode(<span class="kw-2">&amp;</span>air, xcr_stark::DigestMode::Sha3_384)
+<a href=#323 id=323 data-nosnippet>323</a>                .unwrap();
+<a href=#324 id=324 data-nosnippet>324</a>            <span class="macro">assert!</span>(
+<a href=#325 id=325 data-nosnippet>325</a>                r.quantum_proven_bits &gt; <span class="number">100.0</span>,
+<a href=#326 id=326 data-nosnippet>326</a>                <span class="string">"legacy sweep pq128 {i}: {r:?}"
+<a href=#327 id=327 data-nosnippet>327</a>            </span>);
+<a href=#328 id=328 data-nosnippet>328</a>            <span class="macro">assert!</span>(
+<a href=#329 id=329 data-nosnippet>329</a>                r.proven_bits &gt;= <span class="number">120.0</span>,
+<a href=#330 id=330 data-nosnippet>330</a>                <span class="string">"legacy sweep pq128 classical {i}: {r:?}"
+<a href=#331 id=331 data-nosnippet>331</a>            </span>);
+<a href=#332 id=332 data-nosnippet>332</a>        }
+<a href=#333 id=333 data-nosnippet>333</a>    }
+<a href=#334 id=334 data-nosnippet>334</a>
+<a href=#335 id=335 data-nosnippet>335</a>    <span class="attr">#[test]
+<a href=#336 id=336 data-nosnippet>336</a>    </span><span class="kw">fn </span>schedules_leave_room_for_every_range_check() {
+<a href=#337 id=337 data-nosnippet>337</a>        <span class="kw">for </span>has_asset <span class="kw">in </span>[<span class="bool-val">false</span>, <span class="bool-val">true</span>] {
+<a href=#338 id=338 data-nosnippet>338</a>            <span class="kw">for </span>(i, o) <span class="kw">in </span>[(<span class="number">0</span>, <span class="number">1</span>), (<span class="number">0</span>, <span class="number">2</span>), (<span class="number">1</span>, <span class="number">1</span>), (<span class="number">1</span>, <span class="number">2</span>), (<span class="number">2</span>, <span class="number">1</span>), (<span class="number">2</span>, <span class="number">2</span>)] {
+<a href=#339 id=339 data-nosnippet>339</a>                <span class="kw">let </span>s = schedule_with_asset(i, o, has_asset);
+<a href=#340 id=340 data-nosnippet>340</a>                <span class="kw">let </span>rc_cycles: Vec&lt;usize&gt; = s
+<a href=#341 id=341 data-nosnippet>341</a>                    .iter()
+<a href=#342 id=342 data-nosnippet>342</a>                    .enumerate()
+<a href=#343 id=343 data-nosnippet>343</a>                    .filter(|(<span class="kw">_</span>, k)| <span class="macro">matches!</span>(k, Kind::Out(<span class="kw">_</span>) | Kind::Cm(<span class="kw">_</span>)))
+<a href=#344 id=344 data-nosnippet>344</a>                    .map(|(c, <span class="kw">_</span>)| c)
+<a href=#345 id=345 data-nosnippet>345</a>                    .collect();
+<a href=#346 id=346 data-nosnippet>346</a>                <span class="kw">let </span>last_rc = <span class="kw-2">*</span>rc_cycles.last().unwrap();
+<a href=#347 id=347 data-nosnippet>347</a>                <span class="macro">assert!</span>(CYCLE * s.len() &gt;= CYCLE * last_rc + VALUE_BITS + <span class="number">2</span>);
+<a href=#348 id=348 data-nosnippet>348</a>                <span class="comment">// Range windows never overlap across outputs and inputs.
+<a href=#349 id=349 data-nosnippet>349</a>                </span><span class="macro">assert!</span>(
+<a href=#350 id=350 data-nosnippet>350</a>                    rc_cycles
+<a href=#351 id=351 data-nosnippet>351</a>                        .windows(<span class="number">2</span>)
+<a href=#352 id=352 data-nosnippet>352</a>                        .all(|w| CYCLE * (w[<span class="number">1</span>] - w[<span class="number">0</span>]) &gt; VALUE_BITS + <span class="number">1</span>)
+<a href=#353 id=353 data-nosnippet>353</a>                );
+<a href=#354 id=354 data-nosnippet>354</a>            }
+<a href=#355 id=355 data-nosnippet>355</a>        }
+<a href=#356 id=356 data-nosnippet>356</a>    }
+<a href=#357 id=357 data-nosnippet>357</a>}
 </code></pre></div></section></main></body></html>

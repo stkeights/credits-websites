@@ -565,7 +565,7 @@
 <a href=#565 id=565 data-nosnippet>565</a>        // were sent while this validator was down.
 <a href=#566 id=566 data-nosnippet>566</a>        </span><span class="kw">match </span><span class="self">self</span>.step {
 <a href=#567 id=567 data-nosnippet>567</a>            SealStep::Propose =&gt; {
-<a href=#568 id=568 data-nosnippet>568</a>                <span class="kw">if </span><span class="self">self</span>.proposer(round) == <span class="self">self</span>.me.expect(<span class="string">"validator"</span>) {
+<a href=#568 id=568 data-nosnippet>568</a>                <span class="kw">if </span><span class="self">self</span>.me.is_some_and(|me| <span class="self">self</span>.proposer(round) == me) {
 <a href=#569 id=569 data-nosnippet>569</a>                    <span class="kw">let </span>(valid_round, seal_id) =
 <a href=#570 id=570 data-nosnippet>570</a>                        <span class="kw">if let </span><span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>(prev_vr, prev_id)) = <span class="self">self</span>.proposed.get(<span class="kw-2">&amp;</span>round) {
 <a href=#571 id=571 data-nosnippet>571</a>                            (prev_vr, <span class="prelude-val">Some</span>(prev_id))
@@ -771,7 +771,7 @@
 <a href=#771 id=771 data-nosnippet>771</a>            SealStep::Precommit =&gt; {
 <a href=#772 id=772 data-nosnippet>772</a>                <span class="self">self</span>.start_round(round.saturating_add(<span class="number">1</span>), <span class="kw-2">&amp;mut </span>actions);
 <a href=#773 id=773 data-nosnippet>773</a>            }
-<a href=#774 id=774 data-nosnippet>774</a>            <span class="kw">_ </span>=&gt; <span class="kw">return </span>actions,
+<a href=#774 id=774 data-nosnippet>774</a>            SealStep::Propose | SealStep::Prevote | SealStep::Decided =&gt; <span class="kw">return </span>actions,
 <a href=#775 id=775 data-nosnippet>775</a>        }
 <a href=#776 id=776 data-nosnippet>776</a>        <span class="self">self</span>.evaluate(<span class="kw-2">&amp;mut </span>actions);
 <a href=#777 id=777 data-nosnippet>777</a>        actions

@@ -2,10 +2,10 @@
     rules: &amp;RuleSchedule,
     active_epoch: <a class="struct" href="../../xcr_primitives/ids/struct.EpochId.html" title="struct xcr_primitives::ids::EpochId">EpochId</a>,
     share_dag: &amp;mut EpochShareDag,
-    share_meta: &amp;mut <a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/collections/btree/map/struct.BTreeMap.html" title="struct alloc::collections::btree::map::BTreeMap">BTreeMap</a>&lt;<a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>, (PublicKey, PublicKey)&gt;,
+    share_meta: &amp;mut <a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/collections/btree/map/struct.BTreeMap.html" title="struct alloc::collections::btree::map::BTreeMap">BTreeMap</a>&lt;<a class="struct" href="../../xcr_primitives/ids/struct.Address.html" title="struct xcr_primitives::ids::Address">Address</a>, (<a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>, <a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>)&gt;,
     share: &amp;ComputeShare,
-    author_pk: PublicKey,
-    reward_pk: PublicKey,
+    author_pk: <a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
+    reward_pk: <a class="struct" href="../../xcr_crypto/signing_keys/struct.PublicKey.html" title="struct xcr_crypto::signing_keys::PublicKey">PublicKey</a>,
 ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Takes a share heard from a peer (gossip or catch-up sync) into the epoch’s Share-DAG, and its
 author and reward keys into <code>share_meta</code>, when: it’s for <code>active_epoch</code>; <code>author_pk</code> is its
 author’s; its reward key is one its miner chose (<a href="fn.share_reward_key_allowed.html" title="fn xcr_epoch_kernel::epoch::share_reward_key_allowed"><code>share_reward_key_allowed</code></a>); the keys match

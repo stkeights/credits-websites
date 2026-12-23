@@ -242,7 +242,7 @@
 <a href=#242 id=242 data-nosnippet>242</a>        binding,
 <a href=#243 id=243 data-nosnippet>243</a>    };
 <a href=#244 id=244 data-nosnippet>244</a>    <span class="kw">let </span>air = SpendAir::new(statement).ok_or(bad(<span class="string">"unsupported shape or repeated nullifier"</span>))<span class="question-mark">?</span>;
-<a href=#245 id=245 data-nosnippet>245</a>    <span class="prelude-val">Ok</span>(build_trace(air, inputs, outputs, <span class="kw-2">&amp;mut </span>|<span class="kw">_</span>, <span class="kw">_</span>, <span class="kw">_</span>| {}))
+<a href=#245 id=245 data-nosnippet>245</a>    build_trace(air, inputs, outputs, <span class="kw-2">&amp;mut </span>|<span class="kw">_</span>, <span class="kw">_</span>, <span class="kw">_</span>| {})
 <a href=#246 id=246 data-nosnippet>246</a>}
 <a href=#247 id=247 data-nosnippet>247</a>
 <a href=#248 id=248 data-nosnippet>248</a><span class="doccomment">/// The trace for `air` from a witness, without checking it (the circuit does that).
@@ -263,7 +263,7 @@
 <a href=#263 id=263 data-nosnippet>263</a>    inputs: <span class="kw-2">&amp;</span>[SpendInput],
 <a href=#264 id=264 data-nosnippet>264</a>    outputs: <span class="kw-2">&amp;</span>[Note],
 <a href=#265 id=265 data-nosnippet>265</a>    tamper: <span class="kw-2">&amp;mut </span>Tamper&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#266 id=266 data-nosnippet>266</a>) -&gt; (SpendAir, Vec&lt;Vec&lt;Fp&gt;&gt;) {
+<a href=#266 id=266 data-nosnippet>266</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(SpendAir, Vec&lt;Vec&lt;Fp&gt;&gt;), StarkError&gt; {
 <a href=#267 id=267 data-nosnippet>267</a>    <span class="kw">let </span>rows = air.rows();
 <a href=#268 id=268 data-nosnippet>268</a>    <span class="kw">let </span>era = air.statement.era;
 <a href=#269 id=269 data-nosnippet>269</a>    <span class="kw">let </span><span class="kw-2">mut </span>t = <span class="macro">vec!</span>[<span class="macro">vec!</span>[Fp::ZERO; rows]; WIDTH];
@@ -295,9 +295,9 @@
 <a href=#295 id=295 data-nosnippet>295</a>                acc -= Fp::new(n.value);
 <a href=#296 id=296 data-nosnippet>296</a>            }
 <a href=#297 id=297 data-nosnippet>297</a>            Kind::AssetBindIn(<span class="kw">_</span>) | Kind::AssetBindOut(<span class="kw">_</span>) =&gt; {
-<a href=#298 id=298 data-nosnippet>298</a>                <span class="kw">let </span>ad = air
-<a href=#299 id=299 data-nosnippet>299</a>                    .asset_digest
-<a href=#300 id=300 data-nosnippet>300</a>                    .expect(<span class="string">"AssetBind only scheduled when asset_id != ZERO"</span>);
+<a href=#298 id=298 data-nosnippet>298</a>                <span class="kw">let </span>ad = air.asset_digest.ok_or(StarkError::InvalidTrace(
+<a href=#299 id=299 data-nosnippet>299</a>                    <span class="string">"missing asset_digest for non-native asset"</span>,
+<a href=#300 id=300 data-nosnippet>300</a>                ))<span class="question-mark">?</span>;
 <a href=#301 id=301 data-nosnippet>301</a>                set(<span class="kw-2">&amp;</span>digest, <span class="kw-2">&amp;</span>ad, <span class="number">0</span>, Fp::new(ASSET_CM_DOMAIN), <span class="bool-val">false</span>);
 <a href=#302 id=302 data-nosnippet>302</a>            }
 <a href=#303 id=303 data-nosnippet>303</a>            Kind::Ak(i) =&gt; {
@@ -392,7 +392,7 @@
 <a href=#392 id=392 data-nosnippet>392</a>        }
 <a href=#393 id=393 data-nosnippet>393</a>        prev = s;
 <a href=#394 id=394 data-nosnippet>394</a>    }
-<a href=#395 id=395 data-nosnippet>395</a>    (air, t)
+<a href=#395 id=395 data-nosnippet>395</a>    <span class="prelude-val">Ok</span>((air, t))
 <a href=#396 id=396 data-nosnippet>396</a>}
 <a href=#397 id=397 data-nosnippet>397</a>
 <a href=#398 id=398 data-nosnippet>398</a><span class="doccomment">/// Proves a spend. `seed` must be fresh secret randomness.
@@ -636,7 +636,7 @@
 <a href=#636 id=636 data-nosnippet>636</a>        outputs: <span class="kw-2">&amp;</span>[Note],
 <a href=#637 id=637 data-nosnippet>637</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;StarkProof, StarkError&gt; {
 <a href=#638 id=638 data-nosnippet>638</a>        <span class="kw">let </span>air = SpendAir::new(statement).expect(<span class="string">"well-formed statement"</span>);
-<a href=#639 id=639 data-nosnippet>639</a>        <span class="kw">let </span>(air, trace) = build_trace(air, inputs, outputs, <span class="kw-2">&amp;mut </span>|<span class="kw">_</span>, <span class="kw">_</span>, <span class="kw">_</span>| {});
+<a href=#639 id=639 data-nosnippet>639</a>        <span class="kw">let </span>(air, trace) = build_trace(air, inputs, outputs, <span class="kw-2">&amp;mut </span>|<span class="kw">_</span>, <span class="kw">_</span>, <span class="kw">_</span>| {})<span class="question-mark">?</span>;
 <a href=#640 id=640 data-nosnippet>640</a>        xcr_stark::prove(<span class="kw-2">&amp;</span>air, <span class="kw-2">&amp;</span>trace, <span class="kw-2">&amp;</span>StarkParams::DEFAULT, [<span class="number">3</span>; <span class="number">32</span>])
 <a href=#641 id=641 data-nosnippet>641</a>    }
 <a href=#642 id=642 data-nosnippet>642</a>
@@ -647,7 +647,7 @@
 <a href=#647 id=647 data-nosnippet>647</a>        tamper: <span class="kw-2">&amp;mut </span>Tamper&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#648 id=648 data-nosnippet>648</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;StarkProof, StarkError&gt; {
 <a href=#649 id=649 data-nosnippet>649</a>        <span class="kw">let </span>air = SpendAir::new(statement).expect(<span class="string">"well-formed statement"</span>);
-<a href=#650 id=650 data-nosnippet>650</a>        <span class="kw">let </span>(air, trace) = build_trace(air, inputs, outputs, tamper);
+<a href=#650 id=650 data-nosnippet>650</a>        <span class="kw">let </span>(air, trace) = build_trace(air, inputs, outputs, tamper)<span class="question-mark">?</span>;
 <a href=#651 id=651 data-nosnippet>651</a>        xcr_stark::prove(<span class="kw-2">&amp;</span>air, <span class="kw-2">&amp;</span>trace, <span class="kw-2">&amp;</span>StarkParams::DEFAULT, [<span class="number">3</span>; <span class="number">32</span>])
 <a href=#652 id=652 data-nosnippet>652</a>    }
 <a href=#653 id=653 data-nosnippet>653</a>

@@ -146,52 +146,54 @@
 <a href=#146 id=146 data-nosnippet>146</a>///
 <a href=#147 id=147 data-nosnippet>147</a>/// Stateless: valid if the account has not rotated its key. A node checks through the
 <a href=#148 id=148 data-nosnippet>148</a>/// ledger with [`verify_deed_sig_in`] (`docs/KEY_ROTATION_PLAN.md` §4, problem 1).
-<a href=#149 id=149 data-nosnippet>149</a></span><span class="kw">pub fn </span>verify_deed_sig(
-<a href=#150 id=150 data-nosnippet>150</a>    pubkey: <span class="kw-2">&amp;</span>PublicKey,
-<a href=#151 id=151 data-nosnippet>151</a>    actor: <span class="kw-2">&amp;</span>Address,
-<a href=#152 id=152 data-nosnippet>152</a>    digest: <span class="kw-2">&amp;</span>Hash32,
-<a href=#153 id=153 data-nosnippet>153</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
-<a href=#154 id=154 data-nosnippet>154</a>) -&gt; bool {
-<a href=#155 id=155 data-nosnippet>155</a>    verify_deed_sig_in(
-<a href=#156 id=156 data-nosnippet>156</a>        <span class="kw-2">&amp;</span><span class="kw">crate</span>::key_rotation::NotRotated,
-<a href=#157 id=157 data-nosnippet>157</a>        pubkey,
-<a href=#158 id=158 data-nosnippet>158</a>        actor,
-<a href=#159 id=159 data-nosnippet>159</a>        digest,
-<a href=#160 id=160 data-nosnippet>160</a>        signature_bytes,
-<a href=#161 id=161 data-nosnippet>161</a>    )
-<a href=#162 id=162 data-nosnippet>162</a>}
-<a href=#163 id=163 data-nosnippet>163</a>
-<a href=#164 id=164 data-nosnippet>164</a><span class="doccomment">/// [`verify_deed_sig`] as the ledger `keys` says: `pubkey` must be the key that may act for
-<a href=#165 id=165 data-nosnippet>165</a>/// `actor` now ([`crate::key_rotation::authorised_spend_key`]).
-<a href=#166 id=166 data-nosnippet>166</a></span><span class="kw">pub fn </span>verify_deed_sig_in(
-<a href=#167 id=167 data-nosnippet>167</a>    keys: <span class="kw-2">&amp;</span><span class="kw">dyn </span><span class="kw">crate</span>::key_rotation::AccountKeys,
-<a href=#168 id=168 data-nosnippet>168</a>    pubkey: <span class="kw-2">&amp;</span>PublicKey,
-<a href=#169 id=169 data-nosnippet>169</a>    actor: <span class="kw-2">&amp;</span>Address,
-<a href=#170 id=170 data-nosnippet>170</a>    digest: <span class="kw-2">&amp;</span>Hash32,
-<a href=#171 id=171 data-nosnippet>171</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
-<a href=#172 id=172 data-nosnippet>172</a>) -&gt; bool {
-<a href=#173 id=173 data-nosnippet>173</a>    <span class="kw">crate</span>::key_rotation::verify_account_sig_in(keys, actor, pubkey, digest, signature_bytes)
-<a href=#174 id=174 data-nosnippet>174</a>}
-<a href=#175 id=175 data-nosnippet>175</a><span class="attr">#[cfg(test)]
-<a href=#176 id=176 data-nosnippet>176</a></span><span class="kw">mod </span>tests {
-<a href=#177 id=177 data-nosnippet>177</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#178 id=178 data-nosnippet>178</a>
-<a href=#179 id=179 data-nosnippet>179</a>    <span class="attr">#[test]
-<a href=#180 id=180 data-nosnippet>180</a>    </span><span class="kw">fn </span>unique_deed_verifies() {
-<a href=#181 id=181 data-nosnippet>181</a>        <span class="kw">let </span>rcpt = Address::from_bytes([<span class="number">0x99</span>; <span class="number">32</span>]);
-<a href=#182 id=182 data-nosnippet>182</a>        <span class="kw">let </span>content = domain_hash(<span class="string">"TEST.DEED"</span>, <span class="kw-2">&amp;</span>[<span class="string">b"Seat Row A #12"</span>]);
-<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw">let </span>(iss, pk, aid, sig) = sign_deed_issue(
-<a href=#184 id=184 data-nosnippet>184</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
-<a href=#185 id=185 data-nosnippet>185</a>            <span class="kw-2">&amp;</span>[<span class="number">0x12</span>; <span class="number">32</span>],
-<a href=#186 id=186 data-nosnippet>186</a>            <span class="kw-2">&amp;</span>rcpt,
-<a href=#187 id=187 data-nosnippet>187</a>            <span class="string">"DEVCON-VIP"</span>,
-<a href=#188 id=188 data-nosnippet>188</a>            <span class="string">"Row A Seat 12"</span>,
-<a href=#189 id=189 data-nosnippet>189</a>            content,
-<a href=#190 id=190 data-nosnippet>190</a>            Amount::from_bits(<span class="number">500</span>),
-<a href=#191 id=191 data-nosnippet>191</a>            [<span class="number">3u8</span>; <span class="number">16</span>],
-<a href=#192 id=192 data-nosnippet>192</a>        )
-<a href=#193 id=193 data-nosnippet>193</a>        .unwrap();
-<a href=#194 id=194 data-nosnippet>194</a>        <span class="macro">assert!</span>(verify_deed_sig(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>iss, <span class="kw-2">&amp;</span>aid, <span class="kw-2">&amp;</span>sig));
-<a href=#195 id=195 data-nosnippet>195</a>    }
-<a href=#196 id=196 data-nosnippet>196</a>}
+<a href=#149 id=149 data-nosnippet>149</a></span><span class="attr">#[must_use]
+<a href=#150 id=150 data-nosnippet>150</a></span><span class="kw">pub fn </span>verify_deed_sig(
+<a href=#151 id=151 data-nosnippet>151</a>    pubkey: <span class="kw-2">&amp;</span>PublicKey,
+<a href=#152 id=152 data-nosnippet>152</a>    actor: <span class="kw-2">&amp;</span>Address,
+<a href=#153 id=153 data-nosnippet>153</a>    digest: <span class="kw-2">&amp;</span>Hash32,
+<a href=#154 id=154 data-nosnippet>154</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
+<a href=#155 id=155 data-nosnippet>155</a>) -&gt; bool {
+<a href=#156 id=156 data-nosnippet>156</a>    verify_deed_sig_in(
+<a href=#157 id=157 data-nosnippet>157</a>        <span class="kw-2">&amp;</span><span class="kw">crate</span>::key_rotation::NotRotated,
+<a href=#158 id=158 data-nosnippet>158</a>        pubkey,
+<a href=#159 id=159 data-nosnippet>159</a>        actor,
+<a href=#160 id=160 data-nosnippet>160</a>        digest,
+<a href=#161 id=161 data-nosnippet>161</a>        signature_bytes,
+<a href=#162 id=162 data-nosnippet>162</a>    )
+<a href=#163 id=163 data-nosnippet>163</a>}
+<a href=#164 id=164 data-nosnippet>164</a>
+<a href=#165 id=165 data-nosnippet>165</a><span class="doccomment">/// [`verify_deed_sig`] as the ledger `keys` says: `pubkey` must be the key that may act for
+<a href=#166 id=166 data-nosnippet>166</a>/// `actor` now ([`crate::key_rotation::authorised_spend_key`]).
+<a href=#167 id=167 data-nosnippet>167</a></span><span class="attr">#[must_use]
+<a href=#168 id=168 data-nosnippet>168</a></span><span class="kw">pub fn </span>verify_deed_sig_in(
+<a href=#169 id=169 data-nosnippet>169</a>    keys: <span class="kw-2">&amp;</span><span class="kw">dyn </span><span class="kw">crate</span>::key_rotation::AccountKeys,
+<a href=#170 id=170 data-nosnippet>170</a>    pubkey: <span class="kw-2">&amp;</span>PublicKey,
+<a href=#171 id=171 data-nosnippet>171</a>    actor: <span class="kw-2">&amp;</span>Address,
+<a href=#172 id=172 data-nosnippet>172</a>    digest: <span class="kw-2">&amp;</span>Hash32,
+<a href=#173 id=173 data-nosnippet>173</a>    signature_bytes: <span class="kw-2">&amp;</span>[u8],
+<a href=#174 id=174 data-nosnippet>174</a>) -&gt; bool {
+<a href=#175 id=175 data-nosnippet>175</a>    <span class="kw">crate</span>::key_rotation::verify_account_sig_in(keys, actor, pubkey, digest, signature_bytes)
+<a href=#176 id=176 data-nosnippet>176</a>}
+<a href=#177 id=177 data-nosnippet>177</a><span class="attr">#[cfg(test)]
+<a href=#178 id=178 data-nosnippet>178</a></span><span class="kw">mod </span>tests {
+<a href=#179 id=179 data-nosnippet>179</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#180 id=180 data-nosnippet>180</a>
+<a href=#181 id=181 data-nosnippet>181</a>    <span class="attr">#[test]
+<a href=#182 id=182 data-nosnippet>182</a>    </span><span class="kw">fn </span>unique_deed_verifies() {
+<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw">let </span>rcpt = Address::from_bytes([<span class="number">0x99</span>; <span class="number">32</span>]);
+<a href=#184 id=184 data-nosnippet>184</a>        <span class="kw">let </span>content = domain_hash(<span class="string">"TEST.DEED"</span>, <span class="kw-2">&amp;</span>[<span class="string">b"Seat Row A #12"</span>]);
+<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>(iss, pk, aid, sig) = sign_deed_issue(
+<a href=#186 id=186 data-nosnippet>186</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
+<a href=#187 id=187 data-nosnippet>187</a>            <span class="kw-2">&amp;</span>[<span class="number">0x12</span>; <span class="number">32</span>],
+<a href=#188 id=188 data-nosnippet>188</a>            <span class="kw-2">&amp;</span>rcpt,
+<a href=#189 id=189 data-nosnippet>189</a>            <span class="string">"DEVCON-VIP"</span>,
+<a href=#190 id=190 data-nosnippet>190</a>            <span class="string">"Row A Seat 12"</span>,
+<a href=#191 id=191 data-nosnippet>191</a>            content,
+<a href=#192 id=192 data-nosnippet>192</a>            Amount::from_bits(<span class="number">500</span>),
+<a href=#193 id=193 data-nosnippet>193</a>            [<span class="number">3u8</span>; <span class="number">16</span>],
+<a href=#194 id=194 data-nosnippet>194</a>        )
+<a href=#195 id=195 data-nosnippet>195</a>        .unwrap();
+<a href=#196 id=196 data-nosnippet>196</a>        <span class="macro">assert!</span>(verify_deed_sig(<span class="kw-2">&amp;</span>pk, <span class="kw-2">&amp;</span>iss, <span class="kw-2">&amp;</span>aid, <span class="kw-2">&amp;</span>sig));
+<a href=#197 id=197 data-nosnippet>197</a>    }
+<a href=#198 id=198 data-nosnippet>198</a>}
 </code></pre></div></section></main></body></html>

@@ -4861,697 +4861,698 @@
 <a href=#4861 id=4861 data-nosnippet>4861</a>}
 <a href=#4862 id=4862 data-nosnippet>4862</a>
 <a href=#4863 id=4863 data-nosnippet>4863</a><span class="attr">#[cfg(test)]
-<a href=#4864 id=4864 data-nosnippet>4864</a></span><span class="kw">mod </span>tests {
-<a href=#4865 id=4865 data-nosnippet>4865</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#4866 id=4866 data-nosnippet>4866</a>    <span class="kw">use </span>xcr_console_node::TempLayout;
-<a href=#4867 id=4867 data-nosnippet>4867</a>
-<a href=#4868 id=4868 data-nosnippet>4868</a>    <span class="attr">#[test]
-<a href=#4869 id=4869 data-nosnippet>4869</a>    </span><span class="kw">fn </span>cli_address_lines_surface_handle_and_compact_short_code_prominently() {
-<a href=#4870 id=4870 data-nosnippet>4870</a>        <span class="kw">let </span>info = ReceiveInfo {
-<a href=#4871 id=4871 data-nosnippet>4871</a>            address: <span class="string">"address:abcd1234"</span>.to_owned(),
-<a href=#4872 id=4872 data-nosnippet>4872</a>            shielded: <span class="prelude-val">Some</span>(<span class="string">"address/shielded:deadbeef"</span>.to_owned()),
-<a href=#4873 id=4873 data-nosnippet>4873</a>            stealth: <span class="prelude-val">Some</span>(<span class="string">"address/private:long_ml_kem_768_uri"</span>.to_owned()),
-<a href=#4874 id=4874 data-nosnippet>4874</a>            short_code: <span class="prelude-val">Some</span>(<span class="string">"xcrsid1_compact_ssh_code"</span>.to_owned()),
-<a href=#4875 id=4875 data-nosnippet>4875</a>            handle: <span class="prelude-val">Some</span>(<span class="string">"@sam.xcr (pending auto-claim)"</span>.to_owned()),
-<a href=#4876 id=4876 data-nosnippet>4876</a>        };
-<a href=#4877 id=4877 data-nosnippet>4877</a>        <span class="kw">let </span>lines = format_cli_address_lines(<span class="kw-2">&amp;</span>info);
-<a href=#4878 id=4878 data-nosnippet>4878</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">0</span>], <span class="string">"Handle: @sam.xcr (pending auto-claim)"</span>);
-<a href=#4879 id=4879 data-nosnippet>4879</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">1</span>], <span class="string">"xcrsid1_compact_ssh_code"</span>);
-<a href=#4880 id=4880 data-nosnippet>4880</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">2</span>], <span class="string">"address/shielded:deadbeef"</span>);
-<a href=#4881 id=4881 data-nosnippet>4881</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">3</span>], <span class="string">"address:abcd1234"</span>);
-<a href=#4882 id=4882 data-nosnippet>4882</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">4</span>], <span class="string">"address/private:long_ml_kem_768_uri"</span>);
-<a href=#4883 id=4883 data-nosnippet>4883</a>    }
-<a href=#4884 id=4884 data-nosnippet>4884</a>
-<a href=#4885 id=4885 data-nosnippet>4885</a>    <span class="attr">#[test]
-<a href=#4886 id=4886 data-nosnippet>4886</a>    </span><span class="kw">fn </span>tui_launch_flag_parser_supports_no_rain_and_rejects_conflicts() {
-<a href=#4887 id=4887 data-nosnippet>4887</a>        <span class="macro">assert_eq!</span>(parse_tui_launch_args(<span class="kw-2">&amp;</span>[]), <span class="prelude-val">Some</span>((AppTab::Wallet, <span class="bool-val">false</span>)));
-<a href=#4888 id=4888 data-nosnippet>4888</a>        <span class="macro">assert_eq!</span>(
-<a href=#4889 id=4889 data-nosnippet>4889</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--wallet"</span>]),
-<a href=#4890 id=4890 data-nosnippet>4890</a>            <span class="prelude-val">Some</span>((AppTab::Wallet, <span class="bool-val">false</span>))
-<a href=#4891 id=4891 data-nosnippet>4891</a>        );
-<a href=#4892 id=4892 data-nosnippet>4892</a>        <span class="macro">assert_eq!</span>(
-<a href=#4893 id=4893 data-nosnippet>4893</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--miner"</span>]),
-<a href=#4894 id=4894 data-nosnippet>4894</a>            <span class="prelude-val">Some</span>((AppTab::Node, <span class="bool-val">false</span>))
-<a href=#4895 id=4895 data-nosnippet>4895</a>        );
-<a href=#4896 id=4896 data-nosnippet>4896</a>        <span class="macro">assert_eq!</span>(
-<a href=#4897 id=4897 data-nosnippet>4897</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--node"</span>, <span class="string">"--no-rain"</span>]),
-<a href=#4898 id=4898 data-nosnippet>4898</a>            <span class="prelude-val">Some</span>((AppTab::Node, <span class="bool-val">true</span>))
-<a href=#4899 id=4899 data-nosnippet>4899</a>        );
-<a href=#4900 id=4900 data-nosnippet>4900</a>        <span class="macro">assert_eq!</span>(
-<a href=#4901 id=4901 data-nosnippet>4901</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--no-rain"</span>]),
-<a href=#4902 id=4902 data-nosnippet>4902</a>            <span class="prelude-val">Some</span>((AppTab::Wallet, <span class="bool-val">true</span>))
-<a href=#4903 id=4903 data-nosnippet>4903</a>        );
-<a href=#4904 id=4904 data-nosnippet>4904</a>        <span class="macro">assert_eq!</span>(
-<a href=#4905 id=4905 data-nosnippet>4905</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--no-rain"</span>, <span class="string">"--wallet"</span>]),
-<a href=#4906 id=4906 data-nosnippet>4906</a>            <span class="prelude-val">Some</span>((AppTab::Wallet, <span class="bool-val">true</span>))
-<a href=#4907 id=4907 data-nosnippet>4907</a>        );
-<a href=#4908 id=4908 data-nosnippet>4908</a>        <span class="macro">assert_eq!</span>(parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--wallet"</span>, <span class="string">"--miner"</span>]), <span class="prelude-val">None</span>);
-<a href=#4909 id=4909 data-nosnippet>4909</a>        <span class="macro">assert_eq!</span>(parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"balance"</span>]), <span class="prelude-val">None</span>);
-<a href=#4910 id=4910 data-nosnippet>4910</a>        <span class="macro">assert_eq!</span>(parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--unknown"</span>]), <span class="prelude-val">None</span>);
-<a href=#4911 id=4911 data-nosnippet>4911</a>    }
-<a href=#4912 id=4912 data-nosnippet>4912</a>
-<a href=#4913 id=4913 data-nosnippet>4913</a>    <span class="attr">#[test]
-<a href=#4914 id=4914 data-nosnippet>4914</a>    </span><span class="kw">fn </span>watch_audit_flag_parser_accepts_optional_csv_path_and_rejects_junk() {
-<a href=#4915 id=4915 data-nosnippet>4915</a>        <span class="macro">assert_eq!</span>(parse_watch_audit_args(<span class="kw-2">&amp;</span>[]), <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>));
-<a href=#4916 id=4916 data-nosnippet>4916</a>        <span class="macro">assert_eq!</span>(
-<a href=#4917 id=4917 data-nosnippet>4917</a>            parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--csv"</span>, <span class="string">"treasury.csv"</span>]),
-<a href=#4918 id=4918 data-nosnippet>4918</a>            <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(<span class="string">"treasury.csv"</span>))
-<a href=#4919 id=4919 data-nosnippet>4919</a>        );
-<a href=#4920 id=4920 data-nosnippet>4920</a>        <span class="macro">assert_eq!</span>(
-<a href=#4921 id=4921 data-nosnippet>4921</a>            parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--csv=treasury.csv"</span>]),
-<a href=#4922 id=4922 data-nosnippet>4922</a>            <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(<span class="string">"treasury.csv"</span>))
-<a href=#4923 id=4923 data-nosnippet>4923</a>        );
-<a href=#4924 id=4924 data-nosnippet>4924</a>        <span class="macro">assert!</span>(parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--csv"</span>]).is_err());
-<a href=#4925 id=4925 data-nosnippet>4925</a>        <span class="macro">assert!</span>(parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--csv"</span>, <span class="string">""</span>]).is_err());
-<a href=#4926 id=4926 data-nosnippet>4926</a>        <span class="macro">assert!</span>(parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--unknown"</span>]).is_err());
-<a href=#4927 id=4927 data-nosnippet>4927</a>    }
-<a href=#4928 id=4928 data-nosnippet>4928</a>
-<a href=#4929 id=4929 data-nosnippet>4929</a>    <span class="attr">#[test]
-<a href=#4930 id=4930 data-nosnippet>4930</a>    </span><span class="kw">fn </span>new_cli_subcommands_parse_and_persist_network_modes_cleanly() {
-<a href=#4931 id=4931 data-nosnippet>4931</a>        <span class="comment">// 1. `network auto` / `network testnet-pinned` / `--stay-on-testnet`:
-<a href=#4932 id=4932 data-nosnippet>4932</a>        </span><span class="macro">assert_eq!</span>(parse_network_args(<span class="kw-2">&amp;</span>[]), <span class="prelude-val">Ok</span>(NetworkCliAction::Show));
-<a href=#4933 id=4933 data-nosnippet>4933</a>        <span class="macro">assert_eq!</span>(parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"status"</span>]), <span class="prelude-val">Ok</span>(NetworkCliAction::Show));
-<a href=#4934 id=4934 data-nosnippet>4934</a>        <span class="macro">assert_eq!</span>(parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"auto"</span>]), <span class="prelude-val">Ok</span>(NetworkCliAction::SetAuto));
-<a href=#4935 id=4935 data-nosnippet>4935</a>        <span class="macro">assert_eq!</span>(
-<a href=#4936 id=4936 data-nosnippet>4936</a>            parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"testnet-pinned"</span>]),
-<a href=#4937 id=4937 data-nosnippet>4937</a>            <span class="prelude-val">Ok</span>(NetworkCliAction::PinTestnet)
-<a href=#4938 id=4938 data-nosnippet>4938</a>        );
-<a href=#4939 id=4939 data-nosnippet>4939</a>        <span class="macro">assert_eq!</span>(
-<a href=#4940 id=4940 data-nosnippet>4940</a>            parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"--stay-on-testnet"</span>]),
-<a href=#4941 id=4941 data-nosnippet>4941</a>            <span class="prelude-val">Ok</span>(NetworkCliAction::PinTestnet)
-<a href=#4942 id=4942 data-nosnippet>4942</a>        );
-<a href=#4943 id=4943 data-nosnippet>4943</a>        <span class="macro">assert_eq!</span>(
-<a href=#4944 id=4944 data-nosnippet>4944</a>            parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"testnet"</span>, <span class="string">"--stay-on-testnet"</span>]),
-<a href=#4945 id=4945 data-nosnippet>4945</a>            <span class="prelude-val">Ok</span>(NetworkCliAction::PinTestnet)
-<a href=#4946 id=4946 data-nosnippet>4946</a>        );
-<a href=#4947 id=4947 data-nosnippet>4947</a>        <span class="macro">assert_eq!</span>(
-<a href=#4948 id=4948 data-nosnippet>4948</a>            parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"mainnet"</span>]),
-<a href=#4949 id=4949 data-nosnippet>4949</a>            <span class="prelude-val">Ok</span>(NetworkCliAction::SetExplicit(<span class="string">"mainnet"</span>))
-<a href=#4950 id=4950 data-nosnippet>4950</a>        );
-<a href=#4951 id=4951 data-nosnippet>4951</a>        <span class="macro">assert!</span>(parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"bogus"</span>]).is_err());
-<a href=#4952 id=4952 data-nosnippet>4952</a>
-<a href=#4953 id=4953 data-nosnippet>4953</a>        <span class="comment">// End-to-end persistence on TempLayout:
-<a href=#4954 id=4954 data-nosnippet>4954</a>        </span><span class="kw">let </span>tmp = TempLayout::new(<span class="string">"cli-network-modes"</span>);
-<a href=#4955 id=4955 data-nosnippet>4955</a>        <span class="macro">assert_eq!</span>(
-<a href=#4956 id=4956 data-nosnippet>4956</a>            cli_network(<span class="kw-2">&amp;</span>tmp.layout, NetworkCliAction::PinTestnet),
-<a href=#4957 id=4957 data-nosnippet>4957</a>            ExitCode::SUCCESS
-<a href=#4958 id=4958 data-nosnippet>4958</a>        );
-<a href=#4959 id=4959 data-nosnippet>4959</a>        <span class="macro">assert!</span>(tmp.layout.is_testnet_pinned());
-<a href=#4960 id=4960 data-nosnippet>4960</a>        <span class="macro">assert!</span>(!tmp.layout.auto_cutover_to_mainnet());
-<a href=#4961 id=4961 data-nosnippet>4961</a>
-<a href=#4962 id=4962 data-nosnippet>4962</a>        <span class="macro">assert_eq!</span>(
-<a href=#4963 id=4963 data-nosnippet>4963</a>            cli_network(<span class="kw-2">&amp;</span>tmp.layout, NetworkCliAction::SetAuto),
-<a href=#4964 id=4964 data-nosnippet>4964</a>            ExitCode::SUCCESS
-<a href=#4965 id=4965 data-nosnippet>4965</a>        );
-<a href=#4966 id=4966 data-nosnippet>4966</a>        <span class="macro">assert!</span>(!tmp.layout.is_testnet_pinned());
-<a href=#4967 id=4967 data-nosnippet>4967</a>        <span class="macro">assert!</span>(tmp.layout.auto_cutover_to_mainnet());
-<a href=#4968 id=4968 data-nosnippet>4968</a>
-<a href=#4969 id=4969 data-nosnippet>4969</a>        <span class="comment">// 2. `rotate-pq`:
-<a href=#4970 id=4970 data-nosnippet>4970</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#4971 id=4971 data-nosnippet>4971</a>            parse_rotate_pq_args(<span class="kw-2">&amp;</span>[]),
-<a href=#4972 id=4972 data-nosnippet>4972</a>            <span class="prelude-val">Ok</span>(RotatePqCliOpts {
-<a href=#4973 id=4973 data-nosnippet>4973</a>                target_profile: <span class="prelude-val">None
-<a href=#4974 id=4974 data-nosnippet>4974</a>            </span>})
-<a href=#4975 id=4975 data-nosnippet>4975</a>        );
-<a href=#4976 id=4976 data-nosnippet>4976</a>        <span class="macro">assert_eq!</span>(
-<a href=#4977 id=4977 data-nosnippet>4977</a>            parse_rotate_pq_args(<span class="kw-2">&amp;</span>[<span class="string">"--target"</span>, <span class="string">"@vault.xcr"</span>]),
-<a href=#4978 id=4978 data-nosnippet>4978</a>            <span class="prelude-val">Ok</span>(RotatePqCliOpts {
-<a href=#4979 id=4979 data-nosnippet>4979</a>                target_profile: <span class="prelude-val">Some</span>(<span class="string">"@vault.xcr"</span>.to_owned())
-<a href=#4980 id=4980 data-nosnippet>4980</a>            })
-<a href=#4981 id=4981 data-nosnippet>4981</a>        );
-<a href=#4982 id=4982 data-nosnippet>4982</a>        <span class="macro">assert_eq!</span>(
-<a href=#4983 id=4983 data-nosnippet>4983</a>            parse_rotate_pq_args(<span class="kw-2">&amp;</span>[<span class="string">"--target=cold"</span>]),
-<a href=#4984 id=4984 data-nosnippet>4984</a>            <span class="prelude-val">Ok</span>(RotatePqCliOpts {
-<a href=#4985 id=4985 data-nosnippet>4985</a>                target_profile: <span class="prelude-val">Some</span>(<span class="string">"cold"</span>.to_owned())
-<a href=#4986 id=4986 data-nosnippet>4986</a>            })
-<a href=#4987 id=4987 data-nosnippet>4987</a>        );
-<a href=#4988 id=4988 data-nosnippet>4988</a>        <span class="macro">assert!</span>(parse_rotate_pq_args(<span class="kw-2">&amp;</span>[<span class="string">"--target"</span>]).is_err());
-<a href=#4989 id=4989 data-nosnippet>4989</a>        <span class="macro">assert!</span>(parse_rotate_pq_args(<span class="kw-2">&amp;</span>[<span class="string">"--bad"</span>]).is_err());
-<a href=#4990 id=4990 data-nosnippet>4990</a>
-<a href=#4991 id=4991 data-nosnippet>4991</a>        <span class="comment">// 3. `escape-rotate`:
-<a href=#4992 id=4992 data-nosnippet>4992</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#4993 id=4993 data-nosnippet>4993</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[]),
-<a href=#4994 id=4994 data-nosnippet>4994</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Rotate {
-<a href=#4995 id=4995 data-nosnippet>4995</a>                scheme: SignatureScheme::SlhDsa256s,
-<a href=#4996 id=4996 data-nosnippet>4996</a>                target_profile: <span class="prelude-val">None</span>,
-<a href=#4997 id=4997 data-nosnippet>4997</a>            })
-<a href=#4998 id=4998 data-nosnippet>4998</a>        );
-<a href=#4999 id=4999 data-nosnippet>4999</a>        <span class="macro">assert_eq!</span>(
-<a href=#5000 id=5000 data-nosnippet>5000</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--register"</span>]),
-<a href=#5001 id=5001 data-nosnippet>5001</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Register {
-<a href=#5002 id=5002 data-nosnippet>5002</a>                escape_signed_only: <span class="bool-val">false
-<a href=#5003 id=5003 data-nosnippet>5003</a>            </span>})
-<a href=#5004 id=5004 data-nosnippet>5004</a>        );
-<a href=#5005 id=5005 data-nosnippet>5005</a>        <span class="macro">assert_eq!</span>(
-<a href=#5006 id=5006 data-nosnippet>5006</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--register-escape-only"</span>]),
-<a href=#5007 id=5007 data-nosnippet>5007</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Register {
-<a href=#5008 id=5008 data-nosnippet>5008</a>                escape_signed_only: <span class="bool-val">true
-<a href=#5009 id=5009 data-nosnippet>5009</a>            </span>})
-<a href=#5010 id=5010 data-nosnippet>5010</a>        );
-<a href=#5011 id=5011 data-nosnippet>5011</a>        <span class="macro">assert_eq!</span>(
-<a href=#5012 id=5012 data-nosnippet>5012</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--scheme"</span>, <span class="string">"slh-dsa-256s"</span>, <span class="string">"--target"</span>, <span class="string">"@vault.xcr"</span>]),
-<a href=#5013 id=5013 data-nosnippet>5013</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Rotate {
-<a href=#5014 id=5014 data-nosnippet>5014</a>                scheme: SignatureScheme::SlhDsa256s,
-<a href=#5015 id=5015 data-nosnippet>5015</a>                target_profile: <span class="prelude-val">Some</span>(<span class="string">"@vault.xcr"</span>.to_owned()),
-<a href=#5016 id=5016 data-nosnippet>5016</a>            })
-<a href=#5017 id=5017 data-nosnippet>5017</a>        );
-<a href=#5018 id=5018 data-nosnippet>5018</a>        <span class="macro">assert_eq!</span>(
-<a href=#5019 id=5019 data-nosnippet>5019</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--scheme=hybrid"</span>]),
-<a href=#5020 id=5020 data-nosnippet>5020</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Rotate {
-<a href=#5021 id=5021 data-nosnippet>5021</a>                scheme: SignatureScheme::HybridSchnorr25519MlDsa65,
-<a href=#5022 id=5022 data-nosnippet>5022</a>                target_profile: <span class="prelude-val">None</span>,
-<a href=#5023 id=5023 data-nosnippet>5023</a>            })
-<a href=#5024 id=5024 data-nosnippet>5024</a>        );
-<a href=#5025 id=5025 data-nosnippet>5025</a>        <span class="macro">assert!</span>(parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--escape-only"</span>]).is_err());
-<a href=#5026 id=5026 data-nosnippet>5026</a>        <span class="macro">assert!</span>(parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--register"</span>, <span class="string">"--scheme"</span>, <span class="string">"slh-dsa-256s"</span>]).is_err());
-<a href=#5027 id=5027 data-nosnippet>5027</a>        <span class="macro">assert!</span>(parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--scheme"</span>, <span class="string">"unknown"</span>]).is_err());
-<a href=#5028 id=5028 data-nosnippet>5028</a>
-<a href=#5029 id=5029 data-nosnippet>5029</a>        <span class="comment">// 4. `guardian-stateless`:
-<a href=#5030 id=5030 data-nosnippet>5030</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#5031 id=5031 data-nosnippet>5031</a>            parse_guardian_stateless_args(<span class="kw-2">&amp;</span>[]),
-<a href=#5032 id=5032 data-nosnippet>5032</a>            <span class="prelude-val">Ok</span>(GuardianCliAction::RegisterOrRotate)
-<a href=#5033 id=5033 data-nosnippet>5033</a>        );
-<a href=#5034 id=5034 data-nosnippet>5034</a>        <span class="macro">assert_eq!</span>(
-<a href=#5035 id=5035 data-nosnippet>5035</a>            parse_guardian_stateless_args(<span class="kw-2">&amp;</span>[<span class="string">"rotate"</span>]),
-<a href=#5036 id=5036 data-nosnippet>5036</a>            <span class="prelude-val">Ok</span>(GuardianCliAction::RegisterOrRotate)
-<a href=#5037 id=5037 data-nosnippet>5037</a>        );
-<a href=#5038 id=5038 data-nosnippet>5038</a>        <span class="macro">assert_eq!</span>(
-<a href=#5039 id=5039 data-nosnippet>5039</a>            parse_guardian_stateless_args(<span class="kw-2">&amp;</span>[<span class="string">"status"</span>]),
-<a href=#5040 id=5040 data-nosnippet>5040</a>            <span class="prelude-val">Ok</span>(GuardianCliAction::Status)
-<a href=#5041 id=5041 data-nosnippet>5041</a>        );
-<a href=#5042 id=5042 data-nosnippet>5042</a>        <span class="macro">assert!</span>(parse_guardian_stateless_args(<span class="kw-2">&amp;</span>[<span class="string">"unknown"</span>]).is_err());
-<a href=#5043 id=5043 data-nosnippet>5043</a>
-<a href=#5044 id=5044 data-nosnippet>5044</a>        <span class="comment">// 5. `light-sync` (Suite `0x04`):
-<a href=#5045 id=5045 data-nosnippet>5045</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#5046 id=5046 data-nosnippet>5046</a>            parse_light_sync_args(<span class="kw-2">&amp;</span>[]),
-<a href=#5047 id=5047 data-nosnippet>5047</a>            <span class="prelude-val">Ok</span>(LightSyncCliOpts {
-<a href=#5048 id=5048 data-nosnippet>5048</a>                from_epoch: <span class="number">0</span>,
-<a href=#5049 id=5049 data-nosnippet>5049</a>                to_epoch: <span class="prelude-val">None</span>,
-<a href=#5050 id=5050 data-nosnippet>5050</a>                committee_root_hex: <span class="prelude-val">None</span>,
-<a href=#5051 id=5051 data-nosnippet>5051</a>            })
-<a href=#5052 id=5052 data-nosnippet>5052</a>        );
-<a href=#5053 id=5053 data-nosnippet>5053</a>        <span class="kw">let </span>root_hex = <span class="string">"ab"</span>.repeat(<span class="number">32</span>);
-<a href=#5054 id=5054 data-nosnippet>5054</a>        <span class="macro">assert_eq!</span>(
-<a href=#5055 id=5055 data-nosnippet>5055</a>            parse_light_sync_args(<span class="kw-2">&amp;</span>[
-<a href=#5056 id=5056 data-nosnippet>5056</a>                <span class="string">"--from"</span>,
-<a href=#5057 id=5057 data-nosnippet>5057</a>                <span class="string">"10"</span>,
-<a href=#5058 id=5058 data-nosnippet>5058</a>                <span class="string">"--to"</span>,
-<a href=#5059 id=5059 data-nosnippet>5059</a>                <span class="string">"55000"</span>,
-<a href=#5060 id=5060 data-nosnippet>5060</a>                <span class="string">"--committee-root"</span>,
-<a href=#5061 id=5061 data-nosnippet>5061</a>                <span class="kw-2">&amp;</span>root_hex
-<a href=#5062 id=5062 data-nosnippet>5062</a>            ]),
-<a href=#5063 id=5063 data-nosnippet>5063</a>            <span class="prelude-val">Ok</span>(LightSyncCliOpts {
-<a href=#5064 id=5064 data-nosnippet>5064</a>                from_epoch: <span class="number">10</span>,
-<a href=#5065 id=5065 data-nosnippet>5065</a>                to_epoch: <span class="prelude-val">Some</span>(<span class="number">55_000</span>),
-<a href=#5066 id=5066 data-nosnippet>5066</a>                committee_root_hex: <span class="prelude-val">Some</span>(root_hex),
-<a href=#5067 id=5067 data-nosnippet>5067</a>            })
-<a href=#5068 id=5068 data-nosnippet>5068</a>        );
-<a href=#5069 id=5069 data-nosnippet>5069</a>        <span class="comment">// Reject all-zero root, short root, and inverted range (`to &lt; from`):
-<a href=#5070 id=5070 data-nosnippet>5070</a>        </span><span class="kw">let </span>zero_root = <span class="string">"00"</span>.repeat(<span class="number">32</span>);
-<a href=#5071 id=5071 data-nosnippet>5071</a>        <span class="macro">assert!</span>(parse_light_sync_args(<span class="kw-2">&amp;</span>[<span class="string">"--committee-root"</span>, <span class="kw-2">&amp;</span>zero_root]).is_err());
-<a href=#5072 id=5072 data-nosnippet>5072</a>        <span class="macro">assert!</span>(parse_light_sync_args(<span class="kw-2">&amp;</span>[<span class="string">"--committee-root"</span>, <span class="string">"abcd"</span>]).is_err());
-<a href=#5073 id=5073 data-nosnippet>5073</a>        <span class="macro">assert!</span>(parse_light_sync_args(<span class="kw-2">&amp;</span>[<span class="string">"--from"</span>, <span class="string">"100"</span>, <span class="string">"--to"</span>, <span class="string">"50"</span>]).is_err());
-<a href=#5074 id=5074 data-nosnippet>5074</a>
-<a href=#5075 id=5075 data-nosnippet>5075</a>        <span class="comment">// 6. `reannounce-stealth`:
-<a href=#5076 id=5076 data-nosnippet>5076</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#5077 id=5077 data-nosnippet>5077</a>            parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[<span class="string">"deadbeef"</span>, <span class="string">"cafe"</span>]),
-<a href=#5078 id=5078 data-nosnippet>5078</a>            <span class="prelude-val">Ok</span>(ReannounceStealthCliArgs {
-<a href=#5079 id=5079 data-nosnippet>5079</a>                output_bytes: <span class="macro">vec!</span>[<span class="number">0xde</span>, <span class="number">0xad</span>, <span class="number">0xbe</span>, <span class="number">0xef</span>],
-<a href=#5080 id=5080 data-nosnippet>5080</a>                encrypted_memo: <span class="macro">vec!</span>[<span class="number">0xca</span>, <span class="number">0xfe</span>],
-<a href=#5081 id=5081 data-nosnippet>5081</a>            })
-<a href=#5082 id=5082 data-nosnippet>5082</a>        );
-<a href=#5083 id=5083 data-nosnippet>5083</a>        <span class="macro">assert_eq!</span>(
-<a href=#5084 id=5084 data-nosnippet>5084</a>            parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[<span class="string">"--output-hex=0x0102"</span>, <span class="string">"--memo-hex=0x03"</span>]),
-<a href=#5085 id=5085 data-nosnippet>5085</a>            <span class="prelude-val">Ok</span>(ReannounceStealthCliArgs {
-<a href=#5086 id=5086 data-nosnippet>5086</a>                output_bytes: <span class="macro">vec!</span>[<span class="number">0x01</span>, <span class="number">0x02</span>],
-<a href=#5087 id=5087 data-nosnippet>5087</a>                encrypted_memo: <span class="macro">vec!</span>[<span class="number">0x03</span>],
-<a href=#5088 id=5088 data-nosnippet>5088</a>            })
-<a href=#5089 id=5089 data-nosnippet>5089</a>        );
-<a href=#5090 id=5090 data-nosnippet>5090</a>        <span class="macro">assert!</span>(parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[]).is_err());
-<a href=#5091 id=5091 data-nosnippet>5091</a>        <span class="macro">assert!</span>(parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[<span class="string">"abc"</span>]).is_err()); <span class="comment">// odd hex
-<a href=#5092 id=5092 data-nosnippet>5092</a>        </span><span class="macro">assert!</span>(parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[<span class="string">"zzzz"</span>]).is_err()); <span class="comment">// non-hex
-<a href=#5093 id=5093 data-nosnippet>5093</a>
-<a href=#5094 id=5094 data-nosnippet>5094</a>        // 7. `birthday`:
-<a href=#5095 id=5095 data-nosnippet>5095</a>        </span><span class="macro">assert_eq!</span>(parse_birthday_args(<span class="kw-2">&amp;</span>[]), <span class="prelude-val">Ok</span>(BirthdayCliAction::Show));
-<a href=#5096 id=5096 data-nosnippet>5096</a>        <span class="macro">assert_eq!</span>(
-<a href=#5097 id=5097 data-nosnippet>5097</a>            parse_birthday_args(<span class="kw-2">&amp;</span>[<span class="string">"set"</span>, <span class="string">"55000"</span>, <span class="string">"987654"</span>]),
-<a href=#5098 id=5098 data-nosnippet>5098</a>            <span class="prelude-val">Ok</span>(BirthdayCliAction::Set {
-<a href=#5099 id=5099 data-nosnippet>5099</a>                birthday_epoch: <span class="number">55_000</span>,
-<a href=#5100 id=5100 data-nosnippet>5100</a>                start_note_index: <span class="number">987_654</span>,
-<a href=#5101 id=5101 data-nosnippet>5101</a>            })
-<a href=#5102 id=5102 data-nosnippet>5102</a>        );
-<a href=#5103 id=5103 data-nosnippet>5103</a>        <span class="macro">assert!</span>(parse_birthday_args(<span class="kw-2">&amp;</span>[<span class="string">"set"</span>, <span class="string">"not-a-num"</span>]).is_err());
-<a href=#5104 id=5104 data-nosnippet>5104</a>
-<a href=#5105 id=5105 data-nosnippet>5105</a>        <span class="comment">// 8. Wave D2b CLI parsers (`send`, `pair-approve`, `pair-receive`, `heartbeat-schedule`):
-<a href=#5106 id=5106 data-nosnippet>5106</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#5107 id=5107 data-nosnippet>5107</a>            parse_send_args(<span class="kw-2">&amp;</span>[
-<a href=#5108 id=5108 data-nosnippet>5108</a>                <span class="string">"--public"</span>,
-<a href=#5109 id=5109 data-nosnippet>5109</a>                <span class="string">"--sponsor"</span>,
-<a href=#5110 id=5110 data-nosnippet>5110</a>                <span class="string">"xcrsponsor1:abc"</span>,
-<a href=#5111 id=5111 data-nosnippet>5111</a>                <span class="string">"address:1234"</span>,
-<a href=#5112 id=5112 data-nosnippet>5112</a>                <span class="string">"2.5"</span>,
-<a href=#5113 id=5113 data-nosnippet>5113</a>                <span class="string">"memo"
-<a href=#5114 id=5114 data-nosnippet>5114</a>            </span>]),
-<a href=#5115 id=5115 data-nosnippet>5115</a>            <span class="prelude-val">Ok</span>(SendCliArgs {
-<a href=#5116 id=5116 data-nosnippet>5116</a>                to: <span class="string">"address:1234"</span>.to_owned(),
-<a href=#5117 id=5117 data-nosnippet>5117</a>                amount: <span class="string">"2.5"</span>.to_owned(),
-<a href=#5118 id=5118 data-nosnippet>5118</a>                memo: <span class="string">"memo"</span>.to_owned(),
-<a href=#5119 id=5119 data-nosnippet>5119</a>                allow_public: <span class="bool-val">true</span>,
-<a href=#5120 id=5120 data-nosnippet>5120</a>                sponsor_voucher: <span class="prelude-val">Some</span>(<span class="string">"xcrsponsor1:abc"</span>.to_owned()),
-<a href=#5121 id=5121 data-nosnippet>5121</a>            })
-<a href=#5122 id=5122 data-nosnippet>5122</a>        );
-<a href=#5123 id=5123 data-nosnippet>5123</a>        <span class="macro">assert!</span>(parse_send_args(<span class="kw-2">&amp;</span>[<span class="string">"only-one-arg"</span>]).is_err());
-<a href=#5124 id=5124 data-nosnippet>5124</a>        <span class="macro">assert_eq!</span>(
-<a href=#5125 id=5125 data-nosnippet>5125</a>            parse_pair_approve_args(<span class="kw-2">&amp;</span>[<span class="string">"--full-seed"</span>, <span class="string">"xcrpair2:abc"</span>, <span class="string">"-"</span>]),
-<a href=#5126 id=5126 data-nosnippet>5126</a>            <span class="prelude-val">Ok</span>(PairApproveCliOpts {
-<a href=#5127 id=5127 data-nosnippet>5127</a>                request_uri: <span class="string">"xcrpair2:abc"</span>.to_owned(),
-<a href=#5128 id=5128 data-nosnippet>5128</a>                full_seed: <span class="bool-val">true</span>,
-<a href=#5129 id=5129 data-nosnippet>5129</a>                trailing_words: <span class="macro">vec!</span>[<span class="string">"-"</span>.to_owned()],
-<a href=#5130 id=5130 data-nosnippet>5130</a>            })
-<a href=#5131 id=5131 data-nosnippet>5131</a>        );
-<a href=#5132 id=5132 data-nosnippet>5132</a>        <span class="macro">assert_eq!</span>(
-<a href=#5133 id=5133 data-nosnippet>5133</a>            parse_pair_receive_args(<span class="kw-2">&amp;</span>[<span class="string">"@sam.xcr"</span>, <span class="string">"--sender=address:1234"</span>]),
-<a href=#5134 id=5134 data-nosnippet>5134</a>            <span class="prelude-val">Ok</span>(PairReceiveCliOpts {
-<a href=#5135 id=5135 data-nosnippet>5135</a>                desired_handle: <span class="prelude-val">Some</span>(<span class="string">"@sam.xcr"</span>.to_owned()),
-<a href=#5136 id=5136 data-nosnippet>5136</a>                expected_sender: <span class="prelude-val">Some</span>(<span class="string">"address:1234"</span>.to_owned()),
-<a href=#5137 id=5137 data-nosnippet>5137</a>            })
-<a href=#5138 id=5138 data-nosnippet>5138</a>        );
-<a href=#5139 id=5139 data-nosnippet>5139</a>        <span class="macro">assert_eq!</span>(
-<a href=#5140 id=5140 data-nosnippet>5140</a>            parse_heartbeat_schedule_args(<span class="kw-2">&amp;</span>[<span class="string">"1000"</span>, <span class="string">"1440"</span>, <span class="string">"12"</span>, <span class="string">"schedule.hbs"</span>]),
-<a href=#5141 id=5141 data-nosnippet>5141</a>            <span class="prelude-val">Ok</span>(HeartbeatScheduleCliArgs {
-<a href=#5142 id=5142 data-nosnippet>5142</a>                first_epoch: <span class="number">1000</span>,
-<a href=#5143 id=5143 data-nosnippet>5143</a>                interval_epochs: <span class="number">1440</span>,
-<a href=#5144 id=5144 data-nosnippet>5144</a>                count: <span class="number">12</span>,
-<a href=#5145 id=5145 data-nosnippet>5145</a>                out_path: <span class="string">"schedule.hbs"</span>.to_owned(),
-<a href=#5146 id=5146 data-nosnippet>5146</a>            })
-<a href=#5147 id=5147 data-nosnippet>5147</a>        );
-<a href=#5148 id=5148 data-nosnippet>5148</a>        <span class="macro">assert!</span>(parse_heartbeat_schedule_args(<span class="kw-2">&amp;</span>[<span class="string">"1000"</span>, <span class="string">"59"</span>, <span class="string">"12"</span>, <span class="string">"schedule.hbs"</span>]).is_err());
-<a href=#5149 id=5149 data-nosnippet>5149</a>
-<a href=#5150 id=5150 data-nosnippet>5150</a>        <span class="comment">// 9. Usage text documents all wired commands:
-<a href=#5151 id=5151 data-nosnippet>5151</a>        </span><span class="kw">let </span>usage = usage_text();
-<a href=#5152 id=5152 data-nosnippet>5152</a>        <span class="kw">for </span>needle <span class="kw">in </span>[
-<a href=#5153 id=5153 data-nosnippet>5153</a>            <span class="string">"network [mode]"</span>,
-<a href=#5154 id=5154 data-nosnippet>5154</a>            <span class="string">"send [--public] &lt;to&gt; &lt;amt&gt; [memo]"</span>,
-<a href=#5155 id=5155 data-nosnippet>5155</a>            <span class="string">"send-compact &lt;to&gt; &lt;amt&gt; [memo]"</span>,
-<a href=#5156 id=5156 data-nosnippet>5156</a>            <span class="string">"pay-this-wallet [--force]"</span>,
-<a href=#5157 id=5157 data-nosnippet>5157</a>            <span class="string">"handle-pins"</span>,
-<a href=#5158 id=5158 data-nosnippet>5158</a>            <span class="string">"approve-handle-pin"</span>,
-<a href=#5159 id=5159 data-nosnippet>5159</a>            <span class="string">"corroborate-handle"</span>,
-<a href=#5160 id=5160 data-nosnippet>5160</a>            <span class="string">"sponsor-fee"</span>,
-<a href=#5161 id=5161 data-nosnippet>5161</a>            <span class="string">"verify-sponsor"</span>,
-<a href=#5162 id=5162 data-nosnippet>5162</a>            <span class="string">"sponsor-register-account"</span>,
-<a href=#5163 id=5163 data-nosnippet>5163</a>            <span class="string">"sponsor-register-handle"</span>,
-<a href=#5164 id=5164 data-nosnippet>5164</a>            <span class="string">"heartbeat-schedule"</span>,
-<a href=#5165 id=5165 data-nosnippet>5165</a>            <span class="string">"heartbeat-submit"</span>,
-<a href=#5166 id=5166 data-nosnippet>5166</a>            <span class="string">"pair-approve [--full-seed]"</span>,
-<a href=#5167 id=5167 data-nosnippet>5167</a>            <span class="string">"scan-pool"</span>,
-<a href=#5168 id=5168 data-nosnippet>5168</a>            <span class="string">"consolidate-pool"</span>,
-<a href=#5169 id=5169 data-nosnippet>5169</a>            <span class="string">"revive-pool-note"</span>,
-<a href=#5170 id=5170 data-nosnippet>5170</a>            <span class="string">"emergency-exit-pool"</span>,
-<a href=#5171 id=5171 data-nosnippet>5171</a>            <span class="string">"rotate-pq"</span>,
-<a href=#5172 id=5172 data-nosnippet>5172</a>            <span class="string">"sync-account-binding"</span>,
-<a href=#5173 id=5173 data-nosnippet>5173</a>            <span class="string">"escape-rotate"</span>,
-<a href=#5174 id=5174 data-nosnippet>5174</a>            <span class="string">"replace-escape-key"</span>,
-<a href=#5175 id=5175 data-nosnippet>5175</a>            <span class="string">"guardian-stateless"</span>,
-<a href=#5176 id=5176 data-nosnippet>5176</a>            <span class="string">"authorize-stateless-guardian"</span>,
-<a href=#5177 id=5177 data-nosnippet>5177</a>            <span class="string">"light-sync"</span>,
-<a href=#5178 id=5178 data-nosnippet>5178</a>            <span class="string">"stealth-v4"</span>,
-<a href=#5179 id=5179 data-nosnippet>5179</a>            <span class="string">"stealth-view-key"</span>,
-<a href=#5180 id=5180 data-nosnippet>5180</a>            <span class="string">"scan-stealth-options"</span>,
-<a href=#5181 id=5181 data-nosnippet>5181</a>            <span class="string">"reset-stealth-cursor"</span>,
-<a href=#5182 id=5182 data-nosnippet>5182</a>            <span class="string">"reannounce-stealth"</span>,
-<a href=#5183 id=5183 data-nosnippet>5183</a>            <span class="string">"post-swap-offer"</span>,
-<a href=#5184 id=5184 data-nosnippet>5184</a>            <span class="string">"accept-swap-offer"</span>,
-<a href=#5185 id=5185 data-nosnippet>5185</a>            <span class="string">"cancel-swap-offer"</span>,
-<a href=#5186 id=5186 data-nosnippet>5186</a>            <span class="string">"fiat-escrow-lock"</span>,
-<a href=#5187 id=5187 data-nosnippet>5187</a>            <span class="string">"fiat-escrow-inspect"</span>,
-<a href=#5188 id=5188 data-nosnippet>5188</a>            <span class="string">"fiat-escrow-buyer-sign"</span>,
-<a href=#5189 id=5189 data-nosnippet>5189</a>            <span class="string">"fiat-escrow-release"</span>,
-<a href=#5190 id=5190 data-nosnippet>5190</a>            <span class="string">"offline-set-aside"</span>,
-<a href=#5191 id=5191 data-nosnippet>5191</a>            <span class="string">"offline-pay"</span>,
-<a href=#5192 id=5192 data-nosnippet>5192</a>            <span class="string">"offline-accept"</span>,
-<a href=#5193 id=5193 data-nosnippet>5193</a>            <span class="string">"offline-list"</span>,
-<a href=#5194 id=5194 data-nosnippet>5194</a>            <span class="string">"offline-refresh"</span>,
-<a href=#5195 id=5195 data-nosnippet>5195</a>            <span class="string">"offline-relay-sign"</span>,
-<a href=#5196 id=5196 data-nosnippet>5196</a>            <span class="string">"offline-relay-submit"</span>,
-<a href=#5197 id=5197 data-nosnippet>5197</a>            <span class="string">"build-holder-signal"</span>,
-<a href=#5198 id=5198 data-nosnippet>5198</a>            <span class="string">"submit-holder-signal"</span>,
-<a href=#5199 id=5199 data-nosnippet>5199</a>            <span class="string">"holder-tally"</span>,
-<a href=#5200 id=5200 data-nosnippet>5200</a>            <span class="string">"fee-market"</span>,
-<a href=#5201 id=5201 data-nosnippet>5201</a>            <span class="string">"work-credit-rate"</span>,
-<a href=#5202 id=5202 data-nosnippet>5202</a>            <span class="string">"state-commitment"</span>,
-<a href=#5203 id=5203 data-nosnippet>5203</a>            <span class="string">"transport-locators"</span>,
-<a href=#5204 id=5204 data-nosnippet>5204</a>            <span class="string">"submit-locality-bridge"</span>,
-<a href=#5205 id=5205 data-nosnippet>5205</a>            <span class="string">"locality-bridge-status"</span>,
-<a href=#5206 id=5206 data-nosnippet>5206</a>            <span class="string">"--stay-on-testnet"</span>,
-<a href=#5207 id=5207 data-nosnippet>5207</a>        ] {
-<a href=#5208 id=5208 data-nosnippet>5208</a>            <span class="macro">assert!</span>(usage.contains(needle), <span class="string">"usage missing `{needle}`:\n{usage}"</span>);
-<a href=#5209 id=5209 data-nosnippet>5209</a>        }
-<a href=#5210 id=5210 data-nosnippet>5210</a>    }
-<a href=#5211 id=5211 data-nosnippet>5211</a>
-<a href=#5212 id=5212 data-nosnippet>5212</a>    <span class="attr">#[test]
-<a href=#5213 id=5213 data-nosnippet>5213</a>    </span><span class="kw">fn </span>send_with_sponsor_flag_fails_closed_instead_of_discarding_voucher() {
-<a href=#5214 id=5214 data-nosnippet>5214</a>        <span class="kw">let </span>parsed = parse_send_args(<span class="kw-2">&amp;</span>[
-<a href=#5215 id=5215 data-nosnippet>5215</a>            <span class="string">"--sponsor"</span>,
-<a href=#5216 id=5216 data-nosnippet>5216</a>            <span class="string">"xcrsponsor1:dummyvoucher"</span>,
-<a href=#5217 id=5217 data-nosnippet>5217</a>            <span class="string">"address:1234"</span>,
-<a href=#5218 id=5218 data-nosnippet>5218</a>            <span class="string">"1.0"</span>,
-<a href=#5219 id=5219 data-nosnippet>5219</a>        ])
-<a href=#5220 id=5220 data-nosnippet>5220</a>        .expect(<span class="string">"parse send --sponsor"</span>);
-<a href=#5221 id=5221 data-nosnippet>5221</a>        <span class="comment">// Must immediately fail closed with usage/refusal code 2 without prompting or sending!
-<a href=#5222 id=5222 data-nosnippet>5222</a>        </span><span class="macro">assert_eq!</span>(cli_send(<span class="kw-2">&amp;</span>parsed), ExitCode::from(<span class="number">2</span>));
-<a href=#5223 id=5223 data-nosnippet>5223</a>    }
-<a href=#5224 id=5224 data-nosnippet>5224</a>
-<a href=#5225 id=5225 data-nosnippet>5225</a>    <span class="attr">#[test]
-<a href=#5226 id=5226 data-nosnippet>5226</a>    </span><span class="kw">fn </span>cli_secret_bearing_commands_fail_closed_when_secrets_passed_via_argv() {
-<a href=#5227 id=5227 data-nosnippet>5227</a>        <span class="comment">// `[MEDIUM-4]` / `[LOW-1]`: All three secret-bearing CLI commands MUST fail closed
-<a href=#5228 id=5228 data-nosnippet>5228</a>        // (`ExitCode::from(1)`) without prompting when secrets are supplied on CLI argv:
-<a href=#5229 id=5229 data-nosnippet>5229</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#5230 id=5230 data-nosnippet>5230</a>            cli_verify_backup(<span class="kw-2">&amp;</span>[<span class="string">"alpha"</span>, <span class="string">"beta"</span>, <span class="string">"gamma"</span>]),
-<a href=#5231 id=5231 data-nosnippet>5231</a>            ExitCode::from(<span class="number">1</span>)
-<a href=#5232 id=5232 data-nosnippet>5232</a>        );
-<a href=#5233 id=5233 data-nosnippet>5233</a>        <span class="macro">assert_eq!</span>(
-<a href=#5234 id=5234 data-nosnippet>5234</a>            cli_import_watch_key(<span class="string">"cold"</span>, <span class="prelude-val">Some</span>(<span class="string">"xcrwatch1:deadbeef"</span>)),
-<a href=#5235 id=5235 data-nosnippet>5235</a>            ExitCode::from(<span class="number">1</span>)
-<a href=#5236 id=5236 data-nosnippet>5236</a>        );
-<a href=#5237 id=5237 data-nosnippet>5237</a>        <span class="kw">let </span>pair_opts = parse_pair_approve_args(<span class="kw-2">&amp;</span>[
-<a href=#5238 id=5238 data-nosnippet>5238</a>            <span class="string">"xcrpair2:abc"</span>,
-<a href=#5239 id=5239 data-nosnippet>5239</a>            <span class="string">"one"</span>,
-<a href=#5240 id=5240 data-nosnippet>5240</a>            <span class="string">"two"</span>,
-<a href=#5241 id=5241 data-nosnippet>5241</a>            <span class="string">"three"</span>,
-<a href=#5242 id=5242 data-nosnippet>5242</a>            <span class="string">"four"</span>,
-<a href=#5243 id=5243 data-nosnippet>5243</a>            <span class="string">"five"</span>,
-<a href=#5244 id=5244 data-nosnippet>5244</a>            <span class="string">"six"</span>,
-<a href=#5245 id=5245 data-nosnippet>5245</a>        ])
-<a href=#5246 id=5246 data-nosnippet>5246</a>        .expect(<span class="string">"parse pair-approve args"</span>);
-<a href=#5247 id=5247 data-nosnippet>5247</a>        <span class="macro">assert_eq!</span>(cli_pair_approve(<span class="kw-2">&amp;</span>pair_opts), ExitCode::from(<span class="number">1</span>));
-<a href=#5248 id=5248 data-nosnippet>5248</a>
-<a href=#5249 id=5249 data-nosnippet>5249</a>        <span class="comment">// Stdin sentinel `"-"` remains accepted by the parser:
-<a href=#5250 id=5250 data-nosnippet>5250</a>        </span><span class="kw">let </span>stdin_opts = parse_pair_approve_args(<span class="kw-2">&amp;</span>[<span class="string">"xcrpair2:abc"</span>, <span class="string">"-"</span>]).unwrap();
-<a href=#5251 id=5251 data-nosnippet>5251</a>        <span class="macro">assert_eq!</span>(stdin_opts.trailing_words, <span class="macro">vec!</span>[<span class="string">"-"</span>.to_owned()]);
-<a href=#5252 id=5252 data-nosnippet>5252</a>    }
-<a href=#5253 id=5253 data-nosnippet>5253</a>
-<a href=#5254 id=5254 data-nosnippet>5254</a>    <span class="attr">#[test]
-<a href=#5255 id=5255 data-nosnippet>5255</a>    </span><span class="kw">fn </span>all_new_cli_command_parsers_validate_and_reject_malformed_inputs() {
-<a href=#5256 id=5256 data-nosnippet>5256</a>        <span class="macro">assert_eq!</span>(
-<a href=#5257 id=5257 data-nosnippet>5257</a>            parse_sponsor_register_account_args(<span class="kw-2">&amp;</span>[<span class="string">"xcrsponsor1:abc"</span>, <span class="string">"--daily-limit"</span>, <span class="string">"500"</span>]),
-<a href=#5258 id=5258 data-nosnippet>5258</a>            <span class="prelude-val">Ok</span>(SponsorRegisterAccountCliOpts {
-<a href=#5259 id=5259 data-nosnippet>5259</a>                voucher: <span class="string">"xcrsponsor1:abc"</span>.to_owned(),
-<a href=#5260 id=5260 data-nosnippet>5260</a>                daily_limit: <span class="prelude-val">Some</span>(<span class="string">"500"</span>.to_owned()),
-<a href=#5261 id=5261 data-nosnippet>5261</a>            })
-<a href=#5262 id=5262 data-nosnippet>5262</a>        );
-<a href=#5263 id=5263 data-nosnippet>5263</a>        <span class="comment">// Stdin sentinel `"-"` accepted for large SLH-DSA-256s (~40 KiB) sponsor vouchers
-<a href=#5264 id=5264 data-nosnippet>5264</a>        // (avoiding Windows' 32 KiB `CreateProcess` argv ceiling):
-<a href=#5265 id=5265 data-nosnippet>5265</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#5266 id=5266 data-nosnippet>5266</a>            parse_sponsor_register_account_args(<span class="kw-2">&amp;</span>[<span class="string">"-"</span>, <span class="string">"--daily-limit=250"</span>]),
-<a href=#5267 id=5267 data-nosnippet>5267</a>            <span class="prelude-val">Ok</span>(SponsorRegisterAccountCliOpts {
-<a href=#5268 id=5268 data-nosnippet>5268</a>                voucher: <span class="string">"-"</span>.to_owned(),
-<a href=#5269 id=5269 data-nosnippet>5269</a>                daily_limit: <span class="prelude-val">Some</span>(<span class="string">"250"</span>.to_owned()),
-<a href=#5270 id=5270 data-nosnippet>5270</a>            })
-<a href=#5271 id=5271 data-nosnippet>5271</a>        );
-<a href=#5272 id=5272 data-nosnippet>5272</a>        <span class="macro">assert!</span>(parse_sponsor_register_account_args(<span class="kw-2">&amp;</span>[]).is_err());
-<a href=#5273 id=5273 data-nosnippet>5273</a>
-<a href=#5274 id=5274 data-nosnippet>5274</a>        <span class="macro">assert_eq!</span>(
-<a href=#5275 id=5275 data-nosnippet>5275</a>            parse_sponsor_register_handle_args(<span class="kw-2">&amp;</span>[<span class="string">"@sam.xcr"</span>, <span class="string">"xcrsponsor1:abc"</span>, <span class="string">"--fee=0.05"</span>]),
-<a href=#5276 id=5276 data-nosnippet>5276</a>            <span class="prelude-val">Ok</span>(SponsorRegisterHandleCliOpts {
-<a href=#5277 id=5277 data-nosnippet>5277</a>                handle: <span class="string">"@sam.xcr"</span>.to_owned(),
-<a href=#5278 id=5278 data-nosnippet>5278</a>                voucher: <span class="string">"xcrsponsor1:abc"</span>.to_owned(),
-<a href=#5279 id=5279 data-nosnippet>5279</a>                fee_override: <span class="prelude-val">Some</span>(<span class="string">"0.05"</span>.to_owned()),
-<a href=#5280 id=5280 data-nosnippet>5280</a>            })
-<a href=#5281 id=5281 data-nosnippet>5281</a>        );
-<a href=#5282 id=5282 data-nosnippet>5282</a>        <span class="macro">assert_eq!</span>(
-<a href=#5283 id=5283 data-nosnippet>5283</a>            parse_sponsor_register_handle_args(<span class="kw-2">&amp;</span>[<span class="string">"@sam.xcr"</span>, <span class="string">"-"</span>]),
-<a href=#5284 id=5284 data-nosnippet>5284</a>            <span class="prelude-val">Ok</span>(SponsorRegisterHandleCliOpts {
-<a href=#5285 id=5285 data-nosnippet>5285</a>                handle: <span class="string">"@sam.xcr"</span>.to_owned(),
-<a href=#5286 id=5286 data-nosnippet>5286</a>                voucher: <span class="string">"-"</span>.to_owned(),
-<a href=#5287 id=5287 data-nosnippet>5287</a>                fee_override: <span class="prelude-val">None</span>,
-<a href=#5288 id=5288 data-nosnippet>5288</a>            })
-<a href=#5289 id=5289 data-nosnippet>5289</a>        );
-<a href=#5290 id=5290 data-nosnippet>5290</a>        <span class="macro">assert!</span>(parse_sponsor_register_handle_args(<span class="kw-2">&amp;</span>[<span class="string">"@sam.xcr"</span>]).is_err());
-<a href=#5291 id=5291 data-nosnippet>5291</a>        <span class="macro">assert_eq!</span>(
-<a href=#5292 id=5292 data-nosnippet>5292</a>            resolve_bundle_or_stdin(<span class="prelude-val">Some</span>(<span class="string">"aabb"</span>), <span class="string">"prompt: "</span>)
-<a href=#5293 id=5293 data-nosnippet>5293</a>                .expect(<span class="string">"inline bundle"</span>)
-<a href=#5294 id=5294 data-nosnippet>5294</a>                .as_str(),
-<a href=#5295 id=5295 data-nosnippet>5295</a>            <span class="string">"aabb"
-<a href=#5296 id=5296 data-nosnippet>5296</a>        </span>);
-<a href=#5297 id=5297 data-nosnippet>5297</a>
-<a href=#5298 id=5298 data-nosnippet>5298</a>        <span class="macro">assert_eq!</span>(
-<a href=#5299 id=5299 data-nosnippet>5299</a>            parse_replace_escape_key_args(<span class="kw-2">&amp;</span>[<span class="string">"@backup.xcr"</span>, <span class="string">"--sha256"</span>]),
-<a href=#5300 id=5300 data-nosnippet>5300</a>            <span class="prelude-val">Ok</span>(ReplaceEscapeKeyCliOpts {
-<a href=#5301 id=5301 data-nosnippet>5301</a>                new_profile: <span class="string">"@backup.xcr"</span>.to_owned(),
-<a href=#5302 id=5302 data-nosnippet>5302</a>                use_shake256: <span class="bool-val">false</span>,
-<a href=#5303 id=5303 data-nosnippet>5303</a>            })
-<a href=#5304 id=5304 data-nosnippet>5304</a>        );
-<a href=#5305 id=5305 data-nosnippet>5305</a>        <span class="macro">assert_eq!</span>(
-<a href=#5306 id=5306 data-nosnippet>5306</a>            parse_replace_escape_key_args(<span class="kw-2">&amp;</span>[<span class="string">"@backup.xcr"</span>]),
-<a href=#5307 id=5307 data-nosnippet>5307</a>            <span class="prelude-val">Ok</span>(ReplaceEscapeKeyCliOpts {
-<a href=#5308 id=5308 data-nosnippet>5308</a>                new_profile: <span class="string">"@backup.xcr"</span>.to_owned(),
-<a href=#5309 id=5309 data-nosnippet>5309</a>                use_shake256: <span class="bool-val">true</span>,
-<a href=#5310 id=5310 data-nosnippet>5310</a>            })
-<a href=#5311 id=5311 data-nosnippet>5311</a>        );
-<a href=#5312 id=5312 data-nosnippet>5312</a>        <span class="macro">assert!</span>(parse_replace_escape_key_args(<span class="kw-2">&amp;</span>[]).is_err());
-<a href=#5313 id=5313 data-nosnippet>5313</a>
-<a href=#5314 id=5314 data-nosnippet>5314</a>        <span class="macro">assert_eq!</span>(
-<a href=#5315 id=5315 data-nosnippet>5315</a>            parse_scan_pool_args(<span class="kw-2">&amp;</span>[
-<a href=#5316 id=5316 data-nosnippet>5316</a>                <span class="string">"--birthday-epoch"</span>,
-<a href=#5317 id=5317 data-nosnippet>5317</a>                <span class="string">"1200"</span>,
-<a href=#5318 id=5318 data-nosnippet>5318</a>                <span class="string">"--start-index=42"</span>,
-<a href=#5319 id=5319 data-nosnippet>5319</a>                <span class="string">"--shard-hints"</span>,
-<a href=#5320 id=5320 data-nosnippet>5320</a>                <span class="string">"1,3,7"
-<a href=#5321 id=5321 data-nosnippet>5321</a>            </span>]),
-<a href=#5322 id=5322 data-nosnippet>5322</a>            <span class="prelude-val">Ok</span>(PoolScanOptions {
-<a href=#5323 id=5323 data-nosnippet>5323</a>                birthday_epoch: <span class="prelude-val">Some</span>(<span class="number">1200</span>),
-<a href=#5324 id=5324 data-nosnippet>5324</a>                birthday_start_index: <span class="prelude-val">Some</span>(<span class="number">42</span>),
-<a href=#5325 id=5325 data-nosnippet>5325</a>                shard_hints: <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">3</span>, <span class="number">7</span>]),
-<a href=#5326 id=5326 data-nosnippet>5326</a>                include_v3_pq_notes: <span class="bool-val">true</span>,
-<a href=#5327 id=5327 data-nosnippet>5327</a>            })
-<a href=#5328 id=5328 data-nosnippet>5328</a>        );
-<a href=#5329 id=5329 data-nosnippet>5329</a>        <span class="macro">assert!</span>(parse_scan_pool_args(<span class="kw-2">&amp;</span>[<span class="string">"--shard-hints"</span>, <span class="string">""</span>]).is_err());
-<a href=#5330 id=5330 data-nosnippet>5330</a>
-<a href=#5331 id=5331 data-nosnippet>5331</a>        <span class="macro">assert_eq!</span>(
-<a href=#5332 id=5332 data-nosnippet>5332</a>            parse_consolidate_pool_args(<span class="kw-2">&amp;</span>[<span class="string">"--target-max"</span>, <span class="string">"2"</span>, <span class="string">"--batch-size=32"</span>]),
-<a href=#5333 id=5333 data-nosnippet>5333</a>            <span class="prelude-val">Ok</span>(ConsolidatePoolCliOpts {
-<a href=#5334 id=5334 data-nosnippet>5334</a>                target_max_notes: <span class="number">2</span>,
-<a href=#5335 id=5335 data-nosnippet>5335</a>                batch_size: <span class="number">32</span>,
-<a href=#5336 id=5336 data-nosnippet>5336</a>            })
-<a href=#5337 id=5337 data-nosnippet>5337</a>        );
-<a href=#5338 id=5338 data-nosnippet>5338</a>        <span class="macro">assert!</span>(parse_consolidate_pool_args(<span class="kw-2">&amp;</span>[<span class="string">"--batch-size"</span>, <span class="string">"0"</span>]).is_err());
-<a href=#5339 id=5339 data-nosnippet>5339</a>
-<a href=#5340 id=5340 data-nosnippet>5340</a>        <span class="macro">assert_eq!</span>(
-<a href=#5341 id=5341 data-nosnippet>5341</a>            parse_revive_pool_note_args(<span class="kw-2">&amp;</span>[
-<a href=#5342 id=5342 data-nosnippet>5342</a>                <span class="string">"revive.txt"</span>,
-<a href=#5343 id=5343 data-nosnippet>5343</a>                <span class="string">"--position=9"</span>,
-<a href=#5344 id=5344 data-nosnippet>5344</a>                <span class="string">"--active-era"</span>,
-<a href=#5345 id=5345 data-nosnippet>5345</a>                <span class="string">"2"</span>,
-<a href=#5346 id=5346 data-nosnippet>5346</a>                <span class="string">"--memo"</span>,
-<a href=#5347 id=5347 data-nosnippet>5347</a>                <span class="string">"era2"
-<a href=#5348 id=5348 data-nosnippet>5348</a>            </span>]),
-<a href=#5349 id=5349 data-nosnippet>5349</a>            <span class="prelude-val">Ok</span>(RevivePoolNoteCliOpts {
-<a href=#5350 id=5350 data-nosnippet>5350</a>                manifest_path: <span class="string">"revive.txt"</span>.to_owned(),
-<a href=#5351 id=5351 data-nosnippet>5351</a>                position: <span class="prelude-val">Some</span>(<span class="number">9</span>),
-<a href=#5352 id=5352 data-nosnippet>5352</a>                active_era: <span class="prelude-val">Some</span>(<span class="number">2</span>),
-<a href=#5353 id=5353 data-nosnippet>5353</a>                recipient: <span class="prelude-val">None</span>,
-<a href=#5354 id=5354 data-nosnippet>5354</a>                memo: <span class="prelude-val">Some</span>(<span class="string">"era2"</span>.to_owned()),
-<a href=#5355 id=5355 data-nosnippet>5355</a>            })
-<a href=#5356 id=5356 data-nosnippet>5356</a>        );
-<a href=#5357 id=5357 data-nosnippet>5357</a>        <span class="macro">assert!</span>(parse_revive_pool_note_args(<span class="kw-2">&amp;</span>[]).is_err());
-<a href=#5358 id=5358 data-nosnippet>5358</a>
-<a href=#5359 id=5359 data-nosnippet>5359</a>        <span class="macro">assert_eq!</span>(
-<a href=#5360 id=5360 data-nosnippet>5360</a>            parse_emergency_exit_pool_args(<span class="kw-2">&amp;</span>[<span class="string">"exit.txt"</span>, <span class="string">"--position"</span>, <span class="string">"5"</span>, <span class="string">"--amount=10.5"</span>]),
-<a href=#5361 id=5361 data-nosnippet>5361</a>            <span class="prelude-val">Ok</span>(EmergencyExitPoolCliOpts {
-<a href=#5362 id=5362 data-nosnippet>5362</a>                manifest_path: <span class="string">"exit.txt"</span>.to_owned(),
-<a href=#5363 id=5363 data-nosnippet>5363</a>                position: <span class="prelude-val">Some</span>(<span class="number">5</span>),
-<a href=#5364 id=5364 data-nosnippet>5364</a>                amount_xcr: <span class="prelude-val">Some</span>(<span class="string">"10.5"</span>.to_owned()),
-<a href=#5365 id=5365 data-nosnippet>5365</a>                recipient: <span class="prelude-val">None</span>,
-<a href=#5366 id=5366 data-nosnippet>5366</a>            })
-<a href=#5367 id=5367 data-nosnippet>5367</a>        );
-<a href=#5368 id=5368 data-nosnippet>5368</a>        <span class="macro">assert!</span>(parse_emergency_exit_pool_args(<span class="kw-2">&amp;</span>[]).is_err());
-<a href=#5369 id=5369 data-nosnippet>5369</a>
-<a href=#5370 id=5370 data-nosnippet>5370</a>        <span class="macro">assert_eq!</span>(
-<a href=#5371 id=5371 data-nosnippet>5371</a>            parse_authorize_guardian_args(<span class="kw-2">&amp;</span>[<span class="string">"--hex"</span>, <span class="string">"deadbeef"</span>]),
-<a href=#5372 id=5372 data-nosnippet>5372</a>            <span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[<span class="number">0xde</span>, <span class="number">0xad</span>, <span class="number">0xbe</span>, <span class="number">0xef</span>])
-<a href=#5373 id=5373 data-nosnippet>5373</a>        );
-<a href=#5374 id=5374 data-nosnippet>5374</a>        <span class="macro">assert_eq!</span>(
-<a href=#5375 id=5375 data-nosnippet>5375</a>            parse_authorize_guardian_args(<span class="kw-2">&amp;</span>[<span class="string">"recover-vault"</span>]),
-<a href=#5376 id=5376 data-nosnippet>5376</a>            <span class="prelude-val">Ok</span>(<span class="string">b"recover-vault"</span>.to_vec())
-<a href=#5377 id=5377 data-nosnippet>5377</a>        );
-<a href=#5378 id=5378 data-nosnippet>5378</a>        <span class="macro">assert!</span>(parse_authorize_guardian_args(<span class="kw-2">&amp;</span>[<span class="string">"--hex"</span>, <span class="string">"zz"</span>]).is_err());
-<a href=#5379 id=5379 data-nosnippet>5379</a>
-<a href=#5380 id=5380 data-nosnippet>5380</a>        <span class="macro">assert_eq!</span>(
-<a href=#5381 id=5381 data-nosnippet>5381</a>            parse_scan_stealth_options_args(<span class="kw-2">&amp;</span>[
-<a href=#5382 id=5382 data-nosnippet>5382</a>                <span class="string">"--birthday-epoch=100"</span>,
-<a href=#5383 id=5383 data-nosnippet>5383</a>                <span class="string">"--view-tag"</span>,
-<a href=#5384 id=5384 data-nosnippet>5384</a>                <span class="string">"7"</span>,
-<a href=#5385 id=5385 data-nosnippet>5385</a>                <span class="string">"--pq-view-tag=9"</span>,
-<a href=#5386 id=5386 data-nosnippet>5386</a>                <span class="string">"--page-size"</span>,
-<a href=#5387 id=5387 data-nosnippet>5387</a>                <span class="string">"64"</span>,
-<a href=#5388 id=5388 data-nosnippet>5388</a>                <span class="string">"--claim"
-<a href=#5389 id=5389 data-nosnippet>5389</a>            </span>]),
-<a href=#5390 id=5390 data-nosnippet>5390</a>            <span class="prelude-val">Ok</span>(ScanStealthCliOpts {
-<a href=#5391 id=5391 data-nosnippet>5391</a>                options: StealthScanOptions {
-<a href=#5392 id=5392 data-nosnippet>5392</a>                    birthday_epoch: <span class="prelude-val">Some</span>(<span class="number">100</span>),
-<a href=#5393 id=5393 data-nosnippet>5393</a>                    view_tag_filter: <span class="prelude-val">Some</span>(<span class="number">7</span>),
-<a href=#5394 id=5394 data-nosnippet>5394</a>                    pq_view_tag_filter: <span class="prelude-val">Some</span>(<span class="number">9</span>),
-<a href=#5395 id=5395 data-nosnippet>5395</a>                    max_headers_per_page: <span class="number">64</span>,
-<a href=#5396 id=5396 data-nosnippet>5396</a>                },
-<a href=#5397 id=5397 data-nosnippet>5397</a>                claim_matches: <span class="bool-val">true</span>,
-<a href=#5398 id=5398 data-nosnippet>5398</a>            })
-<a href=#5399 id=5399 data-nosnippet>5399</a>        );
-<a href=#5400 id=5400 data-nosnippet>5400</a>        <span class="macro">assert!</span>(parse_scan_stealth_options_args(<span class="kw-2">&amp;</span>[<span class="string">"--page-size"</span>, <span class="string">"0"</span>]).is_err());
-<a href=#5401 id=5401 data-nosnippet>5401</a>
-<a href=#5402 id=5402 data-nosnippet>5402</a>        <span class="macro">assert_eq!</span>(
-<a href=#5403 id=5403 data-nosnippet>5403</a>            parse_post_swap_offer_args(<span class="kw-2">&amp;</span>[<span class="string">"25.0"</span>, <span class="string">"BTC"</span>, <span class="string">"0.005"</span>, <span class="string">"3600"</span>]),
-<a href=#5404 id=5404 data-nosnippet>5404</a>            <span class="prelude-val">Ok</span>(PostSwapOfferCliOpts {
-<a href=#5405 id=5405 data-nosnippet>5405</a>                xcr_amount: <span class="string">"25.0"</span>.to_owned(),
-<a href=#5406 id=5406 data-nosnippet>5406</a>                counter_asset: <span class="string">"BTC"</span>.to_owned(),
-<a href=#5407 id=5407 data-nosnippet>5407</a>                counter_amount: <span class="string">"0.005"</span>.to_owned(),
-<a href=#5408 id=5408 data-nosnippet>5408</a>                timelock_secs: <span class="number">3600</span>,
-<a href=#5409 id=5409 data-nosnippet>5409</a>            })
-<a href=#5410 id=5410 data-nosnippet>5410</a>        );
-<a href=#5411 id=5411 data-nosnippet>5411</a>        <span class="macro">assert!</span>(parse_post_swap_offer_args(<span class="kw-2">&amp;</span>[<span class="string">"25.0"</span>, <span class="string">"BTC"</span>, <span class="string">"0.005"</span>, <span class="string">"0"</span>]).is_err());
-<a href=#5412 id=5412 data-nosnippet>5412</a>
-<a href=#5413 id=5413 data-nosnippet>5413</a>        <span class="kw">let </span>buyer_hex = <span class="macro">format!</span>(<span class="string">"04{}"</span>, <span class="string">"11"</span>.repeat(<span class="number">32</span>));
-<a href=#5414 id=5414 data-nosnippet>5414</a>        <span class="kw">let </span>buyer_addr = <span class="string">"33"</span>.repeat(<span class="number">32</span>);
-<a href=#5415 id=5415 data-nosnippet>5415</a>        <span class="kw">let </span>med_hex = <span class="macro">format!</span>(<span class="string">"04{}"</span>, <span class="string">"22"</span>.repeat(<span class="number">32</span>));
-<a href=#5416 id=5416 data-nosnippet>5416</a>        <span class="macro">assert_eq!</span>(
-<a href=#5417 id=5417 data-nosnippet>5417</a>            parse_fiat_escrow_lock_args(<span class="kw-2">&amp;</span>[
-<a href=#5418 id=5418 data-nosnippet>5418</a>                <span class="kw-2">&amp;</span>buyer_hex,
-<a href=#5419 id=5419 data-nosnippet>5419</a>                <span class="string">"50.0"</span>,
-<a href=#5420 id=5420 data-nosnippet>5420</a>                <span class="string">"--buyer-address"</span>,
-<a href=#5421 id=5421 data-nosnippet>5421</a>                <span class="kw-2">&amp;</span>buyer_addr,
-<a href=#5422 id=5422 data-nosnippet>5422</a>                <span class="string">"--bond"</span>,
-<a href=#5423 id=5423 data-nosnippet>5423</a>                <span class="string">"5.0"</span>,
-<a href=#5424 id=5424 data-nosnippet>5424</a>                <span class="string">"--mediator"</span>,
-<a href=#5425 id=5425 data-nosnippet>5425</a>                <span class="kw-2">&amp;</span>med_hex,
-<a href=#5426 id=5426 data-nosnippet>5426</a>                <span class="string">"--label=USD:Wise"
-<a href=#5427 id=5427 data-nosnippet>5427</a>            </span>]),
-<a href=#5428 id=5428 data-nosnippet>5428</a>            <span class="prelude-val">Ok</span>(FiatEscrowLockCliOpts {
-<a href=#5429 id=5429 data-nosnippet>5429</a>                buyer_pubkey_hex: buyer_hex.clone(),
-<a href=#5430 id=5430 data-nosnippet>5430</a>                buyer_address: <span class="prelude-val">Some</span>(buyer_addr),
-<a href=#5431 id=5431 data-nosnippet>5431</a>                trade_xcr: <span class="string">"50.0"</span>.to_owned(),
-<a href=#5432 id=5432 data-nosnippet>5432</a>                bond_xcr: <span class="prelude-val">Some</span>(<span class="string">"5.0"</span>.to_owned()),
-<a href=#5433 id=5433 data-nosnippet>5433</a>                mediator_pubkey_hex: <span class="prelude-val">Some</span>(med_hex),
-<a href=#5434 id=5434 data-nosnippet>5434</a>                fiat_label: <span class="string">"USD:Wise"</span>.to_owned(),
-<a href=#5435 id=5435 data-nosnippet>5435</a>            })
-<a href=#5436 id=5436 data-nosnippet>5436</a>        );
-<a href=#5437 id=5437 data-nosnippet>5437</a>        <span class="macro">assert!</span>(parse_fiat_escrow_lock_args(<span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>buyer_hex, <span class="string">"50.0"</span>, <span class="string">"--buyer-address="</span>]).is_err());
-<a href=#5438 id=5438 data-nosnippet>5438</a>        <span class="macro">assert!</span>(parse_fiat_escrow_lock_args(<span class="kw-2">&amp;</span>[<span class="string">"only-one"</span>]).is_err());
-<a href=#5439 id=5439 data-nosnippet>5439</a>
-<a href=#5440 id=5440 data-nosnippet>5440</a>        <span class="macro">assert_eq!</span>(
-<a href=#5441 id=5441 data-nosnippet>5441</a>            parse_build_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"2"</span>, <span class="string">"yes"</span>, <span class="string">"--position"</span>, <span class="string">"4"</span>, <span class="string">"--out=sig.bin"</span>]),
-<a href=#5442 id=5442 data-nosnippet>5442</a>            <span class="prelude-val">Ok</span>(BuildHolderSignalCliOpts {
-<a href=#5443 id=5443 data-nosnippet>5443</a>                version: <span class="number">2</span>,
-<a href=#5444 id=5444 data-nosnippet>5444</a>                choice: <span class="string">"yes"</span>.to_owned(),
-<a href=#5445 id=5445 data-nosnippet>5445</a>                note_position: <span class="prelude-val">Some</span>(<span class="number">4</span>),
-<a href=#5446 id=5446 data-nosnippet>5446</a>                out_path: <span class="prelude-val">Some</span>(<span class="string">"sig.bin"</span>.to_owned()),
-<a href=#5447 id=5447 data-nosnippet>5447</a>                spent_nullifiers_file: <span class="prelude-val">None</span>,
-<a href=#5448 id=5448 data-nosnippet>5448</a>            })
-<a href=#5449 id=5449 data-nosnippet>5449</a>        );
-<a href=#5450 id=5450 data-nosnippet>5450</a>        <span class="macro">assert!</span>(parse_build_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"0"</span>, <span class="string">"yes"</span>]).is_err());
-<a href=#5451 id=5451 data-nosnippet>5451</a>        <span class="macro">assert!</span>(parse_build_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"2"</span>, <span class="string">"maybe"</span>]).is_err());
-<a href=#5452 id=5452 data-nosnippet>5452</a>
-<a href=#5453 id=5453 data-nosnippet>5453</a>        <span class="macro">assert_eq!</span>(
-<a href=#5454 id=5454 data-nosnippet>5454</a>            parse_submit_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"--file"</span>, <span class="string">"sig.bin"</span>]),
-<a href=#5455 id=5455 data-nosnippet>5455</a>            <span class="prelude-val">Ok</span>(SubmitHolderSignalInput::File(<span class="string">"sig.bin"</span>.to_owned()))
-<a href=#5456 id=5456 data-nosnippet>5456</a>        );
-<a href=#5457 id=5457 data-nosnippet>5457</a>        <span class="macro">assert_eq!</span>(
-<a href=#5458 id=5458 data-nosnippet>5458</a>            parse_submit_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"--hex=aabb"</span>]),
-<a href=#5459 id=5459 data-nosnippet>5459</a>            <span class="prelude-val">Ok</span>(SubmitHolderSignalInput::HexBytes(<span class="macro">vec!</span>[<span class="number">0xaa</span>, <span class="number">0xbb</span>]))
-<a href=#5460 id=5460 data-nosnippet>5460</a>        );
-<a href=#5461 id=5461 data-nosnippet>5461</a>        <span class="macro">assert!</span>(parse_submit_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"--hex"</span>, <span class="string">""</span>]).is_err());
-<a href=#5462 id=5462 data-nosnippet>5462</a>
-<a href=#5463 id=5463 data-nosnippet>5463</a>        <span class="kw">let </span>pid_hex = <span class="string">"cd"</span>.repeat(<span class="number">32</span>);
-<a href=#5464 id=5464 data-nosnippet>5464</a>        <span class="macro">assert_eq!</span>(
-<a href=#5465 id=5465 data-nosnippet>5465</a>            parse_holder_tally_args(<span class="kw-2">&amp;</span>[<span class="string">"--version"</span>, <span class="string">"3"</span>]),
-<a href=#5466 id=5466 data-nosnippet>5466</a>            <span class="prelude-val">Ok</span>(HolderTallyCliOpts {
-<a href=#5467 id=5467 data-nosnippet>5467</a>                version: <span class="prelude-val">Some</span>(<span class="number">3</span>),
-<a href=#5468 id=5468 data-nosnippet>5468</a>                proposal_id: <span class="prelude-val">None</span>,
-<a href=#5469 id=5469 data-nosnippet>5469</a>            })
-<a href=#5470 id=5470 data-nosnippet>5470</a>        );
-<a href=#5471 id=5471 data-nosnippet>5471</a>        <span class="macro">assert_eq!</span>(
-<a href=#5472 id=5472 data-nosnippet>5472</a>            parse_holder_tally_args(<span class="kw-2">&amp;</span>[<span class="string">"--proposal-id"</span>, <span class="kw-2">&amp;</span>pid_hex]),
-<a href=#5473 id=5473 data-nosnippet>5473</a>            <span class="prelude-val">Ok</span>(HolderTallyCliOpts {
-<a href=#5474 id=5474 data-nosnippet>5474</a>                version: <span class="prelude-val">None</span>,
-<a href=#5475 id=5475 data-nosnippet>5475</a>                proposal_id: <span class="prelude-val">Some</span>(Hash32::from_bytes([<span class="number">0xcd</span>; <span class="number">32</span>])),
-<a href=#5476 id=5476 data-nosnippet>5476</a>            })
-<a href=#5477 id=5477 data-nosnippet>5477</a>        );
-<a href=#5478 id=5478 data-nosnippet>5478</a>        <span class="macro">assert!</span>(parse_holder_tally_args(<span class="kw-2">&amp;</span>[<span class="string">"0"</span>]).is_err());
-<a href=#5479 id=5479 data-nosnippet>5479</a>
-<a href=#5480 id=5480 data-nosnippet>5480</a>        <span class="kw">let </span>root_hex = <span class="string">"ab"</span>.repeat(<span class="number">32</span>);
-<a href=#5481 id=5481 data-nosnippet>5481</a>        <span class="macro">assert_eq!</span>(
-<a href=#5482 id=5482 data-nosnippet>5482</a>            parse_submit_locality_bridge_args(<span class="kw-2">&amp;</span>[
-<a href=#5483 id=5483 data-nosnippet>5483</a>                <span class="string">"--source-zone"</span>,
-<a href=#5484 id=5484 data-nosnippet>5484</a>                <span class="string">"1"</span>,
-<a href=#5485 id=5485 data-nosnippet>5485</a>                <span class="string">"--target-zone=2"</span>,
-<a href=#5486 id=5486 data-nosnippet>5486</a>                <span class="string">"--epoch"</span>,
-<a href=#5487 id=5487 data-nosnippet>5487</a>                <span class="string">"500"</span>,
-<a href=#5488 id=5488 data-nosnippet>5488</a>                <span class="string">"--amount"</span>,
-<a href=#5489 id=5489 data-nosnippet>5489</a>                <span class="string">"10.0"</span>,
-<a href=#5490 id=5490 data-nosnippet>5490</a>                <span class="string">"--claimable=9.5"</span>,
-<a href=#5491 id=5491 data-nosnippet>5491</a>                <span class="string">"--state-root"</span>,
-<a href=#5492 id=5492 data-nosnippet>5492</a>                <span class="kw-2">&amp;</span>root_hex,
-<a href=#5493 id=5493 data-nosnippet>5493</a>                <span class="string">"--locator-hex=cafe"
-<a href=#5494 id=5494 data-nosnippet>5494</a>            </span>]),
-<a href=#5495 id=5495 data-nosnippet>5495</a>            <span class="prelude-val">Ok</span>(SubmitLocalityBridgeCliOpts {
-<a href=#5496 id=5496 data-nosnippet>5496</a>                source_zone_id: <span class="number">1</span>,
-<a href=#5497 id=5497 data-nosnippet>5497</a>                target_zone_id: <span class="number">2</span>,
-<a href=#5498 id=5498 data-nosnippet>5498</a>                source_epoch: <span class="number">500</span>,
-<a href=#5499 id=5499 data-nosnippet>5499</a>                burned_xcr: <span class="string">"10.0"</span>.to_owned(),
-<a href=#5500 id=5500 data-nosnippet>5500</a>                claimable_xcr: <span class="prelude-val">Some</span>(<span class="string">"9.5"</span>.to_owned()),
-<a href=#5501 id=5501 data-nosnippet>5501</a>                state_root_hex: root_hex,
-<a href=#5502 id=5502 data-nosnippet>5502</a>                locator_bytes: <span class="macro">vec!</span>[<span class="number">0xca</span>, <span class="number">0xfe</span>],
-<a href=#5503 id=5503 data-nosnippet>5503</a>            })
-<a href=#5504 id=5504 data-nosnippet>5504</a>        );
-<a href=#5505 id=5505 data-nosnippet>5505</a>        <span class="macro">assert!</span>(parse_submit_locality_bridge_args(<span class="kw-2">&amp;</span>[<span class="string">"--source-zone"</span>, <span class="string">"1"</span>]).is_err());
-<a href=#5506 id=5506 data-nosnippet>5506</a>    }
-<a href=#5507 id=5507 data-nosnippet>5507</a>
-<a href=#5508 id=5508 data-nosnippet>5508</a>    <span class="attr">#[test]
-<a href=#5509 id=5509 data-nosnippet>5509</a>    </span><span class="kw">fn </span>cli_error_is_two_lines_and_json_formatters_escape_safely() {
-<a href=#5510 id=5510 data-nosnippet>5510</a>        <span class="kw">let </span>err = format_cli_error_message(<span class="string">"unknown flag '--bogus'"</span>);
-<a href=#5511 id=5511 data-nosnippet>5511</a>        <span class="macro">assert_eq!</span>(err.lines().count(), <span class="number">2</span>);
-<a href=#5512 id=5512 data-nosnippet>5512</a>        <span class="macro">assert!</span>(err.contains(<span class="string">"--bogus"</span>));
-<a href=#5513 id=5513 data-nosnippet>5513</a>        <span class="macro">assert!</span>(err.contains(<span class="string">"xcr-console --help"</span>));
-<a href=#5514 id=5514 data-nosnippet>5514</a>
-<a href=#5515 id=5515 data-nosnippet>5515</a>        <span class="kw">let </span>st = xcr_console_node::NodeStatus {
-<a href=#5516 id=5516 data-nosnippet>5516</a>            running: <span class="bool-val">true</span>,
-<a href=#5517 id=5517 data-nosnippet>5517</a>            pid: <span class="prelude-val">Some</span>(<span class="number">4242</span>),
-<a href=#5518 id=5518 data-nosnippet>5518</a>            network: <span class="string">"mainnet"</span>.to_owned(),
-<a href=#5519 id=5519 data-nosnippet>5519</a>            reward_line: <span class="string">"Rewards to \"alice\""</span>.to_owned(),
-<a href=#5520 id=5520 data-nosnippet>5520</a>            rpc: <span class="prelude-val">Some</span>(<span class="string">"127.0.0.1:9501"</span>.parse().unwrap()),
-<a href=#5521 id=5521 data-nosnippet>5521</a>        };
-<a href=#5522 id=5522 data-nosnippet>5522</a>        <span class="kw">let </span>st_json = format_status_json(<span class="kw-2">&amp;</span>st, <span class="prelude-val">None</span>);
-<a href=#5523 id=5523 data-nosnippet>5523</a>        <span class="macro">assert!</span>(st_json.contains(<span class="string">"\"running\":true"</span>));
-<a href=#5524 id=5524 data-nosnippet>5524</a>        <span class="macro">assert!</span>(st_json.contains(<span class="string">"\"pid\":4242"</span>));
-<a href=#5525 id=5525 data-nosnippet>5525</a>        <span class="macro">assert!</span>(st_json.contains(<span class="string">"\\\"alice\\\""</span>));
-<a href=#5526 id=5526 data-nosnippet>5526</a>
-<a href=#5527 id=5527 data-nosnippet>5527</a>        <span class="kw">let </span>addr_json = format_address_json(
-<a href=#5528 id=5528 data-nosnippet>5528</a>            <span class="kw-2">&amp;</span>ReceiveInfo {
-<a href=#5529 id=5529 data-nosnippet>5529</a>                address: <span class="string">"address:abcd"</span>.to_owned(),
-<a href=#5530 id=5530 data-nosnippet>5530</a>                shielded: <span class="prelude-val">Some</span>(<span class="string">"address/shielded:1234"</span>.to_owned()),
-<a href=#5531 id=5531 data-nosnippet>5531</a>                stealth: <span class="prelude-val">None</span>,
-<a href=#5532 id=5532 data-nosnippet>5532</a>                short_code: <span class="prelude-val">Some</span>(<span class="string">"xcrsid1_test"</span>.to_owned()),
-<a href=#5533 id=5533 data-nosnippet>5533</a>                handle: <span class="prelude-val">Some</span>(<span class="string">"@alice.xcr"</span>.to_owned()),
-<a href=#5534 id=5534 data-nosnippet>5534</a>            },
-<a href=#5535 id=5535 data-nosnippet>5535</a>            <span class="prelude-val">Some</span>(<span class="string">"SLH-DSA-256s"</span>),
-<a href=#5536 id=5536 data-nosnippet>5536</a>        );
-<a href=#5537 id=5537 data-nosnippet>5537</a>        <span class="macro">assert!</span>(addr_json.contains(<span class="string">"\"handle\":\"@alice.xcr\""</span>));
-<a href=#5538 id=5538 data-nosnippet>5538</a>        <span class="macro">assert!</span>(addr_json.contains(<span class="string">"\"shielded\":\"address/shielded:1234\""</span>));
-<a href=#5539 id=5539 data-nosnippet>5539</a>
-<a href=#5540 id=5540 data-nosnippet>5540</a>        <span class="kw">let </span>bal_json = format_balance_json(<span class="string">"mainnet"</span>, <span class="string">"default"</span>, <span class="string">"42.00 XCR"</span>);
-<a href=#5541 id=5541 data-nosnippet>5541</a>        <span class="macro">assert!</span>(bal_json.contains(<span class="string">"\"summary\":\"42.00 XCR\""</span>));
-<a href=#5542 id=5542 data-nosnippet>5542</a>
-<a href=#5543 id=5543 data-nosnippet>5543</a>        <span class="kw">let </span>report = xcr_console_node::ReadinessReport {
-<a href=#5544 id=5544 data-nosnippet>5544</a>            network: <span class="string">"mainnet"</span>.to_owned(),
-<a href=#5545 id=5545 data-nosnippet>5545</a>            all_ready: <span class="bool-val">true</span>,
-<a href=#5546 id=5546 data-nosnippet>5546</a>            checks: <span class="macro">vec!</span>[xcr_console_node::ReadinessCheck {
-<a href=#5547 id=5547 data-nosnippet>5547</a>                label: <span class="string">"Clock"</span>,
-<a href=#5548 id=5548 data-nosnippet>5548</a>                ok: <span class="bool-val">true</span>,
-<a href=#5549 id=5549 data-nosnippet>5549</a>                detail: <span class="string">"synced"</span>.to_owned(),
-<a href=#5550 id=5550 data-nosnippet>5550</a>            }],
-<a href=#5551 id=5551 data-nosnippet>5551</a>        };
-<a href=#5552 id=5552 data-nosnippet>5552</a>        <span class="kw">let </span>ready_json = format_readiness_json(<span class="kw-2">&amp;</span>report);
-<a href=#5553 id=5553 data-nosnippet>5553</a>        <span class="macro">assert!</span>(ready_json.contains(<span class="string">"\"all_ready\":true"</span>));
-<a href=#5554 id=5554 data-nosnippet>5554</a>        <span class="macro">assert!</span>(ready_json.contains(<span class="string">"\"label\":\"Clock\""</span>));
-<a href=#5555 id=5555 data-nosnippet>5555</a>    }
-<a href=#5556 id=5556 data-nosnippet>5556</a>}
+<a href=#4864 id=4864 data-nosnippet>4864</a>#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+<a href=#4865 id=4865 data-nosnippet>4865</a></span><span class="kw">mod </span>tests {
+<a href=#4866 id=4866 data-nosnippet>4866</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#4867 id=4867 data-nosnippet>4867</a>    <span class="kw">use </span>xcr_console_node::TempLayout;
+<a href=#4868 id=4868 data-nosnippet>4868</a>
+<a href=#4869 id=4869 data-nosnippet>4869</a>    <span class="attr">#[test]
+<a href=#4870 id=4870 data-nosnippet>4870</a>    </span><span class="kw">fn </span>cli_address_lines_surface_handle_and_compact_short_code_prominently() {
+<a href=#4871 id=4871 data-nosnippet>4871</a>        <span class="kw">let </span>info = ReceiveInfo {
+<a href=#4872 id=4872 data-nosnippet>4872</a>            address: <span class="string">"address:abcd1234"</span>.to_owned(),
+<a href=#4873 id=4873 data-nosnippet>4873</a>            shielded: <span class="prelude-val">Some</span>(<span class="string">"address/shielded:deadbeef"</span>.to_owned()),
+<a href=#4874 id=4874 data-nosnippet>4874</a>            stealth: <span class="prelude-val">Some</span>(<span class="string">"address/private:long_ml_kem_768_uri"</span>.to_owned()),
+<a href=#4875 id=4875 data-nosnippet>4875</a>            short_code: <span class="prelude-val">Some</span>(<span class="string">"xcrsid1_compact_ssh_code"</span>.to_owned()),
+<a href=#4876 id=4876 data-nosnippet>4876</a>            handle: <span class="prelude-val">Some</span>(<span class="string">"@sam.xcr (pending auto-claim)"</span>.to_owned()),
+<a href=#4877 id=4877 data-nosnippet>4877</a>        };
+<a href=#4878 id=4878 data-nosnippet>4878</a>        <span class="kw">let </span>lines = format_cli_address_lines(<span class="kw-2">&amp;</span>info);
+<a href=#4879 id=4879 data-nosnippet>4879</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">0</span>], <span class="string">"Handle: @sam.xcr (pending auto-claim)"</span>);
+<a href=#4880 id=4880 data-nosnippet>4880</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">1</span>], <span class="string">"xcrsid1_compact_ssh_code"</span>);
+<a href=#4881 id=4881 data-nosnippet>4881</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">2</span>], <span class="string">"address/shielded:deadbeef"</span>);
+<a href=#4882 id=4882 data-nosnippet>4882</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">3</span>], <span class="string">"address:abcd1234"</span>);
+<a href=#4883 id=4883 data-nosnippet>4883</a>        <span class="macro">assert_eq!</span>(lines[<span class="number">4</span>], <span class="string">"address/private:long_ml_kem_768_uri"</span>);
+<a href=#4884 id=4884 data-nosnippet>4884</a>    }
+<a href=#4885 id=4885 data-nosnippet>4885</a>
+<a href=#4886 id=4886 data-nosnippet>4886</a>    <span class="attr">#[test]
+<a href=#4887 id=4887 data-nosnippet>4887</a>    </span><span class="kw">fn </span>tui_launch_flag_parser_supports_no_rain_and_rejects_conflicts() {
+<a href=#4888 id=4888 data-nosnippet>4888</a>        <span class="macro">assert_eq!</span>(parse_tui_launch_args(<span class="kw-2">&amp;</span>[]), <span class="prelude-val">Some</span>((AppTab::Wallet, <span class="bool-val">false</span>)));
+<a href=#4889 id=4889 data-nosnippet>4889</a>        <span class="macro">assert_eq!</span>(
+<a href=#4890 id=4890 data-nosnippet>4890</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--wallet"</span>]),
+<a href=#4891 id=4891 data-nosnippet>4891</a>            <span class="prelude-val">Some</span>((AppTab::Wallet, <span class="bool-val">false</span>))
+<a href=#4892 id=4892 data-nosnippet>4892</a>        );
+<a href=#4893 id=4893 data-nosnippet>4893</a>        <span class="macro">assert_eq!</span>(
+<a href=#4894 id=4894 data-nosnippet>4894</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--miner"</span>]),
+<a href=#4895 id=4895 data-nosnippet>4895</a>            <span class="prelude-val">Some</span>((AppTab::Node, <span class="bool-val">false</span>))
+<a href=#4896 id=4896 data-nosnippet>4896</a>        );
+<a href=#4897 id=4897 data-nosnippet>4897</a>        <span class="macro">assert_eq!</span>(
+<a href=#4898 id=4898 data-nosnippet>4898</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--node"</span>, <span class="string">"--no-rain"</span>]),
+<a href=#4899 id=4899 data-nosnippet>4899</a>            <span class="prelude-val">Some</span>((AppTab::Node, <span class="bool-val">true</span>))
+<a href=#4900 id=4900 data-nosnippet>4900</a>        );
+<a href=#4901 id=4901 data-nosnippet>4901</a>        <span class="macro">assert_eq!</span>(
+<a href=#4902 id=4902 data-nosnippet>4902</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--no-rain"</span>]),
+<a href=#4903 id=4903 data-nosnippet>4903</a>            <span class="prelude-val">Some</span>((AppTab::Wallet, <span class="bool-val">true</span>))
+<a href=#4904 id=4904 data-nosnippet>4904</a>        );
+<a href=#4905 id=4905 data-nosnippet>4905</a>        <span class="macro">assert_eq!</span>(
+<a href=#4906 id=4906 data-nosnippet>4906</a>            parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--no-rain"</span>, <span class="string">"--wallet"</span>]),
+<a href=#4907 id=4907 data-nosnippet>4907</a>            <span class="prelude-val">Some</span>((AppTab::Wallet, <span class="bool-val">true</span>))
+<a href=#4908 id=4908 data-nosnippet>4908</a>        );
+<a href=#4909 id=4909 data-nosnippet>4909</a>        <span class="macro">assert_eq!</span>(parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--wallet"</span>, <span class="string">"--miner"</span>]), <span class="prelude-val">None</span>);
+<a href=#4910 id=4910 data-nosnippet>4910</a>        <span class="macro">assert_eq!</span>(parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"balance"</span>]), <span class="prelude-val">None</span>);
+<a href=#4911 id=4911 data-nosnippet>4911</a>        <span class="macro">assert_eq!</span>(parse_tui_launch_args(<span class="kw-2">&amp;</span>[<span class="string">"--unknown"</span>]), <span class="prelude-val">None</span>);
+<a href=#4912 id=4912 data-nosnippet>4912</a>    }
+<a href=#4913 id=4913 data-nosnippet>4913</a>
+<a href=#4914 id=4914 data-nosnippet>4914</a>    <span class="attr">#[test]
+<a href=#4915 id=4915 data-nosnippet>4915</a>    </span><span class="kw">fn </span>watch_audit_flag_parser_accepts_optional_csv_path_and_rejects_junk() {
+<a href=#4916 id=4916 data-nosnippet>4916</a>        <span class="macro">assert_eq!</span>(parse_watch_audit_args(<span class="kw-2">&amp;</span>[]), <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>));
+<a href=#4917 id=4917 data-nosnippet>4917</a>        <span class="macro">assert_eq!</span>(
+<a href=#4918 id=4918 data-nosnippet>4918</a>            parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--csv"</span>, <span class="string">"treasury.csv"</span>]),
+<a href=#4919 id=4919 data-nosnippet>4919</a>            <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(<span class="string">"treasury.csv"</span>))
+<a href=#4920 id=4920 data-nosnippet>4920</a>        );
+<a href=#4921 id=4921 data-nosnippet>4921</a>        <span class="macro">assert_eq!</span>(
+<a href=#4922 id=4922 data-nosnippet>4922</a>            parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--csv=treasury.csv"</span>]),
+<a href=#4923 id=4923 data-nosnippet>4923</a>            <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(<span class="string">"treasury.csv"</span>))
+<a href=#4924 id=4924 data-nosnippet>4924</a>        );
+<a href=#4925 id=4925 data-nosnippet>4925</a>        <span class="macro">assert!</span>(parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--csv"</span>]).is_err());
+<a href=#4926 id=4926 data-nosnippet>4926</a>        <span class="macro">assert!</span>(parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--csv"</span>, <span class="string">""</span>]).is_err());
+<a href=#4927 id=4927 data-nosnippet>4927</a>        <span class="macro">assert!</span>(parse_watch_audit_args(<span class="kw-2">&amp;</span>[<span class="string">"--unknown"</span>]).is_err());
+<a href=#4928 id=4928 data-nosnippet>4928</a>    }
+<a href=#4929 id=4929 data-nosnippet>4929</a>
+<a href=#4930 id=4930 data-nosnippet>4930</a>    <span class="attr">#[test]
+<a href=#4931 id=4931 data-nosnippet>4931</a>    </span><span class="kw">fn </span>new_cli_subcommands_parse_and_persist_network_modes_cleanly() {
+<a href=#4932 id=4932 data-nosnippet>4932</a>        <span class="comment">// 1. `network auto` / `network testnet-pinned` / `--stay-on-testnet`:
+<a href=#4933 id=4933 data-nosnippet>4933</a>        </span><span class="macro">assert_eq!</span>(parse_network_args(<span class="kw-2">&amp;</span>[]), <span class="prelude-val">Ok</span>(NetworkCliAction::Show));
+<a href=#4934 id=4934 data-nosnippet>4934</a>        <span class="macro">assert_eq!</span>(parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"status"</span>]), <span class="prelude-val">Ok</span>(NetworkCliAction::Show));
+<a href=#4935 id=4935 data-nosnippet>4935</a>        <span class="macro">assert_eq!</span>(parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"auto"</span>]), <span class="prelude-val">Ok</span>(NetworkCliAction::SetAuto));
+<a href=#4936 id=4936 data-nosnippet>4936</a>        <span class="macro">assert_eq!</span>(
+<a href=#4937 id=4937 data-nosnippet>4937</a>            parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"testnet-pinned"</span>]),
+<a href=#4938 id=4938 data-nosnippet>4938</a>            <span class="prelude-val">Ok</span>(NetworkCliAction::PinTestnet)
+<a href=#4939 id=4939 data-nosnippet>4939</a>        );
+<a href=#4940 id=4940 data-nosnippet>4940</a>        <span class="macro">assert_eq!</span>(
+<a href=#4941 id=4941 data-nosnippet>4941</a>            parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"--stay-on-testnet"</span>]),
+<a href=#4942 id=4942 data-nosnippet>4942</a>            <span class="prelude-val">Ok</span>(NetworkCliAction::PinTestnet)
+<a href=#4943 id=4943 data-nosnippet>4943</a>        );
+<a href=#4944 id=4944 data-nosnippet>4944</a>        <span class="macro">assert_eq!</span>(
+<a href=#4945 id=4945 data-nosnippet>4945</a>            parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"testnet"</span>, <span class="string">"--stay-on-testnet"</span>]),
+<a href=#4946 id=4946 data-nosnippet>4946</a>            <span class="prelude-val">Ok</span>(NetworkCliAction::PinTestnet)
+<a href=#4947 id=4947 data-nosnippet>4947</a>        );
+<a href=#4948 id=4948 data-nosnippet>4948</a>        <span class="macro">assert_eq!</span>(
+<a href=#4949 id=4949 data-nosnippet>4949</a>            parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"mainnet"</span>]),
+<a href=#4950 id=4950 data-nosnippet>4950</a>            <span class="prelude-val">Ok</span>(NetworkCliAction::SetExplicit(<span class="string">"mainnet"</span>))
+<a href=#4951 id=4951 data-nosnippet>4951</a>        );
+<a href=#4952 id=4952 data-nosnippet>4952</a>        <span class="macro">assert!</span>(parse_network_args(<span class="kw-2">&amp;</span>[<span class="string">"bogus"</span>]).is_err());
+<a href=#4953 id=4953 data-nosnippet>4953</a>
+<a href=#4954 id=4954 data-nosnippet>4954</a>        <span class="comment">// End-to-end persistence on TempLayout:
+<a href=#4955 id=4955 data-nosnippet>4955</a>        </span><span class="kw">let </span>tmp = TempLayout::new(<span class="string">"cli-network-modes"</span>);
+<a href=#4956 id=4956 data-nosnippet>4956</a>        <span class="macro">assert_eq!</span>(
+<a href=#4957 id=4957 data-nosnippet>4957</a>            cli_network(<span class="kw-2">&amp;</span>tmp.layout, NetworkCliAction::PinTestnet),
+<a href=#4958 id=4958 data-nosnippet>4958</a>            ExitCode::SUCCESS
+<a href=#4959 id=4959 data-nosnippet>4959</a>        );
+<a href=#4960 id=4960 data-nosnippet>4960</a>        <span class="macro">assert!</span>(tmp.layout.is_testnet_pinned());
+<a href=#4961 id=4961 data-nosnippet>4961</a>        <span class="macro">assert!</span>(!tmp.layout.auto_cutover_to_mainnet());
+<a href=#4962 id=4962 data-nosnippet>4962</a>
+<a href=#4963 id=4963 data-nosnippet>4963</a>        <span class="macro">assert_eq!</span>(
+<a href=#4964 id=4964 data-nosnippet>4964</a>            cli_network(<span class="kw-2">&amp;</span>tmp.layout, NetworkCliAction::SetAuto),
+<a href=#4965 id=4965 data-nosnippet>4965</a>            ExitCode::SUCCESS
+<a href=#4966 id=4966 data-nosnippet>4966</a>        );
+<a href=#4967 id=4967 data-nosnippet>4967</a>        <span class="macro">assert!</span>(!tmp.layout.is_testnet_pinned());
+<a href=#4968 id=4968 data-nosnippet>4968</a>        <span class="macro">assert!</span>(tmp.layout.auto_cutover_to_mainnet());
+<a href=#4969 id=4969 data-nosnippet>4969</a>
+<a href=#4970 id=4970 data-nosnippet>4970</a>        <span class="comment">// 2. `rotate-pq`:
+<a href=#4971 id=4971 data-nosnippet>4971</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#4972 id=4972 data-nosnippet>4972</a>            parse_rotate_pq_args(<span class="kw-2">&amp;</span>[]),
+<a href=#4973 id=4973 data-nosnippet>4973</a>            <span class="prelude-val">Ok</span>(RotatePqCliOpts {
+<a href=#4974 id=4974 data-nosnippet>4974</a>                target_profile: <span class="prelude-val">None
+<a href=#4975 id=4975 data-nosnippet>4975</a>            </span>})
+<a href=#4976 id=4976 data-nosnippet>4976</a>        );
+<a href=#4977 id=4977 data-nosnippet>4977</a>        <span class="macro">assert_eq!</span>(
+<a href=#4978 id=4978 data-nosnippet>4978</a>            parse_rotate_pq_args(<span class="kw-2">&amp;</span>[<span class="string">"--target"</span>, <span class="string">"@vault.xcr"</span>]),
+<a href=#4979 id=4979 data-nosnippet>4979</a>            <span class="prelude-val">Ok</span>(RotatePqCliOpts {
+<a href=#4980 id=4980 data-nosnippet>4980</a>                target_profile: <span class="prelude-val">Some</span>(<span class="string">"@vault.xcr"</span>.to_owned())
+<a href=#4981 id=4981 data-nosnippet>4981</a>            })
+<a href=#4982 id=4982 data-nosnippet>4982</a>        );
+<a href=#4983 id=4983 data-nosnippet>4983</a>        <span class="macro">assert_eq!</span>(
+<a href=#4984 id=4984 data-nosnippet>4984</a>            parse_rotate_pq_args(<span class="kw-2">&amp;</span>[<span class="string">"--target=cold"</span>]),
+<a href=#4985 id=4985 data-nosnippet>4985</a>            <span class="prelude-val">Ok</span>(RotatePqCliOpts {
+<a href=#4986 id=4986 data-nosnippet>4986</a>                target_profile: <span class="prelude-val">Some</span>(<span class="string">"cold"</span>.to_owned())
+<a href=#4987 id=4987 data-nosnippet>4987</a>            })
+<a href=#4988 id=4988 data-nosnippet>4988</a>        );
+<a href=#4989 id=4989 data-nosnippet>4989</a>        <span class="macro">assert!</span>(parse_rotate_pq_args(<span class="kw-2">&amp;</span>[<span class="string">"--target"</span>]).is_err());
+<a href=#4990 id=4990 data-nosnippet>4990</a>        <span class="macro">assert!</span>(parse_rotate_pq_args(<span class="kw-2">&amp;</span>[<span class="string">"--bad"</span>]).is_err());
+<a href=#4991 id=4991 data-nosnippet>4991</a>
+<a href=#4992 id=4992 data-nosnippet>4992</a>        <span class="comment">// 3. `escape-rotate`:
+<a href=#4993 id=4993 data-nosnippet>4993</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#4994 id=4994 data-nosnippet>4994</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[]),
+<a href=#4995 id=4995 data-nosnippet>4995</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Rotate {
+<a href=#4996 id=4996 data-nosnippet>4996</a>                scheme: SignatureScheme::SlhDsa256s,
+<a href=#4997 id=4997 data-nosnippet>4997</a>                target_profile: <span class="prelude-val">None</span>,
+<a href=#4998 id=4998 data-nosnippet>4998</a>            })
+<a href=#4999 id=4999 data-nosnippet>4999</a>        );
+<a href=#5000 id=5000 data-nosnippet>5000</a>        <span class="macro">assert_eq!</span>(
+<a href=#5001 id=5001 data-nosnippet>5001</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--register"</span>]),
+<a href=#5002 id=5002 data-nosnippet>5002</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Register {
+<a href=#5003 id=5003 data-nosnippet>5003</a>                escape_signed_only: <span class="bool-val">false
+<a href=#5004 id=5004 data-nosnippet>5004</a>            </span>})
+<a href=#5005 id=5005 data-nosnippet>5005</a>        );
+<a href=#5006 id=5006 data-nosnippet>5006</a>        <span class="macro">assert_eq!</span>(
+<a href=#5007 id=5007 data-nosnippet>5007</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--register-escape-only"</span>]),
+<a href=#5008 id=5008 data-nosnippet>5008</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Register {
+<a href=#5009 id=5009 data-nosnippet>5009</a>                escape_signed_only: <span class="bool-val">true
+<a href=#5010 id=5010 data-nosnippet>5010</a>            </span>})
+<a href=#5011 id=5011 data-nosnippet>5011</a>        );
+<a href=#5012 id=5012 data-nosnippet>5012</a>        <span class="macro">assert_eq!</span>(
+<a href=#5013 id=5013 data-nosnippet>5013</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--scheme"</span>, <span class="string">"slh-dsa-256s"</span>, <span class="string">"--target"</span>, <span class="string">"@vault.xcr"</span>]),
+<a href=#5014 id=5014 data-nosnippet>5014</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Rotate {
+<a href=#5015 id=5015 data-nosnippet>5015</a>                scheme: SignatureScheme::SlhDsa256s,
+<a href=#5016 id=5016 data-nosnippet>5016</a>                target_profile: <span class="prelude-val">Some</span>(<span class="string">"@vault.xcr"</span>.to_owned()),
+<a href=#5017 id=5017 data-nosnippet>5017</a>            })
+<a href=#5018 id=5018 data-nosnippet>5018</a>        );
+<a href=#5019 id=5019 data-nosnippet>5019</a>        <span class="macro">assert_eq!</span>(
+<a href=#5020 id=5020 data-nosnippet>5020</a>            parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--scheme=hybrid"</span>]),
+<a href=#5021 id=5021 data-nosnippet>5021</a>            <span class="prelude-val">Ok</span>(EscapeRotateCliAction::Rotate {
+<a href=#5022 id=5022 data-nosnippet>5022</a>                scheme: SignatureScheme::HybridSchnorr25519MlDsa65,
+<a href=#5023 id=5023 data-nosnippet>5023</a>                target_profile: <span class="prelude-val">None</span>,
+<a href=#5024 id=5024 data-nosnippet>5024</a>            })
+<a href=#5025 id=5025 data-nosnippet>5025</a>        );
+<a href=#5026 id=5026 data-nosnippet>5026</a>        <span class="macro">assert!</span>(parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--escape-only"</span>]).is_err());
+<a href=#5027 id=5027 data-nosnippet>5027</a>        <span class="macro">assert!</span>(parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--register"</span>, <span class="string">"--scheme"</span>, <span class="string">"slh-dsa-256s"</span>]).is_err());
+<a href=#5028 id=5028 data-nosnippet>5028</a>        <span class="macro">assert!</span>(parse_escape_rotate_args(<span class="kw-2">&amp;</span>[<span class="string">"--scheme"</span>, <span class="string">"unknown"</span>]).is_err());
+<a href=#5029 id=5029 data-nosnippet>5029</a>
+<a href=#5030 id=5030 data-nosnippet>5030</a>        <span class="comment">// 4. `guardian-stateless`:
+<a href=#5031 id=5031 data-nosnippet>5031</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#5032 id=5032 data-nosnippet>5032</a>            parse_guardian_stateless_args(<span class="kw-2">&amp;</span>[]),
+<a href=#5033 id=5033 data-nosnippet>5033</a>            <span class="prelude-val">Ok</span>(GuardianCliAction::RegisterOrRotate)
+<a href=#5034 id=5034 data-nosnippet>5034</a>        );
+<a href=#5035 id=5035 data-nosnippet>5035</a>        <span class="macro">assert_eq!</span>(
+<a href=#5036 id=5036 data-nosnippet>5036</a>            parse_guardian_stateless_args(<span class="kw-2">&amp;</span>[<span class="string">"rotate"</span>]),
+<a href=#5037 id=5037 data-nosnippet>5037</a>            <span class="prelude-val">Ok</span>(GuardianCliAction::RegisterOrRotate)
+<a href=#5038 id=5038 data-nosnippet>5038</a>        );
+<a href=#5039 id=5039 data-nosnippet>5039</a>        <span class="macro">assert_eq!</span>(
+<a href=#5040 id=5040 data-nosnippet>5040</a>            parse_guardian_stateless_args(<span class="kw-2">&amp;</span>[<span class="string">"status"</span>]),
+<a href=#5041 id=5041 data-nosnippet>5041</a>            <span class="prelude-val">Ok</span>(GuardianCliAction::Status)
+<a href=#5042 id=5042 data-nosnippet>5042</a>        );
+<a href=#5043 id=5043 data-nosnippet>5043</a>        <span class="macro">assert!</span>(parse_guardian_stateless_args(<span class="kw-2">&amp;</span>[<span class="string">"unknown"</span>]).is_err());
+<a href=#5044 id=5044 data-nosnippet>5044</a>
+<a href=#5045 id=5045 data-nosnippet>5045</a>        <span class="comment">// 5. `light-sync` (Suite `0x04`):
+<a href=#5046 id=5046 data-nosnippet>5046</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#5047 id=5047 data-nosnippet>5047</a>            parse_light_sync_args(<span class="kw-2">&amp;</span>[]),
+<a href=#5048 id=5048 data-nosnippet>5048</a>            <span class="prelude-val">Ok</span>(LightSyncCliOpts {
+<a href=#5049 id=5049 data-nosnippet>5049</a>                from_epoch: <span class="number">0</span>,
+<a href=#5050 id=5050 data-nosnippet>5050</a>                to_epoch: <span class="prelude-val">None</span>,
+<a href=#5051 id=5051 data-nosnippet>5051</a>                committee_root_hex: <span class="prelude-val">None</span>,
+<a href=#5052 id=5052 data-nosnippet>5052</a>            })
+<a href=#5053 id=5053 data-nosnippet>5053</a>        );
+<a href=#5054 id=5054 data-nosnippet>5054</a>        <span class="kw">let </span>root_hex = <span class="string">"ab"</span>.repeat(<span class="number">32</span>);
+<a href=#5055 id=5055 data-nosnippet>5055</a>        <span class="macro">assert_eq!</span>(
+<a href=#5056 id=5056 data-nosnippet>5056</a>            parse_light_sync_args(<span class="kw-2">&amp;</span>[
+<a href=#5057 id=5057 data-nosnippet>5057</a>                <span class="string">"--from"</span>,
+<a href=#5058 id=5058 data-nosnippet>5058</a>                <span class="string">"10"</span>,
+<a href=#5059 id=5059 data-nosnippet>5059</a>                <span class="string">"--to"</span>,
+<a href=#5060 id=5060 data-nosnippet>5060</a>                <span class="string">"55000"</span>,
+<a href=#5061 id=5061 data-nosnippet>5061</a>                <span class="string">"--committee-root"</span>,
+<a href=#5062 id=5062 data-nosnippet>5062</a>                <span class="kw-2">&amp;</span>root_hex
+<a href=#5063 id=5063 data-nosnippet>5063</a>            ]),
+<a href=#5064 id=5064 data-nosnippet>5064</a>            <span class="prelude-val">Ok</span>(LightSyncCliOpts {
+<a href=#5065 id=5065 data-nosnippet>5065</a>                from_epoch: <span class="number">10</span>,
+<a href=#5066 id=5066 data-nosnippet>5066</a>                to_epoch: <span class="prelude-val">Some</span>(<span class="number">55_000</span>),
+<a href=#5067 id=5067 data-nosnippet>5067</a>                committee_root_hex: <span class="prelude-val">Some</span>(root_hex),
+<a href=#5068 id=5068 data-nosnippet>5068</a>            })
+<a href=#5069 id=5069 data-nosnippet>5069</a>        );
+<a href=#5070 id=5070 data-nosnippet>5070</a>        <span class="comment">// Reject all-zero root, short root, and inverted range (`to &lt; from`):
+<a href=#5071 id=5071 data-nosnippet>5071</a>        </span><span class="kw">let </span>zero_root = <span class="string">"00"</span>.repeat(<span class="number">32</span>);
+<a href=#5072 id=5072 data-nosnippet>5072</a>        <span class="macro">assert!</span>(parse_light_sync_args(<span class="kw-2">&amp;</span>[<span class="string">"--committee-root"</span>, <span class="kw-2">&amp;</span>zero_root]).is_err());
+<a href=#5073 id=5073 data-nosnippet>5073</a>        <span class="macro">assert!</span>(parse_light_sync_args(<span class="kw-2">&amp;</span>[<span class="string">"--committee-root"</span>, <span class="string">"abcd"</span>]).is_err());
+<a href=#5074 id=5074 data-nosnippet>5074</a>        <span class="macro">assert!</span>(parse_light_sync_args(<span class="kw-2">&amp;</span>[<span class="string">"--from"</span>, <span class="string">"100"</span>, <span class="string">"--to"</span>, <span class="string">"50"</span>]).is_err());
+<a href=#5075 id=5075 data-nosnippet>5075</a>
+<a href=#5076 id=5076 data-nosnippet>5076</a>        <span class="comment">// 6. `reannounce-stealth`:
+<a href=#5077 id=5077 data-nosnippet>5077</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#5078 id=5078 data-nosnippet>5078</a>            parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[<span class="string">"deadbeef"</span>, <span class="string">"cafe"</span>]),
+<a href=#5079 id=5079 data-nosnippet>5079</a>            <span class="prelude-val">Ok</span>(ReannounceStealthCliArgs {
+<a href=#5080 id=5080 data-nosnippet>5080</a>                output_bytes: <span class="macro">vec!</span>[<span class="number">0xde</span>, <span class="number">0xad</span>, <span class="number">0xbe</span>, <span class="number">0xef</span>],
+<a href=#5081 id=5081 data-nosnippet>5081</a>                encrypted_memo: <span class="macro">vec!</span>[<span class="number">0xca</span>, <span class="number">0xfe</span>],
+<a href=#5082 id=5082 data-nosnippet>5082</a>            })
+<a href=#5083 id=5083 data-nosnippet>5083</a>        );
+<a href=#5084 id=5084 data-nosnippet>5084</a>        <span class="macro">assert_eq!</span>(
+<a href=#5085 id=5085 data-nosnippet>5085</a>            parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[<span class="string">"--output-hex=0x0102"</span>, <span class="string">"--memo-hex=0x03"</span>]),
+<a href=#5086 id=5086 data-nosnippet>5086</a>            <span class="prelude-val">Ok</span>(ReannounceStealthCliArgs {
+<a href=#5087 id=5087 data-nosnippet>5087</a>                output_bytes: <span class="macro">vec!</span>[<span class="number">0x01</span>, <span class="number">0x02</span>],
+<a href=#5088 id=5088 data-nosnippet>5088</a>                encrypted_memo: <span class="macro">vec!</span>[<span class="number">0x03</span>],
+<a href=#5089 id=5089 data-nosnippet>5089</a>            })
+<a href=#5090 id=5090 data-nosnippet>5090</a>        );
+<a href=#5091 id=5091 data-nosnippet>5091</a>        <span class="macro">assert!</span>(parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[]).is_err());
+<a href=#5092 id=5092 data-nosnippet>5092</a>        <span class="macro">assert!</span>(parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[<span class="string">"abc"</span>]).is_err()); <span class="comment">// odd hex
+<a href=#5093 id=5093 data-nosnippet>5093</a>        </span><span class="macro">assert!</span>(parse_reannounce_stealth_args(<span class="kw-2">&amp;</span>[<span class="string">"zzzz"</span>]).is_err()); <span class="comment">// non-hex
+<a href=#5094 id=5094 data-nosnippet>5094</a>
+<a href=#5095 id=5095 data-nosnippet>5095</a>        // 7. `birthday`:
+<a href=#5096 id=5096 data-nosnippet>5096</a>        </span><span class="macro">assert_eq!</span>(parse_birthday_args(<span class="kw-2">&amp;</span>[]), <span class="prelude-val">Ok</span>(BirthdayCliAction::Show));
+<a href=#5097 id=5097 data-nosnippet>5097</a>        <span class="macro">assert_eq!</span>(
+<a href=#5098 id=5098 data-nosnippet>5098</a>            parse_birthday_args(<span class="kw-2">&amp;</span>[<span class="string">"set"</span>, <span class="string">"55000"</span>, <span class="string">"987654"</span>]),
+<a href=#5099 id=5099 data-nosnippet>5099</a>            <span class="prelude-val">Ok</span>(BirthdayCliAction::Set {
+<a href=#5100 id=5100 data-nosnippet>5100</a>                birthday_epoch: <span class="number">55_000</span>,
+<a href=#5101 id=5101 data-nosnippet>5101</a>                start_note_index: <span class="number">987_654</span>,
+<a href=#5102 id=5102 data-nosnippet>5102</a>            })
+<a href=#5103 id=5103 data-nosnippet>5103</a>        );
+<a href=#5104 id=5104 data-nosnippet>5104</a>        <span class="macro">assert!</span>(parse_birthday_args(<span class="kw-2">&amp;</span>[<span class="string">"set"</span>, <span class="string">"not-a-num"</span>]).is_err());
+<a href=#5105 id=5105 data-nosnippet>5105</a>
+<a href=#5106 id=5106 data-nosnippet>5106</a>        <span class="comment">// 8. Wave D2b CLI parsers (`send`, `pair-approve`, `pair-receive`, `heartbeat-schedule`):
+<a href=#5107 id=5107 data-nosnippet>5107</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#5108 id=5108 data-nosnippet>5108</a>            parse_send_args(<span class="kw-2">&amp;</span>[
+<a href=#5109 id=5109 data-nosnippet>5109</a>                <span class="string">"--public"</span>,
+<a href=#5110 id=5110 data-nosnippet>5110</a>                <span class="string">"--sponsor"</span>,
+<a href=#5111 id=5111 data-nosnippet>5111</a>                <span class="string">"xcrsponsor1:abc"</span>,
+<a href=#5112 id=5112 data-nosnippet>5112</a>                <span class="string">"address:1234"</span>,
+<a href=#5113 id=5113 data-nosnippet>5113</a>                <span class="string">"2.5"</span>,
+<a href=#5114 id=5114 data-nosnippet>5114</a>                <span class="string">"memo"
+<a href=#5115 id=5115 data-nosnippet>5115</a>            </span>]),
+<a href=#5116 id=5116 data-nosnippet>5116</a>            <span class="prelude-val">Ok</span>(SendCliArgs {
+<a href=#5117 id=5117 data-nosnippet>5117</a>                to: <span class="string">"address:1234"</span>.to_owned(),
+<a href=#5118 id=5118 data-nosnippet>5118</a>                amount: <span class="string">"2.5"</span>.to_owned(),
+<a href=#5119 id=5119 data-nosnippet>5119</a>                memo: <span class="string">"memo"</span>.to_owned(),
+<a href=#5120 id=5120 data-nosnippet>5120</a>                allow_public: <span class="bool-val">true</span>,
+<a href=#5121 id=5121 data-nosnippet>5121</a>                sponsor_voucher: <span class="prelude-val">Some</span>(<span class="string">"xcrsponsor1:abc"</span>.to_owned()),
+<a href=#5122 id=5122 data-nosnippet>5122</a>            })
+<a href=#5123 id=5123 data-nosnippet>5123</a>        );
+<a href=#5124 id=5124 data-nosnippet>5124</a>        <span class="macro">assert!</span>(parse_send_args(<span class="kw-2">&amp;</span>[<span class="string">"only-one-arg"</span>]).is_err());
+<a href=#5125 id=5125 data-nosnippet>5125</a>        <span class="macro">assert_eq!</span>(
+<a href=#5126 id=5126 data-nosnippet>5126</a>            parse_pair_approve_args(<span class="kw-2">&amp;</span>[<span class="string">"--full-seed"</span>, <span class="string">"xcrpair2:abc"</span>, <span class="string">"-"</span>]),
+<a href=#5127 id=5127 data-nosnippet>5127</a>            <span class="prelude-val">Ok</span>(PairApproveCliOpts {
+<a href=#5128 id=5128 data-nosnippet>5128</a>                request_uri: <span class="string">"xcrpair2:abc"</span>.to_owned(),
+<a href=#5129 id=5129 data-nosnippet>5129</a>                full_seed: <span class="bool-val">true</span>,
+<a href=#5130 id=5130 data-nosnippet>5130</a>                trailing_words: <span class="macro">vec!</span>[<span class="string">"-"</span>.to_owned()],
+<a href=#5131 id=5131 data-nosnippet>5131</a>            })
+<a href=#5132 id=5132 data-nosnippet>5132</a>        );
+<a href=#5133 id=5133 data-nosnippet>5133</a>        <span class="macro">assert_eq!</span>(
+<a href=#5134 id=5134 data-nosnippet>5134</a>            parse_pair_receive_args(<span class="kw-2">&amp;</span>[<span class="string">"@sam.xcr"</span>, <span class="string">"--sender=address:1234"</span>]),
+<a href=#5135 id=5135 data-nosnippet>5135</a>            <span class="prelude-val">Ok</span>(PairReceiveCliOpts {
+<a href=#5136 id=5136 data-nosnippet>5136</a>                desired_handle: <span class="prelude-val">Some</span>(<span class="string">"@sam.xcr"</span>.to_owned()),
+<a href=#5137 id=5137 data-nosnippet>5137</a>                expected_sender: <span class="prelude-val">Some</span>(<span class="string">"address:1234"</span>.to_owned()),
+<a href=#5138 id=5138 data-nosnippet>5138</a>            })
+<a href=#5139 id=5139 data-nosnippet>5139</a>        );
+<a href=#5140 id=5140 data-nosnippet>5140</a>        <span class="macro">assert_eq!</span>(
+<a href=#5141 id=5141 data-nosnippet>5141</a>            parse_heartbeat_schedule_args(<span class="kw-2">&amp;</span>[<span class="string">"1000"</span>, <span class="string">"1440"</span>, <span class="string">"12"</span>, <span class="string">"schedule.hbs"</span>]),
+<a href=#5142 id=5142 data-nosnippet>5142</a>            <span class="prelude-val">Ok</span>(HeartbeatScheduleCliArgs {
+<a href=#5143 id=5143 data-nosnippet>5143</a>                first_epoch: <span class="number">1000</span>,
+<a href=#5144 id=5144 data-nosnippet>5144</a>                interval_epochs: <span class="number">1440</span>,
+<a href=#5145 id=5145 data-nosnippet>5145</a>                count: <span class="number">12</span>,
+<a href=#5146 id=5146 data-nosnippet>5146</a>                out_path: <span class="string">"schedule.hbs"</span>.to_owned(),
+<a href=#5147 id=5147 data-nosnippet>5147</a>            })
+<a href=#5148 id=5148 data-nosnippet>5148</a>        );
+<a href=#5149 id=5149 data-nosnippet>5149</a>        <span class="macro">assert!</span>(parse_heartbeat_schedule_args(<span class="kw-2">&amp;</span>[<span class="string">"1000"</span>, <span class="string">"59"</span>, <span class="string">"12"</span>, <span class="string">"schedule.hbs"</span>]).is_err());
+<a href=#5150 id=5150 data-nosnippet>5150</a>
+<a href=#5151 id=5151 data-nosnippet>5151</a>        <span class="comment">// 9. Usage text documents all wired commands:
+<a href=#5152 id=5152 data-nosnippet>5152</a>        </span><span class="kw">let </span>usage = usage_text();
+<a href=#5153 id=5153 data-nosnippet>5153</a>        <span class="kw">for </span>needle <span class="kw">in </span>[
+<a href=#5154 id=5154 data-nosnippet>5154</a>            <span class="string">"network [mode]"</span>,
+<a href=#5155 id=5155 data-nosnippet>5155</a>            <span class="string">"send [--public] &lt;to&gt; &lt;amt&gt; [memo]"</span>,
+<a href=#5156 id=5156 data-nosnippet>5156</a>            <span class="string">"send-compact &lt;to&gt; &lt;amt&gt; [memo]"</span>,
+<a href=#5157 id=5157 data-nosnippet>5157</a>            <span class="string">"pay-this-wallet [--force]"</span>,
+<a href=#5158 id=5158 data-nosnippet>5158</a>            <span class="string">"handle-pins"</span>,
+<a href=#5159 id=5159 data-nosnippet>5159</a>            <span class="string">"approve-handle-pin"</span>,
+<a href=#5160 id=5160 data-nosnippet>5160</a>            <span class="string">"corroborate-handle"</span>,
+<a href=#5161 id=5161 data-nosnippet>5161</a>            <span class="string">"sponsor-fee"</span>,
+<a href=#5162 id=5162 data-nosnippet>5162</a>            <span class="string">"verify-sponsor"</span>,
+<a href=#5163 id=5163 data-nosnippet>5163</a>            <span class="string">"sponsor-register-account"</span>,
+<a href=#5164 id=5164 data-nosnippet>5164</a>            <span class="string">"sponsor-register-handle"</span>,
+<a href=#5165 id=5165 data-nosnippet>5165</a>            <span class="string">"heartbeat-schedule"</span>,
+<a href=#5166 id=5166 data-nosnippet>5166</a>            <span class="string">"heartbeat-submit"</span>,
+<a href=#5167 id=5167 data-nosnippet>5167</a>            <span class="string">"pair-approve [--full-seed]"</span>,
+<a href=#5168 id=5168 data-nosnippet>5168</a>            <span class="string">"scan-pool"</span>,
+<a href=#5169 id=5169 data-nosnippet>5169</a>            <span class="string">"consolidate-pool"</span>,
+<a href=#5170 id=5170 data-nosnippet>5170</a>            <span class="string">"revive-pool-note"</span>,
+<a href=#5171 id=5171 data-nosnippet>5171</a>            <span class="string">"emergency-exit-pool"</span>,
+<a href=#5172 id=5172 data-nosnippet>5172</a>            <span class="string">"rotate-pq"</span>,
+<a href=#5173 id=5173 data-nosnippet>5173</a>            <span class="string">"sync-account-binding"</span>,
+<a href=#5174 id=5174 data-nosnippet>5174</a>            <span class="string">"escape-rotate"</span>,
+<a href=#5175 id=5175 data-nosnippet>5175</a>            <span class="string">"replace-escape-key"</span>,
+<a href=#5176 id=5176 data-nosnippet>5176</a>            <span class="string">"guardian-stateless"</span>,
+<a href=#5177 id=5177 data-nosnippet>5177</a>            <span class="string">"authorize-stateless-guardian"</span>,
+<a href=#5178 id=5178 data-nosnippet>5178</a>            <span class="string">"light-sync"</span>,
+<a href=#5179 id=5179 data-nosnippet>5179</a>            <span class="string">"stealth-v4"</span>,
+<a href=#5180 id=5180 data-nosnippet>5180</a>            <span class="string">"stealth-view-key"</span>,
+<a href=#5181 id=5181 data-nosnippet>5181</a>            <span class="string">"scan-stealth-options"</span>,
+<a href=#5182 id=5182 data-nosnippet>5182</a>            <span class="string">"reset-stealth-cursor"</span>,
+<a href=#5183 id=5183 data-nosnippet>5183</a>            <span class="string">"reannounce-stealth"</span>,
+<a href=#5184 id=5184 data-nosnippet>5184</a>            <span class="string">"post-swap-offer"</span>,
+<a href=#5185 id=5185 data-nosnippet>5185</a>            <span class="string">"accept-swap-offer"</span>,
+<a href=#5186 id=5186 data-nosnippet>5186</a>            <span class="string">"cancel-swap-offer"</span>,
+<a href=#5187 id=5187 data-nosnippet>5187</a>            <span class="string">"fiat-escrow-lock"</span>,
+<a href=#5188 id=5188 data-nosnippet>5188</a>            <span class="string">"fiat-escrow-inspect"</span>,
+<a href=#5189 id=5189 data-nosnippet>5189</a>            <span class="string">"fiat-escrow-buyer-sign"</span>,
+<a href=#5190 id=5190 data-nosnippet>5190</a>            <span class="string">"fiat-escrow-release"</span>,
+<a href=#5191 id=5191 data-nosnippet>5191</a>            <span class="string">"offline-set-aside"</span>,
+<a href=#5192 id=5192 data-nosnippet>5192</a>            <span class="string">"offline-pay"</span>,
+<a href=#5193 id=5193 data-nosnippet>5193</a>            <span class="string">"offline-accept"</span>,
+<a href=#5194 id=5194 data-nosnippet>5194</a>            <span class="string">"offline-list"</span>,
+<a href=#5195 id=5195 data-nosnippet>5195</a>            <span class="string">"offline-refresh"</span>,
+<a href=#5196 id=5196 data-nosnippet>5196</a>            <span class="string">"offline-relay-sign"</span>,
+<a href=#5197 id=5197 data-nosnippet>5197</a>            <span class="string">"offline-relay-submit"</span>,
+<a href=#5198 id=5198 data-nosnippet>5198</a>            <span class="string">"build-holder-signal"</span>,
+<a href=#5199 id=5199 data-nosnippet>5199</a>            <span class="string">"submit-holder-signal"</span>,
+<a href=#5200 id=5200 data-nosnippet>5200</a>            <span class="string">"holder-tally"</span>,
+<a href=#5201 id=5201 data-nosnippet>5201</a>            <span class="string">"fee-market"</span>,
+<a href=#5202 id=5202 data-nosnippet>5202</a>            <span class="string">"work-credit-rate"</span>,
+<a href=#5203 id=5203 data-nosnippet>5203</a>            <span class="string">"state-commitment"</span>,
+<a href=#5204 id=5204 data-nosnippet>5204</a>            <span class="string">"transport-locators"</span>,
+<a href=#5205 id=5205 data-nosnippet>5205</a>            <span class="string">"submit-locality-bridge"</span>,
+<a href=#5206 id=5206 data-nosnippet>5206</a>            <span class="string">"locality-bridge-status"</span>,
+<a href=#5207 id=5207 data-nosnippet>5207</a>            <span class="string">"--stay-on-testnet"</span>,
+<a href=#5208 id=5208 data-nosnippet>5208</a>        ] {
+<a href=#5209 id=5209 data-nosnippet>5209</a>            <span class="macro">assert!</span>(usage.contains(needle), <span class="string">"usage missing `{needle}`:\n{usage}"</span>);
+<a href=#5210 id=5210 data-nosnippet>5210</a>        }
+<a href=#5211 id=5211 data-nosnippet>5211</a>    }
+<a href=#5212 id=5212 data-nosnippet>5212</a>
+<a href=#5213 id=5213 data-nosnippet>5213</a>    <span class="attr">#[test]
+<a href=#5214 id=5214 data-nosnippet>5214</a>    </span><span class="kw">fn </span>send_with_sponsor_flag_fails_closed_instead_of_discarding_voucher() {
+<a href=#5215 id=5215 data-nosnippet>5215</a>        <span class="kw">let </span>parsed = parse_send_args(<span class="kw-2">&amp;</span>[
+<a href=#5216 id=5216 data-nosnippet>5216</a>            <span class="string">"--sponsor"</span>,
+<a href=#5217 id=5217 data-nosnippet>5217</a>            <span class="string">"xcrsponsor1:dummyvoucher"</span>,
+<a href=#5218 id=5218 data-nosnippet>5218</a>            <span class="string">"address:1234"</span>,
+<a href=#5219 id=5219 data-nosnippet>5219</a>            <span class="string">"1.0"</span>,
+<a href=#5220 id=5220 data-nosnippet>5220</a>        ])
+<a href=#5221 id=5221 data-nosnippet>5221</a>        .expect(<span class="string">"parse send --sponsor"</span>);
+<a href=#5222 id=5222 data-nosnippet>5222</a>        <span class="comment">// Must immediately fail closed with usage/refusal code 2 without prompting or sending!
+<a href=#5223 id=5223 data-nosnippet>5223</a>        </span><span class="macro">assert_eq!</span>(cli_send(<span class="kw-2">&amp;</span>parsed), ExitCode::from(<span class="number">2</span>));
+<a href=#5224 id=5224 data-nosnippet>5224</a>    }
+<a href=#5225 id=5225 data-nosnippet>5225</a>
+<a href=#5226 id=5226 data-nosnippet>5226</a>    <span class="attr">#[test]
+<a href=#5227 id=5227 data-nosnippet>5227</a>    </span><span class="kw">fn </span>cli_secret_bearing_commands_fail_closed_when_secrets_passed_via_argv() {
+<a href=#5228 id=5228 data-nosnippet>5228</a>        <span class="comment">// `[MEDIUM-4]` / `[LOW-1]`: All three secret-bearing CLI commands MUST fail closed
+<a href=#5229 id=5229 data-nosnippet>5229</a>        // (`ExitCode::from(1)`) without prompting when secrets are supplied on CLI argv:
+<a href=#5230 id=5230 data-nosnippet>5230</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#5231 id=5231 data-nosnippet>5231</a>            cli_verify_backup(<span class="kw-2">&amp;</span>[<span class="string">"alpha"</span>, <span class="string">"beta"</span>, <span class="string">"gamma"</span>]),
+<a href=#5232 id=5232 data-nosnippet>5232</a>            ExitCode::from(<span class="number">1</span>)
+<a href=#5233 id=5233 data-nosnippet>5233</a>        );
+<a href=#5234 id=5234 data-nosnippet>5234</a>        <span class="macro">assert_eq!</span>(
+<a href=#5235 id=5235 data-nosnippet>5235</a>            cli_import_watch_key(<span class="string">"cold"</span>, <span class="prelude-val">Some</span>(<span class="string">"xcrwatch1:deadbeef"</span>)),
+<a href=#5236 id=5236 data-nosnippet>5236</a>            ExitCode::from(<span class="number">1</span>)
+<a href=#5237 id=5237 data-nosnippet>5237</a>        );
+<a href=#5238 id=5238 data-nosnippet>5238</a>        <span class="kw">let </span>pair_opts = parse_pair_approve_args(<span class="kw-2">&amp;</span>[
+<a href=#5239 id=5239 data-nosnippet>5239</a>            <span class="string">"xcrpair2:abc"</span>,
+<a href=#5240 id=5240 data-nosnippet>5240</a>            <span class="string">"one"</span>,
+<a href=#5241 id=5241 data-nosnippet>5241</a>            <span class="string">"two"</span>,
+<a href=#5242 id=5242 data-nosnippet>5242</a>            <span class="string">"three"</span>,
+<a href=#5243 id=5243 data-nosnippet>5243</a>            <span class="string">"four"</span>,
+<a href=#5244 id=5244 data-nosnippet>5244</a>            <span class="string">"five"</span>,
+<a href=#5245 id=5245 data-nosnippet>5245</a>            <span class="string">"six"</span>,
+<a href=#5246 id=5246 data-nosnippet>5246</a>        ])
+<a href=#5247 id=5247 data-nosnippet>5247</a>        .expect(<span class="string">"parse pair-approve args"</span>);
+<a href=#5248 id=5248 data-nosnippet>5248</a>        <span class="macro">assert_eq!</span>(cli_pair_approve(<span class="kw-2">&amp;</span>pair_opts), ExitCode::from(<span class="number">1</span>));
+<a href=#5249 id=5249 data-nosnippet>5249</a>
+<a href=#5250 id=5250 data-nosnippet>5250</a>        <span class="comment">// Stdin sentinel `"-"` remains accepted by the parser:
+<a href=#5251 id=5251 data-nosnippet>5251</a>        </span><span class="kw">let </span>stdin_opts = parse_pair_approve_args(<span class="kw-2">&amp;</span>[<span class="string">"xcrpair2:abc"</span>, <span class="string">"-"</span>]).unwrap();
+<a href=#5252 id=5252 data-nosnippet>5252</a>        <span class="macro">assert_eq!</span>(stdin_opts.trailing_words, <span class="macro">vec!</span>[<span class="string">"-"</span>.to_owned()]);
+<a href=#5253 id=5253 data-nosnippet>5253</a>    }
+<a href=#5254 id=5254 data-nosnippet>5254</a>
+<a href=#5255 id=5255 data-nosnippet>5255</a>    <span class="attr">#[test]
+<a href=#5256 id=5256 data-nosnippet>5256</a>    </span><span class="kw">fn </span>all_new_cli_command_parsers_validate_and_reject_malformed_inputs() {
+<a href=#5257 id=5257 data-nosnippet>5257</a>        <span class="macro">assert_eq!</span>(
+<a href=#5258 id=5258 data-nosnippet>5258</a>            parse_sponsor_register_account_args(<span class="kw-2">&amp;</span>[<span class="string">"xcrsponsor1:abc"</span>, <span class="string">"--daily-limit"</span>, <span class="string">"500"</span>]),
+<a href=#5259 id=5259 data-nosnippet>5259</a>            <span class="prelude-val">Ok</span>(SponsorRegisterAccountCliOpts {
+<a href=#5260 id=5260 data-nosnippet>5260</a>                voucher: <span class="string">"xcrsponsor1:abc"</span>.to_owned(),
+<a href=#5261 id=5261 data-nosnippet>5261</a>                daily_limit: <span class="prelude-val">Some</span>(<span class="string">"500"</span>.to_owned()),
+<a href=#5262 id=5262 data-nosnippet>5262</a>            })
+<a href=#5263 id=5263 data-nosnippet>5263</a>        );
+<a href=#5264 id=5264 data-nosnippet>5264</a>        <span class="comment">// Stdin sentinel `"-"` accepted for large SLH-DSA-256s (~40 KiB) sponsor vouchers
+<a href=#5265 id=5265 data-nosnippet>5265</a>        // (avoiding Windows' 32 KiB `CreateProcess` argv ceiling):
+<a href=#5266 id=5266 data-nosnippet>5266</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#5267 id=5267 data-nosnippet>5267</a>            parse_sponsor_register_account_args(<span class="kw-2">&amp;</span>[<span class="string">"-"</span>, <span class="string">"--daily-limit=250"</span>]),
+<a href=#5268 id=5268 data-nosnippet>5268</a>            <span class="prelude-val">Ok</span>(SponsorRegisterAccountCliOpts {
+<a href=#5269 id=5269 data-nosnippet>5269</a>                voucher: <span class="string">"-"</span>.to_owned(),
+<a href=#5270 id=5270 data-nosnippet>5270</a>                daily_limit: <span class="prelude-val">Some</span>(<span class="string">"250"</span>.to_owned()),
+<a href=#5271 id=5271 data-nosnippet>5271</a>            })
+<a href=#5272 id=5272 data-nosnippet>5272</a>        );
+<a href=#5273 id=5273 data-nosnippet>5273</a>        <span class="macro">assert!</span>(parse_sponsor_register_account_args(<span class="kw-2">&amp;</span>[]).is_err());
+<a href=#5274 id=5274 data-nosnippet>5274</a>
+<a href=#5275 id=5275 data-nosnippet>5275</a>        <span class="macro">assert_eq!</span>(
+<a href=#5276 id=5276 data-nosnippet>5276</a>            parse_sponsor_register_handle_args(<span class="kw-2">&amp;</span>[<span class="string">"@sam.xcr"</span>, <span class="string">"xcrsponsor1:abc"</span>, <span class="string">"--fee=0.05"</span>]),
+<a href=#5277 id=5277 data-nosnippet>5277</a>            <span class="prelude-val">Ok</span>(SponsorRegisterHandleCliOpts {
+<a href=#5278 id=5278 data-nosnippet>5278</a>                handle: <span class="string">"@sam.xcr"</span>.to_owned(),
+<a href=#5279 id=5279 data-nosnippet>5279</a>                voucher: <span class="string">"xcrsponsor1:abc"</span>.to_owned(),
+<a href=#5280 id=5280 data-nosnippet>5280</a>                fee_override: <span class="prelude-val">Some</span>(<span class="string">"0.05"</span>.to_owned()),
+<a href=#5281 id=5281 data-nosnippet>5281</a>            })
+<a href=#5282 id=5282 data-nosnippet>5282</a>        );
+<a href=#5283 id=5283 data-nosnippet>5283</a>        <span class="macro">assert_eq!</span>(
+<a href=#5284 id=5284 data-nosnippet>5284</a>            parse_sponsor_register_handle_args(<span class="kw-2">&amp;</span>[<span class="string">"@sam.xcr"</span>, <span class="string">"-"</span>]),
+<a href=#5285 id=5285 data-nosnippet>5285</a>            <span class="prelude-val">Ok</span>(SponsorRegisterHandleCliOpts {
+<a href=#5286 id=5286 data-nosnippet>5286</a>                handle: <span class="string">"@sam.xcr"</span>.to_owned(),
+<a href=#5287 id=5287 data-nosnippet>5287</a>                voucher: <span class="string">"-"</span>.to_owned(),
+<a href=#5288 id=5288 data-nosnippet>5288</a>                fee_override: <span class="prelude-val">None</span>,
+<a href=#5289 id=5289 data-nosnippet>5289</a>            })
+<a href=#5290 id=5290 data-nosnippet>5290</a>        );
+<a href=#5291 id=5291 data-nosnippet>5291</a>        <span class="macro">assert!</span>(parse_sponsor_register_handle_args(<span class="kw-2">&amp;</span>[<span class="string">"@sam.xcr"</span>]).is_err());
+<a href=#5292 id=5292 data-nosnippet>5292</a>        <span class="macro">assert_eq!</span>(
+<a href=#5293 id=5293 data-nosnippet>5293</a>            resolve_bundle_or_stdin(<span class="prelude-val">Some</span>(<span class="string">"aabb"</span>), <span class="string">"prompt: "</span>)
+<a href=#5294 id=5294 data-nosnippet>5294</a>                .expect(<span class="string">"inline bundle"</span>)
+<a href=#5295 id=5295 data-nosnippet>5295</a>                .as_str(),
+<a href=#5296 id=5296 data-nosnippet>5296</a>            <span class="string">"aabb"
+<a href=#5297 id=5297 data-nosnippet>5297</a>        </span>);
+<a href=#5298 id=5298 data-nosnippet>5298</a>
+<a href=#5299 id=5299 data-nosnippet>5299</a>        <span class="macro">assert_eq!</span>(
+<a href=#5300 id=5300 data-nosnippet>5300</a>            parse_replace_escape_key_args(<span class="kw-2">&amp;</span>[<span class="string">"@backup.xcr"</span>, <span class="string">"--sha256"</span>]),
+<a href=#5301 id=5301 data-nosnippet>5301</a>            <span class="prelude-val">Ok</span>(ReplaceEscapeKeyCliOpts {
+<a href=#5302 id=5302 data-nosnippet>5302</a>                new_profile: <span class="string">"@backup.xcr"</span>.to_owned(),
+<a href=#5303 id=5303 data-nosnippet>5303</a>                use_shake256: <span class="bool-val">false</span>,
+<a href=#5304 id=5304 data-nosnippet>5304</a>            })
+<a href=#5305 id=5305 data-nosnippet>5305</a>        );
+<a href=#5306 id=5306 data-nosnippet>5306</a>        <span class="macro">assert_eq!</span>(
+<a href=#5307 id=5307 data-nosnippet>5307</a>            parse_replace_escape_key_args(<span class="kw-2">&amp;</span>[<span class="string">"@backup.xcr"</span>]),
+<a href=#5308 id=5308 data-nosnippet>5308</a>            <span class="prelude-val">Ok</span>(ReplaceEscapeKeyCliOpts {
+<a href=#5309 id=5309 data-nosnippet>5309</a>                new_profile: <span class="string">"@backup.xcr"</span>.to_owned(),
+<a href=#5310 id=5310 data-nosnippet>5310</a>                use_shake256: <span class="bool-val">true</span>,
+<a href=#5311 id=5311 data-nosnippet>5311</a>            })
+<a href=#5312 id=5312 data-nosnippet>5312</a>        );
+<a href=#5313 id=5313 data-nosnippet>5313</a>        <span class="macro">assert!</span>(parse_replace_escape_key_args(<span class="kw-2">&amp;</span>[]).is_err());
+<a href=#5314 id=5314 data-nosnippet>5314</a>
+<a href=#5315 id=5315 data-nosnippet>5315</a>        <span class="macro">assert_eq!</span>(
+<a href=#5316 id=5316 data-nosnippet>5316</a>            parse_scan_pool_args(<span class="kw-2">&amp;</span>[
+<a href=#5317 id=5317 data-nosnippet>5317</a>                <span class="string">"--birthday-epoch"</span>,
+<a href=#5318 id=5318 data-nosnippet>5318</a>                <span class="string">"1200"</span>,
+<a href=#5319 id=5319 data-nosnippet>5319</a>                <span class="string">"--start-index=42"</span>,
+<a href=#5320 id=5320 data-nosnippet>5320</a>                <span class="string">"--shard-hints"</span>,
+<a href=#5321 id=5321 data-nosnippet>5321</a>                <span class="string">"1,3,7"
+<a href=#5322 id=5322 data-nosnippet>5322</a>            </span>]),
+<a href=#5323 id=5323 data-nosnippet>5323</a>            <span class="prelude-val">Ok</span>(PoolScanOptions {
+<a href=#5324 id=5324 data-nosnippet>5324</a>                birthday_epoch: <span class="prelude-val">Some</span>(<span class="number">1200</span>),
+<a href=#5325 id=5325 data-nosnippet>5325</a>                birthday_start_index: <span class="prelude-val">Some</span>(<span class="number">42</span>),
+<a href=#5326 id=5326 data-nosnippet>5326</a>                shard_hints: <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">3</span>, <span class="number">7</span>]),
+<a href=#5327 id=5327 data-nosnippet>5327</a>                include_v3_pq_notes: <span class="bool-val">true</span>,
+<a href=#5328 id=5328 data-nosnippet>5328</a>            })
+<a href=#5329 id=5329 data-nosnippet>5329</a>        );
+<a href=#5330 id=5330 data-nosnippet>5330</a>        <span class="macro">assert!</span>(parse_scan_pool_args(<span class="kw-2">&amp;</span>[<span class="string">"--shard-hints"</span>, <span class="string">""</span>]).is_err());
+<a href=#5331 id=5331 data-nosnippet>5331</a>
+<a href=#5332 id=5332 data-nosnippet>5332</a>        <span class="macro">assert_eq!</span>(
+<a href=#5333 id=5333 data-nosnippet>5333</a>            parse_consolidate_pool_args(<span class="kw-2">&amp;</span>[<span class="string">"--target-max"</span>, <span class="string">"2"</span>, <span class="string">"--batch-size=32"</span>]),
+<a href=#5334 id=5334 data-nosnippet>5334</a>            <span class="prelude-val">Ok</span>(ConsolidatePoolCliOpts {
+<a href=#5335 id=5335 data-nosnippet>5335</a>                target_max_notes: <span class="number">2</span>,
+<a href=#5336 id=5336 data-nosnippet>5336</a>                batch_size: <span class="number">32</span>,
+<a href=#5337 id=5337 data-nosnippet>5337</a>            })
+<a href=#5338 id=5338 data-nosnippet>5338</a>        );
+<a href=#5339 id=5339 data-nosnippet>5339</a>        <span class="macro">assert!</span>(parse_consolidate_pool_args(<span class="kw-2">&amp;</span>[<span class="string">"--batch-size"</span>, <span class="string">"0"</span>]).is_err());
+<a href=#5340 id=5340 data-nosnippet>5340</a>
+<a href=#5341 id=5341 data-nosnippet>5341</a>        <span class="macro">assert_eq!</span>(
+<a href=#5342 id=5342 data-nosnippet>5342</a>            parse_revive_pool_note_args(<span class="kw-2">&amp;</span>[
+<a href=#5343 id=5343 data-nosnippet>5343</a>                <span class="string">"revive.txt"</span>,
+<a href=#5344 id=5344 data-nosnippet>5344</a>                <span class="string">"--position=9"</span>,
+<a href=#5345 id=5345 data-nosnippet>5345</a>                <span class="string">"--active-era"</span>,
+<a href=#5346 id=5346 data-nosnippet>5346</a>                <span class="string">"2"</span>,
+<a href=#5347 id=5347 data-nosnippet>5347</a>                <span class="string">"--memo"</span>,
+<a href=#5348 id=5348 data-nosnippet>5348</a>                <span class="string">"era2"
+<a href=#5349 id=5349 data-nosnippet>5349</a>            </span>]),
+<a href=#5350 id=5350 data-nosnippet>5350</a>            <span class="prelude-val">Ok</span>(RevivePoolNoteCliOpts {
+<a href=#5351 id=5351 data-nosnippet>5351</a>                manifest_path: <span class="string">"revive.txt"</span>.to_owned(),
+<a href=#5352 id=5352 data-nosnippet>5352</a>                position: <span class="prelude-val">Some</span>(<span class="number">9</span>),
+<a href=#5353 id=5353 data-nosnippet>5353</a>                active_era: <span class="prelude-val">Some</span>(<span class="number">2</span>),
+<a href=#5354 id=5354 data-nosnippet>5354</a>                recipient: <span class="prelude-val">None</span>,
+<a href=#5355 id=5355 data-nosnippet>5355</a>                memo: <span class="prelude-val">Some</span>(<span class="string">"era2"</span>.to_owned()),
+<a href=#5356 id=5356 data-nosnippet>5356</a>            })
+<a href=#5357 id=5357 data-nosnippet>5357</a>        );
+<a href=#5358 id=5358 data-nosnippet>5358</a>        <span class="macro">assert!</span>(parse_revive_pool_note_args(<span class="kw-2">&amp;</span>[]).is_err());
+<a href=#5359 id=5359 data-nosnippet>5359</a>
+<a href=#5360 id=5360 data-nosnippet>5360</a>        <span class="macro">assert_eq!</span>(
+<a href=#5361 id=5361 data-nosnippet>5361</a>            parse_emergency_exit_pool_args(<span class="kw-2">&amp;</span>[<span class="string">"exit.txt"</span>, <span class="string">"--position"</span>, <span class="string">"5"</span>, <span class="string">"--amount=10.5"</span>]),
+<a href=#5362 id=5362 data-nosnippet>5362</a>            <span class="prelude-val">Ok</span>(EmergencyExitPoolCliOpts {
+<a href=#5363 id=5363 data-nosnippet>5363</a>                manifest_path: <span class="string">"exit.txt"</span>.to_owned(),
+<a href=#5364 id=5364 data-nosnippet>5364</a>                position: <span class="prelude-val">Some</span>(<span class="number">5</span>),
+<a href=#5365 id=5365 data-nosnippet>5365</a>                amount_xcr: <span class="prelude-val">Some</span>(<span class="string">"10.5"</span>.to_owned()),
+<a href=#5366 id=5366 data-nosnippet>5366</a>                recipient: <span class="prelude-val">None</span>,
+<a href=#5367 id=5367 data-nosnippet>5367</a>            })
+<a href=#5368 id=5368 data-nosnippet>5368</a>        );
+<a href=#5369 id=5369 data-nosnippet>5369</a>        <span class="macro">assert!</span>(parse_emergency_exit_pool_args(<span class="kw-2">&amp;</span>[]).is_err());
+<a href=#5370 id=5370 data-nosnippet>5370</a>
+<a href=#5371 id=5371 data-nosnippet>5371</a>        <span class="macro">assert_eq!</span>(
+<a href=#5372 id=5372 data-nosnippet>5372</a>            parse_authorize_guardian_args(<span class="kw-2">&amp;</span>[<span class="string">"--hex"</span>, <span class="string">"deadbeef"</span>]),
+<a href=#5373 id=5373 data-nosnippet>5373</a>            <span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[<span class="number">0xde</span>, <span class="number">0xad</span>, <span class="number">0xbe</span>, <span class="number">0xef</span>])
+<a href=#5374 id=5374 data-nosnippet>5374</a>        );
+<a href=#5375 id=5375 data-nosnippet>5375</a>        <span class="macro">assert_eq!</span>(
+<a href=#5376 id=5376 data-nosnippet>5376</a>            parse_authorize_guardian_args(<span class="kw-2">&amp;</span>[<span class="string">"recover-vault"</span>]),
+<a href=#5377 id=5377 data-nosnippet>5377</a>            <span class="prelude-val">Ok</span>(<span class="string">b"recover-vault"</span>.to_vec())
+<a href=#5378 id=5378 data-nosnippet>5378</a>        );
+<a href=#5379 id=5379 data-nosnippet>5379</a>        <span class="macro">assert!</span>(parse_authorize_guardian_args(<span class="kw-2">&amp;</span>[<span class="string">"--hex"</span>, <span class="string">"zz"</span>]).is_err());
+<a href=#5380 id=5380 data-nosnippet>5380</a>
+<a href=#5381 id=5381 data-nosnippet>5381</a>        <span class="macro">assert_eq!</span>(
+<a href=#5382 id=5382 data-nosnippet>5382</a>            parse_scan_stealth_options_args(<span class="kw-2">&amp;</span>[
+<a href=#5383 id=5383 data-nosnippet>5383</a>                <span class="string">"--birthday-epoch=100"</span>,
+<a href=#5384 id=5384 data-nosnippet>5384</a>                <span class="string">"--view-tag"</span>,
+<a href=#5385 id=5385 data-nosnippet>5385</a>                <span class="string">"7"</span>,
+<a href=#5386 id=5386 data-nosnippet>5386</a>                <span class="string">"--pq-view-tag=9"</span>,
+<a href=#5387 id=5387 data-nosnippet>5387</a>                <span class="string">"--page-size"</span>,
+<a href=#5388 id=5388 data-nosnippet>5388</a>                <span class="string">"64"</span>,
+<a href=#5389 id=5389 data-nosnippet>5389</a>                <span class="string">"--claim"
+<a href=#5390 id=5390 data-nosnippet>5390</a>            </span>]),
+<a href=#5391 id=5391 data-nosnippet>5391</a>            <span class="prelude-val">Ok</span>(ScanStealthCliOpts {
+<a href=#5392 id=5392 data-nosnippet>5392</a>                options: StealthScanOptions {
+<a href=#5393 id=5393 data-nosnippet>5393</a>                    birthday_epoch: <span class="prelude-val">Some</span>(<span class="number">100</span>),
+<a href=#5394 id=5394 data-nosnippet>5394</a>                    view_tag_filter: <span class="prelude-val">Some</span>(<span class="number">7</span>),
+<a href=#5395 id=5395 data-nosnippet>5395</a>                    pq_view_tag_filter: <span class="prelude-val">Some</span>(<span class="number">9</span>),
+<a href=#5396 id=5396 data-nosnippet>5396</a>                    max_headers_per_page: <span class="number">64</span>,
+<a href=#5397 id=5397 data-nosnippet>5397</a>                },
+<a href=#5398 id=5398 data-nosnippet>5398</a>                claim_matches: <span class="bool-val">true</span>,
+<a href=#5399 id=5399 data-nosnippet>5399</a>            })
+<a href=#5400 id=5400 data-nosnippet>5400</a>        );
+<a href=#5401 id=5401 data-nosnippet>5401</a>        <span class="macro">assert!</span>(parse_scan_stealth_options_args(<span class="kw-2">&amp;</span>[<span class="string">"--page-size"</span>, <span class="string">"0"</span>]).is_err());
+<a href=#5402 id=5402 data-nosnippet>5402</a>
+<a href=#5403 id=5403 data-nosnippet>5403</a>        <span class="macro">assert_eq!</span>(
+<a href=#5404 id=5404 data-nosnippet>5404</a>            parse_post_swap_offer_args(<span class="kw-2">&amp;</span>[<span class="string">"25.0"</span>, <span class="string">"BTC"</span>, <span class="string">"0.005"</span>, <span class="string">"3600"</span>]),
+<a href=#5405 id=5405 data-nosnippet>5405</a>            <span class="prelude-val">Ok</span>(PostSwapOfferCliOpts {
+<a href=#5406 id=5406 data-nosnippet>5406</a>                xcr_amount: <span class="string">"25.0"</span>.to_owned(),
+<a href=#5407 id=5407 data-nosnippet>5407</a>                counter_asset: <span class="string">"BTC"</span>.to_owned(),
+<a href=#5408 id=5408 data-nosnippet>5408</a>                counter_amount: <span class="string">"0.005"</span>.to_owned(),
+<a href=#5409 id=5409 data-nosnippet>5409</a>                timelock_secs: <span class="number">3600</span>,
+<a href=#5410 id=5410 data-nosnippet>5410</a>            })
+<a href=#5411 id=5411 data-nosnippet>5411</a>        );
+<a href=#5412 id=5412 data-nosnippet>5412</a>        <span class="macro">assert!</span>(parse_post_swap_offer_args(<span class="kw-2">&amp;</span>[<span class="string">"25.0"</span>, <span class="string">"BTC"</span>, <span class="string">"0.005"</span>, <span class="string">"0"</span>]).is_err());
+<a href=#5413 id=5413 data-nosnippet>5413</a>
+<a href=#5414 id=5414 data-nosnippet>5414</a>        <span class="kw">let </span>buyer_hex = <span class="macro">format!</span>(<span class="string">"04{}"</span>, <span class="string">"11"</span>.repeat(<span class="number">32</span>));
+<a href=#5415 id=5415 data-nosnippet>5415</a>        <span class="kw">let </span>buyer_addr = <span class="string">"33"</span>.repeat(<span class="number">32</span>);
+<a href=#5416 id=5416 data-nosnippet>5416</a>        <span class="kw">let </span>med_hex = <span class="macro">format!</span>(<span class="string">"04{}"</span>, <span class="string">"22"</span>.repeat(<span class="number">32</span>));
+<a href=#5417 id=5417 data-nosnippet>5417</a>        <span class="macro">assert_eq!</span>(
+<a href=#5418 id=5418 data-nosnippet>5418</a>            parse_fiat_escrow_lock_args(<span class="kw-2">&amp;</span>[
+<a href=#5419 id=5419 data-nosnippet>5419</a>                <span class="kw-2">&amp;</span>buyer_hex,
+<a href=#5420 id=5420 data-nosnippet>5420</a>                <span class="string">"50.0"</span>,
+<a href=#5421 id=5421 data-nosnippet>5421</a>                <span class="string">"--buyer-address"</span>,
+<a href=#5422 id=5422 data-nosnippet>5422</a>                <span class="kw-2">&amp;</span>buyer_addr,
+<a href=#5423 id=5423 data-nosnippet>5423</a>                <span class="string">"--bond"</span>,
+<a href=#5424 id=5424 data-nosnippet>5424</a>                <span class="string">"5.0"</span>,
+<a href=#5425 id=5425 data-nosnippet>5425</a>                <span class="string">"--mediator"</span>,
+<a href=#5426 id=5426 data-nosnippet>5426</a>                <span class="kw-2">&amp;</span>med_hex,
+<a href=#5427 id=5427 data-nosnippet>5427</a>                <span class="string">"--label=USD:Wise"
+<a href=#5428 id=5428 data-nosnippet>5428</a>            </span>]),
+<a href=#5429 id=5429 data-nosnippet>5429</a>            <span class="prelude-val">Ok</span>(FiatEscrowLockCliOpts {
+<a href=#5430 id=5430 data-nosnippet>5430</a>                buyer_pubkey_hex: buyer_hex.clone(),
+<a href=#5431 id=5431 data-nosnippet>5431</a>                buyer_address: <span class="prelude-val">Some</span>(buyer_addr),
+<a href=#5432 id=5432 data-nosnippet>5432</a>                trade_xcr: <span class="string">"50.0"</span>.to_owned(),
+<a href=#5433 id=5433 data-nosnippet>5433</a>                bond_xcr: <span class="prelude-val">Some</span>(<span class="string">"5.0"</span>.to_owned()),
+<a href=#5434 id=5434 data-nosnippet>5434</a>                mediator_pubkey_hex: <span class="prelude-val">Some</span>(med_hex),
+<a href=#5435 id=5435 data-nosnippet>5435</a>                fiat_label: <span class="string">"USD:Wise"</span>.to_owned(),
+<a href=#5436 id=5436 data-nosnippet>5436</a>            })
+<a href=#5437 id=5437 data-nosnippet>5437</a>        );
+<a href=#5438 id=5438 data-nosnippet>5438</a>        <span class="macro">assert!</span>(parse_fiat_escrow_lock_args(<span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>buyer_hex, <span class="string">"50.0"</span>, <span class="string">"--buyer-address="</span>]).is_err());
+<a href=#5439 id=5439 data-nosnippet>5439</a>        <span class="macro">assert!</span>(parse_fiat_escrow_lock_args(<span class="kw-2">&amp;</span>[<span class="string">"only-one"</span>]).is_err());
+<a href=#5440 id=5440 data-nosnippet>5440</a>
+<a href=#5441 id=5441 data-nosnippet>5441</a>        <span class="macro">assert_eq!</span>(
+<a href=#5442 id=5442 data-nosnippet>5442</a>            parse_build_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"2"</span>, <span class="string">"yes"</span>, <span class="string">"--position"</span>, <span class="string">"4"</span>, <span class="string">"--out=sig.bin"</span>]),
+<a href=#5443 id=5443 data-nosnippet>5443</a>            <span class="prelude-val">Ok</span>(BuildHolderSignalCliOpts {
+<a href=#5444 id=5444 data-nosnippet>5444</a>                version: <span class="number">2</span>,
+<a href=#5445 id=5445 data-nosnippet>5445</a>                choice: <span class="string">"yes"</span>.to_owned(),
+<a href=#5446 id=5446 data-nosnippet>5446</a>                note_position: <span class="prelude-val">Some</span>(<span class="number">4</span>),
+<a href=#5447 id=5447 data-nosnippet>5447</a>                out_path: <span class="prelude-val">Some</span>(<span class="string">"sig.bin"</span>.to_owned()),
+<a href=#5448 id=5448 data-nosnippet>5448</a>                spent_nullifiers_file: <span class="prelude-val">None</span>,
+<a href=#5449 id=5449 data-nosnippet>5449</a>            })
+<a href=#5450 id=5450 data-nosnippet>5450</a>        );
+<a href=#5451 id=5451 data-nosnippet>5451</a>        <span class="macro">assert!</span>(parse_build_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"0"</span>, <span class="string">"yes"</span>]).is_err());
+<a href=#5452 id=5452 data-nosnippet>5452</a>        <span class="macro">assert!</span>(parse_build_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"2"</span>, <span class="string">"maybe"</span>]).is_err());
+<a href=#5453 id=5453 data-nosnippet>5453</a>
+<a href=#5454 id=5454 data-nosnippet>5454</a>        <span class="macro">assert_eq!</span>(
+<a href=#5455 id=5455 data-nosnippet>5455</a>            parse_submit_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"--file"</span>, <span class="string">"sig.bin"</span>]),
+<a href=#5456 id=5456 data-nosnippet>5456</a>            <span class="prelude-val">Ok</span>(SubmitHolderSignalInput::File(<span class="string">"sig.bin"</span>.to_owned()))
+<a href=#5457 id=5457 data-nosnippet>5457</a>        );
+<a href=#5458 id=5458 data-nosnippet>5458</a>        <span class="macro">assert_eq!</span>(
+<a href=#5459 id=5459 data-nosnippet>5459</a>            parse_submit_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"--hex=aabb"</span>]),
+<a href=#5460 id=5460 data-nosnippet>5460</a>            <span class="prelude-val">Ok</span>(SubmitHolderSignalInput::HexBytes(<span class="macro">vec!</span>[<span class="number">0xaa</span>, <span class="number">0xbb</span>]))
+<a href=#5461 id=5461 data-nosnippet>5461</a>        );
+<a href=#5462 id=5462 data-nosnippet>5462</a>        <span class="macro">assert!</span>(parse_submit_holder_signal_args(<span class="kw-2">&amp;</span>[<span class="string">"--hex"</span>, <span class="string">""</span>]).is_err());
+<a href=#5463 id=5463 data-nosnippet>5463</a>
+<a href=#5464 id=5464 data-nosnippet>5464</a>        <span class="kw">let </span>pid_hex = <span class="string">"cd"</span>.repeat(<span class="number">32</span>);
+<a href=#5465 id=5465 data-nosnippet>5465</a>        <span class="macro">assert_eq!</span>(
+<a href=#5466 id=5466 data-nosnippet>5466</a>            parse_holder_tally_args(<span class="kw-2">&amp;</span>[<span class="string">"--version"</span>, <span class="string">"3"</span>]),
+<a href=#5467 id=5467 data-nosnippet>5467</a>            <span class="prelude-val">Ok</span>(HolderTallyCliOpts {
+<a href=#5468 id=5468 data-nosnippet>5468</a>                version: <span class="prelude-val">Some</span>(<span class="number">3</span>),
+<a href=#5469 id=5469 data-nosnippet>5469</a>                proposal_id: <span class="prelude-val">None</span>,
+<a href=#5470 id=5470 data-nosnippet>5470</a>            })
+<a href=#5471 id=5471 data-nosnippet>5471</a>        );
+<a href=#5472 id=5472 data-nosnippet>5472</a>        <span class="macro">assert_eq!</span>(
+<a href=#5473 id=5473 data-nosnippet>5473</a>            parse_holder_tally_args(<span class="kw-2">&amp;</span>[<span class="string">"--proposal-id"</span>, <span class="kw-2">&amp;</span>pid_hex]),
+<a href=#5474 id=5474 data-nosnippet>5474</a>            <span class="prelude-val">Ok</span>(HolderTallyCliOpts {
+<a href=#5475 id=5475 data-nosnippet>5475</a>                version: <span class="prelude-val">None</span>,
+<a href=#5476 id=5476 data-nosnippet>5476</a>                proposal_id: <span class="prelude-val">Some</span>(Hash32::from_bytes([<span class="number">0xcd</span>; <span class="number">32</span>])),
+<a href=#5477 id=5477 data-nosnippet>5477</a>            })
+<a href=#5478 id=5478 data-nosnippet>5478</a>        );
+<a href=#5479 id=5479 data-nosnippet>5479</a>        <span class="macro">assert!</span>(parse_holder_tally_args(<span class="kw-2">&amp;</span>[<span class="string">"0"</span>]).is_err());
+<a href=#5480 id=5480 data-nosnippet>5480</a>
+<a href=#5481 id=5481 data-nosnippet>5481</a>        <span class="kw">let </span>root_hex = <span class="string">"ab"</span>.repeat(<span class="number">32</span>);
+<a href=#5482 id=5482 data-nosnippet>5482</a>        <span class="macro">assert_eq!</span>(
+<a href=#5483 id=5483 data-nosnippet>5483</a>            parse_submit_locality_bridge_args(<span class="kw-2">&amp;</span>[
+<a href=#5484 id=5484 data-nosnippet>5484</a>                <span class="string">"--source-zone"</span>,
+<a href=#5485 id=5485 data-nosnippet>5485</a>                <span class="string">"1"</span>,
+<a href=#5486 id=5486 data-nosnippet>5486</a>                <span class="string">"--target-zone=2"</span>,
+<a href=#5487 id=5487 data-nosnippet>5487</a>                <span class="string">"--epoch"</span>,
+<a href=#5488 id=5488 data-nosnippet>5488</a>                <span class="string">"500"</span>,
+<a href=#5489 id=5489 data-nosnippet>5489</a>                <span class="string">"--amount"</span>,
+<a href=#5490 id=5490 data-nosnippet>5490</a>                <span class="string">"10.0"</span>,
+<a href=#5491 id=5491 data-nosnippet>5491</a>                <span class="string">"--claimable=9.5"</span>,
+<a href=#5492 id=5492 data-nosnippet>5492</a>                <span class="string">"--state-root"</span>,
+<a href=#5493 id=5493 data-nosnippet>5493</a>                <span class="kw-2">&amp;</span>root_hex,
+<a href=#5494 id=5494 data-nosnippet>5494</a>                <span class="string">"--locator-hex=cafe"
+<a href=#5495 id=5495 data-nosnippet>5495</a>            </span>]),
+<a href=#5496 id=5496 data-nosnippet>5496</a>            <span class="prelude-val">Ok</span>(SubmitLocalityBridgeCliOpts {
+<a href=#5497 id=5497 data-nosnippet>5497</a>                source_zone_id: <span class="number">1</span>,
+<a href=#5498 id=5498 data-nosnippet>5498</a>                target_zone_id: <span class="number">2</span>,
+<a href=#5499 id=5499 data-nosnippet>5499</a>                source_epoch: <span class="number">500</span>,
+<a href=#5500 id=5500 data-nosnippet>5500</a>                burned_xcr: <span class="string">"10.0"</span>.to_owned(),
+<a href=#5501 id=5501 data-nosnippet>5501</a>                claimable_xcr: <span class="prelude-val">Some</span>(<span class="string">"9.5"</span>.to_owned()),
+<a href=#5502 id=5502 data-nosnippet>5502</a>                state_root_hex: root_hex,
+<a href=#5503 id=5503 data-nosnippet>5503</a>                locator_bytes: <span class="macro">vec!</span>[<span class="number">0xca</span>, <span class="number">0xfe</span>],
+<a href=#5504 id=5504 data-nosnippet>5504</a>            })
+<a href=#5505 id=5505 data-nosnippet>5505</a>        );
+<a href=#5506 id=5506 data-nosnippet>5506</a>        <span class="macro">assert!</span>(parse_submit_locality_bridge_args(<span class="kw-2">&amp;</span>[<span class="string">"--source-zone"</span>, <span class="string">"1"</span>]).is_err());
+<a href=#5507 id=5507 data-nosnippet>5507</a>    }
+<a href=#5508 id=5508 data-nosnippet>5508</a>
+<a href=#5509 id=5509 data-nosnippet>5509</a>    <span class="attr">#[test]
+<a href=#5510 id=5510 data-nosnippet>5510</a>    </span><span class="kw">fn </span>cli_error_is_two_lines_and_json_formatters_escape_safely() {
+<a href=#5511 id=5511 data-nosnippet>5511</a>        <span class="kw">let </span>err = format_cli_error_message(<span class="string">"unknown flag '--bogus'"</span>);
+<a href=#5512 id=5512 data-nosnippet>5512</a>        <span class="macro">assert_eq!</span>(err.lines().count(), <span class="number">2</span>);
+<a href=#5513 id=5513 data-nosnippet>5513</a>        <span class="macro">assert!</span>(err.contains(<span class="string">"--bogus"</span>));
+<a href=#5514 id=5514 data-nosnippet>5514</a>        <span class="macro">assert!</span>(err.contains(<span class="string">"xcr-console --help"</span>));
+<a href=#5515 id=5515 data-nosnippet>5515</a>
+<a href=#5516 id=5516 data-nosnippet>5516</a>        <span class="kw">let </span>st = xcr_console_node::NodeStatus {
+<a href=#5517 id=5517 data-nosnippet>5517</a>            running: <span class="bool-val">true</span>,
+<a href=#5518 id=5518 data-nosnippet>5518</a>            pid: <span class="prelude-val">Some</span>(<span class="number">4242</span>),
+<a href=#5519 id=5519 data-nosnippet>5519</a>            network: <span class="string">"mainnet"</span>.to_owned(),
+<a href=#5520 id=5520 data-nosnippet>5520</a>            reward_line: <span class="string">"Rewards to \"alice\""</span>.to_owned(),
+<a href=#5521 id=5521 data-nosnippet>5521</a>            rpc: <span class="prelude-val">Some</span>(<span class="string">"127.0.0.1:9501"</span>.parse().unwrap()),
+<a href=#5522 id=5522 data-nosnippet>5522</a>        };
+<a href=#5523 id=5523 data-nosnippet>5523</a>        <span class="kw">let </span>st_json = format_status_json(<span class="kw-2">&amp;</span>st, <span class="prelude-val">None</span>);
+<a href=#5524 id=5524 data-nosnippet>5524</a>        <span class="macro">assert!</span>(st_json.contains(<span class="string">"\"running\":true"</span>));
+<a href=#5525 id=5525 data-nosnippet>5525</a>        <span class="macro">assert!</span>(st_json.contains(<span class="string">"\"pid\":4242"</span>));
+<a href=#5526 id=5526 data-nosnippet>5526</a>        <span class="macro">assert!</span>(st_json.contains(<span class="string">"\\\"alice\\\""</span>));
+<a href=#5527 id=5527 data-nosnippet>5527</a>
+<a href=#5528 id=5528 data-nosnippet>5528</a>        <span class="kw">let </span>addr_json = format_address_json(
+<a href=#5529 id=5529 data-nosnippet>5529</a>            <span class="kw-2">&amp;</span>ReceiveInfo {
+<a href=#5530 id=5530 data-nosnippet>5530</a>                address: <span class="string">"address:abcd"</span>.to_owned(),
+<a href=#5531 id=5531 data-nosnippet>5531</a>                shielded: <span class="prelude-val">Some</span>(<span class="string">"address/shielded:1234"</span>.to_owned()),
+<a href=#5532 id=5532 data-nosnippet>5532</a>                stealth: <span class="prelude-val">None</span>,
+<a href=#5533 id=5533 data-nosnippet>5533</a>                short_code: <span class="prelude-val">Some</span>(<span class="string">"xcrsid1_test"</span>.to_owned()),
+<a href=#5534 id=5534 data-nosnippet>5534</a>                handle: <span class="prelude-val">Some</span>(<span class="string">"@alice.xcr"</span>.to_owned()),
+<a href=#5535 id=5535 data-nosnippet>5535</a>            },
+<a href=#5536 id=5536 data-nosnippet>5536</a>            <span class="prelude-val">Some</span>(<span class="string">"SLH-DSA-256s"</span>),
+<a href=#5537 id=5537 data-nosnippet>5537</a>        );
+<a href=#5538 id=5538 data-nosnippet>5538</a>        <span class="macro">assert!</span>(addr_json.contains(<span class="string">"\"handle\":\"@alice.xcr\""</span>));
+<a href=#5539 id=5539 data-nosnippet>5539</a>        <span class="macro">assert!</span>(addr_json.contains(<span class="string">"\"shielded\":\"address/shielded:1234\""</span>));
+<a href=#5540 id=5540 data-nosnippet>5540</a>
+<a href=#5541 id=5541 data-nosnippet>5541</a>        <span class="kw">let </span>bal_json = format_balance_json(<span class="string">"mainnet"</span>, <span class="string">"default"</span>, <span class="string">"42.00 XCR"</span>);
+<a href=#5542 id=5542 data-nosnippet>5542</a>        <span class="macro">assert!</span>(bal_json.contains(<span class="string">"\"summary\":\"42.00 XCR\""</span>));
+<a href=#5543 id=5543 data-nosnippet>5543</a>
+<a href=#5544 id=5544 data-nosnippet>5544</a>        <span class="kw">let </span>report = xcr_console_node::ReadinessReport {
+<a href=#5545 id=5545 data-nosnippet>5545</a>            network: <span class="string">"mainnet"</span>.to_owned(),
+<a href=#5546 id=5546 data-nosnippet>5546</a>            all_ready: <span class="bool-val">true</span>,
+<a href=#5547 id=5547 data-nosnippet>5547</a>            checks: <span class="macro">vec!</span>[xcr_console_node::ReadinessCheck {
+<a href=#5548 id=5548 data-nosnippet>5548</a>                label: <span class="string">"Clock"</span>,
+<a href=#5549 id=5549 data-nosnippet>5549</a>                ok: <span class="bool-val">true</span>,
+<a href=#5550 id=5550 data-nosnippet>5550</a>                detail: <span class="string">"synced"</span>.to_owned(),
+<a href=#5551 id=5551 data-nosnippet>5551</a>            }],
+<a href=#5552 id=5552 data-nosnippet>5552</a>        };
+<a href=#5553 id=5553 data-nosnippet>5553</a>        <span class="kw">let </span>ready_json = format_readiness_json(<span class="kw-2">&amp;</span>report);
+<a href=#5554 id=5554 data-nosnippet>5554</a>        <span class="macro">assert!</span>(ready_json.contains(<span class="string">"\"all_ready\":true"</span>));
+<a href=#5555 id=5555 data-nosnippet>5555</a>        <span class="macro">assert!</span>(ready_json.contains(<span class="string">"\"label\":\"Clock\""</span>));
+<a href=#5556 id=5556 data-nosnippet>5556</a>    }
+<a href=#5557 id=5557 data-nosnippet>5557</a>}
 </code></pre></div></section></main></body></html>

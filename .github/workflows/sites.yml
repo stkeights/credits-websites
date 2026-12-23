@@ -212,4 +212,5 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.34.0"
           command: deploy --config web/wrangler/${{ matrix.site }}.jsonc

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["BLAKE2B_MAX_OUT"],"fn":["blake2b_512","blake2b_into"],"struct":["Blake2b"]};
+window.SIDEBAR_ITEMS = {"constant":["BLAKE2B_MAX_OUT"],"enum":["Blake2bError"],"fn":["blake2b_512","blake2b_into","try_blake2b_into"],"struct":["Blake2b"]};

@@ -9,7 +9,7 @@
     "intra_edge_count": 10,
     "cross_edge_count": 0,
     "module_count": 43,
-    "total_loc": 38856,
+    "total_loc": 39370,
     "no_std_count": 0,
     "unsafe_forbid_count": 5,
     "unsafe_deny_count": 0,
@@ -32,20 +32,20 @@
       "layer": { "rank": 2, "label": "UI & Binary" },
       "path": "crates/xcr-console",
       "summary": "Unified 40–60 FPS event-driven console application, Wallet, Miner/Node, and Headless Server entrypoint for `xcr-console`.",
-      "loc": 15327,
+      "loc": 15335,
       "file_count": 8,
       "no_std": false,
       "unsafe_policy": "forbid",
       "boundary_tags": [],
       "rustdoc_url": "../rustdoc/crates/xcr-console/xcr_console/index.html",
       "modules": [
-        { "name": "actions", "rel_path": "src/actions.rs", "loc": 808, "pub_items": 0, "boundary_tags": [], "summary": "Non-blocking dashboard shortcut dispatch, cursor navigation, and async 16 MiB worker action queueing (`[S5-H2]`, `[S5-H5]`, `[S5-E5]`, `[S5-C4]`)." },
+        { "name": "actions", "rel_path": "src/actions.rs", "loc": 809, "pub_items": 0, "boundary_tags": [], "summary": "Non-blocking dashboard shortcut dispatch, cursor navigation, and async 16 MiB worker action queueing (`[S5-H2]`, `[S5-H5]`, `[S5-E5]`, `[S5-C4]`)." },
         { "name": "cli", "rel_path": "src/cli.rs", "loc": 4857, "pub_items": 1, "boundary_tags": [], "summary": "Top-level CLI argument routing (`--wallet`, `--miner`, `--no-rain`, `start`, `stop`, `status`, `run`, `network`, `address`, `balance`, `history`, `verify-backup`, `mine-to`, `reward-split`, `sweep-node-wallet`,…" },
-        { "name": "lib", "rel_path": "src/lib.rs", "loc": 21, "pub_items": 4, "boundary_tags": [], "summary": "Unified 40–60 FPS event-driven console application, Wallet, Miner/Node, and Headless Server entrypoint for `xcr-console`." },
-        { "name": "main", "rel_path": "src/main.rs", "loc": 33, "pub_items": 0, "boundary_tags": [], "summary": "" },
+        { "name": "lib", "rel_path": "src/lib.rs", "loc": 23, "pub_items": 4, "boundary_tags": [], "summary": "Unified 40–60 FPS event-driven console application, Wallet, Miner/Node, and Headless Server entrypoint for `xcr-console`." },
+        { "name": "main", "rel_path": "src/main.rs", "loc": 35, "pub_items": 0, "boundary_tags": [], "summary": "" },
         { "name": "modal_machine", "rel_path": "src/modal_machine.rs", "loc": 2679, "pub_items": 0, "boundary_tags": [], "summary": "Pure zero-I/O modal keystroke state machine (`ModalMachine`)." },
-        { "name": "modals", "rel_path": "src/modals.rs", "loc": 2362, "pub_items": 0, "boundary_tags": [], "summary": "Modal view projection and non-blocking modal keystroke state machine (`[S5-H2]`, `[S5-E5]`, `[S5-C4]`)." },
-        { "name": "state", "rel_path": "src/state.rs", "loc": 2339, "pub_items": 1, "boundary_tags": [], "summary": "Application state, non-blocking 16 MiB background telemetry & action dispatch (`[S5-H2]`, `[S5-H5]`), OS graceful shutdown (`[S5-C5]`), zeroizing secret input buffers, single-unlock session caching, `DashboardExtras`…" },
+        { "name": "modals", "rel_path": "src/modals.rs", "loc": 2363, "pub_items": 0, "boundary_tags": [], "summary": "Modal view projection and non-blocking modal keystroke state machine (`[S5-H2]`, `[S5-E5]`, `[S5-C4]`)." },
+        { "name": "state", "rel_path": "src/state.rs", "loc": 2341, "pub_items": 1, "boundary_tags": [], "summary": "Application state, non-blocking 16 MiB background telemetry & action dispatch (`[S5-H2]`, `[S5-H5]`), OS graceful shutdown (`[S5-C5]`), zeroizing secret input buffers, single-unlock session caching, `DashboardExtras`…" },
         { "name": "worker", "rel_path": "src/worker.rs", "loc": 2228, "pub_items": 0, "boundary_tags": [], "summary": "Non-blocking 16 MiB background worker threads (`[S5-H2]`, `[S5-H5]`, `[S5-C5]`)" }
       ]
     },
@@ -57,7 +57,7 @@
       "layer": { "rank": 2, "label": "UI & Binary" },
       "path": "crates/xcr-console-ui",
       "summary": "Pure zero-I/O dashboard views (`Wallet` ⇄ `Miner & Node`) and floating dimmed-backdrop modal overlays for `xcr-console`.",
-      "loc": 2805,
+      "loc": 2815,
       "file_count": 6,
       "no_std": false,
       "unsafe_policy": "forbid",
@@ -65,9 +65,9 @@
       "rustdoc_url": "../rustdoc/crates/xcr-console/xcr_console_ui/index.html",
       "modules": [
         { "name": "chrome", "rel_path": "src/chrome.rs", "loc": 316, "pub_items": 0, "boundary_tags": [], "summary": "Shared dashboard chrome: segmented top navigation bar, bottom `LIVE` bar, action bar, and shared `Network` card / stat tiles." },
-        { "name": "lib", "rel_path": "src/lib.rs", "loc": 110, "pub_items": 5, "boundary_tags": [], "summary": "Pure zero-I/O dashboard views (`Wallet` ⇄ `Miner & Node`) and floating dimmed-backdrop modal overlays for `xcr-console`." },
-        { "name": "modal", "rel_path": "src/modal.rs", "loc": 698, "pub_items": 7, "boundary_tags": [], "summary": "Floating dimmed-backdrop modal overlay (`overlay_modal`) with secret `•` masking and cursor tracking." },
-        { "name": "model", "rel_path": "src/model.rs", "loc": 692, "pub_items": 44, "boundary_tags": [], "summary": "Shared UI view-model types, tab definitions, action items, and responsive container geometry." },
+        { "name": "lib", "rel_path": "src/lib.rs", "loc": 112, "pub_items": 5, "boundary_tags": [], "summary": "Pure zero-I/O dashboard views (`Wallet` ⇄ `Miner & Node`) and floating dimmed-backdrop modal overlays for `xcr-console`." },
+        { "name": "modal", "rel_path": "src/modal.rs", "loc": 699, "pub_items": 7, "boundary_tags": [], "summary": "Floating dimmed-backdrop modal overlay (`overlay_modal`) with secret `•` masking and cursor tracking." },
+        { "name": "model", "rel_path": "src/model.rs", "loc": 699, "pub_items": 44, "boundary_tags": [], "summary": "Shared UI view-model types, tab definitions, action items, and responsive container geometry." },
         { "name": "node_tab", "rel_path": "src/node_tab.rs", "loc": 362, "pub_items": 0, "boundary_tags": [], "summary": "Miner & Node tab dashboard layout: node status hero banner, stat tiles, computer & network cards, sanitized `node.log` tail card, and peer/epoch pulse sparkline." },
         { "name": "wallet_tab", "rel_path": "src/wallet_tab.rs", "loc": 627, "pub_items": 0, "boundary_tags": [], "summary": "Wallet tab dashboard layout: balance hero gradient, stat tiles, Wallet & Network cards, and live balance/pulse sparkline." }
       ]
@@ -80,19 +80,19 @@
       "layer": { "rank": 1, "label": "Node & Wallet Runtime" },
       "path": "crates/xcr-console-node",
       "summary": "Node layout, detached local process lifecycle, background RPC/log telemetry polling, `systemd` / headless cloud-server parity, P2P Canary self-update hooks, and WAL tools.",
-      "loc": 6512,
+      "loc": 6799,
       "file_count": 7,
       "no_std": false,
       "unsafe_policy": "forbid",
       "boundary_tags": ["UPGRADE-ABI-FROZEN"],
       "rustdoc_url": "../rustdoc/crates/xcr-console/xcr_console_node/index.html",
       "modules": [
-        { "name": "headless", "rel_path": "src/headless.rs", "loc": 964, "pub_items": 5, "boundary_tags": ["UPGRADE-ABI-FROZEN"], "summary": "Headless server (`peer` / `daemon` / `genesis-status`), P2P Canary self-update hooks, and out-of-process Linux OpenCL `gpu-worker` bridge." },
+        { "name": "headless", "rel_path": "src/headless.rs", "loc": 1245, "pub_items": 11, "boundary_tags": ["UPGRADE-ABI-FROZEN"], "summary": "Headless server (`peer` / `daemon` / `genesis-status`), P2P Canary self-update hooks, and out-of-process Linux OpenCL `gpu-worker` bridge." },
         { "name": "layout", "rel_path": "src/layout.rs", "loc": 888, "pub_items": 44, "boundary_tags": [], "summary": "Where the wallet and the node keep their files (`CREDITS_HOME`, `CREDITS_NODE_DIR`, and automatic `/root/testnet-peer` / `/root/mainnet-peer` detection on cloud seed servers)." },
-        { "name": "lib", "rel_path": "src/lib.rs", "loc": 40, "pub_items": 12, "boundary_tags": [], "summary": "Node layout, detached local process lifecycle, background RPC/log telemetry polling, `systemd` / headless cloud-server parity, P2P Canary self-update hooks, and WAL tools." },
-        { "name": "lifecycle", "rel_path": "src/lifecycle.rs", "loc": 2956, "pub_items": 59, "boundary_tags": [], "summary": "Start, stop, and inspect the local Credits node without spawning OS utility subprocesses." },
+        { "name": "lib", "rel_path": "src/lib.rs", "loc": 46, "pub_items": 12, "boundary_tags": [], "summary": "Node layout, detached local process lifecycle, background RPC/log telemetry polling, `systemd` / headless cloud-server parity, P2P Canary self-update hooks, and WAL tools." },
+        { "name": "lifecycle", "rel_path": "src/lifecycle.rs", "loc": 2954, "pub_items": 59, "boundary_tags": [], "summary": "Start, stop, and inspect the local Credits node without spawning OS utility subprocesses." },
         { "name": "readiness", "rel_path": "src/readiness.rs", "loc": 669, "pub_items": 6, "boundary_tags": [], "summary": "Launch-Night pre-flight readiness checks (`check_readiness`) for a local Credits node." },
-        { "name": "telemetry", "rel_path": "src/telemetry.rs", "loc": 825, "pub_items": 28, "boundary_tags": [], "summary": "Background telemetry & sanitized `node.log` polling (`fetch_snapshot`) and rolling sparkline history." },
+        { "name": "telemetry", "rel_path": "src/telemetry.rs", "loc": 827, "pub_items": 28, "boundary_tags": [], "summary": "Background telemetry & sanitized `node.log` polling (`fetch_snapshot`) and rolling sparkline history." },
         { "name": "wal", "rel_path": "src/wal.rs", "loc": 170, "pub_items": 2, "boundary_tags": [], "summary": "Lossless `credit.wal` checkpoint compaction (`compact-wal`) and damage truncation (`repair-wal`)." }
       ]
     },
@@ -104,7 +104,7 @@
       "layer": { "rank": 1, "label": "Node & Wallet Runtime" },
       "path": "crates/xcr-console-wallet",
       "summary": "Encrypted `wallet.xcr` & multi-profile wallet creation, 24-word / `RS(44,36)` recovery & dry-run backup proof, compact `xcrsid1_...` stealth short codes, `@handle.xcr` auto-claim, encrypted activity feed, `node.wallet`…",
-      "loc": 8416,
+      "loc": 8528,
       "file_count": 11,
       "no_std": false,
       "unsafe_policy": "forbid",
@@ -113,15 +113,15 @@
       "modules": [
         { "name": "activity", "rel_path": "src/activity.rs", "loc": 308, "pub_items": 6, "boundary_tags": [], "summary": "Local AEAD-encrypted segmented wallet activity log (`<wallet>.history` rolling 4 MiB segments, `[S5-E7]`, `[S5-C3]`) and streaming decrypted stealth memo feed with strict terminal-escape sanitization…" },
         { "name": "backup_verify", "rel_path": "src/backup_verify.rs", "loc": 156, "pub_items": 2, "boundary_tags": [], "summary": "Zero-write in-memory backup verification (`verify_backup_dry_run`) for 24-word recovery phrases, numbered recovery cards, and `RS(44, 36)` Century Backup plates / URIs." },
-        { "name": "lib", "rel_path": "src/lib.rs", "loc": 103, "pub_items": 27, "boundary_tags": [], "summary": "Encrypted `wallet.xcr` & multi-profile wallet creation, 24-word / `RS(44,36)` recovery & dry-run backup proof, compact `xcrsid1_...` stealth short codes, `@handle.xcr` auto-claim, encrypted activity feed, `node.wallet`…" },
+        { "name": "lib", "rel_path": "src/lib.rs", "loc": 107, "pub_items": 27, "boundary_tags": [], "summary": "Encrypted `wallet.xcr` & multi-profile wallet creation, 24-word / `RS(44,36)` recovery & dry-run backup proof, compact `xcrsid1_...` stealth short codes, `@handle.xcr` auto-claim, encrypted activity feed, `node.wallet`…" },
         { "name": "ops", "rel_path": "src/ops.rs", "loc": 3499, "pub_items": 65, "boundary_tags": [], "summary": "Sealed `wallet.xcr` / multi-profile creation, recovery, compact `xcrsid1_...` stealth short codes, `@handle.xcr` auto-claim, cursor-paginated stealth auto-sweep, `node.wallet` sweep, duress `SlotRole::Decoy` isolation,…" },
-        { "name": "passphrase", "rel_path": "src/passphrase.rs", "loc": 33, "pub_items": 4, "boundary_tags": [], "summary": "Wallet passphrase & legacy 6-digit PIN validation rules." },
+        { "name": "passphrase", "rel_path": "src/passphrase.rs", "loc": 83, "pub_items": 5, "boundary_tags": [], "summary": "Wallet passphrase & legacy 6-digit PIN validation and constant-time comparison helpers." },
         { "name": "policy_and_pairing", "rel_path": "src/policy_and_pairing.rs", "loc": 564, "pub_items": 10, "boundary_tags": [], "summary": "Owner-signed node reward-split policies (`pay_to.policy`) and post-quantum `ML-KEM-768` 6-word peer-to-peer device pairing helpers for Credits Console (`IFR-21`)." },
         { "name": "profiles", "rel_path": "src/profiles.rs", "loc": 505, "pub_items": 14, "boundary_tags": [], "summary": "Multi-profile wallet path resolution, profile switching, and `<wallet>.pending_handle` / `<wallet>.claimed_handle` sidecar lifecycle." },
         { "name": "protocols", "rel_path": "src/protocols.rs", "loc": 1398, "pub_items": 29, "boundary_tags": [], "summary": "End-to-end Credits Console wallet wrappers delegating 100% to `xcr-wallet` for" },
         { "name": "session_service", "rel_path": "src/session_service.rs", "loc": 292, "pub_items": 18, "boundary_tags": [], "summary": "Cohesive `WalletSessionService` facade over `xcr_wallet::WalletVault` and `xcr_wallet::WalletSession` providing explicit `NetworkProfile` scoping, type-enforced duress (`SlotRole::Decoy`) sidecar isolation, automatic…" },
-        { "name": "tui_features", "rel_path": "src/tui_features.rs", "loc": 658, "pub_items": 23, "boundary_tags": [], "summary": "Real production wallet bridges for Wave 5 Console TUI Epoch-0 features" },
-        { "name": "watch_only", "rel_path": "src/watch_only.rs", "loc": 900, "pub_items": 19, "boundary_tags": ["CUSTODY-STORAGE-FROZEN"], "summary": "Watch-only & cold-treasury audit mode (`IFR-19`): canonical `xcrwatch1:` descriptor codec delegated to `xcr_sdk::watch_only` (Boundary Audit P2.6), zero-seed `<wallet>.watch` (`XCRWCH01`) profile sidecars, live…" }
+        { "name": "tui_features", "rel_path": "src/tui_features.rs", "loc": 696, "pub_items": 23, "boundary_tags": [], "summary": "Real production wallet bridges for Wave 5 Console TUI Epoch-0 features" },
+        { "name": "watch_only", "rel_path": "src/watch_only.rs", "loc": 920, "pub_items": 19, "boundary_tags": ["CUSTODY-STORAGE-FROZEN"], "summary": "Watch-only & cold-treasury audit mode (`IFR-19`): canonical `xcrwatch1:` descriptor codec delegated to `xcr_sdk::watch_only` (Boundary Audit P2.6), zero-seed `<wallet>.watch` (`XCRWCH01`) profile sidecars, live…" }
       ]
     },
     {
@@ -132,7 +132,7 @@
       "layer": { "rank": 0, "label": "Terminal & Render" },
       "path": "crates/xcr-console-render",
       "summary": "60-FPS double-buffered differential terminal surface, website colour tokens (`xcr-web/web/shared/credits.css`), cached radial sky backdrop, and sub-row smooth `∀` + mathematical/cryptographic rain engine…",
-      "loc": 2020,
+      "loc": 2065,
       "file_count": 6,
       "no_std": false,
       "unsafe_policy": "forbid",
@@ -140,11 +140,11 @@
       "rustdoc_url": "../rustdoc/crates/xcr-console/xcr_console_render/index.html",
       "modules": [
         { "name": "backdrop", "rel_path": "src/backdrop.rs", "loc": 274, "pub_items": 7, "boundary_tags": [], "summary": "Cached radial sky backdrop + sub-row smooth 60-FPS `∀` & mathematical glyph rain (`theme.js`)." },
-        { "name": "canvas", "rel_path": "src/canvas.rs", "loc": 683, "pub_items": 23, "boundary_tags": [], "summary": "2D TrueColor cell buffer, rounded frosted-glass cards, pills, and full-frame serialization." },
-        { "name": "format", "rel_path": "src/format.rs", "loc": 422, "pub_items": 17, "boundary_tags": [], "summary": "Currency, sparkline, address safety grouping, stat tile, and text-wrapping helpers." },
-        { "name": "lib", "rel_path": "src/lib.rs", "loc": 33, "pub_items": 6, "boundary_tags": [], "summary": "60-FPS double-buffered differential terminal surface, website colour tokens (`xcr-web/web/shared/credits.css`), cached radial sky backdrop, and sub-row smooth `∀` + mathematical/cryptographic rain engine…" },
+        { "name": "canvas", "rel_path": "src/canvas.rs", "loc": 695, "pub_items": 23, "boundary_tags": [], "summary": "2D TrueColor cell buffer, rounded frosted-glass cards, pills, and full-frame serialization." },
+        { "name": "format", "rel_path": "src/format.rs", "loc": 441, "pub_items": 17, "boundary_tags": [], "summary": "Currency, sparkline, address safety grouping, stat tile, and text-wrapping helpers." },
+        { "name": "lib", "rel_path": "src/lib.rs", "loc": 35, "pub_items": 6, "boundary_tags": [], "summary": "60-FPS double-buffered differential terminal surface, website colour tokens (`xcr-web/web/shared/credits.css`), cached radial sky backdrop, and sub-row smooth `∀` + mathematical/cryptographic rain engine…" },
         { "name": "painter", "rel_path": "src/painter.rs", "loc": 236, "pub_items": 6, "boundary_tags": [], "summary": "Double-buffered differential ANSI presenter (`?2026h`/`?2026l` synchronized output)." },
-        { "name": "palette", "rel_path": "src/palette.rs", "loc": 372, "pub_items": 34, "boundary_tags": [], "summary": "Credits website dark-theme colour tokens (`credits.css`), terminal capability detection, and ANSI SGR colour writers." }
+        { "name": "palette", "rel_path": "src/palette.rs", "loc": 384, "pub_items": 34, "boundary_tags": [], "summary": "Credits website dark-theme colour tokens (`credits.css`), terminal capability detection, and ANSI SGR colour writers." }
       ]
     },
     {
@@ -155,7 +155,7 @@
       "layer": { "rank": 0, "label": "Terminal & Render" },
       "path": "crates/xcr-console-sys",
       "summary": "Native OS console geometry, raw non-blocking input/resize polling, secret prompt, and zero-subprocess process inspection/termination (`kernel32` on Windows, `libc` on Unix).",
-      "loc": 3776,
+      "loc": 3828,
       "file_count": 5,
       "no_std": false,
       "unsafe_policy": "allow",
@@ -163,10 +163,10 @@
       "rustdoc_url": "../rustdoc/crates/xcr-console/xcr_console_sys/index.html",
       "modules": [
         { "name": "ansi_input", "rel_path": "src/ansi_input.rs", "loc": 337, "pub_items": 0, "boundary_tags": [], "summary": "Pure-safe VT/CSI escape sequence and UTF-8 byte stream decoder for Unix raw TTY input, with a small carry buffer so split escape or multi-byte UTF-8 reads decode losslessly." },
-        { "name": "lib", "rel_path": "src/lib.rs", "loc": 1100, "pub_items": 42, "boundary_tags": [], "summary": "Native OS console geometry, raw non-blocking input/resize polling, secret prompt, and zero-subprocess process inspection/termination (`kernel32` on Windows, `libc` on Unix)." },
-        { "name": "sanitize", "rel_path": "src/sanitize.rs", "loc": 176, "pub_items": 4, "boundary_tags": [], "summary": "Terminal-escape, C0/C1 control-character, and Unicode BiDi / tag sanitization (pure safe Rust)." },
-        { "name": "unix", "rel_path": "src/unix.rs", "loc": 1131, "pub_items": 0, "boundary_tags": [], "summary": "Native POSIX `termios`, `poll`, `TIOCGWINSZ`, `sigaction`, `/proc`, `kill`, and async-signal-safe terminal restoration FFI (zero `stty` / `/bin/kill`, architecture-safe across Linux…" },
-        { "name": "win", "rel_path": "src/win.rs", "loc": 1032, "pub_items": 0, "boundary_tags": [], "summary": "Native Win32 `kernel32` Console & Process FFI (zero `powershell.exe` / `tasklist.exe` / `taskkill.exe`), with pre-init code-page/mode snapshots, `SetConsoleCtrlHandler` restoration, and unbuffered secret reads." }
+        { "name": "lib", "rel_path": "src/lib.rs", "loc": 1129, "pub_items": 42, "boundary_tags": [], "summary": "Native OS console geometry, raw non-blocking input/resize polling, secret prompt, and zero-subprocess process inspection/termination (`kernel32` on Windows, `libc` on Unix)." },
+        { "name": "sanitize", "rel_path": "src/sanitize.rs", "loc": 185, "pub_items": 4, "boundary_tags": [], "summary": "Terminal-escape, C0/C1 control-character, and Unicode BiDi / tag sanitization (pure safe Rust)." },
+        { "name": "unix", "rel_path": "src/unix.rs", "loc": 1132, "pub_items": 0, "boundary_tags": [], "summary": "Native POSIX `termios`, `poll`, `TIOCGWINSZ`, `sigaction`, `/proc`, `kill`, and async-signal-safe terminal restoration FFI (zero `stty` / `/bin/kill`, architecture-safe across Linux…" },
+        { "name": "win", "rel_path": "src/win.rs", "loc": 1045, "pub_items": 0, "boundary_tags": [], "summary": "Native Win32 `kernel32` Console & Process FFI (zero `powershell.exe` / `tasklist.exe` / `taskkill.exe`), with pre-init code-page/mode snapshots, `SetConsoleCtrlHandler` restoration, and unbuffered secret reads." }
       ]
     }
   ],

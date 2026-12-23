@@ -280,317 +280,321 @@
 <a href=#280 id=280 data-nosnippet>280</a>    </span><span class="kw">pub fn </span>derive_claim_material(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; (StealthOutput, [u8; <span class="number">32</span>], [u8; <span class="number">32</span>], StealthKeypair) {
 <a href=#281 id=281 data-nosnippet>281</a>        <span class="kw">let </span>kp = StealthKeypair::from_seed(<span class="kw-2">&amp;</span><span class="self">self</span>.secret);
 <a href=#282 id=282 data-nosnippet>282</a>        <span class="kw">let </span><span class="kw-2">mut </span>eph_seed = <span class="self">self</span>.ephemeral_seed();
-<a href=#283 id=283 data-nosnippet>283</a>        <span class="kw">let </span>(out, stealth_tweak) = derive_stealth_output(<span class="kw-2">&amp;</span>kp.meta_address(), <span class="kw-2">&amp;</span>eph_seed)
-<a href=#284 id=284 data-nosnippet>284</a>            .expect(<span class="string">"a meta-address derived from a seed has a valid ML-KEM key"</span>);
-<a href=#285 id=285 data-nosnippet>285</a>        zeroize_bytes(<span class="kw-2">&amp;mut </span>eph_seed);
-<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">let </span>spend_pub = kp.meta_address().spend_pub;
-<a href=#287 id=287 data-nosnippet>287</a>        (out, stealth_tweak, spend_pub, kp)
-<a href=#288 id=288 data-nosnippet>288</a>    }
-<a href=#289 id=289 data-nosnippet>289</a>
-<a href=#290 id=290 data-nosnippet>290</a>    <span class="doccomment">/// The memo key of this voucher's output: the funding payment's Pedersen blinding, its
-<a href=#291 id=291 data-nosnippet>291</a>    /// Bulletproof seed and its sealed memo all derive from it, never from the `stealth_tweak`
-<a href=#292 id=292 data-nosnippet>292</a>    /// that the claim publishes (XCR-07).
-<a href=#293 id=293 data-nosnippet>293</a>    </span><span class="kw">pub fn </span>claim_memo_key(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; [u8; <span class="number">32</span>] {
-<a href=#294 id=294 data-nosnippet>294</a>        <span class="kw">let </span>kp = StealthKeypair::from_seed(<span class="kw-2">&amp;</span><span class="self">self</span>.secret);
-<a href=#295 id=295 data-nosnippet>295</a>        <span class="kw">let </span><span class="kw-2">mut </span>eph_seed = <span class="self">self</span>.ephemeral_seed();
-<a href=#296 id=296 data-nosnippet>296</a>        <span class="kw">let </span>memo_key = derive_stealth_output_with_memo_key(<span class="kw-2">&amp;</span>kp.meta_address(), <span class="kw-2">&amp;</span>eph_seed)
-<a href=#297 id=297 data-nosnippet>297</a>            .expect(<span class="string">"a meta-address derived from a seed has a valid ML-KEM key"</span>)
-<a href=#298 id=298 data-nosnippet>298</a>            .<span class="number">2</span>;
-<a href=#299 id=299 data-nosnippet>299</a>        zeroize_bytes(<span class="kw-2">&amp;mut </span>eph_seed);
-<a href=#300 id=300 data-nosnippet>300</a>        memo_key
-<a href=#301 id=301 data-nosnippet>301</a>    }
-<a href=#302 id=302 data-nosnippet>302</a>
-<a href=#303 id=303 data-nosnippet>303</a>    <span class="doccomment">/// Signs the hybrid claim sweeping this voucher into `claimant_account`:
-<a href=#304 id=304 data-nosnippet>304</a>    /// `(one_time_address, spend_pub, stealth_tweak, claim_signature)`.
-<a href=#305 id=305 data-nosnippet>305</a>    </span><span class="kw">pub fn </span>sign_claim_for(
-<a href=#306 id=306 data-nosnippet>306</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#307 id=307 data-nosnippet>307</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
-<a href=#308 id=308 data-nosnippet>308</a>        claimant_account: <span class="kw-2">&amp;</span>Address,
-<a href=#309 id=309 data-nosnippet>309</a>    ) -&gt; (Address, [u8; <span class="number">32</span>], [u8; <span class="number">32</span>], Vec&lt;u8&gt;) {
-<a href=#310 id=310 data-nosnippet>310</a>        <span class="kw">let </span>(out, stealth_tweak, spend_pub, kp) = <span class="self">self</span>.derive_claim_material();
-<a href=#311 id=311 data-nosnippet>311</a>        <span class="kw">let </span>claim_signature = kp
-<a href=#312 id=312 data-nosnippet>312</a>            .sign_claim(
-<a href=#313 id=313 data-nosnippet>313</a>                chain,
-<a href=#314 id=314 data-nosnippet>314</a>                <span class="kw-2">&amp;</span>out.one_time_address,
-<a href=#315 id=315 data-nosnippet>315</a>                claimant_account,
-<a href=#316 id=316 data-nosnippet>316</a>                <span class="kw-2">&amp;</span>stealth_tweak,
-<a href=#317 id=317 data-nosnippet>317</a>            )
-<a href=#318 id=318 data-nosnippet>318</a>            .to_bytes();
-<a href=#319 id=319 data-nosnippet>319</a>        (
-<a href=#320 id=320 data-nosnippet>320</a>            out.one_time_address,
-<a href=#321 id=321 data-nosnippet>321</a>            spend_pub,
-<a href=#322 id=322 data-nosnippet>322</a>            stealth_tweak,
-<a href=#323 id=323 data-nosnippet>323</a>            claim_signature,
-<a href=#324 id=324 data-nosnippet>324</a>        )
-<a href=#325 id=325 data-nosnippet>325</a>    }
-<a href=#326 id=326 data-nosnippet>326</a>
-<a href=#327 id=327 data-nosnippet>327</a>    <span class="doccomment">/// Formats a canonical `xcr://claim#&lt;64-hex-secret&gt;?chips=...&amp;memo=...` URI.
-<a href=#328 id=328 data-nosnippet>328</a>    </span><span class="kw">pub fn </span>to_uri(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; String {
-<a href=#329 id=329 data-nosnippet>329</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = String::with_capacity(<span class="self">Self</span>::PREFIX.len() + <span class="number">96</span>);
-<a href=#330 id=330 data-nosnippet>330</a>        out.push_str(<span class="self">Self</span>::PREFIX);
-<a href=#331 id=331 data-nosnippet>331</a>        hex_encode_into(<span class="kw-2">&amp;mut </span>out, <span class="kw-2">&amp;</span><span class="self">self</span>.secret);
-<a href=#332 id=332 data-nosnippet>332</a>        <span class="kw">let </span><span class="kw-2">mut </span>params = Vec::new();
-<a href=#333 id=333 data-nosnippet>333</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(amt) = <span class="self">self</span>.amount
-<a href=#334 id=334 data-nosnippet>334</a>            &amp;&amp; !amt.is_zero()
-<a href=#335 id=335 data-nosnippet>335</a>        {
-<a href=#336 id=336 data-nosnippet>336</a>            <span class="kw">if </span>amt.bits().is_multiple_of(BITS_PER_CHIP) {
-<a href=#337 id=337 data-nosnippet>337</a>                params.push(<span class="macro">format!</span>(<span class="string">"chips={}"</span>, amt.bits() / BITS_PER_CHIP));
-<a href=#338 id=338 data-nosnippet>338</a>            } <span class="kw">else </span>{
-<a href=#339 id=339 data-nosnippet>339</a>                params.push(<span class="macro">format!</span>(<span class="string">"bits={}"</span>, amt.bits()));
-<a href=#340 id=340 data-nosnippet>340</a>            }
-<a href=#341 id=341 data-nosnippet>341</a>        }
-<a href=#342 id=342 data-nosnippet>342</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(<span class="kw-2">ref </span>m) = <span class="self">self</span>.memo
-<a href=#343 id=343 data-nosnippet>343</a>            &amp;&amp; !m.trim().is_empty()
-<a href=#344 id=344 data-nosnippet>344</a>        {
-<a href=#345 id=345 data-nosnippet>345</a>            params.push(<span class="macro">format!</span>(<span class="string">"memo={}"</span>, url_encode(m)));
-<a href=#346 id=346 data-nosnippet>346</a>        }
-<a href=#347 id=347 data-nosnippet>347</a>        <span class="kw">if </span>!params.is_empty() {
-<a href=#348 id=348 data-nosnippet>348</a>            out.push(<span class="string">'?'</span>);
-<a href=#349 id=349 data-nosnippet>349</a>            out.push_str(<span class="kw-2">&amp;</span>params.join(<span class="string">"&amp;"</span>));
+<a href=#283 id=283 data-nosnippet>283</a>        <span class="attr">#[allow(clippy::expect_used)]
+<a href=#284 id=284 data-nosnippet>284</a>        </span><span class="comment">// INVARIANT: seed-derived StealthMetaAddress always has a valid ML-KEM-768 encapsulation key.
+<a href=#285 id=285 data-nosnippet>285</a>        </span><span class="kw">let </span>(out, stealth_tweak) = derive_stealth_output(<span class="kw-2">&amp;</span>kp.meta_address(), <span class="kw-2">&amp;</span>eph_seed)
+<a href=#286 id=286 data-nosnippet>286</a>            .expect(<span class="string">"a meta-address derived from a seed has a valid ML-KEM key"</span>);
+<a href=#287 id=287 data-nosnippet>287</a>        zeroize_bytes(<span class="kw-2">&amp;mut </span>eph_seed);
+<a href=#288 id=288 data-nosnippet>288</a>        <span class="kw">let </span>spend_pub = kp.meta_address().spend_pub;
+<a href=#289 id=289 data-nosnippet>289</a>        (out, stealth_tweak, spend_pub, kp)
+<a href=#290 id=290 data-nosnippet>290</a>    }
+<a href=#291 id=291 data-nosnippet>291</a>
+<a href=#292 id=292 data-nosnippet>292</a>    <span class="doccomment">/// The memo key of this voucher's output: the funding payment's Pedersen blinding, its
+<a href=#293 id=293 data-nosnippet>293</a>    /// Bulletproof seed and its sealed memo all derive from it, never from the `stealth_tweak`
+<a href=#294 id=294 data-nosnippet>294</a>    /// that the claim publishes (XCR-07).
+<a href=#295 id=295 data-nosnippet>295</a>    </span><span class="kw">pub fn </span>claim_memo_key(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; [u8; <span class="number">32</span>] {
+<a href=#296 id=296 data-nosnippet>296</a>        <span class="kw">let </span>kp = StealthKeypair::from_seed(<span class="kw-2">&amp;</span><span class="self">self</span>.secret);
+<a href=#297 id=297 data-nosnippet>297</a>        <span class="kw">let </span><span class="kw-2">mut </span>eph_seed = <span class="self">self</span>.ephemeral_seed();
+<a href=#298 id=298 data-nosnippet>298</a>        <span class="attr">#[allow(clippy::expect_used)]
+<a href=#299 id=299 data-nosnippet>299</a>        </span><span class="comment">// INVARIANT: seed-derived StealthMetaAddress always has a valid ML-KEM-768 encapsulation key.
+<a href=#300 id=300 data-nosnippet>300</a>        </span><span class="kw">let </span>memo_key = derive_stealth_output_with_memo_key(<span class="kw-2">&amp;</span>kp.meta_address(), <span class="kw-2">&amp;</span>eph_seed)
+<a href=#301 id=301 data-nosnippet>301</a>            .expect(<span class="string">"a meta-address derived from a seed has a valid ML-KEM key"</span>)
+<a href=#302 id=302 data-nosnippet>302</a>            .<span class="number">2</span>;
+<a href=#303 id=303 data-nosnippet>303</a>        zeroize_bytes(<span class="kw-2">&amp;mut </span>eph_seed);
+<a href=#304 id=304 data-nosnippet>304</a>        memo_key
+<a href=#305 id=305 data-nosnippet>305</a>    }
+<a href=#306 id=306 data-nosnippet>306</a>
+<a href=#307 id=307 data-nosnippet>307</a>    <span class="doccomment">/// Signs the hybrid claim sweeping this voucher into `claimant_account`:
+<a href=#308 id=308 data-nosnippet>308</a>    /// `(one_time_address, spend_pub, stealth_tweak, claim_signature)`.
+<a href=#309 id=309 data-nosnippet>309</a>    </span><span class="kw">pub fn </span>sign_claim_for(
+<a href=#310 id=310 data-nosnippet>310</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#311 id=311 data-nosnippet>311</a>        chain: <span class="kw-2">&amp;</span>ChainDomain,
+<a href=#312 id=312 data-nosnippet>312</a>        claimant_account: <span class="kw-2">&amp;</span>Address,
+<a href=#313 id=313 data-nosnippet>313</a>    ) -&gt; (Address, [u8; <span class="number">32</span>], [u8; <span class="number">32</span>], Vec&lt;u8&gt;) {
+<a href=#314 id=314 data-nosnippet>314</a>        <span class="kw">let </span>(out, stealth_tweak, spend_pub, kp) = <span class="self">self</span>.derive_claim_material();
+<a href=#315 id=315 data-nosnippet>315</a>        <span class="kw">let </span>claim_signature = kp
+<a href=#316 id=316 data-nosnippet>316</a>            .sign_claim(
+<a href=#317 id=317 data-nosnippet>317</a>                chain,
+<a href=#318 id=318 data-nosnippet>318</a>                <span class="kw-2">&amp;</span>out.one_time_address,
+<a href=#319 id=319 data-nosnippet>319</a>                claimant_account,
+<a href=#320 id=320 data-nosnippet>320</a>                <span class="kw-2">&amp;</span>stealth_tweak,
+<a href=#321 id=321 data-nosnippet>321</a>            )
+<a href=#322 id=322 data-nosnippet>322</a>            .to_bytes();
+<a href=#323 id=323 data-nosnippet>323</a>        (
+<a href=#324 id=324 data-nosnippet>324</a>            out.one_time_address,
+<a href=#325 id=325 data-nosnippet>325</a>            spend_pub,
+<a href=#326 id=326 data-nosnippet>326</a>            stealth_tweak,
+<a href=#327 id=327 data-nosnippet>327</a>            claim_signature,
+<a href=#328 id=328 data-nosnippet>328</a>        )
+<a href=#329 id=329 data-nosnippet>329</a>    }
+<a href=#330 id=330 data-nosnippet>330</a>
+<a href=#331 id=331 data-nosnippet>331</a>    <span class="doccomment">/// Formats a canonical `xcr://claim#&lt;64-hex-secret&gt;?chips=...&amp;memo=...` URI.
+<a href=#332 id=332 data-nosnippet>332</a>    </span><span class="kw">pub fn </span>to_uri(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; String {
+<a href=#333 id=333 data-nosnippet>333</a>        <span class="kw">let </span><span class="kw-2">mut </span>out = String::with_capacity(<span class="self">Self</span>::PREFIX.len() + <span class="number">96</span>);
+<a href=#334 id=334 data-nosnippet>334</a>        out.push_str(<span class="self">Self</span>::PREFIX);
+<a href=#335 id=335 data-nosnippet>335</a>        hex_encode_into(<span class="kw-2">&amp;mut </span>out, <span class="kw-2">&amp;</span><span class="self">self</span>.secret);
+<a href=#336 id=336 data-nosnippet>336</a>        <span class="kw">let </span><span class="kw-2">mut </span>params = Vec::new();
+<a href=#337 id=337 data-nosnippet>337</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(amt) = <span class="self">self</span>.amount
+<a href=#338 id=338 data-nosnippet>338</a>            &amp;&amp; !amt.is_zero()
+<a href=#339 id=339 data-nosnippet>339</a>        {
+<a href=#340 id=340 data-nosnippet>340</a>            <span class="kw">if </span>amt.bits().is_multiple_of(BITS_PER_CHIP) {
+<a href=#341 id=341 data-nosnippet>341</a>                params.push(<span class="macro">format!</span>(<span class="string">"chips={}"</span>, amt.bits() / BITS_PER_CHIP));
+<a href=#342 id=342 data-nosnippet>342</a>            } <span class="kw">else </span>{
+<a href=#343 id=343 data-nosnippet>343</a>                params.push(<span class="macro">format!</span>(<span class="string">"bits={}"</span>, amt.bits()));
+<a href=#344 id=344 data-nosnippet>344</a>            }
+<a href=#345 id=345 data-nosnippet>345</a>        }
+<a href=#346 id=346 data-nosnippet>346</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(<span class="kw-2">ref </span>m) = <span class="self">self</span>.memo
+<a href=#347 id=347 data-nosnippet>347</a>            &amp;&amp; !m.trim().is_empty()
+<a href=#348 id=348 data-nosnippet>348</a>        {
+<a href=#349 id=349 data-nosnippet>349</a>            params.push(<span class="macro">format!</span>(<span class="string">"memo={}"</span>, url_encode(m)));
 <a href=#350 id=350 data-nosnippet>350</a>        }
-<a href=#351 id=351 data-nosnippet>351</a>        out
-<a href=#352 id=352 data-nosnippet>352</a>    }
-<a href=#353 id=353 data-nosnippet>353</a>
-<a href=#354 id=354 data-nosnippet>354</a>    <span class="doccomment">/// Parses an `xcr://claim#&lt;64-hex-secret&gt;?...` bearer voucher URI.
-<a href=#355 id=355 data-nosnippet>355</a>    </span><span class="kw">pub fn </span>parse(uri: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
-<a href=#356 id=356 data-nosnippet>356</a>        <span class="kw">let </span>rest = uri.trim().strip_prefix(<span class="self">Self</span>::PREFIX)<span class="question-mark">?</span>;
-<a href=#357 id=357 data-nosnippet>357</a>        <span class="kw">let </span>(hex_part, query) = rest.split_once(<span class="string">'?'</span>).unwrap_or((rest, <span class="string">""</span>));
-<a href=#358 id=358 data-nosnippet>358</a>        <span class="kw">let </span>secret = hex_decode_array::&lt;<span class="number">32</span>&gt;(hex_part)<span class="question-mark">?</span>;
-<a href=#359 id=359 data-nosnippet>359</a>        <span class="kw">let </span><span class="kw-2">mut </span>amount = <span class="prelude-val">None</span>;
-<a href=#360 id=360 data-nosnippet>360</a>        <span class="kw">let </span><span class="kw-2">mut </span>memo = <span class="prelude-val">None</span>;
-<a href=#361 id=361 data-nosnippet>361</a>        <span class="kw">let </span><span class="kw-2">mut </span>seen_keys: BTreeSet&lt;<span class="kw-2">&amp;</span>str&gt; = BTreeSet::new();
-<a href=#362 id=362 data-nosnippet>362</a>        <span class="kw">let </span><span class="kw-2">mut </span>seen_amount = <span class="bool-val">false</span>;
-<a href=#363 id=363 data-nosnippet>363</a>        <span class="kw">let </span><span class="kw-2">mut </span>seen_memo = <span class="bool-val">false</span>;
-<a href=#364 id=364 data-nosnippet>364</a>        <span class="kw">for </span>pair <span class="kw">in </span>query.split(<span class="string">'&amp;'</span>).filter(|p| !p.is_empty()) {
-<a href=#365 id=365 data-nosnippet>365</a>            <span class="kw">let </span>(k, v) = pair.split_once(<span class="string">'='</span>)<span class="question-mark">?</span>;
-<a href=#366 id=366 data-nosnippet>366</a>            <span class="kw">if </span>k.is_empty() || !seen_keys.insert(k) {
-<a href=#367 id=367 data-nosnippet>367</a>                <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#368 id=368 data-nosnippet>368</a>            }
-<a href=#369 id=369 data-nosnippet>369</a>            <span class="kw">match </span>k {
-<a href=#370 id=370 data-nosnippet>370</a>                <span class="string">"chips" </span>=&gt; {
-<a href=#371 id=371 data-nosnippet>371</a>                    <span class="kw">if </span>seen_amount || v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
-<a href=#372 id=372 data-nosnippet>372</a>                        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#373 id=373 data-nosnippet>373</a>                    }
-<a href=#374 id=374 data-nosnippet>374</a>                    seen_amount = <span class="bool-val">true</span>;
-<a href=#375 id=375 data-nosnippet>375</a>                    amount = <span class="prelude-val">Some</span>(Amount::from_chips(v.parse::&lt;u128&gt;().ok()<span class="question-mark">?</span>)<span class="question-mark">?</span>);
-<a href=#376 id=376 data-nosnippet>376</a>                }
-<a href=#377 id=377 data-nosnippet>377</a>                <span class="string">"bits" </span>=&gt; {
-<a href=#378 id=378 data-nosnippet>378</a>                    <span class="kw">if </span>seen_amount || v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
-<a href=#379 id=379 data-nosnippet>379</a>                        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#380 id=380 data-nosnippet>380</a>                    }
-<a href=#381 id=381 data-nosnippet>381</a>                    seen_amount = <span class="bool-val">true</span>;
-<a href=#382 id=382 data-nosnippet>382</a>                    amount = <span class="prelude-val">Some</span>(Amount::from_bits(v.parse::&lt;u128&gt;().ok()<span class="question-mark">?</span>));
-<a href=#383 id=383 data-nosnippet>383</a>                }
-<a href=#384 id=384 data-nosnippet>384</a>                <span class="string">"memo" </span>=&gt; {
-<a href=#385 id=385 data-nosnippet>385</a>                    <span class="kw">if </span>seen_memo {
-<a href=#386 id=386 data-nosnippet>386</a>                        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#387 id=387 data-nosnippet>387</a>                    }
-<a href=#388 id=388 data-nosnippet>388</a>                    seen_memo = <span class="bool-val">true</span>;
-<a href=#389 id=389 data-nosnippet>389</a>                    <span class="kw">let </span>dec = url_decode(v);
-<a href=#390 id=390 data-nosnippet>390</a>                    <span class="kw">if </span>!dec.is_empty() {
-<a href=#391 id=391 data-nosnippet>391</a>                        memo = <span class="prelude-val">Some</span>(dec);
-<a href=#392 id=392 data-nosnippet>392</a>                    }
-<a href=#393 id=393 data-nosnippet>393</a>                }
-<a href=#394 id=394 data-nosnippet>394</a>                <span class="kw">_ </span>=&gt; {}
-<a href=#395 id=395 data-nosnippet>395</a>            }
-<a href=#396 id=396 data-nosnippet>396</a>        }
-<a href=#397 id=397 data-nosnippet>397</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{
-<a href=#398 id=398 data-nosnippet>398</a>            secret,
-<a href=#399 id=399 data-nosnippet>399</a>            amount,
-<a href=#400 id=400 data-nosnippet>400</a>            memo,
-<a href=#401 id=401 data-nosnippet>401</a>        })
-<a href=#402 id=402 data-nosnippet>402</a>    }
-<a href=#403 id=403 data-nosnippet>403</a>}
-<a href=#404 id=404 data-nosnippet>404</a>
-<a href=#405 id=405 data-nosnippet>405</a><span class="doccomment">/// Parses a human-friendly decimal `XCR` string (e.g. `"4.95"`, `"0.000500"`, `"25"`) into `Amount`.
-<a href=#406 id=406 data-nosnippet>406</a>///
-<a href=#407 id=407 data-nosnippet>407</a>/// Requires at least one ASCII digit and rejects leading `'+'` / `'-'` signs or bare `"."`
-<a href=#408 id=408 data-nosnippet>408</a>/// (`08 MED-13`).
-<a href=#409 id=409 data-nosnippet>409</a></span><span class="kw">pub fn </span>parse_decimal_xcr(s: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;Amount&gt; {
-<a href=#410 id=410 data-nosnippet>410</a>    <span class="kw">let </span>clean = s.trim().trim_start_matches(<span class="string">'∀'</span>).trim();
-<a href=#411 id=411 data-nosnippet>411</a>    <span class="kw">let </span>clean = clean.strip_suffix(<span class="string">"XCR"</span>).unwrap_or(clean).trim();
-<a href=#412 id=412 data-nosnippet>412</a>    <span class="kw">if </span>clean.is_empty() {
-<a href=#413 id=413 data-nosnippet>413</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#414 id=414 data-nosnippet>414</a>    }
-<a href=#415 id=415 data-nosnippet>415</a>    <span class="kw">let </span>(whole_s, frac_s) = clean.split_once(<span class="string">'.'</span>).unwrap_or((clean, <span class="string">""</span>));
-<a href=#416 id=416 data-nosnippet>416</a>    <span class="kw">if </span>(whole_s.is_empty() &amp;&amp; frac_s.is_empty())
-<a href=#417 id=417 data-nosnippet>417</a>        || !whole_s.bytes().all(|b| b.is_ascii_digit())
-<a href=#418 id=418 data-nosnippet>418</a>        || !frac_s.bytes().all(|b| b.is_ascii_digit())
-<a href=#419 id=419 data-nosnippet>419</a>    {
-<a href=#420 id=420 data-nosnippet>420</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#421 id=421 data-nosnippet>421</a>    }
-<a href=#422 id=422 data-nosnippet>422</a>    <span class="kw">let </span>whole: u128 = <span class="kw">if </span>whole_s.is_empty() {
-<a href=#423 id=423 data-nosnippet>423</a>        <span class="number">0
-<a href=#424 id=424 data-nosnippet>424</a>    </span>} <span class="kw">else </span>{
-<a href=#425 id=425 data-nosnippet>425</a>        whole_s.parse().ok()<span class="question-mark">?
-<a href=#426 id=426 data-nosnippet>426</a>    </span>};
-<a href=#427 id=427 data-nosnippet>427</a>    <span class="kw">let </span>decimals = AMOUNT_DECIMALS <span class="kw">as </span>usize;
-<a href=#428 id=428 data-nosnippet>428</a>    <span class="kw">if </span>frac_s.len() &gt; decimals {
-<a href=#429 id=429 data-nosnippet>429</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#430 id=430 data-nosnippet>430</a>    }
-<a href=#431 id=431 data-nosnippet>431</a>    <span class="kw">let </span><span class="kw-2">mut </span>padded = frac_s.to_owned();
-<a href=#432 id=432 data-nosnippet>432</a>    <span class="kw">while </span>padded.len() &lt; decimals {
-<a href=#433 id=433 data-nosnippet>433</a>        padded.push(<span class="string">'0'</span>);
+<a href=#351 id=351 data-nosnippet>351</a>        <span class="kw">if </span>!params.is_empty() {
+<a href=#352 id=352 data-nosnippet>352</a>            out.push(<span class="string">'?'</span>);
+<a href=#353 id=353 data-nosnippet>353</a>            out.push_str(<span class="kw-2">&amp;</span>params.join(<span class="string">"&amp;"</span>));
+<a href=#354 id=354 data-nosnippet>354</a>        }
+<a href=#355 id=355 data-nosnippet>355</a>        out
+<a href=#356 id=356 data-nosnippet>356</a>    }
+<a href=#357 id=357 data-nosnippet>357</a>
+<a href=#358 id=358 data-nosnippet>358</a>    <span class="doccomment">/// Parses an `xcr://claim#&lt;64-hex-secret&gt;?...` bearer voucher URI.
+<a href=#359 id=359 data-nosnippet>359</a>    </span><span class="kw">pub fn </span>parse(uri: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>&gt; {
+<a href=#360 id=360 data-nosnippet>360</a>        <span class="kw">let </span>rest = uri.trim().strip_prefix(<span class="self">Self</span>::PREFIX)<span class="question-mark">?</span>;
+<a href=#361 id=361 data-nosnippet>361</a>        <span class="kw">let </span>(hex_part, query) = rest.split_once(<span class="string">'?'</span>).unwrap_or((rest, <span class="string">""</span>));
+<a href=#362 id=362 data-nosnippet>362</a>        <span class="kw">let </span>secret = hex_decode_array::&lt;<span class="number">32</span>&gt;(hex_part)<span class="question-mark">?</span>;
+<a href=#363 id=363 data-nosnippet>363</a>        <span class="kw">let </span><span class="kw-2">mut </span>amount = <span class="prelude-val">None</span>;
+<a href=#364 id=364 data-nosnippet>364</a>        <span class="kw">let </span><span class="kw-2">mut </span>memo = <span class="prelude-val">None</span>;
+<a href=#365 id=365 data-nosnippet>365</a>        <span class="kw">let </span><span class="kw-2">mut </span>seen_keys: BTreeSet&lt;<span class="kw-2">&amp;</span>str&gt; = BTreeSet::new();
+<a href=#366 id=366 data-nosnippet>366</a>        <span class="kw">let </span><span class="kw-2">mut </span>seen_amount = <span class="bool-val">false</span>;
+<a href=#367 id=367 data-nosnippet>367</a>        <span class="kw">let </span><span class="kw-2">mut </span>seen_memo = <span class="bool-val">false</span>;
+<a href=#368 id=368 data-nosnippet>368</a>        <span class="kw">for </span>pair <span class="kw">in </span>query.split(<span class="string">'&amp;'</span>).filter(|p| !p.is_empty()) {
+<a href=#369 id=369 data-nosnippet>369</a>            <span class="kw">let </span>(k, v) = pair.split_once(<span class="string">'='</span>)<span class="question-mark">?</span>;
+<a href=#370 id=370 data-nosnippet>370</a>            <span class="kw">if </span>k.is_empty() || !seen_keys.insert(k) {
+<a href=#371 id=371 data-nosnippet>371</a>                <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#372 id=372 data-nosnippet>372</a>            }
+<a href=#373 id=373 data-nosnippet>373</a>            <span class="kw">match </span>k {
+<a href=#374 id=374 data-nosnippet>374</a>                <span class="string">"chips" </span>=&gt; {
+<a href=#375 id=375 data-nosnippet>375</a>                    <span class="kw">if </span>seen_amount || v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+<a href=#376 id=376 data-nosnippet>376</a>                        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#377 id=377 data-nosnippet>377</a>                    }
+<a href=#378 id=378 data-nosnippet>378</a>                    seen_amount = <span class="bool-val">true</span>;
+<a href=#379 id=379 data-nosnippet>379</a>                    amount = <span class="prelude-val">Some</span>(Amount::from_chips(v.parse::&lt;u128&gt;().ok()<span class="question-mark">?</span>)<span class="question-mark">?</span>);
+<a href=#380 id=380 data-nosnippet>380</a>                }
+<a href=#381 id=381 data-nosnippet>381</a>                <span class="string">"bits" </span>=&gt; {
+<a href=#382 id=382 data-nosnippet>382</a>                    <span class="kw">if </span>seen_amount || v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+<a href=#383 id=383 data-nosnippet>383</a>                        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#384 id=384 data-nosnippet>384</a>                    }
+<a href=#385 id=385 data-nosnippet>385</a>                    seen_amount = <span class="bool-val">true</span>;
+<a href=#386 id=386 data-nosnippet>386</a>                    amount = <span class="prelude-val">Some</span>(Amount::from_bits(v.parse::&lt;u128&gt;().ok()<span class="question-mark">?</span>));
+<a href=#387 id=387 data-nosnippet>387</a>                }
+<a href=#388 id=388 data-nosnippet>388</a>                <span class="string">"memo" </span>=&gt; {
+<a href=#389 id=389 data-nosnippet>389</a>                    <span class="kw">if </span>seen_memo {
+<a href=#390 id=390 data-nosnippet>390</a>                        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#391 id=391 data-nosnippet>391</a>                    }
+<a href=#392 id=392 data-nosnippet>392</a>                    seen_memo = <span class="bool-val">true</span>;
+<a href=#393 id=393 data-nosnippet>393</a>                    <span class="kw">let </span>dec = url_decode(v);
+<a href=#394 id=394 data-nosnippet>394</a>                    <span class="kw">if </span>!dec.is_empty() {
+<a href=#395 id=395 data-nosnippet>395</a>                        memo = <span class="prelude-val">Some</span>(dec);
+<a href=#396 id=396 data-nosnippet>396</a>                    }
+<a href=#397 id=397 data-nosnippet>397</a>                }
+<a href=#398 id=398 data-nosnippet>398</a>                <span class="kw">_ </span>=&gt; {}
+<a href=#399 id=399 data-nosnippet>399</a>            }
+<a href=#400 id=400 data-nosnippet>400</a>        }
+<a href=#401 id=401 data-nosnippet>401</a>        <span class="prelude-val">Some</span>(<span class="self">Self </span>{
+<a href=#402 id=402 data-nosnippet>402</a>            secret,
+<a href=#403 id=403 data-nosnippet>403</a>            amount,
+<a href=#404 id=404 data-nosnippet>404</a>            memo,
+<a href=#405 id=405 data-nosnippet>405</a>        })
+<a href=#406 id=406 data-nosnippet>406</a>    }
+<a href=#407 id=407 data-nosnippet>407</a>}
+<a href=#408 id=408 data-nosnippet>408</a>
+<a href=#409 id=409 data-nosnippet>409</a><span class="doccomment">/// Parses a human-friendly decimal `XCR` string (e.g. `"4.95"`, `"0.000500"`, `"25"`) into `Amount`.
+<a href=#410 id=410 data-nosnippet>410</a>///
+<a href=#411 id=411 data-nosnippet>411</a>/// Requires at least one ASCII digit and rejects leading `'+'` / `'-'` signs or bare `"."`
+<a href=#412 id=412 data-nosnippet>412</a>/// (`08 MED-13`).
+<a href=#413 id=413 data-nosnippet>413</a></span><span class="kw">pub fn </span>parse_decimal_xcr(s: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;Amount&gt; {
+<a href=#414 id=414 data-nosnippet>414</a>    <span class="kw">let </span>clean = s.trim().trim_start_matches(<span class="string">'∀'</span>).trim();
+<a href=#415 id=415 data-nosnippet>415</a>    <span class="kw">let </span>clean = clean.strip_suffix(<span class="string">"XCR"</span>).unwrap_or(clean).trim();
+<a href=#416 id=416 data-nosnippet>416</a>    <span class="kw">if </span>clean.is_empty() {
+<a href=#417 id=417 data-nosnippet>417</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#418 id=418 data-nosnippet>418</a>    }
+<a href=#419 id=419 data-nosnippet>419</a>    <span class="kw">let </span>(whole_s, frac_s) = clean.split_once(<span class="string">'.'</span>).unwrap_or((clean, <span class="string">""</span>));
+<a href=#420 id=420 data-nosnippet>420</a>    <span class="kw">if </span>(whole_s.is_empty() &amp;&amp; frac_s.is_empty())
+<a href=#421 id=421 data-nosnippet>421</a>        || !whole_s.bytes().all(|b| b.is_ascii_digit())
+<a href=#422 id=422 data-nosnippet>422</a>        || !frac_s.bytes().all(|b| b.is_ascii_digit())
+<a href=#423 id=423 data-nosnippet>423</a>    {
+<a href=#424 id=424 data-nosnippet>424</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#425 id=425 data-nosnippet>425</a>    }
+<a href=#426 id=426 data-nosnippet>426</a>    <span class="kw">let </span>whole: u128 = <span class="kw">if </span>whole_s.is_empty() {
+<a href=#427 id=427 data-nosnippet>427</a>        <span class="number">0
+<a href=#428 id=428 data-nosnippet>428</a>    </span>} <span class="kw">else </span>{
+<a href=#429 id=429 data-nosnippet>429</a>        whole_s.parse().ok()<span class="question-mark">?
+<a href=#430 id=430 data-nosnippet>430</a>    </span>};
+<a href=#431 id=431 data-nosnippet>431</a>    <span class="kw">let </span>decimals = AMOUNT_DECIMALS <span class="kw">as </span>usize;
+<a href=#432 id=432 data-nosnippet>432</a>    <span class="kw">if </span>frac_s.len() &gt; decimals {
+<a href=#433 id=433 data-nosnippet>433</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
 <a href=#434 id=434 data-nosnippet>434</a>    }
-<a href=#435 id=435 data-nosnippet>435</a>    <span class="kw">let </span>frac: u128 = padded.parse().ok()<span class="question-mark">?</span>;
-<a href=#436 id=436 data-nosnippet>436</a>    whole
-<a href=#437 id=437 data-nosnippet>437</a>        .checked_mul(BITS_PER_CREDIT)<span class="question-mark">?
-<a href=#438 id=438 data-nosnippet>438</a>        </span>.checked_add(frac)
-<a href=#439 id=439 data-nosnippet>439</a>        .map(Amount::from_bits)
-<a href=#440 id=440 data-nosnippet>440</a>}
-<a href=#441 id=441 data-nosnippet>441</a>
-<a href=#442 id=442 data-nosnippet>442</a><span class="doccomment">/// Percent-encodes a URI query value (` ` -&gt; `+`, safe ASCII kept verbatim, others `%XX`).
-<a href=#443 id=443 data-nosnippet>443</a></span><span class="kw">pub fn </span>url_encode(s: <span class="kw-2">&amp;</span>str) -&gt; String {
-<a href=#444 id=444 data-nosnippet>444</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = String::with_capacity(s.len());
-<a href=#445 id=445 data-nosnippet>445</a>    <span class="kw">for </span><span class="kw-2">&amp;</span>b <span class="kw">in </span>s.as_bytes() {
-<a href=#446 id=446 data-nosnippet>446</a>        <span class="kw">match </span>b {
-<a href=#447 id=447 data-nosnippet>447</a>            <span class="string">b'A'</span>..=<span class="string">b'Z' </span>| <span class="string">b'a'</span>..=<span class="string">b'z' </span>| <span class="string">b'0'</span>..=<span class="string">b'9' </span>| <span class="string">b'-' </span>| <span class="string">b'_' </span>| <span class="string">b'.' </span>| <span class="string">b'@' </span>=&gt; {
-<a href=#448 id=448 data-nosnippet>448</a>                out.push(b <span class="kw">as </span>char);
-<a href=#449 id=449 data-nosnippet>449</a>            }
-<a href=#450 id=450 data-nosnippet>450</a>            <span class="string">b' ' </span>=&gt; out.push(<span class="string">'+'</span>),
-<a href=#451 id=451 data-nosnippet>451</a>            <span class="kw">_ </span>=&gt; hex_encode_percent_upper(<span class="kw-2">&amp;mut </span>out, b),
-<a href=#452 id=452 data-nosnippet>452</a>        }
-<a href=#453 id=453 data-nosnippet>453</a>    }
-<a href=#454 id=454 data-nosnippet>454</a>    out
-<a href=#455 id=455 data-nosnippet>455</a>}
-<a href=#456 id=456 data-nosnippet>456</a>
-<a href=#457 id=457 data-nosnippet>457</a><span class="doccomment">/// Percent-decodes a URI query value (`+` -&gt; ` `, `%XX` -&gt; byte).
-<a href=#458 id=458 data-nosnippet>458</a></span><span class="kw">pub fn </span>url_decode(s: <span class="kw-2">&amp;</span>str) -&gt; String {
-<a href=#459 id=459 data-nosnippet>459</a>    <span class="kw">let </span>bytes = s.as_bytes();
-<a href=#460 id=460 data-nosnippet>460</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(bytes.len());
-<a href=#461 id=461 data-nosnippet>461</a>    <span class="kw">let </span><span class="kw-2">mut </span>i = <span class="number">0</span>;
-<a href=#462 id=462 data-nosnippet>462</a>    <span class="kw">while </span>i &lt; bytes.len() {
-<a href=#463 id=463 data-nosnippet>463</a>        <span class="kw">if </span>bytes[i] == <span class="string">b'+' </span>{
-<a href=#464 id=464 data-nosnippet>464</a>            out.push(<span class="string">b' '</span>);
-<a href=#465 id=465 data-nosnippet>465</a>            i += <span class="number">1</span>;
-<a href=#466 id=466 data-nosnippet>466</a>        } <span class="kw">else if </span>bytes[i] == <span class="string">b'%' </span>&amp;&amp; i + <span class="number">2 </span>&lt; bytes.len() {
-<a href=#467 id=467 data-nosnippet>467</a>            <span class="kw">if let </span>(<span class="prelude-val">Some</span>(h), <span class="prelude-val">Some</span>(l)) = (hex_nibble(bytes[i + <span class="number">1</span>]), hex_nibble(bytes[i + <span class="number">2</span>])) {
-<a href=#468 id=468 data-nosnippet>468</a>                out.push((h &lt;&lt; <span class="number">4</span>) | l);
-<a href=#469 id=469 data-nosnippet>469</a>                i += <span class="number">3</span>;
-<a href=#470 id=470 data-nosnippet>470</a>            } <span class="kw">else </span>{
-<a href=#471 id=471 data-nosnippet>471</a>                out.push(bytes[i]);
-<a href=#472 id=472 data-nosnippet>472</a>                i += <span class="number">1</span>;
-<a href=#473 id=473 data-nosnippet>473</a>            }
-<a href=#474 id=474 data-nosnippet>474</a>        } <span class="kw">else </span>{
-<a href=#475 id=475 data-nosnippet>475</a>            out.push(bytes[i]);
-<a href=#476 id=476 data-nosnippet>476</a>            i += <span class="number">1</span>;
-<a href=#477 id=477 data-nosnippet>477</a>        }
-<a href=#478 id=478 data-nosnippet>478</a>    }
-<a href=#479 id=479 data-nosnippet>479</a>    String::from_utf8_lossy(<span class="kw-2">&amp;</span>out).into_owned()
-<a href=#480 id=480 data-nosnippet>480</a>}
-<a href=#481 id=481 data-nosnippet>481</a>
-<a href=#482 id=482 data-nosnippet>482</a><span class="attr">#[cfg(test)]
-<a href=#483 id=483 data-nosnippet>483</a></span><span class="kw">mod </span>tests {
-<a href=#484 id=484 data-nosnippet>484</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#485 id=485 data-nosnippet>485</a>    <span class="kw">use </span>xcr_crypto::verify_stealth_claim;
-<a href=#486 id=486 data-nosnippet>486</a>
-<a href=#487 id=487 data-nosnippet>487</a>    <span class="attr">#[test]
-<a href=#488 id=488 data-nosnippet>488</a>    </span><span class="kw">fn </span>payment_uri_and_bearer_voucher_roundtrip_and_claim_verify() {
-<a href=#489 id=489 data-nosnippet>489</a>        <span class="kw">let </span>kp = StealthKeypair::from_seed(<span class="kw-2">&amp;</span>[<span class="number">0x55</span>; <span class="number">32</span>]);
-<a href=#490 id=490 data-nosnippet>490</a>        <span class="kw">let </span>req = PaymentRequestUri::new(kp.meta_address().to_uri())
-<a href=#491 id=491 data-nosnippet>491</a>            .with_amount(Amount::from_chips(<span class="number">495</span>).unwrap())
-<a href=#492 id=492 data-nosnippet>492</a>            .with_invoice(<span class="string">"POS-900"</span>)
-<a href=#493 id=493 data-nosnippet>493</a>            .with_memo(<span class="string">"2x Espresso &amp; Croissant"</span>);
-<a href=#494 id=494 data-nosnippet>494</a>        <span class="kw">let </span>uri_str = req.to_uri();
-<a href=#495 id=495 data-nosnippet>495</a>        <span class="macro">assert!</span>(uri_str.starts_with(<span class="string">"xcr:address/private:"</span>));
-<a href=#496 id=496 data-nosnippet>496</a>        <span class="macro">assert!</span>(uri_str.contains(<span class="string">"chips=495"</span>));
-<a href=#497 id=497 data-nosnippet>497</a>        <span class="kw">let </span>parsed = PaymentRequestUri::parse(<span class="kw-2">&amp;</span>uri_str).unwrap();
-<a href=#498 id=498 data-nosnippet>498</a>        <span class="macro">assert_eq!</span>(parsed, req);
-<a href=#499 id=499 data-nosnippet>499</a>
-<a href=#500 id=500 data-nosnippet>500</a>        <span class="comment">// Bare `address/private:...?` without `xcr:` prefix also parses:
-<a href=#501 id=501 data-nosnippet>501</a>        </span><span class="kw">let </span>bare = uri_str.strip_prefix(<span class="string">"xcr:"</span>).unwrap();
-<a href=#502 id=502 data-nosnippet>502</a>        <span class="macro">assert_eq!</span>(PaymentRequestUri::parse(bare).unwrap(), req);
+<a href=#435 id=435 data-nosnippet>435</a>    <span class="kw">let </span><span class="kw-2">mut </span>padded = frac_s.to_owned();
+<a href=#436 id=436 data-nosnippet>436</a>    <span class="kw">while </span>padded.len() &lt; decimals {
+<a href=#437 id=437 data-nosnippet>437</a>        padded.push(<span class="string">'0'</span>);
+<a href=#438 id=438 data-nosnippet>438</a>    }
+<a href=#439 id=439 data-nosnippet>439</a>    <span class="kw">let </span>frac: u128 = padded.parse().ok()<span class="question-mark">?</span>;
+<a href=#440 id=440 data-nosnippet>440</a>    whole
+<a href=#441 id=441 data-nosnippet>441</a>        .checked_mul(BITS_PER_CREDIT)<span class="question-mark">?
+<a href=#442 id=442 data-nosnippet>442</a>        </span>.checked_add(frac)
+<a href=#443 id=443 data-nosnippet>443</a>        .map(Amount::from_bits)
+<a href=#444 id=444 data-nosnippet>444</a>}
+<a href=#445 id=445 data-nosnippet>445</a>
+<a href=#446 id=446 data-nosnippet>446</a><span class="doccomment">/// Percent-encodes a URI query value (` ` -&gt; `+`, safe ASCII kept verbatim, others `%XX`).
+<a href=#447 id=447 data-nosnippet>447</a></span><span class="kw">pub fn </span>url_encode(s: <span class="kw-2">&amp;</span>str) -&gt; String {
+<a href=#448 id=448 data-nosnippet>448</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = String::with_capacity(s.len());
+<a href=#449 id=449 data-nosnippet>449</a>    <span class="kw">for </span><span class="kw-2">&amp;</span>b <span class="kw">in </span>s.as_bytes() {
+<a href=#450 id=450 data-nosnippet>450</a>        <span class="kw">match </span>b {
+<a href=#451 id=451 data-nosnippet>451</a>            <span class="string">b'A'</span>..=<span class="string">b'Z' </span>| <span class="string">b'a'</span>..=<span class="string">b'z' </span>| <span class="string">b'0'</span>..=<span class="string">b'9' </span>| <span class="string">b'-' </span>| <span class="string">b'_' </span>| <span class="string">b'.' </span>| <span class="string">b'@' </span>=&gt; {
+<a href=#452 id=452 data-nosnippet>452</a>                out.push(b <span class="kw">as </span>char);
+<a href=#453 id=453 data-nosnippet>453</a>            }
+<a href=#454 id=454 data-nosnippet>454</a>            <span class="string">b' ' </span>=&gt; out.push(<span class="string">'+'</span>),
+<a href=#455 id=455 data-nosnippet>455</a>            <span class="kw">_ </span>=&gt; hex_encode_percent_upper(<span class="kw-2">&amp;mut </span>out, b),
+<a href=#456 id=456 data-nosnippet>456</a>        }
+<a href=#457 id=457 data-nosnippet>457</a>    }
+<a href=#458 id=458 data-nosnippet>458</a>    out
+<a href=#459 id=459 data-nosnippet>459</a>}
+<a href=#460 id=460 data-nosnippet>460</a>
+<a href=#461 id=461 data-nosnippet>461</a><span class="doccomment">/// Percent-decodes a URI query value (`+` -&gt; ` `, `%XX` -&gt; byte).
+<a href=#462 id=462 data-nosnippet>462</a></span><span class="kw">pub fn </span>url_decode(s: <span class="kw-2">&amp;</span>str) -&gt; String {
+<a href=#463 id=463 data-nosnippet>463</a>    <span class="kw">let </span>bytes = s.as_bytes();
+<a href=#464 id=464 data-nosnippet>464</a>    <span class="kw">let </span><span class="kw-2">mut </span>out = Vec::with_capacity(bytes.len());
+<a href=#465 id=465 data-nosnippet>465</a>    <span class="kw">let </span><span class="kw-2">mut </span>i = <span class="number">0</span>;
+<a href=#466 id=466 data-nosnippet>466</a>    <span class="kw">while </span>i &lt; bytes.len() {
+<a href=#467 id=467 data-nosnippet>467</a>        <span class="kw">if </span>bytes[i] == <span class="string">b'+' </span>{
+<a href=#468 id=468 data-nosnippet>468</a>            out.push(<span class="string">b' '</span>);
+<a href=#469 id=469 data-nosnippet>469</a>            i += <span class="number">1</span>;
+<a href=#470 id=470 data-nosnippet>470</a>        } <span class="kw">else if </span>bytes[i] == <span class="string">b'%' </span>&amp;&amp; i + <span class="number">2 </span>&lt; bytes.len() {
+<a href=#471 id=471 data-nosnippet>471</a>            <span class="kw">if let </span>(<span class="prelude-val">Some</span>(h), <span class="prelude-val">Some</span>(l)) = (hex_nibble(bytes[i + <span class="number">1</span>]), hex_nibble(bytes[i + <span class="number">2</span>])) {
+<a href=#472 id=472 data-nosnippet>472</a>                out.push((h &lt;&lt; <span class="number">4</span>) | l);
+<a href=#473 id=473 data-nosnippet>473</a>                i += <span class="number">3</span>;
+<a href=#474 id=474 data-nosnippet>474</a>            } <span class="kw">else </span>{
+<a href=#475 id=475 data-nosnippet>475</a>                out.push(bytes[i]);
+<a href=#476 id=476 data-nosnippet>476</a>                i += <span class="number">1</span>;
+<a href=#477 id=477 data-nosnippet>477</a>            }
+<a href=#478 id=478 data-nosnippet>478</a>        } <span class="kw">else </span>{
+<a href=#479 id=479 data-nosnippet>479</a>            out.push(bytes[i]);
+<a href=#480 id=480 data-nosnippet>480</a>            i += <span class="number">1</span>;
+<a href=#481 id=481 data-nosnippet>481</a>        }
+<a href=#482 id=482 data-nosnippet>482</a>    }
+<a href=#483 id=483 data-nosnippet>483</a>    String::from_utf8_lossy(<span class="kw-2">&amp;</span>out).into_owned()
+<a href=#484 id=484 data-nosnippet>484</a>}
+<a href=#485 id=485 data-nosnippet>485</a>
+<a href=#486 id=486 data-nosnippet>486</a><span class="attr">#[cfg(test)]
+<a href=#487 id=487 data-nosnippet>487</a></span><span class="kw">mod </span>tests {
+<a href=#488 id=488 data-nosnippet>488</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#489 id=489 data-nosnippet>489</a>    <span class="kw">use </span>xcr_crypto::verify_stealth_claim;
+<a href=#490 id=490 data-nosnippet>490</a>
+<a href=#491 id=491 data-nosnippet>491</a>    <span class="attr">#[test]
+<a href=#492 id=492 data-nosnippet>492</a>    </span><span class="kw">fn </span>payment_uri_and_bearer_voucher_roundtrip_and_claim_verify() {
+<a href=#493 id=493 data-nosnippet>493</a>        <span class="kw">let </span>kp = StealthKeypair::from_seed(<span class="kw-2">&amp;</span>[<span class="number">0x55</span>; <span class="number">32</span>]);
+<a href=#494 id=494 data-nosnippet>494</a>        <span class="kw">let </span>req = PaymentRequestUri::new(kp.meta_address().to_uri())
+<a href=#495 id=495 data-nosnippet>495</a>            .with_amount(Amount::from_chips(<span class="number">495</span>).unwrap())
+<a href=#496 id=496 data-nosnippet>496</a>            .with_invoice(<span class="string">"POS-900"</span>)
+<a href=#497 id=497 data-nosnippet>497</a>            .with_memo(<span class="string">"2x Espresso &amp; Croissant"</span>);
+<a href=#498 id=498 data-nosnippet>498</a>        <span class="kw">let </span>uri_str = req.to_uri();
+<a href=#499 id=499 data-nosnippet>499</a>        <span class="macro">assert!</span>(uri_str.starts_with(<span class="string">"xcr:address/private:"</span>));
+<a href=#500 id=500 data-nosnippet>500</a>        <span class="macro">assert!</span>(uri_str.contains(<span class="string">"chips=495"</span>));
+<a href=#501 id=501 data-nosnippet>501</a>        <span class="kw">let </span>parsed = PaymentRequestUri::parse(<span class="kw-2">&amp;</span>uri_str).unwrap();
+<a href=#502 id=502 data-nosnippet>502</a>        <span class="macro">assert_eq!</span>(parsed, req);
 <a href=#503 id=503 data-nosnippet>503</a>
-<a href=#504 id=504 data-nosnippet>504</a>        <span class="comment">// Sub-chip amount uses `bits=`:
-<a href=#505 id=505 data-nosnippet>505</a>        </span><span class="kw">let </span>sub_chip = PaymentRequestUri::new(<span class="string">"@cafe.xcr"</span>).with_amount(Amount::from_bits(<span class="number">12345</span>));
-<a href=#506 id=506 data-nosnippet>506</a>        <span class="macro">assert_eq!</span>(sub_chip.to_uri(), <span class="string">"xcr:@cafe.xcr?bits=12345"</span>);
-<a href=#507 id=507 data-nosnippet>507</a>        <span class="macro">assert_eq!</span>(
-<a href=#508 id=508 data-nosnippet>508</a>            PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?amount=4.95&amp;invoice=INV-1&amp;note=Tea"</span>).unwrap(),
-<a href=#509 id=509 data-nosnippet>509</a>            PaymentRequestUri {
-<a href=#510 id=510 data-nosnippet>510</a>                recipient: <span class="string">"@cafe.xcr"</span>.to_owned(),
-<a href=#511 id=511 data-nosnippet>511</a>                amount: Amount::from_chips(<span class="number">495</span>),
-<a href=#512 id=512 data-nosnippet>512</a>                invoice: <span class="prelude-val">Some</span>(<span class="string">"INV-1"</span>.to_owned()),
-<a href=#513 id=513 data-nosnippet>513</a>                memo: <span class="prelude-val">Some</span>(<span class="string">"Tea"</span>.to_owned()),
-<a href=#514 id=514 data-nosnippet>514</a>            }
-<a href=#515 id=515 data-nosnippet>515</a>        );
-<a href=#516 id=516 data-nosnippet>516</a>
-<a href=#517 id=517 data-nosnippet>517</a>        <span class="kw">let </span>voucher = BearerVoucher::new(
-<a href=#518 id=518 data-nosnippet>518</a>            [<span class="number">0xAB</span>; <span class="number">32</span>],
-<a href=#519 id=519 data-nosnippet>519</a>            Amount::from_credits(<span class="number">10</span>),
-<a href=#520 id=520 data-nosnippet>520</a>            <span class="prelude-val">Some</span>(<span class="string">"Welcome to Credits!"</span>.to_owned()),
-<a href=#521 id=521 data-nosnippet>521</a>        );
-<a href=#522 id=522 data-nosnippet>522</a>        <span class="kw">let </span>v_uri = voucher.to_uri();
-<a href=#523 id=523 data-nosnippet>523</a>        <span class="macro">assert!</span>(v_uri.starts_with(VOUCHER_URI_PREFIX));
-<a href=#524 id=524 data-nosnippet>524</a>        <span class="comment">// PaymentRequestUri must refuse voucher URIs:
-<a href=#525 id=525 data-nosnippet>525</a>        </span><span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="kw-2">&amp;</span>v_uri).is_none());
-<a href=#526 id=526 data-nosnippet>526</a>        <span class="kw">let </span>v_parsed = BearerVoucher::parse(<span class="kw-2">&amp;</span>v_uri).unwrap();
-<a href=#527 id=527 data-nosnippet>527</a>        <span class="macro">assert_eq!</span>(v_parsed, voucher);
-<a href=#528 id=528 data-nosnippet>528</a>
-<a href=#529 id=529 data-nosnippet>529</a>        <span class="kw">let </span>claimant = Address::from_bytes([<span class="number">0x77</span>; <span class="number">32</span>]);
-<a href=#530 id=530 data-nosnippet>530</a>        <span class="kw">let </span>(ot_addr, _spend_pub, _stealth_tweak, claim_bytes) =
-<a href=#531 id=531 data-nosnippet>531</a>            v_parsed.sign_claim_for(<span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN, <span class="kw-2">&amp;</span>claimant);
-<a href=#532 id=532 data-nosnippet>532</a>        <span class="kw">let </span>claim = xcr_crypto::StealthClaim::from_bytes(<span class="kw-2">&amp;</span>claim_bytes).unwrap();
-<a href=#533 id=533 data-nosnippet>533</a>        <span class="macro">assert!</span>(verify_stealth_claim(
-<a href=#534 id=534 data-nosnippet>534</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
-<a href=#535 id=535 data-nosnippet>535</a>            <span class="kw-2">&amp;</span>ot_addr,
-<a href=#536 id=536 data-nosnippet>536</a>            <span class="kw-2">&amp;</span>claimant,
-<a href=#537 id=537 data-nosnippet>537</a>            <span class="kw-2">&amp;</span>claim,
-<a href=#538 id=538 data-nosnippet>538</a>        ));
-<a href=#539 id=539 data-nosnippet>539</a>        <span class="macro">assert_ne!</span>(v_parsed.claim_memo_key(), [<span class="number">0u8</span>; <span class="number">32</span>]);
-<a href=#540 id=540 data-nosnippet>540</a>    }
-<a href=#541 id=541 data-nosnippet>541</a>
-<a href=#542 id=542 data-nosnippet>542</a>    <span class="attr">#[test]
-<a href=#543 id=543 data-nosnippet>543</a>    </span><span class="kw">fn </span>parse_decimal_xcr_and_url_codecs_handle_edge_cases() {
-<a href=#544 id=544 data-nosnippet>544</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"4.95"</span>), Amount::from_chips(<span class="number">495</span>));
-<a href=#545 id=545 data-nosnippet>545</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"∀ 25 XCR"</span>), Amount::from_credits(<span class="number">25</span>));
-<a href=#546 id=546 data-nosnippet>546</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">".5"</span>), Amount::from_chips(<span class="number">50</span>));
-<a href=#547 id=547 data-nosnippet>547</a>        <span class="macro">assert_eq!</span>(
-<a href=#548 id=548 data-nosnippet>548</a>            parse_decimal_xcr(<span class="string">"0.000000000001"</span>),
-<a href=#549 id=549 data-nosnippet>549</a>            <span class="prelude-val">Some</span>(Amount::from_bits(<span class="number">1</span>))
-<a href=#550 id=550 data-nosnippet>550</a>        );
-<a href=#551 id=551 data-nosnippet>551</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"0.0000000000001"</span>), <span class="prelude-val">None</span>); <span class="comment">// 13 decimals
-<a href=#552 id=552 data-nosnippet>552</a>        </span><span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">""</span>), <span class="prelude-val">None</span>);
-<a href=#553 id=553 data-nosnippet>553</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"-1"</span>), <span class="prelude-val">None</span>);
-<a href=#554 id=554 data-nosnippet>554</a>        <span class="comment">// 08 MED-13 regressions: bare "." and leading "+" must be rejected.
-<a href=#555 id=555 data-nosnippet>555</a>        </span><span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"."</span>), <span class="prelude-val">None</span>);
-<a href=#556 id=556 data-nosnippet>556</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"+5"</span>), <span class="prelude-val">None</span>);
-<a href=#557 id=557 data-nosnippet>557</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"+0.5"</span>), <span class="prelude-val">None</span>);
-<a href=#558 id=558 data-nosnippet>558</a>
-<a href=#559 id=559 data-nosnippet>559</a>        <span class="kw">let </span>raw = <span class="string">"Flat White &amp; 50% off @cafe!"</span>;
-<a href=#560 id=560 data-nosnippet>560</a>        <span class="kw">let </span>enc = url_encode(raw);
-<a href=#561 id=561 data-nosnippet>561</a>        <span class="macro">assert_eq!</span>(url_decode(<span class="kw-2">&amp;</span>enc), raw);
-<a href=#562 id=562 data-nosnippet>562</a>        <span class="macro">assert_eq!</span>(BearerVoucher::parse(<span class="string">"xcr://claim#deadbeef"</span>), <span class="prelude-val">None</span>);
-<a href=#563 id=563 data-nosnippet>563</a>    }
-<a href=#564 id=564 data-nosnippet>564</a>
-<a href=#565 id=565 data-nosnippet>565</a>    <span class="attr">#[test]
-<a href=#566 id=566 data-nosnippet>566</a>    </span><span class="kw">fn </span>payment_uri_and_voucher_reject_duplicate_params_and_invalid_amounts() {
-<a href=#567 id=567 data-nosnippet>567</a>        <span class="comment">// 08 MED-13: duplicate keys &amp; aliased amount/invoice/memo smuggling rejected.
-<a href=#568 id=568 data-nosnippet>568</a>        </span><span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=10&amp;chips=999"</span>).is_none());
-<a href=#569 id=569 data-nosnippet>569</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=10&amp;bits=999"</span>).is_none());
-<a href=#570 id=570 data-nosnippet>570</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=10&amp;amount=5"</span>).is_none());
-<a href=#571 id=571 data-nosnippet>571</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?inv=A&amp;invoice=B"</span>).is_none());
-<a href=#572 id=572 data-nosnippet>572</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?memo=A&amp;note=B"</span>).is_none());
-<a href=#573 id=573 data-nosnippet>573</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?foo=1&amp;foo=2"</span>).is_none());
-<a href=#574 id=574 data-nosnippet>574</a>        <span class="comment">// Malformed or overflowing amounts fail closed (never silently turn into `amount: None`).
-<a href=#575 id=575 data-nosnippet>575</a>        </span><span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=abc"</span>).is_none());
-<a href=#576 id=576 data-nosnippet>576</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=+10"</span>).is_none());
-<a href=#577 id=577 data-nosnippet>577</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?bits=+10"</span>).is_none());
-<a href=#578 id=578 data-nosnippet>578</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?amount=."</span>).is_none());
-<a href=#579 id=579 data-nosnippet>579</a>        <span class="macro">assert!</span>(
-<a href=#580 id=580 data-nosnippet>580</a>            PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=999999999999999999999999999999999999999"</span>)
-<a href=#581 id=581 data-nosnippet>581</a>                .is_none()
-<a href=#582 id=582 data-nosnippet>582</a>        );
-<a href=#583 id=583 data-nosnippet>583</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?badpair"</span>).is_none());
-<a href=#584 id=584 data-nosnippet>584</a>
-<a href=#585 id=585 data-nosnippet>585</a>        <span class="comment">// BearerVoucher::parse also rejects duplicate keys and malformed amounts.
-<a href=#586 id=586 data-nosnippet>586</a>        </span><span class="kw">let </span>secret_hex = <span class="string">"ab"</span>.repeat(<span class="number">32</span>);
-<a href=#587 id=587 data-nosnippet>587</a>        <span class="macro">assert!</span>(
-<a href=#588 id=588 data-nosnippet>588</a>            BearerVoucher::parse(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"xcr://claim#{secret_hex}?chips=5&amp;chips=50"</span>)).is_none()
-<a href=#589 id=589 data-nosnippet>589</a>        );
-<a href=#590 id=590 data-nosnippet>590</a>        <span class="macro">assert!</span>(
-<a href=#591 id=591 data-nosnippet>591</a>            BearerVoucher::parse(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"xcr://claim#{secret_hex}?chips=5&amp;bits=1"</span>)).is_none()
-<a href=#592 id=592 data-nosnippet>592</a>        );
-<a href=#593 id=593 data-nosnippet>593</a>        <span class="macro">assert!</span>(BearerVoucher::parse(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"xcr://claim#{secret_hex}?chips=bad"</span>)).is_none());
-<a href=#594 id=594 data-nosnippet>594</a>    }
-<a href=#595 id=595 data-nosnippet>595</a>}
+<a href=#504 id=504 data-nosnippet>504</a>        <span class="comment">// Bare `address/private:...?` without `xcr:` prefix also parses:
+<a href=#505 id=505 data-nosnippet>505</a>        </span><span class="kw">let </span>bare = uri_str.strip_prefix(<span class="string">"xcr:"</span>).unwrap();
+<a href=#506 id=506 data-nosnippet>506</a>        <span class="macro">assert_eq!</span>(PaymentRequestUri::parse(bare).unwrap(), req);
+<a href=#507 id=507 data-nosnippet>507</a>
+<a href=#508 id=508 data-nosnippet>508</a>        <span class="comment">// Sub-chip amount uses `bits=`:
+<a href=#509 id=509 data-nosnippet>509</a>        </span><span class="kw">let </span>sub_chip = PaymentRequestUri::new(<span class="string">"@cafe.xcr"</span>).with_amount(Amount::from_bits(<span class="number">12345</span>));
+<a href=#510 id=510 data-nosnippet>510</a>        <span class="macro">assert_eq!</span>(sub_chip.to_uri(), <span class="string">"xcr:@cafe.xcr?bits=12345"</span>);
+<a href=#511 id=511 data-nosnippet>511</a>        <span class="macro">assert_eq!</span>(
+<a href=#512 id=512 data-nosnippet>512</a>            PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?amount=4.95&amp;invoice=INV-1&amp;note=Tea"</span>).unwrap(),
+<a href=#513 id=513 data-nosnippet>513</a>            PaymentRequestUri {
+<a href=#514 id=514 data-nosnippet>514</a>                recipient: <span class="string">"@cafe.xcr"</span>.to_owned(),
+<a href=#515 id=515 data-nosnippet>515</a>                amount: Amount::from_chips(<span class="number">495</span>),
+<a href=#516 id=516 data-nosnippet>516</a>                invoice: <span class="prelude-val">Some</span>(<span class="string">"INV-1"</span>.to_owned()),
+<a href=#517 id=517 data-nosnippet>517</a>                memo: <span class="prelude-val">Some</span>(<span class="string">"Tea"</span>.to_owned()),
+<a href=#518 id=518 data-nosnippet>518</a>            }
+<a href=#519 id=519 data-nosnippet>519</a>        );
+<a href=#520 id=520 data-nosnippet>520</a>
+<a href=#521 id=521 data-nosnippet>521</a>        <span class="kw">let </span>voucher = BearerVoucher::new(
+<a href=#522 id=522 data-nosnippet>522</a>            [<span class="number">0xAB</span>; <span class="number">32</span>],
+<a href=#523 id=523 data-nosnippet>523</a>            Amount::from_credits(<span class="number">10</span>),
+<a href=#524 id=524 data-nosnippet>524</a>            <span class="prelude-val">Some</span>(<span class="string">"Welcome to Credits!"</span>.to_owned()),
+<a href=#525 id=525 data-nosnippet>525</a>        );
+<a href=#526 id=526 data-nosnippet>526</a>        <span class="kw">let </span>v_uri = voucher.to_uri();
+<a href=#527 id=527 data-nosnippet>527</a>        <span class="macro">assert!</span>(v_uri.starts_with(VOUCHER_URI_PREFIX));
+<a href=#528 id=528 data-nosnippet>528</a>        <span class="comment">// PaymentRequestUri must refuse voucher URIs:
+<a href=#529 id=529 data-nosnippet>529</a>        </span><span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="kw-2">&amp;</span>v_uri).is_none());
+<a href=#530 id=530 data-nosnippet>530</a>        <span class="kw">let </span>v_parsed = BearerVoucher::parse(<span class="kw-2">&amp;</span>v_uri).unwrap();
+<a href=#531 id=531 data-nosnippet>531</a>        <span class="macro">assert_eq!</span>(v_parsed, voucher);
+<a href=#532 id=532 data-nosnippet>532</a>
+<a href=#533 id=533 data-nosnippet>533</a>        <span class="kw">let </span>claimant = Address::from_bytes([<span class="number">0x77</span>; <span class="number">32</span>]);
+<a href=#534 id=534 data-nosnippet>534</a>        <span class="kw">let </span>(ot_addr, _spend_pub, _stealth_tweak, claim_bytes) =
+<a href=#535 id=535 data-nosnippet>535</a>            v_parsed.sign_claim_for(<span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN, <span class="kw-2">&amp;</span>claimant);
+<a href=#536 id=536 data-nosnippet>536</a>        <span class="kw">let </span>claim = xcr_crypto::StealthClaim::from_bytes(<span class="kw-2">&amp;</span>claim_bytes).unwrap();
+<a href=#537 id=537 data-nosnippet>537</a>        <span class="macro">assert!</span>(verify_stealth_claim(
+<a href=#538 id=538 data-nosnippet>538</a>            <span class="kw-2">&amp;</span><span class="kw">crate</span>::TEST_CHAIN,
+<a href=#539 id=539 data-nosnippet>539</a>            <span class="kw-2">&amp;</span>ot_addr,
+<a href=#540 id=540 data-nosnippet>540</a>            <span class="kw-2">&amp;</span>claimant,
+<a href=#541 id=541 data-nosnippet>541</a>            <span class="kw-2">&amp;</span>claim,
+<a href=#542 id=542 data-nosnippet>542</a>        ));
+<a href=#543 id=543 data-nosnippet>543</a>        <span class="macro">assert_ne!</span>(v_parsed.claim_memo_key(), [<span class="number">0u8</span>; <span class="number">32</span>]);
+<a href=#544 id=544 data-nosnippet>544</a>    }
+<a href=#545 id=545 data-nosnippet>545</a>
+<a href=#546 id=546 data-nosnippet>546</a>    <span class="attr">#[test]
+<a href=#547 id=547 data-nosnippet>547</a>    </span><span class="kw">fn </span>parse_decimal_xcr_and_url_codecs_handle_edge_cases() {
+<a href=#548 id=548 data-nosnippet>548</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"4.95"</span>), Amount::from_chips(<span class="number">495</span>));
+<a href=#549 id=549 data-nosnippet>549</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"∀ 25 XCR"</span>), Amount::from_credits(<span class="number">25</span>));
+<a href=#550 id=550 data-nosnippet>550</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">".5"</span>), Amount::from_chips(<span class="number">50</span>));
+<a href=#551 id=551 data-nosnippet>551</a>        <span class="macro">assert_eq!</span>(
+<a href=#552 id=552 data-nosnippet>552</a>            parse_decimal_xcr(<span class="string">"0.000000000001"</span>),
+<a href=#553 id=553 data-nosnippet>553</a>            <span class="prelude-val">Some</span>(Amount::from_bits(<span class="number">1</span>))
+<a href=#554 id=554 data-nosnippet>554</a>        );
+<a href=#555 id=555 data-nosnippet>555</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"0.0000000000001"</span>), <span class="prelude-val">None</span>); <span class="comment">// 13 decimals
+<a href=#556 id=556 data-nosnippet>556</a>        </span><span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">""</span>), <span class="prelude-val">None</span>);
+<a href=#557 id=557 data-nosnippet>557</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"-1"</span>), <span class="prelude-val">None</span>);
+<a href=#558 id=558 data-nosnippet>558</a>        <span class="comment">// 08 MED-13 regressions: bare "." and leading "+" must be rejected.
+<a href=#559 id=559 data-nosnippet>559</a>        </span><span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"."</span>), <span class="prelude-val">None</span>);
+<a href=#560 id=560 data-nosnippet>560</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"+5"</span>), <span class="prelude-val">None</span>);
+<a href=#561 id=561 data-nosnippet>561</a>        <span class="macro">assert_eq!</span>(parse_decimal_xcr(<span class="string">"+0.5"</span>), <span class="prelude-val">None</span>);
+<a href=#562 id=562 data-nosnippet>562</a>
+<a href=#563 id=563 data-nosnippet>563</a>        <span class="kw">let </span>raw = <span class="string">"Flat White &amp; 50% off @cafe!"</span>;
+<a href=#564 id=564 data-nosnippet>564</a>        <span class="kw">let </span>enc = url_encode(raw);
+<a href=#565 id=565 data-nosnippet>565</a>        <span class="macro">assert_eq!</span>(url_decode(<span class="kw-2">&amp;</span>enc), raw);
+<a href=#566 id=566 data-nosnippet>566</a>        <span class="macro">assert_eq!</span>(BearerVoucher::parse(<span class="string">"xcr://claim#deadbeef"</span>), <span class="prelude-val">None</span>);
+<a href=#567 id=567 data-nosnippet>567</a>    }
+<a href=#568 id=568 data-nosnippet>568</a>
+<a href=#569 id=569 data-nosnippet>569</a>    <span class="attr">#[test]
+<a href=#570 id=570 data-nosnippet>570</a>    </span><span class="kw">fn </span>payment_uri_and_voucher_reject_duplicate_params_and_invalid_amounts() {
+<a href=#571 id=571 data-nosnippet>571</a>        <span class="comment">// 08 MED-13: duplicate keys &amp; aliased amount/invoice/memo smuggling rejected.
+<a href=#572 id=572 data-nosnippet>572</a>        </span><span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=10&amp;chips=999"</span>).is_none());
+<a href=#573 id=573 data-nosnippet>573</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=10&amp;bits=999"</span>).is_none());
+<a href=#574 id=574 data-nosnippet>574</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=10&amp;amount=5"</span>).is_none());
+<a href=#575 id=575 data-nosnippet>575</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?inv=A&amp;invoice=B"</span>).is_none());
+<a href=#576 id=576 data-nosnippet>576</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?memo=A&amp;note=B"</span>).is_none());
+<a href=#577 id=577 data-nosnippet>577</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?foo=1&amp;foo=2"</span>).is_none());
+<a href=#578 id=578 data-nosnippet>578</a>        <span class="comment">// Malformed or overflowing amounts fail closed (never silently turn into `amount: None`).
+<a href=#579 id=579 data-nosnippet>579</a>        </span><span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=abc"</span>).is_none());
+<a href=#580 id=580 data-nosnippet>580</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=+10"</span>).is_none());
+<a href=#581 id=581 data-nosnippet>581</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?bits=+10"</span>).is_none());
+<a href=#582 id=582 data-nosnippet>582</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?amount=."</span>).is_none());
+<a href=#583 id=583 data-nosnippet>583</a>        <span class="macro">assert!</span>(
+<a href=#584 id=584 data-nosnippet>584</a>            PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?chips=999999999999999999999999999999999999999"</span>)
+<a href=#585 id=585 data-nosnippet>585</a>                .is_none()
+<a href=#586 id=586 data-nosnippet>586</a>        );
+<a href=#587 id=587 data-nosnippet>587</a>        <span class="macro">assert!</span>(PaymentRequestUri::parse(<span class="string">"xcr:@cafe.xcr?badpair"</span>).is_none());
+<a href=#588 id=588 data-nosnippet>588</a>
+<a href=#589 id=589 data-nosnippet>589</a>        <span class="comment">// BearerVoucher::parse also rejects duplicate keys and malformed amounts.
+<a href=#590 id=590 data-nosnippet>590</a>        </span><span class="kw">let </span>secret_hex = <span class="string">"ab"</span>.repeat(<span class="number">32</span>);
+<a href=#591 id=591 data-nosnippet>591</a>        <span class="macro">assert!</span>(
+<a href=#592 id=592 data-nosnippet>592</a>            BearerVoucher::parse(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"xcr://claim#{secret_hex}?chips=5&amp;chips=50"</span>)).is_none()
+<a href=#593 id=593 data-nosnippet>593</a>        );
+<a href=#594 id=594 data-nosnippet>594</a>        <span class="macro">assert!</span>(
+<a href=#595 id=595 data-nosnippet>595</a>            BearerVoucher::parse(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"xcr://claim#{secret_hex}?chips=5&amp;bits=1"</span>)).is_none()
+<a href=#596 id=596 data-nosnippet>596</a>        );
+<a href=#597 id=597 data-nosnippet>597</a>        <span class="macro">assert!</span>(BearerVoucher::parse(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"xcr://claim#{secret_hex}?chips=bad"</span>)).is_none());
+<a href=#598 id=598 data-nosnippet>598</a>    }
+<a href=#599 id=599 data-nosnippet>599</a>}
 </code></pre></div></section></main></body></html>

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["MAX_CACHED_KEY_BUNDLES"],"enum":["BatchOp"],"fn":["batch_ops_hash","resolve_consensus_account_ref"],"struct":["AccountIndexRegistry","InMemoryStateStore","KeyBundleLru","WriteBatch"],"trait":["StateStore"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_CACHED_KEY_BUNDLES"],"enum":["BatchOp"],"fn":["batch_ops_hash","resolve_consensus_account_ref"],"struct":["AccountIndexRegistry","KeyBundleLru","WriteBatch"]};

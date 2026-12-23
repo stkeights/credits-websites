@@ -136,7 +136,7 @@
 <a href=#136 id=136 data-nosnippet>136</a>
 <a href=#137 id=137 data-nosnippet>137</a><span class="kw">impl </span>LedgerState {
 <a href=#138 id=138 data-nosnippet>138</a>    <span class="doccomment">/// Stores an owner's new co-pilot record. An empty one removes the entry and its leaf.
-<a href=#139 id=139 data-nosnippet>139</a>    </span><span class="kw">pub fn </span>apply_copilot_mem(<span class="kw-2">&amp;mut </span><span class="self">self</span>, copilot: StoredCopilot, update_acc: bool) {
+<a href=#139 id=139 data-nosnippet>139</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>apply_copilot_mem(<span class="kw-2">&amp;mut </span><span class="self">self</span>, copilot: StoredCopilot, update_acc: bool) {
 <a href=#140 id=140 data-nosnippet>140</a>        <span class="kw">let </span>owner = copilot.owner;
 <a href=#141 id=141 data-nosnippet>141</a>        <span class="kw">let </span>empty = copilot.is_empty();
 <a href=#142 id=142 data-nosnippet>142</a>        <span class="kw">let </span>new_leaf = (!empty).then(|| copilot_leaf_hash(<span class="kw-2">&amp;</span>copilot));

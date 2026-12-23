@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["MAX_RELAY_BATCH_ITEMS","MAX_RELAY_HTTP_REQUEST_BYTES"],"enum":["DeskResult"],"fn":["base64url_decode","base64url_encode","form_body_text","handle","serve_relay","spawn_retry_thread"],"struct":["RelayDesk"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_RELAY_BATCH_ITEMS","MAX_RELAY_HTTP_REQUEST_BYTES"],"enum":["DeskResult"],"fn":["base64url_decode","base64url_encode","form_body_text","handle","serve_relay","serve_relay_with_shutdown","spawn_retry_thread","spawn_retry_thread_with_shutdown"],"struct":["RelayDesk"]};

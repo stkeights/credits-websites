@@ -301,7 +301,7 @@
 <a href=#301 id=301 data-nosnippet>301</a>                    kdf_rounds: CASH_LINK_DEFAULT_KDF_ROUNDS,
 <a href=#302 id=302 data-nosnippet>302</a>                };
 <a href=#303 id=303 data-nosnippet>303</a>                <span class="kw">match </span>cash_link_create_with_seed(<span class="kw-2">&amp;</span>seed, amount, terms, ep) {
-<a href=#304 id=304 data-nosnippet>304</a>                    <span class="prelude-val">Ok</span>(made) =&gt; {
+<a href=#304 id=304 data-nosnippet>304</a>                    <span class="prelude-val">Ok</span>(<span class="kw-2">mut </span>made) =&gt; {
 <a href=#305 id=305 data-nosnippet>305</a>                        CommunityBook::remember_held(<span class="kw-2">&amp;</span><span class="self">self</span>.cash_link_book(), <span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>made.record);
 <a href=#306 id=306 data-nosnippet>306</a>                        <span class="self">self</span>.books.current(<span class="kw-2">&amp;</span><span class="self">self</span>.paths.data(), <span class="kw-2">&amp;</span><span class="self">self</span>.state, |b| {
 <a href=#307 id=307 data-nosnippet>307</a>                            b.record(
@@ -325,8 +325,8 @@
 <a href=#325 id=325 data-nosnippet>325</a>                        mutate(<span class="kw-2">&amp;</span><span class="self">self</span>.state, |s| {
 <a href=#326 id=326 data-nosnippet>326</a>                            s.cash_links.latest = <span class="prelude-val">Some</span>(NewCashLink {
 <a href=#327 id=327 data-nosnippet>327</a>                                claim_id: made.record.claim_id,
-<a href=#328 id=328 data-nosnippet>328</a>                                url: made.url,
-<a href=#329 id=329 data-nosnippet>329</a>                                text: made.text,
+<a href=#328 id=328 data-nosnippet>328</a>                                url: std::mem::take(<span class="kw-2">&amp;mut </span>made.url),
+<a href=#329 id=329 data-nosnippet>329</a>                                text: std::mem::take(<span class="kw-2">&amp;mut </span>made.text),
 <a href=#330 id=330 data-nosnippet>330</a>                                pin,
 <a href=#331 id=331 data-nosnippet>331</a>                                gift: made.gift,
 <a href=#332 id=332 data-nosnippet>332</a>                                total_cost: made.total_cost,

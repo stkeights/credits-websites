@@ -152,273 +152,286 @@
 <a href=#152 id=152 data-nosnippet>152</a>    }
 <a href=#153 id=153 data-nosnippet>153</a>}
 <a href=#154 id=154 data-nosnippet>154</a>
-<a href=#155 id=155 data-nosnippet>155</a><span class="doccomment">/// Everything the Cash links screen shows.
-<a href=#156 id=156 data-nosnippet>156</a></span><span class="attr">#[derive(Clone, Debug, Default, PartialEq, Eq)]
-<a href=#157 id=157 data-nosnippet>157</a></span><span class="kw">pub struct </span>CashLinksView {
-<a href=#158 id=158 data-nosnippet>158</a>    <span class="kw">pub </span>loaded: bool,
-<a href=#159 id=159 data-nosnippet>159</a>    <span class="doccomment">/// The wallet and network everything here belongs to.
-<a href=#160 id=160 data-nosnippet>160</a>    </span><span class="kw">pub </span>owner: <span class="prelude-ty">Option</span>&lt;(Address, Network)&gt;,
-<a href=#161 id=161 data-nosnippet>161</a>    <span class="doccomment">/// Links this wallet made, newest first.
-<a href=#162 id=162 data-nosnippet>162</a>    </span><span class="kw">pub </span>mine: Vec&lt;HeldPaymentView&gt;,
-<a href=#163 id=163 data-nosnippet>163</a>    <span class="kw">pub </span>latest: <span class="prelude-ty">Option</span>&lt;NewCashLink&gt;,
-<a href=#164 id=164 data-nosnippet>164</a>    <span class="doccomment">/// The received link last looked up, by its payment's id, and what the network said.
-<a href=#165 id=165 data-nosnippet>165</a>    </span><span class="kw">pub </span>looked: <span class="prelude-ty">Option</span>&lt;(Hash32, CashLinkState)&gt;,
-<a href=#166 id=166 data-nosnippet>166</a>    <span class="doccomment">/// The received link last claimed, by its payment's id, and what arrived.
-<a href=#167 id=167 data-nosnippet>167</a>    </span><span class="kw">pub </span>claimed: <span class="prelude-ty">Option</span>&lt;(Hash32, Amount)&gt;,
-<a href=#168 id=168 data-nosnippet>168</a>}
-<a href=#169 id=169 data-nosnippet>169</a>
-<a href=#170 id=170 data-nosnippet>170</a><span class="doccomment">/// A random PIN of [`PIN_DIGITS`] digits, every value equally likely.
-<a href=#171 id=171 data-nosnippet>171</a></span><span class="kw">pub fn </span>new_pin() -&gt; String {
-<a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">const </span>SPAN: u32 = <span class="number">1_000_000</span>;
-<a href=#173 id=173 data-nosnippet>173</a>    <span class="comment">// The largest multiple of SPAN a u32 holds: draws at or above it are thrown away, so the
-<a href=#174 id=174 data-nosnippet>174</a>    // remainder is not skewed towards low PINs.
-<a href=#175 id=175 data-nosnippet>175</a>    </span><span class="kw">const </span>LIMIT: u32 = u32::MAX - u32::MAX % SPAN;
-<a href=#176 id=176 data-nosnippet>176</a>    <span class="kw">loop </span>{
-<a href=#177 id=177 data-nosnippet>177</a>        <span class="kw">let </span>r = xcr_crypto::os_random_32();
-<a href=#178 id=178 data-nosnippet>178</a>        <span class="kw">for </span>c <span class="kw">in </span>r.as_chunks::&lt;<span class="number">4</span>&gt;().<span class="number">0 </span>{
-<a href=#179 id=179 data-nosnippet>179</a>            <span class="kw">let </span>n = u32::from_le_bytes(<span class="kw-2">*</span>c);
-<a href=#180 id=180 data-nosnippet>180</a>            <span class="kw">if </span>n &lt; LIMIT {
-<a href=#181 id=181 data-nosnippet>181</a>                <span class="kw">return </span><span class="macro">format!</span>(<span class="string">"{:0width$}"</span>, n % SPAN, width = PIN_DIGITS);
-<a href=#182 id=182 data-nosnippet>182</a>            }
-<a href=#183 id=183 data-nosnippet>183</a>        }
-<a href=#184 id=184 data-nosnippet>184</a>    }
-<a href=#185 id=185 data-nosnippet>185</a>}
-<a href=#186 id=186 data-nosnippet>186</a>
-<a href=#187 id=187 data-nosnippet>187</a><span class="doccomment">/// A node's or the wallet's reason as a sentence: it starts with a capital.
-<a href=#188 id=188 data-nosnippet>188</a></span><span class="kw">fn </span>sentence(why: <span class="kw-2">&amp;</span>str) -&gt; String {
-<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">let </span><span class="kw-2">mut </span>c = why.chars();
-<a href=#190 id=190 data-nosnippet>190</a>    <span class="kw">match </span>c.next() {
-<a href=#191 id=191 data-nosnippet>191</a>        <span class="prelude-val">Some</span>(first) =&gt; first.to_uppercase().chain(c).collect(),
-<a href=#192 id=192 data-nosnippet>192</a>        <span class="prelude-val">None </span>=&gt; String::new(),
-<a href=#193 id=193 data-nosnippet>193</a>    }
-<a href=#194 id=194 data-nosnippet>194</a>}
-<a href=#195 id=195 data-nosnippet>195</a>
-<a href=#196 id=196 data-nosnippet>196</a><span class="kw">impl </span>Worker&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#197 id=197 data-nosnippet>197</a>    <span class="kw">fn </span>cash_link_book(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; PathBuf {
-<a href=#198 id=198 data-nosnippet>198</a>        <span class="self">self</span>.data().join(<span class="macro">format!</span>(
-<a href=#199 id=199 data-nosnippet>199</a>            <span class="string">"cashlinks-{}-{}.dat"</span>,
-<a href=#200 id=200 data-nosnippet>200</a>            <span class="self">self</span>.address().short_hex(),
-<a href=#201 id=201 data-nosnippet>201</a>            <span class="self">self</span>.net_tag()
-<a href=#202 id=202 data-nosnippet>202</a>        ))
-<a href=#203 id=203 data-nosnippet>203</a>    }
-<a href=#204 id=204 data-nosnippet>204</a>
-<a href=#205 id=205 data-nosnippet>205</a>    <span class="kw">fn </span>refresh_cash_links(<span class="kw-2">&amp;</span><span class="self">self</span>, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) {
-<a href=#206 id=206 data-nosnippet>206</a>        <span class="kw">let </span>me = <span class="self">self</span>.address();
-<a href=#207 id=207 data-nosnippet>207</a>        <span class="kw">let </span>ep = <span class="self">self</span>.endpoint();
-<a href=#208 id=208 data-nosnippet>208</a>        <span class="kw">let </span><span class="kw-2">mut </span>mine: Vec&lt;HeldPaymentView&gt; = CommunityBook::load(<span class="kw-2">&amp;</span><span class="self">self</span>.cash_link_book(), seed)
-<a href=#209 id=209 data-nosnippet>209</a>            .held
-<a href=#210 id=210 data-nosnippet>210</a>            .into_iter()
-<a href=#211 id=211 data-nosnippet>211</a>            .rev()
-<a href=#212 id=212 data-nosnippet>212</a>            .take(LISTED)
-<a href=#213 id=213 data-nosnippet>213</a>            .map(|record| HeldPaymentView {
-<a href=#214 id=214 data-nosnippet>214</a>                status: held_payment_status(<span class="kw-2">&amp;</span>record, <span class="kw-2">&amp;</span>me, ep),
-<a href=#215 id=215 data-nosnippet>215</a>                record,
-<a href=#216 id=216 data-nosnippet>216</a>            })
-<a href=#217 id=217 data-nosnippet>217</a>            .collect();
-<a href=#218 id=218 data-nosnippet>218</a>        mine.dedup_by_key(|v| v.record.claim_id);
-<a href=#219 id=219 data-nosnippet>219</a>        mutate(<span class="self">self</span>.state(), |s| {
-<a href=#220 id=220 data-nosnippet>220</a>            <span class="comment">// Another wallet or network: nothing shown before belongs to this one.
-<a href=#221 id=221 data-nosnippet>221</a>            </span><span class="kw">let </span>here = <span class="prelude-val">Some</span>((s.account_address, s.active_mode));
-<a href=#222 id=222 data-nosnippet>222</a>            <span class="kw">if </span>s.cash_links.owner != here {
-<a href=#223 id=223 data-nosnippet>223</a>                s.cash_links = CashLinksView {
-<a href=#224 id=224 data-nosnippet>224</a>                    owner: here,
-<a href=#225 id=225 data-nosnippet>225</a>                    ..CashLinksView::default()
-<a href=#226 id=226 data-nosnippet>226</a>                };
-<a href=#227 id=227 data-nosnippet>227</a>            }
-<a href=#228 id=228 data-nosnippet>228</a>            s.cash_links.mine = mine;
-<a href=#229 id=229 data-nosnippet>229</a>            s.cash_links.loaded = <span class="bool-val">true</span>;
-<a href=#230 id=230 data-nosnippet>230</a>        });
-<a href=#231 id=231 data-nosnippet>231</a>    }
-<a href=#232 id=232 data-nosnippet>232</a>
-<a href=#233 id=233 data-nosnippet>233</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>handle_cash_links(<span class="kw-2">&amp;</span><span class="self">self</span>, cmd: CashLinkCommand) {
-<a href=#234 id=234 data-nosnippet>234</a>        <span class="kw">match </span>cmd {
-<a href=#235 id=235 data-nosnippet>235</a>            CashLinkCommand::DismissNew =&gt; {
-<a href=#236 id=236 data-nosnippet>236</a>                <span class="kw">return </span>mutate(<span class="self">self</span>.state(), |s| s.cash_links.latest = <span class="prelude-val">None</span>);
-<a href=#237 id=237 data-nosnippet>237</a>            }
-<a href=#238 id=238 data-nosnippet>238</a>            CashLinkCommand::DismissClaimed =&gt; {
-<a href=#239 id=239 data-nosnippet>239</a>                <span class="kw">return </span>mutate(<span class="self">self</span>.state(), |s| s.cash_links.claimed = <span class="prelude-val">None</span>);
+<a href=#155 id=155 data-nosnippet>155</a><span class="kw">impl </span>Drop <span class="kw">for </span>NewCashLink {
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+<a href=#157 id=157 data-nosnippet>157</a>        <span class="kw">let </span><span class="kw-2">mut </span>url = std::mem::take(<span class="kw-2">&amp;mut </span><span class="self">self</span>.url).into_bytes();
+<a href=#158 id=158 data-nosnippet>158</a>        xcr_crypto::zeroize_vec(<span class="kw-2">&amp;mut </span>url);
+<a href=#159 id=159 data-nosnippet>159</a>        <span class="kw">let </span><span class="kw-2">mut </span>text = std::mem::take(<span class="kw-2">&amp;mut </span><span class="self">self</span>.text).into_bytes();
+<a href=#160 id=160 data-nosnippet>160</a>        xcr_crypto::zeroize_vec(<span class="kw-2">&amp;mut </span>text);
+<a href=#161 id=161 data-nosnippet>161</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(pin) = <span class="self">self</span>.pin.take() {
+<a href=#162 id=162 data-nosnippet>162</a>            <span class="kw">let </span><span class="kw-2">mut </span>pin_bytes = pin.into_bytes();
+<a href=#163 id=163 data-nosnippet>163</a>            xcr_crypto::zeroize_vec(<span class="kw-2">&amp;mut </span>pin_bytes);
+<a href=#164 id=164 data-nosnippet>164</a>        }
+<a href=#165 id=165 data-nosnippet>165</a>    }
+<a href=#166 id=166 data-nosnippet>166</a>}
+<a href=#167 id=167 data-nosnippet>167</a>
+<a href=#168 id=168 data-nosnippet>168</a><span class="doccomment">/// Everything the Cash links screen shows.
+<a href=#169 id=169 data-nosnippet>169</a></span><span class="attr">#[derive(Clone, Debug, Default, PartialEq, Eq)]
+<a href=#170 id=170 data-nosnippet>170</a></span><span class="kw">pub struct </span>CashLinksView {
+<a href=#171 id=171 data-nosnippet>171</a>    <span class="kw">pub </span>loaded: bool,
+<a href=#172 id=172 data-nosnippet>172</a>    <span class="doccomment">/// The wallet and network everything here belongs to.
+<a href=#173 id=173 data-nosnippet>173</a>    </span><span class="kw">pub </span>owner: <span class="prelude-ty">Option</span>&lt;(Address, Network)&gt;,
+<a href=#174 id=174 data-nosnippet>174</a>    <span class="doccomment">/// Links this wallet made, newest first.
+<a href=#175 id=175 data-nosnippet>175</a>    </span><span class="kw">pub </span>mine: Vec&lt;HeldPaymentView&gt;,
+<a href=#176 id=176 data-nosnippet>176</a>    <span class="kw">pub </span>latest: <span class="prelude-ty">Option</span>&lt;NewCashLink&gt;,
+<a href=#177 id=177 data-nosnippet>177</a>    <span class="doccomment">/// The received link last looked up, by its payment's id, and what the network said.
+<a href=#178 id=178 data-nosnippet>178</a>    </span><span class="kw">pub </span>looked: <span class="prelude-ty">Option</span>&lt;(Hash32, CashLinkState)&gt;,
+<a href=#179 id=179 data-nosnippet>179</a>    <span class="doccomment">/// The received link last claimed, by its payment's id, and what arrived.
+<a href=#180 id=180 data-nosnippet>180</a>    </span><span class="kw">pub </span>claimed: <span class="prelude-ty">Option</span>&lt;(Hash32, Amount)&gt;,
+<a href=#181 id=181 data-nosnippet>181</a>}
+<a href=#182 id=182 data-nosnippet>182</a>
+<a href=#183 id=183 data-nosnippet>183</a><span class="doccomment">/// A random PIN of [`PIN_DIGITS`] digits, every value equally likely.
+<a href=#184 id=184 data-nosnippet>184</a></span><span class="kw">pub fn </span>new_pin() -&gt; String {
+<a href=#185 id=185 data-nosnippet>185</a>    <span class="kw">const </span>SPAN: u32 = <span class="number">1_000_000</span>;
+<a href=#186 id=186 data-nosnippet>186</a>    <span class="comment">// The largest multiple of SPAN a u32 holds: draws at or above it are thrown away, so the
+<a href=#187 id=187 data-nosnippet>187</a>    // remainder is not skewed towards low PINs.
+<a href=#188 id=188 data-nosnippet>188</a>    </span><span class="kw">const </span>LIMIT: u32 = u32::MAX - u32::MAX % SPAN;
+<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">loop </span>{
+<a href=#190 id=190 data-nosnippet>190</a>        <span class="kw">let </span>r = xcr_crypto::os_random_32();
+<a href=#191 id=191 data-nosnippet>191</a>        <span class="kw">for </span>c <span class="kw">in </span>r.as_chunks::&lt;<span class="number">4</span>&gt;().<span class="number">0 </span>{
+<a href=#192 id=192 data-nosnippet>192</a>            <span class="kw">let </span>n = u32::from_le_bytes(<span class="kw-2">*</span>c);
+<a href=#193 id=193 data-nosnippet>193</a>            <span class="kw">if </span>n &lt; LIMIT {
+<a href=#194 id=194 data-nosnippet>194</a>                <span class="kw">return </span><span class="macro">format!</span>(<span class="string">"{:0width$}"</span>, n % SPAN, width = PIN_DIGITS);
+<a href=#195 id=195 data-nosnippet>195</a>            }
+<a href=#196 id=196 data-nosnippet>196</a>        }
+<a href=#197 id=197 data-nosnippet>197</a>    }
+<a href=#198 id=198 data-nosnippet>198</a>}
+<a href=#199 id=199 data-nosnippet>199</a>
+<a href=#200 id=200 data-nosnippet>200</a><span class="doccomment">/// A node's or the wallet's reason as a sentence: it starts with a capital.
+<a href=#201 id=201 data-nosnippet>201</a></span><span class="kw">fn </span>sentence(why: <span class="kw-2">&amp;</span>str) -&gt; String {
+<a href=#202 id=202 data-nosnippet>202</a>    <span class="kw">let </span><span class="kw-2">mut </span>c = why.chars();
+<a href=#203 id=203 data-nosnippet>203</a>    <span class="kw">match </span>c.next() {
+<a href=#204 id=204 data-nosnippet>204</a>        <span class="prelude-val">Some</span>(first) =&gt; first.to_uppercase().chain(c).collect(),
+<a href=#205 id=205 data-nosnippet>205</a>        <span class="prelude-val">None </span>=&gt; String::new(),
+<a href=#206 id=206 data-nosnippet>206</a>    }
+<a href=#207 id=207 data-nosnippet>207</a>}
+<a href=#208 id=208 data-nosnippet>208</a>
+<a href=#209 id=209 data-nosnippet>209</a><span class="kw">impl </span>Worker&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#210 id=210 data-nosnippet>210</a>    <span class="kw">fn </span>cash_link_book(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; PathBuf {
+<a href=#211 id=211 data-nosnippet>211</a>        <span class="self">self</span>.data().join(<span class="macro">format!</span>(
+<a href=#212 id=212 data-nosnippet>212</a>            <span class="string">"cashlinks-{}-{}.dat"</span>,
+<a href=#213 id=213 data-nosnippet>213</a>            <span class="self">self</span>.address().short_hex(),
+<a href=#214 id=214 data-nosnippet>214</a>            <span class="self">self</span>.net_tag()
+<a href=#215 id=215 data-nosnippet>215</a>        ))
+<a href=#216 id=216 data-nosnippet>216</a>    }
+<a href=#217 id=217 data-nosnippet>217</a>
+<a href=#218 id=218 data-nosnippet>218</a>    <span class="kw">fn </span>refresh_cash_links(<span class="kw-2">&amp;</span><span class="self">self</span>, seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>]) {
+<a href=#219 id=219 data-nosnippet>219</a>        <span class="kw">let </span>me = <span class="self">self</span>.address();
+<a href=#220 id=220 data-nosnippet>220</a>        <span class="kw">let </span>ep = <span class="self">self</span>.endpoint();
+<a href=#221 id=221 data-nosnippet>221</a>        <span class="kw">let </span><span class="kw-2">mut </span>mine: Vec&lt;HeldPaymentView&gt; = CommunityBook::load(<span class="kw-2">&amp;</span><span class="self">self</span>.cash_link_book(), seed)
+<a href=#222 id=222 data-nosnippet>222</a>            .held
+<a href=#223 id=223 data-nosnippet>223</a>            .into_iter()
+<a href=#224 id=224 data-nosnippet>224</a>            .rev()
+<a href=#225 id=225 data-nosnippet>225</a>            .take(LISTED)
+<a href=#226 id=226 data-nosnippet>226</a>            .map(|record| HeldPaymentView {
+<a href=#227 id=227 data-nosnippet>227</a>                status: held_payment_status(<span class="kw-2">&amp;</span>record, <span class="kw-2">&amp;</span>me, ep),
+<a href=#228 id=228 data-nosnippet>228</a>                record,
+<a href=#229 id=229 data-nosnippet>229</a>            })
+<a href=#230 id=230 data-nosnippet>230</a>            .collect();
+<a href=#231 id=231 data-nosnippet>231</a>        mine.dedup_by_key(|v| v.record.claim_id);
+<a href=#232 id=232 data-nosnippet>232</a>        mutate(<span class="self">self</span>.state(), |s| {
+<a href=#233 id=233 data-nosnippet>233</a>            <span class="comment">// Another wallet or network: nothing shown before belongs to this one.
+<a href=#234 id=234 data-nosnippet>234</a>            </span><span class="kw">let </span>here = <span class="prelude-val">Some</span>((s.account_address, s.active_mode));
+<a href=#235 id=235 data-nosnippet>235</a>            <span class="kw">if </span>s.cash_links.owner != here {
+<a href=#236 id=236 data-nosnippet>236</a>                s.cash_links = CashLinksView {
+<a href=#237 id=237 data-nosnippet>237</a>                    owner: here,
+<a href=#238 id=238 data-nosnippet>238</a>                    ..CashLinksView::default()
+<a href=#239 id=239 data-nosnippet>239</a>                };
 <a href=#240 id=240 data-nosnippet>240</a>            }
-<a href=#241 id=241 data-nosnippet>241</a>            CashLinkCommand::Look(text) =&gt; <span class="kw">return </span><span class="self">self</span>.look_at_cash_link(<span class="kw-2">&amp;</span>text),
-<a href=#242 id=242 data-nosnippet>242</a>            CashLinkCommand::Refresh =&gt; {
-<a href=#243 id=243 data-nosnippet>243</a>                <span class="comment">// A background refresh stays quiet while the wallet is locked.
-<a href=#244 id=244 data-nosnippet>244</a>                </span><span class="kw">if let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed_quiet() {
-<a href=#245 id=245 data-nosnippet>245</a>                    <span class="self">self</span>.refresh_cash_links(<span class="kw-2">&amp;</span>seed);
-<a href=#246 id=246 data-nosnippet>246</a>                }
-<a href=#247 id=247 data-nosnippet>247</a>                <span class="kw">return</span>;
-<a href=#248 id=248 data-nosnippet>248</a>            }
-<a href=#249 id=249 data-nosnippet>249</a>            <span class="kw">_ </span>=&gt; {}
-<a href=#250 id=250 data-nosnippet>250</a>        }
-<a href=#251 id=251 data-nosnippet>251</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#252 id=252 data-nosnippet>252</a>        <span class="kw">let </span>ep = <span class="self">self</span>.endpoint();
-<a href=#253 id=253 data-nosnippet>253</a>        <span class="kw">let </span>shown = |a: Amount| <span class="self">self</span>.show(a);
-<a href=#254 id=254 data-nosnippet>254</a>        <span class="kw">match </span>cmd {
-<a href=#255 id=255 data-nosnippet>255</a>            CashLinkCommand::Create { amount, pin, days } =&gt; {
-<a href=#256 id=256 data-nosnippet>256</a>                <span class="kw">if </span>!(<span class="number">1</span>..=MAX_DAYS).contains(<span class="kw-2">&amp;</span>days) {
-<a href=#257 id=257 data-nosnippet>257</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Pick between 1 and {MAX_DAYS} days."</span>));
-<a href=#258 id=258 data-nosnippet>258</a>                }
-<a href=#259 id=259 data-nosnippet>259</a>                <span class="kw">let </span>expiry_unix = now_secs().saturating_add(u64::from(days) * <span class="number">86_400</span>);
-<a href=#260 id=260 data-nosnippet>260</a>                <span class="comment">// The gift, the fee they pay to move it into their wallet, and this payment's.
-<a href=#261 id=261 data-nosnippet>261</a>                </span><span class="kw">let </span>need = amount.saturating_add(fee()).saturating_add(fee());
-<a href=#262 id=262 data-nosnippet>262</a>                <span class="kw">if </span>!<span class="self">self</span>.spendable_check(need) {
-<a href=#263 id=263 data-nosnippet>263</a>                    <span class="kw">return</span>;
-<a href=#264 id=264 data-nosnippet>264</a>                }
-<a href=#265 id=265 data-nosnippet>265</a>                <span class="kw">let </span>pin = <span class="kw">match </span>pin {
-<a href=#266 id=266 data-nosnippet>266</a>                    PinChoice::Made =&gt; <span class="prelude-val">Some</span>(new_pin()),
-<a href=#267 id=267 data-nosnippet>267</a>                    PinChoice::Own(p) =&gt; <span class="prelude-val">Some</span>(p.trim().to_owned()),
-<a href=#268 id=268 data-nosnippet>268</a>                    PinChoice::NoPin =&gt; <span class="prelude-val">None</span>,
-<a href=#269 id=269 data-nosnippet>269</a>                };
-<a href=#270 id=270 data-nosnippet>270</a>                <span class="kw">let </span>terms = CashLinkTerms {
-<a href=#271 id=271 data-nosnippet>271</a>                    pin: pin.as_deref(),
-<a href=#272 id=272 data-nosnippet>272</a>                    expiry_unix,
-<a href=#273 id=273 data-nosnippet>273</a>                    host: CASH_LINK_DEFAULT_HOST,
-<a href=#274 id=274 data-nosnippet>274</a>                    kdf_rounds: CASH_LINK_DEFAULT_KDF_ROUNDS,
-<a href=#275 id=275 data-nosnippet>275</a>                };
-<a href=#276 id=276 data-nosnippet>276</a>                <span class="kw">match </span>cash_link_create_with_seed(<span class="kw-2">&amp;</span>seed, amount, terms, ep) {
-<a href=#277 id=277 data-nosnippet>277</a>                    <span class="prelude-val">Ok</span>(made) =&gt; {
-<a href=#278 id=278 data-nosnippet>278</a>                        CommunityBook::remember_held(<span class="kw-2">&amp;</span><span class="self">self</span>.cash_link_book(), <span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>made.record);
-<a href=#279 id=279 data-nosnippet>279</a>                        <span class="self">self</span>.record(
-<a href=#280 id=280 data-nosnippet>280</a>                            <span class="kw-2">&amp;</span>seed,
-<a href=#281 id=281 data-nosnippet>281</a>                            <span class="string">"voucher_out"</span>,
-<a href=#282 id=282 data-nosnippet>282</a>                            made.total_cost,
-<a href=#283 id=283 data-nosnippet>283</a>                            <span class="kw-2">&amp;</span>made.record.claim_id.to_hex(),
-<a href=#284 id=284 data-nosnippet>284</a>                            <span class="string">"Cash link"</span>,
-<a href=#285 id=285 data-nosnippet>285</a>                        );
-<a href=#286 id=286 data-nosnippet>286</a>                        <span class="comment">// What to do now, until when, and what happens if nobody claims it.
-<a href=#287 id=287 data-nosnippet>287</a>                        </span><span class="kw">let </span>how = <span class="kw">if </span>pin.is_some() {
-<a href=#288 id=288 data-nosnippet>288</a>                            <span class="string">"Send the link, and tell them the PIN another way."
-<a href=#289 id=289 data-nosnippet>289</a>                        </span>} <span class="kw">else </span>{
-<a href=#290 id=290 data-nosnippet>290</a>                            <span class="string">"Anyone who has it can claim it."
-<a href=#291 id=291 data-nosnippet>291</a>                        </span>};
-<a href=#292 id=292 data-nosnippet>292</a>                        <span class="kw">let </span>said = <span class="macro">format!</span>(
-<a href=#293 id=293 data-nosnippet>293</a>                            <span class="string">"Cash link ready. {how} It can be claimed until {}; if nobody does, it comes back to you by itself."</span>,
-<a href=#294 id=294 data-nosnippet>294</a>                            xcr_sdk::format_utc_minute(expiry_unix)
-<a href=#295 id=295 data-nosnippet>295</a>                        );
-<a href=#296 id=296 data-nosnippet>296</a>                        mutate(<span class="self">self</span>.state(), |s| {
-<a href=#297 id=297 data-nosnippet>297</a>                            s.cash_links.latest = <span class="prelude-val">Some</span>(NewCashLink {
-<a href=#298 id=298 data-nosnippet>298</a>                                claim_id: made.record.claim_id,
-<a href=#299 id=299 data-nosnippet>299</a>                                url: made.url,
-<a href=#300 id=300 data-nosnippet>300</a>                                text: made.text,
-<a href=#301 id=301 data-nosnippet>301</a>                                pin,
-<a href=#302 id=302 data-nosnippet>302</a>                                gift: made.gift,
-<a href=#303 id=303 data-nosnippet>303</a>                                total_cost: made.total_cost,
-<a href=#304 id=304 data-nosnippet>304</a>                                expiry_unix,
-<a href=#305 id=305 data-nosnippet>305</a>                            });
-<a href=#306 id=306 data-nosnippet>306</a>                        });
-<a href=#307 id=307 data-nosnippet>307</a>                        <span class="self">self</span>.ok(said);
-<a href=#308 id=308 data-nosnippet>308</a>                        <span class="self">self</span>.refresh_cash_links(<span class="kw-2">&amp;</span>seed);
-<a href=#309 id=309 data-nosnippet>309</a>                    }
-<a href=#310 id=310 data-nosnippet>310</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(sentence(<span class="kw-2">&amp;</span>network_error(<span class="kw-2">&amp;</span>e))),
-<a href=#311 id=311 data-nosnippet>311</a>                }
-<a href=#312 id=312 data-nosnippet>312</a>            }
-<a href=#313 id=313 data-nosnippet>313</a>
-<a href=#314 id=314 data-nosnippet>314</a>            CashLinkCommand::Claim { link, pin } =&gt; {
-<a href=#315 id=315 data-nosnippet>315</a>                <span class="kw">let </span>parsed = <span class="kw">match </span>read_cash_link(<span class="kw-2">&amp;</span>link) {
-<a href=#316 id=316 data-nosnippet>316</a>                    <span class="prelude-val">Ok</span>(l) =&gt; l,
-<a href=#317 id=317 data-nosnippet>317</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(e.to_string()),
-<a href=#318 id=318 data-nosnippet>318</a>                };
-<a href=#319 id=319 data-nosnippet>319</a>                <span class="kw">let </span>pin = <span class="prelude-val">Some</span>(pin.trim()).filter(|p| !p.is_empty());
-<a href=#320 id=320 data-nosnippet>320</a>                <span class="kw">match </span>cash_link_claim_with_seed(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>parsed, pin, ep) {
-<a href=#321 id=321 data-nosnippet>321</a>                    <span class="prelude-val">Ok</span>(got) =&gt; {
-<a href=#322 id=322 data-nosnippet>322</a>                        mutate(<span class="self">self</span>.state(), |s| {
-<a href=#323 id=323 data-nosnippet>323</a>                            s.cash_links.claimed = <span class="prelude-val">Some</span>((parsed.claim_id, got.amount));
-<a href=#324 id=324 data-nosnippet>324</a>                            s.cash_links.looked = <span class="prelude-val">None</span>;
-<a href=#325 id=325 data-nosnippet>325</a>                        });
-<a href=#326 id=326 data-nosnippet>326</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(
-<a href=#327 id=327 data-nosnippet>327</a>                            <span class="string">"Claimed {}. It's in your wallet now."</span>,
-<a href=#328 id=328 data-nosnippet>328</a>                            shown(got.amount)
-<a href=#329 id=329 data-nosnippet>329</a>                        ));
-<a href=#330 id=330 data-nosnippet>330</a>                    }
-<a href=#331 id=331 data-nosnippet>331</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e.to_string()),
-<a href=#332 id=332 data-nosnippet>332</a>                }
-<a href=#333 id=333 data-nosnippet>333</a>            }
-<a href=#334 id=334 data-nosnippet>334</a>
-<a href=#335 id=335 data-nosnippet>335</a>            CashLinkCommand::TakeBack(id) =&gt; {
-<a href=#336 id=336 data-nosnippet>336</a>                <span class="kw">match </span>cash_link_take_back_with_seed(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>id, ep) {
-<a href=#337 id=337 data-nosnippet>337</a>                    <span class="prelude-val">Ok</span>(amount) =&gt; <span class="self">self</span>.ok(<span class="macro">format!</span>(
-<a href=#338 id=338 data-nosnippet>338</a>                        <span class="string">"Took back {}. It's in your wallet again."</span>,
-<a href=#339 id=339 data-nosnippet>339</a>                        shown(amount)
-<a href=#340 id=340 data-nosnippet>340</a>                    )),
-<a href=#341 id=341 data-nosnippet>341</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(sentence(<span class="kw-2">&amp;</span>e)),
-<a href=#342 id=342 data-nosnippet>342</a>                }
-<a href=#343 id=343 data-nosnippet>343</a>                <span class="self">self</span>.refresh_cash_links(<span class="kw-2">&amp;</span>seed);
-<a href=#344 id=344 data-nosnippet>344</a>            }
-<a href=#345 id=345 data-nosnippet>345</a>
-<a href=#346 id=346 data-nosnippet>346</a>            CashLinkCommand::Refresh
-<a href=#347 id=347 data-nosnippet>347</a>            | CashLinkCommand::DismissNew
-<a href=#348 id=348 data-nosnippet>348</a>            | CashLinkCommand::DismissClaimed
-<a href=#349 id=349 data-nosnippet>349</a>            | CashLinkCommand::Look(<span class="kw">_</span>) =&gt; {}
-<a href=#350 id=350 data-nosnippet>350</a>        }
-<a href=#351 id=351 data-nosnippet>351</a>    }
-<a href=#352 id=352 data-nosnippet>352</a>
-<a href=#353 id=353 data-nosnippet>353</a>    <span class="doccomment">/// Whether a received link's payment is still there. Derives nothing, so it needs no PIN
-<a href=#354 id=354 data-nosnippet>354</a>    /// and no wallet; a link that cannot be read is left to the screen to explain.
-<a href=#355 id=355 data-nosnippet>355</a>    </span><span class="kw">fn </span>look_at_cash_link(<span class="kw-2">&amp;</span><span class="self">self</span>, text: <span class="kw-2">&amp;</span>str) {
-<a href=#356 id=356 data-nosnippet>356</a>        <span class="kw">let </span><span class="prelude-val">Ok</span>(link) = read_cash_link(text) <span class="kw">else </span>{
-<a href=#357 id=357 data-nosnippet>357</a>            <span class="kw">return</span>;
-<a href=#358 id=358 data-nosnippet>358</a>        };
-<a href=#359 id=359 data-nosnippet>359</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(state) = cash_link_state(<span class="kw-2">&amp;</span>link, <span class="prelude-val">None</span>, <span class="self">self</span>.endpoint()) {
-<a href=#360 id=360 data-nosnippet>360</a>            mutate(<span class="self">self</span>.state(), |s| {
-<a href=#361 id=361 data-nosnippet>361</a>                s.cash_links.looked = <span class="prelude-val">Some</span>((link.claim_id, state));
-<a href=#362 id=362 data-nosnippet>362</a>            });
+<a href=#241 id=241 data-nosnippet>241</a>            s.cash_links.mine = mine;
+<a href=#242 id=242 data-nosnippet>242</a>            s.cash_links.loaded = <span class="bool-val">true</span>;
+<a href=#243 id=243 data-nosnippet>243</a>        });
+<a href=#244 id=244 data-nosnippet>244</a>    }
+<a href=#245 id=245 data-nosnippet>245</a>
+<a href=#246 id=246 data-nosnippet>246</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>handle_cash_links(<span class="kw-2">&amp;</span><span class="self">self</span>, cmd: CashLinkCommand) {
+<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">match </span>cmd {
+<a href=#248 id=248 data-nosnippet>248</a>            CashLinkCommand::DismissNew =&gt; {
+<a href=#249 id=249 data-nosnippet>249</a>                <span class="kw">return </span>mutate(<span class="self">self</span>.state(), |s| s.cash_links.latest = <span class="prelude-val">None</span>);
+<a href=#250 id=250 data-nosnippet>250</a>            }
+<a href=#251 id=251 data-nosnippet>251</a>            CashLinkCommand::DismissClaimed =&gt; {
+<a href=#252 id=252 data-nosnippet>252</a>                <span class="kw">return </span>mutate(<span class="self">self</span>.state(), |s| s.cash_links.claimed = <span class="prelude-val">None</span>);
+<a href=#253 id=253 data-nosnippet>253</a>            }
+<a href=#254 id=254 data-nosnippet>254</a>            CashLinkCommand::Look(text) =&gt; <span class="kw">return </span><span class="self">self</span>.look_at_cash_link(<span class="kw-2">&amp;</span>text),
+<a href=#255 id=255 data-nosnippet>255</a>            CashLinkCommand::Refresh =&gt; {
+<a href=#256 id=256 data-nosnippet>256</a>                <span class="comment">// A background refresh stays quiet while the wallet is locked.
+<a href=#257 id=257 data-nosnippet>257</a>                </span><span class="kw">if let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed_quiet() {
+<a href=#258 id=258 data-nosnippet>258</a>                    <span class="self">self</span>.refresh_cash_links(<span class="kw-2">&amp;</span>seed);
+<a href=#259 id=259 data-nosnippet>259</a>                }
+<a href=#260 id=260 data-nosnippet>260</a>                <span class="kw">return</span>;
+<a href=#261 id=261 data-nosnippet>261</a>            }
+<a href=#262 id=262 data-nosnippet>262</a>            <span class="kw">_ </span>=&gt; {}
+<a href=#263 id=263 data-nosnippet>263</a>        }
+<a href=#264 id=264 data-nosnippet>264</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(seed) = <span class="self">self</span>.seed() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#265 id=265 data-nosnippet>265</a>        <span class="kw">let </span>ep = <span class="self">self</span>.endpoint();
+<a href=#266 id=266 data-nosnippet>266</a>        <span class="kw">let </span>shown = |a: Amount| <span class="self">self</span>.show(a);
+<a href=#267 id=267 data-nosnippet>267</a>        <span class="kw">match </span>cmd {
+<a href=#268 id=268 data-nosnippet>268</a>            CashLinkCommand::Create { amount, pin, days } =&gt; {
+<a href=#269 id=269 data-nosnippet>269</a>                <span class="kw">if </span>!(<span class="number">1</span>..=MAX_DAYS).contains(<span class="kw-2">&amp;</span>days) {
+<a href=#270 id=270 data-nosnippet>270</a>                    <span class="kw">return </span><span class="self">self</span>.fail(<span class="macro">format!</span>(<span class="string">"Pick between 1 and {MAX_DAYS} days."</span>));
+<a href=#271 id=271 data-nosnippet>271</a>                }
+<a href=#272 id=272 data-nosnippet>272</a>                <span class="kw">let </span>expiry_unix = now_secs().saturating_add(u64::from(days) * <span class="number">86_400</span>);
+<a href=#273 id=273 data-nosnippet>273</a>                <span class="comment">// The gift, the fee they pay to move it into their wallet, and this payment's.
+<a href=#274 id=274 data-nosnippet>274</a>                </span><span class="kw">let </span>need = amount.saturating_add(fee()).saturating_add(fee());
+<a href=#275 id=275 data-nosnippet>275</a>                <span class="kw">if </span>!<span class="self">self</span>.spendable_check(need) {
+<a href=#276 id=276 data-nosnippet>276</a>                    <span class="kw">return</span>;
+<a href=#277 id=277 data-nosnippet>277</a>                }
+<a href=#278 id=278 data-nosnippet>278</a>                <span class="kw">let </span>pin = <span class="kw">match </span>pin {
+<a href=#279 id=279 data-nosnippet>279</a>                    PinChoice::Made =&gt; <span class="prelude-val">Some</span>(new_pin()),
+<a href=#280 id=280 data-nosnippet>280</a>                    PinChoice::Own(p) =&gt; <span class="prelude-val">Some</span>(p.trim().to_owned()),
+<a href=#281 id=281 data-nosnippet>281</a>                    PinChoice::NoPin =&gt; <span class="prelude-val">None</span>,
+<a href=#282 id=282 data-nosnippet>282</a>                };
+<a href=#283 id=283 data-nosnippet>283</a>                <span class="kw">let </span>terms = CashLinkTerms {
+<a href=#284 id=284 data-nosnippet>284</a>                    pin: pin.as_deref(),
+<a href=#285 id=285 data-nosnippet>285</a>                    expiry_unix,
+<a href=#286 id=286 data-nosnippet>286</a>                    host: CASH_LINK_DEFAULT_HOST,
+<a href=#287 id=287 data-nosnippet>287</a>                    kdf_rounds: CASH_LINK_DEFAULT_KDF_ROUNDS,
+<a href=#288 id=288 data-nosnippet>288</a>                };
+<a href=#289 id=289 data-nosnippet>289</a>                <span class="kw">match </span>cash_link_create_with_seed(<span class="kw-2">&amp;</span>seed, amount, terms, ep) {
+<a href=#290 id=290 data-nosnippet>290</a>                    <span class="prelude-val">Ok</span>(<span class="kw-2">mut </span>made) =&gt; {
+<a href=#291 id=291 data-nosnippet>291</a>                        CommunityBook::remember_held(<span class="kw-2">&amp;</span><span class="self">self</span>.cash_link_book(), <span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>made.record);
+<a href=#292 id=292 data-nosnippet>292</a>                        <span class="self">self</span>.record(
+<a href=#293 id=293 data-nosnippet>293</a>                            <span class="kw-2">&amp;</span>seed,
+<a href=#294 id=294 data-nosnippet>294</a>                            <span class="string">"voucher_out"</span>,
+<a href=#295 id=295 data-nosnippet>295</a>                            made.total_cost,
+<a href=#296 id=296 data-nosnippet>296</a>                            <span class="kw-2">&amp;</span>made.record.claim_id.to_hex(),
+<a href=#297 id=297 data-nosnippet>297</a>                            <span class="string">"Cash link"</span>,
+<a href=#298 id=298 data-nosnippet>298</a>                        );
+<a href=#299 id=299 data-nosnippet>299</a>                        <span class="comment">// What to do now, until when, and what happens if nobody claims it.
+<a href=#300 id=300 data-nosnippet>300</a>                        </span><span class="kw">let </span>how = <span class="kw">if </span>pin.is_some() {
+<a href=#301 id=301 data-nosnippet>301</a>                            <span class="string">"Send the link, and tell them the PIN another way."
+<a href=#302 id=302 data-nosnippet>302</a>                        </span>} <span class="kw">else </span>{
+<a href=#303 id=303 data-nosnippet>303</a>                            <span class="string">"Anyone who has it can claim it."
+<a href=#304 id=304 data-nosnippet>304</a>                        </span>};
+<a href=#305 id=305 data-nosnippet>305</a>                        <span class="kw">let </span>said = <span class="macro">format!</span>(
+<a href=#306 id=306 data-nosnippet>306</a>                            <span class="string">"Cash link ready. {how} It can be claimed until {}; if nobody does, it comes back to you by itself."</span>,
+<a href=#307 id=307 data-nosnippet>307</a>                            xcr_sdk::format_utc_minute(expiry_unix)
+<a href=#308 id=308 data-nosnippet>308</a>                        );
+<a href=#309 id=309 data-nosnippet>309</a>                        mutate(<span class="self">self</span>.state(), |s| {
+<a href=#310 id=310 data-nosnippet>310</a>                            s.cash_links.latest = <span class="prelude-val">Some</span>(NewCashLink {
+<a href=#311 id=311 data-nosnippet>311</a>                                claim_id: made.record.claim_id,
+<a href=#312 id=312 data-nosnippet>312</a>                                url: std::mem::take(<span class="kw-2">&amp;mut </span>made.url),
+<a href=#313 id=313 data-nosnippet>313</a>                                text: std::mem::take(<span class="kw-2">&amp;mut </span>made.text),
+<a href=#314 id=314 data-nosnippet>314</a>                                pin,
+<a href=#315 id=315 data-nosnippet>315</a>                                gift: made.gift,
+<a href=#316 id=316 data-nosnippet>316</a>                                total_cost: made.total_cost,
+<a href=#317 id=317 data-nosnippet>317</a>                                expiry_unix,
+<a href=#318 id=318 data-nosnippet>318</a>                            });
+<a href=#319 id=319 data-nosnippet>319</a>                        });
+<a href=#320 id=320 data-nosnippet>320</a>                        <span class="self">self</span>.ok(said);
+<a href=#321 id=321 data-nosnippet>321</a>                        <span class="self">self</span>.refresh_cash_links(<span class="kw-2">&amp;</span>seed);
+<a href=#322 id=322 data-nosnippet>322</a>                    }
+<a href=#323 id=323 data-nosnippet>323</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(sentence(<span class="kw-2">&amp;</span>network_error(<span class="kw-2">&amp;</span>e))),
+<a href=#324 id=324 data-nosnippet>324</a>                }
+<a href=#325 id=325 data-nosnippet>325</a>            }
+<a href=#326 id=326 data-nosnippet>326</a>
+<a href=#327 id=327 data-nosnippet>327</a>            CashLinkCommand::Claim { link, pin } =&gt; {
+<a href=#328 id=328 data-nosnippet>328</a>                <span class="kw">let </span>parsed = <span class="kw">match </span>read_cash_link(<span class="kw-2">&amp;</span>link) {
+<a href=#329 id=329 data-nosnippet>329</a>                    <span class="prelude-val">Ok</span>(l) =&gt; l,
+<a href=#330 id=330 data-nosnippet>330</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="self">self</span>.fail(e.to_string()),
+<a href=#331 id=331 data-nosnippet>331</a>                };
+<a href=#332 id=332 data-nosnippet>332</a>                <span class="kw">let </span>pin = <span class="prelude-val">Some</span>(pin.trim()).filter(|p| !p.is_empty());
+<a href=#333 id=333 data-nosnippet>333</a>                <span class="kw">match </span>cash_link_claim_with_seed(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>parsed, pin, ep) {
+<a href=#334 id=334 data-nosnippet>334</a>                    <span class="prelude-val">Ok</span>(got) =&gt; {
+<a href=#335 id=335 data-nosnippet>335</a>                        mutate(<span class="self">self</span>.state(), |s| {
+<a href=#336 id=336 data-nosnippet>336</a>                            s.cash_links.claimed = <span class="prelude-val">Some</span>((parsed.claim_id, got.amount));
+<a href=#337 id=337 data-nosnippet>337</a>                            s.cash_links.looked = <span class="prelude-val">None</span>;
+<a href=#338 id=338 data-nosnippet>338</a>                        });
+<a href=#339 id=339 data-nosnippet>339</a>                        <span class="self">self</span>.ok(<span class="macro">format!</span>(
+<a href=#340 id=340 data-nosnippet>340</a>                            <span class="string">"Claimed {}. It's in your wallet now."</span>,
+<a href=#341 id=341 data-nosnippet>341</a>                            shown(got.amount)
+<a href=#342 id=342 data-nosnippet>342</a>                        ));
+<a href=#343 id=343 data-nosnippet>343</a>                    }
+<a href=#344 id=344 data-nosnippet>344</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(e.to_string()),
+<a href=#345 id=345 data-nosnippet>345</a>                }
+<a href=#346 id=346 data-nosnippet>346</a>            }
+<a href=#347 id=347 data-nosnippet>347</a>
+<a href=#348 id=348 data-nosnippet>348</a>            CashLinkCommand::TakeBack(id) =&gt; {
+<a href=#349 id=349 data-nosnippet>349</a>                <span class="kw">match </span>cash_link_take_back_with_seed(<span class="kw-2">&amp;</span>seed, <span class="kw-2">&amp;</span>id, ep) {
+<a href=#350 id=350 data-nosnippet>350</a>                    <span class="prelude-val">Ok</span>(amount) =&gt; <span class="self">self</span>.ok(<span class="macro">format!</span>(
+<a href=#351 id=351 data-nosnippet>351</a>                        <span class="string">"Took back {}. It's in your wallet again."</span>,
+<a href=#352 id=352 data-nosnippet>352</a>                        shown(amount)
+<a href=#353 id=353 data-nosnippet>353</a>                    )),
+<a href=#354 id=354 data-nosnippet>354</a>                    <span class="prelude-val">Err</span>(e) =&gt; <span class="self">self</span>.fail(sentence(<span class="kw-2">&amp;</span>e)),
+<a href=#355 id=355 data-nosnippet>355</a>                }
+<a href=#356 id=356 data-nosnippet>356</a>                <span class="self">self</span>.refresh_cash_links(<span class="kw-2">&amp;</span>seed);
+<a href=#357 id=357 data-nosnippet>357</a>            }
+<a href=#358 id=358 data-nosnippet>358</a>
+<a href=#359 id=359 data-nosnippet>359</a>            CashLinkCommand::Refresh
+<a href=#360 id=360 data-nosnippet>360</a>            | CashLinkCommand::DismissNew
+<a href=#361 id=361 data-nosnippet>361</a>            | CashLinkCommand::DismissClaimed
+<a href=#362 id=362 data-nosnippet>362</a>            | CashLinkCommand::Look(<span class="kw">_</span>) =&gt; {}
 <a href=#363 id=363 data-nosnippet>363</a>        }
 <a href=#364 id=364 data-nosnippet>364</a>    }
-<a href=#365 id=365 data-nosnippet>365</a>}
-<a href=#366 id=366 data-nosnippet>366</a>
-<a href=#367 id=367 data-nosnippet>367</a><span class="attr">#[cfg(test)]
-<a href=#368 id=368 data-nosnippet>368</a></span><span class="kw">mod </span>tests {
-<a href=#369 id=369 data-nosnippet>369</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#370 id=370 data-nosnippet>370</a>
-<a href=#371 id=371 data-nosnippet>371</a>    <span class="attr">#[test]
-<a href=#372 id=372 data-nosnippet>372</a>    </span><span class="kw">fn </span>made_pins_are_six_digits_and_differ() {
-<a href=#373 id=373 data-nosnippet>373</a>        <span class="kw">let </span>pins: Vec&lt;String&gt; = (<span class="number">0</span>..<span class="number">50</span>).map(|<span class="kw">_</span>| new_pin()).collect();
-<a href=#374 id=374 data-nosnippet>374</a>        <span class="kw">for </span>p <span class="kw">in </span><span class="kw-2">&amp;</span>pins {
-<a href=#375 id=375 data-nosnippet>375</a>            <span class="macro">assert_eq!</span>(p.len(), PIN_DIGITS);
-<a href=#376 id=376 data-nosnippet>376</a>            <span class="macro">assert!</span>(p.bytes().all(|b| b.is_ascii_digit()));
-<a href=#377 id=377 data-nosnippet>377</a>            <span class="macro">assert!</span>(xcr_sdk::cash_links::normalize_cash_link_pin(p).is_ok());
-<a href=#378 id=378 data-nosnippet>378</a>        }
-<a href=#379 id=379 data-nosnippet>379</a>        <span class="kw">let </span><span class="kw-2">mut </span>distinct = pins.clone();
-<a href=#380 id=380 data-nosnippet>380</a>        distinct.sort();
-<a href=#381 id=381 data-nosnippet>381</a>        distinct.dedup();
-<a href=#382 id=382 data-nosnippet>382</a>        <span class="macro">assert!</span>(distinct.len() &gt; <span class="number">40</span>, <span class="string">"fifty draws gave {distinct:?}"</span>);
-<a href=#383 id=383 data-nosnippet>383</a>    }
-<a href=#384 id=384 data-nosnippet>384</a>
-<a href=#385 id=385 data-nosnippet>385</a>    <span class="attr">#[test]
-<a href=#386 id=386 data-nosnippet>386</a>    </span><span class="kw">fn </span>neither_the_pin_nor_the_link_is_printed_by_debug() {
-<a href=#387 id=387 data-nosnippet>387</a>        <span class="kw">let </span>new = NewCashLink {
-<a href=#388 id=388 data-nosnippet>388</a>            claim_id: Hash32::from_bytes([<span class="number">1</span>; <span class="number">32</span>]),
-<a href=#389 id=389 data-nosnippet>389</a>            url: <span class="string">"https://xcr-credits.com/claim#k=SECRETLINK"</span>.into(),
-<a href=#390 id=390 data-nosnippet>390</a>            text: <span class="string">"xcrcash1_SECRETLINK"</span>.into(),
-<a href=#391 id=391 data-nosnippet>391</a>            pin: <span class="prelude-val">Some</span>(<span class="string">"482913"</span>.into()),
-<a href=#392 id=392 data-nosnippet>392</a>            gift: Amount::from_credits(<span class="number">5</span>).unwrap(),
-<a href=#393 id=393 data-nosnippet>393</a>            total_cost: Amount::from_credits(<span class="number">5</span>).unwrap(),
-<a href=#394 id=394 data-nosnippet>394</a>            expiry_unix: <span class="number">1_900_000_000</span>,
-<a href=#395 id=395 data-nosnippet>395</a>        };
-<a href=#396 id=396 data-nosnippet>396</a>        <span class="kw">let </span>text = <span class="macro">format!</span>(
-<a href=#397 id=397 data-nosnippet>397</a>            <span class="string">"{new:?} {:?}"</span>,
-<a href=#398 id=398 data-nosnippet>398</a>            CashLinkCommand::Create {
-<a href=#399 id=399 data-nosnippet>399</a>                amount: new.gift,
-<a href=#400 id=400 data-nosnippet>400</a>                pin: PinChoice::Own(<span class="string">"482913"</span>.into()),
-<a href=#401 id=401 data-nosnippet>401</a>                days: <span class="number">7</span>,
-<a href=#402 id=402 data-nosnippet>402</a>            }
-<a href=#403 id=403 data-nosnippet>403</a>        );
-<a href=#404 id=404 data-nosnippet>404</a>        <span class="kw">let </span>claim = <span class="macro">format!</span>(
-<a href=#405 id=405 data-nosnippet>405</a>            <span class="string">"{:?}"</span>,
-<a href=#406 id=406 data-nosnippet>406</a>            CashLinkCommand::Claim {
-<a href=#407 id=407 data-nosnippet>407</a>                link: <span class="string">"xcrcash1_SECRETLINK"</span>.into(),
-<a href=#408 id=408 data-nosnippet>408</a>                pin: <span class="string">"482913"</span>.into(),
-<a href=#409 id=409 data-nosnippet>409</a>            }
-<a href=#410 id=410 data-nosnippet>410</a>        );
-<a href=#411 id=411 data-nosnippet>411</a>        <span class="macro">assert!</span>(!claim.contains(<span class="string">"482913"</span>) &amp;&amp; !claim.contains(<span class="string">"SECRETLINK"</span>));
-<a href=#412 id=412 data-nosnippet>412</a>        <span class="macro">assert!</span>(
-<a href=#413 id=413 data-nosnippet>413</a>            !text.contains(<span class="string">"482913"</span>) &amp;&amp; !text.contains(<span class="string">"SECRETLINK"</span>),
-<a href=#414 id=414 data-nosnippet>414</a>            <span class="string">"{text}"
-<a href=#415 id=415 data-nosnippet>415</a>        </span>);
-<a href=#416 id=416 data-nosnippet>416</a>    }
-<a href=#417 id=417 data-nosnippet>417</a>
-<a href=#418 id=418 data-nosnippet>418</a>    <span class="attr">#[test]
-<a href=#419 id=419 data-nosnippet>419</a>    </span><span class="kw">fn </span>reasons_read_as_sentences() {
-<a href=#420 id=420 data-nosnippet>420</a>        <span class="macro">assert_eq!</span>(sentence(<span class="string">"the node refused: no"</span>), <span class="string">"The node refused: no"</span>);
-<a href=#421 id=421 data-nosnippet>421</a>        <span class="macro">assert_eq!</span>(sentence(<span class="string">""</span>), <span class="string">""</span>);
-<a href=#422 id=422 data-nosnippet>422</a>    }
-<a href=#423 id=423 data-nosnippet>423</a>}
+<a href=#365 id=365 data-nosnippet>365</a>
+<a href=#366 id=366 data-nosnippet>366</a>    <span class="doccomment">/// Whether a received link's payment is still there. Derives nothing, so it needs no PIN
+<a href=#367 id=367 data-nosnippet>367</a>    /// and no wallet; a link that cannot be read is left to the screen to explain.
+<a href=#368 id=368 data-nosnippet>368</a>    </span><span class="kw">fn </span>look_at_cash_link(<span class="kw-2">&amp;</span><span class="self">self</span>, text: <span class="kw-2">&amp;</span>str) {
+<a href=#369 id=369 data-nosnippet>369</a>        <span class="kw">let </span><span class="prelude-val">Ok</span>(link) = read_cash_link(text) <span class="kw">else </span>{
+<a href=#370 id=370 data-nosnippet>370</a>            <span class="kw">return</span>;
+<a href=#371 id=371 data-nosnippet>371</a>        };
+<a href=#372 id=372 data-nosnippet>372</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(state) = cash_link_state(<span class="kw-2">&amp;</span>link, <span class="prelude-val">None</span>, <span class="self">self</span>.endpoint()) {
+<a href=#373 id=373 data-nosnippet>373</a>            mutate(<span class="self">self</span>.state(), |s| {
+<a href=#374 id=374 data-nosnippet>374</a>                s.cash_links.looked = <span class="prelude-val">Some</span>((link.claim_id, state));
+<a href=#375 id=375 data-nosnippet>375</a>            });
+<a href=#376 id=376 data-nosnippet>376</a>        }
+<a href=#377 id=377 data-nosnippet>377</a>    }
+<a href=#378 id=378 data-nosnippet>378</a>}
+<a href=#379 id=379 data-nosnippet>379</a>
+<a href=#380 id=380 data-nosnippet>380</a><span class="attr">#[cfg(test)]
+<a href=#381 id=381 data-nosnippet>381</a></span><span class="kw">mod </span>tests {
+<a href=#382 id=382 data-nosnippet>382</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#383 id=383 data-nosnippet>383</a>
+<a href=#384 id=384 data-nosnippet>384</a>    <span class="attr">#[test]
+<a href=#385 id=385 data-nosnippet>385</a>    </span><span class="kw">fn </span>made_pins_are_six_digits_and_differ() {
+<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw">let </span>pins: Vec&lt;String&gt; = (<span class="number">0</span>..<span class="number">50</span>).map(|<span class="kw">_</span>| new_pin()).collect();
+<a href=#387 id=387 data-nosnippet>387</a>        <span class="kw">for </span>p <span class="kw">in </span><span class="kw-2">&amp;</span>pins {
+<a href=#388 id=388 data-nosnippet>388</a>            <span class="macro">assert_eq!</span>(p.len(), PIN_DIGITS);
+<a href=#389 id=389 data-nosnippet>389</a>            <span class="macro">assert!</span>(p.bytes().all(|b| b.is_ascii_digit()));
+<a href=#390 id=390 data-nosnippet>390</a>            <span class="macro">assert!</span>(xcr_sdk::cash_links::normalize_cash_link_pin(p).is_ok());
+<a href=#391 id=391 data-nosnippet>391</a>        }
+<a href=#392 id=392 data-nosnippet>392</a>        <span class="kw">let </span><span class="kw-2">mut </span>distinct = pins.clone();
+<a href=#393 id=393 data-nosnippet>393</a>        distinct.sort();
+<a href=#394 id=394 data-nosnippet>394</a>        distinct.dedup();
+<a href=#395 id=395 data-nosnippet>395</a>        <span class="macro">assert!</span>(distinct.len() &gt; <span class="number">40</span>, <span class="string">"fifty draws gave {distinct:?}"</span>);
+<a href=#396 id=396 data-nosnippet>396</a>    }
+<a href=#397 id=397 data-nosnippet>397</a>
+<a href=#398 id=398 data-nosnippet>398</a>    <span class="attr">#[test]
+<a href=#399 id=399 data-nosnippet>399</a>    </span><span class="kw">fn </span>neither_the_pin_nor_the_link_is_printed_by_debug() {
+<a href=#400 id=400 data-nosnippet>400</a>        <span class="kw">let </span>new = NewCashLink {
+<a href=#401 id=401 data-nosnippet>401</a>            claim_id: Hash32::from_bytes([<span class="number">1</span>; <span class="number">32</span>]),
+<a href=#402 id=402 data-nosnippet>402</a>            url: <span class="string">"https://xcr-credits.com/claim#k=SECRETLINK"</span>.into(),
+<a href=#403 id=403 data-nosnippet>403</a>            text: <span class="string">"xcrcash1_SECRETLINK"</span>.into(),
+<a href=#404 id=404 data-nosnippet>404</a>            pin: <span class="prelude-val">Some</span>(<span class="string">"482913"</span>.into()),
+<a href=#405 id=405 data-nosnippet>405</a>            gift: Amount::from_credits(<span class="number">5</span>).unwrap(),
+<a href=#406 id=406 data-nosnippet>406</a>            total_cost: Amount::from_credits(<span class="number">5</span>).unwrap(),
+<a href=#407 id=407 data-nosnippet>407</a>            expiry_unix: <span class="number">1_900_000_000</span>,
+<a href=#408 id=408 data-nosnippet>408</a>        };
+<a href=#409 id=409 data-nosnippet>409</a>        <span class="kw">let </span>text = <span class="macro">format!</span>(
+<a href=#410 id=410 data-nosnippet>410</a>            <span class="string">"{new:?} {:?}"</span>,
+<a href=#411 id=411 data-nosnippet>411</a>            CashLinkCommand::Create {
+<a href=#412 id=412 data-nosnippet>412</a>                amount: new.gift,
+<a href=#413 id=413 data-nosnippet>413</a>                pin: PinChoice::Own(<span class="string">"482913"</span>.into()),
+<a href=#414 id=414 data-nosnippet>414</a>                days: <span class="number">7</span>,
+<a href=#415 id=415 data-nosnippet>415</a>            }
+<a href=#416 id=416 data-nosnippet>416</a>        );
+<a href=#417 id=417 data-nosnippet>417</a>        <span class="kw">let </span>claim = <span class="macro">format!</span>(
+<a href=#418 id=418 data-nosnippet>418</a>            <span class="string">"{:?}"</span>,
+<a href=#419 id=419 data-nosnippet>419</a>            CashLinkCommand::Claim {
+<a href=#420 id=420 data-nosnippet>420</a>                link: <span class="string">"xcrcash1_SECRETLINK"</span>.into(),
+<a href=#421 id=421 data-nosnippet>421</a>                pin: <span class="string">"482913"</span>.into(),
+<a href=#422 id=422 data-nosnippet>422</a>            }
+<a href=#423 id=423 data-nosnippet>423</a>        );
+<a href=#424 id=424 data-nosnippet>424</a>        <span class="macro">assert!</span>(!claim.contains(<span class="string">"482913"</span>) &amp;&amp; !claim.contains(<span class="string">"SECRETLINK"</span>));
+<a href=#425 id=425 data-nosnippet>425</a>        <span class="macro">assert!</span>(
+<a href=#426 id=426 data-nosnippet>426</a>            !text.contains(<span class="string">"482913"</span>) &amp;&amp; !text.contains(<span class="string">"SECRETLINK"</span>),
+<a href=#427 id=427 data-nosnippet>427</a>            <span class="string">"{text}"
+<a href=#428 id=428 data-nosnippet>428</a>        </span>);
+<a href=#429 id=429 data-nosnippet>429</a>    }
+<a href=#430 id=430 data-nosnippet>430</a>
+<a href=#431 id=431 data-nosnippet>431</a>    <span class="attr">#[test]
+<a href=#432 id=432 data-nosnippet>432</a>    </span><span class="kw">fn </span>reasons_read_as_sentences() {
+<a href=#433 id=433 data-nosnippet>433</a>        <span class="macro">assert_eq!</span>(sentence(<span class="string">"the node refused: no"</span>), <span class="string">"The node refused: no"</span>);
+<a href=#434 id=434 data-nosnippet>434</a>        <span class="macro">assert_eq!</span>(sentence(<span class="string">""</span>), <span class="string">""</span>);
+<a href=#435 id=435 data-nosnippet>435</a>    }
+<a href=#436 id=436 data-nosnippet>436</a>}
 </code></pre></div></section></main></body></html>

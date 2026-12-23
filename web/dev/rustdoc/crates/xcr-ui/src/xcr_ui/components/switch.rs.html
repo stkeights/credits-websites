@@ -194,48 +194,48 @@
 <a href=#194 id=194 data-nosnippet>194</a>        <span class="kw">let </span>pal = <span class="kw-2">&amp;</span>theme.pal;
 <a href=#195 id=195 data-nosnippet>195</a>        <span class="kw">let </span>title = <span class="self">self</span>.label;
 <a href=#196 id=196 data-nosnippet>196</a>        <span class="kw">let </span>detail = <span class="self">self</span>.detail;
-<a href=#197 id=197 data-nosnippet>197</a>        <span class="kw">let </span><span class="kw-2">mut </span>resp = <span class="prelude-val">None</span>;
-<a href=#198 id=198 data-nosnippet>198</a>        <span class="kw">let </span>switch_reserve = <span class="kw">if </span>theme.phone() { <span class="number">64.0 </span>} <span class="kw">else </span>{ <span class="number">56.0 </span>};
-<a href=#199 id=199 data-nosnippet>199</a>        ui.horizontal(|ui| {
-<a href=#200 id=200 data-nosnippet>200</a>            <span class="kw">let </span>text_w = (ui.available_width() - switch_reserve).max(<span class="number">80.0</span>);
-<a href=#201 id=201 data-nosnippet>201</a>            ui.allocate_ui_with_layout(
-<a href=#202 id=202 data-nosnippet>202</a>                Vec2::new(text_w, <span class="number">0.0</span>),
-<a href=#203 id=203 data-nosnippet>203</a>                Layout::top_down(Align::Min),
-<a href=#204 id=204 data-nosnippet>204</a>                |ui| {
-<a href=#205 id=205 data-nosnippet>205</a>                    ui.set_max_width(text_w);
-<a href=#206 id=206 data-nosnippet>206</a>                    ui.spacing_mut().item_spacing.y = <span class="number">2.0</span>;
-<a href=#207 id=207 data-nosnippet>207</a>                    <span class="kw">let </span>g = wrapped(
-<a href=#208 id=208 data-nosnippet>208</a>                        ui,
-<a href=#209 id=209 data-nosnippet>209</a>                        title,
-<a href=#210 id=210 data-nosnippet>210</a>                        TextRole::Body.font_weighted(Weight::Medium),
-<a href=#211 id=211 data-nosnippet>211</a>                        pal.text,
-<a href=#212 id=212 data-nosnippet>212</a>                        text_w,
-<a href=#213 id=213 data-nosnippet>213</a>                        <span class="bool-val">false</span>,
-<a href=#214 id=214 data-nosnippet>214</a>                    );
-<a href=#215 id=215 data-nosnippet>215</a>                    <span class="kw">let </span>(r, <span class="kw">_</span>) = ui.allocate_exact_size(g.size(), Sense::hover());
-<a href=#216 id=216 data-nosnippet>216</a>                    ui.painter().galley(r.min, g, pal.text);
-<a href=#217 id=217 data-nosnippet>217</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(d) = detail
-<a href=#218 id=218 data-nosnippet>218</a>                        &amp;&amp; !d.is_empty()
-<a href=#219 id=219 data-nosnippet>219</a>                    {
-<a href=#220 id=220 data-nosnippet>220</a>                        <span class="kw">let </span>dg = wrapped(
-<a href=#221 id=221 data-nosnippet>221</a>                            ui,
-<a href=#222 id=222 data-nosnippet>222</a>                            d,
-<a href=#223 id=223 data-nosnippet>223</a>                            TextRole::Subhead.font(),
-<a href=#224 id=224 data-nosnippet>224</a>                            pal.text_muted,
-<a href=#225 id=225 data-nosnippet>225</a>                            text_w,
-<a href=#226 id=226 data-nosnippet>226</a>                            <span class="bool-val">false</span>,
-<a href=#227 id=227 data-nosnippet>227</a>                        );
-<a href=#228 id=228 data-nosnippet>228</a>                        <span class="kw">let </span>(dr, <span class="kw">_</span>) = ui.allocate_exact_size(dg.size(), Sense::hover());
-<a href=#229 id=229 data-nosnippet>229</a>                        ui.painter().galley(dr.min, dg, pal.text_muted);
-<a href=#230 id=230 data-nosnippet>230</a>                    }
-<a href=#231 id=231 data-nosnippet>231</a>                },
-<a href=#232 id=232 data-nosnippet>232</a>            );
-<a href=#233 id=233 data-nosnippet>233</a>            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-<a href=#234 id=234 data-nosnippet>234</a>                ui.spacing_mut().item_spacing.x = space::XS;
-<a href=#235 id=235 data-nosnippet>235</a>                resp = <span class="prelude-val">Some</span>(<span class="self">self</span>.show(ui, theme));
-<a href=#236 id=236 data-nosnippet>236</a>            });
-<a href=#237 id=237 data-nosnippet>237</a>        });
-<a href=#238 id=238 data-nosnippet>238</a>        resp.expect(<span class="string">"switch rendered"</span>)
+<a href=#197 id=197 data-nosnippet>197</a>        <span class="kw">let </span>switch_reserve = <span class="kw">if </span>theme.phone() { <span class="number">64.0 </span>} <span class="kw">else </span>{ <span class="number">56.0 </span>};
+<a href=#198 id=198 data-nosnippet>198</a>        ui.horizontal(|ui| {
+<a href=#199 id=199 data-nosnippet>199</a>            <span class="kw">let </span>text_w = (ui.available_width() - switch_reserve).max(<span class="number">80.0</span>);
+<a href=#200 id=200 data-nosnippet>200</a>            ui.allocate_ui_with_layout(
+<a href=#201 id=201 data-nosnippet>201</a>                Vec2::new(text_w, <span class="number">0.0</span>),
+<a href=#202 id=202 data-nosnippet>202</a>                Layout::top_down(Align::Min),
+<a href=#203 id=203 data-nosnippet>203</a>                |ui| {
+<a href=#204 id=204 data-nosnippet>204</a>                    ui.set_max_width(text_w);
+<a href=#205 id=205 data-nosnippet>205</a>                    ui.spacing_mut().item_spacing.y = <span class="number">2.0</span>;
+<a href=#206 id=206 data-nosnippet>206</a>                    <span class="kw">let </span>g = wrapped(
+<a href=#207 id=207 data-nosnippet>207</a>                        ui,
+<a href=#208 id=208 data-nosnippet>208</a>                        title,
+<a href=#209 id=209 data-nosnippet>209</a>                        TextRole::Body.font_weighted(Weight::Medium),
+<a href=#210 id=210 data-nosnippet>210</a>                        pal.text,
+<a href=#211 id=211 data-nosnippet>211</a>                        text_w,
+<a href=#212 id=212 data-nosnippet>212</a>                        <span class="bool-val">false</span>,
+<a href=#213 id=213 data-nosnippet>213</a>                    );
+<a href=#214 id=214 data-nosnippet>214</a>                    <span class="kw">let </span>(r, <span class="kw">_</span>) = ui.allocate_exact_size(g.size(), Sense::hover());
+<a href=#215 id=215 data-nosnippet>215</a>                    ui.painter().galley(r.min, g, pal.text);
+<a href=#216 id=216 data-nosnippet>216</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(d) = detail
+<a href=#217 id=217 data-nosnippet>217</a>                        &amp;&amp; !d.is_empty()
+<a href=#218 id=218 data-nosnippet>218</a>                    {
+<a href=#219 id=219 data-nosnippet>219</a>                        <span class="kw">let </span>dg = wrapped(
+<a href=#220 id=220 data-nosnippet>220</a>                            ui,
+<a href=#221 id=221 data-nosnippet>221</a>                            d,
+<a href=#222 id=222 data-nosnippet>222</a>                            TextRole::Subhead.font(),
+<a href=#223 id=223 data-nosnippet>223</a>                            pal.text_muted,
+<a href=#224 id=224 data-nosnippet>224</a>                            text_w,
+<a href=#225 id=225 data-nosnippet>225</a>                            <span class="bool-val">false</span>,
+<a href=#226 id=226 data-nosnippet>226</a>                        );
+<a href=#227 id=227 data-nosnippet>227</a>                        <span class="kw">let </span>(dr, <span class="kw">_</span>) = ui.allocate_exact_size(dg.size(), Sense::hover());
+<a href=#228 id=228 data-nosnippet>228</a>                        ui.painter().galley(dr.min, dg, pal.text_muted);
+<a href=#229 id=229 data-nosnippet>229</a>                    }
+<a href=#230 id=230 data-nosnippet>230</a>                },
+<a href=#231 id=231 data-nosnippet>231</a>            );
+<a href=#232 id=232 data-nosnippet>232</a>            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+<a href=#233 id=233 data-nosnippet>233</a>                ui.spacing_mut().item_spacing.x = space::XS;
+<a href=#234 id=234 data-nosnippet>234</a>                <span class="self">self</span>.show(ui, theme)
+<a href=#235 id=235 data-nosnippet>235</a>            })
+<a href=#236 id=236 data-nosnippet>236</a>            .inner
+<a href=#237 id=237 data-nosnippet>237</a>        })
+<a href=#238 id=238 data-nosnippet>238</a>        .inner
 <a href=#239 id=239 data-nosnippet>239</a>    }
 <a href=#240 id=240 data-nosnippet>240</a>}
 </code></pre></div></section></main></body></html>

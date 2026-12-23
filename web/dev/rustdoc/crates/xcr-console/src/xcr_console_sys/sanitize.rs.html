@@ -154,180 +154,189 @@
 <a href=#154 id=154 data-nosnippet>154</a><span class="doccomment">/// Strips ANSI / C1 escape sequences (`\x1b`, CSI, OSC, DCS, SOS, PM, APC, nF, Fe/Fp/Fs), C0/C1
 <a href=#155 id=155 data-nosnippet>155</a>/// control characters, BiDi overrides/isolates/marks, zero-width marks, and Unicode Tag characters
 <a href=#156 id=156 data-nosnippet>156</a>/// from untrusted network, log, or RPC strings before terminal display.
-<a href=#157 id=157 data-nosnippet>157</a></span><span class="kw">pub fn </span>sanitize_terminal_text(raw: <span class="kw-2">&amp;</span>str) -&gt; String {
-<a href=#158 id=158 data-nosnippet>158</a>    strip_terminal_sequences(raw, WhitespaceMode::SingleLineCollapse)
-<a href=#159 id=159 data-nosnippet>159</a>        .trim()
-<a href=#160 id=160 data-nosnippet>160</a>        .to_owned()
-<a href=#161 id=161 data-nosnippet>161</a>}
-<a href=#162 id=162 data-nosnippet>162</a>
-<a href=#163 id=163 data-nosnippet>163</a><span class="doccomment">/// Same sequence and unsafe-character stripping as [`sanitize_terminal_text`], while preserving
-<a href=#164 id=164 data-nosnippet>164</a>/// leading and trailing ASCII spaces for fixed-width cell rendering (`Canvas`).
-<a href=#165 id=165 data-nosnippet>165</a></span><span class="kw">pub fn </span>sanitize_terminal_preserve_spaces(raw: <span class="kw-2">&amp;</span>str) -&gt; String {
-<a href=#166 id=166 data-nosnippet>166</a>    strip_terminal_sequences(raw, WhitespaceMode::SingleLinePreserveSpaces)
-<a href=#167 id=167 data-nosnippet>167</a>}
-<a href=#168 id=168 data-nosnippet>168</a>
-<a href=#169 id=169 data-nosnippet>169</a><span class="doccomment">/// Strips unsafe ANSI/C1 escapes, controls, BiDi overrides, and Unicode Tags across multi-line
-<a href=#170 id=170 data-nosnippet>170</a>/// strings BEFORE splitting on `\n`, preventing multi-line OSC/DCS sequences from splitting
-<a href=#171 id=171 data-nosnippet>171</a>/// across line boundaries (`\n` preserved, `\r\n` and bare `\r` normalized to `\n`, `\t` mapped
-<a href=#172 id=172 data-nosnippet>172</a>/// to `' '`).
-<a href=#173 id=173 data-nosnippet>173</a></span><span class="kw">pub fn </span>sanitize_terminal_multiline(raw: <span class="kw-2">&amp;</span>str) -&gt; String {
-<a href=#174 id=174 data-nosnippet>174</a>    strip_terminal_sequences(raw, WhitespaceMode::MultilinePreserveSpaces)
-<a href=#175 id=175 data-nosnippet>175</a>}
-<a href=#176 id=176 data-nosnippet>176</a>
-<a href=#177 id=177 data-nosnippet>177</a><span class="attr">#[cfg(test)]
-<a href=#178 id=178 data-nosnippet>178</a></span><span class="kw">mod </span>tests {
-<a href=#179 id=179 data-nosnippet>179</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#180 id=180 data-nosnippet>180</a>
-<a href=#181 id=181 data-nosnippet>181</a>    <span class="attr">#[test]
-<a href=#182 id=182 data-nosnippet>182</a>    </span><span class="kw">fn </span>strips_osc_csi_and_bidi_override_sequences() {
-<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw">let </span>hostile = <span class="string">"\x1b]52;c;cHduZWQ=\x07\x1b[2J\x1b[H\u{202e}spoofed\nline"</span>;
-<a href=#184 id=184 data-nosnippet>184</a>        <span class="kw">let </span>cleaned = sanitize_terminal_text(hostile);
-<a href=#185 id=185 data-nosnippet>185</a>        <span class="macro">assert_eq!</span>(cleaned, <span class="string">"spoofed line"</span>);
-<a href=#186 id=186 data-nosnippet>186</a>        <span class="macro">assert!</span>(!cleaned.contains(<span class="string">'\x1b'</span>));
-<a href=#187 id=187 data-nosnippet>187</a>        <span class="macro">assert!</span>(!cleaned.contains(<span class="string">'\u{202e}'</span>));
-<a href=#188 id=188 data-nosnippet>188</a>    }
+<a href=#157 id=157 data-nosnippet>157</a>///
+<a href=#158 id=158 data-nosnippet>158</a>/// # Examples
+<a href=#159 id=159 data-nosnippet>159</a>///
+<a href=#160 id=160 data-nosnippet>160</a>/// ```
+<a href=#161 id=161 data-nosnippet>161</a>/// use xcr_console_sys::sanitize_terminal_text;
+<a href=#162 id=162 data-nosnippet>162</a>///
+<a href=#163 id=163 data-nosnippet>163</a>/// let untrusted = "\x1b]52;c;cHdu\x07\u{202e}\x1b[31m@alice.xcr\x1b[0m\n";
+<a href=#164 id=164 data-nosnippet>164</a>/// assert_eq!(sanitize_terminal_text(untrusted), "@alice.xcr");
+<a href=#165 id=165 data-nosnippet>165</a>/// ```
+<a href=#166 id=166 data-nosnippet>166</a></span><span class="kw">pub fn </span>sanitize_terminal_text(raw: <span class="kw-2">&amp;</span>str) -&gt; String {
+<a href=#167 id=167 data-nosnippet>167</a>    strip_terminal_sequences(raw, WhitespaceMode::SingleLineCollapse)
+<a href=#168 id=168 data-nosnippet>168</a>        .trim()
+<a href=#169 id=169 data-nosnippet>169</a>        .to_owned()
+<a href=#170 id=170 data-nosnippet>170</a>}
+<a href=#171 id=171 data-nosnippet>171</a>
+<a href=#172 id=172 data-nosnippet>172</a><span class="doccomment">/// Same sequence and unsafe-character stripping as [`sanitize_terminal_text`], while preserving
+<a href=#173 id=173 data-nosnippet>173</a>/// leading and trailing ASCII spaces for fixed-width cell rendering (`Canvas`).
+<a href=#174 id=174 data-nosnippet>174</a></span><span class="kw">pub fn </span>sanitize_terminal_preserve_spaces(raw: <span class="kw-2">&amp;</span>str) -&gt; String {
+<a href=#175 id=175 data-nosnippet>175</a>    strip_terminal_sequences(raw, WhitespaceMode::SingleLinePreserveSpaces)
+<a href=#176 id=176 data-nosnippet>176</a>}
+<a href=#177 id=177 data-nosnippet>177</a>
+<a href=#178 id=178 data-nosnippet>178</a><span class="doccomment">/// Strips unsafe ANSI/C1 escapes, controls, BiDi overrides, and Unicode Tags across multi-line
+<a href=#179 id=179 data-nosnippet>179</a>/// strings BEFORE splitting on `\n`, preventing multi-line OSC/DCS sequences from splitting
+<a href=#180 id=180 data-nosnippet>180</a>/// across line boundaries (`\n` preserved, `\r\n` and bare `\r` normalized to `\n`, `\t` mapped
+<a href=#181 id=181 data-nosnippet>181</a>/// to `' '`).
+<a href=#182 id=182 data-nosnippet>182</a></span><span class="kw">pub fn </span>sanitize_terminal_multiline(raw: <span class="kw-2">&amp;</span>str) -&gt; String {
+<a href=#183 id=183 data-nosnippet>183</a>    strip_terminal_sequences(raw, WhitespaceMode::MultilinePreserveSpaces)
+<a href=#184 id=184 data-nosnippet>184</a>}
+<a href=#185 id=185 data-nosnippet>185</a>
+<a href=#186 id=186 data-nosnippet>186</a><span class="attr">#[cfg(test)]
+<a href=#187 id=187 data-nosnippet>187</a></span><span class="kw">mod </span>tests {
+<a href=#188 id=188 data-nosnippet>188</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
 <a href=#189 id=189 data-nosnippet>189</a>
 <a href=#190 id=190 data-nosnippet>190</a>    <span class="attr">#[test]
-<a href=#191 id=191 data-nosnippet>191</a>    </span><span class="kw">fn </span>strips_dcs_sos_pm_apc_c1_st_bidi_and_unicode_tags() {
-<a href=#192 id=192 data-nosnippet>192</a>        <span class="kw">let </span>hostile = <span class="macro">concat!</span>(
-<a href=#193 id=193 data-nosnippet>193</a>            <span class="string">"\x1bP+q544e\x1b\\"</span>,
-<a href=#194 id=194 data-nosnippet>194</a>            <span class="string">"\x1bP1;2|payload\u{009c}"</span>,
-<a href=#195 id=195 data-nosnippet>195</a>            <span class="string">"\x1bXsos-body\x1b\\"</span>,
-<a href=#196 id=196 data-nosnippet>196</a>            <span class="string">"\x1b^pm-body\u{009c}"</span>,
-<a href=#197 id=197 data-nosnippet>197</a>            <span class="string">"\x1b_apc-body\x1b\\"</span>,
-<a href=#198 id=198 data-nosnippet>198</a>            <span class="string">"\x1b]52;c;cHdu\u{009c}"</span>,
-<a href=#199 id=199 data-nosnippet>199</a>            <span class="string">"\u{009b}31m"</span>,
-<a href=#200 id=200 data-nosnippet>200</a>            <span class="string">"\u{009d}0;evil-title\u{009c}"</span>,
-<a href=#201 id=201 data-nosnippet>201</a>            <span class="string">"\u{061c}\u{2066}\u{2067}\u{2068}\u{2069}"</span>,
-<a href=#202 id=202 data-nosnippet>202</a>            <span class="string">"\u{200b}\u{feff}"</span>,
-<a href=#203 id=203 data-nosnippet>203</a>            <span class="string">"\u{e0001}\u{e0041}\u{e007f}"</span>,
-<a href=#204 id=204 data-nosnippet>204</a>            <span class="string">"clean-payload"
-<a href=#205 id=205 data-nosnippet>205</a>        </span>);
-<a href=#206 id=206 data-nosnippet>206</a>        <span class="kw">let </span>cleaned = sanitize_terminal_text(hostile);
-<a href=#207 id=207 data-nosnippet>207</a>        <span class="macro">assert_eq!</span>(cleaned, <span class="string">"clean-payload"</span>);
-<a href=#208 id=208 data-nosnippet>208</a>        <span class="macro">assert!</span>(!cleaned.chars().any(is_unsafe_terminal_char));
-<a href=#209 id=209 data-nosnippet>209</a>
-<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">let </span>padded = sanitize_terminal_preserve_spaces(<span class="string">"  \x1bPbad\u{009c}\u{202e}ok  "</span>);
-<a href=#211 id=211 data-nosnippet>211</a>        <span class="macro">assert_eq!</span>(padded, <span class="string">"  ok  "</span>);
-<a href=#212 id=212 data-nosnippet>212</a>
-<a href=#213 id=213 data-nosnippet>213</a>        <span class="kw">let </span>multiline = sanitize_terminal_multiline(
-<a href=#214 id=214 data-nosnippet>214</a>            <span class="string">"\x1b]52;c;osc-line1\nosc-line2-must-not-leak\x07line1\r\n\tline2\rline3\u{202e}"</span>,
-<a href=#215 id=215 data-nosnippet>215</a>        );
-<a href=#216 id=216 data-nosnippet>216</a>        <span class="macro">assert_eq!</span>(multiline, <span class="string">"line1\n line2\nline3"</span>);
-<a href=#217 id=217 data-nosnippet>217</a>    }
+<a href=#191 id=191 data-nosnippet>191</a>    </span><span class="kw">fn </span>strips_osc_csi_and_bidi_override_sequences() {
+<a href=#192 id=192 data-nosnippet>192</a>        <span class="kw">let </span>hostile = <span class="string">"\x1b]52;c;cHduZWQ=\x07\x1b[2J\x1b[H\u{202e}spoofed\nline"</span>;
+<a href=#193 id=193 data-nosnippet>193</a>        <span class="kw">let </span>cleaned = sanitize_terminal_text(hostile);
+<a href=#194 id=194 data-nosnippet>194</a>        <span class="macro">assert_eq!</span>(cleaned, <span class="string">"spoofed line"</span>);
+<a href=#195 id=195 data-nosnippet>195</a>        <span class="macro">assert!</span>(!cleaned.contains(<span class="string">'\x1b'</span>));
+<a href=#196 id=196 data-nosnippet>196</a>        <span class="macro">assert!</span>(!cleaned.contains(<span class="string">'\u{202e}'</span>));
+<a href=#197 id=197 data-nosnippet>197</a>    }
+<a href=#198 id=198 data-nosnippet>198</a>
+<a href=#199 id=199 data-nosnippet>199</a>    <span class="attr">#[test]
+<a href=#200 id=200 data-nosnippet>200</a>    </span><span class="kw">fn </span>strips_dcs_sos_pm_apc_c1_st_bidi_and_unicode_tags() {
+<a href=#201 id=201 data-nosnippet>201</a>        <span class="kw">let </span>hostile = <span class="macro">concat!</span>(
+<a href=#202 id=202 data-nosnippet>202</a>            <span class="string">"\x1bP+q544e\x1b\\"</span>,
+<a href=#203 id=203 data-nosnippet>203</a>            <span class="string">"\x1bP1;2|payload\u{009c}"</span>,
+<a href=#204 id=204 data-nosnippet>204</a>            <span class="string">"\x1bXsos-body\x1b\\"</span>,
+<a href=#205 id=205 data-nosnippet>205</a>            <span class="string">"\x1b^pm-body\u{009c}"</span>,
+<a href=#206 id=206 data-nosnippet>206</a>            <span class="string">"\x1b_apc-body\x1b\\"</span>,
+<a href=#207 id=207 data-nosnippet>207</a>            <span class="string">"\x1b]52;c;cHdu\u{009c}"</span>,
+<a href=#208 id=208 data-nosnippet>208</a>            <span class="string">"\u{009b}31m"</span>,
+<a href=#209 id=209 data-nosnippet>209</a>            <span class="string">"\u{009d}0;evil-title\u{009c}"</span>,
+<a href=#210 id=210 data-nosnippet>210</a>            <span class="string">"\u{061c}\u{2066}\u{2067}\u{2068}\u{2069}"</span>,
+<a href=#211 id=211 data-nosnippet>211</a>            <span class="string">"\u{200b}\u{feff}"</span>,
+<a href=#212 id=212 data-nosnippet>212</a>            <span class="string">"\u{e0001}\u{e0041}\u{e007f}"</span>,
+<a href=#213 id=213 data-nosnippet>213</a>            <span class="string">"clean-payload"
+<a href=#214 id=214 data-nosnippet>214</a>        </span>);
+<a href=#215 id=215 data-nosnippet>215</a>        <span class="kw">let </span>cleaned = sanitize_terminal_text(hostile);
+<a href=#216 id=216 data-nosnippet>216</a>        <span class="macro">assert_eq!</span>(cleaned, <span class="string">"clean-payload"</span>);
+<a href=#217 id=217 data-nosnippet>217</a>        <span class="macro">assert!</span>(!cleaned.chars().any(is_unsafe_terminal_char));
 <a href=#218 id=218 data-nosnippet>218</a>
-<a href=#219 id=219 data-nosnippet>219</a>    <span class="attr">#[test]
-<a href=#220 id=220 data-nosnippet>220</a>    </span><span class="kw">fn </span>strips_osc_52_clipboard_and_osc_8_hyperlinks_with_bel_st_and_unterminated() {
-<a href=#221 id=221 data-nosnippet>221</a>        <span class="comment">// OSC 52 clipboard write with BEL, 7-bit ST (`ESC \`), and 8-bit ST (`U+009C`):
-<a href=#222 id=222 data-nosnippet>222</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#223 id=223 data-nosnippet>223</a>            sanitize_terminal_text(<span class="string">"pre\x1b]52;c;cHduZWQ=\x07mid\x1b]52;c;YWJj\x1b\\end"</span>),
-<a href=#224 id=224 data-nosnippet>224</a>            <span class="string">"premidend"
-<a href=#225 id=225 data-nosnippet>225</a>        </span>);
-<a href=#226 id=226 data-nosnippet>226</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(<span class="string">"a\x1b]52;p;c2VjcmV0\u{009c}b"</span>), <span class="string">"ab"</span>);
-<a href=#227 id=227 data-nosnippet>227</a>        <span class="comment">// OSC 8 hyperlink with both BEL and ST terminators:
-<a href=#228 id=228 data-nosnippet>228</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#229 id=229 data-nosnippet>229</a>            sanitize_terminal_text(<span class="string">"\x1b]8;;https://evil.example/phish\x07Click Here\x1b]8;;\x07"</span>),
-<a href=#230 id=230 data-nosnippet>230</a>            <span class="string">"Click Here"
-<a href=#231 id=231 data-nosnippet>231</a>        </span>);
-<a href=#232 id=232 data-nosnippet>232</a>        <span class="macro">assert_eq!</span>(
-<a href=#233 id=233 data-nosnippet>233</a>            sanitize_terminal_text(<span class="string">"\x1b]8;id=1;https://evil.example\x1b\\Verify\x1b]8;;\x1b\\"</span>),
-<a href=#234 id=234 data-nosnippet>234</a>            <span class="string">"Verify"
-<a href=#235 id=235 data-nosnippet>235</a>        </span>);
-<a href=#236 id=236 data-nosnippet>236</a>        <span class="comment">// Unterminated OSC / APC / DCS safely drops the trailing payload rather than leaking:
+<a href=#219 id=219 data-nosnippet>219</a>        <span class="kw">let </span>padded = sanitize_terminal_preserve_spaces(<span class="string">"  \x1bPbad\u{009c}\u{202e}ok  "</span>);
+<a href=#220 id=220 data-nosnippet>220</a>        <span class="macro">assert_eq!</span>(padded, <span class="string">"  ok  "</span>);
+<a href=#221 id=221 data-nosnippet>221</a>
+<a href=#222 id=222 data-nosnippet>222</a>        <span class="kw">let </span>multiline = sanitize_terminal_multiline(
+<a href=#223 id=223 data-nosnippet>223</a>            <span class="string">"\x1b]52;c;osc-line1\nosc-line2-must-not-leak\x07line1\r\n\tline2\rline3\u{202e}"</span>,
+<a href=#224 id=224 data-nosnippet>224</a>        );
+<a href=#225 id=225 data-nosnippet>225</a>        <span class="macro">assert_eq!</span>(multiline, <span class="string">"line1\n line2\nline3"</span>);
+<a href=#226 id=226 data-nosnippet>226</a>    }
+<a href=#227 id=227 data-nosnippet>227</a>
+<a href=#228 id=228 data-nosnippet>228</a>    <span class="attr">#[test]
+<a href=#229 id=229 data-nosnippet>229</a>    </span><span class="kw">fn </span>strips_osc_52_clipboard_and_osc_8_hyperlinks_with_bel_st_and_unterminated() {
+<a href=#230 id=230 data-nosnippet>230</a>        <span class="comment">// OSC 52 clipboard write with BEL, 7-bit ST (`ESC \`), and 8-bit ST (`U+009C`):
+<a href=#231 id=231 data-nosnippet>231</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#232 id=232 data-nosnippet>232</a>            sanitize_terminal_text(<span class="string">"pre\x1b]52;c;cHduZWQ=\x07mid\x1b]52;c;YWJj\x1b\\end"</span>),
+<a href=#233 id=233 data-nosnippet>233</a>            <span class="string">"premidend"
+<a href=#234 id=234 data-nosnippet>234</a>        </span>);
+<a href=#235 id=235 data-nosnippet>235</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(<span class="string">"a\x1b]52;p;c2VjcmV0\u{009c}b"</span>), <span class="string">"ab"</span>);
+<a href=#236 id=236 data-nosnippet>236</a>        <span class="comment">// OSC 8 hyperlink with both BEL and ST terminators:
 <a href=#237 id=237 data-nosnippet>237</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#238 id=238 data-nosnippet>238</a>            sanitize_terminal_text(<span class="string">"safe-prefix\x1b]52;c;unterminated-secret"</span>),
-<a href=#239 id=239 data-nosnippet>239</a>            <span class="string">"safe-prefix"
+<a href=#238 id=238 data-nosnippet>238</a>            sanitize_terminal_text(<span class="string">"\x1b]8;;https://evil.example/phish\x07Click Here\x1b]8;;\x07"</span>),
+<a href=#239 id=239 data-nosnippet>239</a>            <span class="string">"Click Here"
 <a href=#240 id=240 data-nosnippet>240</a>        </span>);
 <a href=#241 id=241 data-nosnippet>241</a>        <span class="macro">assert_eq!</span>(
-<a href=#242 id=242 data-nosnippet>242</a>            sanitize_terminal_text(<span class="string">"safe-prefix\x1b_Gi=1;unterminated-apc"</span>),
-<a href=#243 id=243 data-nosnippet>243</a>            <span class="string">"safe-prefix"
+<a href=#242 id=242 data-nosnippet>242</a>            sanitize_terminal_text(<span class="string">"\x1b]8;id=1;https://evil.example\x1b\\Verify\x1b]8;;\x1b\\"</span>),
+<a href=#243 id=243 data-nosnippet>243</a>            <span class="string">"Verify"
 <a href=#244 id=244 data-nosnippet>244</a>        </span>);
-<a href=#245 id=245 data-nosnippet>245</a>        <span class="macro">assert_eq!</span>(
-<a href=#246 id=246 data-nosnippet>246</a>            sanitize_terminal_text(<span class="string">"safe-prefix\x1bP1;2|unterminated-dcs"</span>),
-<a href=#247 id=247 data-nosnippet>247</a>            <span class="string">"safe-prefix"
-<a href=#248 id=248 data-nosnippet>248</a>        </span>);
-<a href=#249 id=249 data-nosnippet>249</a>    }
-<a href=#250 id=250 data-nosnippet>250</a>
-<a href=#251 id=251 data-nosnippet>251</a>    <span class="attr">#[test]
-<a href=#252 id=252 data-nosnippet>252</a>    </span><span class="kw">fn </span>defeats_truncated_csi_and_double_esc_parser_confusion_and_nf_escapes() {
-<a href=#253 id=253 data-nosnippet>253</a>        <span class="comment">// Malformed CSI immediately followed by OSC 52 must NOT swallow ESC and leak ";c;pwn":
-<a href=#254 id=254 data-nosnippet>254</a>        </span><span class="macro">assert_eq!</span>(sanitize_terminal_text(<span class="string">"\x1b[31\x1b]52;c;pwn\x07ok"</span>), <span class="string">"ok"</span>);
-<a href=#255 id=255 data-nosnippet>255</a>        <span class="comment">// Double / stray ESC before CSI, OSC, or C1 CSI must NOT smuggle the inner sequence:
-<a href=#256 id=256 data-nosnippet>256</a>        </span><span class="macro">assert_eq!</span>(sanitize_terminal_text(<span class="string">"\x1b\x1b[31;1mred\x1b[0m"</span>), <span class="string">"red"</span>);
-<a href=#257 id=257 data-nosnippet>257</a>        <span class="macro">assert_eq!</span>(
-<a href=#258 id=258 data-nosnippet>258</a>            sanitize_terminal_text(<span class="string">"\x1b\x1b]52;c;pwn\x07clean"</span>),
-<a href=#259 id=259 data-nosnippet>259</a>            <span class="string">"clean"
-<a href=#260 id=260 data-nosnippet>260</a>        </span>);
-<a href=#261 id=261 data-nosnippet>261</a>        <span class="macro">assert_eq!</span>(
-<a href=#262 id=262 data-nosnippet>262</a>            sanitize_terminal_text(<span class="string">"\x1b\u{009b}31mred\u{009b}0m"</span>),
-<a href=#263 id=263 data-nosnippet>263</a>            <span class="string">"red"
-<a href=#264 id=264 data-nosnippet>264</a>        </span>);
-<a href=#265 id=265 data-nosnippet>265</a>        <span class="comment">// Stray ESC before UTF-8 preserves the UTF-8 character while dropping ESC:
-<a href=#266 id=266 data-nosnippet>266</a>        </span><span class="macro">assert_eq!</span>(sanitize_terminal_text(<span class="string">"\x1b∀ok"</span>), <span class="string">"∀ok"</span>);
-<a href=#267 id=267 data-nosnippet>267</a>        <span class="comment">// nF sequences (`ESC # 8`, `ESC % G`, `ESC ( B`, `ESC SP F`) and 2-byte Fe/Fp/Fs (`ESC c`):
-<a href=#268 id=268 data-nosnippet>268</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#269 id=269 data-nosnippet>269</a>            sanitize_terminal_text(<span class="string">"a\x1b#8b\x1b%Gc\x1b(Bd\x1b Fe\x1bcf"</span>),
-<a href=#270 id=270 data-nosnippet>270</a>            <span class="string">"abcdef"
-<a href=#271 id=271 data-nosnippet>271</a>        </span>);
-<a href=#272 id=272 data-nosnippet>272</a>        <span class="comment">// CSI with cursor movement, private mode `?25l`, and intermediate bytes:
-<a href=#273 id=273 data-nosnippet>273</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#274 id=274 data-nosnippet>274</a>            sanitize_terminal_text(<span class="string">"\x1b[?1049h\x1b[?25l\x1b[12;34H\x1b[2 qstatus\x1b[0m"</span>),
-<a href=#275 id=275 data-nosnippet>275</a>            <span class="string">"status"
-<a href=#276 id=276 data-nosnippet>276</a>        </span>);
-<a href=#277 id=277 data-nosnippet>277</a>        <span class="comment">// 8-bit C1 CSI with parameters and private prefix:
-<a href=#278 id=278 data-nosnippet>278</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#279 id=279 data-nosnippet>279</a>            sanitize_terminal_text(<span class="string">"\u{009b}38;2;255;0;0mhi\u{009b}?25h\u{009b}0m"</span>),
-<a href=#280 id=280 data-nosnippet>280</a>            <span class="string">"hi"
-<a href=#281 id=281 data-nosnippet>281</a>        </span>);
-<a href=#282 id=282 data-nosnippet>282</a>    }
-<a href=#283 id=283 data-nosnippet>283</a>
-<a href=#284 id=284 data-nosnippet>284</a>    <span class="attr">#[test]
-<a href=#285 id=285 data-nosnippet>285</a>    </span><span class="kw">fn </span>strips_all_bidi_trojan_source_controls_nuls_del_and_c0_c1() {
-<a href=#286 id=286 data-nosnippet>286</a>        <span class="comment">// Every BiDi override/isolate/mark specified in the hardening standard:
-<a href=#287 id=287 data-nosnippet>287</a>        </span><span class="kw">let </span>trojan = <span class="macro">concat!</span>(
-<a href=#288 id=288 data-nosnippet>288</a>            <span class="string">"Send "</span>, <span class="string">"\u{202a}"</span>, <span class="comment">// LRE
-<a href=#289 id=289 data-nosnippet>289</a>            </span><span class="string">"\u{202b}"</span>, <span class="comment">// RLE
-<a href=#290 id=290 data-nosnippet>290</a>            </span><span class="string">"\u{202c}"</span>, <span class="comment">// PDF
-<a href=#291 id=291 data-nosnippet>291</a>            </span><span class="string">"\u{202d}"</span>, <span class="comment">// LRO
-<a href=#292 id=292 data-nosnippet>292</a>            </span><span class="string">"\u{202e}"</span>, <span class="comment">// RLO (Trojan Source reversal)
-<a href=#293 id=293 data-nosnippet>293</a>            </span><span class="string">"100"</span>, <span class="string">"\u{2066}"</span>, <span class="comment">// LRI
-<a href=#294 id=294 data-nosnippet>294</a>            </span><span class="string">"\u{2067}"</span>, <span class="comment">// RLI
-<a href=#295 id=295 data-nosnippet>295</a>            </span><span class="string">"\u{2068}"</span>, <span class="comment">// FSI
-<a href=#296 id=296 data-nosnippet>296</a>            </span><span class="string">"\u{2069}"</span>, <span class="comment">// PDI
-<a href=#297 id=297 data-nosnippet>297</a>            </span><span class="string">"\u{200e}"</span>, <span class="comment">// LRM
-<a href=#298 id=298 data-nosnippet>298</a>            </span><span class="string">"\u{200f}"</span>, <span class="comment">// RLM
-<a href=#299 id=299 data-nosnippet>299</a>            </span><span class="string">"\u{061c}"</span>, <span class="comment">// ALM
-<a href=#300 id=300 data-nosnippet>300</a>            </span><span class="string">" XCR"
-<a href=#301 id=301 data-nosnippet>301</a>        </span>);
-<a href=#302 id=302 data-nosnippet>302</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(trojan), <span class="string">"Send 100 XCR"</span>);
-<a href=#303 id=303 data-nosnippet>303</a>
-<a href=#304 id=304 data-nosnippet>304</a>        <span class="comment">// Embedded NULs, C0 controls, DEL (0x7F), and C1 controls (0x80..=0x9F):
-<a href=#305 id=305 data-nosnippet>305</a>        </span><span class="kw">let </span>controls = <span class="string">"a\x00b\x01c\x07d\x08e\x0bf\x0cg\x1fh\x7fi\u{0080}j\u{0085}k\u{009f}l"</span>;
-<a href=#306 id=306 data-nosnippet>306</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(controls), <span class="string">"abcdefghijk"</span>);
-<a href=#307 id=307 data-nosnippet>307</a>        <span class="comment">// Note: `\u{009f}` is 8-bit C1 APC, so trailing `l` was consumed inside unterminated APC!
-<a href=#308 id=308 data-nosnippet>308</a>        </span><span class="kw">let </span>controls_terminated =
-<a href=#309 id=309 data-nosnippet>309</a>            <span class="string">"a\x00b\x01c\x07d\x08e\x0bf\x0cg\x1fh\x7fi\u{0080}j\u{0085}k\u{009f}apc\u{009c}l"</span>;
-<a href=#310 id=310 data-nosnippet>310</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(controls_terminated), <span class="string">"abcdefghijkl"</span>);
-<a href=#311 id=311 data-nosnippet>311</a>
-<a href=#312 id=312 data-nosnippet>312</a>        <span class="comment">// Verify multiline normalization handles embedded NULs, DEL, CR, CRLF, and tabs safely:
-<a href=#313 id=313 data-nosnippet>313</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#314 id=314 data-nosnippet>314</a>            sanitize_terminal_multiline(<span class="string">"a\x00b\x7fc\r\nd\te\rf\u{202e}"</span>),
-<a href=#315 id=315 data-nosnippet>315</a>            <span class="string">"abc\nd e\nf"
-<a href=#316 id=316 data-nosnippet>316</a>        </span>);
-<a href=#317 id=317 data-nosnippet>317</a>    }
-<a href=#318 id=318 data-nosnippet>318</a>
-<a href=#319 id=319 data-nosnippet>319</a>    <span class="attr">#[test]
-<a href=#320 id=320 data-nosnippet>320</a>    </span><span class="kw">fn </span>preserves_valid_utf8_multilingual_math_and_emoji_text() {
-<a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">let </span>valid = <span class="string">"Café ☕ · ∀ x ∈ ℝ · 日本語テスト · Привет · Ελληνικά · 🚀 1,234.56 XCR"</span>;
-<a href=#322 id=322 data-nosnippet>322</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(valid), valid);
-<a href=#323 id=323 data-nosnippet>323</a>        <span class="macro">assert_eq!</span>(
-<a href=#324 id=324 data-nosnippet>324</a>            sanitize_terminal_preserve_spaces(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"  {valid}  "</span>)),
-<a href=#325 id=325 data-nosnippet>325</a>            <span class="macro">format!</span>(<span class="string">"  {valid}  "</span>)
-<a href=#326 id=326 data-nosnippet>326</a>        );
-<a href=#327 id=327 data-nosnippet>327</a>        <span class="macro">assert_eq!</span>(
-<a href=#328 id=328 data-nosnippet>328</a>            sanitize_terminal_multiline(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{valid}\n第二行 · ∀"</span>)),
-<a href=#329 id=329 data-nosnippet>329</a>            <span class="macro">format!</span>(<span class="string">"{valid}\n第二行 · ∀"</span>)
-<a href=#330 id=330 data-nosnippet>330</a>        );
-<a href=#331 id=331 data-nosnippet>331</a>    }
-<a href=#332 id=332 data-nosnippet>332</a>}
+<a href=#245 id=245 data-nosnippet>245</a>        <span class="comment">// Unterminated OSC / APC / DCS safely drops the trailing payload rather than leaking:
+<a href=#246 id=246 data-nosnippet>246</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#247 id=247 data-nosnippet>247</a>            sanitize_terminal_text(<span class="string">"safe-prefix\x1b]52;c;unterminated-secret"</span>),
+<a href=#248 id=248 data-nosnippet>248</a>            <span class="string">"safe-prefix"
+<a href=#249 id=249 data-nosnippet>249</a>        </span>);
+<a href=#250 id=250 data-nosnippet>250</a>        <span class="macro">assert_eq!</span>(
+<a href=#251 id=251 data-nosnippet>251</a>            sanitize_terminal_text(<span class="string">"safe-prefix\x1b_Gi=1;unterminated-apc"</span>),
+<a href=#252 id=252 data-nosnippet>252</a>            <span class="string">"safe-prefix"
+<a href=#253 id=253 data-nosnippet>253</a>        </span>);
+<a href=#254 id=254 data-nosnippet>254</a>        <span class="macro">assert_eq!</span>(
+<a href=#255 id=255 data-nosnippet>255</a>            sanitize_terminal_text(<span class="string">"safe-prefix\x1bP1;2|unterminated-dcs"</span>),
+<a href=#256 id=256 data-nosnippet>256</a>            <span class="string">"safe-prefix"
+<a href=#257 id=257 data-nosnippet>257</a>        </span>);
+<a href=#258 id=258 data-nosnippet>258</a>    }
+<a href=#259 id=259 data-nosnippet>259</a>
+<a href=#260 id=260 data-nosnippet>260</a>    <span class="attr">#[test]
+<a href=#261 id=261 data-nosnippet>261</a>    </span><span class="kw">fn </span>defeats_truncated_csi_and_double_esc_parser_confusion_and_nf_escapes() {
+<a href=#262 id=262 data-nosnippet>262</a>        <span class="comment">// Malformed CSI immediately followed by OSC 52 must NOT swallow ESC and leak ";c;pwn":
+<a href=#263 id=263 data-nosnippet>263</a>        </span><span class="macro">assert_eq!</span>(sanitize_terminal_text(<span class="string">"\x1b[31\x1b]52;c;pwn\x07ok"</span>), <span class="string">"ok"</span>);
+<a href=#264 id=264 data-nosnippet>264</a>        <span class="comment">// Double / stray ESC before CSI, OSC, or C1 CSI must NOT smuggle the inner sequence:
+<a href=#265 id=265 data-nosnippet>265</a>        </span><span class="macro">assert_eq!</span>(sanitize_terminal_text(<span class="string">"\x1b\x1b[31;1mred\x1b[0m"</span>), <span class="string">"red"</span>);
+<a href=#266 id=266 data-nosnippet>266</a>        <span class="macro">assert_eq!</span>(
+<a href=#267 id=267 data-nosnippet>267</a>            sanitize_terminal_text(<span class="string">"\x1b\x1b]52;c;pwn\x07clean"</span>),
+<a href=#268 id=268 data-nosnippet>268</a>            <span class="string">"clean"
+<a href=#269 id=269 data-nosnippet>269</a>        </span>);
+<a href=#270 id=270 data-nosnippet>270</a>        <span class="macro">assert_eq!</span>(
+<a href=#271 id=271 data-nosnippet>271</a>            sanitize_terminal_text(<span class="string">"\x1b\u{009b}31mred\u{009b}0m"</span>),
+<a href=#272 id=272 data-nosnippet>272</a>            <span class="string">"red"
+<a href=#273 id=273 data-nosnippet>273</a>        </span>);
+<a href=#274 id=274 data-nosnippet>274</a>        <span class="comment">// Stray ESC before UTF-8 preserves the UTF-8 character while dropping ESC:
+<a href=#275 id=275 data-nosnippet>275</a>        </span><span class="macro">assert_eq!</span>(sanitize_terminal_text(<span class="string">"\x1b∀ok"</span>), <span class="string">"∀ok"</span>);
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="comment">// nF sequences (`ESC # 8`, `ESC % G`, `ESC ( B`, `ESC SP F`) and 2-byte Fe/Fp/Fs (`ESC c`):
+<a href=#277 id=277 data-nosnippet>277</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#278 id=278 data-nosnippet>278</a>            sanitize_terminal_text(<span class="string">"a\x1b#8b\x1b%Gc\x1b(Bd\x1b Fe\x1bcf"</span>),
+<a href=#279 id=279 data-nosnippet>279</a>            <span class="string">"abcdef"
+<a href=#280 id=280 data-nosnippet>280</a>        </span>);
+<a href=#281 id=281 data-nosnippet>281</a>        <span class="comment">// CSI with cursor movement, private mode `?25l`, and intermediate bytes:
+<a href=#282 id=282 data-nosnippet>282</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#283 id=283 data-nosnippet>283</a>            sanitize_terminal_text(<span class="string">"\x1b[?1049h\x1b[?25l\x1b[12;34H\x1b[2 qstatus\x1b[0m"</span>),
+<a href=#284 id=284 data-nosnippet>284</a>            <span class="string">"status"
+<a href=#285 id=285 data-nosnippet>285</a>        </span>);
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="comment">// 8-bit C1 CSI with parameters and private prefix:
+<a href=#287 id=287 data-nosnippet>287</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#288 id=288 data-nosnippet>288</a>            sanitize_terminal_text(<span class="string">"\u{009b}38;2;255;0;0mhi\u{009b}?25h\u{009b}0m"</span>),
+<a href=#289 id=289 data-nosnippet>289</a>            <span class="string">"hi"
+<a href=#290 id=290 data-nosnippet>290</a>        </span>);
+<a href=#291 id=291 data-nosnippet>291</a>    }
+<a href=#292 id=292 data-nosnippet>292</a>
+<a href=#293 id=293 data-nosnippet>293</a>    <span class="attr">#[test]
+<a href=#294 id=294 data-nosnippet>294</a>    </span><span class="kw">fn </span>strips_all_bidi_trojan_source_controls_nuls_del_and_c0_c1() {
+<a href=#295 id=295 data-nosnippet>295</a>        <span class="comment">// Every BiDi override/isolate/mark specified in the hardening standard:
+<a href=#296 id=296 data-nosnippet>296</a>        </span><span class="kw">let </span>trojan = <span class="macro">concat!</span>(
+<a href=#297 id=297 data-nosnippet>297</a>            <span class="string">"Send "</span>, <span class="string">"\u{202a}"</span>, <span class="comment">// LRE
+<a href=#298 id=298 data-nosnippet>298</a>            </span><span class="string">"\u{202b}"</span>, <span class="comment">// RLE
+<a href=#299 id=299 data-nosnippet>299</a>            </span><span class="string">"\u{202c}"</span>, <span class="comment">// PDF
+<a href=#300 id=300 data-nosnippet>300</a>            </span><span class="string">"\u{202d}"</span>, <span class="comment">// LRO
+<a href=#301 id=301 data-nosnippet>301</a>            </span><span class="string">"\u{202e}"</span>, <span class="comment">// RLO (Trojan Source reversal)
+<a href=#302 id=302 data-nosnippet>302</a>            </span><span class="string">"100"</span>, <span class="string">"\u{2066}"</span>, <span class="comment">// LRI
+<a href=#303 id=303 data-nosnippet>303</a>            </span><span class="string">"\u{2067}"</span>, <span class="comment">// RLI
+<a href=#304 id=304 data-nosnippet>304</a>            </span><span class="string">"\u{2068}"</span>, <span class="comment">// FSI
+<a href=#305 id=305 data-nosnippet>305</a>            </span><span class="string">"\u{2069}"</span>, <span class="comment">// PDI
+<a href=#306 id=306 data-nosnippet>306</a>            </span><span class="string">"\u{200e}"</span>, <span class="comment">// LRM
+<a href=#307 id=307 data-nosnippet>307</a>            </span><span class="string">"\u{200f}"</span>, <span class="comment">// RLM
+<a href=#308 id=308 data-nosnippet>308</a>            </span><span class="string">"\u{061c}"</span>, <span class="comment">// ALM
+<a href=#309 id=309 data-nosnippet>309</a>            </span><span class="string">" XCR"
+<a href=#310 id=310 data-nosnippet>310</a>        </span>);
+<a href=#311 id=311 data-nosnippet>311</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(trojan), <span class="string">"Send 100 XCR"</span>);
+<a href=#312 id=312 data-nosnippet>312</a>
+<a href=#313 id=313 data-nosnippet>313</a>        <span class="comment">// Embedded NULs, C0 controls, DEL (0x7F), and C1 controls (0x80..=0x9F):
+<a href=#314 id=314 data-nosnippet>314</a>        </span><span class="kw">let </span>controls = <span class="string">"a\x00b\x01c\x07d\x08e\x0bf\x0cg\x1fh\x7fi\u{0080}j\u{0085}k\u{009f}l"</span>;
+<a href=#315 id=315 data-nosnippet>315</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(controls), <span class="string">"abcdefghijk"</span>);
+<a href=#316 id=316 data-nosnippet>316</a>        <span class="comment">// Note: `\u{009f}` is 8-bit C1 APC, so trailing `l` was consumed inside unterminated APC!
+<a href=#317 id=317 data-nosnippet>317</a>        </span><span class="kw">let </span>controls_terminated =
+<a href=#318 id=318 data-nosnippet>318</a>            <span class="string">"a\x00b\x01c\x07d\x08e\x0bf\x0cg\x1fh\x7fi\u{0080}j\u{0085}k\u{009f}apc\u{009c}l"</span>;
+<a href=#319 id=319 data-nosnippet>319</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(controls_terminated), <span class="string">"abcdefghijkl"</span>);
+<a href=#320 id=320 data-nosnippet>320</a>
+<a href=#321 id=321 data-nosnippet>321</a>        <span class="comment">// Verify multiline normalization handles embedded NULs, DEL, CR, CRLF, and tabs safely:
+<a href=#322 id=322 data-nosnippet>322</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#323 id=323 data-nosnippet>323</a>            sanitize_terminal_multiline(<span class="string">"a\x00b\x7fc\r\nd\te\rf\u{202e}"</span>),
+<a href=#324 id=324 data-nosnippet>324</a>            <span class="string">"abc\nd e\nf"
+<a href=#325 id=325 data-nosnippet>325</a>        </span>);
+<a href=#326 id=326 data-nosnippet>326</a>    }
+<a href=#327 id=327 data-nosnippet>327</a>
+<a href=#328 id=328 data-nosnippet>328</a>    <span class="attr">#[test]
+<a href=#329 id=329 data-nosnippet>329</a>    </span><span class="kw">fn </span>preserves_valid_utf8_multilingual_math_and_emoji_text() {
+<a href=#330 id=330 data-nosnippet>330</a>        <span class="kw">let </span>valid = <span class="string">"Café ☕ · ∀ x ∈ ℝ · 日本語テスト · Привет · Ελληνικά · 🚀 1,234.56 XCR"</span>;
+<a href=#331 id=331 data-nosnippet>331</a>        <span class="macro">assert_eq!</span>(sanitize_terminal_text(valid), valid);
+<a href=#332 id=332 data-nosnippet>332</a>        <span class="macro">assert_eq!</span>(
+<a href=#333 id=333 data-nosnippet>333</a>            sanitize_terminal_preserve_spaces(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"  {valid}  "</span>)),
+<a href=#334 id=334 data-nosnippet>334</a>            <span class="macro">format!</span>(<span class="string">"  {valid}  "</span>)
+<a href=#335 id=335 data-nosnippet>335</a>        );
+<a href=#336 id=336 data-nosnippet>336</a>        <span class="macro">assert_eq!</span>(
+<a href=#337 id=337 data-nosnippet>337</a>            sanitize_terminal_multiline(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{valid}\n第二行 · ∀"</span>)),
+<a href=#338 id=338 data-nosnippet>338</a>            <span class="macro">format!</span>(<span class="string">"{valid}\n第二行 · ∀"</span>)
+<a href=#339 id=339 data-nosnippet>339</a>        );
+<a href=#340 id=340 data-nosnippet>340</a>    }
+<a href=#341 id=341 data-nosnippet>341</a>}
 </code></pre></div></section></main></body></html>

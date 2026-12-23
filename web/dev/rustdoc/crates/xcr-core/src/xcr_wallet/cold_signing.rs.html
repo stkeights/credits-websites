@@ -380,9 +380,9 @@
 <a href=#380 id=380 data-nosnippet>380</a>        ephemeral_pub: output.stealth_output.ephemeral_pub,
 <a href=#381 id=381 data-nosnippet>381</a>        bulletproof: bp_proof.to_bytes(),
 <a href=#382 id=382 data-nosnippet>382</a>        encrypted_memo,
-<a href=#383 id=383 data-nosnippet>383</a>        kem_ciphertext: output.stealth_output.kem_ciphertext,
+<a href=#383 id=383 data-nosnippet>383</a>        kem_ciphertext: std::mem::take(<span class="kw-2">&amp;mut </span>output.stealth_output.kem_ciphertext),
 <a href=#384 id=384 data-nosnippet>384</a>        janus_tag: output.stealth_output.janus_tag,
-<a href=#385 id=385 data-nosnippet>385</a>        out_ciphertext: output.stealth_output.out_ciphertext,
+<a href=#385 id=385 data-nosnippet>385</a>        out_ciphertext: std::mem::take(<span class="kw-2">&amp;mut </span>output.stealth_output.out_ciphertext),
 <a href=#386 id=386 data-nosnippet>386</a>    })
 <a href=#387 id=387 data-nosnippet>387</a>}
 <a href=#388 id=388 data-nosnippet>388</a>

@@ -79,7 +79,7 @@
 <a href=#79 id=79 data-nosnippet>79</a>        NodeRpcRequest::GetGuardianKey { owner } =&gt; {
 <a href=#80 id=80 data-nosnippet>80</a>            Outcome::Answer(guardian_key_record(state, owner))
 <a href=#81 id=81 data-nosnippet>81</a>        }
-<a href=#82 id=82 data-nosnippet>82</a>        <span class="kw">_ </span>=&gt; <span class="macro">unreachable!</span>(<span class="string">"dispatched by request type"</span>),
+<a href=#82 id=82 data-nosnippet>82</a>        <span class="kw">_ </span>=&gt; reject(state, Hash32::ZERO, <span class="string">"unexpected request variant"</span>),
 <a href=#83 id=83 data-nosnippet>83</a>    }
 <a href=#84 id=84 data-nosnippet>84</a>}
 <a href=#85 id=85 data-nosnippet>85</a>
