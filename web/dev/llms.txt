@@ -44,4 +44,4 @@
 - [Live network status & explorer](https://xcr-credits.net/): Practice network epoch, validator counts, supply snapshot, and verified release checksums.
 - [Core repository (`xcr-core`)](https://github.com/xcr-org/xcr-core): Node, wallet, SDK, CLI, and verification suites (Apache-2.0).
 - [Protocol repository (`xcr-protocol`)](https://github.com/xcr-org/xcr-protocol): Deterministic `#![no_std]` consensus, crypto, proofs, wire codecs, and Sans-I/O drivers (Apache-2.0).
-- [Console repository (`xcr-console`)](https://github.com/xcr-org/xcr-console): 40-FPS terminal wallet, compute/node TUI, and headless server (Apache-2.0).
+- [Console (`xcr-console` in `xcr-core`)](https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console): 40-FPS terminal wallet, compute/node TUI, and headless server (Apache-2.0).

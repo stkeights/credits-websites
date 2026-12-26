@@ -204,7 +204,7 @@
   <figcaption>A Credits node isolates its local operator controls behind an owner-only loopback <code>admin.cookie</code> and refuses any binary update that fails signature, constitution, or shadow-replay verification.</figcaption>
 </figure>
 <ul>
-<li><strong>A computer that stays on</strong>, running Linux or Windows. You can run <strong>Credits Console</strong> (<a href="https://github.com/xcr-org/xcr-console"><code>xcr-console</code></a>, either interactively or as a headless server with <code>peer</code> / <code>daemon</code>, built on crate <code>xcr-node</code>). Prebuilt macOS binaries are coming later; on a Mac, build from source for now. No minimum hardware is published yet.</li>
+<li><strong>A computer that stays on</strong>, running Linux or Windows. You can run <strong>Credits Console</strong> (<a href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console"><code>xcr-console</code></a>, either interactively or as a headless server with <code>peer</code> / <code>daemon</code>, built on crate <code>xcr-node</code>). Prebuilt macOS binaries are coming later; on a Mac, build from source for now. No minimum hardware is published yet.</li>
 <li><strong>A reachable UDP port</strong> so other nodes can talk to yours: <code>9501</code> on both Mainnet and the practice network (defaulting to dual-stack <code>[::]:9501</code>, falling back to <code>0.0.0.0:9501</code>; <code>127.0.0.1:9500</code> is LocalDevnet only). Open UDP 9501 in your firewall and forward it on your router if you're behind one.</li>
 <li><strong>Disk space for the data directory</strong>, which holds the ledger's write-ahead log (<code>credit.wal</code>). It grows with the network; <a href="#maintain"><code>compact-wal</code></a> shrinks it.</li>
 <li><strong>CPU time.</strong> Compute shares use half your cores by default, leaving the rest for checking proofs and signatures. A graphics card, if the node finds one, helps with proofs only while there are transactions to prove.</li>
@@ -212,8 +212,8 @@
 
 <h2 id="install">Install</h2>
 <p>Build <strong>Credits Console</strong> (<code>xcr-console</code>) from source (recommended at launch), or download a signed Linux archive. Note that the earlier <code>v0.5.2-testnet</code> tag named the archive and binary <code>xcr-node</code>, whereas current builds and newer releases unify the terminal wallet, miner and server node into <code>xcr-console</code> (<code>xcr-console-linux-x86_64.tar.gz</code> and <code>aarch64</code>):</p>
-<div class="code-block"><span class="code-title">Build from source (Linux or Windows)</span><pre><code>git clone https://github.com/xcr-org/xcr-console.git
-cd xcr-console
+<div class="code-block"><span class="code-title">Build from source (Linux or Windows)</span><pre><code>git clone https://github.com/xcr-org/xcr-core.git
+cd xcr-core
 cargo build --release -p xcr-console
 ./target/release/xcr-console --version</code></pre></div>
 <div class="code-block"><span class="code-title">Historical v0.5.2-testnet archive (Linux x86-64; use aarch64 on ARM64)</span><pre><code>curl -fsSLO https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz

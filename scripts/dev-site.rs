@@ -3977,7 +3977,7 @@ fn lint_html(name: &str, page: &str) -> Vec<String> {
     }
     // A command a reader pastes into a shell names a release. A branch or "latest" can change
     // between the day the page was checked and the day it is run.
-    for moving in ["raw.githubusercontent.com/xcr-org/xcr-core/main/", "raw.githubusercontent.com/xcr-org/xcr-desktop/main/", "/releases/latest/download/"] {
+    for moving in ["raw.githubusercontent.com/xcr-org/xcr-core/main/", "raw.githubusercontent.com/xcr-org/xcr-apps/main/", "/releases/latest/download/"] {
         if page.contains(moving) {
             e(format!("downloads from {moving}, which is not a fixed release; name a release tag"));
         }

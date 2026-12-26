@@ -21,7 +21,7 @@ nav: download
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
         <h2 id="computer">Launch Day 0: Credits Console (<code>xcr-console</code>)</h2>
-        <p class="lead-muted"><strong>Credits Console</strong> (<code>xcr-console</code>) is the Launch Day 0 ready app: a single 40-FPS terminal wallet, compute worker and server node for Linux and Windows, built directly from source with Rust and Git. Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-console">xcr-console</a>, <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting started</a>. There is no prebuilt desktop GUI installer yet; the windowed Credits Desktop interface previewed below follows after launch.</p>
+        <p class="lead-muted"><strong>Credits Console</strong> (<code>xcr-console</code>) is the Launch Day 0 ready app: a single 40-FPS terminal wallet, compute worker and server node for Linux and Windows, built directly from source with Rust and Git. Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> (including <code>crates/xcr-console</code>) and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting started</a>. There is no prebuilt desktop GUI installer yet; the windowed Credits Desktop interface previewed below follows after launch.</p>
         <div class="download-shot">
           <figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="{{root}}img/desktop-home-light.webp" width="1200" height="750" alt="Post-launch preview of Credits Desktop's home screen: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="{{root}}img/desktop-home-dark.webp" width="1200" height="750" alt="Post-launch preview of Credits Desktop's home screen: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure>
           <p class="pic-caption">Post-launch preview: windowed Credits Desktop (Linux first, then Windows). On Launch Day 0, install <code>xcr-console</code> below.</p>
@@ -36,13 +36,13 @@ nav: download
             <p>Build and install <code>xcr-console</code> from source for your user account (no administrator prompt). Windowed Credits Desktop for Windows follows after the Linux desktop release.</p>
             <p class="needs">{{i:desktop}}Windows 10 or 11, 64-bit (x86-64), Git and Rust</p>
             <div class="install">
-              <p class="install-label">In PowerShell: clone <code>xcr-console</code>, read <code>install.ps1</code>, then run it to compile and add <code>xcr-console</code> to your user <code>PATH</code>:</p>
-              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-console.git
-cd xcr-console
-powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
+              <p class="install-label">In PowerShell: clone <code>xcr-core</code>, read <code>crates\xcr-console\install.ps1</code>, then run it to compile and add <code>xcr-console</code> to your user <code>PATH</code>:</p>
+              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-core.git
+cd xcr-core
+powershell -ExecutionPolicy Bypass -File .\crates\xcr-console\install.ps1</code></pre>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" data-primary data-label="Build for Windows" href="https://github.com/xcr-org/xcr-console">{{i:download-simple}}Build for Windows</a>
+              <a class="btn btn-primary" data-primary data-label="Build for Windows" href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console">{{i:download-simple}}Build for Windows</a>
               <a class="check-link" href="#check">How releases are checked</a>
             </div>
           </article>
@@ -53,11 +53,11 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>macOS</h3>
-            <p>Credits for Mac is coming soon, for Apple silicon and Intel Macs. We&#39;ll release it once it has been fully tested. Until then, developers can build it from the source in <a href="https://github.com/xcr-org/xcr-desktop"><code>xcr-org/xcr-desktop</code></a>.</p>
+            <p>Credits for Mac is coming soon, for Apple silicon and Intel Macs. We&#39;ll release it once it has been fully tested. Until then, developers can build it from the source in <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/desktop"><code>xcr-org/xcr-apps</code></a> (under <code>apps/desktop/</code>).</p>
             <p class="needs">{{i:desktop}}macOS on Apple silicon or Intel</p>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-desktop">View the source</a>
+              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-apps/tree/main/apps/desktop">View the source</a>
             </div>
           </article>
 
@@ -70,13 +70,13 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
             <p>Build and install <code>xcr-console</code> into <code>~/.local/bin</code>. Windowed Credits Desktop for Linux (X11 and Wayland) is the first graphical app published after launch.</p>
             <p class="needs">{{i:desktop}}Linux x86-64 or ARM64, Git and Rust</p>
             <div class="install">
-              <p class="install-label">In a terminal: clone <code>xcr-console</code>, read <code>install.sh</code>, then run it:</p>
-              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-console.git
-cd xcr-console
-sh ./install.sh</code></pre>
+              <p class="install-label">In a terminal: clone <code>xcr-core</code>, read <code>crates/xcr-console/install.sh</code>, then run it:</p>
+              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-core.git
+cd xcr-core
+sh ./crates/xcr-console/install.sh</code></pre>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" data-primary data-label="Build for Linux" href="https://github.com/xcr-org/xcr-console">{{i:download-simple}}Build for Linux</a>
+              <a class="btn btn-primary" data-primary data-label="Build for Linux" href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console">{{i:download-simple}}Build for Linux</a>
               <a class="check-link" href="#check">How releases are checked</a>
             </div>
           </article>
@@ -93,14 +93,14 @@ sh ./install.sh</code></pre>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Android</h3>
-            <p>For Android 8.0 and later. Your wallet key is protected by the Android Keystore. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-mobile"><code>xcr-org/xcr-mobile</code></a> (under <code>android/</code>).</p>
+            <p>For Android 8.0 and later. Your wallet key is protected by the Android Keystore. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/android"><code>xcr-org/xcr-apps</code></a> (under <code>apps/mobile/android/</code>).</p>
             <ul class="facts">
               <li>Google Play: coming soon</li>
-              <li>Source: <a href="https://github.com/xcr-org/xcr-mobile">github.com/xcr-org/xcr-mobile</a></li>
+              <li>Source: <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/android">github.com/xcr-org/xcr-apps</a></li>
             </ul>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-mobile">View the Android source</a>
+              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/android">View the Android source</a>
             </div>
           </article>
 
@@ -110,14 +110,14 @@ sh ./install.sh</code></pre>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>iPhone and iPad</h3>
-            <p>Your wallet key is protected by the device's Keychain, and you can unlock with Face ID or Touch ID. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-mobile"><code>xcr-org/xcr-mobile</code></a> (under <code>ios/</code>).</p>
+            <p>Your wallet key is protected by the device's Keychain, and you can unlock with Face ID or Touch ID. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/ios"><code>xcr-org/xcr-apps</code></a> (under <code>apps/mobile/ios/</code>).</p>
             <ul class="facts">
               <li>App Store: coming soon</li>
-              <li>Source: <a href="https://github.com/xcr-org/xcr-mobile">github.com/xcr-org/xcr-mobile</a></li>
+              <li>Source: <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/ios">github.com/xcr-org/xcr-apps</a></li>
             </ul>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-mobile">View the iPhone source</a>
+              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/ios">View the iPhone source</a>
             </div>
           </article>
         </div>
@@ -142,7 +142,7 @@ sh ./install.sh</code></pre>
             <code class="hash cmd">595bf972 fe2a4284 ec08efe0 715245a8 d94ad008 57c6e0cb 352937ba 4508cff9</code>
             <p>To check a signed manifest and binary yourself, use <code>xcr-cli</code> (built from <code>xcr-org/xcr-core</code>, see <a href="https://xcr-credits.dev/quick-start/">xcr-credits.dev</a>):</p>
             <pre class="cmd"><code>xcr-cli release-verify desktop-update.manifest .\xcr-desktop-windows-x86_64.exe</code></pre>
-            <p>If you use the GitHub CLI, <code>gh attestation verify &lt;file&gt; --repo xcr-org/xcr-desktop</code> also shows that the file was built by the project's release workflow from the tagged source.</p>
+            <p>If you use the GitHub CLI, <code>gh attestation verify &lt;file&gt; --repo xcr-org/xcr-apps</code> also shows that the file was built by the project's release workflow from the tagged source.</p>
             <h3 class="mt-8">Windows says "Windows protected your PC"</h3>
             <p>Credits isn't signed with a Microsoft code-signing certificate, so SmartScreen may warn you the first time. Check the checksum or signatures above first, then choose <strong>More info</strong> and <strong>Run anyway</strong>. After that, the app verifies its own updates.</p>
           </div>
