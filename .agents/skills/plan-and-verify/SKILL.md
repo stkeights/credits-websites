@@ -1,0 +1,33 @@
+---
+name: plan-and-verify
+description: Use on Tier 2 multi-file and Tier 3 architectural tasks to map blast radius, plan upfront, verify incrementally, and review.
+---
+
+# Plan and Verify
+
+Execute non-trivial changes reliably on both small and large codebases without over-engineering simple edits.
+
+## Steps
+
+1. **Confirm tier, scope, and blast radius:**
+   - Identify the user goal, acceptance criteria, and likely files affected.
+   - Check Canonical Examples, **Legacy Quarantine**, and any sharded subdirectory `AGENTS.md`.
+   - **Deterministic Blast-Radius & Co-Change Impact:** Run `python .agents/interlinked.py impact --target . --files <csv>` (alongside LSP `find-references` or workspace dep-graphs) to deterministically find reverse dependents, historical co-change partners, and affected test files so producers, callers, and tests update atomically.
+   - Surface ambiguous requirements or risky trade-offs *before* editing.
+2. **Draft a compact plan:**
+   - Outline 3–6 ordered steps, target files, blast radius, and exact verification commands (single → affected → full).
+   - **Subtractive-LOC & Complexity Delta:** Identify dead code, obsolete flags, or redundant wrappers that can be deleted in the same change, and verify planned edits do not inflate cognitive complexity without justification.
+   - For Tier 3 changes (schema, public API, auth, infra, new dependencies), wait for explicit user approval before editing.
+   - If refactoring legacy or under-tested code, invoke `safe-refactor` to add characterization tests *before* editing production code.
+3. **Implement incrementally:**
+   - Make focused edits mirroring Canonical Examples; never copy patterns from Legacy Quarantine or bundle drive-by refactors.
+4. **Run verification progression:**
+   - Iterate with **Single Test**, then run **Affected / Package Test** (on monorepos/workspaces), then the full applicable check suite (tests, lint, typecheck, build) after final edits.
+   - If two hypotheses fail on a stubborn error, stop guessing and switch to `systematic-debug`.
+5. **Fresh-context Builder / Verifier review (Two Mandatory Stages):**
+   - For high-blast-radius Tier 2/3 changes, delegate a read-only review to a **fresh-context verifier subagent** (given only `git diff`, `AGENTS.md`, and the spec/acceptance criteria) to eliminate builder confirmation bias. Execute both stages strictly in order:
+     - **Stage 1 — Spec Compliance (Binary `PASS` / `FAIL`):** Verify every requirement, acceptance criterion, and edge case against the spec/prompt with zero assumptions. If *any* requirement is missing, partial, or silently altered, **STOP and return to Builder**—do not proceed to Stage 2.
+     - **Stage 2 — Engineering, Security & Architecture Quality:** Only after Stage 1 passes, inspect `git diff` and `git diff --stat` to audit modularity, security boundaries, test oracle strength, stray debug logs, unintended edits, and LOC/complexity cleanliness.
+   - If you hit a non-obvious trap or made a Tier 3 choice, invoke `compound-and-prune` or `record-decision`.
+6. **Report with evidence:**
+   - Summarize changes, blast radius checked, exact commands run with pass/fail status, and any open risks.

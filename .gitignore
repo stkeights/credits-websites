@@ -29,3 +29,4 @@ Thumbs.db
 **/tests/snapshots/*.old.png
 **/tests/snapshots/*.new.png
 **/tests/snapshots/*.diff.png
+.agents/handoff.md

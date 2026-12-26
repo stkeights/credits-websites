@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "1.0.0",
+  "interlinkedVersion": "15.1.0",
+  "interlinkedCommit": "4aa34dc6d61762e37424895094f7887931541f07",
+  "upstreamRepo": "https://github.com/SamKeightley/interlinked",
+  "upstreamManifestUrl": "https://raw.githubusercontent.com/SamKeightley/interlinked/main/manifest.json",
+  "posture": "standard",
+  "preset": "web-fullstack",
+  "packs": [
+    "rust",
+    "shell-and-automation"
+  ],
+  "domains": [
+    "web-engineering",
+    "ui-engineering",
+    "api-design",
+    "testing-architecture",
+    "architecture-health"
+  ],
+  "shims": [],
+  "emitGlobShims": false,
+  "embedCli": true,
+  "seedFitness": true,
+  "stealth": false,
+  "skipPaths": [
+    ".github/pull_request_template.md"
+  ],
+  "managedFiles": {
+    ".agents/fitness.json": {
+      "source": "templates/core/.agents/fitness.json",
+      "sha256": "33ddb4a7c86f178e4b3a182e4346992474876da1618e764640e6ac1c8dc78ae3"
+    },
+    ".agents/interlinked.py": {
+      "source": "interlinked.py",
+      "sha256": "7201a11ed1c3fb611039f6f974b3a09563221ea5dd628e1cdc212d6ed6f44b01"
+    },
+    ".agents/rules/agent-legibility.md": {
+      "source": "templates/core/.agents/rules/agent-legibility.md",
+      "sha256": "3a978abcec17a7369b07d00abb9a041401ec710610eabd31e68f50a415c49e4a"
+    },
+    ".agents/rules/api-design.md": {
+      "source": "templates/domains/api-design/rules/api-design.md",
+      "sha256": "cbbc99149bd0d8e2a27713889d488def4b051faf2e12e723c14fe00669f8c024"
+    },
+    ".agents/rules/architecture-health.md": {
+      "source": "templates/domains/architecture-health/rules/architecture-health.md",
+      "sha256": "383f17e11ca1b28e8799a7d3f925e758783fb36b986ea3321674a44a998a22f7"
+    },
+    ".agents/rules/documentation.md": {
+      "source": "templates/core/.agents/rules/documentation.md",
+      "sha256": "14cfc19f8a0baad2b2cdfe0df58f725bdb9b18618f72cba41713326c88dfcc62"
+    },
+    ".agents/rules/engineering.md": {
+      "source": "templates/core/.agents/rules/engineering.md",
+      "sha256": "522e9916b3f3dff8bfbe52ce6f346b2c01974cb1cc1ca129aa5725450077beda"
+    },
+    ".agents/rules/git-workflow.md": {
+      "source": "templates/core/.agents/rules/git-workflow.md",
+      "sha256": "89851e72f1264891e3d04b8fc827659200a5ef2b189c531ed4e40647d98f760d"
+    },
+    ".agents/rules/rust.md": {
+      "source": "templates/stacks/rust/rules/rust.md",
+      "sha256": "b4583f72c1286ce8496f4c50893314274a26914f5dcc1e08d239902727511dd6"
+    },
+    ".agents/rules/security.md": {
+      "source": "templates/core/.agents/rules/security.md",
+      "sha256": "55e2950f5324ddeca063a2cb4dc026591b3c06d75d83629f914cf442d26eb85e"
+    },
+    ".agents/rules/shell-and-automation.md": {
+      "source": "templates/stacks/shell-and-automation/rules/shell-and-automation.md",
+      "sha256": "562ebef137f024f3a3d008a8f0da8f80869196cc8b25ee55d04d9a354e536a7d"
+    },
+    ".agents/rules/testing-architecture.md": {
+      "source": "templates/domains/testing-architecture/rules/testing-architecture.md",
+      "sha256": "2f1b279c5b12e2c533eae7c024d1b62159baafc08b3e46d51d2c3d24b0b8e8b1"
+    },
+    ".agents/rules/ui-engineering.md": {
+      "source": "templates/domains/ui-engineering/rules/ui-engineering.md",
+      "sha256": "662eea1760927084239b3cde5de9ac6bd95600a7cd01179f63462fb555098be1"
+    },
+    ".agents/rules/verification.md": {
+      "source": "templates/core/.agents/rules/verification.md",
+      "sha256": "257b5b8bc764fcbfc2c5f548ff7de2d37b5b07ca83cef43820e3e09082085eb3"
+    },
+    ".agents/rules/web-engineering.md": {
+      "source": "templates/domains/web-engineering/rules/web-engineering.md",
+      "sha256": "8472edccfe29cf17de311630d312c5837ff0804f7ee45ba8d7cbec3a794b1556"
+    },
+    ".agents/skills/agent-orchestration/SKILL.md": {
+      "source": "templates/core/.agents/skills/agent-orchestration/SKILL.md",
+      "sha256": "df30b00812384940e452d6a62d1a345cfec8d9bfa7009f7a0dae6e8b9ccbaa3e"
+    },
+    ".agents/skills/architecture-review/SKILL.md": {
+      "source": "templates/domains/architecture-health/skills/architecture-review/SKILL.md",
+      "sha256": "293f0a23bf7d3c9262ec34ab7fb9d785bf851cf5f9b5b8fbf9805cda8cf8f026"
+    },
+    ".agents/skills/audit-context/SKILL.md": {
+      "source": "templates/core/.agents/skills/audit-context/SKILL.md",
+      "sha256": "fdaee51b151df4bb9d5cba74351c828276dfd35479fca72418b769db67d27453"
+    },
+    ".agents/skills/compound-and-prune/SKILL.md": {
+      "source": "templates/core/.agents/skills/compound-and-prune/SKILL.md",
+      "sha256": "adcf29d4971e60244da45409577a6f8623e793fc025955fed8e125594c986138"
+    },
+    ".agents/skills/contract-and-compat/SKILL.md": {
+      "source": "templates/domains/api-design/skills/contract-and-compat/SKILL.md",
+      "sha256": "b8d6e3147bad6fb2e2bd5c5bcd9610689d0424448ab4d28b6af349f1ad7716be"
+    },
+    ".agents/skills/convergent-audit/SKILL.md": {
+      "source": "templates/core/.agents/skills/convergent-audit/SKILL.md",
+      "sha256": "f22ce14c61910d7c63c0e16ed932697bd3a4818173ae02b4f01a74607736df88"
+    },
+    ".agents/skills/design-and-modularize/SKILL.md": {
+      "source": "templates/domains/architecture-health/skills/design-and-modularize/SKILL.md",
+      "sha256": "a3687def7d763645a0c288dafb81024aa4a932930fe807a96fcca9a3b08c16c8"
+    },
+    ".agents/skills/garbage-collect/SKILL.md": {
+      "source": "templates/core/.agents/skills/garbage-collect/SKILL.md",
+      "sha256": "385af0600b7ca5f9917c6d9e217b4ea113b1b30919e09d0fc204fbf2f8e8e2b1"
+    },
+    ".agents/skills/git-pr-workflow/SKILL.md": {
+      "source": "templates/core/.agents/skills/git-pr-workflow/SKILL.md",
+      "sha256": "3979b136bc81871a7e67bfbfe450efad439efceb0035dbc488580814a13f4bdf"
+    },
+    ".agents/skills/mutation-tdd/SKILL.md": {
+      "source": "templates/domains/testing-architecture/skills/mutation-tdd/SKILL.md",
+      "sha256": "0e58ae0daf482c150bc3364dbebf6eb755a2cf5ea6b256892bd663fbd459682f"
+    },
+    ".agents/skills/orient-codebase/SKILL.md": {
+      "source": "templates/core/.agents/skills/orient-codebase/SKILL.md",
+      "sha256": "40ffa5b492cdf6f04d223157e5d968648cd629dfd4f0775f79071de64026d2fd"
+    },
+    ".agents/skills/performance-audit/SKILL.md": {
+      "source": "templates/core/.agents/skills/performance-audit/SKILL.md",
+      "sha256": "b0b5ba74cb6e2e91c2f8f9a9f286f4c65a2a9d7971b974d76402aa46b0e60556"
+    },
+    ".agents/skills/plan-and-verify/SKILL.md": {
+      "source": "templates/core/.agents/skills/plan-and-verify/SKILL.md",
+      "sha256": "6025bdfa8e910d54b9213e0e10509dffe212ccac3b905d8a0703aa2f450be824"
+    },
+    ".agents/skills/record-decision/SKILL.md": {
+      "source": "templates/core/.agents/skills/record-decision/SKILL.md",
+      "sha256": "9a56324276c3d421c25e173150415dbe48cf0f3cda202c52f6d1935e711311cb"
+    },
+    ".agents/skills/safe-refactor/SKILL.md": {
+      "source": "templates/core/.agents/skills/safe-refactor/SKILL.md",
+      "sha256": "d2f0c2366a9a7b69d20bd4e419e417de92111c32b43da01699a8eb8550d5127d"
+    },
+    ".agents/skills/session-handoff/SKILL.md": {
+      "source": "templates/core/.agents/skills/session-handoff/SKILL.md",
+      "sha256": "59d6532fcd37384ea05f6db945012ce7710785eb7259779436d49ae2bdaa17ee"
+    },
+    ".agents/skills/spec-feature/SKILL.md": {
+      "source": "templates/core/.agents/skills/spec-feature/SKILL.md",
+      "sha256": "17e1f233ae77ce21f12a9c1570267df54efe090ff36f5a34960040c6160574d5"
+    },
+    ".agents/skills/sync-docs/SKILL.md": {
+      "source": "templates/core/.agents/skills/sync-docs/SKILL.md",
+      "sha256": "882275212ba33da3bd1fa51d101b084b02999f7a21eae95122d1858c871251e1"
+    },
+    ".agents/skills/systematic-debug/SKILL.md": {
+      "source": "templates/core/.agents/skills/systematic-debug/SKILL.md",
+      "sha256": "dd1f67853721bbf00f871d94cb93ba039df5021b01f14edf9a834aa844374e80"
+    },
+    ".agents/skills/threat-model/SKILL.md": {
+      "source": "templates/core/.agents/skills/threat-model/SKILL.md",
+      "sha256": "44fc2188768342df0d2892897c66d3ca610b83e9c0ef8f7c48dc83dd69a8a719"
+    },
+    ".agents/skills/ui-audit/SKILL.md": {
+      "source": "templates/domains/ui-engineering/skills/ui-audit/SKILL.md",
+      "sha256": "618c3739854e4acba267f9f1a16e408c7cdd90d271614a4cb7dba32317046244"
+    },
+    ".agents/skills/web-audit/SKILL.md": {
+      "source": "templates/domains/web-engineering/skills/web-audit/SKILL.md",
+      "sha256": "80c5326e7501dcb260dab36c456b29716f8c3f69950beff1c9b226e199d9f1ca"
+    },
+    "docs/decisions/0000-template.md": {
+      "source": "templates/core/docs/decisions/0000-template.md",
+      "sha256": "d3d0515a77fc593225e6bbc0ba167c298c64d45cf1db794e99a34b6e14189875"
+    },
+    "docs/decisions/TOMBSTONES.md": {
+      "source": "templates/core/docs/decisions/TOMBSTONES.md",
+      "sha256": "d0e1e0d614615891ac003509ccad279bc2bdfd9806e55ce2b68d27e728c440ff"
+    }
+  }
+}
