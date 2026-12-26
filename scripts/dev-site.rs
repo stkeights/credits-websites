@@ -888,13 +888,13 @@ fn gateway_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_GATEWAY_DIR") {
         return p;
     }
-    for cand in [".", "../xcr-gateway"] {
+    for cand in ["../xcr-services/services/gateway", ".", "../xcr-gateway"] {
         let p = PathBuf::from(cand);
         if p.join("crates/xcr-http-kit/src/jsonrpc.rs").exists() {
             return p;
         }
     }
-    PathBuf::from("../xcr-gateway")
+    PathBuf::from("../xcr-services/services/gateway")
 }
 
 /// Whether `p` holds the protocol crates.
@@ -916,52 +916,52 @@ fn protocol_root() -> PathBuf {
     PathBuf::from("../xcr-protocol")
 }
 
-/// The xcr-ui checkout.
+/// The xcr-ui checkout (inside xcr-apps).
 fn ui_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_UI_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-ui")
+    PathBuf::from("../xcr-apps/crates/xcr-ui")
 }
 
-/// The xcr-mobile checkout.
+/// The xcr-mobile checkout (inside xcr-apps).
 fn mobile_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_MOBILE_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-mobile")
+    PathBuf::from("../xcr-apps/apps/mobile")
 }
 
-/// The xcr-keys checkout.
+/// The xcr-keys checkout (inside xcr-core).
 fn operator_keys_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_KEYS_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-keys")
+    PathBuf::from("../xcr-core/crates/xcr-keys")
 }
 
-/// The xcr-console checkout.
+/// The xcr-console checkout (inside xcr-core).
 fn console_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_CONSOLE_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-console")
+    PathBuf::from("../xcr-core/crates/xcr-console")
 }
 
-/// The xcr-web-wallet checkout.
+/// The xcr-web-wallet checkout (inside xcr-apps).
 fn web_wallet_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_WEB_WALLET_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-web-wallet")
+    PathBuf::from("../xcr-apps/apps/web-wallet")
 }
 
-/// The xcr-explorer checkout.
+/// The xcr-explorer checkout (inside xcr-services).
 fn explorer_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_EXPLORER_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-explorer")
+    PathBuf::from("../xcr-services/services/explorer")
 }
 
 /// The names to look a crate up under (`CRATE_RENAMES`).
@@ -3500,7 +3500,7 @@ fn gen_head(prefix: &str, title: &str, description: &str) -> String {
     format!(
         r#"<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>{}</title>

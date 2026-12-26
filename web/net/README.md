@@ -9,7 +9,7 @@ The network site: home, explorer, status, validators and releases. Static HTML o
 ## Where the data comes from
 
 Everything live goes through [`assets/data.js`](assets/data.js). Today it reads `explorer.json`
-from the `explorer-data` branch of `xcr-explorer`, written periodically with `xcr-explorer --snapshot`. That snapshot carries aggregate network and ledger totals only, with no individual seed-validator IPs, operator listings, or transaction records.
+from the `explorer-data` branch of `xcr-services`, written periodically with `xcr-explorer --snapshot`. That snapshot carries aggregate network and ledger totals only, with no individual seed-validator IPs, operator listings, or transaction records.
 
 To switch to a public gateway, set `GATEWAY` in `data.js` to its origin and add that origin to
 `connect-src` in each page's Content-Security-Policy. The gateway serves the same shape at

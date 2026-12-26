@@ -1,6 +1,6 @@
 # Credits (XCR) — Developer Documentation
 
-> Credits (`XCR`) is open-source, private, post-quantum digital cash with sub-second (~0.2 s) finality, zero third-party Rust dependencies across its shipping workspaces (`xcr-protocol`, `xcr-core`, `xcr-console`), and a fair launch with no premine or admin keys.
+> Credits (`XCR`) is open-source, private, post-quantum digital cash with sub-second (~0.2 s) finality, zero third-party Rust dependencies across its shipping workspaces (`xcr-protocol` and `xcr-core`, including `xcr-console` and `xcr-keys`), and a fair launch with no premine or admin keys.
 
 ## Key Protocol & Launch Facts
 
@@ -8,7 +8,7 @@
 - **Fixed-Point Monetary Unit:** `1 XCR = 100 Chips = 1,000,000,000,000 bits` (`Amount(u128)`, 12 decimal places, exact checked integer math).
 - **Consensus:** Two-speed Proof of Network Compute (PoNC) + rotating BFT committee (up to 21 nodes, no operator > 1/3 weight) certifying fast-path payments in one round trip (~0.2 s) and sealing epochs every 60 seconds.
 - **Cryptography:** Hybrid classical + post-quantum (`Schnorr + ML-DSA-65`, `X25519 + ML-KEM-768`, hash-based `WOTS+`/`FORS` escape keys, curve-free STARK shielded pool & Proof of Innocence).
-- **Zero Third-Party Dependencies:** `xcr-protocol` (14 `#![no_std]` crates), `xcr-core` (18 crates), and `xcr-console` (6 crates — 40-FPS terminal wallet, node TUI, and headless server) compile with zero external `crates.io` crates.
+- **Zero Third-Party Dependencies:** `xcr-protocol` (14 `#![no_std]` crates) and `xcr-core` (25 crates, including 6 `xcr-console` crates and `xcr-keys`) compile with zero external `crates.io` crates.
 - **All Genesis Features Ship Enabled:** Shielded pool deposits, fast pool spends, key rotation, edge relay rewards, elastic fee rooms, certified BFT DAG ordering, recursive ZK folding, and supply-line accounting all ship enabled from Epoch 0.
 
 ## Core Developer Guides
@@ -18,14 +18,14 @@
 - [Quick start](https://xcr-credits.dev/quick-start/): Install `xcr-cli`, create two practice wallets on `--testnet`, generate an `xcr:` invoice, pay, and claim stealth outputs in ~10 minutes.
 - [Building safely](https://xcr-credits.dev/building-safely/): Key custody, keystore versions (`XCRENC06`), quantum-safe accounts, Safety Vaults, testing on the practice network, and vulnerability reporting.
 - [Accept payments](https://xcr-credits.dev/accept-payments/): `xcr:` payment URIs, QR codes, fiat-indexed invoices, `xcr-gateway` HTTP/JSON-RPC, HMAC-SHA256 webhooks, HTTP 402 challenges, and merchant records.
-- [Run a node](https://xcr-credits.dev/run-a-node/): Hardware requirements, building and running `xcr-console` / `xcr-node`, networking (UDP 9500 / RPC 9400), WAL durability, and P2P self-update safeguards.
+- [Run a node](https://xcr-credits.dev/run-a-node/): Hardware requirements, building and running `xcr-console` / `xcr-node`, networking (UDP 9501 on Mainnet/TestnetBeta), WAL durability, and P2P self-update safeguards.
 
 ## API & Codebase References
 
 - [SDK reference (`xcr-sdk`)](https://xcr-credits.dev/sdk/): Complete module, type, function, and constant reference generated directly from `crates/xcr-sdk` source.
 - [RPC reference](https://xcr-credits.dev/rpc/): `xcr-gateway` JSON-RPC 2.0 and HTTP endpoints, plus `xcr-p2p` UDP `NodeRpcRequest` / `NodeRpcResponse` wire tags and fields.
 - [CLI reference (`xcr-cli`)](https://xcr-credits.dev/cli/): Every `xcr-cli` command and option grouped by workflow, generated directly from source.
-- [Rustdoc API](https://xcr-credits.dev/rustdoc/): Full `cargo doc --no-deps` API documentation across all 10 Credits Rust repositories (50 crates).
+- [Rustdoc API](https://xcr-credits.dev/rustdoc/): Full `cargo doc --no-deps` API documentation across the Credits Rust workspaces (`xcr-protocol`, `xcr-core`, `xcr-apps`, `xcr-services`).
 - [Codebase maps](https://xcr-credits.dev/maps/): Interactive dependency and post-launch boundary maps (`CONSENSUS-FROZEN`, `P2P-WIRE-FROZEN`, `UPGRADE-ABI-FROZEN`, `CUSTODY-STORAGE-FROZEN`, `INTEROP-FROZEN`, `SAFE-LOCAL`) across `xcr-protocol`, `xcr-core`, and `xcr-console`, with JSON IR exports under `/maps/data/`.
 
 ## Protocol Specification & Verification

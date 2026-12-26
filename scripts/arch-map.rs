@@ -1355,7 +1355,7 @@ fn serialize_graph_json(graph: &GraphIr) -> String {
 fn run(check_only: bool) {
     let protocol_dir = resolve_repo_dir("XCR_PROTOCOL_DIR", "../xcr-protocol");
     let core_dir = resolve_repo_dir("XCR_CORE_DIR", "../xcr-core");
-    let console_dir = resolve_repo_dir("XCR_CONSOLE_DIR", "../xcr-console");
+    let console_dir = resolve_repo_dir("XCR_CONSOLE_DIR", "../xcr-core/crates/xcr-console");
 
     let protocol_nodes = scan_repo(RepoId::Protocol, &protocol_dir);
     let core_nodes = scan_repo(RepoId::Core, &core_dir);

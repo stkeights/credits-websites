@@ -121,8 +121,12 @@ EOF
   # Raw `cargo doc` HTML under /rustdoc/crates/* uses rustdoc's self-hosted inline font-preload
   # script and inline style attributes; scope that relaxation strictly to /rustdoc/crates/* so
   # every other page on xcr-credits.dev (including /rustdoc/ and /maps/) stays zero-'unsafe-inline'.
+  # Also prune source-mirror (`src/`) and per-bundle `search.index/` shards from the staged build
+  # so `target/sites/dev` stays under Cloudflare Workers Free's 20,000 static-asset limit while
+  # preserving every API doc page and cross-link (remove these two lines if on Workers Paid 100k).
   # Also ensure the Credits rustdoc theme CSS/JS is idempotently applied to every staged crate set.
   if [ "$site" = dev ] && [ -d "$dst/rustdoc/crates" ]; then
+    rm -rf "$dst"/rustdoc/crates/*/src "$dst"/rustdoc/crates/*/search.index
     theme_css="$dst/rustdoc/rustdoc-theme.css"
     theme_js="$dst/rustdoc/rustdoc-theme.js"
     if [ -f "$theme_css" ]; then
