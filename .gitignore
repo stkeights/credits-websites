@@ -30,3 +30,4 @@ Thumbs.db
 **/tests/snapshots/*.new.png
 **/tests/snapshots/*.diff.png
 .agents/handoff.md
+.agents/.receipt.json
