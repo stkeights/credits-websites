@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "interlinkedVersion": "15.1.0",
-  "interlinkedCommit": "4aa34dc6d61762e37424895094f7887931541f07",
+  "interlinkedVersion": "16.0.1",
+  "interlinkedCommit": "f4466aa6058e0b33e630253e34c5ddbcf3b2e7b9",
   "upstreamRepo": "https://github.com/SamKeightley/interlinked",
   "upstreamManifestUrl": "https://raw.githubusercontent.com/SamKeightley/interlinked/main/manifest.json",
   "posture": "standard",
@@ -32,7 +32,7 @@
     },
     ".agents/interlinked.py": {
       "source": "interlinked.py",
-      "sha256": "7201a11ed1c3fb611039f6f974b3a09563221ea5dd628e1cdc212d6ed6f44b01"
+      "sha256": "bbc040d4309fbfa9731f96c7ac43d3dfe4292a055f0bf353b12a6501a9f0d280"
     },
     ".agents/rules/agent-legibility.md": {
       "source": "templates/core/.agents/rules/agent-legibility.md",
@@ -88,7 +88,7 @@
     },
     ".agents/skills/agent-orchestration/SKILL.md": {
       "source": "templates/core/.agents/skills/agent-orchestration/SKILL.md",
-      "sha256": "df30b00812384940e452d6a62d1a345cfec8d9bfa7009f7a0dae6e8b9ccbaa3e"
+      "sha256": "141f16cb1441decc0f44191455b60728a5124f1cde0683ac9ad3328629f66616"
     },
     ".agents/skills/architecture-review/SKILL.md": {
       "source": "templates/domains/architecture-health/skills/architecture-review/SKILL.md",
@@ -128,7 +128,7 @@
     },
     ".agents/skills/orient-codebase/SKILL.md": {
       "source": "templates/core/.agents/skills/orient-codebase/SKILL.md",
-      "sha256": "40ffa5b492cdf6f04d223157e5d968648cd629dfd4f0775f79071de64026d2fd"
+      "sha256": "75c53937335cd3d0c878e9cf92e068b073faccc11c87ee20d00910f4e5369e5a"
     },
     ".agents/skills/performance-audit/SKILL.md": {
       "source": "templates/core/.agents/skills/performance-audit/SKILL.md",
@@ -136,7 +136,7 @@
     },
     ".agents/skills/plan-and-verify/SKILL.md": {
       "source": "templates/core/.agents/skills/plan-and-verify/SKILL.md",
-      "sha256": "6025bdfa8e910d54b9213e0e10509dffe212ccac3b905d8a0703aa2f450be824"
+      "sha256": "e6e18ac1afec8510014dab82899ddceaa46e921d1d215eea8591bafb8a84d1d6"
     },
     ".agents/skills/record-decision/SKILL.md": {
       "source": "templates/core/.agents/skills/record-decision/SKILL.md",
@@ -182,5 +182,8 @@
       "source": "templates/core/docs/decisions/TOMBSTONES.md",
       "sha256": "d0e1e0d614615891ac003509ccad279bc2bdfd9806e55ce2b68d27e728c440ff"
     }
-  }
+  },
+  "multiAgentDefault": true,
+  "emitCommands": false,
+  "emitAgents": false
 }
