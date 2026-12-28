@@ -4,40 +4,19 @@
   "importRules": [],
   "bannedPatterns": [
     {
-      "name": "web-no-raw-eval",
-      "glob": "src/**/*.{ts,tsx,js,jsx}",
-      "excludeGlobs": [
-        "**/tests/**",
-        "**/*.test.*",
-        "**/*.spec.*"
-      ],
-      "pattern": "\\beval\\s*\\("
-    }
-  ],
-  "maxFileLines": [
-    {
-      "name": "rust-module-line-cap",
-      "glob": "src/**/*.rs",
-      "excludeGlobs": [
-        "**/tests/**",
-        "**/*_test.rs",
-        "**/generated/**"
-      ],
-      "maxLines": 1500
+      "name": "no-committed-private-key",
+      "glob": "**/*",
+      "excludeGlobs": ["**/tests/**", "**/fixtures/**", "**/testdata/**", "**/generated/**", "**/rustdoc/**"],
+      "pattern": "-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----"
     },
     {
-      "name": "source-god-file-ceiling",
-      "glob": "src/**/*",
-      "excludeGlobs": [
-        "**/tests/**",
-        "**/generated/**",
-        "**/*.lock",
-        "**/*.json",
-        "**/*.snap"
-      ],
-      "maxLines": 2000
+      "name": "no-aws-akia-literal",
+      "glob": "**/*",
+      "excludeGlobs": ["**/tests/**", "**/fixtures/**", "**/testdata/**", "**/generated/**", "**/rustdoc/**"],
+      "pattern": "\\bAKIA[0-9A-Z]{16}\\b"
     }
   ],
+  "maxFileLines": [],
   "_examples": {
     "importRules": [
       {
@@ -50,10 +29,7 @@
       {
         "name": "no-unwrap-in-prod-rust",
         "glob": "src/**/*.rs",
-        "excludeGlobs": [
-          "**/tests/**",
-          "**/*_test.rs"
-        ],
+        "excludeGlobs": ["**/tests/**", "**/*_test.rs"],
         "pattern": "\\.unwrap\\("
       }
     ],
