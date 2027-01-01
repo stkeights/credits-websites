@@ -50,7 +50,7 @@ export const REFRESH_MS = 1000;
 export const RAW_SNAPSHOT_URL = SNAPSHOT_URL;
 export const LOOKUPS_AVAILABLE = GATEWAY !== null;
 export const SEARCH_PLACEHOLDER = LOOKUPS_AVAILABLE
-  ? "Payment, address, @handle or epoch"
+  ? "Address, transaction ID, or epoch"
   : "Epoch number (e.g. 1200)";
 
 /**

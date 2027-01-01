@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://live.xcr-credits.net https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Explorer · Credits Network</title>
-  <meta name="description" content="Inspect the latest epoch and aggregate totals on Credits (XCR) mainnet. Full address, @handle and payment lookups activate with public gateway launch.">
+  <meta name="description" content="Inspect addresses and transactions with live Merkle proofs, plus epoch status and aggregate totals on Credits (XCR) mainnet.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../../shared/logo.svg" type="image/svg+xml">
   <script src="../../shared/theme.js"></script>
@@ -63,17 +63,17 @@
     <div class="page-head">
       <span class="chip success" data-network-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Mainnet</span>
       <h1>Explorer</h1>
-      <p class="lead">Inspect the latest epoch and aggregate network totals. Full address, <span class="mono">@handle</span> and payment lookups activate with public gateway launch.</p>
+      <p class="lead">Inspect any <span class="mono">address:…</span> or transaction ID with a verified Merkle inclusion proof, plus live epoch and aggregate network totals.</p>
       <form class="net-search" action="./" method="get" role="search">
-        <label for="q">Look up an epoch</label>
+        <label for="q">Look up an address, payment or epoch</label>
         <div class="controls">
           <div class="search">
             <svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#magnifying-glass"/></svg>
-            <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Epoch number (e.g. 1200)" aria-describedby="q-hint">
+            <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Address, transaction ID, or epoch" aria-describedby="q-hint">
           </div>
           <button class="btn btn-primary" type="submit">Search</button>
         </div>
-        <p class="hint" id="q-hint">Enter an epoch number such as <span class="mono">1200</span>. Full address, <span class="mono">@handle</span> and payment lookups activate with public gateway launch.</p>
+        <p class="hint" id="q-hint">Enter an <span class="mono">address:…</span>, transaction ID in hex, or epoch number.</p>
       </form>
       <div class="see-legend" role="group" aria-label="What the explorer shows and what stays private">
         <div class="see-col">

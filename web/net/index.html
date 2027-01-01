@@ -66,15 +66,15 @@
         <h1 id="hero-title">See the Credits network working, live</h1>
         <p class="lead">Credits is private digital cash. This site shows aggregate network health, epoch progress and supply. It never shows who paid whom, or how much.</p>
         <form class="net-search" action="explorer/" method="get" role="search">
-          <label for="q">Look up an epoch</label>
+          <label for="q">Look up an address, payment or epoch</label>
           <div class="controls">
             <div class="search">
               <svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#magnifying-glass"/></svg>
-              <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Epoch number (e.g. 1200)" aria-describedby="q-hint">
+              <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Address, transaction ID, or epoch" aria-describedby="q-hint">
             </div>
             <button class="btn btn-cta" type="submit">Search</button>
           </div>
-          <p class="hint" id="q-hint">Inspect the latest epoch from the live snapshot (for example <span class="mono">1200</span>). Full address, <span class="mono">@handle</span> and payment lookups activate with public gateway launch.</p>
+          <p class="hint" id="q-hint">Verify any <span class="mono">address:…</span> or transaction ID with a live Merkle proof, or look up an epoch number.</p>
         </form>
       </div>
 
@@ -272,7 +272,7 @@
         <a class="card card-link" href="explorer/">
           <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#magnifying-glass"/></svg></span>
           <h3 class="mt-4">Explorer</h3>
-          <p class="muted">Inspect the latest epoch and network totals (address, <span class="mono">@handle</span> and payment lookups arrive with the public gateway).</p>
+          <p class="muted">Inspect addresses and transactions with live Merkle proofs, plus epoch and network totals.</p>
         </a>
         <a class="card card-link" href="status/">
           <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#pulse"/></svg></span>
