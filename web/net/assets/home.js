@@ -41,6 +41,7 @@ import { stateRootWithCopy, flashOnChange } from "./live-polish.js";
 
 let genesis = new Date("2027-01-01T00:00:00Z");
 let latestSnapshot = null;
+let lastStateRootKey = null;
 
 function render(s) {
   latestSnapshot = s;
@@ -56,7 +57,11 @@ function render(s) {
   showTileWhen("tx-count", s.finalizedTx > 0);
   fill("active-miners", fmtInt(s.activeMiners));
   showTileWhen("active-miners", s.activeMiners !== null && s.activeMiners > 0);
-  fill("state-root", s.stateRoot ? stateRootWithCopy(s.stateRoot) : "Offline");
+  const rootKey = s.stateRoot || "__offline__";
+  if (rootKey !== lastStateRootKey) {
+    lastStateRootKey = rootKey;
+    fill("state-root", s.stateRoot ? stateRootWithCopy(s.stateRoot) : "Offline");
+  }
   fill("consensus-chip", s.online
     ? (s.epochStalled
         ? statusChip("warn", "Delayed")
