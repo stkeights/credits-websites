@@ -88,7 +88,7 @@
     <figure class="diagram-card">
       <svg class="xd" viewBox="0 0 780 326" role="img" aria-labelledby="d1-t d1-d">
         <title id="d1-t">How a payment becomes final in one round trip</title>
-        <desc id="d1-d">Your wallet signs a hybrid post-quantum transfer and sends it to the active epoch committee of up to 21 weighted nodes. Each verifies the signature, fee, and daily limit, locks the sender nonce against double-spends, and signs a batched vote. Once votes exceed two thirds of committee weight, the payment is final in about 0.2 seconds. Shared-state operations settle in deterministic order at the 60-second epoch seal.</desc>
+        <desc id="d1-d">Your wallet signs a hybrid post-quantum transfer and sends it to the active epoch committee of up to 21 weighted nodes. Each verifies the signature, fee, and configurable account daily limit (250 XCR/day default instant-tap protection; shielded spends have no daily cap), locks the sender nonce against double-spends, and signs a batched vote. Once votes exceed two thirds of committee weight, the payment is final in about 0.2 seconds. Shared-state operations settle in deterministic order at the 60-second epoch seal.</desc>
         <defs>
           <pattern id="opay-grid" width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
@@ -192,11 +192,12 @@
     <details class="readmore">
       <summary>Read more: committees, voting and shared state</summary>
       <div class="readmore-body">
-        <p>Each minute, up to 21 of the computers that did the network's work are drawn by a lottery, weighted by their work, to confirm payments. An ordinary payment changes only the sender's own account, so it doesn't wait in line behind anyone else's: each member checks the signature, the fee and the daily limit, locks the sender's next transaction number so the same money can't be spent twice, and votes.</p>
+        <p>Each minute, up to 21 of the computers that did the network's work are drawn by a lottery, weighted by their work, to confirm payments. An ordinary payment changes only the sender's own account, so it doesn't wait in line behind anyone else's: each member checks the signature, the fee and the account's configurable daily limit, locks the sender's next transaction number so the same money can't be spent twice, and votes.</p>
         <ul>
           <li>The quorum is <span class="mono">⌊2W/3⌋ + 1</span> of the committee's voting weight <span class="mono">W</span>, so fewer than a third acting dishonestly can't finalise a conflicting payment.</li>
           <li>Votes are batched: a node signs one Merkle root over every transaction it's voting on, and each gets an inclusion proof. An idle node signs at once.</li>
           <li>The cap of 21 keeps a certificate of post-quantum votes small. A lottery, rather than the biggest 21, stops finality settling with the same large operators.</li>
+          <li><strong>250 XCR/day default, never a permanent restriction:</strong> everyday Pocket accounts default to 250 XCR/day of instant-tap protection on public spends. Users and businesses can set a higher daily limit or remove the limit (<strong>No limit</strong>) in wallet settings, with a 24-hour cooling-down period before an increase takes effect (lowering applies immediately, and unauthorised increases can be cancelled during the 24-hour window). Private (shielded) payments have no daily cap, and large public transfers above an account's instant-tap limit can always settle in full via the 24-hour Safety Vault.</li>
           <li>Operations on shared state, such as a swap, an order, a Safety Vault withdrawal, a cancellable payment or opening a new account, don't use this path. They run in one agreed order when the minute is sealed, so they confirm within about a minute.</li>
         </ul>
         <p><a href="../how-it-works/consensus/#4-layer-b-committees-and-settlement">Committees and settlement in the specification</a></p>

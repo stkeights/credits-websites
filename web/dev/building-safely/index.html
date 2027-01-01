@@ -143,7 +143,7 @@
 <rect class="xd-rail-primary" x="142" y="148" width="5" height="54" rx="2.5"/>
 <text class="xd-kicker" x="160" y="168">TIER 2 · HUMAN SPENDING</text>
 <text class="xd-title" x="160" y="188">Encrypted Wallet File</text>
-<text class="xd-sub" x="340" y="179">Everyday spending · Argon2id XCRENC06 · Daily limit + 24h Safety Vault</text>
+<text class="xd-sub" x="340" y="179">Everyday spending · Argon2id XCRENC06 · Configurable limit + 24h Vault</text>
 
 <!-- Tier 3: Limited Session Key -->
 <rect class="xd-node-primary" x="178" y="212" width="584" height="54" rx="10"/>
@@ -169,7 +169,7 @@
 <li><strong>Recovery words are the wallet.</strong> Anyone who has them controls it on every network. Keep them off servers, out of logs, out of chat and out of source control, and never ask users to type them into a web page.</li>
 <li><strong>Seal wallet files.</strong> Encrypt them at the hidden passphrase prompt (or with <a href="../cli/#cmd-encrypt-wallet"><code>encrypt-wallet</code></a>, or <code>--password-stdin</code> from a script; passphrases are never taken on the command line). Wallet files use two-slot Argon2id encryption (<code>XCRENC06</code>), and the SDK keeps seeds in memory that wipes itself when dropped; don't copy seeds into ordinary strings or byte arrays.</li>
 <li><strong>Keep spending keys off machines that browse the web.</strong> A gateway or bot that holds a wallet belongs on its own computer, bound to <code>127.0.0.1</code>, behind a proxy that passes only the public shop endpoints. See <a href="../accept-payments/#gateway">Run the gateway</a>.</li>
-<li><strong>Put savings behind time.</strong> Safety Vault withdrawals wait 24 hours and can be cancelled in that time. Larger amounts can need several signers with <a href="../cli/#cmd-multisig-create">multisig</a>.</li>
+<li><strong>Put savings behind time and size daily limits to the workload.</strong> Everyday Pocket accounts default to <code>250 XCR/day</code> of instant-tap protection on public spends — never a permanent cap. Users and businesses can set a higher daily limit or remove the limit (<code>No limit</code>) in wallet settings: limit increases wait a 24-hour cooling-down period (and can be cancelled during that window if unauthorised), while lowering a limit applies immediately. Private (shielded) payments have no daily cap, and large public transfers above an account's instant-tap limit can always settle in full via the 24-hour Safety Vault. Larger treasuries can also require several signers with <a href="../cli/#cmd-multisig-create">multisig</a>.</li>
 </ul>
 
 <h2 id="quantum">Quantum-safe accounts</h2>
