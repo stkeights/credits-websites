@@ -126,6 +126,7 @@ for site in "${sites[@]}"; do
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
   Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
   Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
 EOF
 
@@ -232,6 +233,32 @@ EOF
   done < <(find "$dst" \( -path "$dst/rustdoc/crates" \) -prune -o -name '*.html' -print0)
   if [ "$missing" -ne 0 ]; then
     echo "web/$site has broken links; fix them before deploying" >&2
+    exit 1
+  fi
+
+  # Strict zero-third-party-script / zero-inline-code CSP regression gate across every built page
+  # outside raw `cargo doc` output (`rustdoc/crates/*`). Fails the build immediately if any
+  # inline <script>, <style>, style= attribute, on*= event handler, external script/stylesheet,
+  # or unsafe JS sink (eval / new Function / document.write / .innerHTML =) is introduced.
+  csp_fail=0
+  if head -n 12 "$dst/_headers" | grep -qE "unsafe-inline|unsafe-eval"; then
+    echo "  $site: root _headers CSP must never allow unsafe-inline or unsafe-eval" >&2
+    csp_fail=1
+  fi
+  while IFS= read -r -d '' page; do
+    if grep -qE '<style\b|[[:space:]]style=|[[:space:]]on(click|load|error|change|input|submit|focus|blur|keydown|keyup)=|<script[^>]*>[^<]|<(script|link[^>]+rel="stylesheet")[^>]+(src|href)="https?://' "$page"; then
+      echo "  $site: ${page#$dst/} violates strict zero-inline / zero-third-party CSP policy" >&2
+      csp_fail=1
+    fi
+  done < <(find "$dst" \( -path "$dst/rustdoc/crates" \) -prune -o -name '*.html' -print0)
+  while IFS= read -r -d '' js; do
+    if grep -qE '\beval\(|new Function\(|document\.write\(|\.innerHTML[[:space:]]*=' "$js"; then
+      echo "  $site: ${js#$dst/} uses a forbidden dynamic code/HTML sink" >&2
+      csp_fail=1
+    fi
+  done < <(find "$dst" \( -path "$dst/rustdoc/crates" \) -prune -o -name '*.js' -print0)
+  if [ "$csp_fail" -ne 0 ]; then
+    echo "web/$site failed strict CSP / zero-inline security check; aborting build" >&2
     exit 1
   fi
 
