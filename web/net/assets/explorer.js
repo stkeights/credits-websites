@@ -10,7 +10,7 @@
 // :=========--------###---------------------###--------=========:                                //
 // :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      //
 // :=========--------#####-----------------#####--------=========:  Apache-2.0                    //
-// :=================#####=================#####=================:  Copyright (c) 2026 Credits    //
+// :=================#####=================#####=================:  Copyright (c) 2026-2027 Credits    //
 // :---------======###############################======---------:                                //
 // :---------======###############################======---------:  ----------------------------- //
 // :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci //
@@ -218,7 +218,7 @@ function render(s) {
 
 startLive(render, () => {
   if (query.kind === "epoch" && !lastSnapshot) {
-    show(banner("danger", "wifi-slash", "Couldn't answer this search", "Epoch details come from the network snapshot, which didn't load. This page tries again every minute."));
+    show(banner("danger", "wifi-slash", "Couldn't answer this search", "Epoch details come from the network snapshot, which didn't load. This page tries again automatically."));
   }
 });
 startCountdown(() => genesis);

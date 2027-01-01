@@ -1,4 +1,4 @@
-# Architecture Overview — xcr-websites
+# Architecture Overview — credits-websites
 
 > Keep this document concise and high-signal so any engineer or coding agent can understand the system in one read. Update it when boundaries or data flows change.
 

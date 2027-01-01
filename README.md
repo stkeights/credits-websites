@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" /></p>
 
-# Credits websites and brand kit (`xcr-websites`)
+# Credits websites and brand kit (`credits-websites`)
 
 The four static websites, shared design tokens, brand kit and research reports for **Credits (`XCR`)**:
 
@@ -72,7 +72,7 @@ The `Websites` workflow checks out `xcr-protocol`, `xcr-core` and `xcr-gateway` 
 
 ## Security & Audit Posture
 
-Credits enforces zero third-party Rust dependencies across its shipping protocol, node, console, gateway, keys, explorer, and web-wallet workspaces, with custom hand-rolled Rust cryptography verified against official NIST, RFC, Wycheproof, Miden, differential, fuzz, and formal verification suites. No independent third-party security audit has been completed prior to Mainnet launch; a formal audit of `xcr-protocol` and `xcr-core` is planned post-launch. See [`stkeights/credits/blob/main/docs/SECURITY.md`](https://github.com/stkeights/credits/blob/main/docs/SECURITY.md) for the full threat model, known limitations, and private vulnerability reporting instructions.
+Credits enforces zero third-party Rust dependencies across its shipping protocol, node, console, gateway, keys, explorer, and web-wallet workspaces, with custom hand-rolled Rust cryptography verified against official NIST, RFC, Wycheproof, Miden, differential, fuzz, and formal verification suites. No independent third-party security audit has been completed yet; a formal audit of `credits-protocol` and `credits` (`core/`) is planned post-launch. See [`stkeights/credits/blob/main/docs/SECURITY.md`](https://github.com/stkeights/credits/blob/main/docs/SECURITY.md) for the full threat model, known limitations, and private vulnerability reporting instructions.
 
 ## Contributing
 

@@ -10,7 +10,7 @@
 // :=========--------###---------------------###--------=========:                                //
 // :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      //
 // :=========--------#####-----------------#####--------=========:  Apache-2.0                    //
-// :=================#####=================#####=================:  Copyright (c) 2026 Credits    //
+// :=================#####=================#####=================:  Copyright (c) 2026-2027 Credits    //
 // :---------======###############################======---------:                                //
 // :---------======###############################======---------:  ----------------------------- //
 // :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci //
@@ -50,7 +50,7 @@ export const REFRESH_MS = 1000;
 export const RAW_SNAPSHOT_URL = SNAPSHOT_URL;
 export const LOOKUPS_AVAILABLE = GATEWAY !== null;
 export const SEARCH_PLACEHOLDER = LOOKUPS_AVAILABLE
-  ? "Address, transaction ID, or epoch"
+  ? "Payment, address, @handle or epoch"
   : "Epoch number (e.g. 1200)";
 
 /**

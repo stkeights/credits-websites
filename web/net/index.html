@@ -70,15 +70,15 @@
         <h1 id="hero-title">See the Credits network working, live</h1>
         <p class="lead">Credits is private digital cash. This site shows aggregate network health, epoch progress and supply. It never shows who paid whom, or how much.</p>
         <form class="net-search" action="explorer/" method="get" role="search">
-          <label for="q">Look up an address, payment or epoch</label>
+          <label for="q">Look up an epoch</label>
           <div class="controls">
             <div class="search">
               <svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#magnifying-glass"/></svg>
-              <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Address, transaction ID, or epoch" aria-describedby="q-hint">
+              <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Epoch number (e.g. 1200)" aria-describedby="q-hint">
             </div>
             <button class="btn btn-cta" type="submit">Search</button>
           </div>
-          <p class="hint" id="q-hint">Verify any <span class="mono">address:…</span> or transaction ID with a live Merkle proof, or look up an epoch number.</p>
+          <p class="hint" id="q-hint">Inspect the latest epoch from the live snapshot (for example <span class="mono">1200</span>). Epoch, address and payment lookups are live via <span class="mono">live.xcr-credits.net</span>; <span class="mono">@handle</span> lookups require a public handle-resolution endpoint.</p>
         </form>
       </div>
 
@@ -128,7 +128,7 @@
           <svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#wifi-slash"/></svg>
           <div>
             <strong>Couldn't load the latest figures</strong>
-            <p data-live="error-detail">Check your connection. This page tries again every minute.</p>
+            <p data-live="error-detail">Check your connection. This page tries again automatically.</p>
           </div>
         </div>
 
@@ -204,7 +204,7 @@
             <div>
               <div class="stat-label">Transactions confirmed</div>
               <div class="stat-value"><span data-live="tx-count" class="skeleton">000</span></div>
-              <div class="stat-note" data-live="tx-note">On the practice network</div>
+              <div class="stat-note" data-live="tx-note">On Credits mainnet</div>
             </div>
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#receipt"/></svg></span>
           </div>
@@ -212,7 +212,7 @@
             <div>
               <div class="stat-label">XCR in circulation</div>
               <div class="stat-value"><span data-live="supply" class="skeleton">000,000.00 XCR</span></div>
-              <div class="stat-note" data-live="supply-note">Test XCR, not real money</div>
+              <div class="stat-note" data-live="supply-note">Credits mainnet supply</div>
             </div>
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#coins"/></svg></span>
           </div>
@@ -300,7 +300,7 @@
         <a class="card card-link" href="explorer/">
           <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#magnifying-glass"/></svg></span>
           <h3 class="mt-4">Explorer</h3>
-          <p class="muted">Inspect addresses and transactions with live Merkle proofs, plus epoch and network totals.</p>
+          <p class="muted">Inspect epochs, addresses and payments via <span class="mono">live.xcr-credits.net</span> (<span class="mono">@handle</span> lookups require a public handle-resolution endpoint).</p>
         </a>
         <a class="card card-link" href="status/">
           <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#pulse"/></svg></span>
@@ -328,7 +328,7 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet launched on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
         <h2>Credits sites</h2>
@@ -355,7 +355,7 @@
         </ul>
       </div>
     </div>
-    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies. Icons: Phosphor (MIT).</p>
+    <p class="legal">© 2026-2027 Credits contributors. Software under Apache-2.0. No trackers, no cookies. Icons: Phosphor (MIT).</p>
   </div>
 </footer>
 </body>
