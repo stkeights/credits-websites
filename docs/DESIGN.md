@@ -4,7 +4,7 @@
 
 How Credits Mobile (Android and iPhone), Credits Desktop and the four Credits websites look and behave, and why. This is the specification for the 2026-12 redesign: the apps and sites should feel modern, crisp and calm, and every feature a person can use should have an obvious home.
 
-This file is kept in sync between [`xcr-org/xcr-apps`](https://github.com/xcr-org/xcr-apps) (`crates/xcr-ui` and `apps/desktop`) and [`xcr-org/xcr-websites`](https://github.com/xcr-org/xcr-websites). Edit it in `xcr-apps/crates/xcr-ui` and copy it to `xcr-websites`. Paths that begin with `crates/` are in `xcr-apps/crates/xcr-ui` unless another repository is named; paths that begin with `web/` or `assets/brand/` are in `xcr-websites`. Where this document and the code differ on a value, the tokens in `crates/xcr-ui/src/tokens.rs` are what the apps draw.
+This file is kept in sync between [`stkeights/credits/tree/main/apps`](https://github.com/stkeights/credits/tree/main/apps) (`crates/xcr-ui` and `apps/desktop`) and [`stkeights/credits-websites`](https://github.com/stkeights/credits-websites). Edit it in `apps/crates/xcr-ui` and copy it to `credits-websites`. Paths that begin with `crates/` are in `apps/crates/xcr-ui` unless another repository is named; paths that begin with `web/` or `assets/brand/` are in `credits-websites`. Where this document and the code differ on a value, the tokens in `crates/xcr-ui/src/tokens.rs` are what the apps draw.
 
 The brand stays recognisable: the teal-to-blue banner gradient, the Credits mark and the action blue. Everything else (neutrals, type, icons, spacing, components, navigation) is redrawn here.
 
@@ -162,7 +162,7 @@ Every feature must be reachable in at most three taps or clicks from launch, and
 
 ## 8. Phones (Android and iPhone)
 
-One Rust codebase (`xcr-org/xcr-apps`, under `apps/mobile/`), two platform feels.
+One Rust codebase (`stkeights/credits/tree/main/apps`, under `apps/mobile/`), two platform feels.
 
 - **Navigation:** a bottom bar with five labelled destinations: Home, Pay, Trade, Grow, You. Selected item: filled icon, accent colour and an indicator pill. Always visible on top-level screens; hidden in flows and sheets. A Scan button sits in the Home header.
 - **Edge to edge:** content scrolls behind translucent system bars; nothing interactive sits under the status bar, notch, home indicator or gesture bar.
@@ -185,7 +185,7 @@ Same rules, adapted for a pointer, a keyboard and a large window. The layout tak
 
 ## 10. Websites
 
-Four sites with one look, defined in [`docs/WEBSITES.md` in `xcr-websites`](https://github.com/xcr-org/xcr-websites/blob/main/docs/WEBSITES.md): **xcr-credits.com** (the product), **xcr-credits.org** (the project), **xcr-credits.dev** (developers), **xcr-credits.net** (the live network). Static HTML and one shared stylesheet, no trackers and no third-party scripts.
+Four sites with one look, defined in [`docs/WEBSITES.md` in `credits-websites`](https://github.com/stkeights/credits-websites/blob/main/docs/WEBSITES.md): **xcr-credits.com** (the product), **xcr-credits.org** (the project), **xcr-credits.dev** (developers), **xcr-credits.net** (the live network). Static HTML and one shared stylesheet, no trackers and no third-party scripts.
 
 ## 11. Accessibility checklist (WCAG 2.2 AA)
 

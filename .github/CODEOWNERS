@@ -1,9 +1,8 @@
-# Code owners for xcr-websites. See xcr-org/.github docs/GOVERNANCE.md §4 and §10.
+# Code owners for credits-websites. See stkeights/credits docs/GOVERNANCE.md §4 and §10.
 #
 # GitHub requests a review from these owners on every pull request. The approval becomes
 # mandatory only once "Require review from Code Owners" is switched on in the branch ruleset,
-# which is not active yet. When the organisation's teams exist, replace @stkeights with
-# @xcr-org/maintainers.
+# which is not active yet.
 
 *           @stkeights
 /.github/   @stkeights

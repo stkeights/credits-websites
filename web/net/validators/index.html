@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/xcr-org/xcr-services/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Nodes · Credits Network</title>
   <meta name="description" content="How nodes keep the Credits (XCR) network running, confirm payments and rotate committees, and how to run your own.">
@@ -61,7 +61,7 @@
 <main id="main" tabindex="-1">
   <div class="container">
     <div class="page-head">
-      <span class="chip warning" data-network-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Practice network</span>
+      <span class="chip success" data-network-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Mainnet</span>
       <h1>Nodes</h1>
       <p class="lead">Every Credits node contributes Proof of Network Compute work, forwards encrypted traffic and can be drawn into the committee that confirms payments, which changes every 60 seconds.</p>
     </div>
@@ -101,8 +101,8 @@
       <section class="net-section" aria-labelledby="run-title">
         <div class="card">
           <div class="card-head"><h2 id="run-title" class="section-title mb-0">Run a node</h2></div>
-          <p>Build <code>xcr-console</code> from <a href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console">source</a> (or download a verified node archive from the <a href="../releases/">releases page</a> and check its SHA-256), then join the practice network:</p>
-          <pre><code>xcr-console peer --testnet --bind 0.0.0.0:9501 --data-dir ./my-testnet-node</code></pre>
+          <p>Download a verified <code>xcr-console</code> bundle from the <a href="../releases/">releases page</a> and check its SHA-256 (or build from <a href="https://github.com/stkeights/credits/tree/main/core/crates/xcr-console">source</a>), then join Credits Mainnet (or pass <code>--testnet</code> for the practice network):</p>
+          <pre><code>xcr-console peer --bind 0.0.0.0:9501 --data-dir ./my-mainnet-node</code></pre>
           <p class="muted">The <a href="https://xcr-credits.dev/run-a-node/">node guide on xcr-credits.dev</a> covers setup, running as a service and upgrades.</p>
         </div>
       </section>
@@ -138,7 +138,7 @@
         <h2>Help</h2>
         <ul>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

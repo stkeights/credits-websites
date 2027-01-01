@@ -79,7 +79,7 @@
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -206,12 +206,14 @@
 <h3><code>xcr_sdk::CredScript</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct CredScript</code></pre>
 <p>Bounded deterministic smart-vault predicate program (<code>xcrscript1_&lt;hex&gt;</code>).</p>
-<details class="members"><summary>Public fields and methods (16)</summary><ul>
+<details class="members"><summary>Public fields and methods (18)</summary><ul>
 <li><code>pub ops: Vec&lt;CredOp&gt;</code></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub fn new(ops: Vec&lt;CredOp&gt;) -&gt; Result&lt;Self, &amp;'static str&gt;</code></li>
 <li><code>pub fn inheritance_vault(owner: PublicKey, heir: PublicKey, unlock_unix: u64) -&gt; Self</code><br><span class="muted">Ready-made Dead-Man's Switch / Inheritance Vault: Owner can spend anytime (<code>branch 1</code>), OR Heir can spend once <code>now_unix &gt;= unlock_unix</code> (<code>branch 2</code>). Witness layout: <code>[SignatureBytes(owner_or_empty), SignatureBytes(heir_or_empty)]</code>.</span></li>
 <li><code>pub fn two_of_three_escrow(buyer: PublicKey, seller: PublicKey, arbiter: PublicKey) -&gt; Self</code><br><span class="muted">Ready-made 2-of-3 Commercial Escrow Vault (<code>buyer</code>, <code>seller</code>, <code>arbiter</code>).</span></li>
+<li><code>pub fn two_of_three_escrow_with_timeout(buyer: PublicKey, seller: PublicKey, arbiter: PublicKey, refund_to: PublicKey, refund_after_unix: u64) -&gt; Self</code><br><span class="muted">Ready-made 2-of-3 Commercial Escrow Vault with timeout refund (<code>B-22</code>): any two of (<code>buyer</code>, <code>seller</code>, <code>arbiter</code>) can release at any time (mediated dispute resolution), OR the <code>refund_to</code> party alone may reclaim once <code>now_unix &gt;= refund_after_unix</code> so funds can never be stranded by an unresponsive counterparty or arbiter.</span></li>
+<li><code>pub fn try_script_hash(&amp;self) -&gt; Result&lt;Hash32, CredScriptError&gt;</code><br><span class="muted">Fallible canonical 32-byte <code>Pay-to-Script-Hash</code> (<code>P2SH</code>) commitment failing closed on encoding overflow.</span></li>
 <li><code>pub fn script_hash(&amp;self) -&gt; Hash32</code><br><span class="muted">Canonical 32-byte <code>Pay-to-Script-Hash</code> (<code>P2SH</code>) commitment hiding the script until spent.</span></li>
 <li><code>pub fn evaluate(&amp;self, witness: &amp;[CredWitnessItem], ctx: &amp;CredEvalContext) -&gt; bool</code><br><span class="muted">Deterministically evaluates <code>self</code> in bounded time using <code>analyze_script</code> AOT checks.</span></li>
 <li><code>pub fn evaluate_with_covenant(&amp;self, witness: &amp;[CredWitnessItem], ctx: &amp;CredEvalContext, covenant: &amp;CovenantEvalCtx) -&gt; bool</code><br><span class="muted">Deterministically evaluates <code>self</code> with native covenant context (<code>CovenantEvalCtx</code>) in bounded <code>O(1)</code> time (<code>&lt;= MAX_CREDSCRIPT_OPS</code>, zero loops).</span></li>
@@ -219,8 +221,8 @@
 <li><code>pub fn evaluate_payouts_v2(&amp;self, witness: &amp;[CredWitnessItem], spend_digest: &amp;Hash32, now_unix: u64, payouts: &amp;[(Address, Amount)], tx_ctx: Option&lt;&amp;CredScriptTxContext&lt;'_&gt;&gt;) -&gt; bool</code><br><span class="muted">Evaluates <code>self</code> with optional <code>CredScript v2</code> transaction introspection context (<code>E-02</code>).</span></li>
 <li><code>pub fn evaluate_payouts_with_context(&amp;self, witness: &amp;[CredWitnessItem], spend_digest: &amp;Hash32, now_unix: u64, payouts: &amp;[(Address, Amount)], tx_ctx: Option&lt;&amp;CredScriptTxContext&lt;'_&gt;&gt;, covenant_ctx: Option&lt;&amp;CovenantEvalCtx&gt;) -&gt; bool</code><br><span class="muted">Evaluates <code>self</code> against the full <code>payouts</code> slice (<code>STATE-07</code>) with BOTH optional <code>CredScript v2</code> transaction introspection (<code>tx_ctx</code>) AND native bounded covenant context (<code>covenant_ctx</code>), ready for direct live wiring in <code>xcr-state-transition/src/script_vaults.rs</code> (<code>[S2-CRIT-3]</code>).</span></li>
 <li><code>pub fn try_to_bytes(&amp;self) -&gt; Result&lt;Vec&lt;u8&gt;, CredScriptError&gt;</code><br><span class="muted">Checked canonical encoding rejecting oversized op or key counts instead of truncating.</span></li>
-<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
 <li><code>pub fn from_bytes(raw: &amp;[u8]) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub fn try_to_uri(&amp;self) -&gt; Result&lt;String, CredScriptError&gt;</code></li>
 <li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
 <li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
 </ul></details>
@@ -232,13 +234,9 @@
 <p>Computes the exact worst-case cost and sigop count of <code>script</code> in <code>O(|script|)</code> time.</p>
 </article>
 <article class="ref-item" id="try_encode_witness_stack">
-<h3><code>xcr_sdk::credscript::try_encode_witness_stack</code> <span class="chip">fn</span></h3>
+<h3><code>xcr_sdk::try_encode_witness_stack</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn try_encode_witness_stack(items: &amp;[CredWitnessItem]) -&gt; Result&lt;Vec&lt;u8&gt;, CredScriptError&gt;</code></pre>
 <p>Checked witness-stack encoding rejecting oversized item counts or signature lengths.</p>
-</article>
-<article class="ref-item" id="encode_witness_stack">
-<h3><code>xcr_sdk::encode_witness_stack</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn encode_witness_stack(items: &amp;[CredWitnessItem]) -&gt; Vec&lt;u8&gt;</code></pre>
 </article>
 <article class="ref-item" id="decode_witness_stack">
 <h3><code>xcr_sdk::decode_witness_stack</code> <span class="chip">fn</span></h3>
@@ -361,7 +359,7 @@
           <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

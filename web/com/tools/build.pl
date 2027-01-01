@@ -292,7 +292,7 @@ $menulinks$menu_cta          </nav>
             <li><a href="https://xcr-credits.org/security/">Report a security issue</a></li>
             <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
             <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
-            <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+            <li><a href="https://github.com/stkeights/credits">Source code</a></li>
           </ul>
         </div>
       </div>

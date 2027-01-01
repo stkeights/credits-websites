@@ -14,7 +14,7 @@ The Credits logo is the **shield mark**. It is a two-layer shield carrying the C
 | `tokens.json` | Machine-readable W3C Design Tokens file covering Mist Pewter (light), Smoked Gunmetal (dark), brand gradient, semantic status tokens, typography, spacing, and radii. |
 | `app-icon-ios.svg` | iPhone app icon: full-bleed and opaque, as the App Store requires. iOS rounds the corners. |
 | `app-icon-android-foreground.svg` | Android adaptive-icon foreground (108 dp at 4×). The shield stays inside the 66 dp safe circle. Background layer: solid `#0d2634` (dark teal). |
-| `github-avatar.svg` | The mark on Smoked Gunmetal (`#0c0e11`), 1024 × 1024: the avatar of the xcr-org GitHub organisation. |
+| `github-avatar.svg` | The mark on Smoked Gunmetal (`#0c0e11`), 1024 × 1024: the official Credits GitHub avatar. |
 | `github-social-preview.svg` | The mark on Smoked Gunmetal (`#0c0e11`), 1280 × 640: the repository's social preview, shown when a link to it is shared. |
 | `png/` | PNG exports, made by `render/`. |
 | `render/` | A small Rust tool (its own workspace, using `resvg`) that renders the SVGs above to `png/`. |

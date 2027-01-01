@@ -39,7 +39,7 @@
 // individual device listings, regions, or private transaction amounts).
 
 const GATEWAY = null;
-const SNAPSHOT_URL = "https://raw.githubusercontent.com/xcr-org/xcr-services/explorer-data/explorer.json";
+const SNAPSHOT_URL = "https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json";
 
 /** Seconds after which a snapshot counts as out of date (tolerates GitHub Actions cron jitter). */
 export const STALE_AFTER_S = 2 * 60 * 60;

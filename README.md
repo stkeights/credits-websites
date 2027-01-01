@@ -15,10 +15,10 @@ The shared stylesheet, fonts, theme toggle and logo live in `web/shared/`. `scri
 
 ## Related repositories
 
-- **[`xcr-org/xcr-protocol`](https://github.com/xcr-org/xcr-protocol):** the deterministic consensus, cryptography, zero-knowledge, ledger and contract rules workspace (14 protocol crates with zero third-party Rust dependencies and zero network sockets).
-- **[`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core):** the zero-dependency Rust runtime, networking, storage, wallet, SDK, CLI (`xcr-cli`), **Credits Console** (`crates/xcr-console`, unified terminal wallet, miner, daemon, and headless server with `install.sh` / `install.ps1`), and operator key ceremony CLI (`crates/xcr-keys`). The specifications are in [`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs).
-- **[`xcr-org/xcr-apps`](https://github.com/xcr-org/xcr-apps):** multi-platform end-user clients — shared design system & multi-chain wallet (`crates/xcr-ui`), windowed **Credits Desktop** (`apps/desktop`), **Credits Mobile** for Android & iOS (`apps/mobile`), and the loopback browser wallet (`apps/web-wallet`).
-- **[`xcr-org/xcr-services`](https://github.com/xcr-org/xcr-services):** public infrastructure & chain interop — self-hosted merchant gateway (`services/gateway`), keyless network explorer & `explorer-data` snapshotter (`services/explorer`), and EVM cross-chain atomic swap contracts (`contracts/evm-swaps`).
+- **[`stkeights/credits-protocol`](https://github.com/stkeights/credits-protocol):** the deterministic consensus, cryptography, zero-knowledge, ledger and contract rules workspace (14 protocol crates with zero third-party Rust dependencies and zero network sockets).
+- **[`stkeights/credits`](https://github.com/stkeights/credits):** the zero-dependency Rust runtime (`core/`), networking, storage, wallet, SDK, CLI (`xcr-cli`), **Credits Console** (`core/crates/xcr-console`, unified terminal wallet, miner, daemon, and headless server with `install.sh` / `install.ps1`), and operator key ceremony CLI (`core/crates/xcr-keys`). The specifications are in [`stkeights/credits` `docs/`](https://github.com/stkeights/credits/tree/main/docs).
+- **[`stkeights/credits/tree/main/apps`](https://github.com/stkeights/credits/tree/main/apps):** multi-platform end-user clients — shared design system & multi-chain wallet (`crates/xcr-ui`), windowed **Credits Desktop** (`apps/desktop`), **Credits Mobile** for Android & iOS (`apps/mobile`), and the loopback browser wallet (`apps/web-wallet`).
+- **[`stkeights/credits/tree/main/services`](https://github.com/stkeights/credits/tree/main/services):** public infrastructure & chain interop — self-hosted merchant gateway (`services/gateway`), keyless network explorer & `explorer-data` snapshotter (`services/explorer`), and EVM cross-chain atomic swap contracts (`contracts/evm-swaps`).
 
 ## Build and preview
 
@@ -38,7 +38,7 @@ rustc --edition 2024 -O scripts/dev-site.rs -o target/dev-site
 ./target/dev-site lint DIR     # the same HTML checks over every page under DIR (build-sites.sh runs it on the built org site)
 ```
 
-Rebuild `web/org/`, both its hand-written pages (`web/org/src/`) and the pages generated from `xcr-org/.github/docs/` plus `LICENSING.md` and `TRADEMARK.md` in `xcr-core` (see [`web/org/README.md`](web/org/README.md)):
+Rebuild `web/org/`, both its hand-written pages (`web/org/src/`) and the pages generated from `stkeights/credits/docs/` plus `LICENSING.md` and `TRADEMARK.md` in `core/` (see [`web/org/README.md`](web/org/README.md)):
 
 ```bash
 rustc --edition 2021 -O web/org/tools/build.rs --out-dir target/org-build
@@ -68,15 +68,15 @@ The `Websites` workflow checks out `xcr-protocol`, `xcr-core` and `xcr-gateway` 
 - Adding a public module in `xcr-sdk` requires an entry in `SDK_MODULES` in `scripts/dev-site.rs`.
 - Adding a CLI subcommand or flag variable in `xcr-cli/src/main.rs` requires an entry in `CLI_DOCS` / `value_hint`.
 - Adding a JSON-RPC method (`crates/xcr-http-kit/src/jsonrpc.rs`) or HTTP route (`crates/xcr-gateway/src/headless_gateway.rs`) in `xcr-gateway` requires an entry in `JSONRPC_DOCS` / `HTTP_DOCS`.
-- When a document in [`xcr-org/.github` `docs/`](https://github.com/xcr-org/.github/tree/main/docs) (`WHITEPAPER`, `CLAIMS`, `CONSENSUS_PONC`, `QUANTUM_READINESS`, `ZK_COMPLIANCE`, `UPGRADES`, `SECURITY`) or `xcr-core`'s `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches those sources).
+- When a document in [`stkeights/credits` `docs/`](https://github.com/stkeights/credits/tree/main/docs) (`WHITEPAPER`, `CLAIMS`, `CONSENSUS_PONC`, `QUANTUM_READINESS`, `ZK_COMPLIANCE`, `UPGRADES`, `SECURITY`) or `core/`'s `LICENSING.md` or `TRADEMARK.md` changes, run `target/org-build/build` to refresh `web/org/` (`sites.yml` checks that committed `web/org/` matches those sources).
 
 ## Security & Audit Posture
 
-Credits enforces zero third-party Rust dependencies across its shipping protocol, node, console, gateway, keys, explorer, and web-wallet workspaces, with custom hand-rolled Rust cryptography verified against official NIST, RFC, Wycheproof, Miden, differential, fuzz, and formal verification suites. No independent third-party security audit has been completed prior to Mainnet launch; a formal audit of `xcr-protocol` and `xcr-core` is planned post-launch. See [`xcr-org/.github/blob/main/docs/SECURITY.md`](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md) for the full threat model, known limitations, and private vulnerability reporting instructions.
+Credits enforces zero third-party Rust dependencies across its shipping protocol, node, console, gateway, keys, explorer, and web-wallet workspaces, with custom hand-rolled Rust cryptography verified against official NIST, RFC, Wycheproof, Miden, differential, fuzz, and formal verification suites. No independent third-party security audit has been completed prior to Mainnet launch; a formal audit of `xcr-protocol` and `xcr-core` is planned post-launch. See [`stkeights/credits/blob/main/docs/SECURITY.md`](https://github.com/stkeights/credits/blob/main/docs/SECURITY.md) for the full threat model, known limitations, and private vulnerability reporting instructions.
 
 ## Contributing
 
-Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the project's [governance and release process](https://github.com/xcr-org/.github/blob/main/docs/GOVERNANCE.md). Please report security issues privately through [GitHub Security Advisories](https://github.com/xcr-org/xcr-core/security/advisories/new).
+Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the project's [governance and release process](https://github.com/stkeights/credits/blob/main/docs/GOVERNANCE.md). Please report security issues privately through [GitHub Security Advisories](https://github.com/stkeights/credits/security/advisories/new).
 
 ## Licence
 

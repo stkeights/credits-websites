@@ -79,7 +79,7 @@
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -101,7 +101,7 @@
 <article class="ref-item" id="DesktopUpdateManifest">
 <h3><code>xcr_sdk::DesktopUpdateManifest</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct DesktopUpdateManifest</code></pre>
-<details class="members"><summary>Public fields and methods (35)</summary><ul>
+<details class="members"><summary>Public fields and methods (38)</summary><ul>
 <li><code>pub version: String</code></li>
 <li><code>pub build_number: u64</code></li>
 <li><code>pub windows_x86_64_url: String</code></li>
@@ -133,6 +133,9 @@
 <li><code>pub fn attach_v3_slh_dsa_256s(&amp;mut self, seed: &amp;[u8; 32]) -&gt; [u8; 32]</code><br><span class="muted">Attaches a post-lattice <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) V3 authority signature (<code>[E-04]</code>).</span></li>
 <li><code>pub fn authority_signing_digest(&amp;self, authority: &amp;ReleaseAuthority) -&gt; Hash32</code></li>
 <li><code>pub fn attach_authority_signature(&amp;mut self, authority: &amp;ReleaseAuthority, signature: &amp;Signature) -&gt; bool</code></li>
+<li><code>pub fn is_allowed_artifact_url(url: &amp;str, allowed_hosts: &amp;[&amp;str]) -&gt; bool</code><br><span class="muted">Verifies that <code>url</code> is a clean <code>https://</code> URL without control chars, whitespace, or <code>@</code> userinfo smuggling, and whose ASCII-lowercased host (without port) matches an entry in <code>allowed_hosts</code> (<code>X-09</code>). Host lists live in caller repos so <code>xcr-protocol</code> stays free of mutable post-launch operational DNS lists.</span></li>
+<li><code>pub fn verify_with_allowed_hosts(&amp;self, authority: &amp;ReleaseAuthority, allowed_hosts: &amp;[&amp;str]) -&gt; bool</code><br><span class="muted">Like <code>Self::verify</code>, additionally enforcing that every artifact URL belongs to <code>allowed_hosts</code> (<code>X-09</code>).</span></li>
+<li><code>pub fn verify_downloaded_binary_for_os_arch_with_allowed_hosts(&amp;self, os: &amp;str, arch: &amp;str, authority: &amp;ReleaseAuthority, allowed_hosts: &amp;[&amp;str], downloaded_bytes: &amp;[u8]) -&gt; bool</code><br><span class="muted">Like <code>Self::verify_downloaded_binary_for_os_arch</code>, additionally enforcing that all manifest artifact URLs match <code>allowed_hosts</code> (<code>X-09</code>).</span></li>
 <li><code>pub fn verify(&amp;self, authority: &amp;ReleaseAuthority) -&gt; bool</code></li>
 <li><code>pub fn verify_downloaded_binary(&amp;self, authority: &amp;ReleaseAuthority, downloaded_bytes: &amp;[u8]) -&gt; bool</code></li>
 <li><code>pub fn to_manifest_text(&amp;self) -&gt; String</code></li>
@@ -204,7 +207,7 @@
           <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

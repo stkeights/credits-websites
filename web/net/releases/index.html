@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/xcr-org/xcr-services/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Releases · Credits Network</title>
-  <meta name="description" content="Credits (XCR) node and app releases for the practice network, with SHA-256 checksums and how to check them.">
+  <meta name="description" content="Credits (XCR) Mainnet (xcr-mainnet-2027) Console, node, CLI and standalone release-verifier builds, with SHA-256 checksums and verification instructions.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../../shared/logo.svg" type="image/svg+xml">
   <script src="../../shared/theme.js"></script>
@@ -61,78 +61,78 @@
 <main id="main" tabindex="-1">
   <div class="container">
     <div class="page-head">
-      <span class="chip warning"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Practice network</span>
+      <span class="chip success"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#check-circle"/></svg>Credits Mainnet · xcr-mainnet-2027</span>
       <h1>Releases</h1>
-      <p class="lead">Node and app builds for the practice network, with SHA-256 checksums so you can check what you downloaded. Mainnet builds will be listed here before mainnet opens.</p>
+      <p class="lead">Official Credits Console, node, CLI and standalone release-verifier builds for Credits Mainnet (<code>xcr-mainnet-2027</code>), with SHA-256 checksums so you can verify every download.</p>
     </div>
 
     <section class="net-section" aria-labelledby="latest-title">
       <div class="card">
         <div class="release-head">
-          <h2 id="latest-title" class="section-title mb-0">v0.5.2-testnet</h2>
+          <h2 id="latest-title" class="section-title mb-0">v0.5.10</h2>
           <span class="chip success"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#check-circle"/></svg>Latest</span>
-          <span class="caption"><time datetime="2026-12-03T11:29:19Z">3 December 2026</time></span>
+          <span class="caption"><time datetime="2027-01-01T07:00:14Z">1 January 2027</time></span>
         </div>
-        <p class="muted">Node and command-line tools. <a href="https://github.com/xcr-org/xcr-core/releases/tag/v0.5.2-testnet">Release notes on GitHub</a>.</p>
+        <p class="muted">Mainnet Credits Console (<code>xcr-console</code>), command-line tools (<code>xcr-cli</code>), and standalone cryptographic release verifiers. <a href="https://github.com/stkeights/credits/releases/tag/v0.5.10">Release notes on GitHub</a>.</p>
 
-        <h3 class="mt-4">Node binary</h3>
-        <p class="muted">What node operators install from <code>v0.5.2-testnet</code>: <code>xcr-node</code> and its licence (newer source builds and releases unify the terminal wallet, miner and server node into <a href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console"><code>xcr-console</code></a>).</p>
+        <h3 class="mt-4">Credits Console &amp; CLI bundle</h3>
+        <p class="muted">Unified Mainnet terminal wallet, miner and server node (<a href="https://github.com/stkeights/credits/tree/main/core/crates/xcr-console"><code>xcr-console</code></a>) bundled with <code>xcr-cli</code>, documentation and launcher scripts (including <code>Start-Credits.cmd</code> on Windows). This is what the installer on <a href="https://xcr-credits.dev/quick-start/#install">xcr-credits.dev</a> downloads.</p>
         <ul class="list downloads">
           <li class="list-row">
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#terminal-window"/></svg></span>
             <div>
-              <div class="title">Linux, x86-64</div>
-              <div class="sub">xcr-node-linux-x86_64.tar.gz · 1.8 MB</div>
-              <div class="sha"><span class="visually-hidden">SHA-256: </span>904eb3baea58967d35c6d31f072542da38543663a3c521f4825ec4597371fcd6</div>
+              <div class="title">Windows, x86-64 (Credits Console + CLI bundle with <code>Start-Credits.cmd</code>)</div>
+              <div class="sub">credits-v0.5.10-windows-x86_64.zip · 14.6 MB</div>
+              <div class="sha"><span class="visually-hidden">SHA-256: </span>b1083174ae0437c911367a817dd4fed5c1a5c10269044fb8cc1e0e31d5c7bda2</div>
             </div>
             <div class="trail row">
-              <a class="btn btn-secondary btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Download<span class="visually-hidden"> xcr-node for Linux x86-64</span></a>
-              <a class="btn btn-ghost btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz.sha256">.sha256<span class="visually-hidden"> file for Linux x86-64</span></a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-windows-x86_64.zip"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Download<span class="visually-hidden"> Credits Console and CLI bundle for Windows x86-64</span></a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt">SHA256SUMS.txt<span class="visually-hidden"> checksums for v0.5.10</span></a>
             </div>
           </li>
           <li class="list-row">
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#terminal-window"/></svg></span>
             <div>
-              <div class="title">Linux, ARM64</div>
-              <div class="sub">xcr-node-linux-aarch64.tar.gz · 1.7 MB</div>
-              <div class="sha"><span class="visually-hidden">SHA-256: </span>a4ba89b454a458ced04a0a4c61e38dc26762ffded6fbe256398ba783226d2c0e</div>
+              <div class="title">Linux, x86-64 (Credits Console + CLI bundle)</div>
+              <div class="sub">credits-v0.5.10-linux-x86_64.tar.gz · 15.0 MB</div>
+              <div class="sha"><span class="visually-hidden">SHA-256: </span>2a9f7fc73cafd887558bf6f71d4b5ccf4a41347afcefec7317c4fe07f4c919e7</div>
             </div>
             <div class="trail row">
-              <a class="btn btn-secondary btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-aarch64.tar.gz"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Download<span class="visually-hidden"> xcr-node for Linux ARM64</span></a>
-              <a class="btn btn-ghost btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-aarch64.tar.gz.sha256">.sha256<span class="visually-hidden"> file for Linux ARM64</span></a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-linux-x86_64.tar.gz"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Download<span class="visually-hidden"> Credits Console and CLI bundle for Linux x86-64</span></a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt">SHA256SUMS.txt<span class="visually-hidden"> checksums for v0.5.10</span></a>
             </div>
           </li>
         </ul>
 
-        <h3 class="mt-4">Tools archive</h3>
-        <p class="muted"><code>xcr-node</code>, <code>xcr-cli</code> and the documentation, for Linux and Windows (macOS is coming soon). This is what the installer on <a href="https://xcr-credits.dev/quick-start/#install">xcr-credits.dev</a> downloads.</p>
+        <h3 class="mt-4">Standalone Release Verifiers (<code>xcr-release-verify</code>)</h3>
+        <p class="muted">Self-contained zero-dependency binaries carrying the pinned classical and post-quantum release keys to verify signed release manifests independently.</p>
         <ul class="list downloads">
           <li class="list-row">
-            <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#terminal-window"/></svg></span>
+            <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#shield-check"/></svg></span>
             <div>
-              <div class="title">Linux, x86-64</div>
-              <div class="sub">credits-v0.5.2-testnet-linux-x86_64.tar.gz · 3.4 MB</div>
-              <div class="sha"><span class="visually-hidden">SHA-256: </span>ac171e2548d7274dd00d846bc3b2c5421eba44ef32b9201daf53704c5764ec3c</div>
+              <div class="title">Windows, x86-64 (<code>xcr-release-verify</code>)</div>
+              <div class="sub">xcr-release-verify-windows-x86_64.exe · 459 KB</div>
+              <div class="sha"><span class="visually-hidden">SHA-256: </span>fb7bf1ed47675f103a688d3b11a69760197ed18a05710ccd7487940cf27b08c8</div>
             </div>
             <div class="trail row">
-              <a class="btn btn-secondary btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/credits-v0.5.2-testnet-linux-x86_64.tar.gz"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Download<span class="visually-hidden"> tools archive for Linux x86-64</span></a>
-              <a class="btn btn-ghost btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/credits-v0.5.2-testnet-linux-x86_64.tar.gz.sha256">.sha256<span class="visually-hidden"> file for the Linux tools archive</span></a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/stkeights/credits/releases/download/v0.5.10/xcr-release-verify-windows-x86_64.exe"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Download<span class="visually-hidden"> xcr-release-verify for Windows x86-64</span></a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt">SHA256SUMS.txt<span class="visually-hidden"> checksums for v0.5.10</span></a>
             </div>
           </li>
           <li class="list-row">
-            <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#terminal-window"/></svg></span>
+            <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#shield-check"/></svg></span>
             <div>
-              <div class="title">Windows, x86-64</div>
-              <div class="sub">credits-v0.5.2-testnet-windows-x86_64.tar.gz · 3.3 MB</div>
-              <div class="sha"><span class="visually-hidden">SHA-256: </span>84c85068037c7ec87d28ac429bd1fd3be10bd05262b6f7e5bfbdf4f75e2204fe</div>
+              <div class="title">Linux, x86-64 (<code>xcr-release-verify</code>)</div>
+              <div class="sub">xcr-release-verify-linux-x86_64 · 639 KB</div>
+              <div class="sha"><span class="visually-hidden">SHA-256: </span>68f7388841c4802bced849033d6d11499fc577dce316f640bd086a9e9652e272</div>
             </div>
             <div class="trail row">
-              <a class="btn btn-secondary btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/credits-v0.5.2-testnet-windows-x86_64.tar.gz"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Download<span class="visually-hidden"> tools archive for Windows x86-64</span></a>
-              <a class="btn btn-ghost btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/credits-v0.5.2-testnet-windows-x86_64.tar.gz.sha256">.sha256<span class="visually-hidden"> file for Windows x86-64</span></a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/stkeights/credits/releases/download/v0.5.10/xcr-release-verify-linux-x86_64"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Download<span class="visually-hidden"> xcr-release-verify for Linux x86-64</span></a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt">SHA256SUMS.txt<span class="visually-hidden"> checksums for v0.5.10</span></a>
             </div>
           </li>
         </ul>
-        <p class="data-note mt-4"><code>xcr-gateway</code> has no release downloads; build it from <a href="https://github.com/xcr-org/xcr-services/tree/main/services/gateway">its repository</a>.</p>
+        <p class="data-note mt-4"><code>xcr-gateway</code> has no prebuilt release downloads; build it from <a href="https://github.com/stkeights/credits/tree/main/services/services/gateway">its source tree</a>.</p>
       </div>
     </section>
 
@@ -141,20 +141,20 @@
         <h2 id="apps-title" class="section-title">Apps</h2>
         <ul class="list downloads">
           <li class="list-row">
-            <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg></span>
+            <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#terminal-window"/></svg></span>
             <div>
-              <div class="title">Credits Desktop, after the text-app launch</div>
-              <div class="sub">Linux first, then Windows, with a gap between them. At launch, build the terminal wallet and node from <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> (with <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> and bundled <a href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console">xcr-console</a>). There is no published desktop executable yet.</div>
+              <div class="title">Credits Console (<code>xcr-console</code>) — available now for Mainnet</div>
+              <div class="sub"><strong>Credits Console</strong> is the published Mainnet wallet, miner and node today (download the <code>v0.5.10</code> bundle above, or build from <a href="https://github.com/stkeights/credits/tree/main/core/crates/xcr-console">source</a> with <a href="https://github.com/stkeights/credits-protocol">credits-protocol</a>). Windowed <strong>Credits Desktop</strong> follows after further usability testing; there is no published desktop executable yet.</div>
             </div>
             <div class="trail row">
-              <a class="btn btn-secondary btn-sm" href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Build<span class="visually-hidden"> Getting started</span></a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/stkeights/credits/blob/main/docs/GETTING_STARTED.md"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Guide<span class="visually-hidden"> Getting started</span></a>
             </div>
           </li>
           <li class="list-row">
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#hourglass"/></svg></span>
             <div>
-              <div class="title">Android, then Mac and iPhone</div>
-              <div class="sub">Android after the desktop apps have been out a while. Mac and iPhone and iPad last, looked at together.</div>
+              <div class="title">Windowed Credits Desktop &amp; mobile apps</div>
+              <div class="sub">Credits Desktop (Linux and Windows) arrives after further usability testing, followed by Android, and then Mac, iPhone and iPad together.</div>
             </div>
             <div class="trail"><span class="chip info"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#clock"/></svg>Coming soon</span></div>
           </li>
@@ -167,15 +167,15 @@
       <section class="net-section" aria-labelledby="verify-title">
         <div class="card">
           <h2 id="verify-title" class="section-title">Check a download</h2>
-          <p>Put the download and its <code>.sha256</code> file in the same folder, then run the command for your system. It should print <strong>OK</strong>, and the checksum should match the one on this page.</p>
+          <p>Put your downloaded archive and <code>SHA256SUMS.txt</code> in the same folder, then run the command for your system. The digest must match both <code>SHA256SUMS.txt</code> and the SHA-256 listed on this page.</p>
           <h3>Linux</h3>
-          <pre><code>sha256sum -c xcr-node-linux-x86_64.tar.gz.sha256</code></pre>
+          <pre><code>sha256sum --ignore-missing -c SHA256SUMS.txt</code></pre>
           <h3>macOS</h3>
-          <p class="muted">macOS release archives are coming soon; use <code>shasum</code> to check any downloaded <code>v0.5.2-testnet</code> archive and its <code>.sha256</code> file:</p>
-          <pre><code>shasum -a 256 -c credits-v0.5.2-testnet-linux-x86_64.tar.gz.sha256</code></pre>
+          <p class="muted">macOS release archives are coming soon; use <code>shasum</code> to check a downloaded <code>v0.5.10</code> archive against <code>SHA256SUMS.txt</code>:</p>
+          <pre><code>grep credits-v0.5.10-linux-x86_64.tar.gz SHA256SUMS.txt | shasum -a 256 -c -</code></pre>
           <h3>Windows (PowerShell)</h3>
-          <p class="muted">Prints the checksum; compare it with the one on this page.</p>
-          <pre><code>(Get-FileHash .\credits-v0.5.2-testnet-windows-x86_64.tar.gz -Algorithm SHA256).Hash.ToLower()</code></pre>
+          <p class="muted">Prints the SHA-256 digest; compare it with <code>SHA256SUMS.txt</code> and the checksum on this page.</p>
+          <pre><code>(Get-FileHash .\credits-v0.5.10-windows-x86_64.zip -Algorithm SHA256).Hash.ToLower()</code></pre>
         </div>
       </section>
 
@@ -185,10 +185,10 @@
             <h2 id="sig-title" class="section-title mb-0">Signed manifests</h2>
             <span class="chip success"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#check-circle"/></svg>Update manifests</span>
           </div>
-          <p>The archives on this page have SHA-256 checksums only. A checksum catches a damaged download; it is not a signature. Desktop releases and node self-updates carry manifests signed offline with the release keys, which you can check with <code>xcr-cli</code>:</p>
-          <pre><code>xcr-cli release-verify desktop-update.manifest xcr-desktop-windows-x86_64.exe
+          <p>A SHA-256 checksum catches a damaged download; cryptographic authenticity comes from offline-signed release manifests. Verify a signed manifest against its binary using the standalone <code>xcr-release-verify</code> tool or <code>xcr-cli</code>:</p>
+          <pre><code>xcr-release-verify node-release.manifest xcr-console
 xcr-cli node-release-verify node-release.manifest xcr-console</code></pre>
-          <p class="muted"><code>xcr-cli</code> checks the classical and the quantum-safe release signature against the keys built into it, and the file's SHA-256 against the manifest.</p>
+          <p class="muted">Both tools check the hybrid classical (Ed25519) and quantum-safe (ML-DSA-65) threshold release signatures against their compiled-in keys, and verify the binary's SHA-256 against the signed manifest.</p>
         </div>
       </section>
     </div>
@@ -196,29 +196,27 @@ xcr-cli node-release-verify node-release.manifest xcr-console</code></pre>
     <section class="net-section" aria-labelledby="older-title">
       <div class="section-title-row">
         <h2 id="older-title">Earlier releases</h2>
-        <a href="https://github.com/xcr-org/xcr-core/releases">All releases on GitHub <svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#arrow-square-out"/></svg></a>
+        <a href="https://github.com/stkeights/credits/releases">All releases on GitHub <svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#arrow-square-out"/></svg></a>
       </div>
       <div class="card">
-        <div class="release-head">
-          <h3>v0.4.1-testnet</h3>
-          <span class="caption"><time datetime="2026-11-30T05:09:43Z">30 November 2026</time></span>
-        </div>
         <ul class="list downloads">
           <li class="list-row">
-            <div><div class="title">Linux, x86-64 (full bundle)</div><div class="sub">credits-v0.4.1-testnet-linux-x86_64.tar.gz · 3.5 MB</div><div class="sha"><span class="visually-hidden">SHA-256: </span>fcf2708cbcfd3e1c83f5ba4e2baf94e71e5c0932dcd40e41f2cee814972b9cd2</div></div>
-            <div class="trail"><a class="btn btn-ghost btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.4.1-testnet/credits-v0.4.1-testnet-linux-x86_64.tar.gz">Download<span class="visually-hidden"> v0.4.1 bundle for Linux x86-64</span></a></div>
+            <div>
+              <div class="title">v0.5.9</div>
+              <div class="sub"><time datetime="2027-01-01T05:55:00Z">1 January 2027</time> · Mainnet Console &amp; CLI release</div>
+            </div>
+            <div class="trail"><a class="btn btn-ghost btn-sm" href="https://github.com/stkeights/credits/releases/tag/v0.5.9">Release notes<span class="visually-hidden"> for v0.5.9 on GitHub</span></a></div>
           </li>
           <li class="list-row">
-            <div><div class="title">macOS, Apple silicon (full bundle)</div><div class="sub">credits-v0.4.1-testnet-macos-arm64.tar.gz · 3.2 MB</div><div class="sha"><span class="visually-hidden">SHA-256: </span>8a0d85798c3cbc89a6bab7e86bcb196aa5084ff45fb2dffd9dccd6ab23c6fc8c</div></div>
-            <div class="trail"><a class="btn btn-ghost btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.4.1-testnet/credits-v0.4.1-testnet-macos-arm64.tar.gz">Download<span class="visually-hidden"> v0.4.1 bundle for macOS Apple silicon</span></a></div>
-          </li>
-          <li class="list-row">
-            <div><div class="title">macOS, Intel (full bundle)</div><div class="sub">credits-v0.4.1-testnet-macos-x86_64.tar.gz · 3.5 MB</div><div class="sha"><span class="visually-hidden">SHA-256: </span>0d43a14b8d248a1896b936267b1e655bfeb6b1b39b67363e7aa5c40b03f7040d</div></div>
-            <div class="trail"><a class="btn btn-ghost btn-sm" href="https://github.com/xcr-org/xcr-core/releases/download/v0.4.1-testnet/credits-v0.4.1-testnet-macos-x86_64.tar.gz">Download<span class="visually-hidden"> v0.4.1 bundle for macOS Intel</span></a></div>
+            <div>
+              <div class="title">v0.5.8</div>
+              <div class="sub"><time datetime="2027-01-01T04:44:30Z">1 January 2027</time> · Mainnet Console &amp; CLI release</div>
+            </div>
+            <div class="trail"><a class="btn btn-ghost btn-sm" href="https://github.com/stkeights/credits/releases/tag/v0.5.8">Release notes<span class="visually-hidden"> for v0.5.8 on GitHub</span></a></div>
           </li>
         </ul>
       </div>
-      <p class="data-note mt-4">Checksums on this page are copied from each release's published <code>.sha256</code> files and GitHub's own asset digests. This page is updated by hand with each release.</p>
+      <p class="data-note mt-4">Checksums on this page are copied from each release's published <code>SHA256SUMS.txt</code> and GitHub's own asset digests. This page is updated by hand with each release.</p>
     </section>
   </div>
 </main>
@@ -228,7 +226,7 @@ xcr-cli node-release-verify node-release.manifest xcr-console</code></pre>
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet launched on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
         <h2>Credits sites</h2>
@@ -251,7 +249,7 @@ xcr-cli node-release-verify node-release.manifest xcr-console</code></pre>
         <h2>Help</h2>
         <ul>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

@@ -47,7 +47,7 @@ Primary action: **Get Credits** (download).
 Primary action: **Read the whitepaper**.
 
 - **Home:** what Credits is trying to do and the principles behind it; the current status; links to the other three sites.
-- **Whitepaper** and **How it works** (consensus, privacy, quantum readiness), from `docs/WHITEPAPER.md`, `docs/CONSENSUS_PONC.md`, `docs/ZK_COMPLIANCE.md` and `docs/QUANTUM_READINESS.md` in [`xcr-org/.github`](https://github.com/xcr-org/.github/tree/main/docs).
+- **Whitepaper** and **How it works** (consensus, privacy, quantum readiness), from `docs/WHITEPAPER.md`, `docs/CONSENSUS_PONC.md`, `docs/ZK_COMPLIANCE.md` and `docs/QUANTUM_READINESS.md` in [`stkeights/credits`](https://github.com/stkeights/credits/tree/main/docs).
 - **Privacy** and **Safety** in plain words.
 - **Upgrades and governance**, from `docs/UPGRADES.md` in the document library.
 - **Roadmap and status.**
@@ -83,7 +83,7 @@ The site reads the `explorer.json` snapshot that `xcr-explorer` publishes about 
 
 ## Publishing
 
-The four sites are hosted on Cloudflare as static-asset Workers, one per domain. This repository is **private** (`xcr-org/xcr-websites`). Cloudflare's GitHub App `cloudflare-workers-and-pages` is installed on the organisation with access to every repository, including private ones. Each Worker project has to be connected to `xcr-org/xcr-websites` (the old public name `xcr-web` does not resolve). Workers Builds clones only this repository and runs the build below; it does not clone the other private repositories.
+The four sites are hosted on Cloudflare as static-asset Workers, one per domain, from `stkeights/credits-websites`. Cloudflare's GitHub App `cloudflare-workers-and-pages` is installed with access to the repository. Each Worker project has to be connected to `stkeights/credits-websites` (the old name `xcr-web` does not resolve). Workers Builds clones only this repository and runs the build below; it does not clone the other repositories.
 
 - **Build.** `scripts/build-sites.sh <tld>` copies `web/<tld>/` to `target/sites/<tld>/`, adds `web/shared/` as `shared/`, leaves out source-only files (READMEs and each site's `src/` and `tools/`), and writes a `_headers` file with the security headers sent with every response: the site's full Content-Security-Policy (everything from the site itself, no inline script or style, no plugins, no framing; `xcr-credits.net` may also fetch the one network snapshot file named in `web/net/assets/data.js`, and nothing else), HTTPS only, no MIME sniffing, no referrer, and no camera, microphone, location, payment or sensor access. Pages keep the same policy in a `<meta>` tag for hosts that don't read `_headers`; a browser enforces both, so a new kind of resource has to be allowed in both places. It then checks that every internal link resolves the way a browser will resolve it on the live domain, and fails if one doesn't. Run it locally with `bash scripts/build-sites.sh` (all four) or name sites.
 - **App links on xcr-credits.com.** Credits tags and QR codes carry `https://xcr-credits.com/pay#<payment request>`. The `/pay/` page (`web/com/src/pay.html`, `web/com/pay.js`) shows the request from the part after `#`, which browsers never send to the server, so it reaches no log and the page sends nothing anywhere. For the phone apps to open these links themselves, the site serves `/.well-known/apple-app-site-association` (iPhone, needs the Apple Team ID) and `/.well-known/assetlinks.json` (Android, needs the SHA-256 fingerprint of the release signing key). Both are generated at build time by `web/com/tools/well-known.pl` from the inputs in `web/com/src/well-known.conf`; while an input is empty its file is left out of the site with a notice, and a malformed or placeholder-looking input, or a hand-copied file, stops the build. `perl web/com/tools/well-known.pl check` validates the inputs and runs the generator's self-tests.
@@ -92,7 +92,7 @@ The four sites are hosted on Cloudflare as static-asset Workers, one per domain.
 
 Setting up a site in the Cloudflare dashboard (once per domain; the domains are registered with Cloudflare, so their DNS is already there):
 
-1. Workers & Pages → Create → Continue with GitHub → `xcr-org` / `xcr-websites`. The repository is private; the Cloudflare GitHub App must stay allowed to read it (organisation installation, all repositories). If a project still names `xcr-web`, open its Settings → Builds → reconnect the Git repository to `xcr-websites`.
+1. Workers & Pages → Create → Continue with GitHub → `stkeights` / `credits-websites`. Ensure the Cloudflare GitHub App stays allowed to read the repository. If a project still names `xcr-web`, open its Settings → Builds → reconnect the Git repository to `stkeights/credits-websites`.
 2. Project name: `xcr-credits-<tld>` (it must match `name` in `web/wrangler/<tld>.jsonc`).
 3. Build command: `bash scripts/build-sites.sh <tld>`.
 4. Deploy command: `npx wrangler deploy --config web/wrangler/<tld>.jsonc`.

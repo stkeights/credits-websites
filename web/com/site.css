@@ -496,6 +496,8 @@ main { overflow-x: clip; }
 .platform-grid .platform-card .needs svg { width: 16px; height: 16px; flex: none; }
 .platform-grid .install { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
 .platform-grid .install-label { font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); }
+.platform-grid .install-steps { margin: 0; padding-left: 1.25rem; font-size: 0.875rem; display: grid; gap: var(--space-2); }
+.platform-grid .install-note { font-size: 0.8125rem; color: var(--text-muted); }
 .platform-grid .install .cmd { margin: 0; font-size: 0.75rem; line-height: 1.55; }
 .platform-grid .actions { display: grid; gap: var(--space-2); justify-items: center; margin-top: auto; }
 .platform-grid .actions .btn { width: 100%; }

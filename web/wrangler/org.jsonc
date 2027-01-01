@@ -1,7 +1,7 @@
 // Cloudflare Workers settings for xcr-credits.org: a static site with no code. The site is built
 // into target/sites/org by scripts/build-sites.sh; Cloudflare serves those files as they are,
 // including the _headers file the build adds. The Worker's name in the Cloudflare dashboard must
-// match "name" below. This repository is private (xcr-org/xcr-websites). GitHub Actions deploys
+// match "name" below. Repository: stkeights/credits-websites. GitHub Actions deploys
 // it with `npx wrangler deploy --config web/wrangler/org.jsonc`.
 {
   "name": "xcr-credits-org",

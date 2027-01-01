@@ -79,7 +79,7 @@
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -169,7 +169,7 @@
 <li><code>pub min_transfer: Amount</code><br><span class="muted">A payment of at least this much, made under the duress PIN, raises the alarm too. Zero: every payment does.</span></li>
 <li><code>pub fn enrol(&amp;mut self, guardian: SosGuardian) -&gt; Result&lt;(), SosError&gt;</code><br><span class="muted">Adds a guardian. Names and addresses must be new.</span></li>
 <li><code>pub fn remove(&amp;mut self, label: &amp;str) -&gt; Result&lt;SosGuardian, SosError&gt;</code><br><span class="muted">Forgets the guardian called <code>label</code>. The cancellations they hold stay valid: see <code>docs/GETTING_STARTED.md</code> (&quot;Silent SOS&quot;).</span></li>
-<li><code>pub fn seal(&amp;self, seed: &amp;[u8; 32], entropy: [u8; 32]) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Seals the kit with <code>seed</code> (the decoy wallet's) as exactly <code>SOS_KIT_FILE_LEN</code> bytes, whatever it holds. <code>entropy</code> must be fresh random bytes.</span></li>
+<li><code>pub fn seal(&amp;self, seed: &amp;[u8; 32], entropy: [u8; 32]) -&gt; Result&lt;Vec&lt;u8&gt;, SosError&gt;</code><br><span class="muted">Seals the kit with <code>seed</code> (the decoy wallet's) as exactly <code>SOS_KIT_FILE_LEN</code> bytes under V2 XChaCha20-Poly1305 (<code>AUD-04</code>). <code>entropy</code> must be fresh random bytes.</span></li>
 <li><code>pub fn open(raw: &amp;[u8], seed: &amp;[u8; 32]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Opens a kit file with <code>seed</code>. <code>None</code> for a wrong-sized file, random cover bytes, another wallet's kit, or a file that was changed: those failure modes collapse here. Prefer <code>Self::try_open</code> when the caller must refuse to treat decode damage as empty.</span></li>
 <li><code>pub fn try_open(raw: &amp;[u8], seed: &amp;[u8; 32]) -&gt; Result&lt;Self, KitOpenError&gt;</code><br><span class="muted">Opens a kit file with <code>seed</code>, distinguishing wrong length, AEAD failure, and a seal that opened but whose plaintext would not decode.</span></li>
 </ul></details>
@@ -293,6 +293,11 @@
 <h3><code>xcr_sdk::SOS_PACK_PREFIX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const SOS_PACK_PREFIX: &amp;str</code></pre>
 </article>
+<article class="ref-item" id="SOS_PACK_PREFIX_V2">
+<h3><code>xcr_sdk::SOS_PACK_PREFIX_V2</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const SOS_PACK_PREFIX_V2: &amp;str</code></pre>
+<p>Prefix for V2 XChaCha20-Poly1305 (24-byte nonce) Silent SOS guardian packs (<code>xcrsos2_</code>).</p>
+</article>
 <article class="ref-item" id="SOS_KIT_FILE_LEN">
 <h3><code>xcr_sdk::SOS_KIT_FILE_LEN</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const SOS_KIT_FILE_LEN: usize</code></pre>
@@ -384,7 +389,7 @@
           <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

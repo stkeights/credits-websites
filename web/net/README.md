@@ -9,7 +9,7 @@ The network site: home, explorer, status, validators and releases. Static HTML o
 ## Where the data comes from
 
 Everything live goes through [`assets/data.js`](assets/data.js). Today it reads `explorer.json`
-from the `explorer-data` branch of `xcr-services`, written periodically with `xcr-explorer --snapshot`. That snapshot carries aggregate network and ledger totals only, with no individual seed-validator IPs, operator listings, or transaction records.
+from the `explorer-data` branch of `stkeights/credits`, written periodically with `xcr-explorer --snapshot`. That snapshot carries aggregate network and ledger totals only, with no individual seed-validator IPs, operator listings, or transaction records.
 
 To switch to a public gateway, set `GATEWAY` in `data.js` to its origin and add that origin to
 `connect-src` in each page's Content-Security-Policy. The gateway serves the same shape at
@@ -23,7 +23,7 @@ What the network doesn't publish yet, and the site says so where it would appear
 - measured finality time;
 - validator operators, software versions and uptime history;
 - upgrade signalling progress (nodes count signals and report them over `GetNodeUpdateStatus`, see
-  `docs/UPGRADES.md` §9 in `xcr-org/.github`, but the snapshot doesn't carry the tally);
+  `docs/UPGRADES.md` §9 in `stkeights/credits`, but the snapshot doesn't carry the tally);
 - an incident log;
 - signatures for the command-line archives (they have SHA-256 checksums only; the signed update
   manifests are checked by the node and Credits Desktop themselves).
