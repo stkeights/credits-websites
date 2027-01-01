@@ -139,7 +139,7 @@ sh ./crates/xcr-console/install.sh</code></pre>
             <h3 class="mt-0">2. Verify the signatures</h3>
             <p>Signed release manifests carry two offline signatures: a classical Curve25519 Schnorr authentication signature and a quantum-resistant signature (under a 3-of-5 custodian policy before Mainnet opens). Credits Desktop and the headless node install an update only if both signatures verify, the build is newer than their own, and the file's SHA-256 matches the manifest.</p>
             <p class="mb-0">The classical release authentication key pinned in the codebase is:</p>
-            <code class="hash cmd">595bf972 fe2a4284 ec08efe0 715245a8 d94ad008 57c6e0cb 352937ba 4508cff9</code>
+            <code class="hash cmd">e040606c 01755a9c 7c80ea9e f958cb1a 3b7ca481 4ef84eba 14f2545c f357caf0</code>
             <p>To check a signed manifest and binary yourself, use <code>xcr-cli</code> (built from <code>xcr-org/xcr-core</code>, see <a href="https://xcr-credits.dev/quick-start/">xcr-credits.dev</a>):</p>
             <pre class="cmd"><code>xcr-cli release-verify desktop-update.manifest .\xcr-desktop-windows-x86_64.exe</code></pre>
             <p>If you use the GitHub CLI, <code>gh attestation verify &lt;file&gt; --repo xcr-org/xcr-apps</code> also shows that the file was built by the project's release workflow from the tagged source.</p>
