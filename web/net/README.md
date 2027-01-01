@@ -8,12 +8,7 @@ The network site: home, explorer, status, validators and releases. Static HTML o
 
 ## Where the data comes from
 
-Everything live goes through [`assets/data.js`](assets/data.js). Today it reads `explorer.json`
-from the `explorer-data` branch of `stkeights/credits`, written periodically with `xcr-explorer --snapshot`. That snapshot carries aggregate network and ledger totals only, with no individual seed-validator IPs, operator listings, or transaction records.
-
-To switch to a public gateway, set `GATEWAY` in `data.js` to its origin and add that origin to
-`connect-src` in each page's Content-Security-Policy. The gateway serves the same shape at
-`/api/explorer`, and the explorer's address and transaction lookups use its `/api/inspect`.
+Everything live goes through [`assets/data.js`](assets/data.js). It reads live aggregate network state from `https://live.xcr-credits.net/api/explorer` (with address, transaction, and `@handle` lookups on `/api/inspect`), falling back to `explorer.json` from the `explorer-data` branch of `stkeights/credits` (written periodically with `xcr-explorer --snapshot`) if the gateway is unreachable. That snapshot carries aggregate network and ledger totals only, with no individual seed-validator IPs, operator listings, or transaction records.
 
 What the network doesn't publish yet, and the site says so where it would appear:
 
