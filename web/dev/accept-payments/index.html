@@ -226,7 +226,7 @@ printf '%s\n' 'the wallet passphrase' &gt; shop.pass
 printf '%s\n' 'a long random secret' &gt; webhook.secret
 
 xcr-gateway --testnet --wallet shop.wallet --password-file shop.pass --http 127.0.0.1:8080 --webhook http://127.0.0.1:9000/xcr --webhook-secret-file webhook.secret</code></pre></div>
-<p>Secrets are never taken from the command line, where any user of the computer can read them and shells keep them in their history. The old <code>--password</code> and <code>--webhook-secret</code> options are refused with a message saying what to use instead.</p>
+<p>Secrets are never taken from the command line, where any user of the computer can read them and shells keep them in their history. The old <code>--password</code> and <code>--webhook-secret</code> options are refused with a message saying what to use instead. Receiving customer payments has no daily cap; for outbound public payouts from a shop wallet, the everyday Pocket account's <code>250 XCR/day</code> default instant-tap protection can be raised or set to <code>No limit</code> in wallet settings (increases wait a 24-hour cooling-down period and can be cancelled during that window; lowering applies immediately), while private (shielded) payments have no daily cap and large public transfers can always settle in full via the 24-hour Safety Vault.</p>
 <div class="table-scroll"><table>
 <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
 <tbody>

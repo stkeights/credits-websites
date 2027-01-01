@@ -94,7 +94,7 @@
 <div class="dgm-art">
 <svg class="xd" role="img" aria-labelledby="d1-t d1-d" viewBox="0 0 780 314">
 <title id="d1-t">Deterministic key hierarchy and network isolation</title>
-<desc id="d1-d">One 24-word BIP-39 recovery phrase derives domain-separated seeds per network (Mainnet, Practice, Devnet) so transactions can never replay across networks. Each network seed derives four surfaces: the Pocket spending account with hybrid post-quantum keys and daily limits, a Private Receiving Address generating one-time stealth outputs, the 24-hour Safety Vault with WOTS+ guardian keys, and an optional @name.xcr handle.</desc>
+<desc id="d1-d">One 24-word BIP-39 recovery phrase derives domain-separated seeds per network (Mainnet, Practice, Devnet) so transactions can never replay across networks. Each network seed derives four surfaces: the Pocket spending account with hybrid post-quantum keys and a configurable daily limit (250 XCR/day default instant-tap protection, adjustable higher or to No limit with a 24-hour cooling-down period), a Private Receiving Address generating one-time stealth outputs, the 24-hour Safety Vault with WOTS+ guardian keys, and an optional @name.xcr handle.</desc>
 <defs>
   <pattern id="dev1-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/></pattern>
   <linearGradient id="dev1-brand" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="xd-stop-brand-1"/><stop offset="100%" class="xd-stop-brand-2"/></linearGradient>
@@ -151,7 +151,7 @@
 <rect class="xd-node" x="464" y="46" width="290" height="52" rx="10"/>
 <rect class="xd-rail-primary" x="464" y="46" width="4.5" height="52" rx="2.25"/>
 <text class="xd-title-sm" x="478" y="67">Pocket  <tspan class="xd-mono-sm">address:…</tspan></text>
-<text class="xd-sub" x="478" y="85">Hybrid Schnorr + ML-DSA-65 · Daily spend limit</text>
+<text class="xd-sub" x="478" y="85">Hybrid Schnorr + ML-DSA-65 · Configurable daily limit</text>
 
 <rect class="xd-node" x="464" y="108" width="290" height="52" rx="10"/>
 <rect class="xd-rail-success" x="464" y="108" width="4.5" height="52" rx="2.25"/>
@@ -170,7 +170,7 @@
 </svg>
 </div>
 <figcaption>
-<p>One recovery phrase makes a separate set of keys for each network, so a practice wallet can never spend mainnet money and a payment signed on one network can't be replayed on another. Payers send to a one-time address made from your receiving address, which only your wallet recognises and claims.</p>
+<p>One recovery phrase makes a separate set of keys for each network, so a practice wallet can never spend mainnet money and a payment signed on one network can't be replayed on another. Payers send to a one-time address made from your receiving address, which only your wallet recognises and claims. Everyday Pocket accounts start with <code>250 XCR/day</code> default instant-tap protection on public spends; users and businesses can set a higher daily limit or remove the limit (<code>No limit</code>) in wallet settings, with a 24-hour cooling-down period before an increase takes effect (lowering applies immediately, and unauthorised increases can be cancelled during the 24-hour window).</p>
 <ul class="refs"><li><span class="label">Reference</span><a href="../sdk/wallet_keys/"><code>wallet_keys</code></a>: how keys come from the seed</li><li><a href="../sdk/mnemonic/"><code>mnemonic</code></a>, <a href="../sdk/handles/"><code>handles</code></a>, <a href="../sdk/vault_ledger/"><code>vault_ledger</code></a></li><li><a href="../cli/#wallet">Wallet commands</a> in the CLI</li></ul>
 </figcaption>
 </figure>
@@ -267,7 +267,7 @@
 </svg>
 </div>
 <figcaption>
-<p>A payment from one wallet changes only that wallet's state (or spends notes in the shielded pool via <code>address/shielded:…</code> where the pool is open), so nodes don't need to put it in order with everything else: they check it, lock the sender's nonce or nullifiers so it can't be spent twice, and vote. Once two thirds of the committee's weight agrees, it's final. Contract operations, such as a cross-chain Bitcoin or Litecoin swap, a vault withdrawal, opening an Account or claiming a stealth payment into one, are not voted on one by one: they run in one agreed order when the epoch is sealed, so they confirm within a minute.</p>
+<p>A payment from one wallet changes only that wallet's state (or spends notes in the shielded pool via <code>address/shielded:…</code> where the pool is open), so nodes don't need to put it in order with everything else: they check it, lock the sender's nonce or nullifiers so it can't be spent twice, and vote. Once two thirds of the committee's weight agrees, it's final. Public Pocket spends are checked against the account's configurable daily limit (<code>250 XCR/day</code> default instant-tap protection, or any higher limit / <code>No limit</code> set after a 24-hour cooling-down period), whereas private (shielded) pool spends have no daily cap and large public transfers above an account's instant-tap limit can always settle in full via the 24-hour Safety Vault. Contract operations, such as a cross-chain Bitcoin or Litecoin swap, a vault withdrawal, opening an Account or claiming a stealth payment into one, are not voted on one by one: they run in one agreed order when the epoch is sealed, so they confirm within a minute.</p>
 <ul class="refs"><li><span class="label">Reference</span><a href="../quick-start/#pay">Pay and claim</a> in the Quick start</li><li><a href="../rpc/#req-SubmitBulletproofFastPay"><code>SubmitBulletproofFastPay</code></a> and <a href="../rpc/#resp-FastPayReceipt"><code>FastPayReceipt</code></a> in the node RPC</li><li><a href="../cli/#cmd-pay"><code>xcr-cli pay</code></a>, <a href="../cli/#cmd-claim-stealth"><code>claim-stealth</code></a></li></ul>
 </figcaption>
 </figure>

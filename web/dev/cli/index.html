@@ -360,7 +360,7 @@
 <p>Payments, payment requests and claim links.</p>
 <article class="ref-item" id="cmd-balance">
 <h3><code>balance</code></h3><p class="ref-meta"><span class="chip">Talks to a node</span></p>
-<p>Shows the wallet's spendable balance, daily limit and nonce, as the node reports them (strictly read-only by default; pass <code>--auto-shield</code> or <code>--consolidate</code> to opt in to shielded-pool maintenance).</p>
+<p>Shows the wallet's spendable balance, configurable daily limit (<code>250 XCR/day</code> default instant-tap protection; adjustable higher or to <code>No limit</code> with a 24-hour cooling-down period) and nonce, as the node reports them (strictly read-only by default; pass <code>--auto-shield</code> or <code>--consolidate</code> to opt in to shielded-pool maintenance).</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--testnet</code> <code>--node &lt;ip:port&gt;</code> <code>--wallet &lt;file&gt;</code> <code>--auto-shield</code> <code>--consolidate</code> <code>--target-notes &lt;number&gt;</code> <code>--batch-size &lt;number&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-pay">
@@ -395,7 +395,7 @@
 </article>
 <article class="ref-item" id="cmd-pool-target">
 <h3><code>pool-target</code></h3><p class="ref-meta"><span class="chip">Works offline</span></p>
-<p>Sets the private balance the wallet keeps topped up from its spending balance while the pool takes deposits (<code>--amount</code>, in XCR; 0 turns automatic shielding off). The default is the daily limit.</p>
+<p>Sets the private balance the wallet keeps topped up from its spending balance while the pool takes deposits (<code>--amount</code>, in XCR; 0 turns automatic shielding off). Defaults to the account's daily limit (<code>250 XCR</code> by default); private pool spends themselves have no daily cap.</p>
 <p class="ref-opts"><span class="label">Options</span> <code>--wallet &lt;file&gt;</code> <code>--amount &lt;XCR&gt;</code></p>
 </article>
 <article class="ref-item" id="cmd-pay-free">
