@@ -241,7 +241,7 @@ EOF
   # inline <script>, <style>, style= attribute, on*= event handler, external script/stylesheet,
   # or unsafe JS sink (eval / new Function / document.write / .innerHTML =) is introduced.
   csp_fail=0
-  if head -n 12 "$dst/_headers" | grep -qE "unsafe-inline|unsafe-eval"; then
+  if awk '/^\/\*$/{in_root=1; next} /^$/{in_root=0} in_root {print}' "$dst/_headers" | grep -qE "unsafe-inline|unsafe-eval"; then
     echo "  $site: root _headers CSP must never allow unsafe-inline or unsafe-eval" >&2
     csp_fail=1
   fi
