@@ -79,7 +79,7 @@
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -191,10 +191,10 @@
 <pre class="sig"><code>pub fn stealth_view_key_v4(wallet_seed: &amp;[u8; 32]) -&gt; StealthViewKeyV4</code></pre>
 <p>Derives the watch-only <code>StealthViewKeyV4</code> (zero spend secrets) matching <code>stealth_keypair_v4</code>.</p>
 </article>
-<article class="ref-item" id="sign_fast_transfer">
-<h3><code>xcr_sdk::sign_fast_transfer</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn sign_fast_transfer(chain: &amp;ChainDomain, kp: &amp;mut Keypair, kind: &amp;TransactionKind) -&gt; (Hash32, Vec&lt;u8&gt;)</code></pre>
-<p>Computes a transaction's id on the network <code>chain</code> and signs it. A hybrid account publishes its key bundle with its first spend (nonce 0, <code>docs/QUANTUM_READINESS.md</code> D4); later spends carry only the two signatures and are checked against the bundle in chain state.</p>
+<article class="ref-item" id="sign_fast_transaction">
+<h3><code>xcr_sdk::sign_fast_transaction</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_fast_transaction(chain: &amp;ChainDomain, kp: &amp;mut Keypair, kind: TransactionKind, expires_epoch: Option&lt;EpochId&gt;) -&gt; Transaction</code></pre>
+<p>Builds and signs a complete fast-path <code>Transaction</code> on the network <code>chain</code>. A <code>FastTransfer</code> carries a signed <code>XCRE</code> expiry (<code>expires_epoch</code>, mandatory on Mainnet, <code>Z-10</code>); a <code>BatchFastTransfer</code> already carries its expiry inside <code>kind</code>. A hybrid account publishes its key bundle with its first spend (nonce 0, <code>docs/QUANTUM_READINESS.md</code> D4); later spends carry only the two signatures and are checked against the bundle in chain state.</p>
 </article>
 <article class="ref-item" id="random_salt16">
 <h3><code>xcr_sdk::random_salt16</code> <span class="chip">fn</span></h3>
@@ -211,10 +211,10 @@
 <pre class="sig"><code>pub fn verify_agile_account_message(pubkey: &amp;PublicKey, message: &amp;[u8], sig_bytes: &amp;[u8]) -&gt; Result&lt;(), AgileSigError&gt;</code></pre>
 <p>Verifies a suite-agile self-contained account signature (<code>Hybrid65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SLH-DSA-256s</code> <code>0x07</code>) against <code>pubkey</code>.</p>
 </article>
-<article class="ref-item" id="sign_fast_transfer_agile">
-<h3><code>xcr_sdk::sign_fast_transfer_agile</code> <span class="chip">fn</span></h3>
-<pre class="sig"><code>pub fn sign_fast_transfer_agile(chain: &amp;ChainDomain, kp: &amp;mut Keypair, kind: &amp;TransactionKind) -&gt; Result&lt;(Hash32, Vec&lt;u8&gt;), AgileSigError&gt;</code></pre>
-<p>Signs a <code>FastTransfer</code> or <code>BatchFastTransfer</code> using any stateless post-quantum account <code>Keypair</code> (including accounts rotated to <code>SLH-DSA-256s</code> <code>0x07</code> or <code>HybridMlDsa87</code>, <code>[S5-E5]</code>).</p>
+<article class="ref-item" id="sign_fast_transaction_agile">
+<h3><code>xcr_sdk::sign_fast_transaction_agile</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_fast_transaction_agile(chain: &amp;ChainDomain, kp: &amp;mut Keypair, kind: TransactionKind, expires_epoch: Option&lt;EpochId&gt;) -&gt; Result&lt;Transaction, AgileSigError&gt;</code></pre>
+<p>Builds and signs a complete fast-path <code>Transaction</code> (<code>FastTransfer</code> with signed <code>XCRE</code> expiry, or <code>BatchFastTransfer</code>) using any stateless post-quantum account <code>Keypair</code> (including accounts rotated to <code>SLH-DSA-256s</code> <code>0x07</code> or <code>HybridMlDsa87</code>, <code>[S5-E5]</code>, <code>Z-10</code>).</p>
 </article>
 <article class="ref-item" id="derive_stealth_payment_v4">
 <h3><code>xcr_sdk::derive_stealth_payment_v4</code> <span class="chip">fn</span></h3>
@@ -299,7 +299,7 @@
           <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

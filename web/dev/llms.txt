@@ -42,6 +42,7 @@
 ## Network & Source Code
 
 - [Live network status & explorer](https://xcr-credits.net/): Practice network epoch, validator counts, supply snapshot, and verified release checksums.
-- [Core repository (`xcr-core`)](https://github.com/xcr-org/xcr-core): Node, wallet, SDK, CLI, and verification suites (Apache-2.0).
-- [Protocol repository (`xcr-protocol`)](https://github.com/xcr-org/xcr-protocol): Deterministic `#![no_std]` consensus, crypto, proofs, wire codecs, and Sans-I/O drivers (Apache-2.0).
-- [Console (`xcr-console` in `xcr-core`)](https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console): 40-FPS terminal wallet, compute/node TUI, and headless server (Apache-2.0).
+- [Credits monorepo (`stkeights/credits`)](https://github.com/stkeights/credits): Core runtime (`core/`), apps (`apps/`), services (`services/`), and specifications (`docs/`) — node, wallet, SDK, CLI, gateway, explorer, and verification suites (Apache-2.0).
+- [Mainnet release `v0.5.10`](https://github.com/stkeights/credits/releases/tag/v0.5.10): Signed Linux (`credits-v0.5.10-linux-x86_64.tar.gz`) and Windows (`credits-v0.5.10-windows-x86_64.zip`) archives plus `SHA256SUMS.txt`.
+- [Protocol repository (`stkeights/credits-protocol`)](https://github.com/stkeights/credits-protocol): Deterministic `#![no_std]` consensus, crypto, proofs, wire codecs, and Sans-I/O drivers (Apache-2.0).
+- [Console (`xcr-console` in `credits/core`)](https://github.com/stkeights/credits/tree/main/core/crates/xcr-console): 40-FPS terminal wallet, compute/node TUI, and headless server (Apache-2.0).

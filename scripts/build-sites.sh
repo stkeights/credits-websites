@@ -98,10 +98,10 @@ for site in "${sites[@]}"; do
   if [ "$site" = net ]; then
     snapshot_url="$(sed -nE 's/^const SNAPSHOT_URL = "([^"]+)";$/\1/p' "$src/assets/data.js")"
     case "$snapshot_url" in
-      https://raw.githubusercontent.com/xcr-org/xcr-services/*[!A-Za-z0-9._/-]*)
+      https://raw.githubusercontent.com/stkeights/credits/*[!A-Za-z0-9._/-]*)
         echo "web/net/assets/data.js: SNAPSHOT_URL has characters a policy can't carry: '$snapshot_url'" >&2; exit 1 ;;
-      https://raw.githubusercontent.com/xcr-org/xcr-services/*) ;;
-      *) echo "web/net/assets/data.js: SNAPSHOT_URL is missing or not the xcr-services explorer snapshot: '$snapshot_url'" >&2; exit 1 ;;
+      https://raw.githubusercontent.com/stkeights/credits/*) ;;
+      *) echo "web/net/assets/data.js: SNAPSHOT_URL is missing or not the stkeights/credits explorer snapshot: '$snapshot_url'" >&2; exit 1 ;;
     esac
     connect="'self' $snapshot_url"
     form="'self'"

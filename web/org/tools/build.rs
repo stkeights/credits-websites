@@ -56,8 +56,9 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const GITHUB_BLOB: &str = "https://github.com/xcr-org/xcr-core/blob/main/";
-const GITHUB_ORG_DOCS: &str = "https://github.com/xcr-org/.github/blob/main/";
+const GITHUB_REPO_BLOB: &str = "https://github.com/stkeights/credits/blob/main/";
+const GITHUB_CORE_BLOB: &str = "https://github.com/stkeights/credits/blob/main/core/";
+const GITHUB_PROTOCOL_BLOB: &str = "https://github.com/stkeights/credits-protocol/blob/main/";
 const SITE_TITLE: &str = "Credits Project";
 
 // ---------------------------------------------------------------------------------------------
@@ -215,7 +216,7 @@ fn doc_route(repo_path: &str) -> Option<&'static str> {
 // Main
 // ---------------------------------------------------------------------------------------------
 
-/// The `xcr-org/.github` checkout, whose `docs/` is the protocol library.
+/// The `stkeights/credits` checkout, whose `docs/` is the protocol library.
 fn org_docs_root(root: &Path) -> Option<PathBuf> {
     if let Ok(p) = std::env::var("XCR_ORG_DOCS") {
         if !p.is_empty() {
@@ -228,7 +229,7 @@ fn org_docs_root(root: &Path) -> Option<PathBuf> {
             }
         }
     }
-    for cand in ["../.github", "../org-docs"] {
+    for cand in ["../credits", "../.github", "../org-docs"] {
         let path = root.join(cand);
         if path.join("docs/WHITEPAPER.md").is_file() {
             return Some(path);
@@ -243,13 +244,13 @@ fn core_root(root: &Path) -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    for cand in [".", "../xcr-core", "../credit"] {
+    for cand in [".", "../credits/core", "../xcr-core", "../credit"] {
         let p = root.join(cand);
         if p.join("LICENSING.md").is_file() && p.join("crates").is_dir() {
             return p;
         }
     }
-    root.join("../xcr-core")
+    root.join("../credits/core")
 }
 
 fn main() {
@@ -263,7 +264,7 @@ fn main() {
     let core = core_root(&root);
     let org = org_docs_root(&root);
     if !root.join("web/org").exists() {
-        eprintln!("Run this from the xcr-websites repository root.");
+        eprintln!("Run this from the credits-websites repository root.");
         std::process::exit(2);
     }
     if args.get(1).map(String::as_str) == Some("serve") {
@@ -280,7 +281,7 @@ fn main() {
             if legacy.is_file() { Some(legacy) } else { None }
         });
     if whitepaper.is_none() {
-        eprintln!("Can't find docs/WHITEPAPER.md. Set XCR_ORG_DOCS to the xcr-org/.github checkout, or clone it as ../.github.");
+        eprintln!("Can't find docs/WHITEPAPER.md. Set XCR_ORG_DOCS to the stkeights/credits checkout, or clone it as ../credits.");
         std::process::exit(2);
     }
     let icons = load_icons(&root.join("web/org/src/icons"));
@@ -389,12 +390,126 @@ fn render_page(root: &Path, core: &Path, org: Option<&Path>, page: &Page, icons:
     expand(&html, &rr, icons)
 }
 
+/// Maps a repository-relative path (from `docs/`, `core/`, or `crates/<crate>/...`) to its
+/// canonical GitHub `/blob/main/...` URL across `stkeights/credits` and `stkeights/credits-protocol`.
 fn source_href(src: &str) -> String {
-    if src.starts_with("docs/") {
-        format!("{GITHUB_ORG_DOCS}{src}")
-    } else {
-        format!("{GITHUB_BLOB}{src}")
+    if src.starts_with("docs/") || matches!(src, "LICENSE" | "README.md" | "SECURITY.md") {
+        return format!("{GITHUB_REPO_BLOB}{src}");
     }
+    if let Some(rest) = src.strip_prefix("crates/") {
+        if let Some((krate, tail)) = rest.split_once('/') {
+            let proto_group = match krate {
+                "xcr-csprng" => Some("sys"),
+                "xcr-primitives" => Some("primitives"),
+                "xcr-codec" | "xcr-wire-protocol" => Some("messages"),
+                "xcr-crypto" => Some("crypto"),
+                "xcr-bulletproofs" | "xcr-stark" | "xcr-stark-circuits" => Some("proofs"),
+                "xcr-contracts" | "xcr-state-transition" => Some("contracts"),
+                "xcr-ponc" | "xcr-consensus" | "xcr-epoch-kernel" => Some("consensus"),
+                "xcr-state" => Some("ledger"),
+                _ => None,
+            };
+            if let Some(group) = proto_group {
+                return format!("{GITHUB_PROTOCOL_BLOB}crates/{group}/{krate}/{tail}");
+            }
+            match krate {
+                "xcr-console"
+                | "xcr-console-sys"
+                | "xcr-console-render"
+                | "xcr-console-node"
+                | "xcr-console-wallet"
+                | "xcr-console-ui" => {
+                    return format!("{GITHUB_CORE_BLOB}crates/xcr-console/crates/{krate}/{tail}");
+                }
+                "xcr-operator-keys" => {
+                    return format!("{GITHUB_CORE_BLOB}crates/xcr-keys/crates/xcr-operator-keys/{tail}");
+                }
+                "xcr-gateway"
+                | "xcr-http-kit"
+                | "xcr-http402"
+                | "xcr-merchant-pos"
+                | "xcr-tx-broadcaster" => {
+                    return format!("{GITHUB_REPO_BLOB}services/services/gateway/crates/{krate}/{tail}");
+                }
+                "xcr-explorer" => {
+                    return format!("{GITHUB_REPO_BLOB}services/services/explorer/crates/xcr-explorer/{tail}");
+                }
+                "xcr-ui" | "xcr-multichain" => {
+                    return format!("{GITHUB_REPO_BLOB}apps/crates/xcr-ui/crates/{krate}/{tail}");
+                }
+                "xcr-desktop" => {
+                    return format!("{GITHUB_REPO_BLOB}apps/apps/desktop/crates/xcr-desktop/{tail}");
+                }
+                "xcr-mobile" => {
+                    return format!("{GITHUB_REPO_BLOB}apps/apps/mobile/crates/xcr-mobile/{tail}");
+                }
+                "xcr-web-wallet" => {
+                    return format!("{GITHUB_REPO_BLOB}apps/apps/web-wallet/crates/xcr-web-wallet/{tail}");
+                }
+                _ => {
+                    return format!("{GITHUB_CORE_BLOB}crates/{krate}/{tail}");
+                }
+            }
+        }
+    }
+    format!("{GITHUB_CORE_BLOB}{src}")
+}
+
+/// Normalizes legacy pre-monorepo organization URLs and repository slugs in upstream Markdown files.
+fn normalize_upstream_markdown(md: &str) -> String {
+    let org = concat!("xcr", "-org");
+    let gh_org = format!("https://github.com/{org}");
+    let raw_org = format!("https://raw.githubusercontent.com/{org}");
+    let mut s = md.to_string();
+    let replacements: &[(&str, &str)] = &[
+        (&format!("{gh_org}/xcr-protocol"), "https://github.com/stkeights/credits-protocol"),
+        (&format!("{gh_org}/.github/blob/main/"), "https://github.com/stkeights/credits/blob/main/"),
+        (&format!("{gh_org}/.github/tree/main/"), "https://github.com/stkeights/credits/tree/main/"),
+        (&format!("{gh_org}/.github"), "https://github.com/stkeights/credits/tree/main/docs"),
+        (&format!("{gh_org}/xcr-core/security/advisories/new"), "https://github.com/stkeights/credits/security/advisories/new"),
+        (&format!("{gh_org}/xcr-core/releases"), "https://github.com/stkeights/credits/releases"),
+        (&format!("{gh_org}/xcr-core/blob/main/LICENSE"), "https://github.com/stkeights/credits/blob/main/LICENSE"),
+        (&format!("{gh_org}/xcr-core/blob/main/README.md"), "https://github.com/stkeights/credits/blob/main/README.md"),
+        (&format!("{gh_org}/xcr-core/blob/main/SECURITY.md"), "https://github.com/stkeights/credits/blob/main/SECURITY.md"),
+        (&format!("{gh_org}/xcr-core/blob/main/"), "https://github.com/stkeights/credits/blob/main/core/"),
+        (&format!("{gh_org}/xcr-core/tree/main/"), "https://github.com/stkeights/credits/tree/main/core/"),
+        (&format!("{gh_org}/xcr-core"), "https://github.com/stkeights/credits"),
+        (&format!("{gh_org}/xcr-console"), "https://github.com/stkeights/credits/tree/main/core/crates/xcr-console"),
+        (&format!("{gh_org}/xcr-keys"), "https://github.com/stkeights/credits/tree/main/core/crates/xcr-keys"),
+        (&format!("{gh_org}/xcr-desktop"), "https://github.com/stkeights/credits/tree/main/apps/apps/desktop"),
+        (&format!("{gh_org}/xcr-mobile"), "https://github.com/stkeights/credits/tree/main/apps/apps/mobile"),
+        (&format!("{gh_org}/xcr-ui"), "https://github.com/stkeights/credits/tree/main/apps/crates/xcr-ui"),
+        (&format!("{gh_org}/xcr-web-wallet"), "https://github.com/stkeights/credits/tree/main/apps/apps/web-wallet"),
+        (&format!("{gh_org}/xcr-gateway"), "https://github.com/stkeights/credits/tree/main/services/services/gateway"),
+        (&format!("{gh_org}/xcr-explorer"), "https://github.com/stkeights/credits/tree/main/services/services/explorer"),
+        (&format!("{gh_org}/xcr-apps/blob/main/"), "https://github.com/stkeights/credits/blob/main/apps/"),
+        (&format!("{gh_org}/xcr-apps/tree/main/"), "https://github.com/stkeights/credits/tree/main/apps/"),
+        (&format!("{gh_org}/xcr-apps"), "https://github.com/stkeights/credits/tree/main/apps"),
+        (&format!("{gh_org}/xcr-services/blob/main/"), "https://github.com/stkeights/credits/blob/main/services/"),
+        (&format!("{gh_org}/xcr-services/tree/main/"), "https://github.com/stkeights/credits/tree/main/services/"),
+        (&format!("{gh_org}/xcr-services"), "https://github.com/stkeights/credits/tree/main/services"),
+        (&format!("{raw_org}/xcr-services/explorer-data/explorer.json"), "https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json"),
+        (&format!("{gh_org}/xcr-websites"), "https://github.com/stkeights/credits-websites"),
+        (&gh_org, "https://github.com/stkeights/credits"),
+        (&format!("{org}/xcr-protocol"), "stkeights/credits-protocol"),
+        (&format!("{org}/.github"), "stkeights/credits"),
+        (&format!("{org}/xcr-core"), "stkeights/credits"),
+        (&format!("{org}/xcr-console"), "stkeights/credits (core/crates/xcr-console)"),
+        (&format!("{org}/xcr-keys"), "stkeights/credits (core/crates/xcr-keys)"),
+        (&format!("{org}/xcr-desktop"), "stkeights/credits (apps/apps/desktop)"),
+        (&format!("{org}/xcr-mobile"), "stkeights/credits (apps/apps/mobile)"),
+        (&format!("{org}/xcr-ui"), "stkeights/credits (apps/crates/xcr-ui)"),
+        (&format!("{org}/xcr-web-wallet"), "stkeights/credits (apps/apps/web-wallet)"),
+        (&format!("{org}/xcr-gateway"), "stkeights/credits (services/services/gateway)"),
+        (&format!("{org}/xcr-explorer"), "stkeights/credits (services/services/explorer)"),
+        (&format!("{org}/xcr-apps"), "stkeights/credits"),
+        (&format!("{org}/xcr-services"), "stkeights/credits"),
+        (&format!("{org}/xcr-websites"), "stkeights/credits-websites"),
+    ];
+    for (from, to) in replacements {
+        s = s.replace(from, to);
+    }
+    s
 }
 
 fn locate_source(org: Option<&Path>, core: &Path, root: &Path, src: &str) -> PathBuf {
@@ -418,7 +533,7 @@ fn render_doc_page(core: &Path, org: Option<&Path>, root: &Path, page: &Page, so
     let mut ids = Ids::default();
     for (i, src) in sources.iter().enumerate() {
         let doc_file = locate_source(org, core, root, src);
-        let md = read(&doc_file);
+        let md = normalize_upstream_markdown(&read(&doc_file));
         let ctx = Ctx { src, rr: rr.to_string() };
         let mut doc = Doc { ctx: &ctx, ids: &mut ids, headings: Vec::new(), shift: usize::from(i > 0) };
         let lines: Vec<&str> = md.lines().collect();
@@ -585,7 +700,7 @@ fn parse_claims_ledger(md: &str) -> (Vec<String>, Vec<ClaimEntry>) {
 
 fn render_claims_page(core: &Path, org: Option<&Path>, root: &Path, src: &str, rr: &str) -> String {
     let doc_file = locate_source(org, core, root, src);
-    let md = read(&doc_file);
+    let md = normalize_upstream_markdown(&read(&doc_file));
     let (categories, entries) = parse_claims_ledger(&md);
     let ctx = Ctx { src, rr: rr.to_string() };
 
@@ -737,7 +852,7 @@ fn render_claims_page(core: &Path, org: Option<&Path>, root: &Path, src: &str, r
             out.push_str("            <ul class=\"claim-ev-list\">\n");
             for t in &e.tests {
                 let file_path = t.split("::").next().unwrap_or(t.as_str());
-                let href = format!("{GITHUB_BLOB}{file_path}");
+                let href = source_href(file_path);
                 out.push_str(&format!(
                     "              <li><a href=\"{}\"><code>{}</code></a></li>\n",
                     escape(&href),
@@ -1307,12 +1422,7 @@ fn resolve_link(url: &str, ctx: &Ctx) -> String {
         }
         return u;
     }
-    let blob = if repo_path.starts_with("docs/") {
-        GITHUB_ORG_DOCS
-    } else {
-        GITHUB_BLOB
-    };
-    let mut u = format!("{blob}{repo_path}");
+    let mut u = source_href(&repo_path);
     if let Some(f) = frag {
         u.push('#');
         u.push_str(f);

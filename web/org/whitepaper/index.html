@@ -290,7 +290,7 @@
 <ul>
 <li>Accounts and validators use hybrid <strong>Schnorr (edwards25519) + ML-DSA-65</strong> signatures; a signature is valid only if both halves verify. An address is a hash of the account's key bundle, published once on first spend.</li>
 <li>Multisig accounts (<code>HybridMultisig</code>) require <code>k</code> separate hybrid signatures. Vault guardian keys support both hash-based WOTS+ one-time signatures and stateless post-quantum guardian keys—including hybrid <code>Schnorr + ML-DSA-65</code>/<code>87</code> and hash-based <code>SLH-DSA-256s</code> (<code>stateless_guardian_keys: true</code>).</li>
-<li>Key rotation ships <strong>active from Mainnet genesis (<code>KeyRotationRules::DEPLOYMENT</code>)</strong>: accounts can rotate spend keys in place (or register/replace a durable hash-based FORS escape key via <code>RegisterEscapeKey</code> / <code>ReplaceEscapeKey</code>) without changing their address, committing each <code>KeyRecord</code> in <code>AccountState::aux_commitment</code> (<a href="https://github.com/xcr-org/.github/blob/main/docs/KEY_ROTATION_PLAN.md">KEY_ROTATION_PLAN.md</a>).</li>
+<li>Key rotation ships <strong>active from Mainnet genesis (<code>KeyRotationRules::DEPLOYMENT</code>)</strong>: accounts can rotate spend keys in place (or register/replace a durable hash-based FORS escape key via <code>RegisterEscapeKey</code> / <code>ReplaceEscapeKey</code>) without changing their address, committing each <code>KeyRecord</code> in <code>AccountState::aux_commitment</code> (<a href="https://github.com/stkeights/credits/blob/main/docs/KEY_ROTATION_PLAN.md">KEY_ROTATION_PLAN.md</a>).</li>
 </ul></li>
 <li><strong>Stealth addresses.</strong>
 <ul>
@@ -348,7 +348,7 @@
 <li>Fixed-supply tokens and <code>CredScript</code> two-of-three escrows for cash trades.</li>
 <li>Constant-product liquidity pools and an on-chain limit order book, with swaps routed automatically to whichever yields the better price.</li>
 <li>Trade-only restricted keys for market makers, scoped to one token and owner-defined price, volume, and fee limits.</li>
-<li>Atomic swaps (SHA-256 hash time-locks) with Bitcoin, Lightning, and Litecoin (open on Mainnet), plus EVM chains (practice network pending external contract audit). See <a href="https://github.com/xcr-org/.github/blob/main/docs/BITCOIN_ETHEREUM_XRP.md">BITCOIN_ETHEREUM_XRP.md</a> for how swaps keep the project out of custody.</li>
+<li>Atomic swaps (SHA-256 hash time-locks) with Bitcoin, Lightning, and Litecoin (open on Mainnet), plus EVM chains (practice network pending external contract audit). See <a href="https://github.com/stkeights/credits/blob/main/docs/BITCOIN_ETHEREUM_XRP.md">BITCOIN_ETHEREUM_XRP.md</a> for how swaps keep the project out of custody.</li>
 </ul></li>
 </ul>
 <hr>
@@ -361,7 +361,7 @@
 <li><strong>15% burned (with supply-line protection):</strong> Removed from circulating supply. Together with the endurance share, 30% of every fee is an immediate cost, discouraging circular spam.
 <ul>
 <li>Once live supply (excluding unreplenished archived balances) reaches one year of settled fees (the <strong>supply line</strong>), any burn beyond each epoch's issuance redirects to the Security Endurance Pool instead, tapering smoothly as live supply nears the line (with bounded archival replenishment relief below the line).</li>
-<li>Fees can never shrink live supply below what a year of network use requires; the line derives solely from settled fees with no parameter to tune (<a href="https://github.com/xcr-org/.github/blob/main/docs/SUPPLY_MANAGEMENT.md">SUPPLY_MANAGEMENT.md</a>).</li>
+<li>Fees can never shrink live supply below what a year of network use requires; the line derives solely from settled fees with no parameter to tune (<a href="https://github.com/stkeights/credits/blob/main/docs/SUPPLY_MANAGEMENT.md">SUPPLY_MANAGEMENT.md</a>).</li>
 </ul></li>
 </ul>
 <h3 id="52-archiving-and-governance">5.2 Archiving and governance <a class="heading-anchor" href="#52-archiving-and-governance" aria-label="Link to this section">#</a></h3>
@@ -398,8 +398,8 @@
 <li>The trial process inherits no secrets: a shadow run that opens a socket, accesses the node identity, or prints anything other than a checkpoint is refused. Nodes follow the keyholders' signed replacement policies (<a href="../upgrades/">UPGRADES.md</a> §11).</li>
 </ul></li>
 </ul>
-<p>The work rate is not a promise that a credit will buy the same goods next year—it is simply a measurement of the compute the network proved. See <a href="https://github.com/xcr-org/.github/blob/main/docs/FINANCIAL_REGULATION.md">FINANCIAL_REGULATION.md</a> section 2.6.</p>
-<p class="source-note">This page is generated from <a href="https://github.com/xcr-org/.github/blob/main/docs/WHITEPAPER.md"><code>docs/WHITEPAPER.md</code></a>, which is the source of truth.</p>
+<p>The work rate is not a promise that a credit will buy the same goods next year—it is simply a measurement of the compute the network proved. See <a href="https://github.com/stkeights/credits/blob/main/docs/FINANCIAL_REGULATION.md">FINANCIAL_REGULATION.md</a> section 2.6.</p>
+<p class="source-note">This page is generated from <a href="https://github.com/stkeights/credits/blob/main/docs/WHITEPAPER.md"><code>docs/WHITEPAPER.md</code></a>, which is the source of truth.</p>
 </article>
 </div>
 
@@ -436,7 +436,7 @@
         <h2 class="footer-title">Help</h2>
         <ul>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

@@ -224,7 +224,7 @@ for (const [val, want] of [
   }
 }
 
-const out = mkdtempSync(join(tmpdir(), "xcr-org-probe-"));
+const out = mkdtempSync(join(tmpdir(), "credits-org-probe-"));
 let org = "not run";
 try {
   const compile = spawnSync(

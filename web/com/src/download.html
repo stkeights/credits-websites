@@ -1,17 +1,17 @@
 path: download/index.html
 title: Download
-description: Build Credits Console (xcr-console) from source on Linux and Windows for Launch Day 0. Windowed Credits Desktop, Android, Mac and iPhone previews follow after launch.
+description: Download Credits Console (v0.5.10) for Windows and Linux on Mainnet (1 January 2027) — ready to run with no Git or Rust required. Windowed Credits Desktop and mobile apps follow after further usability testing.
 nav: download
 ---
     <div class="page-head">
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">Download</li></ol></nav>
         <h1>Get Credits</h1>
-        <p class="lead">Ready for Launch Day 0: build <strong>Credits Console</strong> (<code>xcr-console</code>: the unified 40-FPS terminal wallet, compute worker and server node) and <code>xcr-cli</code> from source on Linux and Windows. Windowed Credits Desktop, Android, and Mac/iPhone/iPad apps are post-launch previews that follow in stages after launch. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+        <p class="lead">Credits Mainnet is live (1 January 2027). Download prebuilt <strong>Credits Console</strong> (<code>v0.5.10</code>) for Windows or Linux — your unified 40-FPS terminal wallet, node, and miner in one ready-to-run download, with no Git or Rust required. Windowed Credits Desktop and mobile apps follow in stages after further usability testing.</p>
         <div class="detect" id="detect" aria-live="polite">
           <div>
             <p class="detect-title" data-detect-title>Choose your device below</p>
-            <p class="muted" data-detect-text>Credits Console (xcr-console) builds from source on Linux and Windows today; desktop GUI and mobile apps follow after launch.</p>
+            <p class="muted" data-detect-text>Prebuilt Credits Console (v0.5.10) is ready to download for Windows and Linux; windowed Credits Desktop GUI and mobile apps follow after further usability testing.</p>
           </div>
           <a class="btn btn-primary" data-detect-link href="#computer">See all options</a>
         </div>
@@ -20,104 +20,111 @@ nav: download
 
     <div class="container">
       <section class="section tight" aria-labelledby="computer">
-        <h2 id="computer">Launch Day 0: Credits Console (<code>xcr-console</code>)</h2>
-        <p class="lead-muted"><strong>Credits Console</strong> (<code>xcr-console</code>) is the Launch Day 0 ready app: a single 40-FPS terminal wallet, compute worker and server node for Linux and Windows, built directly from source with Rust and Git. Cargo fetches the pinned <a href="https://github.com/xcr-org/xcr-core">xcr-core</a> (including <code>crates/xcr-console</code>) and <a href="https://github.com/xcr-org/xcr-protocol">xcr-protocol</a> commits automatically. Full steps are in <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting started</a>. There is no prebuilt desktop GUI installer yet; the windowed Credits Desktop interface previewed below follows after launch.</p>
+        <h2 id="computer">Mainnet Release: Credits Console (<code>v0.5.10</code>)</h2>
+        <p class="lead-muted"><strong>Credits Console</strong> (<code>xcr-console</code>) is the complete Mainnet application for Windows and Linux: wallet, full node, and CPU miner in a single portable download (bundled with <code>xcr-cli</code> and <code>xcr-release-verify</code>). View the <a href="https://github.com/stkeights/credits/releases/tag/v0.5.10"><code>v0.5.10</code> release notes</a>, browse <a href="https://github.com/stkeights/credits/releases/latest">all releases</a>, or read <a href="https://github.com/stkeights/credits/blob/main/docs/GETTING_STARTED.md">Getting started</a>. There is no prebuilt Credits Desktop GUI installer yet; the windowed interface previewed below follows after further usability testing.</p>
         <div class="download-shot">
           <figure class="desktop-frame"><div class="desktop-bar" aria-hidden="true"><span></span><span></span><span></span></div><img class="only-light" src="{{root}}img/desktop-home-light.webp" width="1200" height="750" alt="Post-launch preview of Credits Desktop's home screen: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"><img class="only-dark" src="{{root}}img/desktop-home-dark.webp" width="1200" height="750" alt="Post-launch preview of Credits Desktop's home screen: a sidebar of sections, the balance with Send, Receive and Swap, and recent activity" loading="lazy" decoding="async"></figure>
-          <p class="pic-caption">Post-launch preview: windowed Credits Desktop (Linux first, then Windows). On Launch Day 0, install <code>xcr-console</code> below.</p>
+          <p class="pic-caption">Upcoming preview: windowed Credits Desktop GUI (Linux first, then Windows, after usability testing). Today on Mainnet, download <strong>Credits Console (<code>v0.5.10</code>)</strong> below.</p>
         </div>
         <div class="grid grid-3 platform-grid">
-          <article class="card platform-card" id="windows" data-name="Windows" data-summary="Build the Credits terminal wallet and node from source on Windows 10 and 11 (64-bit); Credits Desktop follows after launch.">
+          <article class="card platform-card" id="windows" data-name="Windows" data-summary="Ready-to-run Credits Console (v0.5.10) for Windows 10 and 11 (64-bit) — extract the .zip and double-click Start-Credits.cmd.">
             <div class="card-top">
               <span class="icon-tile">{{i:windows-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Windows</h3>
-            <p>Build and install <code>xcr-console</code> from source for your user account (no administrator prompt). Windowed Credits Desktop for Windows follows after the Linux desktop release.</p>
-            <p class="needs">{{i:desktop}}Windows 10 or 11, 64-bit (x86-64), Git and Rust</p>
+            <p>Ready-to-run portable package for your user account (no administrator prompt). Windowed Credits Desktop GUI for Windows follows after further usability testing.</p>
+            <p class="needs">{{i:desktop}}Windows 10 or 11, 64-bit (x86-64) · 14.6 MB .zip</p>
             <div class="install">
-              <p class="install-label">In PowerShell: clone <code>xcr-core</code>, read <code>crates\xcr-console\install.ps1</code>, then run it to compile and add <code>xcr-console</code> to your user <code>PATH</code>:</p>
-              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-core.git
-cd xcr-core
-powershell -ExecutionPolicy Bypass -File .\crates\xcr-console\install.ps1</code></pre>
+              <p class="install-label">Three quick steps:</p>
+              <ol class="install-steps">
+                <li>Download <code>credits-v0.5.10-windows-x86_64.zip</code>.</li>
+                <li>Right-click the <code>.zip</code> file and click <strong>Extract All...</strong></li>
+                <li>Double-click <strong><code>Start-Credits.cmd</code></strong> to open Credits Console (wallet, node, and miner in one window — no Git, Rust, or command line needed).</li>
+              </ol>
+              <p class="install-note">SHA-256: <code>b1083174ae0437c911367a817dd4fed5c1a5c10269044fb8cc1e0e31d5c7bda2</code>. Developers can view <a href="https://github.com/stkeights/credits/releases/latest">all releases</a> or <a href="https://github.com/stkeights/credits/tree/main/core/crates/xcr-console">build from source</a>.</p>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" data-primary data-label="Build for Windows" href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console">{{i:download-simple}}Build for Windows</a>
-              <a class="check-link" href="#check">How releases are checked</a>
+              <a class="btn btn-primary" data-primary data-label="Download for Windows (v0.5.10)" href="https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-windows-x86_64.zip">{{i:download-simple}}Download for Windows (v0.5.10)</a>
+              <a class="check-link" href="#check">Verify checksum &amp; signatures</a>
             </div>
           </article>
 
-          <article class="card platform-card" id="macos" data-name="a Mac" data-summary="Credits for Mac is last, with iPhone and iPad, after Android.">
+          <article class="card platform-card" id="macos" data-name="a Mac" data-summary="Credits for Mac follows after the Windows, Linux desktop GUI, and Android releases.">
             <div class="card-top">
               <span class="icon-tile">{{i:apple-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>macOS</h3>
-            <p>Credits for Mac is coming soon, for Apple silicon and Intel Macs. We&#39;ll release it once it has been fully tested. Until then, developers can build it from the source in <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/desktop"><code>xcr-org/xcr-apps</code></a> (under <code>apps/desktop/</code>).</p>
+            <p>Credits for Mac is coming soon, for Apple silicon and Intel Macs. We&#39;ll release it once it has completed usability testing. Until then, developers can inspect and build the source in <a href="https://github.com/stkeights/credits/tree/main/apps/apps/desktop"><code>stkeights/credits</code></a> (under <code>apps/apps/desktop/</code>).</p>
             <p class="needs">{{i:desktop}}macOS on Apple silicon or Intel</p>
+            <div class="install">
+              <p class="install-note">Prebuilt macOS packages follow after the Linux and Windows desktop GUI releases have completed usability testing.</p>
+            </div>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-apps/tree/main/apps/desktop">View the source</a>
+              <a class="btn btn-ghost" href="https://github.com/stkeights/credits/tree/main/apps/apps/desktop">View the source</a>
             </div>
           </article>
 
-          <article class="card platform-card" id="linux" data-name="Linux" data-summary="Build the Credits terminal wallet and node from source on Linux; Credits Desktop for Linux follows first after launch.">
+          <article class="card platform-card" id="linux" data-name="Linux" data-summary="Ready-to-run Credits Console (v0.5.10) archive for 64-bit Linux — extract and run ./xcr-console.">
             <div class="card-top">
               <span class="icon-tile">{{i:linux-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Linux</h3>
-            <p>Build and install <code>xcr-console</code> into <code>~/.local/bin</code>. Windowed Credits Desktop for Linux (X11 and Wayland) is the first graphical app published after launch.</p>
-            <p class="needs">{{i:desktop}}Linux x86-64 or ARM64, Git and Rust</p>
+            <p>Prebuilt 64-bit release archive containing <code>xcr-console</code>, <code>xcr-cli</code>, and <code>xcr-release-verify</code>. Windowed Credits Desktop GUI for Linux (X11 and Wayland) follows after further usability testing.</p>
+            <p class="needs">{{i:desktop}}Linux x86-64 · 15.0 MB .tar.gz</p>
             <div class="install">
-              <p class="install-label">In a terminal: clone <code>xcr-core</code>, read <code>crates/xcr-console/install.sh</code>, then run it:</p>
-              <pre class="cmd"><code>git clone https://github.com/xcr-org/xcr-core.git
-cd xcr-core
-sh ./crates/xcr-console/install.sh</code></pre>
+              <p class="install-label">Extract and run in a terminal:</p>
+              <pre class="cmd"><code>tar -xzf credits-v0.5.10-linux-x86_64.tar.gz
+cd credits-v0.5.10-linux-x86_64
+./xcr-console</code></pre>
+              <p class="install-note">SHA-256: <code>2a9f7fc73cafd887558bf6f71d4b5ccf4a41347afcefec7317c4fe07f4c919e7</code>. For Linux ARM64 or building from source: <code>git clone https://github.com/stkeights/credits.git &amp;&amp; cd credits/core &amp;&amp; sh ./crates/xcr-console/install.sh</code>.</p>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" data-primary data-label="Build for Linux" href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console">{{i:download-simple}}Build for Linux</a>
-              <a class="check-link" href="#check">How releases are checked</a>
+              <a class="btn btn-primary" data-primary data-label="Download for Linux (v0.5.10)" href="https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-linux-x86_64.tar.gz">{{i:download-simple}}Download for Linux (v0.5.10)</a>
+              <a class="check-link" href="#check">Verify checksum &amp; signatures</a>
             </div>
           </article>
         </div>
       </section>
 
       <section class="section tight" aria-labelledby="phone">
-        <h2 id="phone">Post-launch preview: for your phone</h2>
-        <p class="lead-muted">Mobile apps are post-launch previews. Android follows the windowed desktop apps, after they have been out long enough to see how people use them. iPhone and iPad are last, with Mac. The phone app is a light wallet: it does not run a node, and it uses the same 24 recovery words.</p>
+        <h2 id="phone">Upcoming: for your phone</h2>
+        <p class="lead-muted">Mobile apps follow after further usability testing of the windowed desktop apps. Android comes first after desktop; iPhone and iPad follow with Mac. The phone app is a light wallet: it does not run a node, and it uses the same 24 recovery words.</p>
         <div class="grid grid-2">
-          <article class="card platform-card" id="android" data-name="Android" data-summary="Credits for Android follows the desktop apps, with a gap after Windows.">
+          <article class="card platform-card" id="android" data-name="Android" data-summary="Credits for Android follows after usability testing of the windowed desktop apps.">
             <div class="card-top">
               <span class="icon-tile">{{i:android-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>Android</h3>
-            <p>For Android 8.0 and later. Your wallet key is protected by the Android Keystore. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/android"><code>xcr-org/xcr-apps</code></a> (under <code>apps/mobile/android/</code>).</p>
+            <p>For Android 8.0 and later. Your wallet key is protected by the Android Keystore. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/stkeights/credits/tree/main/apps/apps/mobile/android"><code>stkeights/credits</code></a> (under <code>apps/apps/mobile/android/</code>).</p>
             <ul class="facts">
               <li>Google Play: coming soon</li>
-              <li>Source: <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/android">github.com/xcr-org/xcr-apps</a></li>
+              <li>Source: <a href="https://github.com/stkeights/credits/tree/main/apps/apps/mobile/android">github.com/stkeights/credits</a></li>
             </ul>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/android">View the Android source</a>
+              <a class="btn btn-ghost" href="https://github.com/stkeights/credits/tree/main/apps/apps/mobile/android">View the Android source</a>
             </div>
           </article>
 
-          <article class="card platform-card" id="iphone" data-name="iPhone or iPad" data-summary="Credits for iPhone and iPad is last, with Mac.">
+          <article class="card platform-card" id="iphone" data-name="iPhone or iPad" data-summary="Credits for iPhone and iPad follows with Mac after Android.">
             <div class="card-top">
               <span class="icon-tile">{{i:apple-logo}}</span>
               <span class="chip success for-you">{{i:check-circle}}For this device</span>
             </div>
             <h3>iPhone and iPad</h3>
-            <p>Your wallet key is protected by the device's Keychain, and you can unlock with Face ID or Touch ID. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/ios"><code>xcr-org/xcr-apps</code></a> (under <code>apps/mobile/ios/</code>).</p>
+            <p>Your wallet key is protected by the device's Keychain, and you can unlock with Face ID or Touch ID. Coming soon. Until then, developers can read and build the source in <a href="https://github.com/stkeights/credits/tree/main/apps/apps/mobile/ios"><code>stkeights/credits</code></a> (under <code>apps/apps/mobile/ios/</code>).</p>
             <ul class="facts">
               <li>App Store: coming soon</li>
-              <li>Source: <a href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/ios">github.com/xcr-org/xcr-apps</a></li>
+              <li>Source: <a href="https://github.com/stkeights/credits/tree/main/apps/apps/mobile/ios">github.com/stkeights/credits</a></li>
             </ul>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/xcr-org/xcr-apps/tree/main/apps/mobile/ios">View the iPhone source</a>
+              <a class="btn btn-ghost" href="https://github.com/stkeights/credits/tree/main/apps/apps/mobile/ios">View the iPhone source</a>
             </div>
           </article>
         </div>
@@ -126,25 +133,31 @@ sh ./crates/xcr-console/install.sh</code></pre>
       <section class="section tight" aria-labelledby="check">
         <div class="split">
           <div>
-            <h2 id="check">Check what you build or download</h2>
-            <p>Only clone or download Credits from this page or from the official repositories under <a href="https://github.com/xcr-org">github.com/xcr-org</a>. A copy from anywhere else could be a fake that steals your money.</p>
+            <h2 id="check">Check what you download or build</h2>
+            <p>Only download or clone Credits from this page, <a href="https://xcr-credits.net/releases/">xcr-credits.net/releases/</a>, or the official GitHub repositories <a href="https://github.com/stkeights/credits">github.com/stkeights/credits</a> and <a href="https://github.com/stkeights/credits-protocol">github.com/stkeights/credits-protocol</a>. A copy from anywhere else could be a fake that steals your money.</p>
             <h3>1. Compare the checksum</h3>
-            <p>Today you build the text apps directly from source, and every repository pins its upstream dependencies to exact 40-character Git commit hashes. When you download a published node archive (from <a href="https://xcr-credits.net/releases/">xcr-credits.net/releases</a>) or a future Credits Desktop release, check its SHA-256 fingerprint first:</p>
-            <p class="mb-0"><strong>Windows</strong>, in PowerShell, in the folder you saved an archive or executable to:</p>
-            <pre class="cmd"><code>Get-FileHash .\credits-v0.5.2-testnet-windows-x86_64.tar.gz -Algorithm SHA256</code></pre>
-            <p>PowerShell prints a hash in capitals; that's the same value as lowercase.</p>
-            <p class="mb-0">On Linux, in the folder that holds the download and its <code>.sha256</code> or <code>SHA256SUMS.txt</code> file: <code>sha256sum -c SHA256SUMS.txt --ignore-missing</code>.</p>
+            <p>Every published release includes <a href="https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt"><code>SHA256SUMS.txt</code></a> alongside the archives on <a href="https://github.com/stkeights/credits/releases/tag/v0.5.10">GitHub Releases</a> and <a href="https://xcr-credits.net/releases/">xcr-credits.net/releases/</a>:</p>
+            <ul>
+              <li><strong>Windows (<code>credits-v0.5.10-windows-x86_64.zip</code>):</strong> <code>b1083174ae0437c911367a817dd4fed5c1a5c10269044fb8cc1e0e31d5c7bda2</code></li>
+              <li><strong>Linux (<code>credits-v0.5.10-linux-x86_64.tar.gz</code>):</strong> <code>2a9f7fc73cafd887558bf6f71d4b5ccf4a41347afcefec7317c4fe07f4c919e7</code></li>
+            </ul>
+            <p class="mb-0"><strong>Windows</strong>, in PowerShell, in the folder where you saved the download:</p>
+            <pre class="cmd"><code>Get-FileHash .\credits-v0.5.10-windows-x86_64.zip -Algorithm SHA256</code></pre>
+            <p>PowerShell prints the hash in capitals; that's the same value as lowercase.</p>
+            <p class="mb-0"><strong>Linux</strong>, in the folder holding the archive and <a href="https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt"><code>SHA256SUMS.txt</code></a>:</p>
+            <pre class="cmd"><code>sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre>
           </div>
           <div>
             <h3 class="mt-0">2. Verify the signatures</h3>
-            <p>Signed release manifests carry two offline signatures: a classical Curve25519 Schnorr authentication signature and a quantum-resistant signature (under a 3-of-5 custodian policy before Mainnet opens). Credits Desktop and the headless node install an update only if both signatures verify, the build is newer than their own, and the file's SHA-256 matches the manifest.</p>
+            <p>Signed release manifests carry two offline signatures from the Credits hybrid release authority: a classical Curve25519 Schnorr authentication signature and a quantum-resistant ML-DSA-65 signature. Credits nodes, installers, and future Credits Desktop releases accept an archive or update only when both signatures verify, the build is newer than their own, and the file's SHA-256 matches the signed manifest.</p>
             <p class="mb-0">The classical release authentication key pinned in the codebase is:</p>
             <code class="hash cmd">e040606c 01755a9c 7c80ea9e f958cb1a 3b7ca481 4ef84eba 14f2545c f357caf0</code>
-            <p>To check a signed manifest and binary yourself, use <code>xcr-cli</code> (built from <code>xcr-org/xcr-core</code>, see <a href="https://xcr-credits.dev/quick-start/">xcr-credits.dev</a>):</p>
-            <pre class="cmd"><code>xcr-cli release-verify desktop-update.manifest .\xcr-desktop-windows-x86_64.exe</code></pre>
-            <p>If you use the GitHub CLI, <code>gh attestation verify &lt;file&gt; --repo xcr-org/xcr-apps</code> also shows that the file was built by the project's release workflow from the tagged source.</p>
+            <p>Each release archive includes <code>xcr-release-verify</code> and <code>xcr-cli</code> (from <a href="https://github.com/stkeights/credits"><code>stkeights/credits</code></a>; see <a href="https://xcr-credits.dev/quick-start/">xcr-credits.dev</a>) to inspect the pinned authority or verify a signed release manifest:</p>
+            <pre class="cmd"><code>xcr-release-verify --print-authority
+xcr-cli release-verify release-archives.manifest .\credits-v0.5.10-windows-x86_64.zip --target windows-x86_64 --mainnet</code></pre>
+            <p>If you use the GitHub CLI, <code>gh attestation verify &lt;file&gt; --repo stkeights/credits</code> also verifies that the artifact was built by the project's release workflow from the tagged commit.</p>
             <h3 class="mt-8">Windows says "Windows protected your PC"</h3>
-            <p>Credits isn't signed with a Microsoft code-signing certificate, so SmartScreen may warn you the first time. Check the checksum or signatures above first, then choose <strong>More info</strong> and <strong>Run anyway</strong>. After that, the app verifies its own updates.</p>
+            <p>Credits isn't signed with a Microsoft code-signing certificate, so SmartScreen may warn you the first time you open <code>Start-Credits.cmd</code> or <code>xcr-console.exe</code>. Check the SHA-256 checksum above first, then choose <strong>More info</strong> and <strong>Run anyway</strong>.</p>
           </div>
         </div>
       </section>

@@ -79,7 +79,7 @@
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -107,7 +107,7 @@
 <h3><code>xcr_sdk::LimitedKeyGrant</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct LimitedKeyGrant</code></pre>
 <p>Owner-signed delegation grant bundled with the ephemeral <code>session_secret</code> (<code>xcrlimitkey1_&lt;hex&gt;</code>).</p>
-<details class="members"><summary>Public fields and methods (36)</summary><ul>
+<details class="members"><summary>Public fields and methods (44)</summary><ul>
 <li><code>pub session_id: Hash32</code></li>
 <li><code>pub owner: Address</code></li>
 <li><code>pub owner_pubkey: PublicKey</code></li>
@@ -122,18 +122,26 @@
 <li><code>pub per_asset_caps: Vec&lt;(Hash32, Amount)&gt;</code><br><span class="muted">Optional per-asset <code>(asset_id, max_amount)</code> spend caps (<code>U-04</code>).</span></li>
 <li><code>pub allowed_recipients: Option&lt;Vec&lt;Address&gt;&gt;</code><br><span class="muted">Optional multi-recipient allowlist extending <code>allowed_recipient</code> (<code>U-04</code>).</span></li>
 <li><code>pub p256_webauthn_pk: Option&lt;Vec&lt;u8&gt;&gt;</code><br><span class="muted">Optional P-256 / WebAuthn public key (compressed 33B or uncompressed 65B, <code>SigSuiteId::P256WebAuthnSession</code>, session-only, <code>U-02</code>).</span></li>
+<li><code>pub webauthn_rp_id: String</code><br><span class="muted">Optional custom WebAuthn Relying Party ID (max 128 ASCII bytes); empty defaults to <code>CREDITS_WEBAUTHN_RP_ID</code>. Must be empty when <code>p256_webauthn_pk</code> is <code>None</code> or when <code>mode != SESSION_P256_MODE_WEBAUTHN</code>.</span></li>
+<li><code>pub webauthn_origin: String</code><br><span class="muted">Optional custom WebAuthn origin (max 256 ASCII bytes); empty defaults to <code>CREDITS_WEBAUTHN_ORIGIN</code>. Must be empty when <code>p256_webauthn_pk</code> is <code>None</code> or when <code>mode != SESSION_P256_MODE_WEBAUTHN</code>.</span></li>
 <li><code>pub const PREFIX: &amp;'static str</code></li>
 <li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Maximum canonical encoded length in bytes of a <code>LimitedKeyGrant</code>.</span></li>
 <li><code>pub fn compute_id(chain: &amp;ChainDomain, owner: &amp;Address, owner_pubkey: &amp;PublicKey, session_pubkey: &amp;PublicKey, max_spend: Amount, allowed_recipient: Option&lt;&amp;Address&gt;, expiry_unix: u64, salt: &amp;[u8; 16]) -&gt; Hash32</code></li>
-<li><code>pub fn compute_id_with_policy(chain: &amp;ChainDomain, owner: &amp;Address, owner_pubkey: &amp;PublicKey, session_pubkey: &amp;PublicKey, max_spend: Amount, allowed_recipient: Option&lt;&amp;Address&gt;, expiry_unix: u64, salt: &amp;[u8; 16], allowed_opcodes: &amp;[u16], per_asset_caps: &amp;[(Hash32, Amount)], allowed_recipients: Option&lt;&amp;[Address]&gt;, p256_webauthn_pk: Option&lt;&amp;[u8]&gt;) -&gt; Hash32</code><br><span class="muted">Domain-separated grant id committing to all extended <code>U-02</code>/<code>U-04</code> policy fields.</span></li>
+<li><code>pub fn compute_id_with_policy(chain: &amp;ChainDomain, owner: &amp;Address, owner_pubkey: &amp;PublicKey, session_pubkey: &amp;PublicKey, max_spend: Amount, allowed_recipient: Option&lt;&amp;Address&gt;, expiry_unix: u64, salt: &amp;[u8; 16], allowed_opcodes: &amp;[u16], per_asset_caps: &amp;[(Hash32, Amount)], allowed_recipients: Option&lt;&amp;[Address]&gt;, p256_webauthn_pk: Option&lt;&amp;[u8]&gt;, webauthn_rp_id: &amp;str, webauthn_origin: &amp;str) -&gt; Hash32</code><br><span class="muted">Domain-separated grant id committing to all extended <code>U-02</code>/<code>U-04</code> policy fields, including optional custom WebAuthn RP ID and origin.</span></li>
 <li><code>pub fn issue_for_account(chain: &amp;ChainDomain, owner: Address, owner_kp: &amp;mut Keypair, max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a fresh <code>LimitedKeyGrant</code> bounded by <code>max_spend</code> and <code>expiry_unix</code> using an explicit <code>(owner, owner_kp)</code> pair so rotated accounts sign device-pairing grants with their active post-rotation keypair instead of the revoked genesis seed (<code>S1-09</code>).</span></li>
 <li><code>pub fn issue(chain: &amp;ChainDomain, owner_master_seed: &amp;[u8; 32], max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32]) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a fresh <code>LimitedKeyGrant</code> bounded by <code>max_spend</code> and <code>expiry_unix</code>.</span></li>
+<li><code>pub fn issue_with_webauthn_policy_for_account(chain: &amp;ChainDomain, owner: Address, owner_kp: &amp;mut Keypair, max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32], allowed_opcodes: Vec&lt;u16&gt;, per_asset_caps: Vec&lt;(Hash32, Amount)&gt;, allowed_recipients: Option&lt;Vec&lt;Address&gt;&gt;, p256_webauthn_pk: Option&lt;Vec&lt;u8&gt;&gt;, webauthn_rp_id: String, webauthn_origin: String) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a V3 <code>LimitedKeyGrant</code> committing cryptographically to extended <code>allowed_opcodes</code>, <code>per_asset_caps</code>, <code>allowed_recipients</code>, optional <code>p256_webauthn_pk</code>, and optional custom <code>webauthn_rp_id</code> / <code>webauthn_origin</code> using an explicit <code>(owner, owner_kp)</code> pair for rotated accounts (<code>S1-09</code>, <code>AUD-03</code>).</span></li>
 <li><code>pub fn issue_with_policy_for_account(chain: &amp;ChainDomain, owner: Address, owner_kp: &amp;mut Keypair, max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32], allowed_opcodes: Vec&lt;u16&gt;, per_asset_caps: Vec&lt;(Hash32, Amount)&gt;, allowed_recipients: Option&lt;Vec&lt;Address&gt;&gt;, p256_webauthn_pk: Option&lt;Vec&lt;u8&gt;&gt;) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a V3 <code>LimitedKeyGrant</code> committing cryptographically to extended <code>allowed_opcodes</code>, <code>per_asset_caps</code>, <code>allowed_recipients</code>, and optional <code>p256_webauthn_pk</code> using an explicit <code>(owner, owner_kp)</code> pair for rotated accounts (<code>S1-09</code>).</span></li>
+<li><code>pub fn issue_with_webauthn_policy(chain: &amp;ChainDomain, owner_master_seed: &amp;[u8; 32], max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32], allowed_opcodes: Vec&lt;u16&gt;, per_asset_caps: Vec&lt;(Hash32, Amount)&gt;, allowed_recipients: Option&lt;Vec&lt;Address&gt;&gt;, p256_webauthn_pk: Option&lt;Vec&lt;u8&gt;&gt;, webauthn_rp_id: String, webauthn_origin: String) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a V3 <code>LimitedKeyGrant</code> committing cryptographically to extended policy fields including custom WebAuthn RP ID and origin.</span></li>
 <li><code>pub fn issue_with_policy(chain: &amp;ChainDomain, owner_master_seed: &amp;[u8; 32], max_spend: Amount, allowed_recipient: Option&lt;Address&gt;, expiry_unix: u64, entropy: [u8; 32], allowed_opcodes: Vec&lt;u16&gt;, per_asset_caps: Vec&lt;(Hash32, Amount)&gt;, allowed_recipients: Option&lt;Vec&lt;Address&gt;&gt;, p256_webauthn_pk: Option&lt;Vec&lt;u8&gt;&gt;) -&gt; Result&lt;Self, &amp;'static str&gt;</code><br><span class="muted">Mints and owner-signs a V3 <code>LimitedKeyGrant</code> committing cryptographically to extended <code>allowed_opcodes</code>, <code>per_asset_caps</code>, <code>allowed_recipients</code>, and optional <code>p256_webauthn_pk</code>.</span></li>
+<li><code>pub fn effective_webauthn_rp_id(&amp;self) -&gt; &amp;str</code><br><span class="muted">Returns the effective WebAuthn Relying Party ID, defaulting empty to <code>CREDITS_WEBAUTHN_RP_ID</code>.</span></li>
+<li><code>pub fn effective_webauthn_origin(&amp;self) -&gt; &amp;str</code><br><span class="muted">Returns the effective WebAuthn origin, defaulting empty to <code>CREDITS_WEBAUTHN_ORIGIN</code>.</span></li>
+<li><code>pub fn has_valid_webauthn_policy(&amp;self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> iff <code>webauthn_rp_id</code> and <code>webauthn_origin</code> satisfy structural and policy bounds (both empty when <code>p256_webauthn_pk</code> is <code>None</code>; otherwise each is empty or valid per <code>is_valid_webauthn_rp_id</code> / <code>is_valid_webauthn_origin</code>).</span></li>
 <li><code>pub fn has_valid_session_p256_pk(&amp;self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> when <code>p256_webauthn_pk</code>, if present, is a valid SEC1 P-256 public key.</span></li>
 <li><code>pub fn check_v3_policy(&amp;self, recipient: &amp;Address, opcode: u16, asset_id: &amp;Hash32, amount: Amount) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Deterministically verifies all V2 &amp; V3 policy restrictions attached to this grant (<code>08 HIGH-10</code>):</span></li>
 <li><code>pub fn verify_session_spend_signature(&amp;self, spend_id: &amp;Hash32, actor_pubkey: &amp;PublicKey, actor_signature_bytes: &amp;[u8]) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Verifies the delegated spend signature over <code>spend_id</code> (<code>08 HIGH-10</code>, <code>P0-1</code>):</span></li>
-<li><code>pub fn verify_session_spend_signature_with_webauthn_policy(&amp;self, spend_id: &amp;Hash32, actor_pubkey: &amp;PublicKey, actor_signature_bytes: &amp;[u8], expected_rp_id_hash: &amp;[u8; 32], expected_origin: &amp;[u8]) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Like <code>Self::verify_session_spend_signature</code>, binding WebAuthn assertions (<code>mode 0x02</code>) strictly to <code>(expected_rp_id_hash, expected_origin)</code> with <code>require_uv = true</code> via <code>verify_webauthn_p256_strict</code> (<code>P0-1</code>).</span></li>
+<li><code>pub fn verify_session_spend_signature_with_webauthn_policy(&amp;self, spend_id: &amp;Hash32, actor_pubkey: &amp;PublicKey, actor_signature_bytes: &amp;[u8], expected_rp_id_hash: &amp;[u8; 32], expected_origin: &amp;[u8]) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Alias for <code>Self::verify_session_spend_signature_with_policy</code>.</span></li>
+<li><code>pub fn verify_session_spend_signature_with_policy(&amp;self, spend_id: &amp;Hash32, actor_pubkey: &amp;PublicKey, actor_signature_bytes: &amp;[u8], expected_rp_id_hash: &amp;[u8; 32], expected_origin: &amp;[u8]) -&gt; Result&lt;(), LimitedKeyPolicyError&gt;</code><br><span class="muted">Like <code>Self::verify_session_spend_signature</code>, binding WebAuthn assertions (<code>mode 0x02</code>) strictly to <code>(expected_rp_id_hash, expected_origin)</code> with <code>require_uv = true</code> via <code>verify_webauthn_p256_strict</code> (<code>P0-1</code>, <code>AUD-03</code>), and requiring <code>webauthn_rp_id</code> and <code>webauthn_origin</code> to be empty whenever <code>mode != SESSION_P256_MODE_WEBAUTHN</code>.</span></li>
 <li><code>pub fn public_grant(&amp;self) -&gt; Self</code><br><span class="muted">Public-only certificate stripped of <code>session_secret</code> for network transmission.</span></li>
 <li><code>pub fn verify_grant(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">Verifies owner authorization over <code>session_id</code>.</span></li>
 <li><code>pub fn verify_grant_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">The same check as the ledger <code>keys</code> says: the key must be the one that may act for the account now.</span></li>
@@ -161,6 +169,16 @@
 <h3><code>xcr_sdk::session_keys::credits_webauthn_rp_id_hash</code> <span class="chip">fn</span></h3>
 <pre class="sig"><code>pub fn credits_webauthn_rp_id_hash() -&gt; [u8; 32]</code></pre>
 <p>Returns <code>SHA-256(CREDITS_WEBAUTHN_RP_ID)</code> used for strict WebAuthn <code>rpIdHash</code> verification.</p>
+</article>
+<article class="ref-item" id="is_valid_webauthn_rp_id">
+<h3><code>xcr_sdk::session_keys::is_valid_webauthn_rp_id</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_valid_webauthn_rp_id(rp_id: &amp;str) -&gt; bool</code></pre>
+<p>Validates a custom WebAuthn Relying Party ID (non-empty lowercase ASCII domain or loopback literal, max <code>MAX_SESSION_WEBAUTHN_RP_ID_BYTES</code> bytes).</p>
+</article>
+<article class="ref-item" id="is_valid_webauthn_origin">
+<h3><code>xcr_sdk::session_keys::is_valid_webauthn_origin</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_valid_webauthn_origin(origin: &amp;str) -&gt; bool</code></pre>
+<p>Validates a custom WebAuthn origin (<code>https://&lt;host&gt;[:&lt;port&gt;]</code>, <code>http://localhost[:&lt;port&gt;]</code>, <code>http://127.0.0.1[:&lt;port&gt;]</code>, or <code>android:apk-key-hash:&lt;base64url&gt;</code>, max <code>MAX_SESSION_WEBAUTHN_ORIGIN_BYTES</code> visible ASCII bytes).</p>
 </article>
 <article class="ref-item" id="encode_p256_session_sig">
 <h3><code>xcr_sdk::session_keys::encode_p256_session_sig</code> <span class="chip">fn</span></h3>
@@ -225,6 +243,16 @@
 <h3><code>xcr_sdk::session_keys::MAX_SESSION_P256_PK_BYTES</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const MAX_SESSION_P256_PK_BYTES: usize</code></pre>
 <p>Maximum encoded length of <code>LimitedKeyGrant::p256_webauthn_pk</code> (uncompressed SEC1 P-256 = 65B).</p>
+</article>
+<article class="ref-item" id="MAX_SESSION_WEBAUTHN_RP_ID_BYTES">
+<h3><code>xcr_sdk::session_keys::MAX_SESSION_WEBAUTHN_RP_ID_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_SESSION_WEBAUTHN_RP_ID_BYTES: usize</code></pre>
+<p>Maximum ASCII byte length of <code>LimitedKeyGrant::webauthn_rp_id</code>.</p>
+</article>
+<article class="ref-item" id="MAX_SESSION_WEBAUTHN_ORIGIN_BYTES">
+<h3><code>xcr_sdk::session_keys::MAX_SESSION_WEBAUTHN_ORIGIN_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_SESSION_WEBAUTHN_ORIGIN_BYTES: usize</code></pre>
+<p>Maximum ASCII byte length of <code>LimitedKeyGrant::webauthn_origin</code>.</p>
 </article>
 <article class="ref-item" id="SESSION_P256_SUITE">
 <h3><code>xcr_sdk::session_keys::SESSION_P256_SUITE</code> <span class="chip">const</span></h3>
@@ -298,7 +326,7 @@
           <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

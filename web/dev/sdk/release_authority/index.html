@@ -79,7 +79,7 @@
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -150,7 +150,7 @@
 <h3><code>xcr_sdk::ReleaseAuthority</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct ReleaseAuthority</code></pre>
 <p>The pair of keys an updated version must be signed with.</p>
-<details class="members"><summary>Public fields and methods (18)</summary><ul>
+<details class="members"><summary>Public fields and methods (19)</summary><ul>
 <li><code>pub fn new(classical_pubkey: [u8; 32], quantum_safe_key: PublicKey) -&gt; Option&lt;Self&gt;</code><br><span class="muted"><code>None</code> unless <code>classical_pubkey</code> is a canonical prime-order Edwards25519 point (rejecting the identity point and all 8-torsion / mixed-torsion points) and <code>quantum_safe_key</code> is a hybrid key or a multisig of hybrid keys.</span></li>
 <li><code>pub fn official() -&gt; Self</code><br><span class="muted">The authority compiled into this build.</span></li>
 <li><code>pub fn single_signer(master_seed: &amp;[u8; 32]) -&gt; Self</code><br><span class="muted">The authority of a single signer holding <code>master_seed</code> (<code>HybridSchnorr25519MlDsa65</code>).</span></li>
@@ -164,6 +164,7 @@
 <li><code>pub fn is_threshold(&amp;self) -&gt; bool</code></li>
 <li><code>pub fn is_pinned(&amp;self) -&gt; bool</code></li>
 <li><code>pub fn is_mainnet_ready(&amp;self) -&gt; bool</code></li>
+<li><code>pub fn is_mainnet_ceremony_ready(&amp;self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> iff this authority is both pinned AND a <code>HybridMultisig</code> (<code>05…</code>) ceremony threshold policy, matching the canonical Mainnet 3-of-5 launch ceremony policy (<code>L-08</code>).</span></li>
 <li><code>pub fn classical_pubkey_hex(&amp;self) -&gt; String</code></li>
 <li><code>pub fn authority_key_hex(&amp;self) -&gt; String</code></li>
 <li><code>pub fn verify_classical(&amp;self, message: &amp;[u8], sig64: &amp;[u8; 64]) -&gt; bool</code></li>
@@ -215,13 +216,15 @@
 <h3><code>xcr_sdk::release_authority::PreSunsetAnchor</code> <span class="chip">struct</span></h3>
 <pre class="sig"><code>pub struct PreSunsetAnchor</code></pre>
 <p>Finalized on-chain pre-sunset seal proof anchoring a single-signer founder <code>ReleasePolicyRotation</code> before <code>FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code> (<code>P-C05</code>).</p>
-<details class="members"><summary>Public fields and methods (9)</summary><ul>
+<details class="members"><summary>Public fields and methods (11)</summary><ul>
 <li><code>pub header: SealHeader</code></li>
 <li><code>pub certificate: SealCertificate</code></li>
 <li><code>pub fn extension_commitment(rotation_digest: &amp;Hash32) -&gt; [u8; 36]</code><br><span class="muted">Canonical 36-byte <code>SealHeader::extensions</code> record committing a seal to <code>rotation_digest</code>.</span></li>
 <li><code>pub fn append_to_seal_header(header: &amp;mut SealHeader, rotation: &amp;ReleasePolicyRotation) -&gt; bool</code><br><span class="muted">Appends the canonical pre-sunset rotation commitment for <code>rotation</code> to <code>header.extensions</code> if room remains within <code>MAX_SEAL_HEADER_EXTENSIONS_BYTES</code>.</span></li>
 <li><code>pub fn header_commits_rotation(header: &amp;SealHeader, rotation_digest: &amp;Hash32) -&gt; bool</code><br><span class="muted">Returns <code>true</code> iff <code>header.extensions</code> carries a canonical <code>XCRP || rotation_digest</code> record.</span></li>
+<li><code>pub fn try_seal_header_id(chain: &amp;ChainDomain, header: &amp;SealHeader) -&gt; Result&lt;Hash32, xcr_codec::wire::WireError&gt;</code><br><span class="muted">Fallible canonical V6 seal header id (<code>&quot;XCR.MESH.SEAL.V6&quot;</code>) matching <code>xcr_epoch_kernel::seal::try_seal_header_id</code>, failing closed on encoding overflow.</span></li>
 <li><code>pub fn seal_header_id(chain: &amp;ChainDomain, header: &amp;SealHeader) -&gt; Hash32</code><br><span class="muted">Computes the canonical V6 seal header id (<code>&quot;XCR.MESH.SEAL.V6&quot;</code>) matching <code>xcr_epoch_kernel::seal::seal_header_id</code>.</span></li>
+<li><code>pub fn try_seal_id(&amp;self, chain: &amp;ChainDomain) -&gt; Result&lt;Hash32, xcr_codec::wire::WireError&gt;</code><br><span class="muted">Fallible canonical V6 seal id for this anchor on <code>chain</code>.</span></li>
 <li><code>pub fn seal_id(&amp;self, chain: &amp;ChainDomain) -&gt; Hash32</code><br><span class="muted">Computes this anchor's canonical V6 seal id on <code>chain</code>.</span></li>
 <li><code>pub fn verify_for_rotation(&amp;self, chain: &amp;ChainDomain, committee: &amp;QuorumCommittee, rotation: &amp;ReleasePolicyRotation) -&gt; bool</code><br><span class="muted">Verifies that this anchor's <code>header</code> was sealed strictly before <code>FOUNDER_RELEASE_KEY_SUNSET_EPOCHS</code>, is at or after <code>rotation.rotation_epoch</code>, commits to <code>rotation.signing_digest()</code>, and carries a valid BFT <code>SealCertificate</code> under <code>committee</code>.</span></li>
 <li><code>pub fn verify_against_trusted_seal(&amp;self, chain: &amp;ChainDomain, trusted_seal_id: &amp;Hash32, rotation: &amp;ReleasePolicyRotation) -&gt; bool</code><br><span class="muted">Verifies that this anchor's pre-sunset <code>header</code> commits to <code>rotation</code> and matches an already-verified finalized on-chain <code>trusted_seal_id</code>.</span></li>
@@ -343,7 +346,7 @@
 <article class="ref-item" id="OFFICIAL_RELEASE_AUTHORITY_KEY_HEX">
 <h3><code>xcr_sdk::OFFICIAL_RELEASE_AUTHORITY_KEY_HEX</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const OFFICIAL_RELEASE_AUTHORITY_KEY_HEX: &amp;str</code></pre>
-<p>The quantum-safe half of the same <code>xcr-operator-keys launch-key</code> line (66 hex). Empty until that half is copied here. A later <code>k</code>-of-<code>n</code> release key starts with <code>05</code>.</p>
+<p>The quantum-safe release authority commitment (<code>66</code> hex chars = scheme byte + 32-byte root). Empty until the Mainnet 3-of-5 <code>HybridMultisig</code> (<code>05…</code>) key ceremony (<code>docs/KEY_CEREMONY.md</code>) is completed and pasted here before the Mainnet launch tag.</p>
 </article>
 <article class="ref-item" id="MAX_RELEASE_POLICY_THRESHOLD">
 <h3><code>xcr_sdk::MAX_RELEASE_POLICY_THRESHOLD</code> <span class="chip">const</span></h3>
@@ -448,7 +451,7 @@
           <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

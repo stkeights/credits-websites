@@ -82,7 +82,7 @@
     </ul>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -204,23 +204,29 @@
   <figcaption>A Credits node isolates its local operator controls behind an owner-only loopback <code>admin.cookie</code> and refuses any binary update that fails signature, constitution, or shadow-replay verification.</figcaption>
 </figure>
 <ul>
-<li><strong>A computer that stays on</strong>, running Linux or Windows. You can run <strong>Credits Console</strong> (<a href="https://github.com/xcr-org/xcr-core/tree/main/crates/xcr-console"><code>xcr-console</code></a>, either interactively or as a headless server with <code>peer</code> / <code>daemon</code>, built on crate <code>xcr-node</code>). Prebuilt macOS binaries are coming later; on a Mac, build from source for now. No minimum hardware is published yet.</li>
+<li><strong>A computer that stays on</strong>, running Linux or Windows. You can run <strong>Credits Console</strong> (<a href="https://github.com/stkeights/credits/tree/main/core/crates/xcr-console"><code>xcr-console</code></a>, either interactively or as a headless server with <code>peer</code> / <code>daemon</code>, built on crate <code>xcr-node</code>). Prebuilt macOS binaries are coming later; on a Mac, build from source for now. No minimum hardware is published yet.</li>
 <li><strong>A reachable UDP port</strong> so other nodes can talk to yours: <code>9501</code> on both Mainnet and the practice network (defaulting to dual-stack <code>[::]:9501</code>, falling back to <code>0.0.0.0:9501</code>; <code>127.0.0.1:9500</code> is LocalDevnet only). Open UDP 9501 in your firewall and forward it on your router if you're behind one.</li>
 <li><strong>Disk space for the data directory</strong>, which holds the ledger's write-ahead log (<code>credit.wal</code>). It grows with the network; <a href="#maintain"><code>compact-wal</code></a> shrinks it.</li>
 <li><strong>CPU time.</strong> Compute shares use half your cores by default, leaving the rest for checking proofs and signatures. A graphics card, if the node finds one, helps with proofs only while there are transactions to prove.</li>
 </ul>
 
 <h2 id="install">Install</h2>
-<p>Build <strong>Credits Console</strong> (<code>xcr-console</code>) from source (recommended at launch), or download a signed Linux archive. Note that the earlier <code>v0.5.2-testnet</code> tag named the archive and binary <code>xcr-node</code>, whereas current builds and newer releases unify the terminal wallet, miner and server node into <code>xcr-console</code> (<code>xcr-console-linux-x86_64.tar.gz</code> and <code>aarch64</code>):</p>
-<div class="code-block"><span class="code-title">Build from source (Linux or Windows)</span><pre><code>git clone https://github.com/xcr-org/xcr-core.git
-cd xcr-core
+<p>Download the Mainnet <code>v0.5.10</code> release archive for Linux or Windows from <a href="https://github.com/stkeights/credits/releases">GitHub Releases</a> (each archive bundles <code>xcr-console</code>, <code>xcr-cli</code> and <code>xcr-release-verify</code>), or build <strong>Credits Console</strong> (<code>xcr-console</code>) from source:</p>
+<div class="code-block"><span class="code-title">Prebuilt release v0.5.10 (Linux x86-64)</span><pre><code>curl --proto '=https' --tlsv1.2 -fsSLO https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-linux-x86_64.tar.gz
+curl --proto '=https' --tlsv1.2 -fsSLO https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt
+sha256sum --ignore-missing -c SHA256SUMS.txt
+tar -xzf credits-v0.5.10-linux-x86_64.tar.gz
+install -m 0755 credits-v0.5.10-linux-x86_64/xcr-console credits-v0.5.10-linux-x86_64/xcr-cli credits-v0.5.10-linux-x86_64/xcr-release-verify .</code></pre></div>
+<div class="code-block"><span class="code-title">Prebuilt release v0.5.10 (Windows x86-64 PowerShell)</span><pre><code>Invoke-WebRequest -UseBasicParsing https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-windows-x86_64.zip -OutFile credits-v0.5.10-windows-x86_64.zip
+Invoke-WebRequest -UseBasicParsing https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt -OutFile SHA256SUMS.txt
+$expected = (Select-String 'credits-v0.5.10-windows-x86_64\.zip$' SHA256SUMS.txt).Line.Split()[0]
+if ((Get-FileHash .\credits-v0.5.10-windows-x86_64.zip -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw "SHA-256 mismatch" }
+Expand-Archive -Force .\credits-v0.5.10-windows-x86_64.zip -DestinationPath .</code></pre></div>
+<div class="code-block"><span class="code-title">Build from source (Linux, Windows or macOS)</span><pre><code>git clone https://github.com/stkeights/credits.git
+cd credits/core
 cargo build --release -p xcr-console
 ./target/release/xcr-console --version</code></pre></div>
-<div class="code-block"><span class="code-title">Historical v0.5.2-testnet archive (Linux x86-64; use aarch64 on ARM64)</span><pre><code>curl -fsSLO https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz
-curl -fsSLO https://github.com/xcr-org/xcr-core/releases/download/v0.5.2-testnet/xcr-node-linux-x86_64.tar.gz.sha256
-sha256sum -c xcr-node-linux-x86_64.tar.gz.sha256
-tar -xzf xcr-node-linux-x86_64.tar.gz</code></pre></div>
-<p>Only continue if <code>sha256sum</code> prints <code>OK</code>. Newer releases publish a signed <code>XCR_ARCHIVES_V1</code> manifest checked by the <a href="../quick-start/#install">installer</a>. Running <code>xcr-console</code> without arguments opens the live 40-FPS terminal dashboard; passing <code>peer</code> runs it as a headless server.</p>
+<p>Only continue if the SHA-256 checksum matches (<code>OK</code> on Linux). Running <code>xcr-console</code> without arguments (or double-clicking <code>Start-Credits.cmd</code> in the Windows archive) opens the live 40-FPS terminal dashboard; passing <code>peer</code> runs it as a headless server.</p>
 
 <h2 id="practice">Join the practice network</h2>
 <div class="code-block"><pre><code>./xcr-console peer --testnet --bind 0.0.0.0:9501 --data-dir ./my-testnet-node</code></pre></div>
@@ -279,17 +285,22 @@ journalctl -u xcr-console -f</code></pre></div>
 <p>On the practice network, <code>xcr-console peer</code> updates itself by default (<code>--auto-update=canary</code>); on Mainnet, automatic updates remain off until the 3-of-5 release authority is pinned before launch. When auto-update is on, the node receives a release manifest from its peers and accepts it only if both release signatures (classical and quantum-safe) verify. It fetches the new build from peers in 32 KiB chunks, checks each chunk's Merkle proof, runs <code>--self-check</code>, verifies that the candidate's constitutional fingerprint (<code>--constitution-report</code>) is unchanged, and replays up to 1,440 of its own finalized seals in a scratch copy (<code>--shadow-replay</code>) so any state-root divergence aborts the update. Once the compute window is broad enough, it also waits until 85% of observed compute has signalled a matching reproducible source rebuild. Nodes switch over in three canary waves (1%, the next 9%, then the remaining 90%), and roll back automatically if the new build fails to stay up.</p>
 <p>You choose the policy with <code>--auto-update=&lt;canary|locked-in|stage|eager|off&gt;</code> or the <code>XCR_AUTO_UPDATE</code> environment variable. <code>xcr-cli node-update-status --node &lt;ip:port&gt;</code> shows a node's rollout state and the progress of any upgrade being signalled.</p>
 <ul>
-<li><strong>Practice-network nodes, by script:</strong> if you run with <code>--auto-update=off</code> or <code>stage</code>, you can run the redeploy script on the server as the user that owns the node, naming the release to move to (both in the script's address and in <code>XCR_RELEASE</code>). It checks SHA-256, backs up the data directory to <code>~/xcr-backups/</code>, never installs an older build, and restarts the node through its systemd unit.</li>
+<li><strong>Manual Linux upgrade (when running with <code>--auto-update=off</code> or <code>stage</code>):</strong> download and verify the release archive for the immutable tag (for example <code>v0.5.10</code>) against <code>SHA256SUMS.txt</code>, back up the node's data directory before replacing the binary, install <code>xcr-console</code> atomically with <code>install</code>, and restart the systemd unit:</li>
 </ul>
-<div class="code-block"><pre><code>curl --proto '=https' --tlsv1.2 -fsSLO https://raw.githubusercontent.com/xcr-org/xcr-core/v0.5.2-testnet/scripts/redeploy-testnet-node.sh
-less redeploy-testnet-node.sh
-XCR_RELEASE=v0.5.2-testnet sh redeploy-testnet-node.sh</code></pre></div>
+<div class="code-block"><pre><code>curl --proto '=https' --tlsv1.2 -fsSLO https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-linux-x86_64.tar.gz
+curl --proto '=https' --tlsv1.2 -fsSLO https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt
+sha256sum --ignore-missing -c SHA256SUMS.txt
+tar -xzf credits-v0.5.10-linux-x86_64.tar.gz
+sudo systemctl stop xcr-console
+cp -a /home/xcr/my-testnet-node "/home/xcr/my-testnet-node.bak-$(date -u +%Y%m%dT%H%M%SZ)"
+sudo install -o xcr -g xcr -m 0755 credits-v0.5.10-linux-x86_64/xcr-console /home/xcr/xcr-console
+sudo systemctl start xcr-console</code></pre></div>
 <ul>
 <li><strong>Anyone else:</strong> stop the node, install the new release the same way you installed this one, and start it again with the same data directory. Upgrading never needs a fresh sync.</li>
 <li><strong>Update promptly.</strong> On Mainnet, consensus rules freeze permanently at Epoch 0 and post-launch node updates are Tier 2 signed binary updates carrying identical consensus rules. On non-Mainnet schedules with an activation epoch, a node that misses a required upgrade stops following the network at that epoch and stops earning; installing the current release and restarting lets it catch up.</li>
 <li><strong>Never downgrade.</strong> A data directory written by a newer release can hold records an older one refuses to read.</li>
 </ul>
-<p>The Frozen Mainnet Protocol Invariant, Tier 2 signed node-binary updates, and non-Mainnet rule schedules are explained on <a href="https://xcr-credits.org/upgrades/">xcr-credits.org/upgrades</a> and in <a href="https://github.com/xcr-org/.github/blob/main/docs/UPGRADES.md">UPGRADES.md</a>.</p>
+<p>The Frozen Mainnet Protocol Invariant, Tier 2 signed node-binary updates, and non-Mainnet rule schedules are explained on <a href="https://xcr-credits.org/upgrades/">xcr-credits.org/upgrades</a> and in <a href="https://github.com/stkeights/credits/blob/main/docs/UPGRADES.md">UPGRADES.md</a>.</p>
 
 <h2 id="maintain">Other node commands</h2>
 <div class="table-scroll"><table>
@@ -343,7 +354,7 @@ XCR_RELEASE=v0.5.2-testnet sh redeploy-testnet-node.sh</code></pre></div>
           <li><a href="../maps/">Codebase maps</a></li>
           <li><a href="../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

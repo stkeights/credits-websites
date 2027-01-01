@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/xcr-org/xcr-services/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Status · Credits Network</title>
-  <meta name="description" content="Live status of the Credits (XCR) practice network: consensus health, ledger state, upgrade signalling and incidents.">
+  <meta name="description" content="Live status of Credits (XCR) mainnet: consensus health, ledger state, upgrade signalling and incidents.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../../shared/logo.svg" type="image/svg+xml">
   <script src="../../shared/theme.js"></script>
@@ -61,7 +61,7 @@
 <main id="main" tabindex="-1">
   <div class="container">
     <div class="page-head">
-      <span class="chip warning" data-network-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Practice network</span>
+      <span class="chip success" data-network-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Mainnet</span>
       <h1>Network status</h1>
       <p class="lead">Is the network confirming payments? Ledger state, upgrade signalling and incidents, from the latest snapshot.</p>
     </div>
@@ -71,7 +71,7 @@
         <svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#info"/></svg>
         <div>
           <strong>Live reachability needs JavaScript</strong>
-          <p>Everything else on this page works without it. The same figures are in the <a href="https://raw.githubusercontent.com/xcr-org/xcr-services/explorer-data/explorer.json">raw network snapshot</a> (JSON).</p>
+          <p>Everything else on this page works without it. The same figures are in the <a href="https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json">raw network snapshot</a> (JSON).</p>
         </div>
       </div>
     </noscript>
@@ -117,7 +117,7 @@
           </div>
         </dl>
       </section>
-      <p class="hs-meta">Chain ID: <span data-live="network" class="mono skeleton">xcr-testnet-beta-2027</span></p>
+      <p class="hs-meta">Chain ID: <span data-live="network" class="mono skeleton">xcr-mainnet-2027</span></p>
     </div>
 
     <div class="two-col">
@@ -160,7 +160,7 @@
           <div class="empty">
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#clock"/></svg></span>
             <h3>No incident history published yet</h3>
-            <p>Past outages and fixes will be listed here, each with what happened and what was done. Until then, issues are tracked in <a href="https://github.com/xcr-org/xcr-core/issues">GitHub issues</a>.</p>
+            <p>Past outages and fixes will be listed here, each with what happened and what was done. Until then, issues are tracked in <a href="https://github.com/stkeights/credits/issues">GitHub issues</a>.</p>
           </div>
         </div>
       </section>
@@ -181,7 +181,7 @@
           <li><div><div class="title">30 days' grace</div><div class="sub">Everyone has 30 days to verify and update (or 24 hours for a unanimous n-of-n emergency Tier 2 binary patch).</div></div></li>
           <li><div><div class="title">Active</div><div class="sub">Nodes swap after passing constitution and shadow-replay checks; non-Mainnet schedules switch at the same activation epoch.</div></div></li>
         </ol>
-        <p class="data-note mt-4">From <a href="https://github.com/xcr-org/.github/blob/main/docs/UPGRADES.md">docs/UPGRADES.md</a>. Read more about <a href="https://xcr-credits.org/upgrades/">upgrades and governance</a>.</p>
+        <p class="data-note mt-4">From <a href="https://github.com/stkeights/credits/blob/main/docs/UPGRADES.md">docs/UPGRADES.md</a>. Read more about <a href="https://xcr-credits.org/upgrades/">upgrades and governance</a>.</p>
       </div>
     </section>
   </div>
@@ -215,7 +215,7 @@
         <h2>Help</h2>
         <ul>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

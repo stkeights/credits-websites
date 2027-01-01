@@ -875,26 +875,31 @@ fn core_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_CORE_DIR") {
         return p;
     }
-    for cand in [".", "../xcr-core"] {
+    for cand in ["../credits/core", ".", "../xcr-core"] {
         let p = PathBuf::from(cand);
         if p.join("crates/xcr-cli/src/main.rs").exists() {
             return p;
         }
     }
-    PathBuf::from("../xcr-core")
+    PathBuf::from("../credits/core")
 }
 
 fn gateway_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_GATEWAY_DIR") {
         return p;
     }
-    for cand in ["../xcr-services/services/gateway", ".", "../xcr-gateway"] {
+    for cand in [
+        "../credits/services/services/gateway",
+        "../xcr-services/services/gateway",
+        ".",
+        "../xcr-gateway",
+    ] {
         let p = PathBuf::from(cand);
         if p.join("crates/xcr-http-kit/src/jsonrpc.rs").exists() {
             return p;
         }
     }
-    PathBuf::from("../xcr-services/services/gateway")
+    PathBuf::from("../credits/services/services/gateway")
 }
 
 /// Whether `p` holds the protocol crates.
@@ -902,66 +907,102 @@ fn is_protocol_root(p: &Path) -> bool {
     p.join("crates/messages/xcr-wire-protocol/src/rpc.rs").exists()
 }
 
-/// The xcr-protocol checkout: `XCR_PROTOCOL_DIR`, else `../xcr-protocol` or `.`.
+/// The protocol checkout: `XCR_PROTOCOL_DIR`, else `../credits-protocol`, `../xcr-protocol`, or `.`.
 fn protocol_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_PROTOCOL_DIR") {
         return p;
     }
-    for cand in ["../xcr-protocol", "."] {
+    for cand in ["../credits-protocol", "../xcr-protocol", "."] {
         let p = PathBuf::from(cand);
         if is_protocol_root(&p) {
             return p;
         }
     }
-    PathBuf::from("../xcr-protocol")
+    PathBuf::from("../credits-protocol")
 }
 
-/// The xcr-ui checkout (inside xcr-apps).
+/// The xcr-ui checkout (inside `credits/apps` or `xcr-apps`).
 fn ui_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_UI_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-apps/crates/xcr-ui")
+    for cand in ["../credits/apps/crates/xcr-ui", "../xcr-apps/crates/xcr-ui"] {
+        let p = PathBuf::from(cand);
+        if p.exists() {
+            return p;
+        }
+    }
+    PathBuf::from("../credits/apps/crates/xcr-ui")
 }
 
-/// The xcr-mobile checkout (inside xcr-apps).
+/// The xcr-mobile checkout (inside `credits/apps` or `xcr-apps`).
 fn mobile_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_MOBILE_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-apps/apps/mobile")
+    for cand in ["../credits/apps/apps/mobile", "../xcr-apps/apps/mobile"] {
+        let p = PathBuf::from(cand);
+        if p.exists() {
+            return p;
+        }
+    }
+    PathBuf::from("../credits/apps/apps/mobile")
 }
 
-/// The xcr-keys checkout (inside xcr-core).
+/// The xcr-keys checkout (inside `credits/core` or `xcr-core`).
 fn operator_keys_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_KEYS_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-core/crates/xcr-keys")
+    for cand in ["../credits/core/crates/xcr-keys", "../xcr-core/crates/xcr-keys"] {
+        let p = PathBuf::from(cand);
+        if p.exists() {
+            return p;
+        }
+    }
+    PathBuf::from("../credits/core/crates/xcr-keys")
 }
 
-/// The xcr-console checkout (inside xcr-core).
+/// The xcr-console checkout (inside `credits/core` or `xcr-core`).
 fn console_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_CONSOLE_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-core/crates/xcr-console")
+    for cand in ["../credits/core/crates/xcr-console", "../xcr-core/crates/xcr-console"] {
+        let p = PathBuf::from(cand);
+        if p.exists() {
+            return p;
+        }
+    }
+    PathBuf::from("../credits/core/crates/xcr-console")
 }
 
-/// The xcr-web-wallet checkout (inside xcr-apps).
+/// The xcr-web-wallet checkout (inside `credits/apps` or `xcr-apps`).
 fn web_wallet_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_WEB_WALLET_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-apps/apps/web-wallet")
+    for cand in ["../credits/apps/apps/web-wallet", "../xcr-apps/apps/web-wallet"] {
+        let p = PathBuf::from(cand);
+        if p.exists() {
+            return p;
+        }
+    }
+    PathBuf::from("../credits/apps/apps/web-wallet")
 }
 
-/// The xcr-explorer checkout (inside xcr-services).
+/// The xcr-explorer checkout (inside `credits/services` or `xcr-services`).
 fn explorer_root() -> PathBuf {
     if let Some(p) = env_dir("XCR_EXPLORER_DIR") {
         return p;
     }
-    PathBuf::from("../xcr-services/services/explorer")
+    for cand in ["../credits/services/services/explorer", "../xcr-services/services/explorer"] {
+        let p = PathBuf::from(cand);
+        if p.exists() {
+            return p;
+        }
+    }
+    PathBuf::from("../credits/services/services/explorer")
 }
 
 /// The names to look a crate up under (`CRATE_RENAMES`).
@@ -1044,6 +1085,19 @@ fn read_first(candidates: &[&str], marker: &str) -> (String, String) {
     die(&format!("none of {candidates:?} contains `{marker}`"))
 }
 
+/// Counts workspace member entries in `<dir>/Cargo.toml`, if present.
+fn workspace_member_count(dir: &Path) -> Option<usize> {
+    let manifest = fs::read_to_string(dir.join("Cargo.toml")).ok()?;
+    let start = manifest.find("members = [")?;
+    let end = start + manifest[start..].find(']')?;
+    Some(
+        manifest[start..end]
+            .lines()
+            .filter(|l| l.trim().starts_with('"'))
+            .count(),
+    )
+}
+
 /// Counts the `"crates/…"` workspace members in `<dir>/Cargo.toml`, if present.
 fn workspace_crate_count(dir: &Path) -> Option<usize> {
     let manifest = fs::read_to_string(dir.join("Cargo.toml")).ok()?;
@@ -1055,6 +1109,19 @@ fn workspace_crate_count(dir: &Path) -> Option<usize> {
             .filter(|l| l.trim().starts_with("\"crates/"))
             .count(),
     )
+}
+
+fn services_root() -> PathBuf {
+    if let Some(p) = env_dir("XCR_SERVICES_DIR") {
+        return p;
+    }
+    for cand in ["../credits/services", "../xcr-services"] {
+        let p = PathBuf::from(cand);
+        if p.join("Cargo.toml").exists() {
+            return p;
+        }
+    }
+    PathBuf::from("../credits/services")
 }
 
 /// The crates of xcr-core's workspace, from the `members` list of its `Cargo.toml`.
@@ -1074,11 +1141,16 @@ fn core_crates() -> Vec<String> {
 /// and "<number> crates in <repo>") in this repository's README, docs and site files must give the
 /// true crate count of the workspace it names (defaulting to xcr-core when unnamed), so a page
 /// can't keep an old number after a workspace gains or splits a crate.
-fn crate_count_errors(core_n: usize) -> Vec<String> {
+fn crate_count_errors(core_members: &[String]) -> Vec<String> {
+    let core_total_n = core_members.len();
+    let core_direct_n = core_members.iter().filter(|m| !m.contains('/')).count();
+    let folded_console_n = core_members.iter().filter(|m| m.starts_with("xcr-console/")).count();
     let proto_n = workspace_crate_count(&protocol_root());
     let gw_n = workspace_crate_count(&gateway_root());
-    let console_n = workspace_crate_count(&console_root());
+    let console_n = workspace_crate_count(&console_root())
+        .or_else(|| (folded_console_n > 0).then_some(folded_console_n));
     let ui_n = workspace_crate_count(&ui_root());
+    let services_n = workspace_member_count(&services_root());
 
     let mut errs = Vec::new();
     let mut files = vec![PathBuf::from("README.md")];
@@ -1120,6 +1192,7 @@ fn crate_count_errors(core_n: usize) -> Vec<String> {
             };
             let (repo_label, expected) = if matches!(qualifier, "protocol" | "rules")
                 || after_repo.contains("xcr-protocol")
+                || after_repo.contains("credits-protocol")
             {
                 ("xcr-protocol", proto_n)
             } else if qualifier == "gateway" || after_repo.contains("xcr-gateway") {
@@ -1128,10 +1201,14 @@ fn crate_count_errors(core_n: usize) -> Vec<String> {
                 ("xcr-console", console_n)
             } else if after_repo.contains("xcr-ui") {
                 ("xcr-ui", ui_n)
+            } else if after_repo.contains("xcr-services") {
+                ("xcr-services", services_n)
             } else if matches!(words.get(i + 1), Some(&"across")) {
                 continue;
+            } else if found == core_direct_n || found == core_total_n {
+                continue;
             } else {
-                ("xcr-core", Some(core_n))
+                ("xcr-core", Some(core_total_n))
             };
             if let Some(exp) = expected
                 && found != exp
@@ -3597,7 +3674,7 @@ fn gen_sidebar(prefix: &str, current: &str, toc: &[(String, String)]) -> String 
             }
         }
     }
-    let _ = writeln!(h, "    <h4>Elsewhere</h4>\n    <a href=\"https://xcr-credits.net/\">Network status</a>\n    <a href=\"https://github.com/xcr-org/xcr-core\">Source code</a>");
+    let _ = writeln!(h, "    <h4>Elsewhere</h4>\n    <a href=\"https://xcr-credits.net/\">Network status</a>\n    <a href=\"https://github.com/stkeights/credits\">Source code</a>");
     h.push_str("  </details>\n</aside>\n");
     h
 }
@@ -3635,7 +3712,7 @@ fn gen_footer() -> String {
           <li><a href="PREFIXmaps/">Codebase maps</a></li>
           <li><a href="PREFIXllms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>
@@ -3874,7 +3951,7 @@ fn build(check_only: bool) {
 
     // Crate counts must match xcr-core.
     let crates = core_crates();
-    let count_errs = crate_count_errors(crates.len());
+    let count_errs = crate_count_errors(&crates);
     if !count_errs.is_empty() {
         for l in &count_errs {
             eprintln!("{l}");
@@ -3977,7 +4054,12 @@ fn lint_html(name: &str, page: &str) -> Vec<String> {
     }
     // A command a reader pastes into a shell names a release. A branch or "latest" can change
     // between the day the page was checked and the day it is run.
-    for moving in ["raw.githubusercontent.com/xcr-org/xcr-core/main/", "raw.githubusercontent.com/xcr-org/xcr-apps/main/", "/releases/latest/download/"] {
+    for moving in [
+        "raw.githubusercontent.com/stkeights/credits/main/",
+        "raw.githubusercontent.com/stkeights/credits-protocol/main/",
+        "/archive/refs/heads/",
+        "/releases/latest/download/",
+    ] {
         if page.contains(moving) {
             e(format!("downloads from {moving}, which is not a fixed release; name a release tag"));
         }

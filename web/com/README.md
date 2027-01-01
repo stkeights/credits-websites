@@ -50,7 +50,7 @@ an absolute path; with a relative one it reports links to page sections as broke
 script leaves `src/` and `tools/` out.
 
 Only claim what's on `main`: check the app code (`xcr-ui`, `xcr-mobile`, `xcr-desktop`) and the documents in
-`xcr-org/.github/docs/` before naming a feature. A feature that exists only in `xcr-cli` or the SDK is not
+`docs/` in `stkeights/credits` before naming a feature. A feature that exists only in `xcr-cli` or the SDK is not
 an app feature.
 
 ### App screens
@@ -102,4 +102,4 @@ perl web/com/tools/well-known.pl check
 - **App links:** `APPLE_TEAM_ID` and `ANDROID_CERT_SHA256` in `src/well-known.conf` (see above).
 
 - **Download:** Google Play and App Store links (the phone cards say "not available yet").
-- **Desktop downloads:** at launch, `download/` links to the `xcr-console` source repository (`install.ps1` and `install.sh`); update the cards when signed `Credits Desktop` releases are published after launch.
+- **Desktop downloads:** `download/` links directly to the prebuilt `Credits Console` release archives on `github.com/stkeights/credits/releases`; update the cards when signed `Credits Desktop` GUI installers are published after usability testing.

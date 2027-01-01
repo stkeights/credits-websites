@@ -79,7 +79,7 @@
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -127,10 +127,15 @@
 <pre class="sig"><code>pub const VAULT_LEDGER_PLAIN_LEN: usize</code></pre>
 <p>The sealed ledger's plain body: always this long, padded with zeros.</p>
 </article>
+<article class="ref-item" id="VAULT_LEDGER_SEALED_LEN_V1">
+<h3><code>xcr_sdk::vault_ledger::VAULT_LEDGER_SEALED_LEN_V1</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const VAULT_LEDGER_SEALED_LEN_V1: usize</code></pre>
+<p>Legacy V1 sealed ledger file length (12-byte ChaCha20-Poly1305 nonce + body + 16-byte tag).</p>
+</article>
 <article class="ref-item" id="VAULT_LEDGER_SEALED_LEN">
 <h3><code>xcr_sdk::VAULT_LEDGER_SEALED_LEN</code> <span class="chip">const</span></h3>
 <pre class="sig"><code>pub const VAULT_LEDGER_SEALED_LEN: usize</code></pre>
-<p>A sealed ledger file: nonce, sealed body, tag.</p>
+<p>Current V2 sealed ledger file length (<code>XCRWAL02</code> 8B magic + 24B XChaCha20-Poly1305 nonce + body + 16B tag).</p>
 </article>
 <article class="ref-item" id="VAULT_LEDGER_FILE">
 <h3><code>xcr_sdk::VAULT_LEDGER_FILE</code> <span class="chip">const</span></h3>
@@ -174,7 +179,7 @@
           <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>

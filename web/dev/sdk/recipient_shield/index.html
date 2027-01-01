@@ -79,7 +79,7 @@
     <a href="../../run-a-node/">Run a node</a>
     <h4>Elsewhere</h4>
     <a href="https://xcr-credits.net/">Network status</a>
-    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+    <a href="https://github.com/stkeights/credits">Source code</a>
   </details>
 </aside>
 <!-- /gen:sidebar -->
@@ -282,7 +282,7 @@
 <li><code>pub fn open_undo_requests(&amp;self, now_unix: u64) -&gt; Vec&lt;&amp;ShieldedSend&gt;</code><br><span class="muted">Owner side: shielded sends the co-pilot asked to undo that can still be undone.</span></li>
 <li><code>pub fn add_ward(&amp;mut self, name: &amp;str, address: Address, stealth_uri: &amp;str) -&gt; Result&lt;(), String&gt;</code><br><span class="muted">Co-pilot side: starts watching over <code>address</code>.</span></li>
 <li><code>pub fn take_note_memo(&amp;mut self, memo: &amp;CoPilotMemo, now_unix: u64) -&gt; bool</code><br><span class="muted">Co-pilot side: takes one decrypted memo. Returns true if it was a note (or half of one) and changed the book. A memo seen before changes nothing.</span></li>
-<li><code>pub fn seal(&amp;self, seed: &amp;[u8; 32]) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Seals the book with a key from <code>seed</code> under <code>XCRCOPL2</code> ChaCha20-Poly1305 AEAD (<code>BI-H05</code>).</span></li>
+<li><code>pub fn seal(&amp;self, seed: &amp;[u8; 32]) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Seals the book with a key from <code>seed</code> under <code>XCRCOPL3</code> XChaCha20-Poly1305 AEAD (<code>AUD-04</code>).</span></li>
 <li><code>pub fn open(raw: &amp;[u8], seed: &amp;[u8; 32]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Opens a sealed book (<code>XCRCOPL2</code> AEAD or legacy <code>XCRCOPL1</code>). <code>None</code> if it isn't one, was changed, or <code>seed</code> is another wallet's.</span></li>
 <li><code>pub fn load(path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Reads the book at <code>path</code> via bounded owner-only I/O. No file is an empty book (shield off). A file that is there but can't be opened with <code>seed</code> is an error, never &quot;shield off&quot;: the caller must not send on the strength of settings it couldn't read.</span></li>
 <li><code>pub fn save(&amp;self, path: &amp;Path, seed: &amp;[u8; 32]) -&gt; io::Result&lt;()&gt;</code><br><span class="muted">Seals and saves the book as an owner-only file.</span></li>
@@ -400,7 +400,7 @@
           <li><a href="../../maps/">Codebase maps</a></li>
           <li><a href="../../llms.txt">llms.txt</a></li>
           <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
-          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+          <li><a href="https://github.com/stkeights/credits">Source code</a></li>
         </ul>
       </div>
     </div>
