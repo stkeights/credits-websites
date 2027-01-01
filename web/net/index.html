@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://live.xcr-credits.net https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Credits Network: see the network working, live</title>
   <meta name="description" content="Credits is private digital cash. See its network working live: network health, epoch progression, supply, and what stays private.">
@@ -112,7 +112,7 @@
           <svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#info"/></svg>
           <div>
             <strong>Live figures need JavaScript</strong>
-            <p>The rest of this site works without it. The same figures are in the <a href="https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json">raw network snapshot</a> (JSON, updated about every 30 minutes).</p>
+            <p>The rest of this site works without it. The same figures are in the <a href="https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json">raw network snapshot</a> (JSON, updated every minute).</p>
           </div>
         </div>
       </div>
@@ -290,7 +290,7 @@
           <p class="muted">Node and app downloads, with checksums.</p>
         </a>
       </div>
-      <p class="data-note mt-4">Figures come from a periodic network snapshot updated about every 30 minutes. No cookies, no trackers.</p>
+      <p class="data-note mt-4">Live network figures refresh every second directly from Credits nodes (with automatic fallback to a 60-second public snapshot). No cookies, no trackers.</p>
     </section>
   </div>
 </main>
