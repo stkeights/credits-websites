@@ -228,8 +228,8 @@ export function startLive(render, onFirstError) {
       if (banner) {
         banner.hidden = false;
         fill("error-detail", last
-          ? `Showing the snapshot from ${ago((Date.now() - last.generatedAt.getTime()) / 1000)}. This page tries again every minute.`
-          : "Check your connection. This page tries again every minute.");
+          ? `Showing the snapshot from ${ago((Date.now() - last.generatedAt.getTime()) / 1000)}. This page tries again every 30 seconds.`
+          : "Check your connection. This page tries again every 30 seconds.");
       }
       if (!last && !failed) {
         failed = true;

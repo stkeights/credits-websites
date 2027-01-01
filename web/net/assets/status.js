@@ -44,7 +44,9 @@ function render(s) {
   fill("burned", s.burned === null ? "–" : `${fmtAmount(s.burned)} XCR`);
   fill("state-root", s.stateRoot ? hashNode(s.stateRoot) : "Offline");
   fill("consensus-chip", s.online
-    ? (s.synced ? statusChip("ok", "In sync") : statusChip("warn", "Syncing"))
+    ? (s.epochStalled
+        ? statusChip("warn", "Delayed")
+        : (s.synced ? statusChip("ok", "In sync") : statusChip("warn", "Syncing")))
     : statusChip("down", "Offline"));
 
   const h = health(s);

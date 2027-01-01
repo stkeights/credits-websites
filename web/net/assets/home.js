@@ -41,14 +41,18 @@ function render(s) {
   genesis = s.mainnetGenesis;
   renderHealth(s);
   fill("epoch", fmtInt(s.epoch));
-  fill("epoch-status", s.epoch === null ? statusChip("down", "Offline") : statusChip("ok", "Confirmed"));
+  fill("epoch-status", s.epoch === null
+    ? statusChip("down", "Offline")
+    : (s.epochStalled ? statusChip("warn", "Delayed") : statusChip("ok", "Confirmed")));
   fill("supply", ...amountNodes(s.supply));
   fill("burned", ...amountNodes(s.burned));
   fill("tx-count", fmtInt(s.finalizedTx));
   showTileWhen("tx-count", s.finalizedTx > 0);
   fill("state-root", s.stateRoot ? hashNode(s.stateRoot) : "Offline");
   fill("consensus-chip", s.online
-    ? (s.synced ? statusChip("ok", "In sync") : statusChip("warn", "Syncing"))
+    ? (s.epochStalled
+        ? statusChip("warn", "Delayed")
+        : (s.synced ? statusChip("ok", "In sync") : statusChip("warn", "Syncing")))
     : statusChip("down", "Offline"));
   fill("genesis", longDate(s.mainnetGenesis));
   for (const a of $$('[data-live-href="epoch-link"]')) a.href = s.epoch === null ? "explorer/" : `explorer/?q=${s.epoch}`;
