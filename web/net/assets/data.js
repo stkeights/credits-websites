@@ -41,10 +41,12 @@
 const GATEWAY = null;
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json";
 
-/** Seconds after which a snapshot counts as out of date (tolerates GitHub Actions cron jitter). */
-export const STALE_AFTER_S = 2 * 60 * 60;
+/** Seconds after which a snapshot counts as out of date (tolerates brief CDN/publisher jitter). */
+export const STALE_AFTER_S = 15 * 60;
+/** Seconds without an epoch advance before the network is flagged as delayed (expected ~60 s/epoch). */
+export const EPOCH_STALL_AFTER_S = 10 * 60;
 /** How often pages re-read the snapshot. */
-export const REFRESH_MS = 60 * 1000;
+export const REFRESH_MS = 30 * 1000;
 export const RAW_SNAPSHOT_URL = SNAPSHOT_URL;
 export const LOOKUPS_AVAILABLE = GATEWAY !== null;
 export const SEARCH_PLACEHOLDER = LOOKUPS_AVAILABLE
@@ -73,7 +75,7 @@ function snapshotUrl() {
   const override = sameOriginOverride();
   if (override) return override;
   if (GATEWAY) return `${GATEWAY}/api/explorer`;
-  return `${SNAPSHOT_URL}?t=${Math.floor(Date.now() / 60000)}`;
+  return `${SNAPSHOT_URL}?t=${Math.floor(Date.now() / 30000)}`;
 }
 
 function amount(s) {
@@ -120,9 +122,22 @@ export function normalise(d) {
   const stateRoot = isHex64(d.canonical_state_root) ? d.canonical_state_root.toLowerCase() : null;
   const generatedAt = new Date(d.generated_unix * 1000);
   const genesis = typeof d.mainnet_genesis_utc === "string" ? Date.parse(d.mainnet_genesis_utc) : NaN;
+  const epochChangedUnix = Number.isFinite(d.epoch_changed_unix)
+    && d.epoch_changed_unix > 0
+    && d.epoch_changed_unix <= MAX_UNIX_S
+    ? d.epoch_changed_unix
+    : null;
+  const epochChangedAt = epochChangedUnix !== null ? new Date(epochChangedUnix * 1000) : null;
+  const epochAgeSeconds = epochChangedAt !== null
+    ? Math.max(0, (Date.now() - epochChangedAt.getTime()) / 1000)
+    : null;
+  const epochStalled = online && epochAgeSeconds !== null && epochAgeSeconds > EPOCH_STALL_AFTER_S;
   return {
     generatedAt,
     ageSeconds: Math.max(0, (Date.now() - generatedAt.getTime()) / 1000),
+    epochChangedAt,
+    epochAgeSeconds,
+    epochStalled,
     network: typeof d.network === "string" ? d.network.slice(0, 64) : "",
     mainnetGenesis: Number.isNaN(genesis) ? new Date("2027-01-01T00:00:00Z") : new Date(genesis),
     online,
@@ -178,9 +193,18 @@ export function health(s) {
     return {
       level: "warn",
       word: "Out of date",
-      answer: "We can't say for sure: the last snapshot is over 2 hours old.",
+      answer: "We can't say for sure: the last snapshot is over 15 minutes old.",
       title: "Status may be out of date",
-      detail: "The last network snapshot is older than 2 hours.",
+      detail: "The last network snapshot is older than 15 minutes.",
+    };
+  }
+  if (s.epochStalled) {
+    return {
+      level: "warn",
+      word: "Delayed",
+      answer: `Online, but epoch sealing on ${obj} is delayed.`,
+      title: `${subj} epoch sealing is delayed`,
+      detail: "Nodes are online, but the latest epoch hasn't advanced for over 10 minutes (expected about every 60 seconds).",
     };
   }
   if (s.synced) {
