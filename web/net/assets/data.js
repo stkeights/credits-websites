@@ -38,15 +38,15 @@
 // on the `explorer-data` branch (carrying strictly aggregate network and ledger totals, with no
 // individual device listings, regions, or private transaction amounts).
 
-const GATEWAY = null;
+const GATEWAY = "https://live.xcr-credits.net";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json";
 
 /** Seconds after which a snapshot counts as out of date (tolerates brief CDN/publisher jitter). */
-export const STALE_AFTER_S = 15 * 60;
+export const STALE_AFTER_S = 5 * 60;
 /** Seconds without an epoch advance before the network is flagged as delayed (expected ~60 s/epoch). */
 export const EPOCH_STALL_AFTER_S = 10 * 60;
-/** How often pages re-read the snapshot. */
-export const REFRESH_MS = 30 * 1000;
+/** How often pages re-read live network state (paused automatically when the tab is hidden). */
+export const REFRESH_MS = 1000;
 export const RAW_SNAPSHOT_URL = SNAPSHOT_URL;
 export const LOOKUPS_AVAILABLE = GATEWAY !== null;
 export const SEARCH_PLACEHOLDER = LOOKUPS_AVAILABLE
@@ -69,13 +69,6 @@ function sameOriginOverride() {
     return null;
   }
   return url.origin === location.origin ? url.pathname + url.search : null;
-}
-
-function snapshotUrl() {
-  const override = sameOriginOverride();
-  if (override) return override;
-  if (GATEWAY) return `${GATEWAY}/api/explorer`;
-  return `${SNAPSHOT_URL}?t=${Math.floor(Date.now() / 30000)}`;
 }
 
 function amount(s) {
@@ -193,9 +186,9 @@ export function health(s) {
     return {
       level: "warn",
       word: "Out of date",
-      answer: "We can't say for sure: the last snapshot is over 15 minutes old.",
+      answer: "We can't say for sure: the last snapshot is over 5 minutes old.",
       title: "Status may be out of date",
-      detail: "The last network snapshot is older than 15 minutes.",
+      detail: "The last network snapshot is older than 5 minutes.",
     };
   }
   if (s.epochStalled) {
@@ -225,13 +218,26 @@ export function health(s) {
   };
 }
 
-/** Reads the latest snapshot. Throws on network or format errors. */
-export async function snapshot() {
-  const r = await fetch(snapshotUrl(), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+async function fetchSnapshotJson(url, cacheMode) {
+  const r = await fetch(url, { cache: cacheMode, credentials: "omit", referrerPolicy: "no-referrer" });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const d = parseJsonPreservingU64(await r.text(), ["finalized_tx_count"]);
   if (!d || typeof d !== "object" || !Number.isFinite(d.generated_unix) || d.generated_unix < 0 || d.generated_unix > MAX_UNIX_S) throw new Error("Unexpected snapshot format");
   return normalise(d);
+}
+
+/** Reads the latest snapshot from the live gateway, falling back to the periodic GitHub snapshot. */
+export async function snapshot() {
+  const override = sameOriginOverride();
+  if (override) return fetchSnapshotJson(override, "no-store");
+  if (GATEWAY) {
+    try {
+      return await fetchSnapshotJson(`${GATEWAY}/api/explorer`, "default");
+    } catch {
+      // Fall back to the periodic GitHub snapshot if the live gateway is briefly unreachable.
+    }
+  }
+  return fetchSnapshotJson(`${SNAPSHOT_URL}?t=${Math.floor(Date.now() / 30000)}`, "no-store");
 }
 
 export function classify(raw) {

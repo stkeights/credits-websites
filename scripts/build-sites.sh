@@ -103,7 +103,18 @@ for site in "${sites[@]}"; do
       https://raw.githubusercontent.com/stkeights/credits/*) ;;
       *) echo "web/net/assets/data.js: SNAPSHOT_URL is missing or not the stkeights/credits explorer snapshot: '$snapshot_url'" >&2; exit 1 ;;
     esac
-    connect="'self' $snapshot_url"
+    gateway_url="$(sed -nE 's/^const GATEWAY = "([^"]+)";$/\1/p' "$src/assets/data.js")"
+    if [ -n "$gateway_url" ]; then
+      case "$gateway_url" in
+        https://*[!A-Za-z0-9.:/_-]*)
+          echo "web/net/assets/data.js: GATEWAY has characters a policy can't carry: '$gateway_url'" >&2; exit 1 ;;
+        https://*) ;;
+        *) echo "web/net/assets/data.js: GATEWAY must be an https:// origin: '$gateway_url'" >&2; exit 1 ;;
+      esac
+      connect="'self' $gateway_url $snapshot_url"
+    else
+      connect="'self' $snapshot_url"
+    fi
     form="'self'"
   fi
   csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src $connect; object-src 'none'; base-uri 'none'; form-action $form; frame-ancestors 'none'; frame-src 'none'"

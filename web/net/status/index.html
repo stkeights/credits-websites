@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://live.xcr-credits.net https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Status · Credits Network</title>
   <meta name="description" content="Live status of Credits (XCR) mainnet: consensus health, ledger state, upgrade signalling and incidents.">
@@ -147,7 +147,7 @@
               <dd><span data-live="state-root" class="skeleton">0000000000000000000000000000000000000000</span></dd>
             </div>
           </dl>
-          <p class="data-note mt-4">Snapshot refreshed automatically about every 30 minutes.</p>
+          <p class="data-note mt-4">Live network figures refresh every second from Credits nodes (with automatic fallback to a 60-second public snapshot).</p>
         </div>
       </section>
 

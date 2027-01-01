@@ -113,7 +113,8 @@ export function splitAmount(s) {
 export const fmtAmount = (s) => { if (s === null) return "–"; const a = splitAmount(s); return `${a.int}${a.frac}`; };
 
 export function ago(sec) {
-  if (sec < 90) return "just now";
+  if (sec < 10) return "just now";
+  if (sec < 90) return `${Math.round(sec)}s ago`;
   const m = Math.round(sec / 60);
   if (m < 90) return `${m} minutes ago`;
   const h = Math.round(m / 60);
@@ -219,8 +220,11 @@ export function startCountdown(getGenesis) {
 export function startLive(render, onFirstError) {
   let last = null;
   let failed = false;
+  let inFlight = false;
   const banner = $("[data-live-error]");
   async function load() {
+    if (inFlight || (typeof document !== "undefined" && document.hidden && last)) return;
+    inFlight = true;
     let s;
     try {
       s = await snapshot();
@@ -228,8 +232,8 @@ export function startLive(render, onFirstError) {
       if (banner) {
         banner.hidden = false;
         fill("error-detail", last
-          ? `Showing the snapshot from ${ago((Date.now() - last.generatedAt.getTime()) / 1000)}. This page tries again every 30 seconds.`
-          : "Check your connection. This page tries again every 30 seconds.");
+          ? `Showing the snapshot from ${ago((Date.now() - last.generatedAt.getTime()) / 1000)}. This page tries again automatically.`
+          : "Check your connection. This page tries again automatically.");
       }
       if (!last && !failed) {
         failed = true;
@@ -241,6 +245,8 @@ export function startLive(render, onFirstError) {
         if (onFirstError) onFirstError(e);
       }
       return;
+    } finally {
+      inFlight = false;
     }
     last = s;
     if (banner) banner.hidden = true;
@@ -248,6 +254,11 @@ export function startLive(render, onFirstError) {
   }
   load();
   setInterval(load, REFRESH_MS);
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) load();
+    });
+  }
 }
 
 export function tip(label, text) {
