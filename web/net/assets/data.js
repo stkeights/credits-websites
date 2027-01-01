@@ -110,7 +110,7 @@ export function parseJsonPreservingU64(rawText, fields) {
 const MAX_UNIX_S = 4102444800; // 2100-01-01
 const isHex64 = (s) => typeof s === "string" && /^[0-9a-f]{64}$/i.test(s);
 
-export function normalise(d) {
+export function normalise(d, source = "live") {
   const online = d.network_online === true;
   const stateRoot = isHex64(d.canonical_state_root) ? d.canonical_state_root.toLowerCase() : null;
   const generatedAt = new Date(d.generated_unix * 1000);
@@ -126,6 +126,7 @@ export function normalise(d) {
     : null;
   const epochStalled = online && epochAgeSeconds !== null && epochAgeSeconds > EPOCH_STALL_AFTER_S;
   return {
+    source,
     generatedAt,
     ageSeconds: Math.max(0, (Date.now() - generatedAt.getTime()) / 1000),
     epochChangedAt,
@@ -139,6 +140,7 @@ export function normalise(d) {
     supply: online ? amount(d.circulating_supply) : null,
     burned: online ? amount(d.total_burned) : null,
     finalizedTx: online ? (countU64(d.finalized_tx_count_str) ?? countU64(d.finalized_tx_count)) : null,
+    activeMiners: online ? count(d.active_miners) : null,
     stateRoot,
   };
 }
@@ -218,26 +220,26 @@ export function health(s) {
   };
 }
 
-async function fetchSnapshotJson(url, cacheMode) {
+async function fetchSnapshotJson(url, cacheMode, source) {
   const r = await fetch(url, { cache: cacheMode, credentials: "omit", referrerPolicy: "no-referrer" });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const d = parseJsonPreservingU64(await r.text(), ["finalized_tx_count"]);
   if (!d || typeof d !== "object" || !Number.isFinite(d.generated_unix) || d.generated_unix < 0 || d.generated_unix > MAX_UNIX_S) throw new Error("Unexpected snapshot format");
-  return normalise(d);
+  return normalise(d, source);
 }
 
 /** Reads the latest snapshot from the live gateway, falling back to the periodic GitHub snapshot. */
 export async function snapshot() {
   const override = sameOriginOverride();
-  if (override) return fetchSnapshotJson(override, "no-store");
+  if (override) return fetchSnapshotJson(override, "no-store", "fallback");
   if (GATEWAY) {
     try {
-      return await fetchSnapshotJson(`${GATEWAY}/api/explorer`, "default");
+      return await fetchSnapshotJson(`${GATEWAY}/api/explorer`, "default", "live");
     } catch {
       // Fall back to the periodic GitHub snapshot if the live gateway is briefly unreachable.
     }
   }
-  return fetchSnapshotJson(`${SNAPSHOT_URL}?t=${Math.floor(Date.now() / 30000)}`, "no-store");
+  return fetchSnapshotJson(`${SNAPSHOT_URL}?t=${Math.floor(Date.now() / 30000)}`, "no-store", "fallback");
 }
 
 export function classify(raw) {

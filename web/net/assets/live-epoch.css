@@ -1,0 +1,295 @@
+/* ============================================================================================== */
+/*                          ..::-----::..                                                         */
+/*                    ..::--=============--::..                     CREDITS (XCR)                 */
+/*              ..::--=========================--::..               ----------------------------- */
+/*        ..::--=====================================--::..         PEOPLE * PROGRESS * SECURITY  */
+/*  ..::--==================-------------==================--::..                                 */
+/* :==================-------------------------==================:  INTEGRITY                     */
+/* :==============---------------------------------==============:  INNOVATION                    */
+/* :==========-----------------------------------------==========:  OPPORTUNITY FOR ALL           */
+/* :=========--------###---------------------###--------=========:                                */
+/* :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      */
+/* :=========--------#####-----------------#####--------=========:  Apache-2.0                    */
+/* :=================#####=================#####=================:  Copyright (c) 2026 Credits    */
+/* :---------======###############################======---------:                                */
+/* :---------======###############################======---------:  ----------------------------- */
+/* :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci */
+/* :---------=============#####=======#####=============---------:  rbcv sxal cupc inxn zczz wjjy */
+/*  :---------========#########################========---------:   zlpn jdzq tmkj ggpe rxjt bwoe */
+/*  :---------=========#######################=========---------:   lnlk qsyw sbyw jrpd verh sjhs */
+/*  :----------=============######+######=============----------:   xgdo xgfu                     */
+/*   :----------=============###########=============----------:    ----------------------------- */
+/*    :----------=============#########=============----------:                                   */
+/*     :-----------============#######============-----------:       VALORES * CONNEXIO * AUCTIO  */
+/*      :-----------============#####============-----------:                                     */
+/*        :-----------===========###===========-----------:                                       */
+/*         :------------==========#==========------------:                                        */
+/*           :-------------===============-------------:                                          */
+/*             ::---------------=====---------------::                                            */
+/*                ::-------------------------------::                                             */
+/*                   ::-------------------------::                                                */
+/*                       :::---------------:::                                                    */
+/*                            :::::::::::                                                         */
+/* ============================================================================================== */
+
+/*
+ * xcr-credits.net: live 1-second pulse indicator and native <progress> 60s epoch seal bar.
+ * Uses only shared Credits design tokens from ../shared/credits.css for dark and light themes.
+ */
+
+/* ---------- Live pulse pill ---------- */
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.live-pill.is-live {
+  background: var(--success-soft);
+  color: var(--success-on-soft);
+  border-color: color-mix(in srgb, var(--success) 26%, transparent);
+}
+
+.live-pill.is-fallback {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 28%, transparent);
+}
+
+.live-pill.is-offline {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+}
+
+.live-pill.is-live .live-dot {
+  background: var(--success);
+  animation: live-pulse 2s var(--ease-out) infinite;
+}
+
+.live-pill.is-fallback .live-dot {
+  background: var(--warning);
+}
+
+.live-pill.is-offline .live-dot {
+  background: var(--danger);
+}
+
+/* Legible variant when placed inside dark gradient hero/page heads */
+.page-head .live-pill,
+.net-hero .live-pill {
+  background: rgba(6, 20, 38, 0.36);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.page-head .live-pill.is-live .live-dot,
+.net-hero .live-pill.is-live .live-dot {
+  background: #7ef0c4;
+}
+
+.page-head .live-pill.is-fallback .live-dot,
+.net-hero .live-pill.is-fallback .live-dot {
+  background: #fcd34d;
+}
+
+.page-head .live-pill.is-offline .live-dot,
+.net-hero .live-pill.is-offline .live-dot {
+  background: #fca5a5;
+}
+
+@keyframes live-pulse {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent);
+  }
+  70% {
+    opacity: 0.92;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--success) 0%, transparent);
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 0%, transparent);
+  }
+}
+
+/* ---------- 60-second epoch seal progress bar ---------- */
+[data-epoch-progress],
+.epoch-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.hs-stat dd [data-epoch-progress],
+.hs-stat dd .epoch-progress {
+  flex-basis: 100%;
+}
+
+.epoch-bar {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-sunken);
+  overflow: hidden;
+  transition: border-color 0.35s ease-out, box-shadow 0.35s ease-out;
+}
+
+.epoch-bar::-webkit-progress-bar {
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+}
+
+.epoch-bar::-webkit-progress-value {
+  background-color: var(--primary);
+  border-radius: var(--radius-pill);
+  transition: width 0.35s ease-out, background-color 0.35s ease-out;
+}
+
+.epoch-bar::-moz-progress-bar {
+  background-color: var(--primary);
+  border-radius: var(--radius-pill);
+  transition: width 0.35s ease-out, background-color 0.35s ease-out;
+}
+
+/* Contrast track when nested inside a sunken stat tile */
+.hs-stat .epoch-bar,
+.hs-stat .epoch-bar::-webkit-progress-bar {
+  background-color: var(--surface);
+}
+
+/* Sealing state (>= 60s elapsed, awaiting next epoch seal) */
+.epoch-bar.is-sealing::-webkit-progress-value {
+  background-color: var(--warning);
+  animation: epoch-sealing 1.6s ease-in-out infinite;
+}
+
+.epoch-bar.is-sealing::-moz-progress-bar {
+  background-color: var(--warning);
+  animation: epoch-sealing 1.6s ease-in-out infinite;
+}
+
+/* Stalled state (takes precedence over .is-sealing) */
+.epoch-bar.is-stalled::-webkit-progress-value {
+  background-color: var(--danger);
+  animation: none;
+}
+
+.epoch-bar.is-stalled::-moz-progress-bar {
+  background-color: var(--danger);
+  animation: none;
+}
+
+/* Offline state */
+.epoch-bar.is-offline::-webkit-progress-value {
+  background-color: var(--border-strong);
+  animation: none;
+}
+
+.epoch-bar.is-offline::-moz-progress-bar {
+  background-color: var(--border-strong);
+  animation: none;
+}
+
+/* Emerald confirmation pulse when snapshot.epoch advances */
+[data-epoch-progress].epoch-just-sealed .epoch-bar,
+.epoch-progress.epoch-just-sealed .epoch-bar {
+  border-color: var(--success);
+  animation: epoch-sealed-pulse 0.9s var(--ease-out) 1;
+}
+
+[data-epoch-progress].epoch-just-sealed .epoch-bar::-webkit-progress-value,
+.epoch-progress.epoch-just-sealed .epoch-bar::-webkit-progress-value {
+  background-color: var(--success);
+}
+
+[data-epoch-progress].epoch-just-sealed .epoch-bar::-moz-progress-bar,
+.epoch-progress.epoch-just-sealed .epoch-bar::-moz-progress-bar {
+  background-color: var(--success);
+}
+
+@keyframes epoch-sealing {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes epoch-sealed-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 48%, transparent);
+  }
+  45% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 24%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 0%, transparent);
+  }
+}
+
+.epoch-bar-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  transition: color 0.35s ease-out;
+}
+
+.epoch-progress.is-sealing .epoch-bar-label {
+  color: var(--warning);
+}
+
+.epoch-progress.is-stalled .epoch-bar-label,
+.epoch-progress.is-offline .epoch-bar-label {
+  color: var(--danger);
+}
+
+.epoch-progress.epoch-just-sealed .epoch-bar-label {
+  color: var(--success-on-soft);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .live-pill.is-live .live-dot,
+  .epoch-bar.is-sealing::-webkit-progress-value,
+  .epoch-bar.is-sealing::-moz-progress-bar,
+  [data-epoch-progress].epoch-just-sealed .epoch-bar,
+  .epoch-progress.epoch-just-sealed .epoch-bar {
+    animation: none;
+  }
+
+  .epoch-bar,
+  .epoch-bar::-webkit-progress-value,
+  .epoch-bar::-moz-progress-bar,
+  .epoch-bar-label {
+    transition: none;
+  }
+}

@@ -32,12 +32,18 @@
 //                            :::::::::::                                                         //
 // ============================================================================================== //
 
-// xcr-credits.net home: network health, aggregate network totals, latest epoch, and mainnet countdown.
-import { fill, showTileWhen, fmtInt, amountNodes, renderHealth, hashNode, startLive, startCountdown, statusChip, longDate, $$ } from "./ui.js";
+// xcr-credits.net home: network health, aggregate network totals, latest epoch, live stream, and mainnet uptime.
+import { $, fill, showTileWhen, fmtInt, amountNodes, renderHealth, startLive, startCountdown, statusChip, longDate, $$ } from "./ui.js";
+import { renderEpochPulse, startEpochTicker } from "./live-epoch.js";
+import { renderUptimeCard, startUptimeTicker } from "./live-uptime.js";
+import { recordSnapshotEvent, tickTapeAges } from "./live-tape.js";
+import { stateRootWithCopy, flashOnChange } from "./live-polish.js";
 
 let genesis = new Date("2027-01-01T00:00:00Z");
+let latestSnapshot = null;
 
 function render(s) {
+  latestSnapshot = s;
   genesis = s.mainnetGenesis;
   renderHealth(s);
   fill("epoch", fmtInt(s.epoch));
@@ -48,7 +54,9 @@ function render(s) {
   fill("burned", ...amountNodes(s.burned));
   fill("tx-count", fmtInt(s.finalizedTx));
   showTileWhen("tx-count", s.finalizedTx > 0);
-  fill("state-root", s.stateRoot ? hashNode(s.stateRoot) : "Offline");
+  fill("active-miners", fmtInt(s.activeMiners));
+  showTileWhen("active-miners", s.activeMiners !== null && s.activeMiners > 0);
+  fill("state-root", s.stateRoot ? stateRootWithCopy(s.stateRoot) : "Offline");
   fill("consensus-chip", s.online
     ? (s.epochStalled
         ? statusChip("warn", "Delayed")
@@ -56,7 +64,31 @@ function render(s) {
     : statusChip("down", "Offline"));
   fill("genesis", longDate(s.mainnetGenesis));
   for (const a of $$('[data-live-href="epoch-link"]')) a.href = s.epoch === null ? "explorer/" : `explorer/?q=${s.epoch}`;
+
+  // Flash counters subtly when live figures actually advance
+  if (s.online) {
+    if (s.epoch !== null) flashOnChange("epoch", s.epoch);
+    if (s.supply !== null) flashOnChange("supply", s.supply);
+    if (s.burned !== null) flashOnChange("burned", s.burned);
+    if (s.finalizedTx !== null) flashOnChange("tx-count", s.finalizedTx);
+    if (s.activeMiners !== null && s.activeMiners > 0) flashOnChange("active-miners", s.activeMiners);
+    if (s.stateRoot) flashOnChange("state-root", s.stateRoot);
+  }
+
+  // Post-genesis: swap static countdown wrapper for live uptime & issuance card
+  const postGenesis = Date.now() >= s.mainnetGenesis.getTime();
+  const cdWrap = $("[data-countdown-wrap]");
+  if (cdWrap) cdWrap.hidden = postGenesis;
+  const mainnetTitle = $("#mainnet-title");
+  if (mainnetTitle && postGenesis) mainnetTitle.textContent = "Mainnet uptime & issuance";
+
+  renderEpochPulse(s);
+  renderUptimeCard(s);
+  recordSnapshotEvent(s);
 }
 
 startLive(render);
 startCountdown(() => genesis);
+startEpochTicker(() => latestSnapshot);
+startUptimeTicker(() => latestSnapshot);
+setInterval(tickTapeAges, 1000);

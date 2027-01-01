@@ -12,6 +12,10 @@
   <script src="../shared/theme.js"></script>
   <link rel="stylesheet" href="../shared/credits.css">
   <link rel="stylesheet" href="assets/net.css">
+  <link rel="stylesheet" href="assets/live-epoch.css">
+  <link rel="stylesheet" href="assets/live-uptime.css">
+  <link rel="stylesheet" href="assets/live-tape.css">
+  <link rel="stylesheet" href="assets/live-polish.css">
   <noscript><link rel="stylesheet" href="assets/noscript.css"></noscript>
   <script type="module" src="assets/home.js"></script>
 </head>
@@ -134,7 +138,7 @@
             <div>
               <h2 id="hs-title" class="hs-q">Is the network healthy?</h2>
               <p class="hs-answer"><span data-live="health-answer" class="skeleton">Checking the network now</span></p>
-              <p class="hs-meta">Checked <span data-live="checked" class="skeleton">a few minutes ago</span> · <a href="status/">Full status</a></p>
+              <p class="hs-meta"><span data-live="live-pill"></span> Checked <span data-live="checked" class="skeleton">a few minutes ago</span> · <a href="status/">Full status</a></p>
             </div>
           </div>
           <dl class="hs-stats">
@@ -149,7 +153,10 @@
                 <svg class="i i-sm" aria-hidden="true" focusable="false"><use href="assets/icons.svg#cube"/></svg>Latest epoch
                 <details class="tip"><summary><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="assets/icons.svg#question"/></svg><span class="visually-hidden">What is an epoch?</span></summary><p class="tip-body">An epoch is one numbered 60-second round of the network. A rising number means the network is moving forward.</p></details>
               </dt>
-              <dd><span class="hs-value skeleton" data-live="epoch">0,000</span></dd>
+              <dd>
+                <span class="hs-value skeleton" data-live="epoch">0,000</span>
+                <div class="epoch-progress-wrap" data-epoch-progress></div>
+              </dd>
             </div>
             <div class="hs-stat">
               <dt>
@@ -217,6 +224,14 @@
             </div>
             <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#fire"/></svg></span>
           </div>
+          <div class="stat" hidden>
+            <div>
+              <div class="stat-label">Active compute nodes</div>
+              <div class="stat-value"><span data-live="active-miners" class="skeleton">0</span></div>
+              <div class="stat-note">Securing the current epoch</div>
+            </div>
+            <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="assets/icons.svg#cpu"/></svg></span>
+          </div>
         </div>
       </section>
 
@@ -254,16 +269,29 @@
         <div class="grid">
           <section class="card" aria-labelledby="mainnet-title">
             <div class="card-head"><h3 id="mainnet-title">Mainnet launch</h3></div>
-            <dl class="countdown" data-countdown aria-describedby="genesis-note">
-              <div><dt>days</dt><dd data-live="cd-days">–</dd></div>
-              <div><dt>hours</dt><dd data-live="cd-hours">–</dd></div>
-              <div><dt>minutes</dt><dd data-live="cd-minutes">–</dd></div>
-              <div><dt>seconds</dt><dd data-live="cd-seconds">–</dd></div>
-            </dl>
-            <p class="data-note mt-4" id="genesis-note"><span data-live="genesis-line">Mainnet opens on <span data-live="genesis">1 January 2027 at 00:00 UTC</span> (<code>2027-01-01T00:00:00Z</code>).</span> Credits Desktop can move to mainnet by itself when it opens, if you chose that during setup. On a phone you switch in Settings. Practice balances don't carry over.</p>
+            <div data-countdown-wrap>
+              <dl class="countdown" data-countdown aria-describedby="genesis-note">
+                <div><dt>days</dt><dd data-live="cd-days">–</dd></div>
+                <div><dt>hours</dt><dd data-live="cd-hours">–</dd></div>
+                <div><dt>minutes</dt><dd data-live="cd-minutes">–</dd></div>
+                <div><dt>seconds</dt><dd data-live="cd-seconds">–</dd></div>
+              </dl>
+              <p class="data-note mt-4" id="genesis-note"><span data-live="genesis-line">Mainnet opens on <span data-live="genesis">1 January 2027 at 00:00 UTC</span> (<code>2027-01-01T00:00:00Z</code>).</span> Credits Desktop can move to mainnet by itself when it opens, if you chose that during setup. On a phone you switch in Settings. Practice balances don't carry over.</p>
+            </div>
+            <div data-mainnet-live hidden></div>
           </section>
         </div>
       </div>
+
+      <section class="net-section" aria-labelledby="tape-title">
+        <div class="card">
+          <div class="card-head">
+            <h3 id="tape-title">Live network stream</h3>
+            <span class="tape-count" data-tape-count>Listening…</span>
+          </div>
+          <div data-live-tape></div>
+        </div>
+      </section>
     </div>
 
     <section class="net-section" aria-labelledby="more-title">

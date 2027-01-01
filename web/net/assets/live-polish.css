@@ -1,0 +1,207 @@
+/* ============================================================================================== */
+/*                          ..::-----::..                                                         */
+/*                    ..::--=============--::..                     CREDITS (XCR)                 */
+/*              ..::--=========================--::..               ----------------------------- */
+/*        ..::--=====================================--::..         PEOPLE * PROGRESS * SECURITY  */
+/*  ..::--==================-------------==================--::..                                 */
+/* :==================-------------------------==================:  INTEGRITY                     */
+/* :==============---------------------------------==============:  INNOVATION                    */
+/* :==========-----------------------------------------==========:  OPPORTUNITY FOR ALL           */
+/* :=========--------###---------------------###--------=========:                                */
+/* :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      */
+/* :=========--------#####-----------------#####--------=========:  Apache-2.0                    */
+/* :=================#####=================#####=================:  Copyright (c) 2026 Credits    */
+/* :---------======###############################======---------:                                */
+/* :---------======###############################======---------:  ----------------------------- */
+/* :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci */
+/* :---------=============#####=======#####=============---------:  rbcv sxal cupc inxn zczz wjjy */
+/*  :---------========#########################========---------:   zlpn jdzq tmkj ggpe rxjt bwoe */
+/*  :---------=========#######################=========---------:   lnlk qsyw sbyw jrpd verh sjhs */
+/*  :----------=============######+######=============----------:   xgdo xgfu                     */
+/*   :----------=============###########=============----------:    ----------------------------- */
+/*    :----------=============#########=============----------:                                   */
+/*     :-----------============#######============-----------:       VALORES * CONNEXIO * AUCTIO  */
+/*      :-----------============#####============-----------:                                     */
+/*        :-----------===========###===========-----------:                                       */
+/*         :------------==========#==========------------:                                        */
+/*           :-------------===============-------------:                                          */
+/*             ::---------------=====---------------::                                            */
+/*                ::-------------------------------::                                             */
+/*                   ::-------------------------::                                                */
+/*                       :::---------------:::                                                    */
+/*                            :::::::::::                                                         */
+/* ============================================================================================== */
+
+/*
+ * xcr-credits.net: live-polish styles for one-click state root copy and subtle value-change
+ * highlight flashes. Uses Credits shared design tokens across light and dark themes.
+ */
+
+:root {
+  --live-flash-ring: color-mix(in srgb, var(--success) 60%, transparent);
+  --live-flash-halo: color-mix(in srgb, var(--success) 14%, transparent);
+  --live-flash-glow: color-mix(in srgb, var(--success) 24%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --live-flash-ring: color-mix(in srgb, var(--success) 55%, transparent);
+    --live-flash-halo: color-mix(in srgb, var(--success) 18%, transparent);
+    --live-flash-glow: color-mix(in srgb, var(--success) 30%, transparent);
+  }
+}
+
+:root[data-theme="dark"] {
+  --live-flash-ring: color-mix(in srgb, var(--success) 55%, transparent);
+  --live-flash-halo: color-mix(in srgb, var(--success) 18%, transparent);
+  --live-flash-glow: color-mix(in srgb, var(--success) 30%, transparent);
+}
+
+/* ---------- One-click copy state root ---------- */
+.root-copy-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.root-copy-wrap .hash {
+  min-width: 0;
+  line-height: 1.55;
+}
+
+.copy-root-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.copy-root-btn:hover {
+  background: var(--surface-sunken);
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.copy-root-btn:active {
+  transform: translateY(1px);
+}
+
+.copy-root-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.copy-root-btn.is-copied,
+.copy-root-btn.is-copied:hover {
+  background: var(--success-soft);
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  color: var(--success-on-soft);
+}
+
+.copy-root-ico {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: block;
+}
+
+.copy-root-ico-check {
+  display: none;
+}
+
+.copy-root-btn.is-copied .copy-root-ico-copy {
+  display: none;
+}
+
+.copy-root-btn.is-copied .copy-root-ico-check {
+  display: block;
+}
+
+/* CSP-safe off-screen textarea used only if navigator.clipboard is unavailable */
+.copy-fallback-input {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Live value-change highlight flash ---------- */
+.live-changed {
+  animation: live-flash 950ms var(--ease-out);
+}
+
+.stat {
+  --stat-flash-rest-shadow: var(--shadow-card);
+}
+
+.hs-stat {
+  --stat-flash-rest-shadow: 0 0 0 1px transparent;
+}
+
+.stat.stat-flash,
+.hs-stat.stat-flash {
+  animation: stat-ring-flash 950ms var(--ease-out);
+}
+
+@keyframes live-flash {
+  0% {
+    color: var(--success);
+    text-shadow: 0 0 10px var(--live-flash-glow);
+  }
+  25% {
+    color: var(--success);
+    text-shadow: 0 0 6px var(--live-flash-glow);
+  }
+  100% {
+    color: inherit;
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes stat-ring-flash {
+  0% {
+    box-shadow:
+      0 0 0 1.5px var(--live-flash-ring),
+      0 0 0 4px var(--live-flash-halo);
+  }
+  22% {
+    box-shadow:
+      0 0 0 1.5px var(--live-flash-ring),
+      0 0 0 3px var(--live-flash-halo);
+  }
+  100% {
+    box-shadow: var(--stat-flash-rest-shadow, var(--shadow-card));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-changed,
+  .stat.stat-flash,
+  .hs-stat.stat-flash {
+    animation: none;
+  }
+  .copy-root-btn:active {
+    transform: none;
+  }
+}
