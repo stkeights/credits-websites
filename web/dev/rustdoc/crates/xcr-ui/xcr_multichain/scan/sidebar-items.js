@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Scanned"],"fn":["classify"],"struct":["PaymentRequest"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_SECRET_LINE_CAPACITY","MAX_SECRET_LINE_BYTES"],"fn":["read_line_unbuffered"],"struct":["SecretInputBuf","ZeroizingBytes","ZeroizingString"]};

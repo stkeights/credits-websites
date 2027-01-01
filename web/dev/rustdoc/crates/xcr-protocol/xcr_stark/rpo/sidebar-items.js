@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ALPHA","ARK1","ARK2","CAPACITY_START","DIGEST_WIDTH","INV_ALPHA","MDS_ROW","NUM_ROUNDS","RATE_WIDTH","STATE_WIDTH"],"fn":["apply_mds","apply_round","ark1","ark2","digest_of","hash_elements","hash_elements_in_domain","merge","merge_in_domain","permute"],"type":["Digest"]};

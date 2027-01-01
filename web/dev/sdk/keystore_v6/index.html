@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::keystore_v6 · Credits for developers</title>
+<meta name="description" content="Two-slot Argon2id password-encrypted wallet files (XCRENC06) and seeds that wipe themselves from memory.">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<script src="../../../shared/theme.js"></script>
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">keystore_v6</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">keystore_v6</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::keystore_v6</code></h1>
+<p class="lead">Two-slot Argon2id password-encrypted wallet files (<code>XCRENC06</code>) and seeds that wipe themselves from memory.</p>
+<p class="muted">Generated from <code>crates/xcr-sdk/src/keystore_v6.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/keystore_v6/index.html">Open in Rustdoc</a>.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="KeystoreError">
+<h3><code>xcr_sdk::KeystoreError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum KeystoreError</code></pre>
+<p>Errors returned when sealing or opening wallet keystore byte slices.</p>
+<details class="members"><summary>Variants and methods (8)</summary><ul>
+<li><code>MalformedHeader</code></li>
+<li><code>PasswordRequired</code></li>
+<li><code>InvalidPassword</code></li>
+<li><code>EmptyPassword</code></li>
+<li><code>LegacyDecoyNeedsPin</code></li>
+<li><code>NewerFormat</code></li>
+<li><code>UnexpectedPlaintext</code><br><span class="muted">A passphrase was supplied while opening an unencrypted <code>XCRSEED1</code> file; refused to prevent silent file-substitution downgrade (<code>ID-03</code>).</span></li>
+<li><code>DuplicatePassphraseOrSalt</code><br><span class="muted">Two slots in a paired keystore shared identical passphrases or identical/zero salts (<code>ID-03</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="SlotRole">
+<h3><code>xcr_sdk::SlotRole</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum SlotRole</code></pre>
+<p>Role sealed into a wallet keystore slot (authenticated under its passphrase).</p>
+<details class="members"><summary>Variants and methods (8)</summary><ul>
+<li><code>Alone</code><br><span class="muted">Standalone wallet with random noise in the sibling slot.</span></li>
+<li><code>Guarded</code><br><span class="muted">Primary wallet paired with a duress decoy in the sibling slot.</span></li>
+<li><code>Decoy</code><br><span class="muted">Duress decoy opened by the duress PIN.</span></li>
+<li><code>pub const ALL: [Self; 3]</code></li>
+<li><code>pub const fn code(self) -&gt; u8</code><br><span class="muted">Role byte sealed inside an <code>XCRENC06</code> slot.</span></li>
+<li><code>pub const fn from_code(b: u8) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Parses an <code>XCRENC06</code> role byte.</span></li>
+<li><code>pub const fn check_domain(self) -&gt; &amp;'static str</code><br><span class="muted">Legacy <code>XCRENC02</code> / <code>XCRENC04</code> slot check domain tag.</span></li>
+<li><code>pub const fn is_decoy(self) -&gt; bool</code><br><span class="muted">Returns <code>true</code> iff this slot is a duress decoy.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="OpenedWallet">
+<h3><code>xcr_sdk::OpenedWallet</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct OpenedWallet</code></pre>
+<p>An opened wallet slot with its zeroizing seed, role, and slot index (<code>None</code> for one-slot/plain).</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub seed: ZeroizingSeed</code></li>
+<li><code>pub role: SlotRole</code></li>
+<li><code>pub slot: Option&lt;usize&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="KdfPreset">
+<h3><code>xcr_sdk::KdfPreset</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum KdfPreset</code></pre>
+<p>Recommended Argon2id hardness presets for sealing or re-wrapping keystores across eras.</p>
+<details class="members"><summary>Variants and methods (5)</summary><ul>
+<li><code>Standard</code><br><span class="muted">Production 2027 default (<code>64 MiB, t = 3, p = 1</code> = <code>192 MiB-passes</code>).</span></li>
+<li><code>Hardened</code><br><span class="muted">Hardened workstation/custody preset (<code>256 MiB, t = 4, p = 1</code> = <code>1 GiB-pass</code>).</span></li>
+<li><code>Century</code><br><span class="muted">Multi-decade archive preset (<code>1 GiB, t = 8, p = 1</code> = <code>8 GiB-passes</code>).</span></li>
+<li><code>Millennium</code><br><span class="muted">Maximum ceiling preset (<code>2 GiB, t = 32, p = 1</code> = <code>64 GiB-passes</code>).</span></li>
+<li><code>pub const fn params(self) -&gt; Argon2Params</code><br><span class="muted">Returns the concrete RFC 9106 <code>Argon2Params</code> for this preset.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="KdfPolicyError">
+<h3><code>xcr_sdk::KdfPolicyError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum KdfPolicyError</code></pre>
+<p>Why an <code>Argon2Params</code> header was rejected by <code>validate_kdf_params</code>.</p>
+<details class="members"><summary>Variants and methods (6)</summary><ul>
+<li><code>InvalidArgon2Params</code><br><span class="muted">Violated RFC 9106 minimums (<code>m_kib &lt; 8 * p</code>, <code>t == 0</code>, or <code>p == 0</code>) or Argon2 engine limits.</span></li>
+<li><code>MemoryCapExceeded</code><br><span class="muted">Requested memory exceeded the configured <code>max_memory_kib</code> cap.</span></li>
+<li><code>IterationsCapExceeded</code><br><span class="muted">Requested passes exceeded the configured <code>max_iterations</code> cap.</span></li>
+<li><code>LanesCapExceeded</code><br><span class="muted">Requested lanes exceeded <code>MAX_KDF_LANES</code>.</span></li>
+<li><code>WorkFactorCapExceeded</code><br><span class="muted">Total work factor (<code>m_kib * t</code>, or <code>slot_count * m_kib * t</code>) exceeded the configured <code>max_work_factor</code> cap.</span></li>
+<li><code>SlotCountCapExceeded</code><br><span class="muted">Keystore slot count was zero or exceeded the strict dual-slot cap (<code>MAX_KEYSTORE_SLOTS</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ValidatedKeystoreHeader">
+<h3><code>xcr_sdk::ValidatedKeystoreHeader</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ValidatedKeystoreHeader</code></pre>
+<p>Validated <code>XCRENC05</code> or <code>XCRENC06</code> keystore header whose KDF parameters and slot count have already passed pre-KDF DoS bounds checks.</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub header: [u8; KEYSTORE_HEADER_LEN]</code></li>
+<li><code>pub params: Argon2Params</code></li>
+<li><code>pub slot_count: usize</code></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="newer_wallet_format">
+<h3><code>xcr_sdk::newer_wallet_format</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn newer_wallet_format(raw: &amp;[u8]) -&gt; Option&lt;[u8; 8]&gt;</code></pre>
+<p>Returns <code>Some(magic)</code> if <code>raw</code> begins with a <code>XCRSEED</code> (&gt;1) or <code>XCRENC</code> (&gt;06) magic written by a newer version of Credits.</p>
+</article>
+<article class="ref-item" id="is_argon2_one_slot_wallet_bytes">
+<h3><code>xcr_sdk::keystore_v6::is_argon2_one_slot_wallet_bytes</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_argon2_one_slot_wallet_bytes(raw: &amp;[u8]) -&gt; bool</code></pre>
+<p>Returns <code>true</code> if <code>raw</code> is a one-slot Argon2id <code>XCRENC05</code> keystore.</p>
+</article>
+<article class="ref-item" id="is_paired_wallet_bytes">
+<h3><code>xcr_sdk::is_paired_wallet_bytes</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_paired_wallet_bytes(raw: &amp;[u8]) -&gt; bool</code></pre>
+<p>Returns <code>true</code> if <code>raw</code> is any two-slot keystore (<code>XCRENC06</code>, <code>XCRENC04</code>, or <code>XCRENC02</code>).</p>
+</article>
+<article class="ref-item" id="is_encrypted_wallet_bytes">
+<h3><code>xcr_sdk::is_encrypted_wallet_bytes</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_encrypted_wallet_bytes(raw: &amp;[u8]) -&gt; bool</code></pre>
+<p>Returns <code>true</code> if <code>raw</code> is any encrypted keystore (<code>XCRENC01</code>–<code>XCRENC06</code>).</p>
+</article>
+<article class="ref-item" id="is_wallet_file_bytes">
+<h3><code>xcr_sdk::is_wallet_file_bytes</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn is_wallet_file_bytes(raw: &amp;[u8]) -&gt; bool</code></pre>
+<p>Returns <code>true</code> if <code>raw</code> is any recognized wallet file (<code>XCRSEED1</code> or <code>XCRENC01</code>–<code>XCRENC06</code>).</p>
+</article>
+<article class="ref-item" id="keystore_needs_upgrade">
+<h3><code>xcr_sdk::keystore_needs_upgrade</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn keystore_needs_upgrade(raw: &amp;[u8]) -&gt; bool</code></pre>
+<p>Returns <code>true</code> when an encrypted keystore should be upgraded to <code>XCRENC06</code> at <code>KEYSTORE_KDF</code>.</p>
+</article>
+<article class="ref-item" id="keystore_header">
+<h3><code>xcr_sdk::keystore_v6::keystore_header</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn keystore_header(magic: &amp;[u8; 8], params: Argon2Params) -&gt; [u8; KEYSTORE_HEADER_LEN]</code></pre>
+<p>Encodes the 20-byte Argon2id keystore header (<code>magic || m_kib || t || p</code>).</p>
+</article>
+<article class="ref-item" id="parse_keystore_header">
+<h3><code>xcr_sdk::keystore_v6::parse_keystore_header</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn parse_keystore_header(raw: &amp;[u8]) -&gt; Option&lt;([u8; KEYSTORE_HEADER_LEN], Argon2Params)&gt;</code></pre>
+<p>Parses and validates a 20-byte Argon2id keystore header against RFC 9106 limits and safe untrusted DoS caps (<code>m_kib &lt;= 256 MiB</code>, <code>m_kib * t &lt;= 512 MiB-passes</code>, <code>ID-03</code>).</p>
+</article>
+<article class="ref-item" id="derive_keystore_key">
+<h3><code>xcr_sdk::keystore_v6::derive_keystore_key</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn derive_keystore_key(passphrase: &amp;str, salt: &amp;[u8; 16], params: Argon2Params) -&gt; Result&lt;[u8; 32], KeystoreError&gt;</code></pre>
+<p>Derives the 32-byte ChaCha20-Poly1305 slot key via Argon2id bound to <code>KEYSTORE_ARGON2ID_AD</code>.</p>
+</article>
+<article class="ref-item" id="open_keystore_slot">
+<h3><code>xcr_sdk::keystore_v6::open_keystore_slot</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn open_keystore_slot(header: &amp;[u8; KEYSTORE_HEADER_LEN], slot: &amp;[u8], passphrase: &amp;str) -&gt; Result&lt;Option&lt;(ZeroizingSeed, u8)&gt;, KeystoreError&gt;</code></pre>
+<p>Attempts to open one 65-byte Argon2id keystore slot with <code>passphrase</code>.</p>
+</article>
+<article class="ref-item" id="open_paired_wallet">
+<h3><code>xcr_sdk::open_paired_wallet</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn open_paired_wallet(raw: &amp;[u8], passphrase: &amp;str) -&gt; Result&lt;OpenedWallet, KeystoreError&gt;</code></pre>
+<p>Opens a two-slot keystore (<code>XCRENC06</code>, <code>XCRENC04</code>, or <code>XCRENC02</code>), always evaluating both slots.</p>
+</article>
+<article class="ref-item" id="open_any_wallet">
+<h3><code>xcr_sdk::open_any_wallet</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn open_any_wallet(raw: &amp;[u8], passphrase: Option&lt;&amp;str&gt;) -&gt; Result&lt;OpenedWallet, KeystoreError&gt;</code></pre>
+<p>Opens any recognized wallet byte slice (<code>XCRSEED1</code> or <code>XCRENC01</code>–<code>XCRENC06</code>) and returns its seed, role, and optional slot index.</p>
+</article>
+<article class="ref-item" id="open_wallet_bytes">
+<h3><code>xcr_sdk::open_wallet_bytes</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn open_wallet_bytes(raw: &amp;[u8], passphrase: Option&lt;&amp;str&gt;) -&gt; Result&lt;ZeroizingSeed, KeystoreError&gt;</code></pre>
+<p>Opens any recognized wallet byte slice (<code>XCRSEED1</code> or <code>XCRENC01</code>–<code>XCRENC06</code>) and returns its seed.</p>
+</article>
+<article class="ref-item" id="kdf_work_factor_kib_passes">
+<h3><code>xcr_sdk::kdf_work_factor_kib_passes</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn kdf_work_factor_kib_passes(params: Argon2Params) -&gt; u64</code></pre>
+<p>Computes single-slot <code>m_kib * t</code> (saturating <code>u64</code> KiB-passes).</p>
+</article>
+<article class="ref-item" id="kdf_total_work_factor_kib_passes">
+<h3><code>xcr_sdk::kdf_total_work_factor_kib_passes</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn kdf_total_work_factor_kib_passes(params: Argon2Params, slot_count: usize) -&gt; u64</code></pre>
+<p>Computes worst-case multi-slot Argon2id work factor <code>slot_count * m_kib * t</code> (saturating <code>u64</code> KiB-passes).</p>
+</article>
+<article class="ref-item" id="validate_kdf_params">
+<h3><code>xcr_sdk::validate_kdf_params</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn validate_kdf_params(params: Argon2Params) -&gt; Result&lt;(), KdfPolicyError&gt;</code></pre>
+<p>Validates <code>params</code> against RFC 9106 minimums and the 1,000-year interactive ceilings (<code>m_kib &lt;= 2 GiB</code>, <code>t &lt;= 256</code>, <code>p &lt;= 64</code>, <code>m_kib * t &lt;= 64 GiB-passes</code>).</p>
+</article>
+<article class="ref-item" id="validate_untrusted_kdf_params">
+<h3><code>xcr_sdk::validate_untrusted_kdf_params</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn validate_untrusted_kdf_params(params: Argon2Params, slot_count: usize) -&gt; Result&lt;(), KdfPolicyError&gt;</code></pre>
+<p>Validates <code>params</code> and <code>slot_count</code> for untrusted or imported keystore bytes strictly BEFORE executing Argon2id: - <code>1 &lt;= slot_count &lt;= MAX_KEYSTORE_SLOTS</code> (<code>2</code>), - <code>m_kib &lt;= UNTRUSTED_MAX_KDF_MEMORY_KIB</code> (<code>256 MiB</code>), - <code>t &lt;= UNTRUSTED_MAX_KDF_ITERATIONS</code> (<code>64</code>), - <code>p &lt;= UNTRUSTED_MAX_KDF_LANES</code> (<code>16</code>), - <code>slot_count * m_kib * t &lt;= UNTRUSTED_MAX_KDF_WORK_FACTOR</code> (<code>512 MiB-passes</code>).</p>
+</article>
+<article class="ref-item" id="validate_kdf_params_for_slots">
+<h3><code>xcr_sdk::validate_kdf_params_for_slots</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn validate_kdf_params_for_slots(params: Argon2Params, slot_count: usize, max_memory_kib: u32, max_iterations: u32, max_lanes: u32, max_total_work_kib_passes: u64) -&gt; Result&lt;(), KdfPolicyError&gt;</code></pre>
+<p>Validates <code>params</code> and <code>slot_count</code> against explicit caller-chosen caps (never exceeding the Argon2 engine's hard limits or <code>MAX_KEYSTORE_SLOTS</code>).</p>
+</article>
+<article class="ref-item" id="validate_kdf_params_with_caps">
+<h3><code>xcr_sdk::validate_kdf_params_with_caps</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn validate_kdf_params_with_caps(params: Argon2Params, max_memory_kib: u32, max_iterations: u32, max_work_factor_kib_passes: u64) -&gt; Result&lt;(), KdfPolicyError&gt;</code></pre>
+<p>Validates <code>params</code> against explicit caller-chosen memory, iteration, and work-factor caps (never exceeding the Argon2 engine's hard bounds).</p>
+</article>
+<article class="ref-item" id="parse_keystore_header_with_slot_and_work_cap">
+<h3><code>xcr_sdk::parse_keystore_header_with_slot_and_work_cap</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn parse_keystore_header_with_slot_and_work_cap(raw: &amp;[u8], max_memory_kib: u32, max_iterations: u32, max_lanes: u32, max_total_work_kib_passes: u64) -&gt; Result&lt;ValidatedKeystoreHeader, KeystoreError&gt;</code></pre>
+<p>Parses and validates an untrusted <code>XCRENC05</code> or <code>XCRENC06</code> keystore header strictly BEFORE running Argon2id, enforcing both <code>MAX_KEYSTORE_SLOTS</code> (<code>&lt;= 2</code>) and explicit per-call KDF memory, iteration, lane, and combined multi-slot work-factor ceilings.</p>
+</article>
+<article class="ref-item" id="parse_untrusted_keystore_header">
+<h3><code>xcr_sdk::parse_untrusted_keystore_header</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn parse_untrusted_keystore_header(raw: &amp;[u8]) -&gt; Result&lt;ValidatedKeystoreHeader, KeystoreError&gt;</code></pre>
+<p>Parses and validates an untrusted or imported <code>XCRENC05</code> / <code>XCRENC06</code> keystore header strictly BEFORE running Argon2id, enforcing <code>UNTRUSTED_MAX_KDF_WORK_FACTOR</code> across all slots (<code>&lt;= 2</code>) plus <code>UNTRUSTED_MAX_KDF_MEMORY_KIB</code>, <code>UNTRUSTED_MAX_KDF_ITERATIONS</code>, and <code>UNTRUSTED_MAX_KDF_LANES</code>.</p>
+</article>
+<article class="ref-item" id="derive_untrusted_keystore_key">
+<h3><code>xcr_sdk::derive_untrusted_keystore_key</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn derive_untrusted_keystore_key(passphrase: &amp;str, salt: &amp;[u8; 16], params: Argon2Params, slot_count: usize) -&gt; Result&lt;ZeroizingSeed, KeystoreError&gt;</code></pre>
+<p>Derives an untrusted keystore slot key via Argon2id only after verifying <code>params</code> and <code>slot_count</code> against <code>UNTRUSTED_MAX_KDF_WORK_FACTOR</code> and <code>MAX_KEYSTORE_SLOTS</code>.</p>
+</article>
+<article class="ref-item" id="open_untrusted_keystore_v6">
+<h3><code>xcr_sdk::open_untrusted_keystore_v6</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn open_untrusted_keystore_v6(raw: &amp;[u8], passphrase: &amp;str) -&gt; Result&lt;OpenedWallet, KeystoreError&gt;</code></pre>
+<p>Opens an untrusted or imported <code>XCRENC05</code> (1-slot) or <code>XCRENC06</code> (2-slot) keystore under <code>UNTRUSTED_MAX_KDF_WORK_FACTOR</code> and the strict dual-slot cap (<code>MAX_KEYSTORE_SLOTS</code> = <code>2</code>), rejecting malicious headers and oversized slot layouts instantaneously BEFORE invoking Argon2id.</p>
+</article>
+<article class="ref-item" id="open_untrusted_wallet_bytes">
+<h3><code>xcr_sdk::open_untrusted_wallet_bytes</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn open_untrusted_wallet_bytes(raw: &amp;[u8], passphrase: Option&lt;&amp;str&gt;) -&gt; Result&lt;OpenedWallet, KeystoreError&gt;</code></pre>
+<p>Opens any untrusted or imported wallet byte slice (<code>XCRSEED1</code> or <code>XCRENC01</code>–<code>XCRENC06</code>), enforcing <code>UNTRUSTED_MAX_KDF_WORK_FACTOR</code> and the strict dual-slot cap (<code>MAX_KEYSTORE_SLOTS</code> = <code>2</code>) on <code>XCRENC05</code>/<code>XCRENC06</code> BEFORE executing Argon2id, and failing closed with <code>KeystoreError::UnexpectedPlaintext</code> if a passphrase is provided for plaintext <code>XCRSEED1</code>.</p>
+</article>
+<article class="ref-item" id="parse_keystore_header_with_work_cap">
+<h3><code>xcr_sdk::parse_keystore_header_with_work_cap</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn parse_keystore_header_with_work_cap(raw: &amp;[u8], max_work_factor_kib_passes: u64) -&gt; Option&lt;([u8; KEYSTORE_HEADER_LEN], Argon2Params)&gt;</code></pre>
+<p>Like <code>parse_keystore_header</code>, delegating to <code>xcr_secrets::keystore_v6</code> to enforce both <code>MAX_KEYSTORE_SLOTS</code> (<code>&lt;= 2</code>) and an explicit caller-supplied combined work-factor ceiling in KiB-passes (for example <code>UNTRUSTED_MAX_KDF_WORK_FACTOR</code> in non-interactive remote contexts).</p>
+</article>
+<article class="ref-item" id="derive_keystore_key_zeroizing">
+<h3><code>xcr_sdk::derive_keystore_key_zeroizing</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn derive_keystore_key_zeroizing(passphrase: &amp;str, salt: &amp;[u8; 16], params: Argon2Params) -&gt; Result&lt;ZeroizingSeed, KeystoreError&gt;</code></pre>
+<p>Like <code>derive_keystore_key</code>, wrapping the derived key in a <code>ZeroizingSeed</code> that wipes on drop.</p>
+</article>
+<article class="ref-item" id="open_paired_wallet_with_work_cap">
+<h3><code>xcr_sdk::open_paired_wallet_with_work_cap</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn open_paired_wallet_with_work_cap(raw: &amp;[u8], passphrase: &amp;str, max_work_factor_kib_passes: u64) -&gt; Result&lt;OpenedWallet, KeystoreError&gt;</code></pre>
+<p>Like <code>open_paired_wallet</code>, delegating pre-KDF slot-count and combined multi-slot work-factor validation directly to <code>xcr_secrets::keystore_v6</code> BEFORE Argon2id execution.</p>
+</article>
+<article class="ref-item" id="seal_keystore_slot">
+<h3><code>xcr_sdk::keystore_v6::seal_keystore_slot</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn seal_keystore_slot(header: &amp;[u8; KEYSTORE_HEADER_LEN], seed: &amp;[u8; 32], role: u8, passphrase: &amp;str) -&gt; Result&lt;[u8; KEYSTORE_SLOT_LEN], KeystoreError&gt;</code></pre>
+<p>Seals <code>seed</code> and its <code>role</code> byte under <code>passphrase</code> as one Argon2id slot of the file whose header is <code>header</code>. A fresh random salt every time, so the key is never reused and the nonce can be zero.</p>
+</article>
+<article class="ref-item" id="seal_paired_wallet">
+<h3><code>xcr_sdk::seal_paired_wallet</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn seal_paired_wallet(seed: &amp;[u8; 32], passphrase: &amp;str) -&gt; Result&lt;[u8; PAIRED_WALLET_LEN], KeystoreError&gt;</code></pre>
+<p>Seals <code>seed</code> as a new <code>XCRENC06</code> two-slot wallet file at <code>KEYSTORE_KDF</code>: the wallet in a random slot, random bytes in the other. Every wallet file should be written with this (or <code>crate::duress_policy::reseal_slot</code> / <code>crate::duress_policy::set_decoy</code> / <code>crate::duress_policy::clear_decoy</code>), so files with and without a decoy look alike.</p>
+</article>
+<article class="ref-item" id="seal_paired_wallet_with_params">
+<h3><code>xcr_sdk::seal_paired_wallet_with_params</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn seal_paired_wallet_with_params(seed: &amp;[u8; 32], passphrase: &amp;str, params: Argon2Params) -&gt; Result&lt;[u8; PAIRED_WALLET_LEN], KeystoreError&gt;</code></pre>
+<p>Seals <code>seed</code> as a two-slot <code>XCRENC06</code> keystore with custom 1,000-year Argon2id <code>params</code> (up to <code>2 GiB</code>, <code>256</code> passes, and <code>64 GiB-passes</code> total work factor, <code>[S5-H1]</code>).</p>
+</article>
+<article class="ref-item" id="seal_keystore">
+<h3><code>xcr_sdk::seal_keystore</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn seal_keystore(seed: &amp;[u8; 32], passphrase: &amp;str) -&gt; Result&lt;[u8; ONE_SLOT_WALLET_LEN], KeystoreError&gt;</code></pre>
+<p>Seals <code>seed</code> into a one-slot Argon2id <code>XCRENC05</code> file at <code>KEYSTORE_KDF</code>.</p>
+</article>
+<article class="ref-item" id="seal_keystore_with_params">
+<h3><code>xcr_sdk::seal_keystore_with_params</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn seal_keystore_with_params(seed: &amp;[u8; 32], passphrase: &amp;str, params: Argon2Params) -&gt; Result&lt;[u8; ONE_SLOT_WALLET_LEN], KeystoreError&gt;</code></pre>
+<p>Seals <code>seed</code> into a one-slot Argon2id <code>XCRENC05</code> file with custom 1,000-year Argon2id <code>params</code> (up to <code>2 GiB</code>, <code>256</code> passes, and <code>64 GiB-passes</code>, <code>[S5-H1]</code>).</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="ONE_SLOT_WALLET_MAGIC">
+<h3><code>xcr_sdk::ONE_SLOT_WALLET_MAGIC</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ONE_SLOT_WALLET_MAGIC: [u8; 8]</code></pre>
+<p>One-slot Argon2id + ChaCha20-Poly1305 magic (<code>85</code> bytes).</p>
+</article>
+<article class="ref-item" id="PAIRED_ARGON2_WALLET_MAGIC">
+<h3><code>xcr_sdk::PAIRED_ARGON2_WALLET_MAGIC</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAIRED_ARGON2_WALLET_MAGIC: [u8; 8]</code></pre>
+<p>Two-slot Argon2id + ChaCha20-Poly1305 magic (<code>150</code> bytes).</p>
+</article>
+<article class="ref-item" id="KEYSTORE_HEADER_LEN">
+<h3><code>xcr_sdk::keystore_v6::KEYSTORE_HEADER_LEN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const KEYSTORE_HEADER_LEN: usize</code></pre>
+<p>Argon2id keystore header length: <code>magic (8B) || m_kib (4B LE) || t (4B LE) || p (4B LE)</code>.</p>
+</article>
+<article class="ref-item" id="KEYSTORE_SLOT_LEN">
+<h3><code>xcr_sdk::keystore_v6::KEYSTORE_SLOT_LEN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const KEYSTORE_SLOT_LEN: usize</code></pre>
+<p>One Argon2id keystore slot length: <code>salt (16B) || ct(seed || role) (33B) || poly1305_tag (16B)</code>.</p>
+</article>
+<article class="ref-item" id="ONE_SLOT_WALLET_LEN">
+<h3><code>xcr_sdk::ONE_SLOT_WALLET_LEN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ONE_SLOT_WALLET_LEN: usize</code></pre>
+<p>Full length of a one-slot <code>XCRENC05</code> keystore (<code>85</code> bytes).</p>
+</article>
+<article class="ref-item" id="PAIRED_WALLET_LEN">
+<h3><code>xcr_sdk::PAIRED_WALLET_LEN</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAIRED_WALLET_LEN: usize</code></pre>
+<p>Full length of a two-slot <code>XCRENC06</code> keystore (<code>150</code> bytes).</p>
+</article>
+<article class="ref-item" id="KEYSTORE_KDF">
+<h3><code>xcr_sdk::KEYSTORE_KDF</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const KEYSTORE_KDF: Argon2Params</code></pre>
+<p>Production Argon2id KDF cost for new keystores: <code>64 MiB</code>, <code>3</code> passes, <code>1</code> lane.</p>
+</article>
+<article class="ref-item" id="MAX_KDF_MEMORY_KIB">
+<h3><code>xcr_sdk::MAX_KDF_MEMORY_KIB</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_KDF_MEMORY_KIB: u32</code></pre>
+<p>Safe per-call Argon2id memory ceiling in KiB (<code>2 GiB = 2,097,152 KiB</code>), aligned with <code>xcr_crypto::MAX_ARGON2_MEMORY_KIB</code> so every accepted header is executable without OOM.</p>
+</article>
+<article class="ref-item" id="MAX_KDF_ITERATIONS">
+<h3><code>xcr_sdk::MAX_KDF_ITERATIONS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_KDF_ITERATIONS: u32</code></pre>
+<p>Safe per-call Argon2id iteration ceiling (<code>256</code> passes), aligned with <code>xcr_crypto::MAX_ARGON2_PASSES</code>.</p>
+</article>
+<article class="ref-item" id="MAX_KDF_LANES">
+<h3><code>xcr_sdk::MAX_KDF_LANES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_KDF_LANES: u32</code></pre>
+<p>Safe per-call Argon2id lane ceiling (<code>64</code> lanes), aligned with <code>xcr_crypto::MAX_ARGON2_LANES</code>.</p>
+</article>
+<article class="ref-item" id="MAX_KDF_WORK_FACTOR_MIB_PASSES">
+<h3><code>xcr_sdk::MAX_KDF_WORK_FACTOR_MIB_PASSES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_KDF_WORK_FACTOR_MIB_PASSES: u64</code></pre>
+<p>1,000-year Argon2id total work-factor ceiling expressed in MiB-passes (<code>65,536 MiB-passes</code> = <code>64 GiB-passes</code>, <code>128x</code> above the legacy <code>512 MiB-passes</code> limit).</p>
+</article>
+<article class="ref-item" id="MAX_KDF_WORK_FACTOR">
+<h3><code>xcr_sdk::MAX_KDF_WORK_FACTOR</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_KDF_WORK_FACTOR: u64</code></pre>
+<p>1,000-year Argon2id total work-factor ceiling in KiB-passes (<code>m_kib * t &lt;= 67,108,864</code>, i.e. <code>64 GiB-passes</code> / <code>65,536 MiB-passes</code>).</p>
+</article>
+<article class="ref-item" id="UNTRUSTED_MAX_KDF_WORK_FACTOR">
+<h3><code>xcr_sdk::UNTRUSTED_MAX_KDF_WORK_FACTOR</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const UNTRUSTED_MAX_KDF_WORK_FACTOR: u64</code></pre>
+<p>Tighter work-factor cap (<code>512 MiB-passes</code> = <code>524,288 KiB-passes</code>) enforced on untrusted remote / imported keystore headers across all slots (<code>slot_count * m_kib * t &lt;= 512 MiB-passes</code>) to guarantee a strict sub-second DoS budget.</p>
+</article>
+<article class="ref-item" id="UNTRUSTED_MAX_KDF_MEMORY_KIB">
+<h3><code>xcr_sdk::UNTRUSTED_MAX_KDF_MEMORY_KIB</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const UNTRUSTED_MAX_KDF_MEMORY_KIB: u32</code></pre>
+<p>Tighter per-call Argon2id memory ceiling (<code>256 MiB</code> = <code>262,144 KiB</code>) for untrusted / imported keystore headers, matching <code>xcr_crypto::keystore_codec::KEYSTORE_KDF_MAX_KIB</code>.</p>
+</article>
+<article class="ref-item" id="UNTRUSTED_MAX_KDF_ITERATIONS">
+<h3><code>xcr_sdk::UNTRUSTED_MAX_KDF_ITERATIONS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const UNTRUSTED_MAX_KDF_ITERATIONS: u32</code></pre>
+<p>Tighter per-call Argon2id iteration ceiling (<code>64</code> passes) for untrusted / imported keystore headers, matching <code>xcr_crypto::keystore_codec::KEYSTORE_KDF_MAX_PASSES</code>.</p>
+</article>
+<article class="ref-item" id="UNTRUSTED_MAX_KDF_LANES">
+<h3><code>xcr_sdk::UNTRUSTED_MAX_KDF_LANES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const UNTRUSTED_MAX_KDF_LANES: u32</code></pre>
+<p>Tighter per-call Argon2id lane ceiling (<code>16</code> lanes) for untrusted / imported keystore headers, matching <code>xcr_crypto::keystore_codec::KEYSTORE_KDF_MAX_LANES</code>.</p>
+</article>
+<article class="ref-item" id="MAX_KEYSTORE_SLOTS">
+<h3><code>xcr_sdk::MAX_KEYSTORE_SLOTS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_KEYSTORE_SLOTS: usize</code></pre>
+<p>Strict dual-slot ceiling for Argon2id wallet keystores (<code>1</code> slot for <code>XCRENC05</code>, <code>2</code> slots for <code>XCRENC06</code>). Prevents multi-slot KDF amplification DoS on untrusted keystore bytes.</p>
+</article>
+<article class="ref-item" id="MAX_M_COST_KIB">
+<h3><code>xcr_sdk::MAX_M_COST_KIB</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_M_COST_KIB: u32</code></pre>
+<p>Maximum Argon2id memory accepted from a keystore header (<code>2 GiB = 2,097,152 KiB</code>, <code>[S5-H1]</code>).</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Credits sites</h2>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Trust</h2>
+        <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Help</h2>
+        <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

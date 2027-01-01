@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Proven soundness of a STARK statement under given `StarkParams` (XCR-21)."><title>xcr_stark::soundness - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="xcr_stark" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module soundness</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../xcr_stark/index.html">xcr_<wbr>stark</a><span class="version">0.5.7</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module soundness</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#formula" title="Formula">Formula</a></li></ul><h3><a href="#structs">Module Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#constants" title="Constants">Constants</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate xcr_<wbr>stark</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">xcr_stark</a></div><h1>Module <span>soundness</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/xcr_stark/soundness.rs.html#35-290">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p><strong>Proven soundness</strong> of a STARK statement under given <a href="../struct.StarkParams.html" title="struct xcr_stark::StarkParams"><code>StarkParams</code></a> (XCR-21).</p>
+<p>Post-launch change impact (see <code>docs/POST_LAUNCH_CHANGE_BOUNDARIES.md</code>):</p>
+<ul>
+<li><code>[SAFE-LOCAL]</code>: Off-chain analytical soundness-bit estimation only; never invoked during
+consensus verification or proof encoding, so formulas and helpers can evolve locally.</li>
+</ul>
+<p><a href="../struct.StarkParams.html#method.conjectured_security_bits" title="method xcr_stark::StarkParams::conjectured_security_bits"><code>StarkParams::conjectured_security_bits</code></a> is the usual ethSTARK estimate
+<code>queries * log2(blowup) + grinding</code>, which rests on the FRI proximity-gap <em>conjecture</em> (that
+FRI stays sound up to the list-decoding capacity <code>1 - rho</code>). This module computes what is
+<em>proven</em> instead: the DEEP-ALI + FRI soundness error in the Johnson (list-decoding) regime,
+following the ethSTARK documentation (StarkWare, v1.2, section 5.10, Theorem 2) and the
+proximity-gap theorem of Ben-Sasson, Carmon, Ishai, Kopparty and Saraf (BCIKS20,
+“Proximity Gaps for Reed-Solomon Codes”, Theorem 1.5 / 8.3).</p>
+<h2 id="formula"><a class="doc-anchor" href="#formula">§</a>Formula</h2>
+<p>Notation: <code>F</code> the challenge field (the cubic extension of Goldilocks, <code>|F| = p^3 ~ 2^192</code>),
+<code>rho = 1 / blowup</code> the code rate, <code>n</code> the padded trace length, <code>|D| = n * blowup</code> the
+evaluation domain, <code>D</code> the AIR’s constraint degree, <code>k = 2</code> opening points (<code>z</code>, <code>z g</code>),
+<code>s</code> the number of queries, <code>g</code> the grinding bits, <code>w</code> the trace width, <code>c</code> the composition
+chunks, and <code>a_1..a_r</code> the FRI folding arities (one fold by 2, then <code>fri_arity</code> per committed
+layer). For any integer <code>m &gt;= 3</code> set</p>
+<ul>
+<li>proximity <code>theta = 1 - alpha</code> with <code>alpha = sqrt(rho) * (1 + 1 / (2m))</code> (inside the Johnson
+bound <code>1 - sqrt(rho)</code>), and</li>
+<li>list size <code>L = m / rho</code> (a coarser, larger bound than the Johnson list size
+<code>(m + 1/2) / sqrt(rho)</code> for every <code>rho &lt;= 1/4</code>, so the result is conservative).</li>
+</ul>
+<p>The soundness error is at most the sum of</p>
+<div class="example-wrap"><pre class="language-text"><code>e_ALI    = L / |F|                                          (constraint batching; every
+                                                             constraint has its own challenge)
+e_DEEP   = L * (D * (n + k - 1) + n) / (|F| - |D| - n)      (out-of-domain sampling)
+e_COMMIT = B * (m + 1/2)^7 / (3 * rho^(3/2)) * |D|^2 / |F|  (proximity gaps, BCIKS20)
+           with B = (2w + c) + sum_i (a_i - 1)               (one gap per batched function
+                                                             and per folded coset element)
+e_QUERY  = alpha^s * 2^(-g)                                 (FRI queries, after grinding)</code></pre></div>
+<p>and the proven security is <code>-log2(e_ALI + e_DEEP + e_COMMIT + e_QUERY)</code>, maximised over <code>m</code>.
+<code>B</code> is deliberately generous: the DEEP batching coefficients are independent, which needs no
+factor at all, but counting one gap per batched function costs only a few bits on a term
+that sits near <code>2^-120</code>.</p>
+<p>The grinding term counts against a prover that pays <code>2^g</code> hash evaluations per attempt
+(random-oracle model): it multiplies the cost of re-rolling the query positions, which is
+the only term grinding protects. <a href="struct.SoundnessReport.html#structfield.query_bits_without_grinding" title="field xcr_stark::soundness::SoundnessReport::query_bits_without_grinding"><code>SoundnessReport::query_bits_without_grinding</code></a> reports the
+pure information-theoretic query term as well. Hash collision resistance (SHA-256 Merkle
+trees and transcript) is a separate assumption and is not part of these numbers.</p>
+<p>Query positions are drawn independently and uniformly (with replacement), which is what the
+<code>alpha^s</code> bound assumes; a repeated position only wastes a query, never helps a prover.</p>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.SoundnessReport.html" title="struct xcr_stark::soundness::SoundnessReport">Soundness<wbr>Report</a></dt><dd>The proven soundness of one statement shape under one parameter set, term by term (each in
+bits, <code>-log2</code> of its error).</dd></dl><h2 id="constants" class="section-header">Constants<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.CHALLENGE_FIELD_BITS.html" title="constant xcr_stark::soundness::CHALLENGE_FIELD_BITS">CHALLENGE_<wbr>FIELD_<wbr>BITS</a></dt><dd><code>log2 |F|</code> for the cubic extension of Goldilocks, rounded down: <code>3 * log2(2^64 - 2^32 + 1)</code>.</dd></dl></section></div></main></body></html>

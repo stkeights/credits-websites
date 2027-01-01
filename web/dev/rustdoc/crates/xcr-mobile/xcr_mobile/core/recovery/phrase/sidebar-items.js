@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LIST","MOST_TO_SEARCH","SHOW_WITHOUT_ADDRESS","WORDS"],"enum":["Fix","Options","Plan","Read"],"fn":["checksum_fits","letters","options","pack","parse_address","plan","put","suggestions","word","word_list"]};

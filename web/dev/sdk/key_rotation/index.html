@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::key_rotation · Credits for developers</title>
+<meta name="description" content="The rule for changing an account's key without changing its address (active from Mainnet genesis under KeyRotationRules::DEPLOYMENT, with durable FORS escape keys and ReplaceEscapeKey).">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<script src="../../../shared/theme.js"></script>
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">key_rotation</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">key_rotation</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::key_rotation</code></h1>
+<p class="lead">The rule for changing an account's key without changing its address (active from Mainnet genesis under <code>KeyRotationRules::DEPLOYMENT</code>, with durable FORS escape keys and <code>ReplaceEscapeKey</code>).</p>
+<p class="muted">Generated from <code>crates/xcr-sdk/src/key_rotation.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/key_rotation/index.html">Open in Rustdoc</a>.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="KeyRecord">
+<h3><code>xcr_sdk::key_rotation::KeyRecord</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct KeyRecord</code></pre>
+<p>What the ledger keeps for an account whose key is no longer simply &quot;the key that hashes to the address&quot;: one that has rotated, or has registered an escape root.</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub generation: u32</code><br><span class="muted">How many rotations the account has made. 0 for an account that has only registered an escape root.</span></li>
+<li><code>pub active_pubkey: PublicKey</code><br><span class="muted">The one key that may act for the account. 33 bytes on disk: scheme and root.</span></li>
+<li><code>pub escape_root: Option&lt;Hash32&gt;</code><br><span class="muted">The root of the account's hash-only escape key, if it registered one.</span></li>
+<li><code>pub escape_signed_only: bool</code><br><span class="muted">The owner chose, when registering the escape key, to accept only key changes signed by it: a change signed by the outgoing key is refused for this account (<code>KeyRotationError::OutgoingKeyNotAccepted</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="AccountKeys">
+<h3><code>xcr_sdk::key_rotation::AccountKeys</code> <span class="chip">trait</span></h3>
+<pre class="sig"><code>pub trait AccountKeys</code></pre>
+<p>Where a check learns an account's key record. A node passes its ledger; a wallet or merchant without one passes <code>NotRotated</code>.</p>
+</article>
+<article class="ref-item" id="NotRotated">
+<h3><code>xcr_sdk::key_rotation::NotRotated</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct NotRotated</code></pre>
+<p>No ledger at hand: every account is taken never to have rotated. A check made through it means &quot;valid if the account has not rotated its key&quot; (<code>docs/KEY_ROTATION_PLAN.md</code> §4, problem 1): after a rotation it refuses what the new key signs and accepts what the old key signs, which the chain refuses.</p>
+</article>
+<article class="ref-item" id="RotationLimits">
+<h3><code>xcr_sdk::key_rotation::RotationLimits</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct RotationLimits&lt;'a&gt;</code></pre>
+<p>The limits a network puts on rotations. The handler takes them from its rule table.</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub max_future_epochs: u64</code><br><span class="muted">How many epochs before the epoch a certificate names it may already run. 0 means a certificate never runs before its own epoch.</span></li>
+<li><code>pub max_age_epochs: u64</code><br><span class="muted">How many epochs after the epoch a certificate names it may still run. A certificate signed and not sent within this time can never be used.</span></li>
+<li><code>pub allowed_new_schemes: &amp;'a [SignatureScheme]</code><br><span class="muted">The signature schemes an incoming key may have.</span></li>
+<li><code>pub escape_signed_only: bool</code><br><span class="muted">The network accepts only key changes signed by an escape key (<code>xcr_consensus::KeyRotationRules::escape_signed_only</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="KeyRotationError">
+<h3><code>xcr_sdk::key_rotation::KeyRotationError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum KeyRotationError</code></pre>
+<p>Why a rotation is refused.</p>
+<details class="members"><summary>Variants and methods (16)</summary><ul>
+<li><code>WrongAccount</code><br><span class="muted">The certificate is for another account.</span></li>
+<li><code>GenerationExhausted</code><br><span class="muted">The account has made 2^32 - 1 rotations.</span></li>
+<li><code>WrongGeneration</code><br><span class="muted">The certificate's generation is not the one after the stored generation. A certificate already used, or one skipping ahead, lands here.</span></li>
+<li><code>NotTheActiveKey</code><br><span class="muted">The certificate's outgoing key is not the account's active key.</span></li>
+<li><code>SameKey</code><br><span class="muted">The incoming key is the outgoing key.</span></li>
+<li><code>SchemeNotAllowed</code><br><span class="muted">The incoming key's scheme is not one the network accepts for accounts.</span></li>
+<li><code>NotYetValid</code><br><span class="muted">The certificate names an epoch too far ahead of the seal.</span></li>
+<li><code>Expired</code><br><span class="muted">The certificate names an epoch too long before the seal.</span></li>
+<li><code>NoProofOfPossession</code><br><span class="muted">The incoming key did not sign the certificate.</span></li>
+<li><code>BadOutgoingSignature</code><br><span class="muted">The outgoing key did not sign the certificate.</span></li>
+<li><code>NoEscapeRoot</code><br><span class="muted">The certificate is signed under an escape key but the account registered no escape root.</span></li>
+<li><code>WrongEscapeKey</code><br><span class="muted">The escape key is not the one whose root the account registered.</span></li>
+<li><code>BadEscapeSignature</code><br><span class="muted">The escape key did not sign the certificate.</span></li>
+<li><code>OutgoingKeyNotAccepted</code><br><span class="muted">The certificate is signed by the outgoing key, and the network or the account accepts only key changes signed by the escape key.</span></li>
+<li><code>EscapeSignaturesExhausted</code><br><span class="muted">The FORS escape key has reached its maximum safe signature budget (<code>MAX_ESCAPE_SIGNATURES</code>).</span></li>
+<li><code>ForsEscapeNullifierReused</code><br><span class="muted">A FORS escape-use or revealed-leaf nullifier was already spent in an earlier escape (<code>[C-05]</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="EscapeKeyKind">
+<h3><code>xcr_sdk::key_rotation::EscapeKeyKind</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum EscapeKeyKind</code></pre>
+<p>Pure hash-based post-lattice escape key bound inside a <code>MultisigEscapePolicy</code>.</p>
+<details class="members"><summary>Variants and methods (7)</summary><ul>
+<li><code>ForsRoot</code><br><span class="muted">FORS-SHA256-32x8 (V1) few-time hash-based escape root.</span></li>
+<li><code>SlhDsaKey</code><br><span class="muted">Stateless FIPS 205 SLH-DSA-SHAKE-128s/f 32-byte public key.</span></li>
+<li><code>ForsShake256Root</code><br><span class="muted">Century-hardened FORS-SHAKE256-32x8 (<code>ForsHashSuite::Shake256V2</code>) few-time escape root immune to a Year-150 SHA-256 collision break (<code>[C-05]</code>, <code>[E-06]</code>).</span></li>
+<li><code>SlhDsa256sKey</code><br><span class="muted">Stateless FIPS 205 NIST Level-5 <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) 32-byte key commitment (<code>[C-05]</code>, <code>[E-04]</code>).</span></li>
+<li><code>pub const fn tag(self) -&gt; u8</code></li>
+<li><code>pub const fn root(self) -&gt; Hash32</code></li>
+<li><code>pub const fn fors_suite(self) -&gt; Option&lt;ForsHashSuite&gt;</code><br><span class="muted">Returns the <code>ForsHashSuite</code> if this escape key is a FORS few-time root (<code>None</code> for stateless SLH-DSA keys).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="MultisigEscapeShare">
+<h3><code>xcr_sdk::key_rotation::MultisigEscapeShare</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum MultisigEscapeShare</code></pre>
+<p>Single hash-based escape signature share presented against a <code>MultisigEscapePolicy</code>.</p>
+<details class="members"><summary>Variants and methods (3)</summary><ul>
+<li><code>Fors</code><br><span class="muted">FORS few-time escape signature matching <code>EscapeKeyKind::ForsRoot</code> at <code>index</code>.</span></li>
+<li><code>SlhDsa</code><br><span class="muted">Stateless SLH-DSA signature matching <code>EscapeKeyKind::SlhDsaKey</code> at <code>index</code>.</span></li>
+<li><code>pub const fn index(&amp;self) -&gt; u8</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="MultisigEscapePolicy">
+<h3><code>xcr_sdk::key_rotation::MultisigEscapePolicy</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct MultisigEscapePolicy</code></pre>
+<p>Post-lattice escape policy binding a <code>k</code>-of-<code>n</code> <code>HybridMultisig</code> account to one or more pure hash-based (<code>FORS</code> / <code>SLH-DSA</code>) escape keys with an explicit <code>escape_threshold</code>.</p>
+<details class="members"><summary>Public fields and methods (17)</summary><ul>
+<li><code>pub account: Address</code></li>
+<li><code>pub escape_threshold: u8</code></li>
+<li><code>pub escape_keys: Vec&lt;EscapeKeyKind&gt;</code></li>
+<li><code>pub escape_signed_only: bool</code></li>
+<li><code>pub fn new(account: Address, escape_threshold: u8, mut escape_keys: Vec&lt;EscapeKeyKind&gt;, escape_signed_only: bool) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Constructs a canonical <code>MultisigEscapePolicy</code>, sorting <code>escape_keys</code> deterministically and enforcing <code>1 &lt;= escape_threshold &lt;= escape_keys.len() &lt;= MAX_MULTISIG_MEMBERS</code> with distinct, non-zero hash-based roots.</span></li>
+<li><code>pub fn single_fors(account: Address, fors_root: Hash32, escape_signed_only: bool) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Convenience constructor for a 1-of-1 FORS escape policy on a multisig account.</span></li>
+<li><code>pub fn single_slh_dsa(account: Address, slh_dsa_pk: Hash32, escape_signed_only: bool) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Convenience constructor for a 1-of-1 SLH-DSA escape policy on a multisig account.</span></li>
+<li><code>pub fn single_fors_shake256(account: Address, fors_root: Hash32, escape_signed_only: bool) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Convenience constructor for a 1-of-1 SHAKE256 FORS (<code>ForsHashSuite::Shake256V2</code>) escape policy on a multisig account (<code>[C-05]</code>).</span></li>
+<li><code>pub fn single_slh_dsa_256s(account: Address, slh_dsa_256s_commitment: Hash32, escape_signed_only: bool) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Convenience constructor for a 1-of-1 NIST Level-5 <code>SLH-DSA-SHAKE-256s</code> (<code>0x07</code>) escape policy on a multisig account (<code>[C-05]</code>).</span></li>
+<li><code>pub fn encode(&amp;self) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Canonical encoding: <code>account (32) || threshold (1) || escape_signed_only (1) || n (1) || n * (tag (1) || root (32))</code>.</span></li>
+<li><code>pub fn decode(bytes: &amp;[u8]) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Decodes a canonical <code>MultisigEscapePolicy</code>, rejecting non-canonical key order, duplicates, zero roots, invalid flags, and trailing bytes.</span></li>
+<li><code>pub fn commitment(&amp;self) -&gt; Hash32</code><br><span class="muted">Canonical 32-byte commitment stored in <code>KeyRecord::escape_root</code>.</span></li>
+<li><code>pub fn verify_escape_shares(&amp;self, digest: &amp;Hash32, shares: &amp;[MultisigEscapeShare]) -&gt; bool</code><br><span class="muted">Verifies exactly <code>escape_threshold</code> strictly ascending distinct hash-based escape shares over <code>digest</code> (supporting FORS V1 SHA-256, FORS V2 SHAKE256, SLH-DSA-128s/f, and NIST Level-5 <code>SLH-DSA-256s</code> <code>0x07</code>).</span></li>
+<li><code>pub fn escape_nullifiers(&amp;self, digest: &amp;Hash32, shares: &amp;[MultisigEscapeShare]) -&gt; Option&lt;Vec&lt;Hash32&gt;&gt;</code><br><span class="muted">Extracts all deterministic FORS escape-use and revealed-leaf nullifiers for <code>shares</code> over <code>digest</code> (<code>[C-05]</code>).</span></li>
+<li><code>pub fn verify_escape_shares_with_nullifiers(&amp;self, digest: &amp;Hash32, shares: &amp;[MultisigEscapeShare], mut is_spent: impl FnMut(&amp;Hash32) -&gt; bool) -&gt; Result&lt;Vec&lt;Hash32&gt;, KeyRotationError&gt;</code><br><span class="muted">Verifies <code>shares</code> over <code>digest</code> AND enforces FORS reuse protection against <code>is_spent</code> (<code>[C-05]</code>).</span></li>
+<li><code>pub fn fors_member_indices(&amp;self) -&gt; Vec&lt;u8&gt;</code><br><span class="muted">Returns the canonical indices of every FORS escape member (<code>ForsRoot</code> and <code>ForsShake256Root</code>) in <code>Self::escape_keys</code> in strictly ascending order.</span></li>
+<li><code>pub fn verify_fors_member_pops(&amp;self, chain: &amp;ChainDomain, pops: &amp;[MultisigEscapeMemberPop]) -&gt; bool</code><br><span class="muted">Verifies that <code>pops</code> provides a valid FORS Proof-of-Possession signature for EVERY FORS member root (<code>EscapeKeyKind::ForsRoot</code> and <code>EscapeKeyKind::ForsShake256Root</code>) in <code>Self::escape_keys</code>, bound to <code>(chain, self.account, member_root)</code> and matching the exact <code>ForsHashSuite</code> of each member.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="EscapeRootError">
+<h3><code>xcr_sdk::key_rotation::EscapeRootError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum EscapeRootError</code></pre>
+<p>Why registering or replacing an escape root is refused.</p>
+<details class="members"><summary>Variants and methods (9)</summary><ul>
+<li><code>NotTheActiveKey</code><br><span class="muted">The key is not the account's active key.</span></li>
+<li><code>BadSignature</code><br><span class="muted">The signature is not the active key's over the registration.</span></li>
+<li><code>AlreadyRegistered</code><br><span class="muted">The account already has an escape root; use escape-signed replacement instead.</span></li>
+<li><code>InvalidEscapeRoot</code><br><span class="muted">The escape root is all-zero, unchanged, or already registered to another account.</span></li>
+<li><code>NoEscapeRoot</code><br><span class="muted">The account has no escape root to replace.</span></li>
+<li><code>WrongEscapeKey</code><br><span class="muted">The presented escape public key does not match the stored escape root.</span></li>
+<li><code>BadEscapeSignature</code><br><span class="muted">The FORS escape signature over the replacement digest is invalid.</span></li>
+<li><code>BadEscapePop</code><br><span class="muted">The FORS proof-of-possession over the new escape root is missing or invalid (<code>08 HIGH-07</code>).</span></li>
+<li><code>EscapeSignaturesExhausted</code><br><span class="muted">The FORS escape-signature budget under the old root is exhausted.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="SignedEscapeRootReplace">
+<h3><code>xcr_sdk::key_rotation::SignedEscapeRootReplace</code> <span class="chip">type</span></h3>
+<pre class="sig"><code>pub type SignedEscapeRootReplace = (Address, ForsFewTimePublicKey, Hash32, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>Signed escape-root replacement bundle <code>(account, old_escape_pubkey, new_escape_root, tx_id, sig_bytes)</code>.</p>
+</article>
+<article class="ref-item" id="EscapeRegistration">
+<h3><code>xcr_sdk::EscapeRegistration</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct EscapeRegistration</code></pre>
+<p>A signed escape key registration: what <code>RegisterEscapeKey</code> carries.</p>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
+<li><code>pub tx_id: Hash32</code></li>
+<li><code>pub account: Address</code></li>
+<li><code>pub pubkey: PublicKey</code></li>
+<li><code>pub escape_root: Hash32</code></li>
+<li><code>pub fee: Amount</code></li>
+<li><code>pub escape_signed_only: bool</code></li>
+<li><code>pub sig: Vec&lt;u8&gt;</code></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="key_record_commitment">
+<h3><code>xcr_sdk::key_rotation::key_record_commitment</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn key_record_commitment(account: &amp;Address, record: Option&lt;&amp;KeyRecord&gt;) -&gt; Hash32</code></pre>
+<p>What an account's Account commits to in its reserved slot (<code>AccountState::aux_commitment</code>): the hash of its key record, so the state root commits to who may act for the account. An account with no record keeps the slot at zero, as every Account had before rotation existed.</p>
+</article>
+<article class="ref-item" id="may_act">
+<h3><code>xcr_sdk::key_rotation::may_act</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn may_act(keys: &amp;dyn AccountKeys, account: &amp;Address, presented_pubkey: &amp;PublicKey) -&gt; bool</code></pre>
+<p><code>authorised_spend_key</code> with the record <code>keys</code> holds for <code>account</code>.</p>
+</article>
+<article class="ref-item" id="verify_account_sig_in">
+<h3><code>xcr_sdk::key_rotation::verify_account_sig_in</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_account_sig_in(keys: &amp;dyn AccountKeys, account: &amp;Address, pubkey: &amp;PublicKey, digest: &amp;Hash32, sig: &amp;[u8]) -&gt; bool</code></pre>
+<p><code>verify_account_sig</code> with the record <code>keys</code> holds for <code>account</code>. Every node-side check of an account's own signature goes through this or <code>may_act</code>.</p>
+</article>
+<article class="ref-item" id="authorised_spend_key">
+<h3><code>xcr_sdk::key_rotation::authorised_spend_key</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn authorised_spend_key(account: &amp;Address, key_record: Option&lt;&amp;KeyRecord&gt;, presented_pubkey: &amp;PublicKey) -&gt; bool</code></pre>
+<p>The one test of &quot;may this key act for this account&quot;. Every handler that today compares <code>pubkey.to_address()</code> with an address must ask this instead.</p>
+</article>
+<article class="ref-item" id="verify_account_sig">
+<h3><code>xcr_sdk::key_rotation::verify_account_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_account_sig(account: &amp;Address, key_record: Option&lt;&amp;KeyRecord&gt;, pubkey: &amp;PublicKey, digest: &amp;Hash32, sig: &amp;[u8]) -&gt; bool</code></pre>
+<p>Checks a signature the way handlers check an account's own signature, but through <code>authorised_spend_key</code>: <code>pubkey</code> may act for <code>account</code> and <code>sig</code> is its signature over <code>digest</code>.</p>
+</article>
+<article class="ref-item" id="verify_agile_account_sig">
+<h3><code>xcr_sdk::key_rotation::verify_agile_account_sig</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_agile_account_sig(account: &amp;Address, key_record: Option&lt;&amp;KeyRecord&gt;, pubkey: &amp;PublicKey, digest: &amp;Hash32, sig: &amp;[u8]) -&gt; bool</code></pre>
+<p>Suite-agile post-quantum account signature check accepting all stateless PQ schemes (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, <code>SlhDsa256s</code> <code>0x07</code>, and <code>HybridMultisig</code> with agile members) through <code>authorised_spend_key</code> (<code>[E-04]</code>).</p>
+</article>
+<article class="ref-item" id="verify_agile_account_sig_in">
+<h3><code>xcr_sdk::key_rotation::verify_agile_account_sig_in</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_agile_account_sig_in(keys: &amp;dyn AccountKeys, account: &amp;Address, pubkey: &amp;PublicKey, digest: &amp;Hash32, sig: &amp;[u8]) -&gt; bool</code></pre>
+<p><code>verify_agile_account_sig</code> against the ledger <code>keys</code>.</p>
+</article>
+<article class="ref-item" id="check_key_rotation">
+<h3><code>xcr_sdk::key_rotation::check_key_rotation</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_key_rotation(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, cert: &amp;KeyRotationCert, seal_epoch: EpochId, limits: &amp;RotationLimits&lt;'_&gt;) -&gt; Result&lt;KeyRecord, KeyRotationError&gt;</code></pre>
+<p>The key record to store when <code>cert</code> runs for <code>account</code> in the seal of epoch <code>seal_epoch</code>.</p>
+</article>
+<article class="ref-item" id="next_escape_sig_nullifier">
+<h3><code>xcr_sdk::key_rotation::next_escape_sig_nullifier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn next_escape_sig_nullifier(escape_root: &amp;Hash32, mut is_spent: impl FnMut(&amp;Hash32) -&gt; bool) -&gt; Result&lt;Hash32, KeyRotationError&gt;</code></pre>
+<p>Allocates the next unused FORS signature budget slot (<code>0..MAX_ESCAPE_SIGNATURES</code>) for <code>escape_root</code>, or refuses with <code>KeyRotationError::EscapeSignaturesExhausted</code> (<code>CRYPTO-03</code>).</p>
+</article>
+<article class="ref-item" id="sign_key_rotation">
+<h3><code>xcr_sdk::key_rotation::sign_key_rotation</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_key_rotation(chain: &amp;ChainDomain, account: &amp;Address, generation: u32, outgoing_seed: &amp;[u8; 32], incoming_seed: &amp;[u8; 32], effective_epoch: EpochId) -&gt; Result&lt;KeyRotationCert, &amp;'static str&gt;</code></pre>
+<p>Signs a routine rotation of <code>account</code> from the key of <code>outgoing_seed</code> to the key of <code>incoming_seed</code>, as generation <code>generation</code>, for epoch <code>effective_epoch</code>. Both seeds are wallet seeds (<code>crate::keys::account_keypair</code>).</p>
+</article>
+<article class="ref-item" id="key_rotation_digest_with_fee">
+<h3><code>xcr_sdk::key_rotation::key_rotation_digest_with_fee</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn key_rotation_digest_with_fee(chain: &amp;ChainDomain, account: &amp;Address, generation: u32, previous_pubkey: &amp;PublicKey, new_pubkey: &amp;PublicKey, effective_epoch: EpochId, max_fee: Amount) -&gt; Hash32</code></pre>
+<p>Rotation signing digest binding an explicit <code>max_fee</code> cap.</p>
+</article>
+<article class="ref-item" id="sign_key_rotation_with_keypairs">
+<h3><code>xcr_sdk::key_rotation::sign_key_rotation_with_keypairs</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_key_rotation_with_keypairs(chain: &amp;ChainDomain, account: &amp;Address, generation: u32, outgoing: &amp;mut Keypair, incoming: &amp;mut Keypair, effective_epoch: EpochId) -&gt; Result&lt;KeyRotationCert, &amp;'static str&gt;</code></pre>
+<p>Signs a routine rotation of <code>account</code> using explicit stateless post-quantum keypairs (<code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code> <code>0x07</code>, <code>[E-04]</code>).</p>
+</article>
+<article class="ref-item" id="multisig_fors_use_nullifier">
+<h3><code>xcr_sdk::key_rotation::multisig_fors_use_nullifier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn multisig_fors_use_nullifier(fors_root: &amp;Hash32, slot: u8) -&gt; Hash32</code></pre>
+<p>Deterministic SHAKE256 nullifier slot recording one FORS escape use for a member root inside a <code>MultisigEscapePolicy</code> (<code>[C-05]</code>).</p>
+</article>
+<article class="ref-item" id="check_multisig_escape_registration">
+<h3><code>xcr_sdk::key_rotation::check_multisig_escape_registration</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_multisig_escape_registration(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, presented_pubkey: &amp;PublicKey, policy: &amp;MultisigEscapePolicy, fee: Amount, multisig_sig_bytes: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
+<p>Registers a <code>MultisigEscapePolicy</code> for a <code>HybridMultisig</code> account, verified by a <code>k</code>-of-<code>n</code> multisig signature over <code>escape_root_register_digest_for</code> committing to <code>policy.commitment()</code>.</p>
+</article>
+<article class="ref-item" id="check_multisig_escape_rotation_with_nullifiers">
+<h3><code>xcr_sdk::key_rotation::check_multisig_escape_rotation_with_nullifiers</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_multisig_escape_rotation_with_nullifiers(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, previous_pubkey: &amp;PublicKey, new_pubkey: &amp;PublicKey, generation: u32, effective_epoch: EpochId, seal_epoch: EpochId, limits: &amp;RotationLimits&lt;'_&gt;, policy: &amp;MultisigEscapePolicy, escape_shares: &amp;[MultisigEscapeShare], new_key_pop_sig: &amp;Signature, is_spent: impl FnMut(&amp;Hash32) -&gt; bool) -&gt; Result&lt;(KeyRecord, Vec&lt;Hash32&gt;), KeyRotationError&gt;</code></pre>
+<p>Verifies an emergency post-lattice escape rotation of a <code>HybridMultisig</code> account authorized by its registered <code>MultisigEscapePolicy</code> (<code>FORS</code> V1/V2 and/or <code>SLH-DSA</code> 128s/f/256s threshold shares), enforcing FORS one-time leaf/escape-use nullifiers and per-member use limits against <code>is_spent</code> (<code>[C-05]</code>).</p>
+</article>
+<article class="ref-item" id="check_multisig_escape_rotation">
+<h3><code>xcr_sdk::key_rotation::check_multisig_escape_rotation</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_multisig_escape_rotation(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, previous_pubkey: &amp;PublicKey, new_pubkey: &amp;PublicKey, generation: u32, effective_epoch: EpochId, seal_epoch: EpochId, limits: &amp;RotationLimits&lt;'_&gt;, policy: &amp;MultisigEscapePolicy, escape_shares: &amp;[MultisigEscapeShare], new_key_pop_sig: &amp;Signature) -&gt; Result&lt;KeyRecord, KeyRotationError&gt;</code></pre>
+<p>Stateless verification helper for an emergency post-lattice escape rotation of a <code>HybridMultisig</code> account authorized by its registered <code>MultisigEscapePolicy</code>.</p>
+</article>
+<article class="ref-item" id="escape_keypair">
+<h3><code>xcr_sdk::key_rotation::escape_keypair</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_keypair(master_seed: &amp;[u8; 32]) -&gt; ForsFewTimeKeypair</code></pre>
+<p>The wallet's hash-only escape keypair. It comes from the same seed as the account key, so it protects against the account's signature algorithms being broken, not against the seed being stolen. Building it hashes 8,192 leaves.</p>
+</article>
+<article class="ref-item" id="escape_keypair_shake256">
+<h3><code>xcr_sdk::key_rotation::escape_keypair_shake256</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_keypair_shake256(master_seed: &amp;[u8; 32]) -&gt; ForsFewTimeKeypair</code></pre>
+<p>Century-hardened <code>FORS-SHAKE256-32x8</code> (<code>ForsHashSuite::Shake256V2</code>) escape keypair resilient against a Year-150 SHA-256 collision break (<code>[C-05]</code>, <code>[E-06]</code>).</p>
+</article>
+<article class="ref-item" id="escape_root_pop_digest">
+<h3><code>xcr_sdk::key_rotation::escape_root_pop_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_root_pop_digest(chain: &amp;ChainDomain, account: &amp;Address, escape_root: &amp;Hash32) -&gt; Hash32</code></pre>
+<p>Proof-of-possession digest signed by the FORS escape key when registering <code>escape_root</code> for <code>account</code> on <code>chain</code>, preventing an attacker from front-running <code>register_escape_key</code> with someone else's root or replaying a PoP across chains.</p>
+</article>
+<article class="ref-item" id="sign_escape_root_pop_durable">
+<h3><code>xcr_sdk::key_rotation::sign_escape_root_pop_durable</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_escape_root_pop_durable&lt;S: DurableForsSink&gt;(chain: &amp;ChainDomain, account: &amp;Address, escape: &amp;mut ForsFewTimeKeypair, guard: &amp;mut ForsLeafGuard, sink: &amp;mut S) -&gt; Result&lt;Vec&lt;u8&gt;, ForsGuardError&lt;S::Error&gt;&gt;</code></pre>
+<p>Durably reserves a FORS signature slot via <code>ForsLeafGuard</code> + <code>DurableForsSink</code> before signing a proof-of-possession over <code>escape_root_pop_digest</code> (<code>08 HIGH-07</code>).</p>
+</article>
+<article class="ref-item" id="verify_escape_root_pop">
+<h3><code>xcr_sdk::key_rotation::verify_escape_root_pop</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_escape_root_pop(chain: &amp;ChainDomain, account: &amp;Address, escape_root: &amp;Hash32, pop_sig_bytes: &amp;[u8]) -&gt; bool</code></pre>
+<p>Verifies a FORS proof-of-possession signature over <code>escape_root_pop_digest</code> for <code>(chain, account, escape_root)</code>, preventing mempool front-running DoS on <code>RegisterEscapeKey</code> and <code>ReplaceEscapeKey</code> (<code>08 HIGH-07</code>).</p>
+</article>
+<article class="ref-item" id="escape_root_register_digest">
+<h3><code>xcr_sdk::key_rotation::escape_root_register_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_root_register_digest(chain: &amp;ChainDomain, account: &amp;Address, active_pubkey: &amp;PublicKey, escape_root: &amp;Hash32, fee: Amount) -&gt; Hash32</code></pre>
+<p>What the account's active key signs to register its escape root. Also the operation's id.</p>
+</article>
+<article class="ref-item" id="escape_root_register_digest_for">
+<h3><code>xcr_sdk::key_rotation::escape_root_register_digest_for</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_root_register_digest_for(chain: &amp;ChainDomain, account: &amp;Address, active_pubkey: &amp;PublicKey, escape_root: &amp;Hash32, fee: Amount, escape_signed_only: bool) -&gt; Hash32</code></pre>
+<p><code>escape_root_register_digest</code>, or with <code>escape_signed_only</code> the digest of a registration that also opts the account into accepting only key changes signed by the escape key. The two use different domains, so neither signature can be read as the other.</p>
+</article>
+<article class="ref-item" id="sign_escape_root_register">
+<h3><code>xcr_sdk::key_rotation::sign_escape_root_register</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_escape_root_register(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], escape: &amp;ForsFewTimePublicKey, fee: Amount, escape_signed_only: bool) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>Signs registering <code>escape</code> as the escape key of the wallet's own account, which must not have rotated yet: <code>(account, pubkey, tx_id, signature)</code>. With <code>escape_signed_only</code> the account accepts only key changes signed by the escape key from then on.</p>
+</article>
+<article class="ref-item" id="escape_sig_use_nullifier">
+<h3><code>xcr_sdk::key_rotation::escape_sig_use_nullifier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_sig_use_nullifier(escape_root: &amp;Hash32, slot: u8) -&gt; Hash32</code></pre>
+<p>Deterministic nullifier slot recording one FORS escape signature under <code>escape_root</code>.</p>
+</article>
+<article class="ref-item" id="check_escape_root_registration">
+<h3><code>xcr_sdk::key_rotation::check_escape_root_registration</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_escape_root_registration(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, presented_pubkey: &amp;PublicKey, escape_root: &amp;Hash32, fee: Amount, escape_signed_only: bool, sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
+<p>The key record to store when <code>account</code> first registers <code>escape_root</code>.</p>
+</article>
+<article class="ref-item" id="check_escape_root_registration_with_pop">
+<h3><code>xcr_sdk::key_rotation::check_escape_root_registration_with_pop</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_escape_root_registration_with_pop(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: Option&lt;&amp;KeyRecord&gt;, presented_pubkey: &amp;PublicKey, escape_root: &amp;Hash32, fee: Amount, escape_signed_only: bool, sig: &amp;[u8], escape_pop_sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
+<p><code>check_escape_root_registration</code> plus mandatory FORS proof-of-possession verification over <code>escape_root_pop_digest</code> (<code>08 HIGH-07</code>), preventing mempool front-running DoS against global escape-root uniqueness.</p>
+</article>
+<article class="ref-item" id="escape_root_replace_digest">
+<h3><code>xcr_sdk::key_rotation::escape_root_replace_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn escape_root_replace_digest(chain: &amp;ChainDomain, account: &amp;Address, old_escape_root: &amp;Hash32, new_escape_root: &amp;Hash32, fee: Amount, escape_sig_slot: u8) -&gt; Hash32</code></pre>
+<p>Digest the current escape key signs to replace the registered root with <code>new_escape_root</code>.</p>
+</article>
+<article class="ref-item" id="sign_escape_root_replace_durable">
+<h3><code>xcr_sdk::key_rotation::sign_escape_root_replace_durable</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_escape_root_replace_durable&lt;S: DurableForsSink&gt;(chain: &amp;ChainDomain, account: Address, old_escape: &amp;mut ForsFewTimeKeypair, guard: &amp;mut ForsLeafGuard, sink: &amp;mut S, new_escape: &amp;ForsFewTimePublicKey, fee: Amount, escape_sig_slot: u8) -&gt; Result&lt;SignedEscapeRootReplace, ForsGuardError&lt;S::Error&gt;&gt;</code></pre>
+<p>Durably reserves a FORS slot via <code>guard</code> + <code>sink</code> before signing an escape-root replacement under <code>old_escape</code>, supporting both V1 SHA-256 and V2 SHAKE256 FORS keypairs.</p>
+</article>
+<article class="ref-item" id="check_escape_root_replacement">
+<h3><code>xcr_sdk::key_rotation::check_escape_root_replacement</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_escape_root_replacement(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: &amp;KeyRecord, current_escape_pubkey: &amp;ForsFewTimePublicKey, new_escape_root: &amp;Hash32, fee: Amount, escape_sig_slot: u8, escape_sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
+<p>The key record to store when <code>account</code> replaces its escape root, signed by the current escape key. Consumes FORS budget slot <code>escape_sig_slot</code> under the old root (caller records the matching nullifier). Ordinary account keys cannot authorize replacement.</p>
+</article>
+<article class="ref-item" id="check_escape_root_replacement_with_pop">
+<h3><code>xcr_sdk::key_rotation::check_escape_root_replacement_with_pop</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn check_escape_root_replacement_with_pop(chain: &amp;ChainDomain, account: &amp;Address, current_key_record: &amp;KeyRecord, current_escape_pubkey: &amp;ForsFewTimePublicKey, new_escape_root: &amp;Hash32, fee: Amount, escape_sig_slot: u8, escape_sig: &amp;[u8], new_escape_pop_sig: &amp;[u8]) -&gt; Result&lt;KeyRecord, EscapeRootError&gt;</code></pre>
+<p><code>check_escape_root_replacement</code> plus mandatory FORS proof-of-possession verification over <code>new_escape_root</code> (<code>08 HIGH-07</code>), preventing replacement front-running DoS.</p>
+</article>
+<article class="ref-item" id="plan_key_change">
+<h3><code>xcr_sdk::plan_key_change</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_key_change(chain: &amp;ChainDomain, account: &amp;Address, record: Option&lt;&amp;KeyRecord&gt;, current_seed: &amp;[u8; 32], new_seed: &amp;[u8; 32], epoch: EpochId) -&gt; Result&lt;KeyRotationCert, String&gt;</code></pre>
+<p>Signs the change of <code>account</code>'s key from the key of the wallet seed <code>current_seed</code> to the key of <code>new_seed</code>, for the seal of <code>epoch</code>. <code>record</code> is the account's key record as the network holds it (<code>GetKeyRecord</code>), <code>None</code> if its key never changed.</p>
+</article>
+<article class="ref-item" id="plan_escape_registration">
+<h3><code>xcr_sdk::plan_escape_registration</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_escape_registration(chain: &amp;ChainDomain, seed: &amp;[u8; 32], record: Option&lt;&amp;KeyRecord&gt;, fee: Amount, escape_signed_only: bool) -&gt; Result&lt;EscapeRegistration, String&gt;</code></pre>
+<p>Signs registering the escape key derived from the wallet seed <code>seed</code> for the wallet's own account, paying <code>fee</code>. With <code>escape_signed_only</code> the account takes key changes signed by the escape key only, from then on. <code>record</code> is the account's key record (<code>GetKeyRecord</code>).</p>
+</article>
+<article class="ref-item" id="plan_escape_registration_shake256">
+<h3><code>xcr_sdk::plan_escape_registration_shake256</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_escape_registration_shake256(chain: &amp;ChainDomain, seed: &amp;[u8; 32], record: Option&lt;&amp;KeyRecord&gt;, fee: Amount, escape_signed_only: bool) -&gt; Result&lt;EscapeRegistration, String&gt;</code></pre>
+<p>Signs registering the century-hardened <code>FORS-SHAKE256-32x8</code> (<code>ForsHashSuite::Shake256V2</code>) escape key derived from <code>seed</code> for the wallet's account, immune to a Year-150 SHA-256 break (<code>[S5-E5]</code>, <code>[S1-C05]</code>).</p>
+</article>
+<article class="ref-item" id="plan_key_change_with_scheme">
+<h3><code>xcr_sdk::plan_key_change_with_scheme</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_key_change_with_scheme(chain: &amp;ChainDomain, account: &amp;Address, record: Option&lt;&amp;KeyRecord&gt;, current_seed: &amp;[u8; 32], current_scheme: SignatureScheme, new_seed: &amp;[u8; 32], new_scheme: SignatureScheme, epoch: EpochId) -&gt; Result&lt;KeyRotationCert, String&gt;</code></pre>
+<p>Signs a suite-agile key change of <code>account</code> from <code>(current_seed, current_scheme)</code> to <code>(new_seed, new_scheme)</code> (supporting <code>HybridSchnorr25519MlDsa65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, and NIST Level-5 post-lattice <code>SlhDsa256s</code> <code>0x07</code>, <code>[S5-E5]</code>).</p>
+</article>
+<article class="ref-item" id="plan_post_lattice_migration">
+<h3><code>xcr_sdk::plan_post_lattice_migration</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_post_lattice_migration(chain: &amp;ChainDomain, account: &amp;Address, record: Option&lt;&amp;KeyRecord&gt;, current_seed: &amp;[u8; 32], new_seed: &amp;[u8; 32], epoch: EpochId) -&gt; Result&lt;KeyRotationCert, String&gt;</code></pre>
+<p>Convenience planner migrating <code>account</code> directly from its active scheme (<code>Hybrid65</code>, <code>HybridMlDsa87</code>, <code>SlhDsa</code>, or <code>SlhDsa256s</code>) to NIST Level-5 post-lattice <code>SLH-DSA-256s</code> (<code>0x07</code>) (<code>[S5-E5]</code>).</p>
+</article>
+<article class="ref-item" id="plan_escape_key_change_durable">
+<h3><code>xcr_sdk::plan_escape_key_change_durable</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_escape_key_change_durable(chain: &amp;ChainDomain, account: &amp;Address, record: &amp;KeyRecord, escape: &amp;mut ForsFewTimeKeypair, fors_store: &amp;mut FileForsLeafStore, max_signatures: u32, new_seed: &amp;[u8; 32], new_scheme: SignatureScheme, epoch: EpochId) -&gt; Result&lt;KeyRotationCert, String&gt;</code></pre>
+<p>Durably reserves a FORS signature slot in <code>fors_store</code> (write-before-sign, clamped to <code>MAX_FORS_USES</code> = <code>4</code>) and signs an emergency or <code>--escape-only</code> key rotation of <code>account</code> authorized by its registered hash-based FORS escape key (<code>FORS-SHA256</code> or <code>FORS-SHAKE256</code>) to any stateless PQ target scheme (including <code>SLH-DSA-256s</code> <code>0x07</code>).</p>
+</article>
+<article class="ref-item" id="plan_escape_root_pop_durable">
+<h3><code>xcr_sdk::plan_escape_root_pop_durable</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_escape_root_pop_durable(chain: &amp;ChainDomain, account: &amp;Address, escape: &amp;mut ForsFewTimeKeypair, fors_store: &amp;mut FileForsLeafStore) -&gt; Result&lt;Vec&lt;u8&gt;, String&gt;</code></pre>
+<p>Durably reserves slot <code>0</code> in <code>fors_store</code> (write-before-sign) and signs the mandatory <code>XCRPOP01</code> FORS proof-of-possession over <code>escape_root_pop_digest</code>, returning canonical wire bytes (<code>9,248 B</code> for <code>FORS-SHA256</code> or <code>9,249 B</code> versioned for <code>FORS-SHAKE256</code>).</p>
+</article>
+<article class="ref-item" id="plan_escape_root_replace_durable">
+<h3><code>xcr_sdk::plan_escape_root_replace_durable</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_escape_root_replace_durable(chain: &amp;ChainDomain, account: &amp;Address, record: &amp;KeyRecord, old_escape: &amp;mut ForsFewTimeKeypair, old_fors_store: &amp;mut FileForsLeafStore, new_escape_root: &amp;Hash32, fee: Amount, pop_already_consumed: bool) -&gt; Result&lt;(u8, Hash32, Vec&lt;u8&gt;), String&gt;</code></pre>
+<p>Atomically locks <code>old_fors_store</code>, reconciles PoP-vs-rotation usage (<code>&lt;= MAX_FORS_USES</code>), computes <code>escape_root_replace_digest</code> bound to the exact locked on-chain <code>escape_sig_slot</code>, durably persists <code>used + 1</code> BEFORE signing under <code>old_escape</code>, and returns <code>(escape_sig_slot, tx_id, encoded_old_escape_sig)</code>.</p>
+</article>
+<article class="ref-item" id="plan_multisig_escape_policy">
+<h3><code>xcr_sdk::plan_multisig_escape_policy</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_multisig_escape_policy(account: Address, escape_threshold: u8, escape_keys: Vec&lt;EscapeKeyKind&gt;, escape_signed_only: bool) -&gt; Result&lt;MultisigEscapePolicy, String&gt;</code></pre>
+<p>Builds a validated canonical <code>MultisigEscapePolicy</code> binding a <code>HybridMultisig</code> account to <code>escape_threshold</code>-of-<code>n</code> pure hash-based escape keys (<code>FORS-SHA256</code>, <code>FORS-SHAKE256</code>, <code>SLH-DSA-128s</code>, and/or <code>SLH-DSA-256s</code>).</p>
+</article>
+<article class="ref-item" id="plan_multisig_escape_policy_slh_dsa_256s">
+<h3><code>xcr_sdk::plan_multisig_escape_policy_slh_dsa_256s</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_multisig_escape_policy_slh_dsa_256s(account: Address, escape_threshold: u8, member_seeds: &amp;[[u8; 32]], escape_signed_only: bool) -&gt; Result&lt;MultisigEscapePolicy, String&gt;</code></pre>
+<p>Builds a <code>threshold</code>-of-<code>n</code> <code>MultisigEscapePolicy</code> backed by NIST Level-5 <code>SLH-DSA-256s</code> (<code>0x07</code>) member escape keys derived from <code>member_seeds</code> (<code>[S5-E5]</code>, <code>[S1-C05]</code>).</p>
+</article>
+<article class="ref-item" id="plan_multisig_escape_policy_fors_shake256">
+<h3><code>xcr_sdk::plan_multisig_escape_policy_fors_shake256</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn plan_multisig_escape_policy_fors_shake256(account: Address, escape_threshold: u8, member_seeds: &amp;[[u8; 32]], escape_signed_only: bool) -&gt; Result&lt;MultisigEscapePolicy, String&gt;</code></pre>
+<p>Builds a <code>threshold</code>-of-<code>n</code> <code>MultisigEscapePolicy</code> backed by century-hardened <code>FORS-SHAKE256-32x8</code> member escape roots derived from <code>member_seeds</code> (<code>[S5-E5]</code>, <code>[S1-C05]</code>).</p>
+</article>
+<article class="ref-item" id="multisig_escape_rotation_digest_and_pop">
+<h3><code>xcr_sdk::multisig_escape_rotation_digest_and_pop</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn multisig_escape_rotation_digest_and_pop(chain: &amp;ChainDomain, account: &amp;Address, record: &amp;KeyRecord, new_kp: &amp;mut Keypair, epoch: EpochId) -&gt; Result&lt;(u32, Hash32, Signature), String&gt;</code></pre>
+<p>Computes <code>(next_generation, signing_digest, new_key_pop_sig)</code> for an emergency <code>MultisigEscapePolicy</code> rotation to <code>new_kp</code> (e.g. <code>SLH-DSA-256s</code> <code>0x07</code>).</p>
+</article>
+<article class="ref-item" id="sign_multisig_escape_share_slh_dsa">
+<h3><code>xcr_sdk::sign_multisig_escape_share_slh_dsa</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_multisig_escape_share_slh_dsa(index: u8, digest: &amp;Hash32, member_kp: &amp;mut Keypair) -&gt; Result&lt;MultisigEscapeShare, String&gt;</code></pre>
+<p>Signs one <code>MultisigEscapeShare::SlhDsa</code> escape share at policy index <code>index</code> using a stateless <code>SLH-DSA-256s</code> (or <code>SLH-DSA-128s</code>) member keypair.</p>
+</article>
+<article class="ref-item" id="sign_multisig_escape_share_fors_durable">
+<h3><code>xcr_sdk::sign_multisig_escape_share_fors_durable</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_multisig_escape_share_fors_durable(index: u8, digest: &amp;Hash32, escape: &amp;mut ForsFewTimeKeypair, fors_store: &amp;mut FileForsLeafStore, max_signatures: u32) -&gt; Result&lt;MultisigEscapeShare, String&gt;</code></pre>
+<p>Signs one <code>MultisigEscapeShare::Fors</code> escape share at policy index <code>index</code> using a <code>FORS-SHA256</code> or <code>FORS-SHAKE256</code> escape keypair backed by a durable <code>&amp;mut FileForsLeafStore</code> (write-before-sign, clamped to <code>MAX_FORS_USES</code> = <code>4</code>, <code>ID-06</code>).</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="KEY_RECORD_COMMITMENT_TAG">
+<h3><code>xcr_sdk::key_rotation::KEY_RECORD_COMMITMENT_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const KEY_RECORD_COMMITMENT_TAG: &amp;str</code></pre>
+<p>Domain tag of <code>key_record_commitment</code>.</p>
+</article>
+<article class="ref-item" id="MAX_MULTISIG_FORS_ESCAPE_USES">
+<h3><code>xcr_sdk::key_rotation::MAX_MULTISIG_FORS_ESCAPE_USES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_MULTISIG_FORS_ESCAPE_USES: u8</code></pre>
+<p>Maximum per-member FORS escape uses permitted under a <code>MultisigEscapePolicy</code> (<code>[C-05]</code>).</p>
+</article>
+<article class="ref-item" id="MULTISIG_ESCAPE_POLICY_TAG">
+<h3><code>xcr_sdk::key_rotation::MULTISIG_ESCAPE_POLICY_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MULTISIG_ESCAPE_POLICY_TAG: &amp;str</code></pre>
+<p>Domain tag for <code>MultisigEscapePolicy::commitment</code>.</p>
+</article>
+<article class="ref-item" id="ESCAPE_KEY_TAG">
+<h3><code>xcr_sdk::key_rotation::ESCAPE_KEY_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ESCAPE_KEY_TAG: &amp;str</code></pre>
+<p>Domain tag for a wallet's escape key.</p>
+</article>
+<article class="ref-item" id="ESCAPE_KEY_SHAKE256_TAG">
+<h3><code>xcr_sdk::key_rotation::ESCAPE_KEY_SHAKE256_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ESCAPE_KEY_SHAKE256_TAG: &amp;str</code></pre>
+<p>Domain tag for a wallet's century-hardened SHAKE256 (<code>ForsHashSuite::Shake256V2</code>) escape key.</p>
+</article>
+<article class="ref-item" id="MAX_ESCAPE_SIGNATURES">
+<h3><code>xcr_sdk::key_rotation::MAX_ESCAPE_SIGNATURES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_ESCAPE_SIGNATURES: u8</code></pre>
+<p>Maximum FORS escape signatures permitted per registered <code>escape_root</code> (<code>CRYPTO-03</code>).</p>
+</article>
+<article class="ref-item" id="ESCAPE_ROOT_REPLACE_TAG">
+<h3><code>xcr_sdk::key_rotation::ESCAPE_ROOT_REPLACE_TAG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const ESCAPE_ROOT_REPLACE_TAG: &amp;str</code></pre>
+<p>Domain for escape-root replacement digests (signed by the current FORS escape key).</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Credits sites</h2>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Trust</h2>
+        <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Help</h2>
+        <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

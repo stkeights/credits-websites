@@ -1,0 +1,440 @@
+{
+    "generated_at":  "2026-12-23T02:48:58Z",
+    "rustc_version":  "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "total_repos":  10,
+    "total_crates":  50,
+    "total_files":  24729,
+    "total_bytes":  330310775,
+    "repos":  [
+                  {
+                      "name":  "xcr-protocol",
+                      "crate_count":  14,
+                      "file_count":  9492,
+                      "size_bytes":  120453732,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-primitives",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_primitives",
+                                         "path":  "crates/xcr-protocol/xcr_primitives/index.html",
+                                         "summary":  "Core fixed-point XCR denominations, Pocket \u0026 Vault state machines, fee splits, and transactions."
+                                     },
+                                     {
+                                         "name":  "xcr-codec",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_codec",
+                                         "path":  "crates/xcr-protocol/xcr_codec/index.html",
+                                         "summary":  "Dependency-free text and byte codecs shared by every Credits (XCR) crate."
+                                     },
+                                     {
+                                         "name":  "xcr-wire-protocol",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_wire_protocol",
+                                         "path":  "crates/xcr-protocol/xcr_wire_protocol/index.html",
+                                         "summary":  "The network protocol: the byte layout of every message nodes and wallets exchange."
+                                     },
+                                     {
+                                         "name":  "xcr-consensus",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_consensus",
+                                         "path":  "crates/xcr-protocol/xcr_consensus/index.html",
+                                         "summary":  "Compute-elected quorum, 1-RTT Single-Owner Fast Path (~150-250 ms), and 3-round BFT DAG."
+                                     },
+                                     {
+                                         "name":  "xcr-crypto",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_crypto",
+                                         "path":  "crates/xcr-protocol/xcr_crypto/index.html",
+                                         "summary":  "Safe Rust cryptography for Credits (XCR): SHA-256, SHA-3/SHAKE, BLAKE2b, Argon2id, ChaCha20-Poly1305, X25519, Edwards25519/Schnorr, FIPS 203 ML-KEM, FIPS 204 ML-DSA, hybrid PQ handshakes, stealth addresses, FORS, and WOTS+."
+                                     },
+                                     {
+                                         "name":  "xcr-csprng",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_csprng",
+                                         "path":  "crates/xcr-protocol/xcr_csprng/index.html",
+                                         "summary":  "Zero-dependency operating-system CSPRNG and volatile memory zeroization"
+                                     },
+                                     {
+                                         "name":  "xcr-ponc",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_ponc",
+                                         "path":  "crates/xcr-protocol/xcr_ponc/index.html",
+                                         "summary":  "Fair-launch Proof of Network Compute (PoNC) CPU VM and pool-free Epoch Share-DAG."
+                                     },
+                                     {
+                                         "name":  "xcr-stark",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_stark",
+                                         "path":  "crates/xcr-protocol/xcr_stark/index.html",
+                                         "summary":  "Hash-based zero-knowledge STARK proofs (Goldilocks field, FRI, SHA-256 commitments) for the quantum-safe shielded pool."
+                                     },
+                                     {
+                                         "name":  "xcr-stark-circuits",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_stark_circuits",
+                                         "path":  "crates/xcr-protocol/xcr_stark_circuits/index.html",
+                                         "summary":  "Application STARK circuits for Credits (XCR): quantum-safe shielded pool, association-set proofs of innocence, holder signals, and proof of reserves."
+                                     },
+                                     {
+                                         "name":  "xcr-contracts",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_contracts",
+                                         "path":  "crates/xcr-protocol/xcr_contracts/index.html",
+                                         "summary":  "Layer-1 contract rules for Credits (XCR): types, signing digests and signature checks, with no access to the operating system."
+                                     },
+                                     {
+                                         "name":  "xcr-bulletproofs",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_bulletproofs",
+                                         "path":  "crates/xcr-protocol/xcr_bulletproofs/index.html",
+                                         "summary":  "Pedersen commitments, Borromean and logarithmic Inner-Product Bulletproof range proofs, confidential transfer balance proofs, and ISO-20022 encrypted receipts."
+                                     },
+                                     {
+                                         "name":  "xcr-epoch-kernel",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_epoch_kernel",
+                                         "path":  "crates/xcr-protocol/xcr_epoch_kernel/index.html",
+                                         "summary":  "The network\u0027s rate regulator: epoch difficulty, seal judgment, the emission schedule, and the check that a new binary still follows it."
+                                     },
+                                     {
+                                         "name":  "xcr-state",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_state",
+                                         "path":  "crates/xcr-protocol/xcr_state/index.html",
+                                         "summary":  "The Credits (XCR) ledger state and the records that change it: every account and contract, how a record applies, and the state root."
+                                     },
+                                     {
+                                         "name":  "xcr-state-transition",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_state_transition",
+                                         "path":  "crates/xcr-protocol/xcr_state_transition/index.html",
+                                         "summary":  "The Credits (XCR) request handlers: what each contract request does to the ledger, as the records a node writes."
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-core",
+                      "crate_count":  18,
+                      "file_count":  10882,
+                      "size_bytes":  132360737,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-net-socket",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_net_socket",
+                                         "path":  "crates/xcr-core/xcr_net_socket/index.html",
+                                         "summary":  "Zero-dependency dual-stack IPv6/IPv4 UDP socket binding (Winsock2 \u0026 BSD sockets)."
+                                     },
+                                     {
+                                         "name":  "xcr-p2p",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_p2p",
+                                         "path":  "crates/xcr-core/xcr_p2p/index.html",
+                                         "summary":  "The link a node opens and keeps: the UDP session, peer discovery, Bitcoin genesis header fetch, and the wallet\u0027s request caller."
+                                     },
+                                     {
+                                         "name":  "xcr-durable-fs",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_durable_fs",
+                                         "path":  "crates/xcr-core/xcr_durable_fs/index.html",
+                                         "summary":  "Crash-safe file replacement for Credits (XCR) nodes and wallets: write, fsync, rename, fsync the folder."
+                                     },
+                                     {
+                                         "name":  "xcr-secrets",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_secrets",
+                                         "path":  "crates/xcr-core/xcr_secrets/index.html",
+                                         "summary":  "Local secrets of a Credits (XCR) node or wallet: the master seed, its per-network seed and the node\u0027s admin token."
+                                     },
+                                     {
+                                         "name":  "xcr-wal-store",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_wal_store",
+                                         "path":  "crates/xcr-core/xcr_wal_store/index.html",
+                                         "summary":  "Crash-safe append-only Write-Ahead Log (WAL), torn-write recovery, and state Merkle store."
+                                     },
+                                     {
+                                         "name":  "xcr-release",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_release",
+                                         "path":  "crates/xcr-core/xcr_release/index.html",
+                                         "summary":  "Release manifests for Credits (XCR) nodes and apps: who may sign a release, and how a download is checked."
+                                     },
+                                     {
+                                         "name":  "xcr-sdk",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_sdk",
+                                         "path":  "crates/xcr-core/xcr_sdk/index.html",
+                                         "summary":  "Cross-platform Pocket \u0026 Vault self-custody wallet SDK with stealth scanning and ZK Proofs of Innocence."
+                                     },
+                                     {
+                                         "name":  "xcr-gpu-sys",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_gpu_sys",
+                                         "path":  "crates/xcr-core/xcr_gpu_sys/index.html",
+                                         "summary":  "Zero-dependency headless Linux OpenCL dynamic FFI bridge for Credits RecursiveZkState proving"
+                                     },
+                                     {
+                                         "name":  "xcr-crypto-simd",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_crypto_simd",
+                                         "path":  "crates/xcr-core/xcr_crypto_simd/index.html",
+                                         "summary":  "Zero-dependency core::arch SIMD-accelerated CryptoBackend (Q-05) for Credits (XCR) with automatic scalar fallback."
+                                     },
+                                     {
+                                         "name":  "xcr-node",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_node",
+                                         "path":  "crates/xcr-core/xcr_node/index.html",
+                                         "summary":  "The node: peers, the epoch loop, payments, epoch seals, and the node\u0027s own wallet. Credits Desktop and Credits Console (xcr-console) embed this library."
+                                     },
+                                     {
+                                         "name":  "xcr-ledger-executor",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_ledger_executor",
+                                         "path":  "crates/xcr-core/xcr_ledger_executor/index.html",
+                                         "summary":  "The node\u0027s ledger: accounts, contracts, pools, vaults, and the other requests a seal applies."
+                                     },
+                                     {
+                                         "name":  "xcr-self-update",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_self_update",
+                                         "path":  "crates/xcr-core/xcr_self_update/index.html",
+                                         "summary":  "The node\u0027s update daemon: the release swarm, the executable swap, and the rollback."
+                                     },
+                                     {
+                                         "name":  "xcr-wallet",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_wallet",
+                                         "path":  "crates/xcr-core/xcr_wallet/index.html",
+                                         "summary":  "Wallet library for Credits (XCR): holds a wallet file and talks to a node over UDP. Shared by the apps, the gateway and xcr-cli."
+                                     },
+                                     {
+                                         "name":  "xcr-cli",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_cli",
+                                         "path":  "crates/xcr-core/xcr_cli/index.html",
+                                         "summary":  "Command-line Pocket \u0026 Vault wallet client for Credits (XCR) over UDP/QUIC."
+                                     },
+                                     {
+                                         "name":  "xcr-bench-fuzz",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_bench_fuzz",
+                                         "path":  "crates/xcr-core/xcr_bench_fuzz/index.html",
+                                         "summary":  "Stage-3 adversarial wire/crypto fuzzers, 33% Byzantine attacker simulations, and TPS benchmarks."
+                                     },
+                                     {
+                                         "name":  "xcr-claims",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_claims",
+                                         "path":  "crates/xcr-core/xcr_claims/index.html",
+                                         "summary":  "The claims ledger check: every promise in the Credits documents is tied to the tests that prove it (docs/TESTING.md)."
+                                     },
+                                     {
+                                         "name":  "xcr-sim",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_sim",
+                                         "path":  "crates/xcr-core/xcr_sim/index.html",
+                                         "summary":  "Deterministic long-horizon simulations of the Credits (XCR) economic and permanent rules over 1,000 years and more (docs/TESTING.md §5)."
+                                     },
+                                     {
+                                         "name":  "xcr-testnet",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_testnet",
+                                         "path":  "crates/xcr-core/xcr_testnet/index.html",
+                                         "summary":  "Network tests for Credits (XCR): a private network of real node processes on one machine, with a relay that adds latency, loss and partitions (docs/TESTING.md §3 and §4)."
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-console",
+                      "crate_count":  6,
+                      "file_count":  902,
+                      "size_bytes":  13223872,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-console-sys",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_console_sys",
+                                         "path":  "crates/xcr-console/xcr_console_sys/index.html",
+                                         "summary":  "Zero-dependency native Win32 \u0026 POSIX terminal raw-mode, secret input, and process FFI for Credits Console."
+                                     },
+                                     {
+                                         "name":  "xcr-console-render",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_console_render",
+                                         "path":  "crates/xcr-console/xcr_console_render/index.html",
+                                         "summary":  "60-FPS double-buffered differential terminal renderer, website theme palette, and ∀ rain backdrop for Credits Console."
+                                     },
+                                     {
+                                         "name":  "xcr-console-node",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_console_node",
+                                         "path":  "crates/xcr-console/xcr_console_node/index.html",
+                                         "summary":  "Node directory layout, background lifecycle, live telemetry polling, headless server daemon, P2P Canary self-update hooks, and WAL maintenance for Credits Console."
+                                     },
+                                     {
+                                         "name":  "xcr-console-wallet",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_console_wallet",
+                                         "path":  "crates/xcr-console/xcr_console_wallet/index.html",
+                                         "summary":  "Encrypted wallet.xcr creation, 24-word recovery, stealth \u0026 payable addresses, and payment submission for Credits Console."
+                                     },
+                                     {
+                                         "name":  "xcr-console-ui",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_console_ui",
+                                         "path":  "crates/xcr-console/xcr_console_ui/index.html",
+                                         "summary":  "Zero-I/O responsive Wallet \u0026 Miner/Node tabbed dashboard views and floating modal overlays for Credits Console."
+                                     },
+                                     {
+                                         "name":  "xcr-console",
+                                         "version":  "0.5.7",
+                                         "ident":  "xcr_console",
+                                         "path":  "crates/xcr-console/xcr_console/index.html",
+                                         "summary":  "Unified 60-FPS live Rust TUI, Wallet, Miner, and Headless Server Node for Credits (XCR)."
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-keys",
+                      "crate_count":  1,
+                      "file_count":  88,
+                      "size_bytes":  2107470,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-operator-keys",
+                                         "version":  "0.1.0",
+                                         "ident":  "xcr_operator_keys",
+                                         "path":  "crates/xcr-keys/xcr_operator_keys/index.html",
+                                         "summary":  "Derive Credits operator keys from one remembered phrase."
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-ui",
+                      "crate_count":  2,
+                      "file_count":  705,
+                      "size_bytes":  10441898,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-ui",
+                                         "version":  "0.5.6",
+                                         "ident":  "xcr_ui",
+                                         "path":  "crates/xcr-ui/xcr_ui/index.html",
+                                         "summary":  "The Credits design system for egui: tokens, fonts, icons and components shared by Credits Desktop and Credits Mobile"
+                                     },
+                                     {
+                                         "name":  "xcr-multichain",
+                                         "version":  "0.5.6",
+                                         "ident":  "xcr_multichain",
+                                         "path":  "crates/xcr-ui/xcr_multichain/index.html",
+                                         "summary":  "Self-custody keys, addresses and transaction signing for Bitcoin and Litecoin, derived from a Credits wallet seed"
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-desktop",
+                      "crate_count":  1,
+                      "file_count":  283,
+                      "size_bytes":  10696515,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-desktop",
+                                         "version":  "0.5.3",
+                                         "ident":  "xcr_desktop",
+                                         "path":  "crates/xcr-desktop/xcr_desktop/index.html",
+                                         "summary":  "Native egui Desktop Wallet \u0026 1-Click Automatic Background Node for Credits (XCR)"
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-mobile",
+                      "crate_count":  1,
+                      "file_count":  1035,
+                      "size_bytes":  21559358,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-mobile",
+                                         "version":  "0.5.6",
+                                         "ident":  "xcr_mobile",
+                                         "path":  "crates/xcr-mobile/xcr_mobile/index.html",
+                                         "summary":  "Shared platform-independent wallet core, egui touch screens, and winit + wgpu runner for Credits on iOS and Android"
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-gateway",
+                      "crate_count":  5,
+                      "file_count":  861,
+                      "size_bytes":  11413326,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-http-kit",
+                                         "version":  "0.5.3",
+                                         "ident":  "xcr_http_kit",
+                                         "path":  "crates/xcr-gateway/xcr_http_kit/index.html",
+                                         "summary":  "Zero-dependency HTTP/1.1 framing, dual-surface listeners, origin/CSRF guards, operator login, and JSON-RPC 2.0 handler for Credits (XCR)."
+                                     },
+                                     {
+                                         "name":  "xcr-tx-broadcaster",
+                                         "version":  "0.5.3",
+                                         "ident":  "xcr_tx_broadcaster",
+                                         "path":  "crates/xcr-gateway/xcr_tx_broadcaster/index.html",
+                                         "summary":  "Keyless public store-and-forward transaction broadcaster and SMS multi-part collector for Credits (XCR)."
+                                     },
+                                     {
+                                         "name":  "xcr-merchant-pos",
+                                         "version":  "0.5.3",
+                                         "ident":  "xcr_merchant_pos",
+                                         "path":  "crates/xcr-gateway/xcr_merchant_pos/index.html",
+                                         "summary":  "HMAC-SHA256 merchant webhooks, durable 3-day retry outbox, signed checkout intents, embeddable pay widget, receipts, refunds, and proof-of-reserves for Credits (XCR)."
+                                     },
+                                     {
+                                         "name":  "xcr-http402",
+                                         "version":  "0.5.3",
+                                         "ident":  "xcr_http402",
+                                         "path":  "crates/xcr-gateway/xcr_http402/index.html",
+                                         "summary":  "HTTP 402 Payment Required challenges, MCP JSON-RPC 2.0 AI-agent spending guardrails, metered payment-channel streaming, and \u003cxcr-micropass\u003e capability for Credits (XCR)."
+                                     },
+                                     {
+                                         "name":  "xcr-gateway",
+                                         "version":  "0.5.3",
+                                         "ident":  "xcr_gateway",
+                                         "path":  "crates/xcr-gateway/xcr_gateway/index.html",
+                                         "summary":  "Headless zero-dependency HTTP/JSON-RPC Merchant POS, HTTP 402, MCP AI-agent allowance, and offline payment relay gateway for Credits (XCR)."
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-web-wallet",
+                      "crate_count":  1,
+                      "file_count":  396,
+                      "size_bytes":  5861632,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-web-wallet",
+                                         "version":  "0.5.3",
+                                         "ident":  "xcr_web_wallet",
+                                         "path":  "crates/xcr-web-wallet/xcr_web_wallet/index.html",
+                                         "summary":  "Loopback-only browser wallet UI, \u003cxcr-micropass\u003e visitor wallet, and standalone practice-chain sandbox for Credits (XCR)."
+                                     }
+                                 ]
+                  },
+                  {
+                      "name":  "xcr-explorer",
+                      "crate_count":  1,
+                      "file_count":  85,
+                      "size_bytes":  2192235,
+                      "crates":  [
+                                     {
+                                         "name":  "xcr-explorer",
+                                         "version":  "0.5.3",
+                                         "ident":  "xcr_explorer",
+                                         "path":  "crates/xcr-explorer/xcr_explorer/index.html",
+                                         "summary":  "Keyless read-only public network explorer and validator state snapshotter for Credits (XCR)."
+                                     }
+                                 ]
+                  }
+              ]
+}

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_PROTOCOL_VERSION","UPDATE_MANIFEST_FORMAT"],"fn":["decode_hex_32","decode_hex_64","derive_hybrid_release_keypair","derive_release_signing_keypair"],"struct":["DesktopUpdateManifest","ReleaseProtocol"]};

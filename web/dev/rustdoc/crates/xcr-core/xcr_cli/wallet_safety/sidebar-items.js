@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_ALERTS","QUIET_OUTFLOW_BITS"],"enum":["SafetyAction"],"fn":["after_balance_change","after_send","apply","envelope_rows","notebook_path","review_notes","unassigned_spends"],"struct":["ReviewNotes","SafetyView"]};

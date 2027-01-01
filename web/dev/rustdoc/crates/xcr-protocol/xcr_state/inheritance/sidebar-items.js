@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_HEIR_CLAIM_WINDOW_EPOCHS","POST_SEAL_ESTATE_ESCROW_PRUNE_BATCH","POST_SEAL_LEGACY_COMPACTION_BATCH","TAG_UPSERT_ESTATE_ESCROW","TAG_UPSERT_LEGACY_STATE"],"fn":["estate_escrow_leaf_hash","finalized_legacy_id","legacy_leaf_hash"],"struct":["CascadingEstateEscrow","EstateEscrow","LegacyState","StoredLegacyState"]};

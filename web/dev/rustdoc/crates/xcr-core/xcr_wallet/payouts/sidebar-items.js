@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_send_multi_payout","cli_split_bill_invoices"]};

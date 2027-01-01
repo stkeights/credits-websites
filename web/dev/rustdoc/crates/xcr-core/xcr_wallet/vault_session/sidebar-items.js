@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["SidecarKind","SidecarScope"],"struct":["ActiveAccount","GenesisOwnerKeypair","WalletContext","WalletSession","WalletVault"]};

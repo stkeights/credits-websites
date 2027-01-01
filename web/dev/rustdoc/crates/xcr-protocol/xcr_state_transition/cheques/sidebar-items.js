@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cash_or_cancel","execute_dtn_offline_voucher","status"]};

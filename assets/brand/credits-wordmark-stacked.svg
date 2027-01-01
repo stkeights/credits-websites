@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280">
+  <title>Credits (XCR) — Stacked Lockup</title>
+  <!-- Official stacked wordmark lockup. Uses currentColor for the wordmark text so inline SVGs
+       adapt automatically to Mist Pewter (#181d26) or Smoked Gunmetal (#edf0f5). For standalone
+       dark-background <img> usage, see credits-wordmark-stacked-dark.svg. -->
+  <defs>
+    <linearGradient id="xcr-ls-outer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1888b8"/>
+      <stop offset="1" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="xcr-ls-inner" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2090c1"/>
+      <stop offset="1" stop-color="#0b5eaa"/>
+    </linearGradient>
+    <linearGradient id="xcr-ls-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#4aa8de" stop-opacity="0.78"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(64 20) scale(0.8) translate(-65 -45)">
+    <g transform="translate(160 0) scale(1.20253 1) translate(-160 0)">
+      <path d="M160 46l78 30v56c0 52-34 88-78 102-44-14-78-50-78-102V76z" fill="url(#xcr-ls-outer)"/>
+      <path d="M160 47.4l76.4 29.4v55.2c0 50.8-33.2 86-76.4 99.8-43.2-13.8-76.4-49-76.4-99.8V76.8z" fill="none" stroke="url(#xcr-ls-rim)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M160 70l56 22v40c0 37-24 63-56 74-32-11-56-37-56-74V92z" fill="url(#xcr-ls-inner)"/>
+      <path d="M127.5 101.39 L160 178.89 L192.5 101.39" fill="none" stroke="#ffffff" stroke-width="12.5" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M117.34 120.14H202.66L197.42 132.64H122.58Z M126.77 142.64H193.23L187.99 155.14H132.01Z" fill="#ffffff"/>
+    </g>
+  </g>
+  <text x="140" y="236" text-anchor="middle" fill="currentColor" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="54" font-weight="650" letter-spacing="-0.025em">Credits</text>
+</svg>

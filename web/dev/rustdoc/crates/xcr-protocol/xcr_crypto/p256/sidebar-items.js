@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["P256_COMPRESSED_PK_BYTES","P256_SIGNATURE_BYTES","P256_UNCOMPRESSED_PK_BYTES","WEBAUTHN_FLAG_UP","WEBAUTHN_FLAG_UV","WEBAUTHN_MIN_AUTH_DATA_BYTES"],"fn":["der_to_raw_rs","normalize_low_s","p256_public_key_from_secret","validate_public_key","verify_low_s","verify_prehash_low_s","verify_webauthn_p256_strict"],"struct":["P256Point"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["coset_evaluate","coset_interpolate","domain_root","eval","eval_base","intt","ntt"]};

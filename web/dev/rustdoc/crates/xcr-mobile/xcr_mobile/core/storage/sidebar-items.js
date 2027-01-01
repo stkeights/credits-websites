@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["load_network_handle","load_vault_for_network","refresh_vault_for_network","save_network_handle","save_vault_for_network","write_atomic"],"struct":["Paths","Settings"]};

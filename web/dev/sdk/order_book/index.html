@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::order_book · Credits for developers</title>
+<meta name="description" content="The order book, converting payments and fees paid in tokens.">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<script src="../../../shared/theme.js"></script>
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">order_book</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">order_book</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::order_book</code></h1>
+<p class="lead">The order book, converting payments and fees paid in tokens.</p>
+<p class="muted">Generated from <code>crates/xcr-contracts/src/order_book.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/order_book/index.html">Open in Rustdoc</a>.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="SignedBatchAuctionOrder">
+<h3><code>xcr_sdk::order_book::SignedBatchAuctionOrder</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct SignedBatchAuctionOrder</code></pre>
+<p>A cryptographically authenticated <code>BatchAuctionOrder</code> paired with the owner's public key and agile signature (<code>S7</code>).</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub order: BatchAuctionOrder</code></li>
+<li><code>pub owner_pubkey: PublicKey</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="BatchAuctionOrder">
+<h3><code>xcr_sdk::order_book::BatchAuctionOrder</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct BatchAuctionOrder</code></pre>
+<p>Limit order submitted to a uniform-clearing-price epoch batch auction (zero front-running / sandwich MEV).</p>
+<details class="members"><summary>Public fields and methods (8)</summary><ul>
+<li><code>pub order_id: Hash32</code></li>
+<li><code>pub owner: Address</code></li>
+<li><code>pub is_bid: bool</code><br><span class="muted"><code>true</code> = bid (buy units at <code>&lt;= limit_price_bits</code>), <code>false</code> = ask (sell units at <code>&gt;= limit_price_bits</code>).</span></li>
+<li><code>pub limit_price_bits: u128</code></li>
+<li><code>pub units: u128</code></li>
+<li><code>pub fee_bits: u128</code></li>
+<li><code>pub const fn checked_notional_bits(&amp;self) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Checked order notional <code>units * limit_price_bits</code>, returning <code>None</code> on <code>u128</code> overflow (<code>[H-07]</code>).</span></li>
+<li><code>pub fn validate(&amp;self) -&gt; Result&lt;u128, &amp;'static str&gt;</code><br><span class="muted">Validates admission bounds: <code>units &gt; 0</code>, <code>limit_price_bits &gt; 0</code>, and neither <code>units * limit_price_bits</code> nor <code>notional + fee_bits</code> overflows <code>u128</code> (<code>[H-07]</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="BatchAuctionFill">
+<h3><code>xcr_sdk::order_book::BatchAuctionFill</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct BatchAuctionFill</code></pre>
+<p>Deterministic fill produced by <code>clear_uniform_price_batch_auction</code> at the single uniform clearing price.</p>
+<details class="members"><summary>Public fields and methods (6)</summary><ul>
+<li><code>pub order_id: Hash32</code></li>
+<li><code>pub owner: Address</code></li>
+<li><code>pub is_bid: bool</code></li>
+<li><code>pub filled_units: u128</code></li>
+<li><code>pub clearing_price_bits: u128</code></li>
+<li><code>pub const fn checked_notional_bits(&amp;self) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Checked settlement notional <code>filled_units * clearing_price_bits</code> (<code>[H-07]</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="BatchAuctionClearResult">
+<h3><code>xcr_sdk::order_book::BatchAuctionClearResult</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct BatchAuctionClearResult</code></pre>
+<p>Output of <code>clear_uniform_price_batch_auction</code>: single uniform clearing price, exact matched unit volume, and canonically ordered per-order fills.</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub clearing_price_bits: u128</code></li>
+<li><code>pub total_matched_units: u128</code></li>
+<li><code>pub fills: Vec&lt;BatchAuctionFill&gt;</code></li>
+<li><code>pub const fn total_notional_bits(&amp;self) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Checked total single-side cleared notional <code>total_matched_units * clearing_price_bits</code>.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="LimitOrder">
+<h3><code>xcr_sdk::LimitOrder</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct LimitOrder</code></pre>
+<p>Signed Layer-1 limit order on the <code>(asset_id / XCR)</code> native orderbook.</p>
+<details class="members"><summary>Public fields and methods (16)</summary><ul>
+<li><code>pub order_id: Hash32</code></li>
+<li><code>pub maker: Address</code></li>
+<li><code>pub maker_pubkey: PublicKey</code></li>
+<li><code>pub asset_id: Hash32</code></li>
+<li><code>pub is_sell_asset: bool</code><br><span class="muted"><code>true</code> = Ask (selling <code>asset_units</code> for <code>XCR</code>), <code>false</code> = Bid (buying <code>asset_units</code> with <code>XCR</code>).</span></li>
+<li><code>pub asset_units: u64</code></li>
+<li><code>pub price_bits_per_unit: u128</code><br><span class="muted">Price per <code>1</code> asset unit expressed in <code>XCR</code> bits (<code>1 XCR = 1_000_000_000_000 bits</code>).</span></li>
+<li><code>pub immediate_or_cancel: bool</code></li>
+<li><code>pub fee: Amount</code></li>
+<li><code>pub salt: [u8; 16]</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
+<li><code>pub fn compute_id(chain: &amp;ChainDomain, maker: &amp;Address, asset_id: &amp;Hash32, is_sell_asset: bool, asset_units: u64, price_bits_per_unit: u128, immediate_or_cancel: bool, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></li>
+<li><code>pub fn checked_quote_bits(units: u64, price_bits_per_unit: u128) -&gt; Option&lt;u128&gt;</code><br><span class="muted">Computes exact total <code>XCR</code> bits required for <code>units * price_bits_per_unit</code> using <code>u128</code> overflow checks.</span></li>
+<li><code>pub fn sign_new(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], asset_id: Hash32, is_sell_asset: bool, asset_units: u64, price_bits_per_unit: u128, immediate_or_cancel: bool, fee: Amount, salt: [u8; 16]) -&gt; Result&lt;Self, &amp;'static str&gt;</code></li>
+<li><code>pub fn verify(&amp;self, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">Stateless: valid if the account has not rotated its key (<code>docs/KEY_ROTATION_PLAN.md</code> §4, problem 1). A node checks through the ledger with the <code>_in</code> form.</span></li>
+<li><code>pub fn verify_in(&amp;self, keys: &amp;dyn crate::key_rotation::AccountKeys, chain: &amp;ChainDomain) -&gt; bool</code><br><span class="muted">The same check as the ledger <code>keys</code> says: the key must be the one that may act for the account now.</span></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="batch_auction_commit_id">
+<h3><code>xcr_sdk::order_book::batch_auction_commit_id</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn batch_auction_commit_id(chain: &amp;ChainDomain, owner: &amp;Address, asset_id: &amp;Hash32, commit_wave: u64, ciphertext_hash: &amp;Hash32, bond_fee: Amount) -&gt; Hash32</code></pre>
+<p>Computes the canonical chain-bound commit identifier for <code>SubmitBatchAuctionCommit</code> (<code>tag 105</code>), domain-separated under <code>&quot;XCR.DEX.AUCTION_COMMIT.V1&quot;</code> over <code>(chain, owner, asset_id, commit_wave, ciphertext_hash, bond_fee)</code> (<code>S7</code>).</p>
+</article>
+<article class="ref-item" id="batch_auction_reveal_nullifier">
+<h3><code>xcr_sdk::order_book::batch_auction_reveal_nullifier</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn batch_auction_reveal_nullifier(chain: &amp;ChainDomain, commit_id: &amp;Hash32) -&gt; Hash32</code></pre>
+<p>Canonical domain-separated reveal nullifier recorded when <code>RevealBatchAuctionOrder</code> (<code>tag 106</code>) reveals <code>commit_id</code> and releases its locked state bond (<code>S7</code>).</p>
+</article>
+<article class="ref-item" id="encode_batch_auction_order_wire">
+<h3><code>xcr_sdk::order_book::encode_batch_auction_order_wire</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn encode_batch_auction_order_wire(order: &amp;BatchAuctionOrder) -&gt; [u8; BATCH_AUCTION_ORDER_WIRE_BYTES]</code></pre>
+<p>Encodes a <code>BatchAuctionOrder</code> canonically into <code>BATCH_AUCTION_ORDER_WIRE_BYTES</code> (<code>113</code>) bytes: <code>order_id(32) || owner(32) || is_bid(1) || limit_price(16) || units(16) || fee(16)</code>.</p>
+</article>
+<article class="ref-item" id="decode_batch_auction_order_wire">
+<h3><code>xcr_sdk::order_book::decode_batch_auction_order_wire</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn decode_batch_auction_order_wire(bytes: &amp;[u8]) -&gt; Option&lt;BatchAuctionOrder&gt;</code></pre>
+<p>Decodes a canonical 113-byte <code>BatchAuctionOrder</code> produced by <code>encode_batch_auction_order_wire</code>. Never panics on untrusted input.</p>
+</article>
+<article class="ref-item" id="encode_signed_batch_auction_order">
+<h3><code>xcr_sdk::order_book::encode_signed_batch_auction_order</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn encode_signed_batch_auction_order(signed: &amp;SignedBatchAuctionOrder) -&gt; Option&lt;Vec&lt;u8&gt;&gt;</code></pre>
+<p>Encodes a cryptographically signed <code>SignedBatchAuctionOrder</code> for <code>ClearBatchAuction</code> (<code>tag 107</code>, <code>S7</code>): <code>order_bytes (113 B) || owner_pubkey.scheme (u8) || owner_pubkey.merkle_root (32 B) || sig_len (u32 LE, 1..=65536) || signature_bytes</code>.</p>
+</article>
+<article class="ref-item" id="decode_signed_batch_auction_order">
+<h3><code>xcr_sdk::order_book::decode_signed_batch_auction_order</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn decode_signed_batch_auction_order(bytes: &amp;[u8]) -&gt; Option&lt;SignedBatchAuctionOrder&gt;</code></pre>
+<p>Decodes a canonical <code>SignedBatchAuctionOrder</code> produced by <code>encode_signed_batch_auction_order</code>, strictly rejecting raw unsigned 113-byte orders, empty signatures, unknown signature schemes, oversized signatures, and trailing bytes (<code>S7</code>).</p>
+</article>
+<article class="ref-item" id="clear_uniform_price_batch_auction">
+<h3><code>xcr_sdk::order_book::clear_uniform_price_batch_auction</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn clear_uniform_price_batch_auction(orders: &amp;[BatchAuctionOrder]) -&gt; Result&lt;BatchAuctionClearResult, &amp;'static str&gt;</code></pre>
+<p>Clears a pool-epoch batch auction at the exact single volume-maximizing uniform clearing price with deterministic tie-breaking (minimum order imbalance, then exact integer midpoint, then <code>order_id</code> ascending) and pro-rata fills at the marginal price level.</p>
+</article>
+<article class="ref-item" id="order_cancel_digest">
+<h3><code>xcr_sdk::order_cancel_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn order_cancel_digest(chain: &amp;ChainDomain, maker: &amp;Address, order_id: &amp;Hash32) -&gt; Hash32</code></pre>
+</article>
+<article class="ref-item" id="sign_order_cancel">
+<h3><code>xcr_sdk::sign_order_cancel</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_order_cancel(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], order_id: &amp;Hash32) -&gt; (Address, PublicKey, Vec&lt;u8&gt;)</code></pre>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="MAX_BATCH_AUCTION_ORDERS_PER_POOL_EPOCH">
+<h3><code>xcr_sdk::order_book::MAX_BATCH_AUCTION_ORDERS_PER_POOL_EPOCH</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_BATCH_AUCTION_ORDERS_PER_POOL_EPOCH: usize</code></pre>
+<p>Maximum number of batch-auction orders admitted per pool per epoch.</p>
+</article>
+<article class="ref-item" id="BATCH_AUCTION_ORDER_WIRE_BYTES">
+<h3><code>xcr_sdk::order_book::BATCH_AUCTION_ORDER_WIRE_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const BATCH_AUCTION_ORDER_WIRE_BYTES: usize</code></pre>
+<p>Canonical fixed byte length of an encoded <code>BatchAuctionOrder</code> (<code>32 + 32 + 1 + 16 + 16 + 16</code>).</p>
+</article>
+<article class="ref-item" id="MAX_SIGNED_BATCH_ORDER_SIG_BYTES">
+<h3><code>xcr_sdk::order_book::MAX_SIGNED_BATCH_ORDER_SIG_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_SIGNED_BATCH_ORDER_SIG_BYTES: usize</code></pre>
+<p>Maximum agile signature byte length inside an encoded <code>SignedBatchAuctionOrder</code> (<code>64 KiB</code>, accommodating post-quantum schemes including <code>SLH-DSA-256s</code>).</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Credits sites</h2>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Trust</h2>
+        <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Help</h2>
+        <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

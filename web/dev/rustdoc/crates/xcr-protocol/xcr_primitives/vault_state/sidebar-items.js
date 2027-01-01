@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PENDING_VAULT_WITHDRAWALS","VAULT_STATE_VERSION_V1"],"struct":["PendingWithdrawal","VaultState"]};

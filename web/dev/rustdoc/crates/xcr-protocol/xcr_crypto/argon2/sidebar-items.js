@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ARGON2_VERSION","MAX_ARGON2_LANES","MAX_ARGON2_MEMORY_KIB","MAX_ARGON2_PASSES"],"enum":["Argon2Error","Argon2Variant"],"fn":["argon2","argon2id"],"struct":["Argon2Params"]};

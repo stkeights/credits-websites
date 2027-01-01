@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CURRENCIES"],"enum":["Flow","Method"],"fn":["build","entry_key","flow","money","money_plain","parse_price","price_text","shown_reference","utc_year","value_micros","years"],"struct":["Report","Row","Totals"]};

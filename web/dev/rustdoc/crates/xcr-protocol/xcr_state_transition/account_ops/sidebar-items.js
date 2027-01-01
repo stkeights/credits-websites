@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_TESTNET_STARTING_GRANT_XCR","SPONSOR_VOUCHER_NULLIFIER_DOMAIN"],"fn":["announce_stealth_v3","capped_starting_grant","claim_stealth","execute_sponsored_register_account","register","sponsor_voucher_nullifier","verify_sponsor_voucher_for_beneficiary"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ACCOUNT_KEY_TAG","ACCOUNT_SCHEME","MULTISIG_SHARE_PREFIX"],"fn":["account_keypair","account_secret","legacy_account_keypair","sign_self_contained","verify_address_sig","verify_address_sig_in"],"struct":["MultisigShare"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CENTURY_BACKUP_DATA_GROUPS","CENTURY_BACKUP_DOMAIN","CENTURY_BACKUP_PARITY_GROUPS","CENTURY_BACKUP_TOTAL_GROUPS","CENTURY_BACKUP_URI_PREFIX"],"enum":["CenturyBackupError"],"fn":["encode_century_backup_uri","encode_century_rs_codeword","format_century_backup_plate","recover_century_backup"]};

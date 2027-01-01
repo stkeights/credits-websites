@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["GenesisProofVerdict"],"fn":["judge_genesis_proof","judge_mainnet_genesis_proof"],"struct":["GenesisUnlock"]};

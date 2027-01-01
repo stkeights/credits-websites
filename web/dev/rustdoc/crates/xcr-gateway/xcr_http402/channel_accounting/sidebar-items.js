@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SETTLE_MARGIN_SECS","STREAM_CHALLENGE_TTL_SECS","STREAM_SCHEME"],"enum":["VoucherError"],"struct":["ChannelState","StreamChallenge","StreamIncome","StreamOpenRequest","StreamResource","StreamTerms"]};

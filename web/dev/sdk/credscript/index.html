@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::credscript · Credits for developers</title>
+<meta name="description" content="Scripts that lock XCR under simple, bounded conditions, such as an inheritance with a waiting period.">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<script src="../../../shared/theme.js"></script>
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">credscript</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">credscript</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::credscript</code></h1>
+<p class="lead">Scripts that lock XCR under simple, bounded conditions, such as an inheritance with a waiting period.</p>
+<p class="muted">Generated from <code>crates/xcr-contracts/src/credscript.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/credscript/index.html">Open in Rustdoc</a>.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="ScriptCost">
+<h3><code>xcr_sdk::credscript::ScriptCost</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct ScriptCost</code></pre>
+<p>Static worst-case resource budget returned by <code>analyze_script</code>.</p>
+<details class="members"><summary>Public fields and methods (2)</summary><ul>
+<li><code>pub cost: u32</code></li>
+<li><code>pub sigops: u32</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CredScriptError">
+<h3><code>xcr_sdk::credscript::CredScriptError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum CredScriptError</code></pre>
+<p>Error returned by <code>analyze_script</code>, <code>CredScript::try_to_bytes</code>, or <code>try_encode_witness_stack</code>.</p>
+<details class="members"><summary>Variants and methods (8)</summary><ul>
+<li><code>Empty</code></li>
+<li><code>TooManyOps</code></li>
+<li><code>InvalidThreshold</code></li>
+<li><code>InvalidRepeat</code></li>
+<li><code>RepeatDepthExceeded</code></li>
+<li><code>SigopsExceeded</code></li>
+<li><code>CostExceeded</code></li>
+<li><code>EncodingOverflow</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CredOp">
+<h3><code>xcr_sdk::CredOp</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum CredOp</code></pre>
+<p>Pure, statically bounded predicate instruction set (<code>CredScript v2</code>, <code>E-02</code>).</p>
+<details class="members"><summary>Variants and methods (25)</summary><ul>
+<li><code>PushTrue</code></li>
+<li><code>PushFalse</code></li>
+<li><code>CheckSig</code><br><span class="muted">Consumes <code>SignatureBytes</code> witness item and pushes <code>pk.verify(spend_digest, sig)</code>.</span></li>
+<li><code>CheckThreshold</code><br><span class="muted">Consumes <code>k</code> distinct <code>(key_idx, signature_bytes)</code> witness items and pushes <code>true</code> iff <code>&gt;= k</code> verify.</span></li>
+<li><code>Sha256Eq</code><br><span class="muted">Consumes <code>Preimage32</code> witness item and pushes <code>SHA-256(preimage) == expected_hash</code>.</span></li>
+<li><code>AfterUnix</code><br><span class="muted">Pushes <code>ctx.now_unix &gt;= unlock_unix</code> (inheritance / dead-man's switch).</span></li>
+<li><code>BeforeUnix</code><br><span class="muted">Pushes <code>ctx.now_unix &lt;= deadline_unix</code> (refund / expiry window).</span></li>
+<li><code>RequireRecipient</code><br><span class="muted">Covenant check: pushes <code>ctx.primary_recipient == expected</code>.</span></li>
+<li><code>Not</code></li>
+<li><code>And</code></li>
+<li><code>Or</code></li>
+<li><code>TxEpoch</code><br><span class="muted">Pushes <code>tx.epoch &gt;= min_epoch</code>.</span></li>
+<li><code>MinInAmount</code><br><span class="muted">Pushes <code>tx.in_amount &gt;= min_amount</code>.</span></li>
+<li><code>RequireInAsset</code><br><span class="muted">Pushes <code>tx.in_asset == asset</code>.</span></li>
+<li><code>MinOutCount</code><br><span class="muted">Pushes <code>tx.outputs.len() &gt;= min_count</code>.</span></li>
+<li><code>MaxOutCount</code><br><span class="muted">Pushes <code>tx.outputs.len() &lt;= max_count</code>.</span></li>
+<li><code>OutAmountAtLeast</code><br><span class="muted">Pushes <code>tx.outputs[index].amount &gt;= min</code> (or <code>false</code> if out of bounds).</span></li>
+<li><code>OutAssetEq</code><br><span class="muted">Pushes <code>tx.outputs[index].asset == asset</code> (or <code>false</code> if out of bounds).</span></li>
+<li><code>OutScriptHashEq</code><br><span class="muted">Pushes <code>tx.outputs[index].script_hash == hash</code> (or <code>false</code> if out of bounds).</span></li>
+<li><code>Repeat</code><br><span class="muted">Statically bounded repetition of the immediately following <code>body_len</code> instructions <code>count</code> times (<code>1 &lt;= count &lt;= 32</code>, <code>body_len &gt;= 1</code>, nesting depth <code>&lt;= 2</code>).</span></li>
+<li><code>P2shVerify</code><br><span class="muted">P2SH sub-script reuse: consumes <code>CredWitnessItem::RedeemScript</code>, checks its <code>CredScript::script_hash</code> equals the expected hash, and evaluates it (no nested <code>P2shVerify</code>).</span></li>
+<li><code>CheckRecipient</code><br><span class="muted">Covenant check (<code>OP_CHECK_RECIPIENT</code>): pushes <code>covenant.recipient == expected</code> (fails closed without <code>CovenantEvalCtx</code>).</span></li>
+<li><code>CheckMinAmount</code><br><span class="muted">Covenant check (<code>OP_CHECK_MIN_AMOUNT</code>): pushes <code>covenant.amount_bits &gt;= min_bits</code> (fails closed without <code>CovenantEvalCtx</code>).</span></li>
+<li><code>CheckLockEpochs</code><br><span class="muted">Covenant check (<code>OP_CHECK_LOCK_EPOCHS</code>): pushes <code>covenant.current_epoch &gt;= unlock_epoch</code> (fails closed without <code>CovenantEvalCtx</code>).</span></li>
+<li><code>CheckOraclePrice</code><br><span class="muted">Covenant check (<code>OP_CHECK_ORACLE_PRICE</code>): fails closed if <code>CovenantEvalCtx</code> or <code>oracle_price_bits</code> is absent or <code>min_price_bits &gt; max_price_bits</code>; otherwise pushes <code>min_price_bits &lt;= price &lt;= max_price_bits</code>.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CredWitnessItem">
+<h3><code>xcr_sdk::CredWitnessItem</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum CredWitnessItem</code></pre>
+<p>Witness items consumed sequentially by <code>CheckSig</code>, <code>CheckThreshold</code>, <code>Sha256Eq</code>, and <code>P2shVerify</code>.</p>
+<details class="members"><summary>Variants and methods (4)</summary><ul>
+<li><code>SignatureBytes</code></li>
+<li><code>ThresholdSigs</code></li>
+<li><code>Preimage32</code></li>
+<li><code>RedeemScript</code><br><span class="muted">Canonical encoded redeem script consumed by <code>CredOp::P2shVerify</code>.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CredScriptOutput">
+<h3><code>xcr_sdk::credscript::CredScriptOutput</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct CredScriptOutput</code></pre>
+<p>Output descriptor exposed to <code>CredScript v2</code> introspection opcodes.</p>
+<details class="members"><summary>Public fields and methods (5)</summary><ul>
+<li><code>pub recipient: Address</code></li>
+<li><code>pub amount: Amount</code></li>
+<li><code>pub asset: Hash32</code></li>
+<li><code>pub script_hash: Hash32</code></li>
+<li><code>pub fn vec_from_payouts(payouts: &amp;[(Address, Amount)], asset: Hash32) -&gt; Vec&lt;Self&gt;</code><br><span class="muted">Builds canonical <code>CredScriptOutput</code> descriptors for a <code>SpendScriptVault</code> payout slice.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CredScriptTxContext">
+<h3><code>xcr_sdk::credscript::CredScriptTxContext</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct CredScriptTxContext&lt;'a&gt;</code></pre>
+<p>Optional transaction introspection context for <code>CredScript v2</code> (<code>E-02</code>).</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub epoch: u64</code></li>
+<li><code>pub in_amount: Amount</code></li>
+<li><code>pub in_asset: Hash32</code></li>
+<li><code>pub outputs: &amp;'a [CredScriptOutput]</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CredEvalContext">
+<h3><code>xcr_sdk::CredEvalContext</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct CredEvalContext</code></pre>
+<p>Deterministic evaluation context passed into <code>CredScript::evaluate</code>.</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub spend_digest: Hash32</code></li>
+<li><code>pub now_unix: u64</code></li>
+<li><code>pub primary_recipient: Address</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CovenantEvalCtx">
+<h3><code>xcr_sdk::credscript::CovenantEvalCtx</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct CovenantEvalCtx</code></pre>
+<p>Deterministic covenant evaluation context passed into <code>CredScript::evaluate_with_covenant</code> or <code>CredScript::evaluate_payouts_with_context</code> for <code>OP_CHECK_RECIPIENT</code>, <code>OP_CHECK_MIN_AMOUNT</code>, <code>OP_CHECK_LOCK_EPOCHS</code>, and <code>OP_CHECK_ORACLE_PRICE</code>.</p>
+<details class="members"><summary>Public fields and methods (5)</summary><ul>
+<li><code>pub recipient: Address</code></li>
+<li><code>pub amount_bits: u128</code></li>
+<li><code>pub current_epoch: u64</code></li>
+<li><code>pub oracle_price_bits: Option&lt;u128&gt;</code></li>
+<li><code>pub fn from_payouts(payouts: &amp;[(Address, Amount)], current_epoch: u64, oracle_price_bits: Option&lt;u128&gt;) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Constructs a deterministic <code>CovenantEvalCtx</code> from a live <code>SpendScriptVault</code> payout slice, current consensus epoch, and optional on-chain median oracle price (<code>[S2-CRIT-3]</code>).</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CredScript">
+<h3><code>xcr_sdk::CredScript</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct CredScript</code></pre>
+<p>Bounded deterministic smart-vault predicate program (<code>xcrscript1_&lt;hex&gt;</code>).</p>
+<details class="members"><summary>Public fields and methods (16)</summary><ul>
+<li><code>pub ops: Vec&lt;CredOp&gt;</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub fn new(ops: Vec&lt;CredOp&gt;) -&gt; Result&lt;Self, &amp;'static str&gt;</code></li>
+<li><code>pub fn inheritance_vault(owner: PublicKey, heir: PublicKey, unlock_unix: u64) -&gt; Self</code><br><span class="muted">Ready-made Dead-Man's Switch / Inheritance Vault: Owner can spend anytime (<code>branch 1</code>), OR Heir can spend once <code>now_unix &gt;= unlock_unix</code> (<code>branch 2</code>). Witness layout: <code>[SignatureBytes(owner_or_empty), SignatureBytes(heir_or_empty)]</code>.</span></li>
+<li><code>pub fn two_of_three_escrow(buyer: PublicKey, seller: PublicKey, arbiter: PublicKey) -&gt; Self</code><br><span class="muted">Ready-made 2-of-3 Commercial Escrow Vault (<code>buyer</code>, <code>seller</code>, <code>arbiter</code>).</span></li>
+<li><code>pub fn script_hash(&amp;self) -&gt; Hash32</code><br><span class="muted">Canonical 32-byte <code>Pay-to-Script-Hash</code> (<code>P2SH</code>) commitment hiding the script until spent.</span></li>
+<li><code>pub fn evaluate(&amp;self, witness: &amp;[CredWitnessItem], ctx: &amp;CredEvalContext) -&gt; bool</code><br><span class="muted">Deterministically evaluates <code>self</code> in bounded time using <code>analyze_script</code> AOT checks.</span></li>
+<li><code>pub fn evaluate_with_covenant(&amp;self, witness: &amp;[CredWitnessItem], ctx: &amp;CredEvalContext, covenant: &amp;CovenantEvalCtx) -&gt; bool</code><br><span class="muted">Deterministically evaluates <code>self</code> with native covenant context (<code>CovenantEvalCtx</code>) in bounded <code>O(1)</code> time (<code>&lt;= MAX_CREDSCRIPT_OPS</code>, zero loops).</span></li>
+<li><code>pub fn evaluate_payouts(&amp;self, witness: &amp;[CredWitnessItem], spend_digest: &amp;Hash32, now_unix: u64, payouts: &amp;[(Address, Amount)]) -&gt; bool</code><br><span class="muted">Evaluates <code>self</code> against the full payout slice (<code>STATE-07</code>), requiring <code>!payouts.is_empty()</code> and that every payout recipient equals <code>expected</code> when <code>CredOp::RequireRecipient</code> runs.</span></li>
+<li><code>pub fn evaluate_payouts_v2(&amp;self, witness: &amp;[CredWitnessItem], spend_digest: &amp;Hash32, now_unix: u64, payouts: &amp;[(Address, Amount)], tx_ctx: Option&lt;&amp;CredScriptTxContext&lt;'_&gt;&gt;) -&gt; bool</code><br><span class="muted">Evaluates <code>self</code> with optional <code>CredScript v2</code> transaction introspection context (<code>E-02</code>).</span></li>
+<li><code>pub fn evaluate_payouts_with_context(&amp;self, witness: &amp;[CredWitnessItem], spend_digest: &amp;Hash32, now_unix: u64, payouts: &amp;[(Address, Amount)], tx_ctx: Option&lt;&amp;CredScriptTxContext&lt;'_&gt;&gt;, covenant_ctx: Option&lt;&amp;CovenantEvalCtx&gt;) -&gt; bool</code><br><span class="muted">Evaluates <code>self</code> against the full <code>payouts</code> slice (<code>STATE-07</code>) with BOTH optional <code>CredScript v2</code> transaction introspection (<code>tx_ctx</code>) AND native bounded covenant context (<code>covenant_ctx</code>), ready for direct live wiring in <code>xcr-state-transition/src/script_vaults.rs</code> (<code>[S2-CRIT-3]</code>).</span></li>
+<li><code>pub fn try_to_bytes(&amp;self) -&gt; Result&lt;Vec&lt;u8&gt;, CredScriptError&gt;</code><br><span class="muted">Checked canonical encoding rejecting oversized op or key counts instead of truncating.</span></li>
+<li><code>pub fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code></li>
+<li><code>pub fn from_bytes(raw: &amp;[u8]) -&gt; Option&lt;Self&gt;</code></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="analyze_script">
+<h3><code>xcr_sdk::credscript::analyze_script</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn analyze_script(script: &amp;CredScript) -&gt; Result&lt;ScriptCost, CredScriptError&gt;</code></pre>
+<p>Computes the exact worst-case cost and sigop count of <code>script</code> in <code>O(|script|)</code> time.</p>
+</article>
+<article class="ref-item" id="try_encode_witness_stack">
+<h3><code>xcr_sdk::credscript::try_encode_witness_stack</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn try_encode_witness_stack(items: &amp;[CredWitnessItem]) -&gt; Result&lt;Vec&lt;u8&gt;, CredScriptError&gt;</code></pre>
+<p>Checked witness-stack encoding rejecting oversized item counts or signature lengths.</p>
+</article>
+<article class="ref-item" id="encode_witness_stack">
+<h3><code>xcr_sdk::encode_witness_stack</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn encode_witness_stack(items: &amp;[CredWitnessItem]) -&gt; Vec&lt;u8&gt;</code></pre>
+</article>
+<article class="ref-item" id="decode_witness_stack">
+<h3><code>xcr_sdk::decode_witness_stack</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn decode_witness_stack(raw: &amp;[u8]) -&gt; Option&lt;Vec&lt;CredWitnessItem&gt;&gt;</code></pre>
+</article>
+<article class="ref-item" id="script_vault_lock_digest">
+<h3><code>xcr_sdk::script_vault_lock_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn script_vault_lock_digest(chain: &amp;ChainDomain, depositor: &amp;Address, script_hash: &amp;Hash32, amount: Amount, fee: Amount, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>Canonical digest signed when locking funds into a <code>CredScript</code> P2SH vault.</p>
+</article>
+<article class="ref-item" id="script_vault_spend_digest">
+<h3><code>xcr_sdk::script_vault_spend_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn script_vault_spend_digest(chain: &amp;ChainDomain, vault_id: &amp;Hash32, payouts: &amp;[(Address, Amount)]) -&gt; Hash32</code></pre>
+<p>Canonical digest signed by <code>CredWitnessItem</code> signatures when spending <code>vault_id</code> into <code>payouts</code>.</p>
+</article>
+<article class="ref-item" id="sign_script_vault_lock">
+<h3><code>xcr_sdk::sign_script_vault_lock</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_script_vault_lock(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], script_hash: &amp;Hash32, amount: Amount, fee: Amount, salt: [u8; 16]) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>Signs a <code>LockScriptVault</code> funding request using <code>master_seed</code>.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="MAX_CREDSCRIPT_OPS">
+<h3><code>xcr_sdk::credscript::MAX_CREDSCRIPT_OPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_CREDSCRIPT_OPS: usize</code></pre>
+</article>
+<article class="ref-item" id="MAX_CREDSCRIPT_STACK">
+<h3><code>xcr_sdk::credscript::MAX_CREDSCRIPT_STACK</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_CREDSCRIPT_STACK: usize</code></pre>
+</article>
+<article class="ref-item" id="MAX_CREDSCRIPT_COST">
+<h3><code>xcr_sdk::credscript::MAX_CREDSCRIPT_COST</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_CREDSCRIPT_COST: u32</code></pre>
+</article>
+<article class="ref-item" id="MAX_CREDSCRIPT_SIGOPS">
+<h3><code>xcr_sdk::credscript::MAX_CREDSCRIPT_SIGOPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_CREDSCRIPT_SIGOPS: u32</code></pre>
+</article>
+<article class="ref-item" id="COST_CHECKSIG">
+<h3><code>xcr_sdk::credscript::COST_CHECKSIG</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const COST_CHECKSIG: u32</code></pre>
+</article>
+<article class="ref-item" id="COST_SHA256">
+<h3><code>xcr_sdk::credscript::COST_SHA256</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const COST_SHA256: u32</code></pre>
+</article>
+<article class="ref-item" id="COST_P2SH_VERIFY">
+<h3><code>xcr_sdk::credscript::COST_P2SH_VERIFY</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const COST_P2SH_VERIFY: u32</code></pre>
+</article>
+<article class="ref-item" id="COST_BASE_OP">
+<h3><code>xcr_sdk::credscript::COST_BASE_OP</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const COST_BASE_OP: u32</code></pre>
+</article>
+<article class="ref-item" id="MAX_REPEAT_COUNT">
+<h3><code>xcr_sdk::credscript::MAX_REPEAT_COUNT</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_REPEAT_COUNT: u8</code></pre>
+</article>
+<article class="ref-item" id="MAX_REPEAT_DEPTH">
+<h3><code>xcr_sdk::credscript::MAX_REPEAT_DEPTH</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_REPEAT_DEPTH: u8</code></pre>
+</article>
+<article class="ref-item" id="MAX_REDEEM_SCRIPT_BYTES">
+<h3><code>xcr_sdk::credscript::MAX_REDEEM_SCRIPT_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_REDEEM_SCRIPT_BYTES: usize</code></pre>
+</article>
+<article class="ref-item" id="OP_CHECK_RECIPIENT">
+<h3><code>xcr_sdk::credscript::OP_CHECK_RECIPIENT</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const OP_CHECK_RECIPIENT: u8</code></pre>
+<p>Bounded covenant opcode tag: verifies <code>covenant_ctx.recipient == expected</code>.</p>
+</article>
+<article class="ref-item" id="OP_CHECK_MIN_AMOUNT">
+<h3><code>xcr_sdk::credscript::OP_CHECK_MIN_AMOUNT</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const OP_CHECK_MIN_AMOUNT: u8</code></pre>
+<p>Bounded covenant opcode tag: verifies <code>covenant_ctx.amount_bits &gt;= min_amount_bits</code>.</p>
+</article>
+<article class="ref-item" id="OP_CHECK_LOCK_EPOCHS">
+<h3><code>xcr_sdk::credscript::OP_CHECK_LOCK_EPOCHS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const OP_CHECK_LOCK_EPOCHS: u8</code></pre>
+<p>Bounded covenant opcode tag: verifies <code>covenant_ctx.current_epoch &gt;= unlock_epoch</code>.</p>
+</article>
+<article class="ref-item" id="OP_CHECK_ORACLE_PRICE">
+<h3><code>xcr_sdk::credscript::OP_CHECK_ORACLE_PRICE</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const OP_CHECK_ORACLE_PRICE: u8</code></pre>
+<p>Bounded covenant opcode tag: verifies <code>oracle_price_bits</code> is present and within <code>[min, max]</code>.</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Credits sites</h2>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Trust</h2>
+        <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Help</h2>
+        <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

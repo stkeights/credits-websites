@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FROB_W1","FROB_W2","GENERATOR","P","TWO_ADICITY","TWO_ADIC_ROOTS"],"fn":["batch_inverse","try_batch_inverse"],"struct":["Fp","Fp3"],"trait":["FieldElement"]};

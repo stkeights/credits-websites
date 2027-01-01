@@ -1,0 +1,89 @@
+<div class="doc-intro">
+  <figure class="xd-figure">
+    <div class="xd-figure-head">
+      <p class="xd-figure-title">Quantum-Safe Shielded Pool &amp; Proof of Innocence Flow</p>
+      <span class="xd-figure-tag">Zero-Knowledge Privacy</span>
+    </div>
+    <svg class="xd" viewBox="0 0 780 320" role="img" aria-labelledby="pvs-arch-t pvs-arch-d">
+      <title id="pvs-arch-t">Shielded pool spend verification and optional Proof of Innocence flow</title>
+      <desc id="pvs-arch-d">On the user device, the wallet generates a zero-knowledge STARK spend proof over its private note commitment and fresh nullifier. On-chain nodes verify the STARK proof and nullifier uniqueness without learning sender, recipient, or amount. Separately and off-chain, the user can prove to a merchant or exchange via a Proof of Innocence STARK that spent notes belong to a clean association set while keeping history private.</desc>
+      <defs>
+        <pattern id="pvs-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+        </pattern>
+        <linearGradient id="pvs-brand" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" class="xd-stop-brand-1"/>
+          <stop offset="100%" class="xd-stop-brand-2"/>
+        </linearGradient>
+        <marker id="pvs-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+        <marker id="pvs-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+      </defs>
+
+      <rect class="xd-bg" x="2" y="2" width="776" height="316" rx="14"/>
+      <rect x="2" y="2" width="776" height="316" rx="14" fill="url(#pvs-grid)"/>
+
+      <!-- Left: Client Prover -->
+      <rect class="xd-zone-primary" x="16" y="16" width="234" height="288" rx="12"/>
+      <text class="xd-zone-label-primary" x="30" y="36">YOUR DEVICE · LOCAL PROVER</text>
+
+      <rect class="xd-node" x="28" y="48" width="210" height="84" rx="10"/>
+      <text class="xd-kicker" x="42" y="68">PRIVATE WITNESS</text>
+      <text class="xd-title-sm" x="42" y="86">Shielded Notes &amp; Keys</text>
+      <text class="xd-sub" x="42" y="104">Value, owner, Merkle path</text>
+      <text class="xd-micro" x="42" y="120">Never leaves your device</text>
+
+      <rect class="xd-node-hero" x="28" y="148" width="210" height="142" rx="12" fill="url(#pvs-brand)"/>
+      <text class="xd-on" x="44" y="174">PQ ZK-STARK Prover</text>
+      <text class="xd-on-sub" x="44" y="193">Hash-based (RPO-256 / M31)</text>
+      <line class="xd-divider-on" x1="44" y1="206" x2="222" y2="206"/>
+      <text class="xd-on-sub" x="44" y="226">• Zero trusted setup</text>
+      <text class="xd-on-sub" x="44" y="244">• Emits spend nullifier</text>
+      <text class="xd-on-sub" x="44" y="262">• Optional PoI &amp; receipt</text>
+
+      <!-- Top Right: Neutral Network Verification -->
+      <path class="xd-conn-success" d="M238,194 H284 C300,194 300,90 322,90 H366" marker-end="url(#pvs-as)"/>
+      <rect class="xd-pill-success" x="266" y="76" width="92" height="22" rx="11"/>
+      <text class="xd-txt-success xd-mid" x="312" y="91">STARK Proof</text>
+
+      <rect class="xd-zone-success" x="372" y="16" width="392" height="142" rx="12"/>
+      <text class="xd-zone-label-success" x="386" y="36">ON-CHAIN · NEUTRAL CREDITS NETWORK</text>
+
+      <rect class="xd-node" x="386" y="48" width="174" height="96" rx="10"/>
+      <text class="xd-title-sm" x="400" y="70">1. Verify STARK</text>
+      <text class="xd-sub" x="400" y="89">Checks balance math</text>
+      <text class="xd-sub" x="400" y="105">&amp; Merkle root anchor</text>
+      <text class="xd-txt-success" x="400" y="127">Zero sender/amount</text>
+
+      <rect class="xd-node" x="574" y="48" width="176" height="96" rx="10"/>
+      <text class="xd-title-sm" x="588" y="70">2. Record Nullifier</text>
+      <text class="xd-sub" x="588" y="89">Domain-separated set</text>
+      <text class="xd-sub" x="588" y="105">prevents double-spend</text>
+      <text class="xd-micro" x="588" y="127">Appends new note leaf</text>
+
+      <!-- Bottom Right: Off-Chain Compliance / Proof of Innocence -->
+      <path class="xd-conn-dash-primary" d="M238,242 H366" marker-end="url(#pvs-ap)"/>
+      <rect class="xd-pill-primary" x="256" y="228" width="102" height="22" rx="11"/>
+      <text class="xd-txt-primary xd-mid" x="307" y="243">Optional / Peer</text>
+
+      <rect class="xd-zone" x="372" y="172" width="392" height="132" rx="12"/>
+      <text class="xd-zone-label" x="386" y="192">OFF-CHAIN · OPTIONAL COUNTERPARTY COMPLIANCE</text>
+
+      <rect class="xd-node-primary" x="386" y="204" width="174" height="86" rx="10"/>
+      <text class="xd-title-sm" x="400" y="226">Proof of Innocence</text>
+      <text class="xd-sub" x="400" y="245">ZK membership in a</text>
+      <text class="xd-sub" x="400" y="261">clean association set</text>
+      <text class="xd-txt-primary" x="400" y="279">Hides which deposit</text>
+
+      <rect class="xd-node" x="574" y="204" width="176" height="86" rx="10"/>
+      <text class="xd-title-sm" x="588" y="226">Encrypted Receipt</text>
+      <text class="xd-sub" x="588" y="245">Sealed xcrreceipt1_</text>
+      <text class="xd-sub" x="588" y="261">for shop or exchange</text>
+      <text class="xd-micro" x="588" y="279">Never touches L1</text>
+    </svg>
+    <figcaption>Compliance proofs happen strictly between consenting counterparties off-chain; the base consensus layer verifies only hash-based STARK math and nullifier uniqueness, preserving protocol neutrality.</figcaption>
+  </figure>
+</div>

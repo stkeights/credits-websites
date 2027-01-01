@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["execute_sponsored_register_handle","register_or_transfer","release","resolve"]};

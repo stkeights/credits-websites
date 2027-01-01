@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_create_invoice_qr"]};

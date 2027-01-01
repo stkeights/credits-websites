@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["issue_or_transfer_deed","list","lookup"]};

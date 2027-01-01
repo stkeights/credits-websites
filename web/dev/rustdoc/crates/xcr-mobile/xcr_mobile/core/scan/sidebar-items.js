@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["decode"],"struct":["CameraEvents","GrayFrame","Scanner","StillCamera"],"trait":["Camera"],"type":["FrameSink"]};

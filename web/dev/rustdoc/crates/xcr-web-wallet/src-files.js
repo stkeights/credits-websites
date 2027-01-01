@@ -1,0 +1,2 @@
+createSrcSidebar('[["xcr_web_wallet",["",[["live_wallet",[],["checkout.rs","cheques.rs","instruments.rs","micropass.rs","pay.rs","recovery.rs","request.rs","session.rs","signing.rs","state.rs","stealth.rs","streams.rs","subscriptions.rs","vouchers.rs"]],["standalone",[],["runtime.rs"]]],["lib.rs","live_wallet.rs","standalone.rs","ui.rs"]]]]');
+//{"start":19,"fragment_lengths":[322]}

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_REMEMBERED","MAX_STAGE_DAYS"],"enum":["MilestoneCommand"],"fn":["clean","forget","milestone_book_path","parse_percent","percent","remember","remembered","schedule"],"struct":["MilestonesView","Stage"]};

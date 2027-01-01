@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_local_currency_pay","cli_submit_price_report"]};

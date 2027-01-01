@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["LookupResult","OwnershipCommand"],"fn":["journal_file_name","run"],"struct":["OwnershipCtx","OwnershipSnapshot","OwnershipUpdate"]};

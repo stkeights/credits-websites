@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["KIND_FEE_OR_OTHER","KIND_MOVED_IN","KIND_MOVED_OUT","KIND_RECEIVED","KIND_SENT","KIND_TO_PRIVATE","MAX_HISTORY_ENTRIES","MAX_HISTORY_STR_BYTES"],"fn":["current_utc_year","format_utc_minute","kind_for_private_payment","tax_csv","utc_date_string"],"struct":["AccountBook","ActivityEntry","EncryptedActivityLog"]};

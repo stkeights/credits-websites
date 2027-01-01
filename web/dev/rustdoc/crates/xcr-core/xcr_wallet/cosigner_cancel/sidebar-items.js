@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["copilot_cancel","copilot_status","my_copilot_key_code","register_copilot","unregister_copilot","watched_sender"],"struct":["ChainCopilot"]};

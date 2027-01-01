@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["first_match","par_map","par_ranges","threads"]};

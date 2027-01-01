@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::segmented_store · Credits for developers</title>
+<meta name="description" content="Crash-safe, owner-only, rolling-segment append log with optional per-record ChaCha20-Poly1305 AEAD encryption for long-lived wallet and merchant logs.">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<script src="../../../shared/theme.js"></script>
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">segmented_store</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">segmented_store</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::segmented_store</code></h1>
+<p class="lead">Crash-safe, owner-only, rolling-segment append log with optional per-record ChaCha20-Poly1305 AEAD encryption for long-lived wallet and merchant logs.</p>
+<p class="muted">Generated from <code>crates/xcr-secrets/src/segmented_store.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/segmented_store/index.html">Open in Rustdoc</a>.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="SegmentedRecord">
+<h3><code>xcr_sdk::segmented_store::SegmentedRecord</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct SegmentedRecord</code></pre>
+<p>One authenticated record stored inside a <code>SegmentedOwnerOnlyStore</code>.</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub seq: u64</code><br><span class="muted">Strictly increasing monotonic record sequence number (<code>0, 1, 2, ...</code>).</span></li>
+<li><code>pub segment_id: u64</code><br><span class="muted">Rolling segment file id holding this record.</span></li>
+<li><code>pub payload: Vec&lt;u8&gt;</code><br><span class="muted">Authenticated (and, if encrypted, decrypted) record payload bytes.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="SegmentMeta">
+<h3><code>xcr_sdk::segmented_store::SegmentMeta</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct SegmentMeta</code></pre>
+<p>Metadata summary of one rolling segment file.</p>
+<details class="members"><summary>Public fields and methods (4)</summary><ul>
+<li><code>pub segment_id: u64</code></li>
+<li><code>pub first_seq: u64</code></li>
+<li><code>pub record_count: u64</code></li>
+<li><code>pub valid_bytes: u64</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="SegmentedStoreConfig">
+<h3><code>xcr_sdk::segmented_store::SegmentedStoreConfig</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct SegmentedStoreConfig</code></pre>
+<p>Configuration for <code>SegmentedOwnerOnlyStore</code>.</p>
+<details class="members"><summary>Public fields and methods (5)</summary><ul>
+<li><code>pub domain: String</code><br><span class="muted">Domain separation tag bound into segment headers and per-record MAC/AEAD AAD.</span></li>
+<li><code>pub max_segment_bytes: usize</code><br><span class="muted">Maximum byte size of each rolling segment file (<code>4 KiB..=15 MiB</code>, default <code>4 MiB</code>).</span></li>
+<li><code>pub sync_on_append: bool</code><br><span class="muted">If <code>true</code> (default), <code>sync_data()</code> is called on every append for crash-safe durability.</span></li>
+<li><code>pub fn clamped_max_segment_bytes(&amp;self) -&gt; usize</code><br><span class="muted">Clamps <code>max_segment_bytes</code> into <code>[MIN_SEGMENT_BYTES, HARD_MAX_SEGMENT_BYTES]</code>.</span></li>
+<li><code>pub fn max_record_bytes(&amp;self) -&gt; usize</code><br><span class="muted">Largest single record payload that fits inside one rolling segment file.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="SegmentedOwnerOnlyStore">
+<h3><code>xcr_sdk::segmented_store::SegmentedOwnerOnlyStore</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct SegmentedOwnerOnlyStore</code></pre>
+<p>Crash-safe, owner-only, rolling-segment append log (<code>[S5-E7]</code>, <code>[S5-C3]</code>).</p>
+<details class="members"><summary>Public fields and methods (22)</summary><ul>
+<li><code>pub fn open(base_path: impl Into&lt;PathBuf&gt;) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Opens (or initializes) an unencrypted authenticated segmented store at <code>base_path</code> with default <code>4 MiB</code> rolling segments.</span></li>
+<li><code>pub fn open_with_config(base_path: impl Into&lt;PathBuf&gt;, config: SegmentedStoreConfig) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Opens (or initializes) an unencrypted authenticated segmented store with explicit config.</span></li>
+<li><code>pub fn open_encrypted(base_path: impl Into&lt;PathBuf&gt;, domain: impl Into&lt;String&gt;, key: ZeroizingSeed, max_segment_bytes: usize) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Opens (or initializes) a ChaCha20-Poly1305 AEAD-encrypted segmented store keyed by <code>key</code> and bound to <code>domain</code>.</span></li>
+<li><code>pub fn open_encrypted_with_config(base_path: impl Into&lt;PathBuf&gt;, config: SegmentedStoreConfig, key: ZeroizingSeed) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Opens an encrypted segmented store with a custom <code>SegmentedStoreConfig</code>.</span></li>
+<li><code>pub fn base_path(&amp;self) -&gt; &amp;Path</code></li>
+<li><code>pub fn domain(&amp;self) -&gt; &amp;str</code></li>
+<li><code>pub fn max_segment_bytes(&amp;self) -&gt; usize</code></li>
+<li><code>pub fn max_record_bytes(&amp;self) -&gt; usize</code></li>
+<li><code>pub fn is_encrypted(&amp;self) -&gt; bool</code></li>
+<li><code>pub fn segment_paths(&amp;self) -&gt; io::Result&lt;Vec&lt;PathBuf&gt;&gt;</code><br><span class="muted">Returns all rolling segment file paths currently belonging to the committed generation of this store, ordered oldest-first.</span></li>
+<li><code>pub fn segment_metas(&amp;self) -&gt; io::Result&lt;Vec&lt;SegmentMeta&gt;&gt;</code><br><span class="muted">Returns metadata summaries for all rolling segments.</span></li>
+<li><code>pub fn total_records(&amp;self) -&gt; io::Result&lt;u64&gt;</code><br><span class="muted">Total number of committed records across all segments.</span></li>
+<li><code>pub fn total_bytes(&amp;self) -&gt; io::Result&lt;u64&gt;</code><br><span class="muted">Total byte size across all committed rolling segment files on disk.</span></li>
+<li><code>pub fn next_seq(&amp;self) -&gt; io::Result&lt;u64&gt;</code><br><span class="muted">Next sequence number that will be assigned by <code>Self::append_record</code>.</span></li>
+<li><code>pub fn recover_torn_tail(&amp;self) -&gt; io::Result&lt;u64&gt;</code><br><span class="muted">Explicitly scans the active segment and truncates any torn trailing bytes left by a crash, returning the number of torn bytes removed.</span></li>
+<li><code>pub fn append_record(&amp;self, payload: &amp;[u8]) -&gt; io::Result&lt;u64&gt;</code><br><span class="muted"><code>O(1)</code> crash-safe authenticated append of one record payload.</span></li>
+<li><code>pub fn append_batch(&amp;self, payloads: &amp;[&amp;[u8]]) -&gt; io::Result&lt;Vec&lt;u64&gt;&gt;</code><br><span class="muted"><code>O(k)</code> crash-safe authenticated batch append of <code>k</code> records under a single OS lock acquisition and batched per-segment syncs.</span></li>
+<li><code>pub fn iter_records(&amp;self) -&gt; io::Result&lt;SegmentedRecordIter&gt;</code><br><span class="muted">Streams all authenticated records in chronological (<code>seq</code>) order with <code>O(1)</code> memory per record (loads one segment at a time rather than the entire store).</span></li>
+<li><code>pub fn read_all(&amp;self) -&gt; io::Result&lt;Vec&lt;SegmentedRecord&gt;&gt;</code><br><span class="muted">Reads all records in chronological order. Prefer <code>Self::iter_records</code> or <code>Self::read_tail</code> for very large stores.</span></li>
+<li><code>pub fn read_tail(&amp;self, limit: usize) -&gt; io::Result&lt;Vec&lt;SegmentedRecord&gt;&gt;</code><br><span class="muted">Reads up to the most recent <code>limit</code> records by scanning backwards from the newest segment using frame trailers (<code>O(limit)</code> I/O), returning them in ascending chronological <code>seq</code> order.</span></li>
+<li><code>pub fn find_last&lt;F&gt;(&amp;self, mut predicate: F) -&gt; io::Result&lt;Option&lt;SegmentedRecord&gt;&gt; where F: FnMut(&amp;SegmentedRecord) -&gt; bool,</code><br><span class="muted">Scans backwards from the newest record and returns the most recent record satisfying <code>predicate</code>, stopping immediately on the first match.</span></li>
+<li><code>pub fn compact_with_filter&lt;F&gt;(&amp;self, mut keep: F) -&gt; io::Result&lt;u64&gt; where F: FnMut(&amp;SegmentedRecord) -&gt; bool,</code><br><span class="muted">Crash-safe compaction retaining only records for which <code>keep(&amp;record)</code> returns <code>true</code>.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="SegmentedRecordIter">
+<h3><code>xcr_sdk::segmented_store::SegmentedRecordIter</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct SegmentedRecordIter</code></pre>
+<p>Forward streaming iterator returned by <code>SegmentedOwnerOnlyStore::iter_records</code>.</p>
+</article>
+<article class="ref-item" id="EncryptedSegmentedLog">
+<h3><code>xcr_sdk::segmented_store::EncryptedSegmentedLog</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct EncryptedSegmentedLog</code></pre>
+<p>Ergonomic domain-separated ChaCha20-Poly1305 AEAD wrapper over <code>SegmentedOwnerOnlyStore</code> keyed from a wallet's 32-byte <code>master_seed</code>.</p>
+<details class="members"><summary>Public fields and methods (17)</summary><ul>
+<li><code>pub fn derive_key(master_seed: &amp;[u8; 32], domain: &amp;str) -&gt; ZeroizingSeed</code><br><span class="muted">Derives the 32-byte domain-separated ChaCha20-Poly1305 key for <code>(master_seed, domain)</code>.</span></li>
+<li><code>pub fn open(base_path: impl Into&lt;PathBuf&gt;, master_seed: &amp;[u8; 32], domain: impl Into&lt;String&gt;) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Opens (or initializes) an encrypted segmented log at <code>base_path</code> with <code>4 MiB</code> rolling segments.</span></li>
+<li><code>pub fn open_with_segment_cap(base_path: impl Into&lt;PathBuf&gt;, master_seed: &amp;[u8; 32], domain: impl Into&lt;String&gt;, max_segment_bytes: usize) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Opens (or initializes) an encrypted segmented log with an explicit per-segment byte cap.</span></li>
+<li><code>pub fn open_with_config(base_path: impl Into&lt;PathBuf&gt;, master_seed: &amp;[u8; 32], config: SegmentedStoreConfig) -&gt; io::Result&lt;Self&gt;</code><br><span class="muted">Opens (or initializes) an encrypted segmented log with an explicit <code>SegmentedStoreConfig</code>.</span></li>
+<li><code>pub fn append(&amp;self, plaintext: &amp;[u8]) -&gt; io::Result&lt;u64&gt;</code><br><span class="muted"><code>O(1)</code> AEAD-encrypted append of one plaintext record.</span></li>
+<li><code>pub fn append_batch(&amp;self, records: &amp;[&amp;[u8]]) -&gt; io::Result&lt;Vec&lt;u64&gt;&gt;</code><br><span class="muted"><code>O(k)</code> AEAD-encrypted batch append.</span></li>
+<li><code>pub fn iter(&amp;self) -&gt; io::Result&lt;SegmentedRecordIter&gt;</code><br><span class="muted">Forward streaming decrypted iterator across all rolling segments.</span></li>
+<li><code>pub fn read_tail(&amp;self, limit: usize) -&gt; io::Result&lt;Vec&lt;SegmentedRecord&gt;&gt;</code><br><span class="muted">Reads up to the <code>limit</code> most recent decrypted records in chronological order.</span></li>
+<li><code>pub fn find_last&lt;F&gt;(&amp;self, predicate: F) -&gt; io::Result&lt;Option&lt;SegmentedRecord&gt;&gt; where F: FnMut(&amp;SegmentedRecord) -&gt; bool,</code><br><span class="muted">Reverse lookup returning the newest decrypted record satisfying <code>predicate</code>.</span></li>
+<li><code>pub fn compact_with_filter&lt;F&gt;(&amp;self, keep: F) -&gt; io::Result&lt;u64&gt; where F: FnMut(&amp;SegmentedRecord) -&gt; bool,</code><br><span class="muted">Crash-safe compaction keeping only decrypted records satisfying <code>keep</code>.</span></li>
+<li><code>pub fn total_records(&amp;self) -&gt; io::Result&lt;u64&gt;</code></li>
+<li><code>pub fn total_bytes(&amp;self) -&gt; io::Result&lt;u64&gt;</code></li>
+<li><code>pub fn segment_paths(&amp;self) -&gt; io::Result&lt;Vec&lt;PathBuf&gt;&gt;</code></li>
+<li><code>pub fn recover_torn_tail(&amp;self) -&gt; io::Result&lt;u64&gt;</code></li>
+<li><code>pub fn store(&amp;self) -&gt; &amp;SegmentedOwnerOnlyStore</code></li>
+<li><code>pub fn has_segments(base_path: &amp;Path) -&gt; bool</code><br><span class="muted">Returns <code>true</code> if at least one <code>&lt;base_path&gt;.seg.&lt;digits&gt;</code> segment file currently exists.</span></li>
+<li><code>pub fn lock_path(base_path: &amp;Path) -&gt; PathBuf</code><br><span class="muted">Convenience helper building the canonical lock path <code>&lt;base&gt;.seg.lock</code>.</span></li>
+</ul></details>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="DEFAULT_MAX_SEGMENT_BYTES">
+<h3><code>xcr_sdk::segmented_store::DEFAULT_MAX_SEGMENT_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const DEFAULT_MAX_SEGMENT_BYTES: usize</code></pre>
+<p>Default per-segment byte cap (<code>4 MiB</code>), keeping every individual segment file well below <code>crate::DEFAULT_MAX_OWNER_ONLY_FILE_BYTES</code> (<code>16 MiB</code>).</p>
+</article>
+<article class="ref-item" id="MIN_SEGMENT_BYTES">
+<h3><code>xcr_sdk::segmented_store::MIN_SEGMENT_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MIN_SEGMENT_BYTES: usize</code></pre>
+<p>Minimum configurable per-segment byte cap (<code>4 KiB</code>).</p>
+</article>
+<article class="ref-item" id="HARD_MAX_SEGMENT_BYTES">
+<h3><code>xcr_sdk::segmented_store::HARD_MAX_SEGMENT_BYTES</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const HARD_MAX_SEGMENT_BYTES: usize</code></pre>
+<p>Hard per-segment byte cap (<code>15 MiB</code>, always strictly under <code>16 MiB</code>).</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Credits sites</h2>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Trust</h2>
+        <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Help</h2>
+        <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

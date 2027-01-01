@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["check_endorsement_fields","check_endorsement_proof_text","cli_issue_endorsement","cli_revoke_endorsement","issue_endorsement_with_seed","list_deeds_and_endorsements","load_wallet_holdings","lookup_deed_or_endorsement","remember_issued_proof","revoke_endorsement_with_seed"],"struct":["CheckedEndorsement","EndorsementView","WalletHoldings"]};

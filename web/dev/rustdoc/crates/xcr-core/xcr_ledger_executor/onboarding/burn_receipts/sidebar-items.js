@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["execute_burn_receipts_rpc_at","is_burn_receipt_request"]};

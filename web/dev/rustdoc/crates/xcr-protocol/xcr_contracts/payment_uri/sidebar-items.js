@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["PAYMENT_URI_SCHEME","VOUCHER_EPH_DOMAIN","VOUCHER_URI_PREFIX"],"fn":["parse_decimal_xcr","url_decode","url_encode"],"struct":["BearerVoucher","PaymentRequestUri"]};

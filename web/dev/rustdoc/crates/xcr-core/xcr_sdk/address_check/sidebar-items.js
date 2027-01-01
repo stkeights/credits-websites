@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CHECK_WORDS","LOOK_ALIKE_END_CHARS"],"enum":["RecipientCheck"],"fn":["canonical_address","check_recipient","check_words","check_words_match"],"struct":["KnownRecipient"]};

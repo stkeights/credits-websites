@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["schnorr_sign","schnorr_sign_hedged","schnorr_verify"]};

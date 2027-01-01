@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_create_group_pledge","cli_finalize_group_pledge","cli_join_group_pledge"]};

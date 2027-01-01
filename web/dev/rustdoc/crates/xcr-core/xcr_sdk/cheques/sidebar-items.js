@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CHECK_STATUS_CANCELLED","CHECK_STATUS_CASHED","CHECK_STATUS_OPEN"],"fn":["check_cancel_digest","check_cancel_digest_with_fee","check_cash_digest","check_cash_digest_with_fee","cheque_cancelled_marker","cheque_status","sign_check_cancel","sign_check_cash"],"struct":["DigitalCheque","DtnOfflineVoucher"]};

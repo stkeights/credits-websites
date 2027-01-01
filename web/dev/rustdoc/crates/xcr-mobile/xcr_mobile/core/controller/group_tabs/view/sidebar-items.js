@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_QR_PARTS"],"fn":["build","describe","group_name","magnitude","member_names","signed_amount"],"struct":["GroupTabsView","ImportLine","MemberRow","MyPayment","PendingRow","PlanRow","ShareCode","TabCard"]};

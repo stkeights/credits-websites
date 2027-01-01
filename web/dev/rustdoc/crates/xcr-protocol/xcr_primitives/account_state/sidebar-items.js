@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_ACCOUNT_DAILY_LIMIT","MAX_RESCUE_FEE_BITS"],"enum":["AccountError"],"fn":["max_rescue_fee_bits_for_lane"],"struct":["AccountState"]};

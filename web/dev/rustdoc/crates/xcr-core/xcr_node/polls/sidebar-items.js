@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["POLLS_NOT_ON_THIS_NETWORK"],"fn":["execute_holder_consent_rpc","execute_holder_signal_with_snapshot","execute_polls_rpc_at","holder_proposal_id_for_version","is_holder_consent_request","is_poll_only_request"],"mod":["deposit_filter"]};

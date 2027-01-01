@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["decode_segwit","encode_segwit","encode_segwit_v0_20"]};

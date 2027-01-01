@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_FINALIZED_LEGACY_PAGE","MAX_FINALIZED_LEGACY_PAGE_BYTES"],"struct":["FinalizedLegacyEntryWire","LegacyCancelClaimWire","LegacyOwnerStatusWire","LegacySetPolicyWire","LegacyStatusQueryWire","ProofOfLifeWire"]};

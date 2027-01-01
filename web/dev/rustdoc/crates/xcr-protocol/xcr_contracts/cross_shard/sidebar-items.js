@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_OUTBOUND_RECEIPTS_PER_SHARD_EPOCH","MAX_RECEIPT_PROOF_DEPTH"],"enum":["CrossShardError"],"fn":["build_cross_shard_receipt_proof","compute_outbound_receipts_root","verify_cross_shard_receipt_proof"],"struct":["CrossShardReceipt","CrossShardReceiptProof"]};

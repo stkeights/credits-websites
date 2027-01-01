@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_CLOCK_SKEW_SECS"],"fn":["check_clock_skew_secs","check_readiness"],"struct":["ReadinessCheck","ReadinessReport"]};

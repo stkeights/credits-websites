@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["INPUT_VSIZE","RBF_SEQUENCE"],"fn":["max_vsize","max_weight","txid_from_hex","txid_to_hex","varint_len","write_varint"],"struct":["Transaction","TxIn","TxOut"],"type":["Txid"]};

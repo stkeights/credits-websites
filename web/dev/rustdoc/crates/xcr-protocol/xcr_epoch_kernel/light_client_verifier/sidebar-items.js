@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LIGHT_GENESIS_SEAL_V1_DOMAIN","LIGHT_GENESIS_SEAL_V2_DOMAIN"],"enum":["LightClientError"],"fn":["committee_root","genesis_seal_v1","genesis_seal_v2"],"struct":["LightClientVerifier"]};

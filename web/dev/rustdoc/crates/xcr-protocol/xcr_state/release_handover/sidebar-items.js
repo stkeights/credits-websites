@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BOOTSTRAP_SUNSET_EPOCHS","DAY_COMPUTE","TAG_RECORD_SEAL_COMPUTE","TAG_RESTORE_RELEASE_HANDOVER"],"struct":["DayMeasurement","HandoverSummary","HandoverThresholds","ReleaseHandoverState","Summary"]};

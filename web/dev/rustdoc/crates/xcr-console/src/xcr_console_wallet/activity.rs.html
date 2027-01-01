@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates\xcr-console-wallet\src\activity.rs`."><title>activity.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="xcr_console_wallet" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">xcr_console_wallet/</div>activity.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// SPDX-License-Identifier: Apache-2.0
+<a href=#2 id=2 data-nosnippet>2</a></span><span class="doccomment">//! Local AEAD-encrypted segmented wallet activity log (`&lt;wallet&gt;.history` rolling 4 MiB segments,
+<a href=#3 id=3 data-nosnippet>3</a>//! `[S5-E7]`, `[S5-C3]`) and streaming decrypted stealth memo feed with strict terminal-escape
+<a href=#4 id=4 data-nosnippet>4</a>//! sanitization (`sanitize_terminal_text`).
+<a href=#5 id=5 data-nosnippet>5</a>
+<a href=#6 id=6 data-nosnippet>6</a></span><span class="kw">use </span>std::fs;
+<a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>std::path::Path;
+<a href=#8 id=8 data-nosnippet>8</a>
+<a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>xcr_consensus::NetworkProfile;
+<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span>xcr_console_node::Layout;
+<a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span>xcr_console_sys::sanitize_terminal_text;
+<a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span>xcr_primitives::{Amount, BITS_PER_CREDIT};
+<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span>xcr_sdk::{
+<a href=#14 id=14 data-nosnippet>14</a>    ActivityEntry, EncryptedActivityLog, EncryptedSegmentedLog, SlotRole, ZeroizingPassphrase,
+<a href=#15 id=15 data-nosnippet>15</a>    ZeroizingSeed,
+<a href=#16 id=16 data-nosnippet>16</a>};
+<a href=#17 id=17 data-nosnippet>17</a><span class="kw">use </span>xcr_wallet::stealth::StealthScanOptions;
+<a href=#18 id=18 data-nosnippet>18</a>
+<a href=#19 id=19 data-nosnippet>19</a><span class="kw">use </span><span class="kw">crate</span>::profiles::active_wallet_path;
+<a href=#20 id=20 data-nosnippet>20</a><span class="kw">use </span><span class="kw">crate</span>::session_service::WalletSessionService;
+<a href=#21 id=21 data-nosnippet>21</a>
+<a href=#22 id=22 data-nosnippet>22</a><span class="doccomment">/// Bounded tail window inspected for duplicate `(kind, reference)` suppression on append so
+<a href=#23 id=23 data-nosnippet>23</a>/// appends remain strictly `O(1)` even when the segmented history holds 100,000+ entries.
+<a href=#24 id=24 data-nosnippet>24</a></span><span class="kw">const </span>DEDUP_TAIL_WINDOW: usize = <span class="number">256</span>;
+<a href=#25 id=25 data-nosnippet>25</a>
+<a href=#26 id=26 data-nosnippet>26</a><span class="doccomment">/// Storage metrics for the wallet's rolling AEAD-encrypted segmented activity log
+<a href=#27 id=27 data-nosnippet>27</a>/// (`[S5-E7]`, `[S5-C3]`).
+<a href=#28 id=28 data-nosnippet>28</a></span><span class="attr">#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+<a href=#29 id=29 data-nosnippet>29</a></span><span class="kw">pub struct </span>ActivityLogStats {
+<a href=#30 id=30 data-nosnippet>30</a>    <span class="kw">pub </span>total_entries: u64,
+<a href=#31 id=31 data-nosnippet>31</a>    <span class="kw">pub </span>segment_count: usize,
+<a href=#32 id=32 data-nosnippet>32</a>    <span class="kw">pub </span>total_bytes: u64,
+<a href=#33 id=33 data-nosnippet>33</a>}
+<a href=#34 id=34 data-nosnippet>34</a>
+<a href=#35 id=35 data-nosnippet>35</a><span class="doccomment">/// Counts total authenticated activity entries across rolling segmented (and any legacy
+<a href=#36 id=36 data-nosnippet>36</a>/// monolithic) history files for the active wallet (`[S5-E7]`, `[S5-C3]`).
+<a href=#37 id=37 data-nosnippet>37</a>///
+<a href=#38 id=38 data-nosnippet>38</a>/// Under a duress decoy PIN (`SlotRole::Decoy`), always returns `Ok(0)` without reading disk.
+<a href=#39 id=39 data-nosnippet>39</a></span><span class="kw">pub fn </span>activity_history_count(layout: <span class="kw-2">&amp;</span>Layout, pin: <span class="kw-2">&amp;</span>ZeroizingPassphrase) -&gt; <span class="prelude-ty">Result</span>&lt;u64, String&gt; {
+<a href=#40 id=40 data-nosnippet>40</a>    <span class="kw">let </span>session = WalletSessionService::for_layout(layout).unlock(pin)<span class="question-mark">?</span>;
+<a href=#41 id=41 data-nosnippet>41</a>    <span class="kw">let </span>master = ZeroizingSeed::new(<span class="kw-2">*</span>session.master_seed());
+<a href=#42 id=42 data-nosnippet>42</a>    activity_history_count_with_seed(layout, <span class="kw-2">&amp;</span>master, session.role())
+<a href=#43 id=43 data-nosnippet>43</a>}
+<a href=#44 id=44 data-nosnippet>44</a>
+<a href=#45 id=45 data-nosnippet>45</a><span class="doccomment">/// Zero-Argon2id cached-session variant of [`activity_history_count`] (`[S5-E7]`, `[S5-C3]`).
+<a href=#46 id=46 data-nosnippet>46</a></span><span class="kw">pub fn </span>activity_history_count_with_seed(
+<a href=#47 id=47 data-nosnippet>47</a>    layout: <span class="kw-2">&amp;</span>Layout,
+<a href=#48 id=48 data-nosnippet>48</a>    master_seed: <span class="kw-2">&amp;</span>ZeroizingSeed,
+<a href=#49 id=49 data-nosnippet>49</a>    role: SlotRole,
+<a href=#50 id=50 data-nosnippet>50</a>) -&gt; <span class="prelude-ty">Result</span>&lt;u64, String&gt; {
+<a href=#51 id=51 data-nosnippet>51</a>    <span class="kw">if </span>role.is_decoy() {
+<a href=#52 id=52 data-nosnippet>52</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="number">0</span>);
+<a href=#53 id=53 data-nosnippet>53</a>    }
+<a href=#54 id=54 data-nosnippet>54</a>    <span class="kw">let </span>network = layout.network_profile();
+<a href=#55 id=55 data-nosnippet>55</a>    <span class="kw">let </span>keys = xcr_sdk::wallet_keys::network_seed_zeroizing(master_seed.as_bytes(), network);
+<a href=#56 id=56 data-nosnippet>56</a>    <span class="kw">let </span>wallet_path = active_wallet_path(layout);
+<a href=#57 id=57 data-nosnippet>57</a>    <span class="kw">let </span>history_path = xcr_wallet::sidecar_path_for_network(<span class="kw-2">&amp;</span>wallet_path, network, <span class="string">"history"</span>);
+<a href=#58 id=58 data-nosnippet>58</a>    EncryptedActivityLog::total_entries_checked(<span class="kw-2">&amp;</span>history_path, keys.as_bytes())
+<a href=#59 id=59 data-nosnippet>59</a>        .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))
+<a href=#60 id=60 data-nosnippet>60</a>}
+<a href=#61 id=61 data-nosnippet>61</a>
+<a href=#62 id=62 data-nosnippet>62</a><span class="doccomment">/// Returns entry count, rolling segment count, and total encrypted byte footprint for the active
+<a href=#63 id=63 data-nosnippet>63</a>/// wallet's segmented activity history via [`EncryptedActivityLog::open_segmented_log`] and
+<a href=#64 id=64 data-nosnippet>64</a>/// [`EncryptedActivityLog::total_entries_checked`] (`[S5-E7]`, `[S5-C3]`).
+<a href=#65 id=65 data-nosnippet>65</a>///
+<a href=#66 id=66 data-nosnippet>66</a>/// Under `SlotRole::Decoy` or when no history exists yet, returns zero stats without creating any
+<a href=#67 id=67 data-nosnippet>67</a>/// sidecar or lock files on disk.
+<a href=#68 id=68 data-nosnippet>68</a></span><span class="kw">pub fn </span>activity_history_stats_with_seed(
+<a href=#69 id=69 data-nosnippet>69</a>    layout: <span class="kw-2">&amp;</span>Layout,
+<a href=#70 id=70 data-nosnippet>70</a>    master_seed: <span class="kw-2">&amp;</span>ZeroizingSeed,
+<a href=#71 id=71 data-nosnippet>71</a>    role: SlotRole,
+<a href=#72 id=72 data-nosnippet>72</a>) -&gt; <span class="prelude-ty">Result</span>&lt;ActivityLogStats, String&gt; {
+<a href=#73 id=73 data-nosnippet>73</a>    <span class="kw">if </span>role.is_decoy() {
+<a href=#74 id=74 data-nosnippet>74</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(ActivityLogStats::default());
+<a href=#75 id=75 data-nosnippet>75</a>    }
+<a href=#76 id=76 data-nosnippet>76</a>    <span class="kw">let </span>network = layout.network_profile();
+<a href=#77 id=77 data-nosnippet>77</a>    <span class="kw">let </span>keys = xcr_sdk::wallet_keys::network_seed_zeroizing(master_seed.as_bytes(), network);
+<a href=#78 id=78 data-nosnippet>78</a>    <span class="kw">let </span>wallet_path = active_wallet_path(layout);
+<a href=#79 id=79 data-nosnippet>79</a>    <span class="kw">let </span>history_path = xcr_wallet::sidecar_path_for_network(<span class="kw-2">&amp;</span>wallet_path, network, <span class="string">"history"</span>);
+<a href=#80 id=80 data-nosnippet>80</a>
+<a href=#81 id=81 data-nosnippet>81</a>    <span class="kw">let </span>total_entries = EncryptedActivityLog::total_entries_checked(<span class="kw-2">&amp;</span>history_path, keys.as_bytes())
+<a href=#82 id=82 data-nosnippet>82</a>        .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?</span>;
+<a href=#83 id=83 data-nosnippet>83</a>
+<a href=#84 id=84 data-nosnippet>84</a>    <span class="kw">let </span><span class="kw-2">mut </span>segment_count = <span class="number">0usize</span>;
+<a href=#85 id=85 data-nosnippet>85</a>    <span class="kw">let </span><span class="kw-2">mut </span>total_bytes = <span class="number">0u64</span>;
+<a href=#86 id=86 data-nosnippet>86</a>
+<a href=#87 id=87 data-nosnippet>87</a>    <span class="kw">if </span>EncryptedSegmentedLog::has_segments(<span class="kw-2">&amp;</span>history_path) {
+<a href=#88 id=88 data-nosnippet>88</a>        <span class="kw">let </span>seg_log = EncryptedActivityLog::open_segmented_log(<span class="kw-2">&amp;</span>history_path, keys.as_bytes())
+<a href=#89 id=89 data-nosnippet>89</a>            .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?</span>;
+<a href=#90 id=90 data-nosnippet>90</a>        segment_count = seg_log
+<a href=#91 id=91 data-nosnippet>91</a>            .segment_paths()
+<a href=#92 id=92 data-nosnippet>92</a>            .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?
+<a href=#93 id=93 data-nosnippet>93</a>            </span>.len();
+<a href=#94 id=94 data-nosnippet>94</a>        total_bytes = seg_log
+<a href=#95 id=95 data-nosnippet>95</a>            .total_bytes()
+<a href=#96 id=96 data-nosnippet>96</a>            .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?</span>;
+<a href=#97 id=97 data-nosnippet>97</a>    }
+<a href=#98 id=98 data-nosnippet>98</a>    <span class="kw">if let </span><span class="prelude-val">Ok</span>(meta) = fs::symlink_metadata(<span class="kw-2">&amp;</span>history_path)
+<a href=#99 id=99 data-nosnippet>99</a>        &amp;&amp; meta.is_file()
+<a href=#100 id=100 data-nosnippet>100</a>    {
+<a href=#101 id=101 data-nosnippet>101</a>        segment_count = segment_count.saturating_add(<span class="number">1</span>);
+<a href=#102 id=102 data-nosnippet>102</a>        total_bytes = total_bytes.saturating_add(meta.len());
+<a href=#103 id=103 data-nosnippet>103</a>    }
+<a href=#104 id=104 data-nosnippet>104</a>
+<a href=#105 id=105 data-nosnippet>105</a>    <span class="prelude-val">Ok</span>(ActivityLogStats {
+<a href=#106 id=106 data-nosnippet>106</a>        total_entries,
+<a href=#107 id=107 data-nosnippet>107</a>        segment_count,
+<a href=#108 id=108 data-nosnippet>108</a>        total_bytes,
+<a href=#109 id=109 data-nosnippet>109</a>    })
+<a href=#110 id=110 data-nosnippet>110</a>}
+<a href=#111 id=111 data-nosnippet>111</a>
+<a href=#112 id=112 data-nosnippet>112</a><span class="doccomment">/// Reads up to `limit` recent activity lines (newest first) from the wallet's AEAD-encrypted
+<a href=#113 id=113 data-nosnippet>113</a>/// `&lt;wallet&gt;.history` log plus any live unclaimed stealth outputs on the local node, sanitizing
+<a href=#114 id=114 data-nosnippet>114</a>/// every string through [`sanitize_terminal_text`].
+<a href=#115 id=115 data-nosnippet>115</a>///
+<a href=#116 id=116 data-nosnippet>116</a>/// Unlocks the wallet ONCE via [`xcr_wallet::load_master_seed_with_role_zeroizing`]. Under a
+<a href=#117 id=117 data-nosnippet>117</a>/// duress PIN (`SlotRole::Decoy`), never reads the real wallet's `&lt;wallet&gt;.history` sidecar (`H3`).
+<a href=#118 id=118 data-nosnippet>118</a>/// Returns `Ok(Vec::new())` when the wallet has no recorded activity yet.
+<a href=#119 id=119 data-nosnippet>119</a></span><span class="kw">pub fn </span>recent_activity_lines(
+<a href=#120 id=120 data-nosnippet>120</a>    layout: <span class="kw-2">&amp;</span>Layout,
+<a href=#121 id=121 data-nosnippet>121</a>    pin: <span class="kw-2">&amp;</span>ZeroizingPassphrase,
+<a href=#122 id=122 data-nosnippet>122</a>    limit: usize,
+<a href=#123 id=123 data-nosnippet>123</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;String&gt;, String&gt; {
+<a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">let </span>session = WalletSessionService::for_layout(layout).unlock(pin)<span class="question-mark">?</span>;
+<a href=#125 id=125 data-nosnippet>125</a>    <span class="kw">let </span>master = ZeroizingSeed::new(<span class="kw-2">*</span>session.master_seed());
+<a href=#126 id=126 data-nosnippet>126</a>    recent_activity_lines_with_seed(layout, <span class="kw-2">&amp;</span>master, session.role(), limit)
+<a href=#127 id=127 data-nosnippet>127</a>}
+<a href=#128 id=128 data-nosnippet>128</a>
+<a href=#129 id=129 data-nosnippet>129</a><span class="doccomment">/// Zero-Argon2id cached-session variant of [`recent_activity_lines`], taking a pre-unlocked
+<a href=#130 id=130 data-nosnippet>130</a>/// master seed and [`SlotRole`] (`C3` &amp; `H3`).
+<a href=#131 id=131 data-nosnippet>131</a></span><span class="kw">pub fn </span>recent_activity_lines_with_seed(
+<a href=#132 id=132 data-nosnippet>132</a>    layout: <span class="kw-2">&amp;</span>Layout,
+<a href=#133 id=133 data-nosnippet>133</a>    master_seed: <span class="kw-2">&amp;</span>ZeroizingSeed,
+<a href=#134 id=134 data-nosnippet>134</a>    role: SlotRole,
+<a href=#135 id=135 data-nosnippet>135</a>    limit: usize,
+<a href=#136 id=136 data-nosnippet>136</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;String&gt;, String&gt; {
+<a href=#137 id=137 data-nosnippet>137</a>    <span class="kw">if </span>limit == <span class="number">0 </span>{
+<a href=#138 id=138 data-nosnippet>138</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(Vec::new());
+<a href=#139 id=139 data-nosnippet>139</a>    }
+<a href=#140 id=140 data-nosnippet>140</a>
+<a href=#141 id=141 data-nosnippet>141</a>    <span class="kw">let </span>network = layout.network_profile();
+<a href=#142 id=142 data-nosnippet>142</a>    <span class="kw">let </span>keys = xcr_sdk::wallet_keys::network_seed_zeroizing(master_seed.as_bytes(), network);
+<a href=#143 id=143 data-nosnippet>143</a>    <span class="kw">let </span>wallet_path = active_wallet_path(layout);
+<a href=#144 id=144 data-nosnippet>144</a>
+<a href=#145 id=145 data-nosnippet>145</a>    <span class="comment">// H3: Under a duress decoy PIN, never read or expose the real wallet's `.history` sidecar.
+<a href=#146 id=146 data-nosnippet>146</a>    // S5-E7 / S5-C3: Read ONLY the bounded authenticated tail in O(limit) I/O from rolling 4 MiB
+<a href=#147 id=147 data-nosnippet>147</a>    // AEAD segments without loading the full multi-year history or swallowing corruption errors.
+<a href=#148 id=148 data-nosnippet>148</a>    </span><span class="kw">let </span>entries: Vec&lt;ActivityEntry&gt; = <span class="kw">if </span>role.is_decoy() {
+<a href=#149 id=149 data-nosnippet>149</a>        Vec::new()
+<a href=#150 id=150 data-nosnippet>150</a>    } <span class="kw">else </span>{
+<a href=#151 id=151 data-nosnippet>151</a>        <span class="kw">let </span>history_path = xcr_wallet::sidecar_path_for_network(<span class="kw-2">&amp;</span>wallet_path, network, <span class="string">"history"</span>);
+<a href=#152 id=152 data-nosnippet>152</a>        <span class="kw">let </span>tail_window = limit.max(<span class="number">64</span>);
+<a href=#153 id=153 data-nosnippet>153</a>        EncryptedActivityLog::read_tail_checked(<span class="kw-2">&amp;</span>history_path, keys.as_bytes(), tail_window)
+<a href=#154 id=154 data-nosnippet>154</a>            .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?
+<a href=#155 id=155 data-nosnippet>155</a>    </span>};
+<a href=#156 id=156 data-nosnippet>156</a>
+<a href=#157 id=157 data-nosnippet>157</a>    <span class="kw">let </span><span class="kw-2">mut </span>lines = Vec::new();
+<a href=#158 id=158 data-nosnippet>158</a>
+<a href=#159 id=159 data-nosnippet>159</a>    <span class="comment">// Best-effort live streaming compact-header scan for unclaimed stealth outputs (with decrypted
+<a href=#160 id=160 data-nosnippet>160</a>    // memos) when local node is online. Delegated through `StealthSyncEngine` on an explicit
+<a href=#161 id=161 data-nosnippet>161</a>    // `WalletSession` so scan-only UI refreshes honor rotated accounts, enforce `MAX_STEALTH_SCAN_PAGES`,
+<a href=#162 id=162 data-nosnippet>162</a>    // isolate `SlotRole::Decoy`, and never silently skip unclaimed hits (`[S5-E3]`, `[S5-H6]`).
+<a href=#163 id=163 data-nosnippet>163</a>    </span><span class="kw">if let </span><span class="prelude-val">Ok</span>(addr) = xcr_console_node::local_rpc(layout) {
+<a href=#164 id=164 data-nosnippet>164</a>        <span class="kw">let </span>svc = WalletSessionService::new(<span class="kw-2">&amp;</span>wallet_path, network);
+<a href=#165 id=165 data-nosnippet>165</a>        <span class="kw">let </span><span class="kw-2">mut </span>session = svc
+<a href=#166 id=166 data-nosnippet>166</a>            .session_from_network_seed(keys.as_bytes(), role, <span class="bool-val">false</span>)
+<a href=#167 id=167 data-nosnippet>167</a>            .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?</span>;
+<a href=#168 id=168 data-nosnippet>168</a>        <span class="kw">let </span>existing_cursor = svc
+<a href=#169 id=169 data-nosnippet>169</a>            .session_from_network_seed(keys.as_bytes(), role, <span class="bool-val">true</span>)
+<a href=#170 id=170 data-nosnippet>170</a>            .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?
+<a href=#171 id=171 data-nosnippet>171</a>            </span>.load_stealth_cursor(addr);
+<a href=#172 id=172 data-nosnippet>172</a>        session
+<a href=#173 id=173 data-nosnippet>173</a>            .save_stealth_cursor(addr, existing_cursor)
+<a href=#174 id=174 data-nosnippet>174</a>            .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?</span>;
+<a href=#175 id=175 data-nosnippet>175</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>((_scanned, _next_seq, live_matches)) =
+<a href=#176 id=176 data-nosnippet>176</a>            session
+<a href=#177 id=177 data-nosnippet>177</a>                .stealth_engine()
+<a href=#178 id=178 data-nosnippet>178</a>                .scan_and_claim(addr, <span class="bool-val">false</span>, <span class="kw-2">&amp;</span>StealthScanOptions::default())
+<a href=#179 id=179 data-nosnippet>179</a>        {
+<a href=#180 id=180 data-nosnippet>180</a>            <span class="kw">for </span>(one_time_addr, amt, _claimed, _bal, dec_memo) <span class="kw">in </span>live_matches.into_iter().rev() {
+<a href=#181 id=181 data-nosnippet>181</a>                <span class="kw">if </span>lines.len() &gt;= limit {
+<a href=#182 id=182 data-nosnippet>182</a>                    <span class="kw">break</span>;
+<a href=#183 id=183 data-nosnippet>183</a>                }
+<a href=#184 id=184 data-nosnippet>184</a>                <span class="kw">let </span>short_ref = one_time_addr.short_hex();
+<a href=#185 id=185 data-nosnippet>185</a>                <span class="kw">let </span>already_logged = entries.iter().any(|e| e.reference == short_ref);
+<a href=#186 id=186 data-nosnippet>186</a>                <span class="kw">if </span>!already_logged {
+<a href=#187 id=187 data-nosnippet>187</a>                    <span class="kw">let </span>memo_clean = dec_memo
+<a href=#188 id=188 data-nosnippet>188</a>                        .as_deref()
+<a href=#189 id=189 data-nosnippet>189</a>                        .map(sanitize_terminal_text)
+<a href=#190 id=190 data-nosnippet>190</a>                        .unwrap_or_default();
+<a href=#191 id=191 data-nosnippet>191</a>                    <span class="kw">let </span>line = <span class="kw">if </span>memo_clean.is_empty() {
+<a href=#192 id=192 data-nosnippet>192</a>                        <span class="macro">format!</span>(
+<a href=#193 id=193 data-nosnippet>193</a>                            <span class="string">"[pending stealth] +{}  ref {}"</span>,
+<a href=#194 id=194 data-nosnippet>194</a>                            format_exact_xcr(amt),
+<a href=#195 id=195 data-nosnippet>195</a>                            sanitize_terminal_text(<span class="kw-2">&amp;</span>short_ref)
+<a href=#196 id=196 data-nosnippet>196</a>                        )
+<a href=#197 id=197 data-nosnippet>197</a>                    } <span class="kw">else </span>{
+<a href=#198 id=198 data-nosnippet>198</a>                        <span class="macro">format!</span>(
+<a href=#199 id=199 data-nosnippet>199</a>                            <span class="string">"[pending stealth] +{}  ref {}  memo: \"{}\""</span>,
+<a href=#200 id=200 data-nosnippet>200</a>                            format_exact_xcr(amt),
+<a href=#201 id=201 data-nosnippet>201</a>                            sanitize_terminal_text(<span class="kw-2">&amp;</span>short_ref),
+<a href=#202 id=202 data-nosnippet>202</a>                            memo_clean
+<a href=#203 id=203 data-nosnippet>203</a>                        )
+<a href=#204 id=204 data-nosnippet>204</a>                    };
+<a href=#205 id=205 data-nosnippet>205</a>                    lines.push(sanitize_terminal_text(<span class="kw-2">&amp;</span>line));
+<a href=#206 id=206 data-nosnippet>206</a>                }
+<a href=#207 id=207 data-nosnippet>207</a>            }
+<a href=#208 id=208 data-nosnippet>208</a>        }
+<a href=#209 id=209 data-nosnippet>209</a>    }
+<a href=#210 id=210 data-nosnippet>210</a>
+<a href=#211 id=211 data-nosnippet>211</a>    <span class="kw">for </span>entry <span class="kw">in </span>entries.iter().rev() {
+<a href=#212 id=212 data-nosnippet>212</a>        <span class="kw">if </span>lines.len() &gt;= limit {
+<a href=#213 id=213 data-nosnippet>213</a>            <span class="kw">break</span>;
+<a href=#214 id=214 data-nosnippet>214</a>        }
+<a href=#215 id=215 data-nosnippet>215</a>        lines.push(format_sanitized_activity_entry(entry));
+<a href=#216 id=216 data-nosnippet>216</a>    }
+<a href=#217 id=217 data-nosnippet>217</a>
+<a href=#218 id=218 data-nosnippet>218</a>    <span class="prelude-val">Ok</span>(lines)
+<a href=#219 id=219 data-nosnippet>219</a>}
+<a href=#220 id=220 data-nosnippet>220</a>
+<a href=#221 id=221 data-nosnippet>221</a><span class="kw">fn </span>format_sanitized_activity_entry(entry: <span class="kw-2">&amp;</span>ActivityEntry) -&gt; String {
+<a href=#222 id=222 data-nosnippet>222</a>    <span class="kw">let </span>ts = <span class="kw">if </span>entry.timestamp_unix == <span class="number">0 </span>{
+<a href=#223 id=223 data-nosnippet>223</a>        <span class="string">"local"</span>.to_owned()
+<a href=#224 id=224 data-nosnippet>224</a>    } <span class="kw">else </span>{
+<a href=#225 id=225 data-nosnippet>225</a>        xcr_sdk::format_utc_minute(entry.timestamp_unix)
+<a href=#226 id=226 data-nosnippet>226</a>    };
+<a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">let </span>clean_kind = sanitize_terminal_text(<span class="kw-2">&amp;</span>entry.kind);
+<a href=#228 id=228 data-nosnippet>228</a>    <span class="kw">let </span>(verb, sign) = <span class="kw">match </span>clean_kind.as_str() {
+<a href=#229 id=229 data-nosnippet>229</a>        <span class="string">"sent" </span>| <span class="string">"voucher_out" </span>=&gt; (<span class="string">"Sent"</span>, <span class="string">"-"</span>),
+<a href=#230 id=230 data-nosnippet>230</a>        <span class="string">"received" </span>| <span class="string">"voucher_in" </span>=&gt; (<span class="string">"Received"</span>, <span class="string">"+"</span>),
+<a href=#231 id=231 data-nosnippet>231</a>        <span class="string">"moved_to_new_wallet" </span>=&gt; (<span class="string">"Moved out"</span>, <span class="string">"-"</span>),
+<a href=#232 id=232 data-nosnippet>232</a>        <span class="string">"moved_from_old_wallet" </span>=&gt; (<span class="string">"Moved in"</span>, <span class="string">"+"</span>),
+<a href=#233 id=233 data-nosnippet>233</a>        <span class="string">"to_private_balance" </span>=&gt; (<span class="string">"Shielded"</span>, <span class="string">"•"</span>),
+<a href=#234 id=234 data-nosnippet>234</a>        other <span class="kw">if </span>!other.is_empty() =&gt; (other, <span class="string">"•"</span>),
+<a href=#235 id=235 data-nosnippet>235</a>        <span class="kw">_ </span>=&gt; (<span class="string">"Activity"</span>, <span class="string">"•"</span>),
+<a href=#236 id=236 data-nosnippet>236</a>    };
+<a href=#237 id=237 data-nosnippet>237</a>
+<a href=#238 id=238 data-nosnippet>238</a>    <span class="kw">let </span>clean_ref = sanitize_terminal_text(<span class="kw-2">&amp;</span>entry.reference);
+<a href=#239 id=239 data-nosnippet>239</a>    <span class="kw">let </span>short_ref = <span class="kw">if </span>clean_ref.chars().count() &gt; <span class="number">16 </span>{
+<a href=#240 id=240 data-nosnippet>240</a>        <span class="kw">let </span>prefix: String = clean_ref.chars().take(<span class="number">12</span>).collect();
+<a href=#241 id=241 data-nosnippet>241</a>        <span class="macro">format!</span>(<span class="string">"{prefix}…"</span>)
+<a href=#242 id=242 data-nosnippet>242</a>    } <span class="kw">else </span>{
+<a href=#243 id=243 data-nosnippet>243</a>        clean_ref
+<a href=#244 id=244 data-nosnippet>244</a>    };
+<a href=#245 id=245 data-nosnippet>245</a>
+<a href=#246 id=246 data-nosnippet>246</a>    <span class="kw">let </span>clean_memo = sanitize_terminal_text(<span class="kw-2">&amp;</span>entry.memo);
+<a href=#247 id=247 data-nosnippet>247</a>    <span class="kw">let </span><span class="kw-2">mut </span>line = <span class="macro">format!</span>(<span class="string">"{ts}  {verb} {sign}{}"</span>, format_exact_xcr(entry.amount));
+<a href=#248 id=248 data-nosnippet>248</a>    <span class="kw">if </span>!short_ref.is_empty() {
+<a href=#249 id=249 data-nosnippet>249</a>        line.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"  ref {short_ref}"</span>));
+<a href=#250 id=250 data-nosnippet>250</a>    }
+<a href=#251 id=251 data-nosnippet>251</a>    <span class="kw">if </span>!clean_memo.is_empty() {
+<a href=#252 id=252 data-nosnippet>252</a>        line.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"  memo: \"{clean_memo}\""</span>));
+<a href=#253 id=253 data-nosnippet>253</a>    }
+<a href=#254 id=254 data-nosnippet>254</a>    sanitize_terminal_text(<span class="kw-2">&amp;</span>line)
+<a href=#255 id=255 data-nosnippet>255</a>}
+<a href=#256 id=256 data-nosnippet>256</a>
+<a href=#257 id=257 data-nosnippet>257</a><span class="doccomment">/// Appends an entry in `O(1)` to the wallet's rolling 4 MiB AEAD-encrypted segmented history log
+<a href=#258 id=258 data-nosnippet>258</a>/// (`&lt;wallet&gt;.history.seg.*`) if no entry with the same `(kind, reference)` appears in the recent
+<a href=#259 id=259 data-nosnippet>259</a>/// authenticated tail (`[S5-E7]`, `[S5-C3]`).
+<a href=#260 id=260 data-nosnippet>260</a>///
+<a href=#261 id=261 data-nosnippet>261</a>/// No-op when `role.is_decoy()` so a duress session never reads or overwrites the real wallet's
+<a href=#262 id=262 data-nosnippet>262</a>/// `&lt;wallet&gt;.history` sidecars (`H3`). Never silently drops I/O or AEAD authentication errors.
+<a href=#263 id=263 data-nosnippet>263</a></span><span class="attr">#[allow(clippy::too_many_arguments)]
+<a href=#264 id=264 data-nosnippet>264</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>append_history_dedup(
+<a href=#265 id=265 data-nosnippet>265</a>    wallet_path: <span class="kw-2">&amp;</span>Path,
+<a href=#266 id=266 data-nosnippet>266</a>    network: NetworkProfile,
+<a href=#267 id=267 data-nosnippet>267</a>    net_seed: <span class="kw-2">&amp;</span>[u8; <span class="number">32</span>],
+<a href=#268 id=268 data-nosnippet>268</a>    role: SlotRole,
+<a href=#269 id=269 data-nosnippet>269</a>    kind: <span class="kw-2">&amp;</span>str,
+<a href=#270 id=270 data-nosnippet>270</a>    amount: Amount,
+<a href=#271 id=271 data-nosnippet>271</a>    reference: <span class="kw-2">&amp;</span>str,
+<a href=#272 id=272 data-nosnippet>272</a>    memo: <span class="kw-2">&amp;</span>str,
+<a href=#273 id=273 data-nosnippet>273</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), String&gt; {
+<a href=#274 id=274 data-nosnippet>274</a>    <span class="kw">if </span>role.is_decoy() {
+<a href=#275 id=275 data-nosnippet>275</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#276 id=276 data-nosnippet>276</a>    }
+<a href=#277 id=277 data-nosnippet>277</a>    <span class="kw">let </span>history_path = xcr_wallet::sidecar_path_for_network(wallet_path, network, <span class="string">"history"</span>);
+<a href=#278 id=278 data-nosnippet>278</a>    <span class="kw">if </span>!reference.is_empty() {
+<a href=#279 id=279 data-nosnippet>279</a>        <span class="kw">let </span>recent =
+<a href=#280 id=280 data-nosnippet>280</a>            EncryptedActivityLog::read_tail_checked(<span class="kw-2">&amp;</span>history_path, net_seed, DEDUP_TAIL_WINDOW)
+<a href=#281 id=281 data-nosnippet>281</a>                .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))<span class="question-mark">?</span>;
+<a href=#282 id=282 data-nosnippet>282</a>        <span class="kw">if </span>recent
+<a href=#283 id=283 data-nosnippet>283</a>            .iter()
+<a href=#284 id=284 data-nosnippet>284</a>            .any(|e| e.kind == kind &amp;&amp; e.reference == reference)
+<a href=#285 id=285 data-nosnippet>285</a>        {
+<a href=#286 id=286 data-nosnippet>286</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#287 id=287 data-nosnippet>287</a>        }
+<a href=#288 id=288 data-nosnippet>288</a>    }
+<a href=#289 id=289 data-nosnippet>289</a>    EncryptedActivityLog::try_append_and_persist(
+<a href=#290 id=290 data-nosnippet>290</a>        <span class="kw-2">&amp;</span>history_path,
+<a href=#291 id=291 data-nosnippet>291</a>        net_seed,
+<a href=#292 id=292 data-nosnippet>292</a>        kind,
+<a href=#293 id=293 data-nosnippet>293</a>        amount,
+<a href=#294 id=294 data-nosnippet>294</a>        reference,
+<a href=#295 id=295 data-nosnippet>295</a>        memo,
+<a href=#296 id=296 data-nosnippet>296</a>    )
+<a href=#297 id=297 data-nosnippet>297</a>    .map_err(|e| sanitize_terminal_text(<span class="kw-2">&amp;</span>e.to_string()))
+<a href=#298 id=298 data-nosnippet>298</a>}
+<a href=#299 id=299 data-nosnippet>299</a>
+<a href=#300 id=300 data-nosnippet>300</a><span class="kw">fn </span>format_exact_xcr(amount: Amount) -&gt; String {
+<a href=#301 id=301 data-nosnippet>301</a>    <span class="kw">let </span>bits = amount.bits();
+<a href=#302 id=302 data-nosnippet>302</a>    <span class="macro">format!</span>(
+<a href=#303 id=303 data-nosnippet>303</a>        <span class="string">"{}.{:012} XCR"</span>,
+<a href=#304 id=304 data-nosnippet>304</a>        bits / BITS_PER_CREDIT,
+<a href=#305 id=305 data-nosnippet>305</a>        bits % BITS_PER_CREDIT
+<a href=#306 id=306 data-nosnippet>306</a>    )
+<a href=#307 id=307 data-nosnippet>307</a>}
+<a href=#308 id=308 data-nosnippet>308</a>
+<a href=#309 id=309 data-nosnippet>309</a><span class="attr">#[cfg(test)]
+<a href=#310 id=310 data-nosnippet>310</a>#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+<a href=#311 id=311 data-nosnippet>311</a></span><span class="kw">mod </span>tests {
+<a href=#312 id=312 data-nosnippet>312</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#313 id=313 data-nosnippet>313</a>    <span class="kw">use </span>xcr_console_node::TempLayout;
+<a href=#314 id=314 data-nosnippet>314</a>    <span class="kw">use </span>xcr_primitives::Amount;
+<a href=#315 id=315 data-nosnippet>315</a>
+<a href=#316 id=316 data-nosnippet>316</a>    <span class="kw">use </span><span class="kw">crate</span>::ops::{create_wallet, unlock_active_wallet};
+<a href=#317 id=317 data-nosnippet>317</a>
+<a href=#318 id=318 data-nosnippet>318</a>    <span class="attr">#[test]
+<a href=#319 id=319 data-nosnippet>319</a>    </span><span class="kw">fn </span>segmented_activity_log_exceeds_16_mib_and_10000_entries_without_draining_or_decoy_leak() {
+<a href=#320 id=320 data-nosnippet>320</a>        <span class="kw">let </span>tmp = TempLayout::new(<span class="string">"seg-activity-s5"</span>);
+<a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">let </span>layout = <span class="kw-2">&amp;</span>tmp.layout;
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw">let </span>real_pass = <span class="string">"segmented-history-pass-1"</span>;
+<a href=#323 id=323 data-nosnippet>323</a>        <span class="kw">let </span>decoy_pass = <span class="string">"decoy-history-pass-99"</span>;
+<a href=#324 id=324 data-nosnippet>324</a>
+<a href=#325 id=325 data-nosnippet>325</a>        <span class="kw">let </span>_w = create_wallet(layout, real_pass, <span class="bool-val">false</span>).expect(<span class="string">"create wallet"</span>);
+<a href=#326 id=326 data-nosnippet>326</a>        <span class="kw">let </span>wallet_path = active_wallet_path(layout);
+<a href=#327 id=327 data-nosnippet>327</a>        <span class="kw">let </span><span class="kw-2">mut </span>decoy_raw = xcr_sdk::new_master_seed();
+<a href=#328 id=328 data-nosnippet>328</a>        <span class="kw">let </span>decoy_words = xcr_sdk::encode_mnemonic_24(<span class="kw-2">&amp;</span>decoy_raw);
+<a href=#329 id=329 data-nosnippet>329</a>        xcr_secrets::zeroize_bytes(<span class="kw-2">&amp;mut </span>decoy_raw);
+<a href=#330 id=330 data-nosnippet>330</a>        xcr_wallet::duress_pin::set_duress_pin(
+<a href=#331 id=331 data-nosnippet>331</a>            <span class="kw-2">&amp;</span>wallet_path,
+<a href=#332 id=332 data-nosnippet>332</a>            real_pass,
+<a href=#333 id=333 data-nosnippet>333</a>            decoy_pass,
+<a href=#334 id=334 data-nosnippet>334</a>            <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>decoy_words),
+<a href=#335 id=335 data-nosnippet>335</a>        )
+<a href=#336 id=336 data-nosnippet>336</a>        .expect(<span class="string">"install duress decoy slot"</span>);
+<a href=#337 id=337 data-nosnippet>337</a>
+<a href=#338 id=338 data-nosnippet>338</a>        <span class="kw">let </span>real_pin = ZeroizingPassphrase::new(real_pass.to_owned());
+<a href=#339 id=339 data-nosnippet>339</a>        <span class="kw">let </span>decoy_pin = ZeroizingPassphrase::new(decoy_pass.to_owned());
+<a href=#340 id=340 data-nosnippet>340</a>        <span class="kw">let </span>(real_master, real_role, <span class="kw">_</span>, <span class="kw">_</span>) = unlock_active_wallet(layout, <span class="kw-2">&amp;</span>real_pin).unwrap();
+<a href=#341 id=341 data-nosnippet>341</a>        <span class="kw">let </span>(decoy_master, decoy_role, <span class="kw">_</span>, <span class="kw">_</span>) = unlock_active_wallet(layout, <span class="kw-2">&amp;</span>decoy_pin).unwrap();
+<a href=#342 id=342 data-nosnippet>342</a>        <span class="macro">assert!</span>(!real_role.is_decoy());
+<a href=#343 id=343 data-nosnippet>343</a>        <span class="macro">assert!</span>(decoy_role.is_decoy());
+<a href=#344 id=344 data-nosnippet>344</a>
+<a href=#345 id=345 data-nosnippet>345</a>        <span class="kw">let </span>network = layout.network_profile();
+<a href=#346 id=346 data-nosnippet>346</a>        <span class="kw">let </span>real_net =
+<a href=#347 id=347 data-nosnippet>347</a>            xcr_sdk::wallet_keys::network_seed_zeroizing(real_master.as_bytes(), network);
+<a href=#348 id=348 data-nosnippet>348</a>        <span class="kw">let </span>history_path = xcr_wallet::sidecar_path_for_network(<span class="kw-2">&amp;</span>wallet_path, network, <span class="string">"history"</span>);
+<a href=#349 id=349 data-nosnippet>349</a>
+<a href=#350 id=350 data-nosnippet>350</a>        <span class="comment">// Write 10,050 authenticated activity entries (~1.8 KiB memo each =&gt; &gt; 18 MiB across
+<a href=#351 id=351 data-nosnippet>351</a>        // &gt;= 5 rolling 4 MiB segments) directly through `EncryptedActivityLog::open_segmented_log`,
+<a href=#352 id=352 data-nosnippet>352</a>        // surpassing BOTH the legacy 10,000-entry silent-drain cap ([S5-C3]) AND the 16 MiB
+<a href=#353 id=353 data-nosnippet>353</a>        // monolithic owner-only ceiling ([S5-E7])!
+<a href=#354 id=354 data-nosnippet>354</a>        </span><span class="kw">const </span>TOTAL_BULK: usize = <span class="number">10_050</span>;
+<a href=#355 id=355 data-nosnippet>355</a>        <span class="kw">let </span>pad_memo = <span class="string">"M"</span>.repeat(<span class="number">1_800</span>);
+<a href=#356 id=356 data-nosnippet>356</a>        <span class="kw">let </span>seg_log =
+<a href=#357 id=357 data-nosnippet>357</a>            EncryptedActivityLog::open_segmented_log(<span class="kw-2">&amp;</span>history_path, real_net.as_bytes()).unwrap();
+<a href=#358 id=358 data-nosnippet>358</a>        <span class="kw">let </span><span class="kw-2">mut </span>encoded_batch: Vec&lt;Vec&lt;u8&gt;&gt; = Vec::with_capacity(TOTAL_BULK);
+<a href=#359 id=359 data-nosnippet>359</a>        <span class="kw">for </span>i <span class="kw">in </span><span class="number">0</span>..TOTAL_BULK {
+<a href=#360 id=360 data-nosnippet>360</a>            <span class="kw">let </span><span class="kw-2">mut </span>pt = Vec::with_capacity(<span class="number">1_900</span>);
+<a href=#361 id=361 data-nosnippet>361</a>            <span class="kw">let </span>ts: u64 = <span class="number">1_800_000_000 </span>+ i <span class="kw">as </span>u64;
+<a href=#362 id=362 data-nosnippet>362</a>            <span class="kw">let </span>amt = Amount::from_bits((i <span class="kw">as </span>u128 + <span class="number">1</span>) * BITS_PER_CREDIT);
+<a href=#363 id=363 data-nosnippet>363</a>            <span class="kw">let </span>kind = <span class="string">b"received"</span>;
+<a href=#364 id=364 data-nosnippet>364</a>            <span class="kw">let </span>reference = <span class="macro">format!</span>(<span class="string">"tx_seg_{i:06}"</span>);
+<a href=#365 id=365 data-nosnippet>365</a>            <span class="kw">let </span>memo = <span class="macro">format!</span>(<span class="string">"entry-{i:06} {pad_memo}"</span>);
+<a href=#366 id=366 data-nosnippet>366</a>            pt.extend_from_slice(<span class="kw-2">&amp;</span>ts.to_le_bytes());
+<a href=#367 id=367 data-nosnippet>367</a>            pt.extend_from_slice(<span class="kw-2">&amp;</span>amt.bits().to_le_bytes());
+<a href=#368 id=368 data-nosnippet>368</a>            pt.extend_from_slice(<span class="kw-2">&amp;</span>(kind.len() <span class="kw">as </span>u32).to_le_bytes());
+<a href=#369 id=369 data-nosnippet>369</a>            pt.extend_from_slice(kind);
+<a href=#370 id=370 data-nosnippet>370</a>            pt.extend_from_slice(<span class="kw-2">&amp;</span>(reference.len() <span class="kw">as </span>u32).to_le_bytes());
+<a href=#371 id=371 data-nosnippet>371</a>            pt.extend_from_slice(reference.as_bytes());
+<a href=#372 id=372 data-nosnippet>372</a>            pt.extend_from_slice(<span class="kw-2">&amp;</span>(memo.len() <span class="kw">as </span>u32).to_le_bytes());
+<a href=#373 id=373 data-nosnippet>373</a>            pt.extend_from_slice(memo.as_bytes());
+<a href=#374 id=374 data-nosnippet>374</a>            encoded_batch.push(pt);
+<a href=#375 id=375 data-nosnippet>375</a>        }
+<a href=#376 id=376 data-nosnippet>376</a>        <span class="kw">let </span>refs: Vec&lt;<span class="kw-2">&amp;</span>[u8]&gt; = encoded_batch.iter().map(Vec::as_slice).collect();
+<a href=#377 id=377 data-nosnippet>377</a>        seg_log.append_batch(<span class="kw-2">&amp;</span>refs).expect(<span class="string">"batch append &gt;18 MiB"</span>);
+<a href=#378 id=378 data-nosnippet>378</a>        <span class="kw">for </span>buf <span class="kw">in </span><span class="kw-2">&amp;mut </span>encoded_batch {
+<a href=#379 id=379 data-nosnippet>379</a>            xcr_secrets::zeroize_vec(buf);
+<a href=#380 id=380 data-nosnippet>380</a>        }
+<a href=#381 id=381 data-nosnippet>381</a>
+<a href=#382 id=382 data-nosnippet>382</a>        <span class="comment">// Now perform an O(1) deduplicated append via `append_history_dedup` (and verify a repeat
+<a href=#383 id=383 data-nosnippet>383</a>        // with the same `(kind, reference)` is suppressed without rewriting the whole log!):
+<a href=#384 id=384 data-nosnippet>384</a>        </span>append_history_dedup(
+<a href=#385 id=385 data-nosnippet>385</a>            <span class="kw-2">&amp;</span>wallet_path,
+<a href=#386 id=386 data-nosnippet>386</a>            network,
+<a href=#387 id=387 data-nosnippet>387</a>            real_net.as_bytes(),
+<a href=#388 id=388 data-nosnippet>388</a>            real_role,
+<a href=#389 id=389 data-nosnippet>389</a>            <span class="string">"sent"</span>,
+<a href=#390 id=390 data-nosnippet>390</a>            Amount::from_credits(<span class="number">42</span>).unwrap(),
+<a href=#391 id=391 data-nosnippet>391</a>            <span class="string">"tx_latest_tail"</span>,
+<a href=#392 id=392 data-nosnippet>392</a>            <span class="string">"final segmented entry"</span>,
+<a href=#393 id=393 data-nosnippet>393</a>        )
+<a href=#394 id=394 data-nosnippet>394</a>        .expect(<span class="string">"O(1) segmented append"</span>);
+<a href=#395 id=395 data-nosnippet>395</a>        append_history_dedup(
+<a href=#396 id=396 data-nosnippet>396</a>            <span class="kw-2">&amp;</span>wallet_path,
+<a href=#397 id=397 data-nosnippet>397</a>            network,
+<a href=#398 id=398 data-nosnippet>398</a>            real_net.as_bytes(),
+<a href=#399 id=399 data-nosnippet>399</a>            real_role,
+<a href=#400 id=400 data-nosnippet>400</a>            <span class="string">"sent"</span>,
+<a href=#401 id=401 data-nosnippet>401</a>            Amount::from_credits(<span class="number">42</span>).unwrap(),
+<a href=#402 id=402 data-nosnippet>402</a>            <span class="string">"tx_latest_tail"</span>,
+<a href=#403 id=403 data-nosnippet>403</a>            <span class="string">"final segmented entry"</span>,
+<a href=#404 id=404 data-nosnippet>404</a>        )
+<a href=#405 id=405 data-nosnippet>405</a>        .expect(<span class="string">"duplicate suppressed cleanly"</span>);
+<a href=#406 id=406 data-nosnippet>406</a>
+<a href=#407 id=407 data-nosnippet>407</a>        <span class="kw">let </span>count = activity_history_count_with_seed(layout, <span class="kw-2">&amp;</span>real_master, real_role).unwrap();
+<a href=#408 id=408 data-nosnippet>408</a>        <span class="macro">assert_eq!</span>(
+<a href=#409 id=409 data-nosnippet>409</a>            count,
+<a href=#410 id=410 data-nosnippet>410</a>            (TOTAL_BULK + <span class="number">1</span>) <span class="kw">as </span>u64,
+<a href=#411 id=411 data-nosnippet>411</a>            <span class="string">"segmented history must preserve all &gt;10,000 entries with zero drain"
+<a href=#412 id=412 data-nosnippet>412</a>        </span>);
+<a href=#413 id=413 data-nosnippet>413</a>        <span class="kw">let </span>stats = activity_history_stats_with_seed(layout, <span class="kw-2">&amp;</span>real_master, real_role).unwrap();
+<a href=#414 id=414 data-nosnippet>414</a>        <span class="macro">assert_eq!</span>(stats.total_entries, (TOTAL_BULK + <span class="number">1</span>) <span class="kw">as </span>u64);
+<a href=#415 id=415 data-nosnippet>415</a>        <span class="macro">assert!</span>(
+<a href=#416 id=416 data-nosnippet>416</a>            stats.segment_count &gt;= <span class="number">5</span>,
+<a href=#417 id=417 data-nosnippet>417</a>            <span class="string">"expected &gt;= 5 rolling 4 MiB segments, got {}"</span>,
+<a href=#418 id=418 data-nosnippet>418</a>            stats.segment_count
+<a href=#419 id=419 data-nosnippet>419</a>        );
+<a href=#420 id=420 data-nosnippet>420</a>        <span class="macro">assert!</span>(
+<a href=#421 id=421 data-nosnippet>421</a>            stats.total_bytes &gt; <span class="number">16 </span>* <span class="number">1024 </span>* <span class="number">1024</span>,
+<a href=#422 id=422 data-nosnippet>422</a>            <span class="string">"expected &gt; 16 MiB total segmented history, got {} bytes"</span>,
+<a href=#423 id=423 data-nosnippet>423</a>            stats.total_bytes
+<a href=#424 id=424 data-nosnippet>424</a>        );
+<a href=#425 id=425 data-nosnippet>425</a>
+<a href=#426 id=426 data-nosnippet>426</a>        <span class="comment">// `recent_activity_lines_with_seed` reads ONLY the tail in O(limit) without hitting 16 MiB!
+<a href=#427 id=427 data-nosnippet>427</a>        </span><span class="kw">let </span>tail = recent_activity_lines_with_seed(layout, <span class="kw-2">&amp;</span>real_master, real_role, <span class="number">3</span>).unwrap();
+<a href=#428 id=428 data-nosnippet>428</a>        <span class="macro">assert_eq!</span>(tail.len(), <span class="number">3</span>);
+<a href=#429 id=429 data-nosnippet>429</a>        <span class="macro">assert!</span>(
+<a href=#430 id=430 data-nosnippet>430</a>            tail[<span class="number">0</span>].contains(<span class="string">"Sent -42.000000000000 XCR"</span>)
+<a href=#431 id=431 data-nosnippet>431</a>                &amp;&amp; tail[<span class="number">0</span>].contains(<span class="string">"final segmented entry"</span>),
+<a href=#432 id=432 data-nosnippet>432</a>            <span class="string">"tail[0]={}"</span>,
+<a href=#433 id=433 data-nosnippet>433</a>            tail[<span class="number">0</span>]
+<a href=#434 id=434 data-nosnippet>434</a>        );
+<a href=#435 id=435 data-nosnippet>435</a>        <span class="macro">assert!</span>(tail[<span class="number">1</span>].contains(<span class="string">"entry-010049"</span>), <span class="string">"tail[1]={}"</span>, tail[<span class="number">1</span>]);
+<a href=#436 id=436 data-nosnippet>436</a>        <span class="macro">assert!</span>(tail[<span class="number">2</span>].contains(<span class="string">"entry-010048"</span>), <span class="string">"tail[2]={}"</span>, tail[<span class="number">2</span>]);
+<a href=#437 id=437 data-nosnippet>437</a>
+<a href=#438 id=438 data-nosnippet>438</a>        <span class="comment">// Decoy session sees zero history, zero count, and zero storage stats:
+<a href=#439 id=439 data-nosnippet>439</a>        </span><span class="macro">assert!</span>(
+<a href=#440 id=440 data-nosnippet>440</a>            recent_activity_lines_with_seed(layout, <span class="kw-2">&amp;</span>decoy_master, decoy_role, <span class="number">10</span>)
+<a href=#441 id=441 data-nosnippet>441</a>                .unwrap()
+<a href=#442 id=442 data-nosnippet>442</a>                .is_empty()
+<a href=#443 id=443 data-nosnippet>443</a>        );
+<a href=#444 id=444 data-nosnippet>444</a>        <span class="macro">assert_eq!</span>(
+<a href=#445 id=445 data-nosnippet>445</a>            activity_history_count_with_seed(layout, <span class="kw-2">&amp;</span>decoy_master, decoy_role).unwrap(),
+<a href=#446 id=446 data-nosnippet>446</a>            <span class="number">0
+<a href=#447 id=447 data-nosnippet>447</a>        </span>);
+<a href=#448 id=448 data-nosnippet>448</a>        <span class="macro">assert_eq!</span>(
+<a href=#449 id=449 data-nosnippet>449</a>            activity_history_stats_with_seed(layout, <span class="kw-2">&amp;</span>decoy_master, decoy_role).unwrap(),
+<a href=#450 id=450 data-nosnippet>450</a>            ActivityLogStats::default()
+<a href=#451 id=451 data-nosnippet>451</a>        );
+<a href=#452 id=452 data-nosnippet>452</a>    }
+<a href=#453 id=453 data-nosnippet>453</a>
+<a href=#454 id=454 data-nosnippet>454</a>    <span class="attr">#[test]
+<a href=#455 id=455 data-nosnippet>455</a>    </span><span class="kw">fn </span>recent_activity_uses_rotated_account_address_for_stealth_cursor() {
+<a href=#456 id=456 data-nosnippet>456</a>        <span class="kw">use </span>std::sync::Arc;
+<a href=#457 id=457 data-nosnippet>457</a>        <span class="kw">use </span>std::sync::Mutex;
+<a href=#458 id=458 data-nosnippet>458</a>        <span class="kw">use </span>std::sync::atomic::{AtomicBool, Ordering};
+<a href=#459 id=459 data-nosnippet>459</a>        <span class="kw">use </span>std::time::Duration;
+<a href=#460 id=460 data-nosnippet>460</a>        <span class="kw">use </span>xcr_p2p::{ChannelTag, DatagramEndpoint, NodeRpcRequest, NodeRpcResponse};
+<a href=#461 id=461 data-nosnippet>461</a>        <span class="kw">use </span>xcr_sdk::RotatedAccountBinding;
+<a href=#462 id=462 data-nosnippet>462</a>
+<a href=#463 id=463 data-nosnippet>463</a>        <span class="kw">let </span>tmp = TempLayout::new(<span class="string">"activity-rotated-cursor"</span>);
+<a href=#464 id=464 data-nosnippet>464</a>        <span class="kw">let </span>layout = <span class="kw-2">&amp;</span>tmp.layout;
+<a href=#465 id=465 data-nosnippet>465</a>        <span class="kw">let </span>pass = <span class="string">"rotated-cursor-pass-1"</span>;
+<a href=#466 id=466 data-nosnippet>466</a>        <span class="kw">let </span>_w = create_wallet(layout, pass, <span class="bool-val">false</span>).expect(<span class="string">"create wallet"</span>);
+<a href=#467 id=467 data-nosnippet>467</a>        <span class="kw">let </span>pin = ZeroizingPassphrase::new(pass.to_owned());
+<a href=#468 id=468 data-nosnippet>468</a>        <span class="kw">let </span>(master, role, <span class="kw">_</span>, genesis_addr) = unlock_active_wallet(layout, <span class="kw-2">&amp;</span>pin).unwrap();
+<a href=#469 id=469 data-nosnippet>469</a>        <span class="kw">let </span>wallet_path = active_wallet_path(layout);
+<a href=#470 id=470 data-nosnippet>470</a>        <span class="kw">let </span>network = layout.network_profile();
+<a href=#471 id=471 data-nosnippet>471</a>
+<a href=#472 id=472 data-nosnippet>472</a>        <span class="comment">// Persist a rotated account binding targeting a distinct rotated account address,
+<a href=#473 id=473 data-nosnippet>473</a>        // and write `.stealthcursor` bound strictly to that rotated account address at seq=77.
+<a href=#474 id=474 data-nosnippet>474</a>        </span><span class="kw">let </span>rotated_addr = xcr_primitives::Address::from_bytes([<span class="number">0x9c</span>; <span class="number">32</span>]);
+<a href=#475 id=475 data-nosnippet>475</a>        <span class="macro">assert_ne!</span>(rotated_addr, genesis_addr);
+<a href=#476 id=476 data-nosnippet>476</a>        <span class="kw">let </span>binding = RotatedAccountBinding {
+<a href=#477 id=477 data-nosnippet>477</a>            account_address: rotated_addr,
+<a href=#478 id=478 data-nosnippet>478</a>            active_scheme: xcr_crypto::SignatureScheme::SlhDsa256s,
+<a href=#479 id=479 data-nosnippet>479</a>            generation: <span class="number">2</span>,
+<a href=#480 id=480 data-nosnippet>480</a>        };
+<a href=#481 id=481 data-nosnippet>481</a>        <span class="kw">let </span><span class="kw-2">mut </span>session = WalletSessionService::new(<span class="kw-2">&amp;</span>wallet_path, network)
+<a href=#482 id=482 data-nosnippet>482</a>            .session_from_master_seed(<span class="kw-2">&amp;</span>master, role);
+<a href=#483 id=483 data-nosnippet>483</a>        session
+<a href=#484 id=484 data-nosnippet>484</a>            .save_account_binding(<span class="kw-2">&amp;</span>binding)
+<a href=#485 id=485 data-nosnippet>485</a>            .expect(<span class="string">"save rotated accountbinding"</span>);
+<a href=#486 id=486 data-nosnippet>486</a>
+<a href=#487 id=487 data-nosnippet>487</a>        <span class="kw">let </span>cursor_path =
+<a href=#488 id=488 data-nosnippet>488</a>            xcr_wallet::sidecar_path_for_network(<span class="kw-2">&amp;</span>wallet_path, network, <span class="string">"stealthcursor"</span>);
+<a href=#489 id=489 data-nosnippet>489</a>        <span class="kw">let </span>cursor_bytes = xcr_crypto::custody_codecs::encode_stealth_cursor(<span class="kw-2">&amp;</span>rotated_addr, <span class="number">77</span>);
+<a href=#490 id=490 data-nosnippet>490</a>        xcr_secrets::write_owner_only_file(<span class="kw-2">&amp;</span>cursor_path, <span class="kw-2">&amp;</span>cursor_bytes)
+<a href=#491 id=491 data-nosnippet>491</a>            .expect(<span class="string">"write rotated stealthcursor"</span>);
+<a href=#492 id=492 data-nosnippet>492</a>
+<a href=#493 id=493 data-nosnippet>493</a>        <span class="kw">let </span><span class="kw-2">mut </span>server =
+<a href=#494 id=494 data-nosnippet>494</a>            DatagramEndpoint::bind_loopback(<span class="number">0xc6a1</span>, Duration::from_millis(<span class="number">25</span>)).unwrap();
+<a href=#495 id=495 data-nosnippet>495</a>        <span class="kw">let </span>server_addr = server.local_addr();
+<a href=#496 id=496 data-nosnippet>496</a>        layout.ensure_dirs().unwrap();
+<a href=#497 id=497 data-nosnippet>497</a>        <span class="kw">let </span>_node_lock = xcr_console_node::try_acquire_node_lock(<span class="kw-2">&amp;</span>layout.node_dir()).unwrap();
+<a href=#498 id=498 data-nosnippet>498</a>        fs::write(
+<a href=#499 id=499 data-nosnippet>499</a>            xcr_console_node::layout::bound_port_file(<span class="kw-2">&amp;</span>layout.node_dir()),
+<a href=#500 id=500 data-nosnippet>500</a>            <span class="macro">format!</span>(<span class="string">"{}\n"</span>, server_addr.port()),
+<a href=#501 id=501 data-nosnippet>501</a>        )
+<a href=#502 id=502 data-nosnippet>502</a>        .unwrap();
+<a href=#503 id=503 data-nosnippet>503</a>
+<a href=#504 id=504 data-nosnippet>504</a>        <span class="kw">let </span>stop = Arc::new(AtomicBool::new(<span class="bool-val">false</span>));
+<a href=#505 id=505 data-nosnippet>505</a>        <span class="kw">let </span>stop_bg = Arc::clone(<span class="kw-2">&amp;</span>stop);
+<a href=#506 id=506 data-nosnippet>506</a>        <span class="kw">let </span>seen_from_seqs = Arc::new(Mutex::new(Vec::&lt;u64&gt;::new()));
+<a href=#507 id=507 data-nosnippet>507</a>        <span class="kw">let </span>seen_bg = Arc::clone(<span class="kw-2">&amp;</span>seen_from_seqs);
+<a href=#508 id=508 data-nosnippet>508</a>        <span class="kw">let </span>srv = std::thread::spawn(<span class="kw">move </span>|| {
+<a href=#509 id=509 data-nosnippet>509</a>            <span class="kw">while </span>!stop_bg.load(Ordering::Relaxed) {
+<a href=#510 id=510 data-nosnippet>510</a>                <span class="kw">let </span><span class="prelude-val">Ok</span>((src, pkt)) = server.recv_packet() <span class="kw">else </span>{
+<a href=#511 id=511 data-nosnippet>511</a>                    <span class="kw">continue</span>;
+<a href=#512 id=512 data-nosnippet>512</a>                };
+<a href=#513 id=513 data-nosnippet>513</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(req) = NodeRpcRequest::decode(<span class="kw-2">&amp;</span>pkt.frame.payload) <span class="kw">else </span>{
+<a href=#514 id=514 data-nosnippet>514</a>                    <span class="kw">continue</span>;
+<a href=#515 id=515 data-nosnippet>515</a>                };
+<a href=#516 id=516 data-nosnippet>516</a>                <span class="kw">let </span>inner = <span class="kw">match </span>req {
+<a href=#517 id=517 data-nosnippet>517</a>                    NodeRpcRequest::WithCookie { inner, .. } =&gt; <span class="kw-2">*</span>inner,
+<a href=#518 id=518 data-nosnippet>518</a>                    other =&gt; other,
+<a href=#519 id=519 data-nosnippet>519</a>                };
+<a href=#520 id=520 data-nosnippet>520</a>                <span class="kw">let </span>resp = <span class="kw">match </span>inner {
+<a href=#521 id=521 data-nosnippet>521</a>                    NodeRpcRequest::GetStealthOutputsSince { from_seq, .. } =&gt; {
+<a href=#522 id=522 data-nosnippet>522</a>                        seen_bg.lock().unwrap().push(from_seq);
+<a href=#523 id=523 data-nosnippet>523</a>                        NodeRpcResponse::StealthOutputsSince {
+<a href=#524 id=524 data-nosnippet>524</a>                            outputs: Vec::new(),
+<a href=#525 id=525 data-nosnippet>525</a>                            next_seq: from_seq,
+<a href=#526 id=526 data-nosnippet>526</a>                            total_seq: from_seq,
+<a href=#527 id=527 data-nosnippet>527</a>                            has_more: <span class="bool-val">false</span>,
+<a href=#528 id=528 data-nosnippet>528</a>                        }
+<a href=#529 id=529 data-nosnippet>529</a>                    }
+<a href=#530 id=530 data-nosnippet>530</a>                    <span class="kw">_ </span>=&gt; NodeRpcResponse::Error(<span class="string">"unexpected"</span>.to_owned()),
+<a href=#531 id=531 data-nosnippet>531</a>                };
+<a href=#532 id=532 data-nosnippet>532</a>                <span class="kw">let _ </span>= server.send_1rtt_raw(src, ChannelTag::ClientRpcResponse, <span class="kw-2">&amp;</span>resp.encode());
+<a href=#533 id=533 data-nosnippet>533</a>            }
+<a href=#534 id=534 data-nosnippet>534</a>        });
+<a href=#535 id=535 data-nosnippet>535</a>
+<a href=#536 id=536 data-nosnippet>536</a>        <span class="kw">let </span>_lines = recent_activity_lines_with_seed(layout, <span class="kw-2">&amp;</span>master, role, <span class="number">10</span>)
+<a href=#537 id=537 data-nosnippet>537</a>            .expect(<span class="string">"recent_activity_lines_with_seed"</span>);
+<a href=#538 id=538 data-nosnippet>538</a>        stop.store(<span class="bool-val">true</span>, Ordering::Relaxed);
+<a href=#539 id=539 data-nosnippet>539</a>        srv.join().unwrap();
+<a href=#540 id=540 data-nosnippet>540</a>
+<a href=#541 id=541 data-nosnippet>541</a>        <span class="macro">assert_eq!</span>(
+<a href=#542 id=542 data-nosnippet>542</a>            <span class="kw-2">*</span>seen_from_seqs.lock().unwrap(),
+<a href=#543 id=543 data-nosnippet>543</a>            <span class="macro">vec!</span>[<span class="number">77</span>],
+<a href=#544 id=544 data-nosnippet>544</a>            <span class="string">"activity stealth scan must resume from rotated account cursor (77), not genesis (0)"
+<a href=#545 id=545 data-nosnippet>545</a>        </span>);
+<a href=#546 id=546 data-nosnippet>546</a>    }
+<a href=#547 id=547 data-nosnippet>547</a>}
+</code></pre></div></section></main></body></html>

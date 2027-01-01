@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["EndpointError"],"fn":["defaults"],"struct":["Endpoints"]};

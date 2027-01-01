@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_QR_PAYLOAD_BYTES","MAX_QR_VERSION"],"enum":["QrError"],"struct":["QrCode"]};

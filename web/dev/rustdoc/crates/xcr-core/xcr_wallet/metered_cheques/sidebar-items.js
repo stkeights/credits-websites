@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_metered_check_cancel","cli_metered_check_cash","cli_metered_check_issue","cli_metered_check_reading","meter_book_path","metered_check_id_of"],"struct":["MeterBook","WrittenMeteredCheck"]};

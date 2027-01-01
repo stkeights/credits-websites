@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["execute","guardian_key_record","guardian_used_root_nullifier","to_record"]};

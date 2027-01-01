@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["hashes_per_credit"]};

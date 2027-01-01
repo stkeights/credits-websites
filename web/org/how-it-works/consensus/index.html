@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Consensus specification · Credits Project</title>
+<meta name="description" content="The Credits consensus specification: Proof of Network Compute, the Epoch Share-DAG, committees and issuance.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/shared/logo.svg" type="image/svg+xml">
+<script src="/shared/theme.js"></script>
+<link rel="stylesheet" href="/shared/credits.css">
+<link rel="stylesheet" href="../../site.css">
+<script src="../../site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="../../" aria-current="true">Project</a>
+    <a href="https://xcr-credits.dev/">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="/shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Project</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+<a href="../../how-it-works/" aria-current="page">How it works</a>
+<a href="../../safety/">Safety</a>
+<a href="../../privacy/">Privacy</a>
+<a href="../../upgrades/">Governance</a>
+<a href="../../roadmap/">Roadmap</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg></button>
+      <a class="btn btn-primary btn-sm header-cta" href="../../whitepaper/">Read the whitepaper</a>
+      <details class="nav-menu">
+        <summary class="icon-btn" title="Menu"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg><span class="visually-hidden">Menu</span></summary>
+        <nav class="nav-menu-panel" aria-label="Mobile navigation">
+<a href="../../how-it-works/" aria-current="page">How it works</a>
+<a href="../../safety/">Safety</a>
+<a href="../../privacy/">Privacy</a>
+<a href="../../upgrades/">Governance</a>
+<a href="../../roadmap/">Roadmap</a>
+          <span class="nav-menu-sep" aria-hidden="true"></span>
+          <a href="../../claims/">Proof of claims</a>
+          <a href="../../security/">Security</a>
+          <a href="../../licence/">Licence and trademark</a>
+          <a href="../../brand/">Brand kit</a>
+          <a class="btn btn-primary" href="../../whitepaper/">Read the whitepaper</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<div class="container docs-layout">
+<nav class="docs-nav" aria-label="Project documents">
+<details class="docs-toc" data-open-wide>
+<summary><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg><span>Contents</span></summary>
+<h2 class="nav-title">Documents</h2>
+<a href="../../whitepaper/">Whitepaper</a>
+<a href="../../claims/">Proof of claims</a>
+<a href="../../how-it-works/">How it works</a>
+<a href="../../how-it-works/consensus/" aria-current="page">Consensus specification</a>
+<a href="../../how-it-works/quantum/">Quantum readiness</a>
+<a href="../../safety/">Safety</a>
+<a href="../../privacy/">Privacy</a>
+<a href="../../how-it-works/privacy/">Privacy specification</a>
+<a href="../../upgrades/">Upgrades and governance</a>
+<a href="../../roadmap/">Roadmap and status</a>
+<a href="../../security/">Security</a>
+<a href="../../licence/">Licence and trademark</a>
+<a href="../../brand/">Brand kit</a>
+<h2 class="nav-title">On this page</h2>
+<a href="#1-goals">1. Goals</a>
+<a href="#2-layer-a-proof-of-network-compute">2. Layer A: Proof of Network Compute</a>
+<a href="#3-the-epoch-share-dag">3. The Epoch Share-DAG</a>
+<a href="#4-layer-b-committees-and-settlement">4. Layer B: committees and settlement</a>
+<a href="#5-issuance-the-security-endurance-pool-and-burning">5. Issuance, the Security Endurance Pool and burning</a>
+<a href="#6-autonomous-difficulty-scaling">6. Autonomous difficulty scaling</a>
+</details>
+</nav>
+<article class="prose doc">
+<figure class="screen-crop doc-banner"><img src="/shared/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" decoding="async"></figure>
+<h1 id="credits-xcr-consensus-specification">Credits (<code>XCR</code>) consensus specification <a class="heading-anchor" href="#credits-xcr-consensus-specification" aria-label="Link to this section">#</a></h1>
+<p><strong>Applies to:</strong> <code>core-0.5.7</code> (December 2026) · <strong>Crates:</strong> <code>xcr-ponc</code>, <code>xcr-consensus</code>, <code>xcr-epoch-kernel</code> (in <code>xcr-protocol</code>), <code>xcr-node</code> (in <code>xcr-core</code>), and <code>xcr-console</code> (in <code>xcr-core</code>)</p>
+<p>This specification covers Proof of Network Compute (PoNC), the Epoch Share-DAG that pays participants, the committees that confirm payments, and how new XCR is issued.</p>
+<p>The rules differ between networks in a few places. Where they do, this document names the value for Mainnet and for the practice network (<code>TestnetBeta</code>); both come from the rule tables in <code>xcr-consensus</code> (<code>crates/consensus/xcr-consensus/src/rules.rs</code> in <code>xcr-protocol</code>).</p>
+<div class="banner" role="note"><div class="banner-body"><p><strong>Executive Summary — Two-Speed Consensus</strong> - <strong>Fair, zero-premine participation (Layer A — 60-second epochs):</strong> Supply starts at zero on <code>2027-01-01T00:00:00Z</code> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>). Every epoch, ordinary CPUs (<code>CpuVm</code>), STARK provers (<code>RecursiveZkState</code>, capped at 30%), and verified traffic relayers (<code>EdgeRelay</code>) submit shares to an <strong>Epoch Share-DAG</strong> and earn proportional payouts—no mining pools or pre-allocated stake required. - <strong>Sub-second finality (Layer B — 21-member committees):</strong> Each closed epoch elects up to 21 verified contributors via a weighted lottery (with a single-machine weight cap of <code>&lt;= 1/3</code>, strictly <code>&lt; 1/3</code> with 4+ members). Single-owner and shielded-pool payments finalize in <strong>1 round trip (~150–250 ms)</strong>; shared multi-party contract state is ordered in <strong>3 pipelined BFT DAG rounds (~450 ms)</strong> and executed deterministically at epoch seals. - <strong>Permanently frozen Mainnet rules:</strong> Once Mainnet starts at Epoch 0, <code>xcr-protocol</code> consensus rules freeze permanently (<code>check_frozen_mainnet_constitution_report</code>), with self-adjusting difficulty (<code>Q8.8</code>), forwarding thermostat, and a 70 / 15 / 15 fee split anchored by the on-chain supply line.</p></div></div>
+<h3 id="at-a-glance-guide">At-a-Glance Guide <a class="heading-anchor" href="#at-a-glance-guide" aria-label="Link to this section">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table">
+<table>
+<thead><tr><th scope="col">Audience</th><th scope="col">What you need to know</th><th scope="col">Start here</th></tr></thead>
+<tbody>
+<tr><td><strong>Non-technical &amp; financial readers</strong></td><td>Fair launch rules, sub-second confirmation model, issuance schedule, and fee economics</td><td><a href="#two-speed-parameters">Two-Speed Parameters</a> · <a href="#1-goals">§1 Goals</a> · <a href="#5-issuance-the-security-endurance-pool-and-burning">§5 Issuance &amp; burning</a></td></tr>
+<tr><td><strong>Node operators &amp; miners</strong></td><td>Accepted work classes, CPU/GPU/relay rewards, reward-bound shares, and autonomous difficulty scaling</td><td><a href="#2-layer-a-proof-of-network-compute">§2 Proof of Network Compute</a> · <a href="#3-the-epoch-share-dag">§3 Epoch Share-DAG</a> · <a href="#6-autonomous-difficulty-scaling">§6 Autonomous difficulty scaling</a></td></tr>
+<tr><td><strong>Protocol &amp; security engineers</strong></td><td>Committee BFT sealing, Epoch 0 convergence, payment/contract guards, checkpoint handovers, pool fast path, and BFT DAG ordering</td><td><a href="#4-layer-b-committees-and-settlement">§4 Committees and settlement</a> · <a href="#42-sealing-an-epoch">§4.2 Sealing an epoch</a> · <a href="#43-path-1-the-single-owner-fast-path-about-150250-ms">§4.3–4.4 Fast paths &amp; BFT DAG</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="two-speed-parameters">Two-Speed Parameters <a class="heading-anchor" href="#two-speed-parameters" aria-label="Link to this section">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table">
+<table>
+<thead><tr><th scope="col">Parameter</th><th scope="col">Mainnet Value</th><th scope="col">Practice Network (<code>TestnetBeta</code>)</th><th scope="col">Reference</th></tr></thead>
+<tbody>
+<tr><td><strong>Epoch length</strong></td><td>60 seconds</td><td>60 seconds</td><td><a href="#2-layer-a-proof-of-network-compute">§2</a>, <a href="#425-seal-time-a-floor-and-a-cap-per-seal">§4.2.5</a></td></tr>
+<tr><td><strong>Committee size &amp; quorum</strong></td><td>≤ 21 weighted-lottery members; quorum <math><semantics><mrow><mo>⌊</mo><mn>2</mn><mi>W</mi><mo>/</mo><mn>3</mn><mo>⌋</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lfloor 2W/3 \rfloor + 1</annotation></semantics></math></td><td>Same</td><td><a href="#41-electing-the-committee">§4.1</a></td></tr>
+<tr><td><strong>Single-machine weight cap</strong></td><td><code>&lt;= 1/3</code> (<code>&lt; 1/3</code> when ≥ 4 members)</td><td>Same</td><td><a href="#41-electing-the-committee">§4.1</a></td></tr>
+<tr><td><strong>Fast-path finality (Path 1)</strong></td><td>~150–250 ms (1 round trip; public &amp; shielded pool)</td><td>Same (pool fast path at epoch 1,000,000)</td><td><a href="#43-path-1-the-single-owner-fast-path-about-150250-ms">§4.3</a>, <a href="#431-private-payments-the-pool-fast-path">§4.3.1</a></td></tr>
+<tr><td><strong>Shared-state ordering (Path 2)</strong></td><td>~450 ms (3-round certified BFT DAG)</td><td>Active on Testnet v2</td><td><a href="#44-path-2-active-the-quorum-certified-three-round-bft-dag">§4.4</a></td></tr>
+<tr><td><strong>CPU PoNC scratchpad &amp; floor</strong></td><td>2 MiB (262,144 words), 4,096 rounds; 13-bit floor (<code>Q8.8</code> dynamic, target 192 shares/epoch)</td><td>4,096 words, 256 rounds; 3-bit static floor</td><td><a href="#21-cpu-work-cpuvm">§2.1</a>, <a href="#3-the-epoch-share-dag">§3</a>, <a href="#6-autonomous-difficulty-scaling">§6</a></td></tr>
+<tr><td><strong>Proving (<code>RecursiveZkState</code>) cap</strong></td><td>Enabled at genesis; capped at 30% (<code>max_zk_work_share_bps = 3_000</code>)</td><td>Off at genesis (opt-in; no cap)</td><td><a href="#22-proving-recursivezkstate">§2.2</a>, <a href="#6-autonomous-difficulty-scaling">§6</a></td></tr>
+<tr><td><strong>Forwarding (<code>EdgeRelay</code>) pool</strong></td><td>Enabled at genesis; 5% (<code>500</code> bps) genesis, 50% (<code>5_000</code> bps) hard cap</td><td>Off at genesis (opt-in)</td><td><a href="#23-forwarding-traffic-edgerelay">§2.3</a></td></tr>
+<tr><td><strong>Issuance &amp; fee split</strong></td><td>100 XCR/epoch Year 1, halving above 5 XCR tail every 525,600 epochs; 70% workers / 15% Endurance Pool / 15% burn (with supply line)</td><td>Supply line activates at epoch 1,000,000</td><td><a href="#5-issuance-the-security-endurance-pool-and-burning">§5</a></td></tr>
+</tbody>
+</table>
+</div>
+<div class="doc-intro">
+  <figure class="xd-figure">
+    <div class="xd-figure-head">
+      <p class="xd-figure-title">Two-Speed Consensus: Fast-Pay Lane &amp; 60-Second Epoch Share-DAG</p>
+      <span class="xd-figure-tag">PoNC Architecture</span>
+    </div>
+    <svg class="xd" viewBox="0 0 780 340" role="img" aria-labelledby="con-arch-t con-arch-d">
+      <title id="con-arch-t">Two-speed consensus combining Layer-B Fast-Pay and Layer-A Epoch Share-DAG</title>
+      <desc id="con-arch-d">Credits runs two concurrent layers. Layer B confirms single-account payments in roughly 150 to 250 milliseconds via a rotating committee of up to 21 weighted nodes. Layer A collects CPU, GPU STARK proving, and relay work shares in a 60-second Epoch Share-DAG, sealing shared-state transactions, proportional rewards, and the next epoch committee lottery.</desc>
+      <defs>
+        <pattern id="con-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+        </pattern>
+        <linearGradient id="con-brand" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" class="xd-stop-brand-1"/>
+          <stop offset="100%" class="xd-stop-brand-2"/>
+        </linearGradient>
+        <marker id="con-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+        <marker id="con-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+        <marker id="con-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+        </marker>
+      </defs>
+
+      <rect class="xd-bg" x="2" y="2" width="776" height="336" rx="14"/>
+      <rect x="2" y="2" width="776" height="336" rx="14" fill="url(#con-grid)"/>
+
+      <!-- Top Track: Layer B Fast-Pay -->
+      <rect class="xd-zone-success" x="16" y="16" width="748" height="132" rx="12"/>
+      <text class="xd-zone-label-success" x="30" y="36">LAYER B · SINGLE-ACCOUNT FAST-PAY (NO GLOBAL ORDERING NEEDED)</text>
+
+      <rect class="xd-node" x="30" y="50" width="154" height="82" rx="10"/>
+      <text class="xd-kicker" x="44" y="70">CLIENT</text>
+      <text class="xd-title-sm" x="44" y="88">Transfer / Spend</text>
+      <text class="xd-sub" x="44" y="106">Owned nonce or</text>
+      <text class="xd-sub" x="44" y="121">shielded nullifier</text>
+
+      <path class="xd-conn-primary" d="M184,91 H220" marker-end="url(#con-ap)"/>
+
+      <rect class="xd-node-primary" x="226" y="50" width="234" height="82" rx="10"/>
+      <text class="xd-kicker" x="240" y="70">ACTIVE COMMITTEE (≤ 21)</text>
+      <text class="xd-title-sm" x="240" y="88">Verify &amp; Lock Equivocation</text>
+      <text class="xd-sub" x="240" y="106">Batch-sign Merkle vote root</text>
+      <text class="xd-micro" x="240" y="121">Single operator capped at ≤ 1/3 W</text>
+
+      <path class="xd-conn-success" d="M460,91 H508" marker-end="url(#con-as)"/>
+      <rect class="xd-pill-success" x="462" y="64" width="44" height="20" rx="10"/>
+      <text class="xd-txt-success xd-mid" x="484" y="78">&gt; 2/3</text>
+
+      <rect class="xd-node-hero" x="514" y="50" width="234" height="82" rx="10" fill="url(#con-brand)"/>
+      <text class="xd-on" x="530" y="75">FastPay Quorum Certificate</text>
+      <text class="xd-on-sub" x="530" y="94">Final in ~150–250 ms</text>
+      <rect class="xd-pill-on" x="530" y="103" width="166" height="20" rx="10"/>
+      <text class="xd-on xd-mid" x="613" y="117">Irreversible Receipt</text>
+
+      <!-- Vertical Sync Bridge: Epoch Committee Feed -->
+      <path class="xd-conn-dash-primary" d="M622,196 V164 H343 V136" marker-end="url(#con-ap)"/>
+      <rect class="xd-pill-primary" x="414" y="153" width="164" height="22" rx="11"/>
+      <text class="xd-txt-primary xd-mid" x="496" y="168">Lottery selects next 21</text>
+
+      <!-- Bottom Track: Layer A Epoch Share-DAG -->
+      <rect class="xd-zone-primary" x="16" y="184" width="748" height="138" rx="12"/>
+      <text class="xd-zone-label-primary" x="30" y="204">LAYER A · 60-SECOND EPOCH SHARE-DAG &amp; SHARED-STATE SEAL</text>
+
+      <rect class="xd-node" x="30" y="218" width="154" height="88" rx="10"/>
+      <text class="xd-kicker" x="44" y="238">WORKERS</text>
+      <text class="xd-title-sm" x="44" y="256">PoNC Share-DAG</text>
+      <text class="xd-sub" x="44" y="274">CPU shares + GPU</text>
+      <text class="xd-sub" x="44" y="289">STARKs + relays</text>
+
+      <path class="xd-conn" d="M184,262 H220" marker-end="url(#con-am)"/>
+
+      <rect class="xd-node" x="226" y="218" width="234" height="88" rx="10"/>
+      <text class="xd-kicker" x="240" y="238">SHARED-STATE ORDERING</text>
+      <text class="xd-title-sm" x="240" y="256">BFT-DAG Certified Seal</text>
+      <text class="xd-sub" x="240" y="274">DEX swaps, vault unlocks, stealth</text>
+      <text class="xd-sub" x="240" y="289">claims, new accounts, fee split</text>
+
+      <path class="xd-conn-primary" d="M460,262 H508" marker-end="url(#con-ap)"/>
+
+      <rect class="xd-node-primary" x="514" y="218" width="234" height="88" rx="10"/>
+      <text class="xd-kicker" x="528" y="238">EPOCH TRANSITION (E → E+1)</text>
+      <text class="xd-title-sm" x="528" y="256">Recursive STARK + Payouts</text>
+      <text class="xd-sub" x="528" y="274">Proportional rewards + 70/15/15</text>
+      <text class="xd-txt-primary" x="528" y="292">VRF seed draws next committee</text>
+    </svg>
+    <figcaption>Separating independent single-account spends (Layer B) from shared-state ordering and compute accounting (Layer A) delivers sub-second payment finality without sacrificing permissionless work-based security.</figcaption>
+  </figure>
+</div>
+
+<hr>
+<h2 id="1-goals">1. Goals <a class="heading-anchor" href="#1-goals" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><strong>A fair launch.</strong> Supply starts at zero. Every unit is earned through verifiable participation, with no pre-allocated stake.</li>
+<li><strong>Open, useful participation.</strong> Ordinary CPUs earn steady rewards without joining pools. The share format also has a class for proving work on GPUs and servers (§2.2).</li>
+<li><strong>Sub-second finality (about 150–250 ms).</strong> Payment confirmation doesn't wait for 60-second epoch boundaries.</li>
+<li><strong>Low, balanced fees.</strong> Fees stay low (after three free transfers a day per account), while 30% of every fee is an immediate cost that discourages spam, and a reserve smooths security funding over years.</li>
+</ol>
+<hr>
+<h2 id="2-layer-a-proof-of-network-compute">2. Layer A: Proof of Network Compute <a class="heading-anchor" href="#2-layer-a-proof-of-network-compute" aria-label="Link to this section">#</a></h2>
+<p>PoNC separates <strong>Sybil-resistant participation</strong> from <strong>real-time transaction ordering</strong>. In each 60-second epoch <math><semantics><mrow><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">E_k</annotation></semantics></math>, nodes submit verifiable work. The share format defines four classes of work. Which of them a network accepts is set by its rule table:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table">
+<table>
+<thead><tr><th scope="col">Work class</th><th scope="col">Mainnet at genesis</th><th scope="col">Practice network</th></tr></thead>
+<tbody>
+<tr><td>CPU work (<code>CpuVm</code>, §2.1)</td><td>Accepted</td><td>Accepted</td></tr>
+<tr><td>Proving (<code>RecursiveZkState</code>, §2.2)</td><td>Accepted (<code>recursive_zk_fold_enabled: true</code>, Suite <code>0x02</code> DEEP-ALI/FRI STARK, capped at 30%)</td><td>Off at genesis (opt-in; <code>recursive_zk_fold_enabled: false</code>)</td></tr>
+<tr><td>Forwarding traffic (<code>EdgeRelay</code>, §2.3)</td><td>Accepted (<code>edge_relay_rewards: true</code>, verified receipt proofs)</td><td>Off at genesis (opt-in; <code>edge_relay_rewards: false</code>)</td></tr>
+<tr><td>Earn-only CPU work (<code>EarnOnlyCpu</code>, §2.4)</td><td>Not accepted (retired)</td><td>Not accepted (retired)</td></tr>
+</tbody>
+</table>
+</div>
+<p>On Mainnet, <code>xcr-protocol</code> rules freeze permanently at Epoch 0 (<code>check_frozen_mainnet_constitution_report</code> rejects post-launch <code>RuleSchedule</code> mutations and <code>PauseModule</code> entries on Mainnet; <code>Activation::Fixed</code> is unconditionally forbidden on Mainnet and applies only to testnet/devnet). On test and development networks, work-class switches are governed by rule schedules (<a href="../../upgrades/">UPGRADES.md</a> §3). Earn-only work is retired on every network and has no switch (§2.4).</p>
+<h3 id="21-cpu-work-cpuvm">2.1 CPU work (<code>CpuVm</code>) <a class="heading-anchor" href="#21-cpu-work-cpuvm" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Hardware:</strong> laptops, desktops and standard servers.</li>
+<li><strong>Scratchpad:</strong> from the epoch seed <math><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub><mo>∈</mo><mo>{</mo><mn>0,1</mn><msup><mo>}</mo><mrow><mn>256</mn></mrow></msup></mrow><annotation encoding="application/x-tex">S_k \in \{0,1\}^{256}</annotation></semantics></math> and the participant's worker address <math><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math> (its own address, or one derived from it and its reward address; see §3, item 5), the VM fills an array <math><semantics><mrow><mi>M</mi><mo>[</mo><mn>0</mn><mo>.</mo><mo>.</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo>]</mo></mrow><annotation encoding="application/x-tex">M[0..W-1]</annotation></semantics></math> of 64-bit words, sized for L2/L3 cache. A domain-separated SHA-256 hash (<code>XCR.PONC.SCRATCH.V2</code>) seeds the fill, and a multiply, rotate and XOR recurrence expands it. Mainnet uses 262,144 words (2 MiB) and 4,096 rounds; the practice network uses 4,096 words and 256 rounds (<a href="https://github.com/xcr-org/.github/blob/main/docs/FORMAL_SPECIFICATION.md">FORMAL_SPECIFICATION.md</a> §4.1).</li>
+<li><strong>Loop:</strong> <math><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math> data-dependent rounds of 64-bit multiplication, rotate-and-XOR mixing, and pseudo-random read-modify-write access to the scratchpad. This suits general-purpose CPU caches and integer units.</li>
+</ul>
+<h3 id="22-proving-recursivezkstate">2.2 Proving (<code>RecursiveZkState</code>) <a class="heading-anchor" href="#22-proving-recursivezkstate" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Linux and Windows OpenCL</strong> (<code>xcr-gpu-sys</code>, used by <code>xcr-console</code>): probes <code>libOpenCL.so.1</code> on Linux and <code>OpenCL.dll</code> on Windows at run time (NVIDIA, AMD and Intel drivers, with no display server needed), behind a safe interface. Without a GPU, it falls back to the CPU. <code>xcr-node</code> itself forbids <code>unsafe</code> code.</li>
+<li><strong>Process isolation for OpenCL:</strong> vendor OpenCL compilers and drivers are untrusted native code, so the node never loads them in-process.
+<ul>
+<li>Instead, it spawns a copy of itself as <code>xcr-console gpu-worker</code> and passes only a 32-byte context hash, a nonce range, and a difficulty over a pipe (<code>xcr_gpu_sys::worker</code>).</li>
+<li>The worker runs with an empty environment, <code>/</code> as its working directory, no extra open files, and on Linux sets <code>PR_SET_NO_NEW_PRIVS</code> and terminates with the parent node. It never sees a key, wallet, or node data.</li>
+<li>A crashing, hung, or out-of-range worker is restarted at most three times, a minute apart, while CPU work never waits for it. Every reported nonce is recomputed on the CPU before forming a share, so a faulty or lying worker cannot stall the node or earn invalid credit. Credits Desktop uses <code>wgpu</code> and does not start an OpenCL worker.</li>
+</ul></li>
+<li><strong>Desktops</strong> (<code>wgpu</code> in Credits Desktop): a WGSL compute shader on DirectX 12, Metal or Vulkan.</li>
+<li><strong>Verified Suite <code>0x02</code> DEEP-ALI/FRI STARKs, only when needed:</strong> proving shares run when the epoch has verified transactions (<code>verified_tx_count &gt; 0</code>), verified with Suite <code>0x02</code> DEEP-ALI/FRI STARKs (<code>xcr-stark</code>) alongside the state-fold witness (<code>MIN_ZK_ZERO_BITS = 6</code>). Proving weight (<code>canonical_zk_share_weight</code>) grows with the number of verified transactions (counted up to 10,000) and is capped at 30% of epoch rewards and committee weight (<code>max_zk_work_share_bps = 3_000</code>) while CPU miners are present.</li>
+<li><strong>Where it is accepted:</strong> Mainnet from genesis (<code>recursive_zk_fold_enabled: true</code>) and local development networks; on the practice network (<code>TestnetBeta</code>), it starts off at genesis (<code>recursive_zk_fold_enabled: false</code>, opt-in) (§2).</li>
+</ul>
+<h3 id="23-forwarding-traffic-edgerelay">2.3 Forwarding traffic (<code>EdgeRelay</code>) <a class="heading-anchor" href="#23-forwarding-traffic-edgerelay" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Status:</strong> active in the node and protocol (<code>crates/consensus/xcr-ponc/src/forwarding_pay.rs</code>, <code>crates/xcr-node/src/mesh_node/relay_rewards.rs</code>) with 1,000-year economic simulations, adversarial forgery/collusion/throttling tests, and live multi-process network tests green; enabled at Mainnet genesis via <code>ProtocolRules::edge_relay_rewards: true</code> (<code>CLAIM-GEN-01</code>).</li>
+<li><strong>Isolation &amp; fallback:</strong> signed <code>SignedRelayReceipt</code> bundles settle a separate forwarding pool bounded by anti-collusion limits, <math><semantics><mrow><mo>⌊</mo><mtext>\sqrt</mtext><mrow><mtext>credit</mtext></mrow><mo>⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\sqrt{\mathrm{credit}}\rfloor</annotation></semantics></math> weights, and the 50% hard cap without inflating committee election weight. On any custom schedule where <code>edge_relay_rewards</code> is disabled, nodes forward traffic and earn through CPU work (§2.1) while refusing <code>EdgeRelay</code> shares (<code>ShareError::EdgeRelayDisabled</code>).</li>
+</ul>
+<p><strong>Locked integer formula</strong> (joins <a href="../../upgrades/">UPGRADES.md</a> §5 on the first accepting seal):</p>
+<ol>
+<li><strong>What earns.</strong> A node earns forwarding credit only for packets it forwarded that the receiving peer acknowledges with a signed receipt, and only for traffic the sender had its own reason to send: its payments, votes, seal messages and committee traffic. Receipts are checked by the committee when the epoch is sealed; anything not checkable earns nothing.</li>
+<li><strong>Collusion limits.</strong> Credit between any one pair of nodes is limited per epoch, and receipts must come from distinct peers that themselves did verified CPU work in recent epochs. Splitting one operator into many nodes must not earn more than running one.</li>
+<li><strong>Diminishing returns.</strong> Within the forwarding pool, a node's weight is <math><semantics><mrow><mo>⌊</mo><mtext>\sqrt</mtext><mrow><mtext>credit</mtext></mrow><mo>⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\sqrt{\mathrm{credit}}\rfloor</annotation></semantics></math> (<code>forwarding_weight</code> / <code>isqrt_u128</code>), so a data centre earns more than a home computer but not in proportion to its bandwidth.</li>
+<li><strong>The forwarding pool.</strong> Each epoch, <math><semantics><mrow><mtext>\phi</mtext></mrow><annotation encoding="application/x-tex">\phi</annotation></semantics></math> of the epoch's rewards (issuance + workers' fees + endurance release) goes to forwarding as <math><semantics><mrow><mo>⌊</mo><mi>R</mi><mo>⋅</mo><msub><mtext>\phi</mtext><mrow><mtext>bps</mtext></mrow></msub><mo>/</mo><mn>10</mn><mspace width="0.2em"></mspace><mn>000</mn><mo>⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor R\cdot\phi_{\mathrm{bps}}/10\,000\rfloor</annotation></semantics></math>; work takes the remainder. Genesis <math><semantics><mrow><mtext>\phi</mtext><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">\phi = 500</annotation></semantics></math> bps (5%).</li>
+<li><strong>The thermostat.</strong> Once per day (<code>1\,440</code> epochs), <math><semantics><mrow><mtext>\phi</mtext></mrow><annotation encoding="application/x-tex">\phi</annotation></semantics></math> steps by at most <math><semantics><mrow><mi>max</mi><mo>(</mo><mn>1</mn><mo>,</mo><mo>⌊</mo><mtext>\phi</mtext><mo>/</mo><mn>100</mn><mo>⌋</mo><mo>)</mo></mrow><annotation encoding="application/x-tex">\max(1,\lfloor\phi/100\rfloor)</annotation></semantics></math> bps (≤1%/day) from confirmation samples versus the target. Slow days raise <math><semantics><mrow><mtext>\phi</mtext></mrow><annotation encoding="application/x-tex">\phi</annotation></semantics></math>; fast days lower it. A 5% deadband (<code>CONFIRM_DEADBAND_PPT = 50</code>) ignores chatter.</li>
+<li><strong>The target adjusts itself.</strong> Confirmation-time target (ms) is a trailing-year average EMS over <math><semantics><mrow><mi>Y</mi><mo>=</mo><mn>525</mn><mspace width="0.2em"></mspace><mn>600</mn></mrow><annotation encoding="application/x-tex">Y = 525\,600</annotation></semantics></math> epochs: <math><semantics><mrow><mi>T</mi><mo>'</mo><mo>=</mo><mo>⌊</mo><mo>(</mo><mo>(</mo><mi>Y</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>⋅</mo><mi>T</mi><mo>+</mo><mi>s</mi><mi>a</mi><mi>m</mi><mi>p</mi><mi>l</mi><mi>e</mi><mo>)</mo><mo>/</mo><mi>Y</mi><mo>⌋</mo></mrow><annotation encoding="application/x-tex">T' = \lfloor((Y-1)\cdot T + sample)/Y\rfloor</annotation></semantics></math>, genesis <math><semantics><mrow><mi>T</mi><mo>=</mo><mn>1</mn><mspace width="0.2em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">T = 1\,000</annotation></semantics></math> ms, capped at one day (<code>TARGET_MAX_MS</code>).</li>
+<li><strong>The floor and ceiling adjust themselves.</strong> Genesis floor $100$ bps, ceiling $2\,000$ bps. Sitting on a bound for $43\,200$ epochs moves that bound by $10$ bps. Floor never below $1$ bps; ceiling never above $5\,000$ bps.</li>
+<li><strong>Fixed safety limit.</strong> <math><semantics><mrow><mtext>\phi</mtext></mrow><annotation encoding="application/x-tex">\phi</annotation></semantics></math> never exceeds one half (<code>PHI_HARD_CAP_BPS = 5\,000</code>), including when a caller passes a larger bps into <code>split_reward_pools</code>.</li>
+<li><strong>Nobody can change it.</strong> Once active, the formula, its self-adjusting target and bounds, and the one-half limit are permanent rules (<a href="../../upgrades/">UPGRADES.md</a> §5).</li>
+<li><strong>Built to last.</strong> Integer arithmetic only; 1,000-year sims cover steady, collapse, slow-raise attack, and oscillating latency (<code>thousand_year_forwarding_sims_stay_inside_bounds</code>).</li>
+</ol>
+<h3 id="24-earn-only-cpu-work-earnonlycpu-retired">2.4 Earn-only CPU work (<code>EarnOnlyCpu</code>): retired <a class="heading-anchor" href="#24-earn-only-cpu-work-earnonlycpu-retired" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Status:</strong> retired. This class was once for phones, which mined without running a node. Phones don't mine: only nodes do (<code>xcr-console</code> and Credits Desktop), so only work done by a node counts.</li>
+<li><strong>Refusal and reserved tags:</strong> no network accepts this class. Every node refuses it in gossip, catch-up sync, and seals (<code>ShareError::EarnOnlyRefused</code>, <code>crates/consensus/xcr-ponc/src/epoch_dag.rs</code>), and rejects the retired wallet requests <code>GetMiningJob</code> (tag 160) and <code>SubmitEarnOnlyShare</code> (tag 161) with an error. The class and tags remain defined only so they still decode and are never reused.</li>
+</ul>
+<hr>
+<h2 id="3-the-epoch-share-dag">3. The Epoch Share-DAG <a class="heading-anchor" href="#3-the-epoch-share-dag" aria-label="Link to this section">#</a></h2>
+<p>In protocols with one winner per block, rare rewards push solo miners into custodial pools. Credits instead records shares on-chain, in an <strong>Epoch Share-DAG</strong>, so everyone earns smoothly in proportion to their work.</p>
+<ol>
+<li><strong>Continuous difficulty weighting</strong> (<code>canonical_cpu_share_weight</code>). A share <math><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math> counts if its <code>execute_ponc_vm</code> digest <math><semantics><mrow><mi>H</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">H(s)</annotation></semantics></math> has at least the network's minimum number of leading zero bits (<code>min_cpu_zero_bits</code>: <code>13</code> on Mainnet from genesis via <code>MAINNET_GENESIS_CPU_ZERO_BITS</code>, <code>3</code> on the practice network; §6 describes how Mainnet scales it dynamically under load). Its weight uses the leading-zero count <math><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math> and the next eight bits as a mantissa <math><semantics><mrow><mi>d</mi><mo>∈</mo><mo>[</mo><mn>256</mn><mo>,</mo><mn>511</mn><mo>]</mo></mrow><annotation encoding="application/x-tex">d \in [256, 511]</annotation></semantics></math>:</li>
+</ol>
+<div class="math-block"><math display="block"><semantics><mrow><mi>w</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><mo stretchy="true">⌊</mo><mfrac><mrow><mn>100</mn><mo>⋅</mo><mn>256</mn><mo>⋅</mo><msup><mn>2</mn><mrow><mi>min</mi><mo>(</mo><mi>z</mi><mo>,</mo><mn>36</mn><mo>)</mo></mrow></msup></mrow><mrow><mi>d</mi></mrow></mfrac><mo stretchy="true">⌋</mo></mrow><annotation encoding="application/x-tex">w(s) = \left\lfloor \frac{100 \cdot 256 \cdot 2^{\min(z, 36)}}{d} \right\rfloor</annotation></semantics></math></div>
+<p>This static form holds while the minimum is at most 10 bits (e.g. practice/devnet). Above 10 bits—including Mainnet from its 13-bit genesis floor onward—<code>canonical_cpu_share_weight_at_q8</code> counts <math><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math> from a moving baseline (<a href="https://github.com/xcr-org/.github/blob/main/docs/FORMAL_SPECIFICATION.md">FORMAL_SPECIFICATION.md</a> §4.2).</p>
+<ol start="2">
+<li><strong>Many cores, two shares each</strong> (<code>upsert_best_cpu_share</code>). Background threads (<code>--threads N</code>, or Eco, Balanced or Max in Credits Desktop) run continuously without delaying payments. The DAG keeps each worker's two highest-weight shares per epoch (<code>MAX_CPU_SHARES_PER_WORKER = 2</code>), which reduces variance and keeps epoch seals small.</li>
+<li><strong>Proportional payouts.</strong> When epoch <math><semantics><mrow><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">E_k</annotation></semantics></math> closes, issuance <math><semantics><mrow><mi>M</mi><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">M(E_k)</annotation></semantics></math>, the workers' 70% of fees <math><semantics><mrow><msub><mi>F</mi><mrow><mtext>worker</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">F_{\text{worker}}(E_k)</annotation></semantics></math> and the Security Endurance Pool's release <math><semantics><mrow><msub><mi>D</mi><mrow><mtext>endurance</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">D_{\text{endurance}}(E_k)</annotation></semantics></math> (<code>release_for_epoch_with_inflow</code>: <math><semantics><mrow><mi>max</mi><mo>(</mo><mo>⌊</mo><msub><mi>P</mi><mrow><mtext>pool</mtext></mrow></msub><mo>/</mo><mn>525,600</mn><mo>⌋</mo><mo>,</mo><mn>1</mn><mtext> bit</mtext><mo>)</mo></mrow><annotation encoding="application/x-tex">\max(\lfloor P_{\text{pool}} / 525{,}600 \rfloor, 1\text{ bit})</annotation></semantics></math>, stretching to $1 / 1{,}576{,}800$ during severe fee droughts, or zero when the pool is empty) are shared out:</li>
+</ol>
+<div class="math-block"><math display="block"><semantics><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo><mo>=</mo><mo stretchy="true">(</mo><mi>M</mi><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo><mo>+</mo><msub><mi>F</mi><mrow><mtext>worker</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo><mo>+</mo><msub><mi>D</mi><mrow><mtext>endurance</mtext></mrow></msub><mo>(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>)</mo><mo stretchy="true">)</mo><mo>⋅</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>s</mi><mo>∈</mo><msub><mi>S</mi><mi>i</mi></msub></mrow></munder><mi>w</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mrow><munder><mo>∑</mo><mrow><mi>s</mi><mo>∈</mo><msub><mi>S</mi><mrow><mtext>all</mtext></mrow></msub></mrow></munder><mi>w</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">R_i(E_k) = \left( M(E_k) + F_{\text{worker}}(E_k) + D_{\text{endurance}}(E_k) \right) \cdot \frac{\sum_{s \in S_i} w(s)}{\sum_{s \in S_{\text{all}}} w(s)}</annotation></semantics></math></div>
+<ol start="4">
+<li><strong>Solo-friendly and split-neutral.</strong> The minimum difficulty is low enough for one laptop thread to find a share in every epoch, so a solo miner is paid every epoch without a pool. More cores earn proportionally more, and splitting one machine across several identities earns nothing extra.</li>
+<li><strong>Rewards go where the node chose</strong> (rule <code>reward_bound_shares</code>, in force from genesis on every network). A share travels with two keys: its author's node key and the key whose Spending Account is paid. The node keeps these apart, paying into <code>node.wallet</code> or a person's wallet rather than the node identity key. Since any peer that relays a share, and the coordinator that seals the epoch, passes the reward key on, the work itself fixes it:
+<ul>
+<li>A share may name a <strong>reward address</strong> <math><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math> (<code>ComputeShare::reward</code>). Its <code>CpuVm</code> or <code>RecursiveZkState</code> work is then computed for the worker address <math><semantics><mrow><mi>A</mi><mo>=</mo><mi>H</mi><mo>(</mo><mtext>XCR.PONC.REWARD_BOUND_WORKER.V1</mtext><mspace width="0.2em"></mspace><mtext>\|</mtext><mspace width="0.2em"></mspace><msub><mi>A</mi><mrow><mtext>author</mtext></mrow></msub><mspace width="0.2em"></mspace><mtext>\|</mtext><mspace width="0.2em"></mspace><mi>P</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">A = H(\texttt{XCR.PONC.REWARD\textunderscore{}BOUND\textunderscore{}WORKER.V1} \,\|\, A_{\text{author}} \,\|\, P)</annotation></semantics></math> instead of the author's own, so naming another reward address means redoing the work. The address travels with the share under work tags 6 (<code>CpuVm</code>) and 7 (<code>RecursiveZkState</code>). <code>EdgeRelay</code> work can't commit to one, and an <code>EdgeRelay</code> share that names one is refused.</li>
+<li>Validators pay a share that names <math><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math> only to a key whose address is <math><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math>, and a share that names none only to its author's own key.</li>
+<li>Every share an author has in one epoch names the same reward key. Gossip and catch-up sync refuse a share that breaks either rule, so a copy with a swapped key leaves the miner's own entry untouched. A seal (§4.2) that pays any share elsewhere, or splits one author's shares between keys, is refused as a whole.</li>
+</ul></li>
+</ol>
+<hr>
+<h2 id="4-layer-b-committees-and-settlement">4. Layer B: committees and settlement <a class="heading-anchor" href="#4-layer-b-committees-and-settlement" aria-label="Link to this section">#</a></h2>
+<h3 id="41-electing-the-committee">4.1 Electing the committee <a class="heading-anchor" href="#41-electing-the-committee" aria-label="Link to this section">#</a></h3>
+<p>When epoch <math><semantics><mrow><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">E_k</annotation></semantics></math> closes, contributors with verified Share-DAG weight become candidates for the next committee <math><semantics><mrow><msub><mi>Q</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">Q_{k+1}</annotation></semantics></math>. Every contributor runs a node (§2.4), so every one can vote if drawn.</p>
+<ul>
+<li><strong>Size and cohort rotation.</strong> With 21 or fewer candidates, all serve. Otherwise <strong>21 are drawn by a weighted lottery</strong> without replacement, seeded by the epoch seed, with smooth cohort rotation across epoch boundaries (<code>SELF_REGULATION.md</code> §3.1). The cap keeps quorum certificates of hybrid (post-quantum) votes small enough for one network packet.</li>
+<li><strong>Weight cap.</strong> When three or more members serve, no single machine's voting weight may exceed one third of the total (<code>&lt;= total / 3</code>, and strictly <code>&lt; total / 3</code> when four or more serve). Reward payouts are not capped.</li>
+<li><strong>Keys.</strong> Each member's hybrid key bundle is attached to the committee, so every node can check votes.</li>
+</ul>
+<p>With total voting weight <math><semantics><mrow><msub><mi>W</mi><mrow><mtext>total</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">W_{\text{total}}</annotation></semantics></math>, the quorum threshold is:</p>
+<div class="math-block"><math display="block"><semantics><mrow><msub><mi>W</mi><mrow><mtext>quorum</mtext></mrow></msub><mo>=</mo><mo stretchy="true">⌊</mo><mfrac><mrow><mn>2</mn><msub><mi>W</mi><mrow><mtext>total</mtext></mrow></msub></mrow><mrow><mn>3</mn></mrow></mfrac><mo stretchy="true">⌋</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">W_{\text{quorum}} = \left\lfloor \frac{2 W_{\text{total}}}{3} \right\rfloor + 1</annotation></semantics></math></div>
+<h3 id="42-sealing-an-epoch">4.2 Sealing an epoch <a class="heading-anchor" href="#42-sealing-an-epoch" aria-label="Link to this section">#</a></h3>
+<p>An epoch closes when its <strong>seal</strong> is applied. The seal carries the time the epoch closes, the contract operations it runs, the fees it settles and every share it pays; applying it runs those operations, pays the rewards, elects the next committee (§4.1) and derives the next epoch's seed. Every node applies exactly the same seal, so every node reaches the same state.</p>
+<p><strong>Every epoch after the first is sealed only by its committee</strong> (<code>crates/consensus/xcr-consensus/src/seal_bft.rs</code> and <code>seal_bft/</code>, the rules in <code>crates/consensus/xcr-epoch-kernel/src/seal.rs</code> and <code>seal_shares.rs</code>, and the node's side in <code>crates/xcr-node/src/mesh_node/seal_agreement.rs</code> and <code>seal_agreement/</code>):</p>
+<ol>
+<li><strong>Propose.</strong> When the epoch's time is up, one committee member (its turn fixed by the epoch seed) builds a seal from the shares it holds and signs a proposal for it.</li>
+<li><strong>Prevote.</strong> Each member checks the proposal and prevotes for it, or prevotes nil if it fails a check or doesn't arrive in time. A member votes for a seal only if:
+<ul>
+<li>every share in it verifies for this epoch and pays the key its miner chose (§3, item 5), with no more shares per author than a node keeps;</li>
+<li>its time moves past the previous seal's by at least a second and by at most three epochs, and is close to the member's own clock (at most 30 seconds behind it or 10 seconds ahead), unless it is dated exactly three epochs after the previous seal (§4.2.5);</li>
+<li>it credits every miner the member has itself known of for a short while (up to two seconds) with at least the work the member knows of. A miner may be left out only when the seal is full, and then only the lightest. So a proposer cannot drop miners to tilt the rewards or the next committee;</li>
+<li>it settles no more fees than the member has itself seen paid;</li>
+<li>the member holds every contract operation it lists (§4.2.1).</li>
+</ul></li>
+<li><strong>Precommit.</strong> A member that sees prevotes for one seal worth at least <math><semantics><mrow><msub><mi>W</mi><mrow><mtext>quorum</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">W_{\text{quorum}}</annotation></semantics></math> locks on that seal and precommits it.</li>
+<li><strong>Decide.</strong> Precommits for one seal worth at least <math><semantics><mrow><msub><mi>W</mi><mrow><mtext>quorum</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">W_{\text{quorum}}</annotation></semantics></math> are the seal's <strong>certificate</strong>. A node applies a seal only with its certificate, and passes both on.</li>
+</ol>
+<p>If a round fails (the proposer is offline, or the votes split), the next member proposes in a new round. A member locked on a seal keeps voting for it in later rounds, which is what makes two different seals for one epoch impossible while members holding less than a third of the weight misbehave. A validator writes each vote to disk before sending it (<code>seal_votes.bin</code>), so a restart cannot make it vote twice.</p>
+<p><strong>There is no fallback.</strong> If members holding more than a third of the committee's weight are offline, the epoch stays open until enough of them return. There is never an uncertified seal, and no node outside the committee can seal in its place.</p>
+<ul>
+<li><strong>Prolonged silence (<code>SR-20</code>):</strong> under prolonged silence (<code>&gt;= 72 hours</code> / <code>4,320</code> intervals) with at least <code>64</code> verified CPU shares (<code>quorum_threshold_after_silence</code>), the required certificate weight steps down gradually while enforcing a strict majority floor (<code>floor(W / 2) + 1</code>) so two disjoint groups can never both certify.</li>
+<li><strong>Safety during stalls:</strong> payments already final stay final; no epoch closes and nothing is minted while the committee is short. Because each seal elects the next committee from the miners it pays, an absent member drops out at the next seal as long as the rest still hold a quorum.</li>
+</ul>
+<p><strong>Epoch 0</strong> is the one epoch with no committee before it. It is valid by work alone: its seal needs shares from at least the configured number of distinct node authors (<code>min_quorum_peers</code>, never fewer however long a node waits), and it settles no fees. Its authors become the first committee.</p>
+<p><strong>Nodes that start together seal one Epoch 0</strong> (<code>crates/xcr-node/src/mesh_node/seal_agreement/genesis.rs</code>). Mainnet's nodes leave standby at the same moment, and any of them could seal an Epoch 0 from the miners it happens to have heard. Three rules keep them on one:</p>
+<ol>
+<li><strong>Epoch 0 runs its full open window (<code>[LB-2]</code>).</strong> No node seals Epoch 0 before the network's minimum open window has elapsed (<code>MAINNET_MIN_GENESIS_OPEN_SECS = 1_800</code> — a 30-minute Mainnet Epoch 0 open window; <code>120 s</code> on <code>TestnetBeta</code>) so worldwide zero-seed peers finish LAN + Mainline DHT discovery before sealing, nor while a newly heard miner is still within the short grace window of item 2 above.
+<ul>
+<li>Authors then take turns in address order, 12 seconds apart: the first seals, and the next seals only if no seal has reached it. A node that already received an Epoch 0 seal from a peer does not seal its own.</li>
+<li>A standalone development node (<code>xcr-console daemon</code>, needing only its own work with no peers or seeds) has nobody to agree with and seals Epoch 0 at once.</li>
+</ul></li>
+<li><strong>Epoch 0 is judged like any seal.</strong> A node still in Epoch 0 follows a peer's Epoch 0 seal only if it is dated close to the node's own clock and credits every miner the node has known of for a short while with at least the work it knows of (the same check as item 2 above).
+<ul>
+<li>A seal made before the node's own Epoch 0 opened is history: the node joined a network already under way and takes it by its work (§4.2.3). A node that refuses a seal catches up through certified seals instead.</li>
+</ul></li>
+<li><strong>Provisional Epoch 0 and bounded launch convergence (<code>[LB-1]</code>).</strong> If two Epoch 0 seals are made anyway, a node holding an uncertified provisional Epoch 0 may leave it for another chain (§4.2.3) when members of its own Epoch 1 committee holding more than a third of that committee's weight have signed the other chain.
+<ul>
+<li>During the bounded initial launch convergence window (<code>MAINNET_GENESIS_CONVERGENCE_EPOCHS = 60</code> epochs on Mainnet, <code>10</code> on <code>TestnetBeta</code>, persisted in <code>convergence_witnesses.bin</code> / <code>XCRCWW01</code>), disjoint zero-seed islands that never discovered each other during Epoch 0 converge deterministically onto the branch with greater verified cumulative physical PoNC work before certified finality governs exclusively.</li>
+</ul></li>
+</ol>
+<p><strong>What a seal commits to.</strong> The committee votes on a seal's id, the hash of its <strong>header</strong> (<code>XCR.MESH.SEAL.V6</code>, bound to the network's <code>chain_id</code> and genesis hash; <code>crates/consensus/xcr-epoch-kernel/src/seal.rs</code>):</p>
+<ul>
+<li>the epoch it closes and that epoch's seed;</li>
+<li>the id of the seal before it (zero for Epoch 0), so seals form a chain;</li>
+<li>its time;</li>
+<li>the digest of its body: the operations it runs, the reserves, the fees it settles, every share it pays and (on networks with the supply line) the updated trailing fee year (<code>XCR.MESH.SEAL_BODY.V3</code>, extending <code>V2</code> / <code>V1</code>);</li>
+<li>consensus-committed <code>XCRR</code> structured TLV extensions (<code>RPO_COMMITTEE_ROOT_EXT_MAGIC</code>, <code>40 B</code> in <code>SealHeader.extensions</code>, <code>xcr-wire-protocol/src/p2p/sync_envelopes.rs</code>) anchoring Suite-<code>0x04</code> <code>XCRRCA01</code> checkpoints;</li>
+<li>what applying it leads to: the next epoch's seed, the root of the committee it elects (<code>XCR.MESH.COMMITTEE.V1</code>: each member's address, key and weight) and the Security Endurance Pool afterwards.</li>
+</ul>
+<p>A member computes that outcome itself from the seal's shares before it votes, and votes only if the proposal names the same one. Proposals and votes are signed for the network and its genesis (<code>XCR.CONSENSUS.SEAL_PROPOSAL.V2</code>, <code>XCR.CONSENSUS.SEAL_VOTE.V3</code> and legacy <code>V2</code>), so a certificate from another network or another run proves nothing here.</p>
+<p><strong>The ledger's state root is attested, not committed.</strong> Payments (§4.3) are not ordered by seals, so two honest nodes may hold different ledgers at the moment a seal applies, and the seal id cannot name a ledger root.</p>
+<p>Instead, each precommit carries and signs the root of the state its signer held right after applying the previous seal (<code>XCR.NODE.SNAPSHOT_ROOT.V1</code>: the ledger's state root plus unsettled fees, finalized transaction ids, reward tallies, and the seal's contents), so nothing a joiner adopts is left unproven. Every node keeps each seal header with its certificate in its data directory (<code>seal_chain.bin</code>), and on restart resumes from the latest one it holds.</p>
+<p>A node that falls behind catches up through the chain of certified seals (§4.2.3).</p>
+<h4 id="421-contract-operations-run-in-the-seals-order-at-the-seals-time">4.2.1 Contract operations run in the seal's order, at the seal's time <a class="heading-anchor" href="#421-contract-operations-run-in-the-seals-order-at-the-seals-time" aria-label="Link to this section">#</a></h4>
+<p>A <strong>contract operation</strong> is any request that changes contract state: an HTLC, a payment channel, a pool swap, an order, a handle, a vault withdrawal, a cancellable send, opening an Account, or claiming a stealth output into an Account.</p>
+<p>Because an operation's result often depends on ordering (two swaps on one pool, two claims on one drop) and time (an expiry or deadline), running operations locally upon arrival would diverge across nodes. Therefore <strong>no node runs a contract operation when it arrives</strong> (<code>crates/xcr-node/src/mesh_node/contract_ops.rs</code>):</p>
+<ol>
+<li><strong>Submit.</strong> A wallet sends the operation to any node, which dry-runs it against the current ledger without mutating state. An operation that would change nothing (bad signature, expired lock, already done) is answered immediately with the reason; any other is held, relayed to peers, and reported as pending.</li>
+<li><strong>List.</strong> The seal proposer re-checks held operations and selects valid ones (<code>select_ops_for_seal</code>, at most 256 per seal; the rest wait for the next), reserving up to 64 priority slots for urgent safety actions (vault cancellations, inheritance vetoes, co-pilot cancellations) and ordering general operations by fee density (<code>LaneFeeMarket</code>).
+<ul>
+<li>Together with the operations, the proposer lists what the seal <strong>reserves</strong> for them (§4.2.2). The list, its order, and its reserves are part of what the committee votes on, and members vote only if they hold every listed operation—ensuring any decided seal's operations can be fetched from its signers.</li>
+</ul></li>
+<li><strong>Run.</strong> Every node applying the seal executes the listed operations in exact order at the seal's timestamp, then pays out matured obligations (cancellable sends past their window, matured vault withdrawals, due tranches and refunds of milestone pledges). Nothing depends on the node's local clock or arrival order; an operation invalidated by an earlier one in the list changes nothing on every node alike.</li>
+<li><strong>Answer.</strong> Each node keeps the newest 8,192 operation results in memory and in a local file (<code>contract_receipts.bin</code>) so restarts still answer prior wallet queries. The SDK automatically polls with the same request until the seal runs it. This file is a local cache, not consensus state: losing it costs only a ledger check, never funds.</li>
+</ol>
+<p>An operation therefore confirms when its epoch is sealed: within a minute on public networks, and within a second on a development node (<code>xcr-console daemon</code>). Payments (§4.3) stay final in a fraction of a second. Epoch 0's seal lists no operations because no committee exists yet to order them.</p>
+<h4 id="422-an-operation-and-an-instant-payment-never-take-the-same-money">4.2.2 An operation and an instant payment never take the same money <a class="heading-anchor" href="#422-an-operation-and-an-instant-payment-never-take-the-same-money" aria-label="Link to this section">#</a></h4>
+<p>Payments (§4.3) are not ordered by seals: a payment is final the moment a quorum votes for it, and each node applies it when heard. Without coordination, an Account's owner could send a payment to a shop and simultaneously submit a contract operation locking the same balance, causing nodes to diverge depending on arrival order.</p>
+<p>Three rules prevent this (<code>crates/xcr-node/src/mesh_node/payment_guards.rs</code>, <code>crates/xcr-wal-store/src/ledger.rs</code>):</p>
+<ol>
+<li><strong>A seal reserves what its operations spend.</strong> For each operation, the proposer records which Accounts it debits alongside each Account's current payment nonce (at most 192 Accounts per seal), and for stealth claims records the output and held amount (at most 64 outputs).
+<ul>
+<li><strong>Wait-for-nonce &amp; spend fence:</strong> a node runs the seal's operations only once every reserved Account reaches that exact payment nonce and every reserved output holds at least that amount (fetching missing payments from peers first). While operations run, the ledger rejects any record that debits or alters spending rules for an unreserved Account, on every node alike.</li>
+<li><strong>Credits, claims, and estates:</strong> crediting <em>into</em> any Account is always allowed (credits commute with payments). A claim takes exactly the reserved amount (leaving later credits for a future claim). Estate payouts (expired Heartbeat Legacy Splits or finalized estates with new inflows) empty the owner's Account, so they are reserved the same way; unreserved estates wait for a later seal on every node alike.</li>
+</ul></li>
+<li><strong>A payment vote binds the seal vote.</strong> While a validator has voted for a payment it has not yet seen applied, it refuses any seal reserving the payer's Account at or before that payment's nonce. A proposer defers such operations to a later seal, and the validator actively collects the missing payment votes from the committee so an unfinished payment cannot stall an Account for long.</li>
+<li><strong>A seal vote binds payment votes.</strong> From the moment a validator accepts a seal as valid until the epoch closes, it votes for no payment from any Account that seal reserves. A wallet paying from a reserved Account during that brief window is told to retry.</li>
+</ol>
+<p>Because a final payment and a decided seal each require more than two thirds of the committee's weight, they share at least one honest validator. Whichever vote that validator cast first (rule 2 or rule 3) prevented it from casting the other, so every node applies an Account's history in one deterministic order: its first <em>n</em> payments, the seal reserving it at <em>n</em>, then its later payments.</p>
+<p><strong>Crash safety.</strong> Both rules survive restarts: before signing, a validator durably writes each payment vote and each reserved Account to <code>payment_guards.bin</code> (format <code>XCRPGRD2</code>, paired with <code>payment_guard_slots.bin</code> / <code>XCRPGSL1</code>, 4,096-entry payload cap). If the journal cannot be written, the validator does not vote.</p>
+<p><strong>Scope limits.</strong> For a payment sent in the final moments of an epoch, safety relies on the outgoing and incoming committees sharing honest members holding more than a third of the weight (which holds under smooth cohort rotation). An Account owner who signs two conflicting payments with the same nonce can still freeze their own Account without affecting anyone else.</p>
+<h4 id="423-catching-up-through-the-chain-of-certified-seals">4.2.3 Catching up through the chain of certified seals <a class="heading-anchor" href="#423-catching-up-through-the-chain-of-certified-seals" aria-label="Link to this section">#</a></h4>
+<p>A node that falls behind, or joins late, never takes a peer's word for the epoch, its seed, its committee or its ledger (<code>crates/consensus/xcr-epoch-kernel/src/seal_chain.rs</code>, <code>crates/xcr-node/src/mesh_node/sync_handlers.rs</code>):</p>
+<ol>
+<li><strong>Snapshots at seal boundaries.</strong> Right after applying a seal, a node pins a copy of its ledger with the header (keeping the last two) and serves it only once the <em>next</em> seal's certificate attests that pinned root; until then it replies not-ready so joiners retry without blaming the peer.
+<ul>
+<li>Each pinned snapshot is also persisted by a background thread (<code>seal_snapshots/&lt;epoch&gt;.bin</code>, with check hash, keeping the last two; <code>crates/xcr-node/src/mesh_node/seal_snapshot_store.rs</code>), so restarted nodes can serve joiners immediately—vital after coordinated upgrades or committee stalls.</li>
+</ul></li>
+<li><strong>The chain.</strong> Alongside a snapshot, the peer sends a chain of seal headers from Epoch 0 to the seal after the snapshot, each with its proof, elected committee, and required signer key bundles: Epoch 0's seal, one link per handed-over checkpoint (below), and every seal since the last checkpoint.</li>
+<li><p><strong>Checks.</strong> The joiner starts from its latest trusted point (its latest certified seal, latest checkpoint seal, or Epoch 0), which must appear with the exact same id (any mismatch is a fork).</p>
+<ul>
+<li>Every subsequent seal must link cleanly (epoch, previous id, seed, time), elect a well-formed committee matching its header root, and carry a certificate verifying against the prior seal's committee.</li>
+<li>Checkpoint links follow the previous checkpoint and verify via their handover certificate; Epoch 0 is checked by its PoNC work and recomputed outcome. Any gap, broken link, fork, or invalid certificate refuses the entire snapshot.</li>
+</ul>
+<p><strong>The one exception: a provisional Epoch 0.</strong> A node whose only seal is an uncertified Epoch 0 (in Epoch 1, with no Epoch 1 certificate yet) may switch to a chain from a <em>different</em> Epoch 0 only when members of <strong>its own</strong> Epoch 1 committee holding <strong>more than a third</strong> of that committee's weight have signed the rival chain (via a precommit or handover checked against their keys in the node's own committee, <code>xcr_epoch_kernel::seal_chain::backs_rival_genesis</code>).</p>
+<ul>
+<li>Within the bounded initial launch convergence window (<code>[LB-1]</code>: <code>MAINNET_GENESIS_CONVERGENCE_EPOCHS = 60</code> epochs on Mainnet, <code>10</code> on <code>TestnetBeta</code>, persisted in <code>convergence_witnesses.bin</code> / <code>XCRCWW01</code>), disjoint zero-seed islands that never met during Epoch 0 reconcile deterministically to the branch with greater verified cumulative physical PoNC work before certified finality governs exclusively.</li>
+<li>The adopted chain is still checked from Epoch 0 and attested by its next seal's certificate (step 4). Once past the bounded convergence window, a node that has applied any certified seal never accepts a chain that forks from it.</li>
+<li><strong>Why the own-committee check is safe:</strong> any minority group can mine its own Epoch 0 and self-certify seals, so certificates alone cannot pull a node off its Epoch 0. Requiring more than a third of the <em>node's own</em> Epoch 1 committee ensures at least one honest member moved over—meaning the old committee can no longer certify its chain without double-signing. A provisional node requests a rival chain only upon seeing a signature from its own committee (never on bare shares), counting the third across the full supplied chain.</li>
+</ul></li>
+<li><strong>The state root.</strong> The joiner imports the ledger into a staging file, computes its state root, and digests all remaining snapshot items in arrival order (excluding the certificate-proven chain and self-verifying account key bundles). It adopts the snapshot only if precommits in the next seal's certificate holding <strong>more than a third</strong> of that committee's weight attest that exact combined root—guaranteeing at least one honest signer held that ledger. Otherwise the snapshot is refused and the peer is set aside.</li>
+</ol>
+<p><strong>Checkpoints and handovers.</strong> Because each certificate carries up to 21 hybrid signatures (~50 KB) and committees rotate every epoch, storing every seal from Epoch 0 would grow by tens of gigabytes per year.</p>
+<ul>
+<li><strong>Daily checkpoints:</strong> every 1,440th epoch (~1 day; every 8th on devnet, <code>checkpoint_interval</code>) is a <strong>checkpoint</strong>. When applying a checkpoint seal, each member of the <em>previous</em> checkpoint's committee signs a handover (<code>XCR.CONSENSUS.SEAL_HANDOVER.V1</code>, covering both checkpoint epochs and ids, network-bound) until a quorum forms a <strong>handover certificate</strong> (<code>crates/consensus/xcr-consensus/src/seal_bft/handover.rs</code>, <code>crates/xcr-node/src/mesh_node/handovers.rs</code>), recorded in <code>seal_chain.bin</code> and gossiped.</li>
+<li><strong>Compact sync (~40 MB/year):</strong> a joiner trusting a checkpoint verifies one handover link per day plus the seals since the last handed-over checkpoint—about 40 MB per year instead of tens of gigabytes.</li>
+<li><strong>Security and graceful degradation:</strong> two conflicting handovers from one checkpoint require &gt;1/3 of that checkpoint committee to sign falsely (same bound as seal BFT), assuming &gt;2/3 of a checkpoint committee remains honest for one checkpoint interval; later key leaks cannot overwrite the first recorded handover. If a checkpoint committee never gathers a handover quorum, nodes simply retain and serve every seal after the last handed-over checkpoint.</li>
+</ul>
+<p><strong>What a node keeps.</strong> A node keeps Epoch 0's seal, segmented checkpoint links (recent checkpoints plus logarithmic milestone anchors, with handovers replacing full certificates once formed), every seal after the latest handed-over checkpoint at least three seals back, and a bounded <code>SealChainStore::bundles</code> hot cache (4,096 entries in RAM backed by a sharded <code>validator_bundles/</code> disk archive) (<code>crates/xcr-node/src/mesh_node/seal_chain_store.rs</code>). Memory and disk stay bounded over centuries.</p>
+<p><strong>No uncertified sync triggers.</strong> &quot;More work wins&quot; is gone: snapshots are adopted solely on certificates, never on work claims, and future-epoch share plausibility checks are gone. A future share only prompts a cheap, rate-limited query (at most twice per second per peer) for the missing seal; full state sync begins only after a peer proves the network sealed that epoch with a valid certificate or <code>SealLinkProof</code> (seal or checkpoint handover) chaining from the node's last seal or checkpoint. A flood of fake future shares triggers zero syncs.</p>
+<p><strong>Scope limits:</strong> a brand-new node relies on peers for which Epoch 0 is real (weak subjectivity) until a genesis seal is pinned in the release; served checkpoint chains grow by one link per day; and under heavy continuous payments a joiner may wait a few epochs for a snapshot root attested by enough members.</p>
+<h4 id="424-opening-an-account-and-what-an-account-may-spend">4.2.4 Opening an Account, and what an Account may spend <a class="heading-anchor" href="#424-opening-an-account-and-what-an-account-may-spend" aria-label="Link to this section">#</a></h4>
+<p><strong>Only an Account's own key opens it.</strong> A registration (<code>RegisterAccount</code>) is signed by the Account's key over the address, daily limit, starting grant (test networks only; zero on Mainnet), and network (<code>XCR.POCKET.REGISTER.V1</code>, <code>crates/contracts/xcr-contracts/src/account_registration.rs</code>). Invalid signatures are refused, so nobody can open an Account for someone else's key or set their daily limit, and registrations cannot replay across networks. Re-registering an existing Account changes nothing.</p>
+<ul>
+<li><strong>Why explicit registration exists:</strong> it lets owners set their daily limit before funds arrive, lets wallets open destination Accounts, and distributes test grants—while remaining signed and capped at 256 operations per seal so third parties cannot create free state.</li>
+<li><strong>Claim-triggered creation:</strong> an Account can also open atomically when its owner signs to claim a stealth output, held payment, drop, or cheque (e.g., <code>SettleCheck</code>), or when a miner's reward Account first receives payouts. Such Accounts always receive the protocol default daily limit (<code>DEFAULT_ACCOUNT_DAILY_LIMIT</code>, 250 XCR) and are created in the same WAL record that credits them, preventing half-written operations.</li>
+</ul>
+<p><strong>Every spend counts against the daily limit, on the seal's day.</strong> An Account's daily limit caps combined UTC-day spending from payments and contract operations (<code>crates/ledger/xcr-state/src/account_spending.rs</code>):</p>
+<ul>
+<li>Before executing a seal's operations, the node logs the seal's epoch and timestamp (<code>OpenSeal</code>, WAL tag 54); every balance-lowering record charges the Account's daily spend on the seal's UTC day (<code>seal_time / 86,400</code>), resetting on new days.</li>
+<li>Any record exceeding the remaining daily limit is refused whole before writing, on every node alike—no handler can bypass it.</li>
+<li><strong>Exemptions &amp; free transfers:</strong> moving funds into the owner's own Safety Vault (<code>UpsertVaultState</code>) or clearing a distributing estate is exempt so owners can always rescue funds above their daily limit (<a href="https://github.com/xcr-org/.github/blob/main/docs/LONG_TERM_SUSTAINABILITY.md">LONG_TERM_SUSTAINABILITY.md</a> #25). Free daily transfers must name the exact seal UTC day, preventing a sender from stacking adjacent days' allowances (nine in one day).</li>
+</ul>
+<p><strong>Liveness for inheritance plans.</strong> A spend proves owner liveness (Heartbeat Legacy Splits) at a consensus epoch every node agrees on: the seal's epoch for operations, and the certification epoch recorded in the log for payments—never the local epoch at arrival. A payment applied after a seal starts an estate claim cancels that claim only if the claim could not have started had the payment been known, keeping all nodes identical regardless of arrival order.</p>
+<p><strong>The state root commits to the limit.</strong> An Account's state-root leaf (<code>XCR.STATE.POCKET_LEAF.V5</code>, <code>account_leaf_hash</code>) commits to its address, active <code>public_key</code> (<code>[scheme], merkle_root</code>), <code>LE_128</code> balance, nonce, <code>LE_128</code> daily limit, <code>LE_128</code> daily spend, current day, <code>last_touched_epoch</code>, and <code>aux_commitment</code> (<code>key_record_commitment</code>). Nodes disagreeing on spending limits or active keys cannot certify the same seal, and light-client proofs (<code>LightAccountProof</code>, leaf <code>XCR.LIGHT.ACCOUNT_LEAF.V4</code>) prove all of these fields together (<a href="https://github.com/xcr-org/.github/blob/main/docs/KEY_ROTATION_PLAN.md">KEY_ROTATION_PLAN.md</a>).</p>
+<p><strong>Free transfers.</strong> Three transfers a day from an Account pay no fee (<code>FreeDailyTransfer</code>), provided each leaves at least 1 XCR in the Account (<code>FREE_TRANSFER_MIN_BALANCE_BITS</code>, measured after the transfer). An Account's balance is already its unlocked money; funds locked in contracts are not counted.</p>
+<h4 id="425-seal-time-a-floor-and-a-cap-per-seal">4.2.5 Seal time: a floor and a cap per seal <a class="heading-anchor" href="#425-seal-time-a-floor-and-a-cap-per-seal" aria-label="Link to this section">#</a></h4>
+<p>A seal's time is consensus time: the epoch and the UTC day its operations run at, daily limits, and every timelock, expiry and estate window measured in seconds. A member checks it against the previous seal's time and its own clock (<code>judge_seal</code>, <code>crates/consensus/xcr-epoch-kernel/src/seal.rs</code>):</p>
+<ul>
+<li><strong>Floor:</strong> at least one second later than the previous seal, the resolution of seal times, so seal times strictly increase. Test networks whose epochs are shorter than a second keep only &quot;not earlier&quot;, since each seal taking a new second would run ahead of every clock.</li>
+<li><strong>Cap:</strong> at most three epoch lengths later (<code>SEAL_TIME_CAP_EPOCHS</code>, <code>seal_time_cap_secs</code>, rounded up to whole seconds; 180 seconds with 60-second epochs). One epoch is the seal's own; the second covers rounds that fail and a seal slow to spread; the third lets consensus time that has fallen behind catch up at twice the speed clocks run. So even a quorum whose host clocks were all moved (spoofed NTP or GNSS) moves consensus time by at most three epochs per seal, and no single seal makes every timelock expire at once.</li>
+<li><strong>Clock:</strong> at most 10 seconds ahead of the member's clock, and, when first proposed, at most 30 seconds behind it, except for a seal dated exactly at the cap: that is consensus time catching up (after a halt, say), and it may be any distance behind.</li>
+</ul>
+<p>A proposer dates its seal by its clock kept between the floor and the cap (<code>proposed_seal_time</code>), so after a halt the network seals at the cap until consensus time has caught up with the clocks. Epoch 0's seal has no previous seal, and only the clock checks apply. The epoch length is the network's (60 seconds on Mainnet and the practice network); every node of a network runs the same one.</p>
+<p><strong>The median clock (active under <code>median_seal_clock</code>).</strong> <a href="https://github.com/xcr-org/.github/blob/main/docs/LONG_TERM_SUSTAINABILITY.md">LONG_TERM_SUSTAINABILITY.md</a> #10 specifies a compute-weighted median-time-past clock (<code>ConsensusClock</code>, <code>crates/consensus/xcr-consensus/src/bft_median_clock.rs</code>) fed by signed validator clock readings.</p>
+<p>Active from genesis on Mainnet and devnets (and Testnet v2): each committee member persists its <code>reported_unix</code> in <code>SealSafetyState</code> V3 before signing precommits (<code>SealVoteV2</code>, <code>XCR.CONSENSUS.SEAL_VOTE.V3</code>). <code>SealCertificate::weighted_median_unix</code> computes the compute-weighted median across quorum precommits (resisting <code>&lt; 1/3</code> Byzantine clock outliers), and <code>judge_seal</code> anchors the next seal's timestamp to that median clamped to the <code>[+1s, +3 epochs]</code> floor and cap (<code>CLAIM-SAFE-10</code> and <code>CLAIM-SAFE-10b</code>).</p>
+<h3 id="43-path-1-the-single-owner-fast-path-about-150250-ms">4.3 Path 1: the single-owner fast path (about 150–250 ms) <a class="heading-anchor" href="#43-path-1-the-single-owner-fast-path-about-150250-ms" aria-label="Link to this section">#</a></h3>
+<p>A single-owner payment changes only the sender's own state, so it needs protection against equivocation rather than a global ordering of unrelated accounts:</p>
+<ol>
+<li><strong>Send (half a round trip).</strong> The sender sends a signed <code>FastTransfer</code> to the shard's committee.</li>
+<li><strong>Lock and vote (half a round trip).</strong> Each validator checks the signature, the daily Account limit, the fee, that <code>(from, nonce)</code> is unused and that it has accepted no seal this epoch that reserves the sender's Account (§4.2.2), then locks <code>(from, nonce)</code>, records the vote on disk and votes. Votes are <strong>batched</strong>: the validator signs one Merkle root over every transaction it is voting on, and each transaction gets an inclusion proof.</li>
+<li><strong>Finality (one round trip in total).</strong> Once votes worth at least <math><semantics><mrow><msub><mi>W</mi><mrow><mtext>quorum</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">W_{\text{quorum}}</annotation></semantics></math> arrive, they form a <code>QuorumCertificate</code> and the payment is final. Peers check the certificate before treating it as final.</li>
+</ol>
+<p><strong>Durability, daily limits, and commit retention:</strong></p>
+<ul>
+<li><strong>Never dropped:</strong> a node that cannot apply a final payment yet (waiting for an earlier nonce or the seal opening the sender's Account) holds it and applies it as soon as dependencies arrive.</li>
+<li><strong>Consensus day for daily limits:</strong> each payment counts against the sender's daily limit on the UTC day its epoch opened (by that opening seal's timestamp, matching §4.2.4), so all nodes reset daily limits identically regardless of local clocks.</li>
+<li><strong>Peer gossip and disk persistence:</strong> nodes advertise applied payments and fetch missing ones by id or <code>(sender, nonce)</code>. Every applied certified payment is kept in memory and persisted in <code>certified_commits.bin</code> until the sender's nonce has passed it in both sealed states served to syncing peers (replacing the older 512-entry cap; bounded at 16,384 if seals stall). This is node-local and changes no consensus rule.</li>
+</ul>
+<h4 id="431-private-payments-the-pool-fast-path">4.3.1 Private payments: the pool fast path <a class="heading-anchor" href="#431-private-payments-the-pool-fast-path" aria-label="Link to this section">#</a></h4>
+<p><strong>Status: active</strong> in the node, under <code>fast_pool_spends</code> (enabled on development networks and in Mainnet's genesis rules; activates on the practice network at rule version 2, epoch 1,000,000 alongside the supply line of §5, requiring upgrade beforehand). Where disabled, pool spends run as contract operations (§4.2.1); deposits into the pool always remain contract operations.</p>
+<p>A pool spend hides its sender, recipient, and amount, exposing only its <strong>nullifiers</strong> (one per spent note), note-tree anchor root, fee, encrypted outputs, and any withdrawal Account. Because nullifier sets commute while the note tree is append-only and ordered, a shielded-pool spend (<a href="../../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §3) is <strong>final</strong> after one round trip and <strong>settles</strong> into the note tree when the epoch is sealed:</p>
+<ol>
+<li><strong>Send (half a round trip).</strong> The wallet makes the spend proof on the device first (§3 of ZK_COMPLIANCE.md; proving time is extra and comes before sending), then sends the transaction (<code>PqPoolTransact</code>) to any node. The node checks it (below) and sends a vote request carrying the whole transaction (<code>PoolSpendVoteRequest</code>) to the committee.</li>
+<li><p><strong>Lock and vote (half a round trip).</strong> Each member checks, against its ledger as the seal that opened the epoch left it:</p>
+<ul>
+<li>the transaction is for this network and genesis, carries no deposit (a deposit takes money from an Account and stays a contract operation), spends at least one note, and pays at least <code>min_base_fee_bits</code>;</li>
+<li>the STARK proof verifies;</li>
+<li>the root it proves against is an <strong>anchor</strong>: the note-tree root after one of the last 32 seals (<code>POOL_ANCHOR_WINDOW</code>). A root from before that window, or one the network never had, is refused;</li>
+<li>no nullifier is spent, frozen (item 5) or locked by this member to another transaction, and the transaction does not name one nullifier twice;</li>
+<li>the pool holds what the transaction takes out (the turnstile);</li>
+<li>the member has not begun voting on this epoch's seal, and has voted for fewer than <code>MAX_SEAL_POOL_SPENDS / max_committee_members</code> spends this epoch (146 with a committee of 21).</li>
+</ul>
+<p>It then locks each nullifier to the transaction, writes the lock to disk (<code>pool_spend_votes.bin</code>), and votes inside the same signed batch as payment votes over <code>H(&quot;XCR.POOL.SPEND_VOTE.V1&quot;, network, genesis, tx id)</code>, preventing cross-type or cross-network replay.</p></li>
+<li><strong>Finality (one round trip in total).</strong> Votes worth at least <math><semantics><mrow><msub><mi>W</mi><mrow><mtext>quorum</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">W_{\text{quorum}}</annotation></semantics></math> form the spend's <code>QuorumCertificate</code>. The coordinating node answers the wallet and broadcasts the transaction with its certificate (<code>PoolSpendCommit</code>). A certified spend is final.</li>
+</ol>
+<p><strong>The conflict rule.</strong> A member votes for at most one transaction per nullifier in an epoch, and only before it begins voting on that epoch's seal. Two conflicting certificates in one epoch would share &gt;1/3 of the committee's weight—at least one honest member—so conflicting spends never both certify while <code>&lt; 1/3</code> of weight is Byzantine.</p>
+<p><strong>What the seal does:</strong></p>
+<ol start="4">
+<li><strong>Every voted spend is listed.</strong> The proposer lists all valid pool spends for the epoch in <code>SealPoolSpends</code> (at most <code>MAX_SEAL_POOL_SPENDS</code> = 3,072 entries), with the seal's reserves committing to the list's digest and length.
+<ul>
+<li>A member prevotes for a seal only if the list includes <strong>every spend it voted for this epoch</strong> and it holds every listed transaction.</li>
+<li>Because a certified spend and the seal's prevotes each require a quorum, they share at least one honest member who voted for the spend before voting on the seal. <strong>A decided seal therefore lists every certified spend of its epoch, regardless of proposer behavior.</strong> Per-member vote caps guarantee the union always fits within <code>MAX_SEAL_POOL_SPENDS</code>.</li>
+</ul></li>
+<li><strong>Applying the list.</strong> Every node applies the listed spends in order before the seal's contract operations, re-verifying each proof, anchor root, unspent/unfrozen nullifiers, and turnstile.
+<ul>
+<li>Passing spends apply via <code>UpsertPqPool</code> (spending nullifiers, appending outputs, crediting withdrawals, charging fees).</li>
+<li><strong>Conflicting spends freeze nullifiers:</strong> if two listed spends share a nullifier (only possible if the sender signed both), neither applies and those nullifiers are <strong>frozen</strong> with the competing transactions recorded. A frozen nullifier is released only by a later seal listing one competitor with its certification from the freezing epoch (at most one can exist). Invalid spends change nothing on every node alike.</li>
+</ul></li>
+<li><strong>Anchors.</strong> After applying the seal, the node records the new note-tree root as the newest anchor and drops the one 32 seals back. Anchors and frozen nullifiers commit to the state root (<code>XCR.STATE.POOL_FAST.V1</code>) and persist in the WAL via <code>SetPqPoolFastState</code> (tag <code>61</code>) plus <code>AppendPqPoolFastFrozen</code> (tag <code>100</code>, for chunked frozen-nullifier snapshot continuation), so joiners receive them with snapshots (§4.2.3).</li>
+</ol>
+<p><strong>Operational details:</strong></p>
+<ul>
+<li><strong>Fees:</strong> paid from inside the pool (the proof's public value balance equals fee plus withdrawal). Charged at the seal—burning the burned share and adding the rest to unsettled fees for the next seal (§5)—conserving supply to the bit. Free daily allowances do not apply to pool spends; fees stay at the network minimum.</li>
+<li><strong>Recipient visibility:</strong> final in ~150–250 ms via the sender's receipt (<a href="../../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §5.1) or by querying a node (<code>GetPoolSpendStatus</code>, returning <code>voting</code>, <code>final</code> with epoch and encrypted outputs, <code>settled</code>, <code>frozen</code>, or <code>refused</code>). The recipient decrypts its output immediately with its incoming viewing key and can spend it once settled at the next seal.</li>
+<li><strong>Crash safety:</strong> pool-spend votes and the seal-voting flag persist to <code>pool_spend_votes.bin</code> before signing, surviving restarts until the epoch closes.</li>
+<li><strong>Limits &amp; genesis posture:</strong> capped at 3,072 pool spends per seal (146 votes per member with a 21-member committee; each proof verifies in ~1.4 ms). All pool invariants stay enforced: turnstile, chain binding, 60-bit range checks, native-only <code>asset_id == ZERO</code>, unknown-root refusal, and Account daily limits on deposits. Mainnet launches with <code>shielded_pool_deposits: true</code> from Epoch 0 (<a href="../../how-it-works/privacy/">ZK_COMPLIANCE.md</a> §3), protected by Suite <code>0x02</code> SHA3-384 STARKs, the turnstile, and <code>CleanSet</code> (<code>XCS3</code>); custom schedules with <code>shielded_pool_deposits: false</code> refuse deposits while keeping spends and withdrawals open.</li>
+<li><strong>Scope limits:</strong> anonymity set is bounded by the chosen anchor (wallets should use the newest anchor); double-signing freezes the note until one spend is certified; pool spends and Account payments do not interact.</li>
+</ul>
+<h3 id="44-path-2-active-the-quorum-certified-three-round-bft-dag">4.4 Path 2 (active): the quorum-certified three-round BFT DAG <a class="heading-anchor" href="#44-path-2-active-the-quorum-certified-three-round-bft-dag" aria-label="Link to this section">#</a></h3>
+<p><code>BftDagEngine</code> (<code>crates/consensus/xcr-consensus/src/bft_dag.rs</code>) and <code>BftDagCoordinator</code> (<code>crates/xcr-node/src/mesh_node/bft_dag_ordering.rs</code>) order operations on shared, multi-party state—such as order-book and AMM liquidity-pool positions—in three pipelined message rounds (~450 ms) backed by <code>&gt;= 2f+1</code> hybrid-signed <code>DagOrderCertificate</code>s and durable <code>dag_votes.bin</code> anti-equivocation guards.</p>
+<ul>
+<li><strong>Status: active</strong> in <code>xcr-consensus</code> and <code>xcr-node</code> under <code>ProtocolRules::certified_bft_dag_ordering</code> (active from Mainnet and devnet genesis, and Testnet v2).</li>
+<li><strong>On-demand execution:</strong> when shared contract operations arrive, the committee advances three DAG rounds (staying completely idle with zero overhead when no contract ops are queued), deterministically linearizes the wave leader's causal cone, and issues a quorum <code>DagOrderCertificate</code>.</li>
+<li><strong>Seal integration (<code>XCR-02</code>):</strong> the epoch seal places every certified DAG wave first in exact <code>(wave, position)</code> order (<code>SealReserves.dag_batches</code>); honest validators reject any seal omitting or reordering a certified wave, and all nodes execute the batch atomically under <code>OpenSeal</code>, <code>SealReserves</code>, and <code>PaymentGuards</code> (§4.2.1 and §4.2.2). Single-owner payments continue to use the 1-RTT fast path in §4.3. (<code>ShardedFastPathCluster</code> remains a standalone library component; per-epoch lifecycle state and seals are driven by <code>xcr-epoch-kernel</code>'s <code>EpochShareDag</code> and <code>SealChain</code>.)</li>
+</ul>
+<hr>
+<h2 id="5-issuance-the-security-endurance-pool-and-burning">5. Issuance, the Security Endurance Pool and burning <a class="heading-anchor" href="#5-issuance-the-security-endurance-pool-and-burning" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>At launch:</strong> supply is exactly zero. Mainnet stays locked until its <strong>genesis time</strong> (<code>MAINNET_GENESIS_UNIX = 1_798_761_600</code>, <code>2027-01-01T00:00:00Z</code>) and takes its Epoch 0 seed from the first Bitcoin block dated at or after that time. Every node works the Bitcoin block out for itself from Bitcoin headers and must reach the same answer, whichever peer supplied them (<code>crates/consensus/xcr-consensus/src/btc_genesis.rs</code>):
+<ul>
+<li><strong>Anchored chain.</strong> The launch release pins one deeply buried Bitcoin block, the checkpoint (<code>MAINNET_BTC_GENESIS_CHECKPOINT</code>). A proof is every 80-byte header after it, in order, each naming the one before it as its parent. When <code>MAINNET_BTC_GENESIS_CHECKPOINT</code> is <code>None</code>, the verifier fails closed and <code>mainnet_bitcoin_genesis_checkpoint_is_pinned</code> fails; before cutting the launch release, operators confirm the final genesis timestamp and matching checkpoint together (<a href="https://github.com/xcr-org/.github/blob/main/docs/RELEASE_AND_OPERATIONS.md">RELEASE_AND_OPERATIONS.md</a> §5).</li>
+<li><strong>Real difficulty.</strong> Every header must carry exactly the <code>nBits</code> target Bitcoin's rules require at its height, including the 2,016-block retarget if the proof crosses one, and must meet it. A header mined at a target its author chose is refused.</li>
+<li><strong>One crossing block.</strong> The seed comes from the lowest-height block after the checkpoint whose time is at or after the genesis time. Bitcoin block times are not sorted, so &quot;a block before the genesis time followed by one after&quot; can occur more than once on the same chain; &quot;the lowest height&quot; occurs once.</li>
+<li><strong>Six confirmations.</strong> At least six valid headers must follow the crossing block (<code>GENESIS_CROSSING_CONFIRMATIONS</code>). A block that lost a race at that height never collects them. Epoch 0 therefore starts about an hour after the genesis time.</li>
+<li><strong>Same answer from any proof.</strong> A longer chain, or one with a different tip, selects the same block. Changing the answer would take a competing branch of seven blocks at Bitcoin's full difficulty. A node that has started Epoch 0 ignores any later proof.</li>
+<li>Nodes fetch the headers themselves from public Bitcoin peers and pass the proof to each other (<code>AnnounceGenesisProof</code>). An operator can also supply it with <code>xcr-cli unlock-genesis-headers</code>. A bare block hash unlocks nothing.</li>
+</ul></li>
+<li><strong>Issuance</strong> (<code>phase1_epoch_emission</code>), one schedule from epoch 0:
+<ul>
+<li>100 XCR per epoch in year 1. The part above a 5 XCR tail halves every 525,600 epochs (about a year).</li>
+<li>That is about 52.56 M XCR in year 1 and 126.1 M after ten years.</li>
+<li>The tail then adds 2.628 M XCR a year before burns, about 2.1% of supply in year 10, falling slowly as supply grows.</li>
+</ul></li>
+<li><strong>The 70 / 15 / 15 fee split:</strong>
+<ul>
+<li><strong>70% to workers,</strong> paid to the epoch's Share-DAG contributors.</li>
+<li><strong>15% to the <code>SecurityEndurancePool</code>,</strong> an on-chain reserve that releases 1/525,600 of its balance per one-minute epoch (stretching to 1/1,576,800 during severe fee droughts via <code>release_for_epoch_with_inflow</code>), supporting quiet periods.</li>
+<li><strong>15% burned,</strong> removed from circulating supply (<code>burned = fee - worker - endurance</code>), except where live supply has come down to the supply line, where the part of it beyond the seal's issuance goes to the <code>SecurityEndurancePool</code> instead (<code>FeeSplit::compute_with_supply_line</code>; <a href="https://github.com/xcr-org/.github/blob/main/docs/SUPPLY_MANAGEMENT.md">SUPPLY_MANAGEMENT.md</a>).</li>
+</ul></li>
+<li><strong>The supply line</strong> (<code>supply_line</code> in the rule table; <a href="https://github.com/xcr-org/.github/blob/main/docs/SUPPLY_MANAGEMENT.md">SUPPLY_MANAGEMENT.md</a>). The 15% burn never shrinks live supply below one year of the fees the network pays (<code>L = A</code>, with no tunable parameter—derived purely from settled fees and the one-year clock):
+<ul>
+<li><strong>Trailing fee year:</strong> the ledger maintains <math><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math>, updated at each seal by <math><semantics><mrow><mi>A</mi><mo>'</mo><mo>=</mo><mi>A</mi><mo>−</mo><mo>⌊</mo><mi>A</mi><mo>/</mo><mn>525,600</mn><mo>⌋</mo><mo>+</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">A' = A - \lfloor A / 525{,}600 \rfloor + U</annotation></semantics></math> (settled fees <math><semantics><mrow><mi>U</mi></mrow><annotation encoding="application/x-tex">U</annotation></semantics></math>), reaching steady value <math><semantics><mrow><mi>f</mi><mo>⋅</mo><mn>525,600</mn></mrow><annotation encoding="application/x-tex">f \cdot 525{,}600</annotation></semantics></math> under constant epoch fees <math><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math>.</li>
+<li><strong>Proportional burn &amp; overflow:</strong> the seal splits <math><semantics><mrow><mi>U</mi></mrow><annotation encoding="application/x-tex">U</annotation></semantics></math> <code>70 / 15 / 15</code> via <code>FeeSplit::compute_with_supply_line</code> (workers keep 70%, pool 15%). Of the burn share <math><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math>, the portion <math><semantics><mrow><mi>O</mi><mo>=</mo><mi>min</mi><mo>(</mo><mi>B</mi><mo>,</mo><mi>M</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">O = \min(B, M)</annotation></semantics></math> offsets the seal's issuance <math><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> (with bounded archival replenishment relief when live supply <math><semantics><mrow><msub><mi>S</mi><mrow><mtext>live</mtext></mrow></msub><mo>&lt;</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">S_{\text{live}} &lt; L</annotation></semantics></math> and unreplenished archived coins exist); above <math><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math>, the remainder burns proportionally: <math><semantics><mrow><mtext>burned</mtext><mo>=</mo><mi>O</mi><mo>+</mo><mo>⌊</mo><mo>(</mo><mi>B</mi><mo>−</mo><mi>O</mi><mo>)</mo><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><msub><mi>S</mi><mrow><mtext>live</mtext></mrow></msub><mo>−</mo><mi>L</mi><mo>)</mo><mo>/</mo><msub><mi>S</mi><mrow><mtext>live</mtext></mrow></msub><mo>⌋</mo></mrow><annotation encoding="application/x-tex">\text{burned} = O + \lfloor (B - O)\max(0, S_{\text{live}} - L)/S_{\text{live}} \rfloor</annotation></semantics></math>, while any unburned remainder flows into the <code>SecurityEndurancePool</code>.</li>
+<li><strong>Anti-spam invariant:</strong> live supply approaches <math><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math> from above and never crosses it via fee burns; spam cannot halt issuance-offsetting burns, and a self-spamming validator still loses 30%. See <a href="https://github.com/xcr-org/.github/blob/main/docs/SUPPLY_MANAGEMENT.md">SUPPLY_MANAGEMENT.md</a> and <a href="https://github.com/xcr-org/.github/blob/main/docs/SELF_REGULATION.md">SELF_REGULATION.md</a> for proofs and 1,000-year simulations.</li>
+<li><strong>Where it applies:</strong> Mainnet from Epoch 0; the practice network from epoch 1,000,000 (<code>PRACTICE_RULES_V2_EPOCH</code>, rule version 2); disabled on local devnets.</li>
+<li><strong>Deferred seal-time burning:</strong> on supply-line networks, fees do not burn when charged (<code>charge_split</code>, <code>crates/contracts/xcr-state-transition/src/lib.rs</code>)—they accumulate in unsettled fees and burn only at the seal (comparing <code>SupplyBeforeSeal</code>, <code>crates/consensus/xcr-epoch-kernel/src/seal.rs</code>), so every node applying the same seals computes the exact same supply-line split regardless of local payment arrival order.</li>
+<li><strong>Committed in the seal:</strong> each seal body appends <math><semantics><mrow><mi>A</mi><mo>'</mo></mrow><annotation encoding="application/x-tex">A'</annotation></semantics></math> as 16 little-endian bytes (<code>XCR.MESH.SEAL_BODY.V2</code>). Validators recompute <math><semantics><mrow><mi>A</mi><mo>'</mo></mrow><annotation encoding="application/x-tex">A'</annotation></semantics></math> before voting, nodes log it via <code>SetTrailingFeeEms</code> (WAL tag 58), and syncing nodes verify it against the seal body.</li>
+</ul></li>
+<li><strong>Networks without the supply line</strong> (practice network before rule version 2, and local devnets):
+<ul>
+<li>Each payment or operation immediately lowers circulating supply by <code>FeeSplit::compute(fee).burned</code>, while the unburned remainder (<code>worker + endurance</code>) accumulates via <code>add_unsettled_fee</code>.</li>
+<li>The seal settles that sum (<code>settle_epoch_unburned</code>) in a <code>70 : 15</code> ratio (<code>FeeSplit::settle_unburned</code>, workers rounded down, remainder to the pool) with no further burn. An epoch with no work deposits all unburned fees and its own release back into the pool, conserving supply to the bit. (This replaced an older split that double-split unsettled fees; all nodes upgrade together.)</li>
+</ul></li>
+</ul>
+<hr>
+<h2 id="6-autonomous-difficulty-scaling">6. Autonomous difficulty scaling <a class="heading-anchor" href="#6-autonomous-difficulty-scaling" aria-label="Link to this section">#</a></h2>
+<p>On networks whose rules set <code>dynamic_ponc_difficulty</code> (Mainnet, from Epoch 0; not the practice network), the minimum share difficulty moves with demand. Difficulty is measured in <code>Q8.8</code> units: 256 units are one leading zero bit.</p>
+<ul>
+<li><strong>Raising and smoothing it.</strong> Each epoch's minimum is derived from the previous seal (<code>derive_epoch_difficulty_q8</code>, <code>crates/consensus/xcr-epoch-kernel/src/epoch.rs</code> in <code>xcr-protocol</code>), targeting 192 CPU shares per epoch (<code>DEFAULT_TARGET_EPOCH_SHARES</code>) above the floor <code>min_cpu_zero_bits</code> (<code>13</code> bits on Mainnet genesis) with bounded step clamping (<code>+1.0 bit/epoch</code> max upward step, <code>SR-16</code>) so single-epoch hash-rate spikes cannot stall the next epoch. The value depends only on the sealed chain, so a node that catches up computes the same one.</li>
+<li><strong>Share weight above 36 bits.</strong> <code>canonical_cpu_share_weight_at_q8</code> counts leading zero bits from a baseline ten bits below the minimum, so weights keep their resolution however high the minimum rises.</li>
+<li><strong>Lowering it after silence.</strong> While an epoch holds shares from fewer voting authors than the node's quorum setting (<code>min_quorum_peers</code>) and has run past its normal length, the node lowers the minimum by one bit for each further interval that passes, down to an emergency floor of three bits (<code>crates/xcr-node/src/mesh_node/compute.rs</code>). The remaining miners can then still produce shares.</li>
+<li><strong>Proving-work cap.</strong> <code>max_zk_work_share_bps</code> limits the part of an epoch's settlement and committee weight that <code>RecursiveZkState</code> shares may claim while CPU miners are present: 30% on Mainnet (<code>3_000</code>), no limit on the practice network. Because Mainnet accepts <code>RecursiveZkState</code> shares from Epoch 0 (<code>recursive_zk_fold_enabled: true</code>, §2), the 30% cap is enforced from Mainnet genesis so CPU miners retain majority control.</li>
+</ul>
+<p>Every node computes each epoch's Q8.8 difficulty purely from the sealed chain via <code>xcr-epoch-kernel</code> (<code>derive_epoch_difficulty_q8</code> in <code>crates/consensus/xcr-epoch-kernel/src/epoch.rs</code>), keeping difficulty derivation deterministic across online and syncing nodes. <a href="https://github.com/xcr-org/.github/blob/main/docs/LONG_TERM_SUSTAINABILITY.md">LONG_TERM_SUSTAINABILITY.md</a> covers the long-term analysis.</p>
+<p class="source-note">This page is generated from <a href="https://github.com/xcr-org/.github/blob/main/docs/CONSENSUS_PONC.md"><code>docs/CONSENSUS_PONC.md</code></a>, which is the source of truth.</p>
+</article>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../../"><img src="/shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z). Until then, anything live is the practice network.</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Credits sites</h2>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="../../">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Trust</h2>
+        <ul>
+          <li><a href="../../claims/">Proof of claims</a></li>
+          <li><a href="../../safety/">Safety</a></li>
+          <li><a href="../../privacy/">Privacy</a></li>
+          <li><a href="../../security/">Security</a></li>
+          <li><a href="../../licence/">Licence</a></li>
+          <li><a href="../../brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Help</h2>
+        <ul>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+</body>
+</html>

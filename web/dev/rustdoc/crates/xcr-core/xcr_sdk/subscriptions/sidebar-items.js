@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_SUBSCRIPTION_MANDATES"],"struct":["SubscriptionBook","SubscriptionMandate"]};

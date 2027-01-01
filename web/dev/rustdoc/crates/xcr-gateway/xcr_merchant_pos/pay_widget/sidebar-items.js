@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["EMBED_CHECKOUT_JS"],"fn":["public_pay_button_json","render_qr_svg"]};

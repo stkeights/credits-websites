@@ -1,0 +1,711 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates\xcr-ui\src\tokens.rs`."><title>tokens.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="xcr_ui" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">xcr_ui/</div>tokens.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// ============================================================================================== //
+<a href=#2 id=2 data-nosnippet>2</a>//                          ..::-----::..                                                         //
+<a href=#3 id=3 data-nosnippet>3</a>//                    ..::--=============--::..                     CREDITS (XCR)                 //
+<a href=#4 id=4 data-nosnippet>4</a>//              ..::--=========================--::..               ----------------------------- //
+<a href=#5 id=5 data-nosnippet>5</a>//        ..::--=====================================--::..         PEOPLE * PROGRESS * SECURITY  //
+<a href=#6 id=6 data-nosnippet>6</a>//  ..::--==================-------------==================--::..                                 //
+<a href=#7 id=7 data-nosnippet>7</a>// :==================-------------------------==================:  INTEGRITY                     //
+<a href=#8 id=8 data-nosnippet>8</a>// :==============---------------------------------==============:  INNOVATION                    //
+<a href=#9 id=9 data-nosnippet>9</a>// :==========-----------------------------------------==========:  OPPORTUNITY FOR ALL           //
+<a href=#10 id=10 data-nosnippet>10</a>// :=========--------###---------------------###--------=========:                                //
+<a href=#11 id=11 data-nosnippet>11</a>// :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      //
+<a href=#12 id=12 data-nosnippet>12</a>// :=========--------#####-----------------#####--------=========:  Apache-2.0                    //
+<a href=#13 id=13 data-nosnippet>13</a>// :=================#####=================#####=================:  Copyright (c) 2026 Credits    //
+<a href=#14 id=14 data-nosnippet>14</a>// :---------======###############################======---------:                                //
+<a href=#15 id=15 data-nosnippet>15</a>// :---------======###############################======---------:  ----------------------------- //
+<a href=#16 id=16 data-nosnippet>16</a>// :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci //
+<a href=#17 id=17 data-nosnippet>17</a>// :---------=============#####=======#####=============---------:  rbcv sxal cupc inxn zczz wjjy //
+<a href=#18 id=18 data-nosnippet>18</a>//  :---------========#########################========---------:   zlpn jdzq tmkj ggpe rxjt bwoe //
+<a href=#19 id=19 data-nosnippet>19</a>//  :---------=========#######################=========---------:   lnlk qsyw sbyw jrpd verh sjhs //
+<a href=#20 id=20 data-nosnippet>20</a>//  :----------=============######+######=============----------:   xgdo xgfu                     //
+<a href=#21 id=21 data-nosnippet>21</a>//   :----------=============###########=============----------:    ----------------------------- //
+<a href=#22 id=22 data-nosnippet>22</a>//    :----------=============#########=============----------:                                   //
+<a href=#23 id=23 data-nosnippet>23</a>//     :-----------============#######============-----------:       VALORES * CONNEXIO * AUCTIO  //
+<a href=#24 id=24 data-nosnippet>24</a>//      :-----------============#####============-----------:                                     //
+<a href=#25 id=25 data-nosnippet>25</a>//        :-----------===========###===========-----------:                                       //
+<a href=#26 id=26 data-nosnippet>26</a>//         :------------==========#==========------------:                                        //
+<a href=#27 id=27 data-nosnippet>27</a>//           :-------------===============-------------:                                          //
+<a href=#28 id=28 data-nosnippet>28</a>//             ::---------------=====---------------::                                            //
+<a href=#29 id=29 data-nosnippet>29</a>//                ::-------------------------------::                                             //
+<a href=#30 id=30 data-nosnippet>30</a>//                   ::-------------------------::                                                //
+<a href=#31 id=31 data-nosnippet>31</a>//                       :::---------------:::                                                    //
+<a href=#32 id=32 data-nosnippet>32</a>//                            :::::::::::                                                         //
+<a href=#33 id=33 data-nosnippet>33</a>// ============================================================================================== //
+<a href=#34 id=34 data-nosnippet>34</a>
+<a href=#35 id=35 data-nosnippet>35</a></span><span class="doccomment">//! Design tokens from `docs/DESIGN.md` §2 and §4: colours, spacing, corner radii, elevation,
+<a href=#36 id=36 data-nosnippet>36</a>//! motion and the phone / desktop [`Density`].
+<a href=#37 id=37 data-nosnippet>37</a>//!
+<a href=#38 id=38 data-nosnippet>38</a>//! Names and values match `web/shared/credits.css`, so the apps and the websites read as one
+<a href=#39 id=39 data-nosnippet>39</a>//! product. Token `primary-soft` in the doc and the stylesheet is [`Palette::primary_soft`] here.
+<a href=#40 id=40 data-nosnippet>40</a>
+<a href=#41 id=41 data-nosnippet>41</a></span><span class="kw">use </span>egui::{Color32, CornerRadius, Margin, Shadow, Stroke};
+<a href=#42 id=42 data-nosnippet>42</a>
+<a href=#43 id=43 data-nosnippet>43</a><span class="comment">// ---------------------------------------------------------------------------------------------
+<a href=#44 id=44 data-nosnippet>44</a>// Brand
+<a href=#45 id=45 data-nosnippet>45</a>// ---------------------------------------------------------------------------------------------
+<a href=#46 id=46 data-nosnippet>46</a>
+<a href=#47 id=47 data-nosnippet>47</a></span><span class="doccomment">/// `brand-teal` (`#1888b8`): the gradient's start, the top of the logo's outer shield.
+<a href=#48 id=48 data-nosnippet>48</a></span><span class="kw">pub const </span>BRAND_TEAL: Color32 = Color32::from_rgb(<span class="number">0x18</span>, <span class="number">0x88</span>, <span class="number">0xb8</span>);
+<a href=#49 id=49 data-nosnippet>49</a><span class="doccomment">/// `brand-blue` (`#094d8e`): the gradient's end, the bottom of the logo's outer shield.
+<a href=#50 id=50 data-nosnippet>50</a></span><span class="kw">pub const </span>BRAND_BLUE: Color32 = Color32::from_rgb(<span class="number">0x09</span>, <span class="number">0x4d</span>, <span class="number">0x8e</span>);
+<a href=#51 id=51 data-nosnippet>51</a><span class="doccomment">/// `accent-cta` (`#ffffff`): the call-to-action accent, a white button that is the one call to
+<a href=#52 id=52 data-nosnippet>52</a>/// action on a gradient.
+<a href=#53 id=53 data-nosnippet>53</a></span><span class="kw">pub const </span>ACCENT_CTA: Color32 = Color32::from_rgb(<span class="number">0xff</span>, <span class="number">0xff</span>, <span class="number">0xff</span>);
+<a href=#54 id=54 data-nosnippet>54</a><span class="doccomment">/// `accent-cta-text` (`#0b5eaa`): text on [`ACCENT_CTA`].
+<a href=#55 id=55 data-nosnippet>55</a></span><span class="kw">pub const </span>ON_ACCENT_CTA: Color32 = Color32::from_rgb(<span class="number">0x0b</span>, <span class="number">0x5e</span>, <span class="number">0xaa</span>);
+<a href=#56 id=56 data-nosnippet>56</a>
+<a href=#57 id=57 data-nosnippet>57</a><span class="doccomment">/// Text and icons drawn on the brand gradient. When `dim` is set on [`crate::gradient`], the
+<a href=#58 id=58 data-nosnippet>58</a>/// top stop takes a subtle `credits.css` navy hero scrim so small white text passes WCAG AA
+<a href=#59 id=59 data-nosnippet>59</a>/// (≥ 4.5:1) from top to bottom.
+<a href=#60 id=60 data-nosnippet>60</a></span><span class="kw">pub const </span>ON_GRADIENT: Color32 = Color32::WHITE;
+<a href=#61 id=61 data-nosnippet>61</a>
+<a href=#62 id=62 data-nosnippet>62</a><span class="comment">// Earlier names, kept so existing screens build. New code uses the names above.
+<a href=#63 id=63 data-nosnippet>63</a></span><span class="doccomment">/// Old name of [`BRAND_TEAL`].
+<a href=#64 id=64 data-nosnippet>64</a></span><span class="kw">pub const </span>BANNER_TEAL: Color32 = BRAND_TEAL;
+<a href=#65 id=65 data-nosnippet>65</a><span class="doccomment">/// Old name of [`BRAND_BLUE`].
+<a href=#66 id=66 data-nosnippet>66</a></span><span class="kw">pub const </span>BANNER_BLUE: Color32 = BRAND_BLUE;
+<a href=#67 id=67 data-nosnippet>67</a>
+<a href=#68 id=68 data-nosnippet>68</a><span class="kw">const fn </span>hex(rgb: u32) -&gt; Color32 {
+<a href=#69 id=69 data-nosnippet>69</a>    Color32::from_rgb((rgb &gt;&gt; <span class="number">16</span>) <span class="kw">as </span>u8, (rgb &gt;&gt; <span class="number">8</span>) <span class="kw">as </span>u8, rgb <span class="kw">as </span>u8)
+<a href=#70 id=70 data-nosnippet>70</a>}
+<a href=#71 id=71 data-nosnippet>71</a>
+<a href=#72 id=72 data-nosnippet>72</a><span class="comment">// ---------------------------------------------------------------------------------------------
+<a href=#73 id=73 data-nosnippet>73</a>// Palette
+<a href=#74 id=74 data-nosnippet>74</a>// ---------------------------------------------------------------------------------------------
+<a href=#75 id=75 data-nosnippet>75</a>
+<a href=#76 id=76 data-nosnippet>76</a></span><span class="doccomment">/// The light and dark colour tokens (`docs/DESIGN.md` §2).
+<a href=#77 id=77 data-nosnippet>77</a>///
+<a href=#78 id=78 data-nosnippet>78</a>/// The first group of fields are the design tokens; build new screens from those. The fields
+<a href=#79 id=79 data-nosnippet>79</a>/// after "Earlier names" keep screens written before the 2026-12 redesign compiling: each is
+<a href=#80 id=80 data-nosnippet>80</a>/// one of the new tokens under its old name, and goes away once the screens have moved over.
+<a href=#81 id=81 data-nosnippet>81</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+<a href=#82 id=82 data-nosnippet>82</a></span><span class="kw">pub struct </span>Palette {
+<a href=#83 id=83 data-nosnippet>83</a>    <span class="kw">pub </span>is_dark: bool,
+<a href=#84 id=84 data-nosnippet>84</a>
+<a href=#85 id=85 data-nosnippet>85</a>    <span class="doccomment">/// `primary`: filled buttons, links, the selected tab, focus rings.
+<a href=#86 id=86 data-nosnippet>86</a>    </span><span class="kw">pub </span>primary: Color32,
+<a href=#87 id=87 data-nosnippet>87</a>    <span class="doccomment">/// `primary-hover`: [`Self::primary`] under the pointer or pressed.
+<a href=#88 id=88 data-nosnippet>88</a>    </span><span class="kw">pub </span>primary_hover: Color32,
+<a href=#89 id=89 data-nosnippet>89</a>    <span class="doccomment">/// `primary-soft`: tinted chips, icon tiles and secondary buttons.
+<a href=#90 id=90 data-nosnippet>90</a>    </span><span class="kw">pub </span>primary_soft: Color32,
+<a href=#91 id=91 data-nosnippet>91</a>    <span class="doccomment">/// `on-primary`: text and icons on a [`Self::primary`] fill (white in light, near-black
+<a href=#92 id=92 data-nosnippet>92</a>    /// in dark, where the brighter blue needs dark text to pass AA).
+<a href=#93 id=93 data-nosnippet>93</a>    </span><span class="kw">pub </span>on_primary: Color32,
+<a href=#94 id=94 data-nosnippet>94</a>
+<a href=#95 id=95 data-nosnippet>95</a>    <span class="doccomment">/// `bg`: the app canvas.
+<a href=#96 id=96 data-nosnippet>96</a>    </span><span class="kw">pub </span>bg: Color32,
+<a href=#97 id=97 data-nosnippet>97</a>    <span class="doccomment">/// `surface`: cards and sheets.
+<a href=#98 id=98 data-nosnippet>98</a>    </span><span class="kw">pub </span>surface: Color32,
+<a href=#99 id=99 data-nosnippet>99</a>    <span class="doccomment">/// `surface-raised`: menus and popovers (lighter than a card in dark mode).
+<a href=#100 id=100 data-nosnippet>100</a>    </span><span class="kw">pub </span>surface_raised: Color32,
+<a href=#101 id=101 data-nosnippet>101</a>    <span class="doccomment">/// `surface-sunken`: inputs and wells.
+<a href=#102 id=102 data-nosnippet>102</a>    </span><span class="kw">pub </span>surface_sunken: Color32,
+<a href=#103 id=103 data-nosnippet>103</a>    <span class="doccomment">/// `border`: hairlines, card outlines in dark mode, dividers.
+<a href=#104 id=104 data-nosnippet>104</a>    </span><span class="kw">pub </span>border: Color32,
+<a href=#105 id=105 data-nosnippet>105</a>    <span class="doccomment">/// `border-strong`: control outlines (3:1 against surfaces).
+<a href=#106 id=106 data-nosnippet>106</a>    </span><span class="kw">pub </span>border_strong: Color32,
+<a href=#107 id=107 data-nosnippet>107</a>    <span class="doccomment">/// `text`: primary text.
+<a href=#108 id=108 data-nosnippet>108</a>    </span><span class="kw">pub </span>text: Color32,
+<a href=#109 id=109 data-nosnippet>109</a>    <span class="doccomment">/// `text-muted`: secondary lines.
+<a href=#110 id=110 data-nosnippet>110</a>    </span><span class="kw">pub </span>text_muted: Color32,
+<a href=#111 id=111 data-nosnippet>111</a>    <span class="doccomment">/// `text-faint`: captions and footnotes only.
+<a href=#112 id=112 data-nosnippet>112</a>    </span><span class="kw">pub </span>text_faint: Color32,
+<a href=#113 id=113 data-nosnippet>113</a>
+<a href=#114 id=114 data-nosnippet>114</a>    <span class="doccomment">/// `success`: "Received", "Confirmed".
+<a href=#115 id=115 data-nosnippet>115</a>    </span><span class="kw">pub </span>success: Color32,
+<a href=#116 id=116 data-nosnippet>116</a>    <span class="kw">pub </span>success_soft: Color32,
+<a href=#117 id=117 data-nosnippet>117</a>    <span class="doccomment">/// `warning`: "Pending", "Check this".
+<a href=#118 id=118 data-nosnippet>118</a>    </span><span class="kw">pub </span>warning: Color32,
+<a href=#119 id=119 data-nosnippet>119</a>    <span class="kw">pub </span>warning_soft: Color32,
+<a href=#120 id=120 data-nosnippet>120</a>    <span class="doccomment">/// `danger`: "Failed", "Cancelled", destructive actions.
+<a href=#121 id=121 data-nosnippet>121</a>    </span><span class="kw">pub </span>danger: Color32,
+<a href=#122 id=122 data-nosnippet>122</a>    <span class="kw">pub </span>danger_soft: Color32,
+<a href=#123 id=123 data-nosnippet>123</a>    <span class="doccomment">/// `info`: the same as [`Self::primary`].
+<a href=#124 id=124 data-nosnippet>124</a>    </span><span class="kw">pub </span>info: Color32,
+<a href=#125 id=125 data-nosnippet>125</a>    <span class="kw">pub </span>info_soft: Color32,
+<a href=#126 id=126 data-nosnippet>126</a>
+<a href=#127 id=127 data-nosnippet>127</a>    <span class="doccomment">/// Dimming behind sheets and dialogs.
+<a href=#128 id=128 data-nosnippet>128</a>    </span><span class="kw">pub </span>scrim: Color32,
+<a href=#129 id=129 data-nosnippet>129</a>
+<a href=#130 id=130 data-nosnippet>130</a>    <span class="comment">// ---- Earlier names (pre-redesign screens) ----
+<a href=#131 id=131 data-nosnippet>131</a>    </span><span class="doccomment">/// Earlier name: the desktop's outer canvas. Now [`Self::bg`].
+<a href=#132 id=132 data-nosnippet>132</a>    </span><span class="kw">pub </span>backdrop: Color32,
+<a href=#133 id=133 data-nosnippet>133</a>    <span class="doccomment">/// Earlier name: the desktop content outline. Now [`Self::border`].
+<a href=#134 id=134 data-nosnippet>134</a>    </span><span class="kw">pub </span>container_border: Color32,
+<a href=#135 id=135 data-nosnippet>135</a>    <span class="doccomment">/// Earlier name of [`Self::surface`].
+<a href=#136 id=136 data-nosnippet>136</a>    </span><span class="kw">pub </span>card: Color32,
+<a href=#137 id=137 data-nosnippet>137</a>    <span class="doccomment">/// Earlier name of [`Self::surface_sunken`].
+<a href=#138 id=138 data-nosnippet>138</a>    </span><span class="kw">pub </span>input: Color32,
+<a href=#139 id=139 data-nosnippet>139</a>    <span class="doccomment">/// Earlier name of [`Self::text_muted`].
+<a href=#140 id=140 data-nosnippet>140</a>    </span><span class="kw">pub </span>muted: Color32,
+<a href=#141 id=141 data-nosnippet>141</a>    <span class="doccomment">/// Earlier name for headline numbers. Now [`Self::primary`].
+<a href=#142 id=142 data-nosnippet>142</a>    </span><span class="kw">pub </span>hero: Color32,
+<a href=#143 id=143 data-nosnippet>143</a>    <span class="doccomment">/// Earlier name of [`Self::primary`] as text.
+<a href=#144 id=144 data-nosnippet>144</a>    </span><span class="kw">pub </span>blue: Color32,
+<a href=#145 id=145 data-nosnippet>145</a>    <span class="doccomment">/// Earlier name of [`Self::success`].
+<a href=#146 id=146 data-nosnippet>146</a>    </span><span class="kw">pub </span>green: Color32,
+<a href=#147 id=147 data-nosnippet>147</a>    <span class="doccomment">/// Earlier name of [`Self::warning`].
+<a href=#148 id=148 data-nosnippet>148</a>    </span><span class="kw">pub </span>gold: Color32,
+<a href=#149 id=149 data-nosnippet>149</a>    <span class="doccomment">/// Earlier name of [`Self::danger`].
+<a href=#150 id=150 data-nosnippet>150</a>    </span><span class="kw">pub </span>red: Color32,
+<a href=#151 id=151 data-nosnippet>151</a>    <span class="doccomment">/// Earlier name for a filled button that carries white text: the light-mode `primary`
+<a href=#152 id=152 data-nosnippet>152</a>    /// in both themes, so old white-on-blue labels keep passing AA.
+<a href=#153 id=153 data-nosnippet>153</a>    </span><span class="kw">pub </span>btn: Color32,
+<a href=#154 id=154 data-nosnippet>154</a>    <span class="doccomment">/// Earlier name for a green fill with white text.
+<a href=#155 id=155 data-nosnippet>155</a>    </span><span class="kw">pub </span>btn_green: Color32,
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="doccomment">/// Earlier name for a red fill with white text.
+<a href=#157 id=157 data-nosnippet>157</a>    </span><span class="kw">pub </span>btn_red: Color32,
+<a href=#158 id=158 data-nosnippet>158</a>    <span class="doccomment">/// Earlier name for a progress bar fill. Now [`Self::success`].
+<a href=#159 id=159 data-nosnippet>159</a>    </span><span class="kw">pub </span>progress_green: Color32,
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="doccomment">/// Earlier name for a progress bar fill. Now [`Self::primary`].
+<a href=#161 id=161 data-nosnippet>161</a>    </span><span class="kw">pub </span>progress_blue: Color32,
+<a href=#162 id=162 data-nosnippet>162</a>    <span class="doccomment">/// Earlier name of [`Self::primary_soft`].
+<a href=#163 id=163 data-nosnippet>163</a>    </span><span class="kw">pub </span>tint: Color32,
+<a href=#164 id=164 data-nosnippet>164</a>}
+<a href=#165 id=165 data-nosnippet>165</a>
+<a href=#166 id=166 data-nosnippet>166</a><span class="doccomment">/// Light-mode fills that carry white text, used for the earlier `btn*` names in both themes.
+<a href=#167 id=167 data-nosnippet>167</a></span><span class="kw">const </span>FILL_BLUE: Color32 = hex(<span class="number">0x0b5eaa</span>);
+<a href=#168 id=168 data-nosnippet>168</a><span class="kw">const </span>FILL_GREEN: Color32 = hex(<span class="number">0x0c7046</span>);
+<a href=#169 id=169 data-nosnippet>169</a><span class="kw">const </span>FILL_RED: Color32 = hex(<span class="number">0xbd2319</span>);
+<a href=#170 id=170 data-nosnippet>170</a>
+<a href=#171 id=171 data-nosnippet>171</a><span class="kw">impl </span>Palette {
+<a href=#172 id=172 data-nosnippet>172</a>    <span class="doccomment">/// The light theme (Mist Pewter: matte low-glare daylight counterpart to Smoked Gunmetal).
+<a href=#173 id=173 data-nosnippet>173</a>    </span><span class="kw">pub const fn </span>light() -&gt; <span class="self">Self </span>{
+<a href=#174 id=174 data-nosnippet>174</a>        <span class="kw">let </span>primary = hex(<span class="number">0x0b5eaa</span>);
+<a href=#175 id=175 data-nosnippet>175</a>        <span class="kw">let </span>primary_soft = hex(<span class="number">0xdce8f5</span>);
+<a href=#176 id=176 data-nosnippet>176</a>        <span class="kw">let </span>bg = hex(<span class="number">0xe6e9ef</span>);
+<a href=#177 id=177 data-nosnippet>177</a>        <span class="kw">let </span>surface = hex(<span class="number">0xf1f3f6</span>);
+<a href=#178 id=178 data-nosnippet>178</a>        <span class="kw">let </span>surface_sunken = hex(<span class="number">0xdce0e8</span>);
+<a href=#179 id=179 data-nosnippet>179</a>        <span class="kw">let </span>border = hex(<span class="number">0xcfd5df</span>);
+<a href=#180 id=180 data-nosnippet>180</a>        <span class="kw">let </span>text_muted = hex(<span class="number">0x4a5363</span>);
+<a href=#181 id=181 data-nosnippet>181</a>        <span class="kw">let </span>success = hex(<span class="number">0x0c7046</span>);
+<a href=#182 id=182 data-nosnippet>182</a>        <span class="kw">let </span>warning = hex(<span class="number">0x994c00</span>);
+<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw">let </span>danger = hex(<span class="number">0xbd2319</span>);
+<a href=#184 id=184 data-nosnippet>184</a>        <span class="self">Self </span>{
+<a href=#185 id=185 data-nosnippet>185</a>            is_dark: <span class="bool-val">false</span>,
+<a href=#186 id=186 data-nosnippet>186</a>            primary,
+<a href=#187 id=187 data-nosnippet>187</a>            primary_hover: hex(<span class="number">0x094d8e</span>),
+<a href=#188 id=188 data-nosnippet>188</a>            primary_soft,
+<a href=#189 id=189 data-nosnippet>189</a>            on_primary: hex(<span class="number">0xffffff</span>),
+<a href=#190 id=190 data-nosnippet>190</a>            bg,
+<a href=#191 id=191 data-nosnippet>191</a>            surface,
+<a href=#192 id=192 data-nosnippet>192</a>            surface_raised: hex(<span class="number">0xf7f8fa</span>),
+<a href=#193 id=193 data-nosnippet>193</a>            surface_sunken,
+<a href=#194 id=194 data-nosnippet>194</a>            border,
+<a href=#195 id=195 data-nosnippet>195</a>            border_strong: hex(<span class="number">0x646f80</span>),
+<a href=#196 id=196 data-nosnippet>196</a>            text: hex(<span class="number">0x181d26</span>),
+<a href=#197 id=197 data-nosnippet>197</a>            text_muted,
+<a href=#198 id=198 data-nosnippet>198</a>            text_faint: hex(<span class="number">0x586274</span>),
+<a href=#199 id=199 data-nosnippet>199</a>            success,
+<a href=#200 id=200 data-nosnippet>200</a>            success_soft: hex(<span class="number">0xd9ece3</span>),
+<a href=#201 id=201 data-nosnippet>201</a>            warning,
+<a href=#202 id=202 data-nosnippet>202</a>            warning_soft: hex(<span class="number">0xf2e4d4</span>),
+<a href=#203 id=203 data-nosnippet>203</a>            danger,
+<a href=#204 id=204 data-nosnippet>204</a>            danger_soft: hex(<span class="number">0xf3dcdc</span>),
+<a href=#205 id=205 data-nosnippet>205</a>            info: primary,
+<a href=#206 id=206 data-nosnippet>206</a>            info_soft: primary_soft,
+<a href=#207 id=207 data-nosnippet>207</a>            scrim: Color32::from_rgba_premultiplied(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">102</span>),
+<a href=#208 id=208 data-nosnippet>208</a>
+<a href=#209 id=209 data-nosnippet>209</a>            backdrop: bg,
+<a href=#210 id=210 data-nosnippet>210</a>            container_border: border,
+<a href=#211 id=211 data-nosnippet>211</a>            card: surface,
+<a href=#212 id=212 data-nosnippet>212</a>            input: surface_sunken,
+<a href=#213 id=213 data-nosnippet>213</a>            muted: text_muted,
+<a href=#214 id=214 data-nosnippet>214</a>            hero: primary,
+<a href=#215 id=215 data-nosnippet>215</a>            blue: primary,
+<a href=#216 id=216 data-nosnippet>216</a>            green: success,
+<a href=#217 id=217 data-nosnippet>217</a>            gold: warning,
+<a href=#218 id=218 data-nosnippet>218</a>            red: danger,
+<a href=#219 id=219 data-nosnippet>219</a>            btn: FILL_BLUE,
+<a href=#220 id=220 data-nosnippet>220</a>            btn_green: FILL_GREEN,
+<a href=#221 id=221 data-nosnippet>221</a>            btn_red: FILL_RED,
+<a href=#222 id=222 data-nosnippet>222</a>            progress_green: success,
+<a href=#223 id=223 data-nosnippet>223</a>            progress_blue: primary,
+<a href=#224 id=224 data-nosnippet>224</a>            tint: primary_soft,
+<a href=#225 id=225 data-nosnippet>225</a>        }
+<a href=#226 id=226 data-nosnippet>226</a>    }
+<a href=#227 id=227 data-nosnippet>227</a>
+<a href=#228 id=228 data-nosnippet>228</a>    <span class="doccomment">/// The dark theme (Smoked Gunmetal: ultra-low-chroma architectural steel-slate).
+<a href=#229 id=229 data-nosnippet>229</a>    /// Surfaces get lighter as they rise; borders replace shadows.
+<a href=#230 id=230 data-nosnippet>230</a>    </span><span class="kw">pub const fn </span>dark() -&gt; <span class="self">Self </span>{
+<a href=#231 id=231 data-nosnippet>231</a>        <span class="kw">let </span>primary = hex(<span class="number">0x4aa8de</span>);
+<a href=#232 id=232 data-nosnippet>232</a>        <span class="kw">let </span>primary_soft = hex(<span class="number">0x132738</span>);
+<a href=#233 id=233 data-nosnippet>233</a>        <span class="kw">let </span>bg = hex(<span class="number">0x0c0e11</span>);
+<a href=#234 id=234 data-nosnippet>234</a>        <span class="kw">let </span>surface = hex(<span class="number">0x13161b</span>);
+<a href=#235 id=235 data-nosnippet>235</a>        <span class="kw">let </span>surface_sunken = hex(<span class="number">0x090b0e</span>);
+<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">let </span>border = hex(<span class="number">0x262b33</span>);
+<a href=#237 id=237 data-nosnippet>237</a>        <span class="kw">let </span>text_muted = hex(<span class="number">0x9da5b4</span>);
+<a href=#238 id=238 data-nosnippet>238</a>        <span class="kw">let </span>success = hex(<span class="number">0x34d399</span>);
+<a href=#239 id=239 data-nosnippet>239</a>        <span class="kw">let </span>warning = hex(<span class="number">0xfbbf24</span>);
+<a href=#240 id=240 data-nosnippet>240</a>        <span class="kw">let </span>danger = hex(<span class="number">0xf87171</span>);
+<a href=#241 id=241 data-nosnippet>241</a>        <span class="self">Self </span>{
+<a href=#242 id=242 data-nosnippet>242</a>            is_dark: <span class="bool-val">true</span>,
+<a href=#243 id=243 data-nosnippet>243</a>            primary,
+<a href=#244 id=244 data-nosnippet>244</a>            primary_hover: hex(<span class="number">0x73bce6</span>),
+<a href=#245 id=245 data-nosnippet>245</a>            primary_soft,
+<a href=#246 id=246 data-nosnippet>246</a>            on_primary: hex(<span class="number">0x06111c</span>),
+<a href=#247 id=247 data-nosnippet>247</a>            bg,
+<a href=#248 id=248 data-nosnippet>248</a>            surface,
+<a href=#249 id=249 data-nosnippet>249</a>            surface_raised: hex(<span class="number">0x1b1f26</span>),
+<a href=#250 id=250 data-nosnippet>250</a>            surface_sunken,
+<a href=#251 id=251 data-nosnippet>251</a>            border,
+<a href=#252 id=252 data-nosnippet>252</a>            border_strong: hex(<span class="number">0x67707e</span>),
+<a href=#253 id=253 data-nosnippet>253</a>            text: hex(<span class="number">0xedf0f5</span>),
+<a href=#254 id=254 data-nosnippet>254</a>            text_muted,
+<a href=#255 id=255 data-nosnippet>255</a>            text_faint: hex(<span class="number">0x848d9d</span>),
+<a href=#256 id=256 data-nosnippet>256</a>            success,
+<a href=#257 id=257 data-nosnippet>257</a>            success_soft: hex(<span class="number">0x0e2a21</span>),
+<a href=#258 id=258 data-nosnippet>258</a>            warning,
+<a href=#259 id=259 data-nosnippet>259</a>            warning_soft: hex(<span class="number">0x2e240c</span>),
+<a href=#260 id=260 data-nosnippet>260</a>            danger,
+<a href=#261 id=261 data-nosnippet>261</a>            danger_soft: hex(<span class="number">0x361717</span>),
+<a href=#262 id=262 data-nosnippet>262</a>            info: primary,
+<a href=#263 id=263 data-nosnippet>263</a>            info_soft: primary_soft,
+<a href=#264 id=264 data-nosnippet>264</a>            scrim: Color32::from_rgba_premultiplied(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">140</span>),
+<a href=#265 id=265 data-nosnippet>265</a>
+<a href=#266 id=266 data-nosnippet>266</a>            backdrop: bg,
+<a href=#267 id=267 data-nosnippet>267</a>            container_border: border,
+<a href=#268 id=268 data-nosnippet>268</a>            card: surface,
+<a href=#269 id=269 data-nosnippet>269</a>            input: surface_sunken,
+<a href=#270 id=270 data-nosnippet>270</a>            muted: text_muted,
+<a href=#271 id=271 data-nosnippet>271</a>            hero: primary,
+<a href=#272 id=272 data-nosnippet>272</a>            blue: primary,
+<a href=#273 id=273 data-nosnippet>273</a>            green: success,
+<a href=#274 id=274 data-nosnippet>274</a>            gold: warning,
+<a href=#275 id=275 data-nosnippet>275</a>            red: danger,
+<a href=#276 id=276 data-nosnippet>276</a>            btn: FILL_BLUE,
+<a href=#277 id=277 data-nosnippet>277</a>            btn_green: FILL_GREEN,
+<a href=#278 id=278 data-nosnippet>278</a>            btn_red: FILL_RED,
+<a href=#279 id=279 data-nosnippet>279</a>            progress_green: success,
+<a href=#280 id=280 data-nosnippet>280</a>            progress_blue: primary,
+<a href=#281 id=281 data-nosnippet>281</a>            tint: primary_soft,
+<a href=#282 id=282 data-nosnippet>282</a>        }
+<a href=#283 id=283 data-nosnippet>283</a>    }
+<a href=#284 id=284 data-nosnippet>284</a>
+<a href=#285 id=285 data-nosnippet>285</a>    <span class="doccomment">/// High-contrast light theme: pure light surfaces with WCAG AAA (≥ 7:1) text and
+<a href=#286 id=286 data-nosnippet>286</a>    /// strong control boundaries for low-vision and bright-glare environments.
+<a href=#287 id=287 data-nosnippet>287</a>    </span><span class="kw">pub const fn </span>high_contrast_light() -&gt; <span class="self">Self </span>{
+<a href=#288 id=288 data-nosnippet>288</a>        <span class="kw">let </span>primary = hex(<span class="number">0x004488</span>);
+<a href=#289 id=289 data-nosnippet>289</a>        <span class="kw">let </span>primary_soft = hex(<span class="number">0xe2eefb</span>);
+<a href=#290 id=290 data-nosnippet>290</a>        <span class="kw">let </span>bg = hex(<span class="number">0xffffff</span>);
+<a href=#291 id=291 data-nosnippet>291</a>        <span class="kw">let </span>surface = hex(<span class="number">0xffffff</span>);
+<a href=#292 id=292 data-nosnippet>292</a>        <span class="kw">let </span>surface_sunken = hex(<span class="number">0xf0f3f7</span>);
+<a href=#293 id=293 data-nosnippet>293</a>        <span class="kw">let </span>border = hex(<span class="number">0x4a5568</span>);
+<a href=#294 id=294 data-nosnippet>294</a>        <span class="kw">let </span>text_muted = hex(<span class="number">0x1e2430</span>);
+<a href=#295 id=295 data-nosnippet>295</a>        <span class="kw">let </span>success = hex(<span class="number">0x005a32</span>);
+<a href=#296 id=296 data-nosnippet>296</a>        <span class="kw">let </span>warning = hex(<span class="number">0x733600</span>);
+<a href=#297 id=297 data-nosnippet>297</a>        <span class="kw">let </span>danger = hex(<span class="number">0x9e140c</span>);
+<a href=#298 id=298 data-nosnippet>298</a>        <span class="self">Self </span>{
+<a href=#299 id=299 data-nosnippet>299</a>            is_dark: <span class="bool-val">false</span>,
+<a href=#300 id=300 data-nosnippet>300</a>            primary,
+<a href=#301 id=301 data-nosnippet>301</a>            primary_hover: hex(<span class="number">0x002e5c</span>),
+<a href=#302 id=302 data-nosnippet>302</a>            primary_soft,
+<a href=#303 id=303 data-nosnippet>303</a>            on_primary: hex(<span class="number">0xffffff</span>),
+<a href=#304 id=304 data-nosnippet>304</a>            bg,
+<a href=#305 id=305 data-nosnippet>305</a>            surface,
+<a href=#306 id=306 data-nosnippet>306</a>            surface_raised: hex(<span class="number">0xffffff</span>),
+<a href=#307 id=307 data-nosnippet>307</a>            surface_sunken,
+<a href=#308 id=308 data-nosnippet>308</a>            border,
+<a href=#309 id=309 data-nosnippet>309</a>            border_strong: hex(<span class="number">0x1a202c</span>),
+<a href=#310 id=310 data-nosnippet>310</a>            text: hex(<span class="number">0x000000</span>),
+<a href=#311 id=311 data-nosnippet>311</a>            text_muted,
+<a href=#312 id=312 data-nosnippet>312</a>            text_faint: hex(<span class="number">0x333c4d</span>),
+<a href=#313 id=313 data-nosnippet>313</a>            success,
+<a href=#314 id=314 data-nosnippet>314</a>            success_soft: hex(<span class="number">0xe0f4ea</span>),
+<a href=#315 id=315 data-nosnippet>315</a>            warning,
+<a href=#316 id=316 data-nosnippet>316</a>            warning_soft: hex(<span class="number">0xfae9d7</span>),
+<a href=#317 id=317 data-nosnippet>317</a>            danger,
+<a href=#318 id=318 data-nosnippet>318</a>            danger_soft: hex(<span class="number">0xfce2e2</span>),
+<a href=#319 id=319 data-nosnippet>319</a>            info: primary,
+<a href=#320 id=320 data-nosnippet>320</a>            info_soft: primary_soft,
+<a href=#321 id=321 data-nosnippet>321</a>            scrim: Color32::from_rgba_premultiplied(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">140</span>),
+<a href=#322 id=322 data-nosnippet>322</a>
+<a href=#323 id=323 data-nosnippet>323</a>            backdrop: bg,
+<a href=#324 id=324 data-nosnippet>324</a>            container_border: border,
+<a href=#325 id=325 data-nosnippet>325</a>            card: surface,
+<a href=#326 id=326 data-nosnippet>326</a>            input: surface_sunken,
+<a href=#327 id=327 data-nosnippet>327</a>            muted: text_muted,
+<a href=#328 id=328 data-nosnippet>328</a>            hero: primary,
+<a href=#329 id=329 data-nosnippet>329</a>            blue: primary,
+<a href=#330 id=330 data-nosnippet>330</a>            green: success,
+<a href=#331 id=331 data-nosnippet>331</a>            gold: warning,
+<a href=#332 id=332 data-nosnippet>332</a>            red: danger,
+<a href=#333 id=333 data-nosnippet>333</a>            btn: primary,
+<a href=#334 id=334 data-nosnippet>334</a>            btn_green: success,
+<a href=#335 id=335 data-nosnippet>335</a>            btn_red: danger,
+<a href=#336 id=336 data-nosnippet>336</a>            progress_green: success,
+<a href=#337 id=337 data-nosnippet>337</a>            progress_blue: primary,
+<a href=#338 id=338 data-nosnippet>338</a>            tint: primary_soft,
+<a href=#339 id=339 data-nosnippet>339</a>        }
+<a href=#340 id=340 data-nosnippet>340</a>    }
+<a href=#341 id=341 data-nosnippet>341</a>
+<a href=#342 id=342 data-nosnippet>342</a>    <span class="doccomment">/// High-contrast dark theme: deep obsidian surfaces with WCAG AAA (≥ 7:1) text and
+<a href=#343 id=343 data-nosnippet>343</a>    /// crisp high-luminance borders.
+<a href=#344 id=344 data-nosnippet>344</a>    </span><span class="kw">pub const fn </span>high_contrast_dark() -&gt; <span class="self">Self </span>{
+<a href=#345 id=345 data-nosnippet>345</a>        <span class="kw">let </span>primary = hex(<span class="number">0x73c8ff</span>);
+<a href=#346 id=346 data-nosnippet>346</a>        <span class="kw">let </span>primary_soft = hex(<span class="number">0x0b2438</span>);
+<a href=#347 id=347 data-nosnippet>347</a>        <span class="kw">let </span>bg = hex(<span class="number">0x000000</span>);
+<a href=#348 id=348 data-nosnippet>348</a>        <span class="kw">let </span>surface = hex(<span class="number">0x080a0d</span>);
+<a href=#349 id=349 data-nosnippet>349</a>        <span class="kw">let </span>surface_sunken = hex(<span class="number">0x000000</span>);
+<a href=#350 id=350 data-nosnippet>350</a>        <span class="kw">let </span>border = hex(<span class="number">0x8a95a8</span>);
+<a href=#351 id=351 data-nosnippet>351</a>        <span class="kw">let </span>text_muted = hex(<span class="number">0xdce3ee</span>);
+<a href=#352 id=352 data-nosnippet>352</a>        <span class="kw">let </span>success = hex(<span class="number">0x5ce8b3</span>);
+<a href=#353 id=353 data-nosnippet>353</a>        <span class="kw">let </span>warning = hex(<span class="number">0xffd24c</span>);
+<a href=#354 id=354 data-nosnippet>354</a>        <span class="kw">let </span>danger = hex(<span class="number">0xff8f8f</span>);
+<a href=#355 id=355 data-nosnippet>355</a>        <span class="self">Self </span>{
+<a href=#356 id=356 data-nosnippet>356</a>            is_dark: <span class="bool-val">true</span>,
+<a href=#357 id=357 data-nosnippet>357</a>            primary,
+<a href=#358 id=358 data-nosnippet>358</a>            primary_hover: hex(<span class="number">0xa6dcff</span>),
+<a href=#359 id=359 data-nosnippet>359</a>            primary_soft,
+<a href=#360 id=360 data-nosnippet>360</a>            on_primary: hex(<span class="number">0x000000</span>),
+<a href=#361 id=361 data-nosnippet>361</a>            bg,
+<a href=#362 id=362 data-nosnippet>362</a>            surface,
+<a href=#363 id=363 data-nosnippet>363</a>            surface_raised: hex(<span class="number">0x12151b</span>),
+<a href=#364 id=364 data-nosnippet>364</a>            surface_sunken,
+<a href=#365 id=365 data-nosnippet>365</a>            border,
+<a href=#366 id=366 data-nosnippet>366</a>            border_strong: hex(<span class="number">0xc9d2e0</span>),
+<a href=#367 id=367 data-nosnippet>367</a>            text: hex(<span class="number">0xffffff</span>),
+<a href=#368 id=368 data-nosnippet>368</a>            text_muted,
+<a href=#369 id=369 data-nosnippet>369</a>            text_faint: hex(<span class="number">0xbcc6d6</span>),
+<a href=#370 id=370 data-nosnippet>370</a>            success,
+<a href=#371 id=371 data-nosnippet>371</a>            success_soft: hex(<span class="number">0x07291e</span>),
+<a href=#372 id=372 data-nosnippet>372</a>            warning,
+<a href=#373 id=373 data-nosnippet>373</a>            warning_soft: hex(<span class="number">0x2b2005</span>),
+<a href=#374 id=374 data-nosnippet>374</a>            danger,
+<a href=#375 id=375 data-nosnippet>375</a>            danger_soft: hex(<span class="number">0x330f0f</span>),
+<a href=#376 id=376 data-nosnippet>376</a>            info: primary,
+<a href=#377 id=377 data-nosnippet>377</a>            info_soft: primary_soft,
+<a href=#378 id=378 data-nosnippet>378</a>            scrim: Color32::from_rgba_premultiplied(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">180</span>),
+<a href=#379 id=379 data-nosnippet>379</a>
+<a href=#380 id=380 data-nosnippet>380</a>            backdrop: bg,
+<a href=#381 id=381 data-nosnippet>381</a>            container_border: border,
+<a href=#382 id=382 data-nosnippet>382</a>            card: surface,
+<a href=#383 id=383 data-nosnippet>383</a>            input: surface_sunken,
+<a href=#384 id=384 data-nosnippet>384</a>            muted: text_muted,
+<a href=#385 id=385 data-nosnippet>385</a>            hero: primary,
+<a href=#386 id=386 data-nosnippet>386</a>            blue: primary,
+<a href=#387 id=387 data-nosnippet>387</a>            green: success,
+<a href=#388 id=388 data-nosnippet>388</a>            gold: warning,
+<a href=#389 id=389 data-nosnippet>389</a>            red: danger,
+<a href=#390 id=390 data-nosnippet>390</a>            btn: hex(<span class="number">0x004488</span>),
+<a href=#391 id=391 data-nosnippet>391</a>            btn_green: hex(<span class="number">0x005a32</span>),
+<a href=#392 id=392 data-nosnippet>392</a>            btn_red: hex(<span class="number">0x9e140c</span>),
+<a href=#393 id=393 data-nosnippet>393</a>            progress_green: success,
+<a href=#394 id=394 data-nosnippet>394</a>            progress_blue: primary,
+<a href=#395 id=395 data-nosnippet>395</a>            tint: primary_soft,
+<a href=#396 id=396 data-nosnippet>396</a>        }
+<a href=#397 id=397 data-nosnippet>397</a>    }
+<a href=#398 id=398 data-nosnippet>398</a>
+<a href=#399 id=399 data-nosnippet>399</a>    <span class="doccomment">/// High-contrast palette for `dark` mode.
+<a href=#400 id=400 data-nosnippet>400</a>    </span><span class="kw">pub const fn </span>high_contrast(dark: bool) -&gt; <span class="self">Self </span>{
+<a href=#401 id=401 data-nosnippet>401</a>        <span class="kw">if </span>dark {
+<a href=#402 id=402 data-nosnippet>402</a>            <span class="self">Self</span>::high_contrast_dark()
+<a href=#403 id=403 data-nosnippet>403</a>        } <span class="kw">else </span>{
+<a href=#404 id=404 data-nosnippet>404</a>            <span class="self">Self</span>::high_contrast_light()
+<a href=#405 id=405 data-nosnippet>405</a>        }
+<a href=#406 id=406 data-nosnippet>406</a>    }
+<a href=#407 id=407 data-nosnippet>407</a>
+<a href=#408 id=408 data-nosnippet>408</a>    <span class="kw">pub const fn </span>for_mode(dark: bool) -&gt; <span class="self">Self </span>{
+<a href=#409 id=409 data-nosnippet>409</a>        <span class="kw">if </span>dark { <span class="self">Self</span>::dark() } <span class="kw">else </span>{ <span class="self">Self</span>::light() }
+<a href=#410 id=410 data-nosnippet>410</a>    }
+<a href=#411 id=411 data-nosnippet>411</a>
+<a href=#412 id=412 data-nosnippet>412</a>    <span class="doccomment">/// The palette for the theme egui is showing in `ctx`.
+<a href=#413 id=413 data-nosnippet>413</a>    </span><span class="kw">pub fn </span>of(ctx: <span class="kw-2">&amp;</span>egui::Context) -&gt; <span class="self">Self </span>{
+<a href=#414 id=414 data-nosnippet>414</a>        <span class="self">Self</span>::for_mode(ctx.theme() == egui::Theme::Dark)
+<a href=#415 id=415 data-nosnippet>415</a>    }
+<a href=#416 id=416 data-nosnippet>416</a>
+<a href=#417 id=417 data-nosnippet>417</a>    <span class="doccomment">/// Foreground and soft background for a [`Tone`].
+<a href=#418 id=418 data-nosnippet>418</a>    </span><span class="kw">pub const fn </span>tone(<span class="kw-2">&amp;</span><span class="self">self</span>, tone: Tone) -&gt; (Color32, Color32) {
+<a href=#419 id=419 data-nosnippet>419</a>        <span class="kw">match </span>tone {
+<a href=#420 id=420 data-nosnippet>420</a>            Tone::Neutral =&gt; (<span class="self">self</span>.text_muted, <span class="self">self</span>.surface_sunken),
+<a href=#421 id=421 data-nosnippet>421</a>            Tone::Info =&gt; (<span class="self">self</span>.info, <span class="self">self</span>.info_soft),
+<a href=#422 id=422 data-nosnippet>422</a>            Tone::Success =&gt; (<span class="self">self</span>.success, <span class="self">self</span>.success_soft),
+<a href=#423 id=423 data-nosnippet>423</a>            Tone::Warning =&gt; (<span class="self">self</span>.warning, <span class="self">self</span>.warning_soft),
+<a href=#424 id=424 data-nosnippet>424</a>            Tone::Danger =&gt; (<span class="self">self</span>.danger, <span class="self">self</span>.danger_soft),
+<a href=#425 id=425 data-nosnippet>425</a>        }
+<a href=#426 id=426 data-nosnippet>426</a>    }
+<a href=#427 id=427 data-nosnippet>427</a>
+<a href=#428 id=428 data-nosnippet>428</a>    <span class="doccomment">/// Elevation of a card: a soft shadow in light mode, none in dark (cards get a border).
+<a href=#429 id=429 data-nosnippet>429</a>    </span><span class="kw">pub fn </span>card_shadow(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Shadow {
+<a href=#430 id=430 data-nosnippet>430</a>        <span class="kw">if </span><span class="self">self</span>.is_dark {
+<a href=#431 id=431 data-nosnippet>431</a>            Shadow::NONE
+<a href=#432 id=432 data-nosnippet>432</a>        } <span class="kw">else </span>{
+<a href=#433 id=433 data-nosnippet>433</a>            <span class="comment">// 0 1px 2px rgba(15,23,42,.06)
+<a href=#434 id=434 data-nosnippet>434</a>            </span>Shadow {
+<a href=#435 id=435 data-nosnippet>435</a>                offset: [<span class="number">0</span>, <span class="number">1</span>],
+<a href=#436 id=436 data-nosnippet>436</a>                blur: <span class="number">2</span>,
+<a href=#437 id=437 data-nosnippet>437</a>                spread: <span class="number">0</span>,
+<a href=#438 id=438 data-nosnippet>438</a>                color: Color32::from_rgba_unmultiplied(<span class="number">15</span>, <span class="number">23</span>, <span class="number">42</span>, <span class="number">15</span>),
+<a href=#439 id=439 data-nosnippet>439</a>            }
+<a href=#440 id=440 data-nosnippet>440</a>        }
+<a href=#441 id=441 data-nosnippet>441</a>    }
+<a href=#442 id=442 data-nosnippet>442</a>
+<a href=#443 id=443 data-nosnippet>443</a>    <span class="doccomment">/// Elevation of sheets, dialogs and menus.
+<a href=#444 id=444 data-nosnippet>444</a>    </span><span class="kw">pub fn </span>sheet_shadow(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Shadow {
+<a href=#445 id=445 data-nosnippet>445</a>        <span class="kw">if </span><span class="self">self</span>.is_dark {
+<a href=#446 id=446 data-nosnippet>446</a>            <span class="comment">// A border does the work; a deep, faint shadow keeps the sheet off the scrim.
+<a href=#447 id=447 data-nosnippet>447</a>            </span>Shadow {
+<a href=#448 id=448 data-nosnippet>448</a>                offset: [<span class="number">0</span>, <span class="number">12</span>],
+<a href=#449 id=449 data-nosnippet>449</a>                blur: <span class="number">32</span>,
+<a href=#450 id=450 data-nosnippet>450</a>                spread: <span class="number">0</span>,
+<a href=#451 id=451 data-nosnippet>451</a>                color: Color32::from_rgba_unmultiplied(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">115</span>),
+<a href=#452 id=452 data-nosnippet>452</a>            }
+<a href=#453 id=453 data-nosnippet>453</a>        } <span class="kw">else </span>{
+<a href=#454 id=454 data-nosnippet>454</a>            <span class="comment">// 0 8px 24px rgba(15,23,42,.12)
+<a href=#455 id=455 data-nosnippet>455</a>            </span>Shadow {
+<a href=#456 id=456 data-nosnippet>456</a>                offset: [<span class="number">0</span>, <span class="number">8</span>],
+<a href=#457 id=457 data-nosnippet>457</a>                blur: <span class="number">24</span>,
+<a href=#458 id=458 data-nosnippet>458</a>                spread: <span class="number">0</span>,
+<a href=#459 id=459 data-nosnippet>459</a>                color: Color32::from_rgba_unmultiplied(<span class="number">15</span>, <span class="number">23</span>, <span class="number">42</span>, <span class="number">31</span>),
+<a href=#460 id=460 data-nosnippet>460</a>            }
+<a href=#461 id=461 data-nosnippet>461</a>        }
+<a href=#462 id=462 data-nosnippet>462</a>    }
+<a href=#463 id=463 data-nosnippet>463</a>
+<a href=#464 id=464 data-nosnippet>464</a>    <span class="doccomment">/// The outline of a card: the `border` hairline. In dark mode it replaces the shadow; in
+<a href=#465 id=465 data-nosnippet>465</a>    /// light mode it is the faint ring the website's `--shadow-card` also draws.
+<a href=#466 id=466 data-nosnippet>466</a>    </span><span class="kw">pub fn </span>card_stroke(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Stroke {
+<a href=#467 id=467 data-nosnippet>467</a>        Stroke::new(<span class="number">1.0_f32</span>, <span class="self">self</span>.border)
+<a href=#468 id=468 data-nosnippet>468</a>    }
+<a href=#469 id=469 data-nosnippet>469</a>
+<a href=#470 id=470 data-nosnippet>470</a>    <span class="doccomment">/// The standard card: `surface`, radius 14, padding 16, light shadow or dark border.
+<a href=#471 id=471 data-nosnippet>471</a>    </span><span class="kw">pub fn </span>card(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; egui::Frame {
+<a href=#472 id=472 data-nosnippet>472</a>        egui::Frame::NONE
+<a href=#473 id=473 data-nosnippet>473</a>            .fill(<span class="self">self</span>.surface)
+<a href=#474 id=474 data-nosnippet>474</a>            .stroke(<span class="self">self</span>.card_stroke())
+<a href=#475 id=475 data-nosnippet>475</a>            .corner_radius(CornerRadius::same(radius::CARD))
+<a href=#476 id=476 data-nosnippet>476</a>            .shadow(<span class="self">self</span>.card_shadow())
+<a href=#477 id=477 data-nosnippet>477</a>            .inner_margin(Margin::same(space::CARD_PADDING <span class="kw">as </span>i8))
+<a href=#478 id=478 data-nosnippet>478</a>    }
+<a href=#479 id=479 data-nosnippet>479</a>
+<a href=#480 id=480 data-nosnippet>480</a>    <span class="doccomment">/// A sheet or dialog surface.
+<a href=#481 id=481 data-nosnippet>481</a>    </span><span class="kw">pub fn </span>sheet(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; egui::Frame {
+<a href=#482 id=482 data-nosnippet>482</a>        egui::Frame::NONE
+<a href=#483 id=483 data-nosnippet>483</a>            .fill(<span class="self">self</span>.surface)
+<a href=#484 id=484 data-nosnippet>484</a>            .stroke(<span class="kw">if </span><span class="self">self</span>.is_dark {
+<a href=#485 id=485 data-nosnippet>485</a>                Stroke::new(<span class="number">1.0_f32</span>, <span class="self">self</span>.border)
+<a href=#486 id=486 data-nosnippet>486</a>            } <span class="kw">else </span>{
+<a href=#487 id=487 data-nosnippet>487</a>                Stroke::NONE
+<a href=#488 id=488 data-nosnippet>488</a>            })
+<a href=#489 id=489 data-nosnippet>489</a>            .corner_radius(CornerRadius::same(radius::SHEET))
+<a href=#490 id=490 data-nosnippet>490</a>            .shadow(<span class="self">self</span>.sheet_shadow())
+<a href=#491 id=491 data-nosnippet>491</a>            .inner_margin(Margin::same(space::LG <span class="kw">as </span>i8))
+<a href=#492 id=492 data-nosnippet>492</a>    }
+<a href=#493 id=493 data-nosnippet>493</a>
+<a href=#494 id=494 data-nosnippet>494</a>    <span class="doccomment">/// A recessed well: inputs, summaries, address groups.
+<a href=#495 id=495 data-nosnippet>495</a>    </span><span class="kw">pub fn </span>well(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; egui::Frame {
+<a href=#496 id=496 data-nosnippet>496</a>        egui::Frame::NONE
+<a href=#497 id=497 data-nosnippet>497</a>            .fill(<span class="self">self</span>.surface_sunken)
+<a href=#498 id=498 data-nosnippet>498</a>            .stroke(Stroke::new(<span class="number">1.0_f32</span>, <span class="self">self</span>.border))
+<a href=#499 id=499 data-nosnippet>499</a>            .corner_radius(CornerRadius::same(radius::CONTROL))
+<a href=#500 id=500 data-nosnippet>500</a>            .inner_margin(Margin::same(space::SM <span class="kw">as </span>i8))
+<a href=#501 id=501 data-nosnippet>501</a>    }
+<a href=#502 id=502 data-nosnippet>502</a>
+<a href=#503 id=503 data-nosnippet>503</a>    <span class="doccomment">/// Earlier helper: a card with the caller's margin and radius. Prefer [`Self::card`].
+<a href=#504 id=504 data-nosnippet>504</a>    </span><span class="kw">pub fn </span>card_frame(<span class="kw-2">&amp;</span><span class="self">self</span>, margin: i8, radius: u8) -&gt; egui::Frame {
+<a href=#505 id=505 data-nosnippet>505</a>        egui::Frame::NONE
+<a href=#506 id=506 data-nosnippet>506</a>            .fill(<span class="self">self</span>.surface)
+<a href=#507 id=507 data-nosnippet>507</a>            .stroke(Stroke::new(<span class="number">1.0_f32</span>, <span class="self">self</span>.border))
+<a href=#508 id=508 data-nosnippet>508</a>            .corner_radius(CornerRadius::same(radius))
+<a href=#509 id=509 data-nosnippet>509</a>            .shadow(<span class="self">self</span>.card_shadow())
+<a href=#510 id=510 data-nosnippet>510</a>            .inner_margin(Margin::same(margin))
+<a href=#511 id=511 data-nosnippet>511</a>    }
+<a href=#512 id=512 data-nosnippet>512</a>
+<a href=#513 id=513 data-nosnippet>513</a>    <span class="doccomment">/// Earlier helper: a well with the caller's margin and radius. Prefer [`Self::well`].
+<a href=#514 id=514 data-nosnippet>514</a>    </span><span class="kw">pub fn </span>well_frame(<span class="kw-2">&amp;</span><span class="self">self</span>, margin: i8, radius: u8) -&gt; egui::Frame {
+<a href=#515 id=515 data-nosnippet>515</a>        egui::Frame::NONE
+<a href=#516 id=516 data-nosnippet>516</a>            .fill(<span class="self">self</span>.surface_sunken)
+<a href=#517 id=517 data-nosnippet>517</a>            .stroke(Stroke::new(<span class="number">1.0_f32</span>, <span class="self">self</span>.border))
+<a href=#518 id=518 data-nosnippet>518</a>            .corner_radius(CornerRadius::same(radius))
+<a href=#519 id=519 data-nosnippet>519</a>            .inner_margin(Margin::same(margin))
+<a href=#520 id=520 data-nosnippet>520</a>    }
+<a href=#521 id=521 data-nosnippet>521</a>}
+<a href=#522 id=522 data-nosnippet>522</a>
+<a href=#523 id=523 data-nosnippet>523</a><span class="doccomment">/// The meaning of a status colour. Status always pairs colour with an icon and a word.
+<a href=#524 id=524 data-nosnippet>524</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+<a href=#525 id=525 data-nosnippet>525</a>#[non_exhaustive]
+<a href=#526 id=526 data-nosnippet>526</a></span><span class="kw">pub enum </span>Tone {
+<a href=#527 id=527 data-nosnippet>527</a>    Neutral,
+<a href=#528 id=528 data-nosnippet>528</a>    Info,
+<a href=#529 id=529 data-nosnippet>529</a>    Success,
+<a href=#530 id=530 data-nosnippet>530</a>    Warning,
+<a href=#531 id=531 data-nosnippet>531</a>    Danger,
+<a href=#532 id=532 data-nosnippet>532</a>}
+<a href=#533 id=533 data-nosnippet>533</a>
+<a href=#534 id=534 data-nosnippet>534</a><span class="comment">// ---------------------------------------------------------------------------------------------
+<a href=#535 id=535 data-nosnippet>535</a>// Space, shape, motion
+<a href=#536 id=536 data-nosnippet>536</a>// ---------------------------------------------------------------------------------------------
+<a href=#537 id=537 data-nosnippet>537</a>
+<a href=#538 id=538 data-nosnippet>538</a></span><span class="doccomment">/// The 4-point spacing scale (§4): 4, 8, 12, 16, 20, 24, 32, 40, 56.
+<a href=#539 id=539 data-nosnippet>539</a></span><span class="kw">pub mod </span>space {
+<a href=#540 id=540 data-nosnippet>540</a>    <span class="kw">pub const </span>XXS: f32 = <span class="number">4.0</span>;
+<a href=#541 id=541 data-nosnippet>541</a>    <span class="kw">pub const </span>XS: f32 = <span class="number">8.0</span>;
+<a href=#542 id=542 data-nosnippet>542</a>    <span class="kw">pub const </span>SM: f32 = <span class="number">12.0</span>;
+<a href=#543 id=543 data-nosnippet>543</a>    <span class="kw">pub const </span>MD: f32 = <span class="number">16.0</span>;
+<a href=#544 id=544 data-nosnippet>544</a>    <span class="kw">pub const </span>LG: f32 = <span class="number">20.0</span>;
+<a href=#545 id=545 data-nosnippet>545</a>    <span class="kw">pub const </span>XL: f32 = <span class="number">24.0</span>;
+<a href=#546 id=546 data-nosnippet>546</a>    <span class="kw">pub const </span>XXL: f32 = <span class="number">32.0</span>;
+<a href=#547 id=547 data-nosnippet>547</a>    <span class="kw">pub const </span>XXXL: f32 = <span class="number">40.0</span>;
+<a href=#548 id=548 data-nosnippet>548</a>    <span class="kw">pub const </span>HUGE: f32 = <span class="number">56.0</span>;
+<a href=#549 id=549 data-nosnippet>549</a>    <span class="doccomment">/// Every step, smallest first.
+<a href=#550 id=550 data-nosnippet>550</a>    </span><span class="kw">pub const </span>SCALE: [f32; <span class="number">9</span>] = [XXS, XS, SM, MD, LG, XL, XXL, XXXL, HUGE];
+<a href=#551 id=551 data-nosnippet>551</a>
+<a href=#552 id=552 data-nosnippet>552</a>    <span class="doccomment">/// Phone screen margin.
+<a href=#553 id=553 data-nosnippet>553</a>    </span><span class="kw">pub const </span>SCREEN_MARGIN: f32 = MD;
+<a href=#554 id=554 data-nosnippet>554</a>    <span class="doccomment">/// Phone screen margin on larger phones (≥ 400 pt wide).
+<a href=#555 id=555 data-nosnippet>555</a>    </span><span class="kw">pub const </span>SCREEN_MARGIN_WIDE: f32 = LG;
+<a href=#556 id=556 data-nosnippet>556</a>    <span class="doccomment">/// Inside a card.
+<a href=#557 id=557 data-nosnippet>557</a>    </span><span class="kw">pub const </span>CARD_PADDING: f32 = MD;
+<a href=#558 id=558 data-nosnippet>558</a>    <span class="doccomment">/// Between cards.
+<a href=#559 id=559 data-nosnippet>559</a>    </span><span class="kw">pub const </span>CARD_GAP: f32 = SM;
+<a href=#560 id=560 data-nosnippet>560</a>    <span class="doccomment">/// Between sections.
+<a href=#561 id=561 data-nosnippet>561</a>    </span><span class="kw">pub const </span>SECTION_GAP: f32 = XL;
+<a href=#562 id=562 data-nosnippet>562</a>    <span class="doccomment">/// Desktop content gutter (24–32).
+<a href=#563 id=563 data-nosnippet>563</a>    </span><span class="kw">pub const </span>DESKTOP_GUTTER: f32 = XL;
+<a href=#564 id=564 data-nosnippet>564</a>    <span class="kw">pub const </span>DESKTOP_GUTTER_WIDE: f32 = XXL;
+<a href=#565 id=565 data-nosnippet>565</a>    <span class="doccomment">/// Between touch targets on phones.
+<a href=#566 id=566 data-nosnippet>566</a>    </span><span class="kw">pub const </span>TARGET_GAP: f32 = XS;
+<a href=#567 id=567 data-nosnippet>567</a>}
+<a href=#568 id=568 data-nosnippet>568</a>
+<a href=#569 id=569 data-nosnippet>569</a><span class="doccomment">/// Corner radii (§4), as egui's `u8` corner radius.
+<a href=#570 id=570 data-nosnippet>570</a></span><span class="kw">pub mod </span>radius {
+<a href=#571 id=571 data-nosnippet>571</a>    <span class="doccomment">/// Controls: buttons, inputs.
+<a href=#572 id=572 data-nosnippet>572</a>    </span><span class="kw">pub const </span>CONTROL: u8 = <span class="number">8</span>;
+<a href=#573 id=573 data-nosnippet>573</a>    <span class="doccomment">/// Status chips and small tags.
+<a href=#574 id=574 data-nosnippet>574</a>    </span><span class="kw">pub const </span>CHIP: u8 = <span class="number">8</span>;
+<a href=#575 id=575 data-nosnippet>575</a>    <span class="doccomment">/// Cards and stat tiles.
+<a href=#576 id=576 data-nosnippet>576</a>    </span><span class="kw">pub const </span>CARD: u8 = <span class="number">14</span>;
+<a href=#577 id=577 data-nosnippet>577</a>    <span class="doccomment">/// Sheets, dialogs and the balance card.
+<a href=#578 id=578 data-nosnippet>578</a>    </span><span class="kw">pub const </span>SHEET: u8 = <span class="number">20</span>;
+<a href=#579 id=579 data-nosnippet>579</a>    <span class="kw">pub const </span>BALANCE_CARD: u8 = <span class="number">20</span>;
+<a href=#580 id=580 data-nosnippet>580</a>    <span class="doccomment">/// A full pill: egui clamps the radius to half the shape's height.
+<a href=#581 id=581 data-nosnippet>581</a>    </span><span class="kw">pub const </span>PILL: u8 = u8::MAX;
+<a href=#582 id=582 data-nosnippet>582</a>}
+<a href=#583 id=583 data-nosnippet>583</a>
+<a href=#584 id=584 data-nosnippet>584</a><span class="doccomment">/// Motion (§4): 150–250 ms. Use [`motion::duration`] so "reduce motion" turns
+<a href=#585 id=585 data-nosnippet>585</a>/// animation off.
+<a href=#586 id=586 data-nosnippet>586</a></span><span class="kw">pub mod </span>motion {
+<a href=#587 id=587 data-nosnippet>587</a>    <span class="doccomment">/// Hover and press feedback, chips.
+<a href=#588 id=588 data-nosnippet>588</a>    </span><span class="kw">pub const </span>FAST: f32 = <span class="number">0.15</span>;
+<a href=#589 id=589 data-nosnippet>589</a>    <span class="doccomment">/// Most transitions.
+<a href=#590 id=590 data-nosnippet>590</a>    </span><span class="kw">pub const </span>BASE: f32 = <span class="number">0.2</span>;
+<a href=#591 id=591 data-nosnippet>591</a>    <span class="doccomment">/// Sheets sliding in.
+<a href=#592 id=592 data-nosnippet>592</a>    </span><span class="kw">pub const </span>SLOW: f32 = <span class="number">0.25</span>;
+<a href=#593 id=593 data-nosnippet>593</a>
+<a href=#594 id=594 data-nosnippet>594</a>    <span class="doccomment">/// `seconds`, or zero when the system asks to reduce motion.
+<a href=#595 id=595 data-nosnippet>595</a>    </span><span class="kw">pub fn </span>duration(seconds: f32, reduce_motion: bool) -&gt; f32 {
+<a href=#596 id=596 data-nosnippet>596</a>        <span class="kw">if </span>reduce_motion { <span class="number">0.0 </span>} <span class="kw">else </span>{ seconds }
+<a href=#597 id=597 data-nosnippet>597</a>    }
+<a href=#598 id=598 data-nosnippet>598</a>}
+<a href=#599 id=599 data-nosnippet>599</a>
+<a href=#600 id=600 data-nosnippet>600</a><span class="comment">// ---------------------------------------------------------------------------------------------
+<a href=#601 id=601 data-nosnippet>601</a>// Density
+<a href=#602 id=602 data-nosnippet>602</a>// ---------------------------------------------------------------------------------------------
+<a href=#603 id=603 data-nosnippet>603</a>
+<a href=#604 id=604 data-nosnippet>604</a></span><span class="doccomment">/// Phone or desktop metrics. Components take a `Density` because §4 and §6 give different
+<a href=#605 id=605 data-nosnippet>605</a>/// heights for a thumb and a pointer.
+<a href=#606 id=606 data-nosnippet>606</a></span><span class="attr">#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+<a href=#607 id=607 data-nosnippet>607</a>#[non_exhaustive]
+<a href=#608 id=608 data-nosnippet>608</a></span><span class="kw">pub enum </span>Density {
+<a href=#609 id=609 data-nosnippet>609</a>    <span class="doccomment">/// Touch (phone): 48 pt targets, Title 2 screen titles, 24 px icons.
+<a href=#610 id=610 data-nosnippet>610</a>    </span><span class="attr">#[default]
+<a href=#611 id=611 data-nosnippet>611</a>    </span>Phone,
+<a href=#612 id=612 data-nosnippet>612</a>    <span class="doccomment">/// Pointer (desktop comfortable): 32 px minimum targets, 40 px buttons, Title 1 screen titles, 20 px icons.
+<a href=#613 id=613 data-nosnippet>613</a>    </span>Desktop,
+<a href=#614 id=614 data-nosnippet>614</a>    <span class="doccomment">/// Dense pointer layout: 32 px minimum targets, 36 px buttons, tighter row &amp; spacing metrics.
+<a href=#615 id=615 data-nosnippet>615</a>    </span>Compact,
+<a href=#616 id=616 data-nosnippet>616</a>    <span class="doccomment">/// Standard desktop pointer layout (matches [`Self::Desktop`]).
+<a href=#617 id=617 data-nosnippet>617</a>    </span>Comfortable,
+<a href=#618 id=618 data-nosnippet>618</a>    <span class="doccomment">/// Touch-first layout (matches [`Self::Phone`]).
+<a href=#619 id=619 data-nosnippet>619</a>    </span>Touch,
+<a href=#620 id=620 data-nosnippet>620</a>}
+<a href=#621 id=621 data-nosnippet>621</a>
+<a href=#622 id=622 data-nosnippet>622</a><span class="kw">impl </span>Density {
+<a href=#623 id=623 data-nosnippet>623</a>    <span class="doccomment">/// Whether this density uses touch-first metrics (`Phone` or `Touch`).
+<a href=#624 id=624 data-nosnippet>624</a>    </span><span class="kw">pub const fn </span>is_touch(<span class="self">self</span>) -&gt; bool {
+<a href=#625 id=625 data-nosnippet>625</a>        <span class="macro">matches!</span>(<span class="self">self</span>, <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch)
+<a href=#626 id=626 data-nosnippet>626</a>    }
+<a href=#627 id=627 data-nosnippet>627</a>
+<a href=#628 id=628 data-nosnippet>628</a>    <span class="doccomment">/// Smallest hit target: 48 on touch, 32 on desktop.
+<a href=#629 id=629 data-nosnippet>629</a>    </span><span class="kw">pub const fn </span>min_target(<span class="self">self</span>) -&gt; f32 {
+<a href=#630 id=630 data-nosnippet>630</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#631 id=631 data-nosnippet>631</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">48.0</span>,
+<a href=#632 id=632 data-nosnippet>632</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="number">32.0</span>,
+<a href=#633 id=633 data-nosnippet>633</a>        }
+<a href=#634 id=634 data-nosnippet>634</a>    }
+<a href=#635 id=635 data-nosnippet>635</a>
+<a href=#636 id=636 data-nosnippet>636</a>    <span class="doccomment">/// Button height: 48 on touch, 40 on desktop/comfortable, 36 on compact.
+<a href=#637 id=637 data-nosnippet>637</a>    </span><span class="kw">pub const fn </span>button_height(<span class="self">self</span>) -&gt; f32 {
+<a href=#638 id=638 data-nosnippet>638</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#639 id=639 data-nosnippet>639</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">48.0</span>,
+<a href=#640 id=640 data-nosnippet>640</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">40.0</span>,
+<a href=#641 id=641 data-nosnippet>641</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">36.0</span>,
+<a href=#642 id=642 data-nosnippet>642</a>        }
+<a href=#643 id=643 data-nosnippet>643</a>    }
+<a href=#644 id=644 data-nosnippet>644</a>
+<a href=#645 id=645 data-nosnippet>645</a>    <span class="doccomment">/// Small controls: segmented controls, toolbar buttons.
+<a href=#646 id=646 data-nosnippet>646</a>    </span><span class="kw">pub const fn </span>compact_height(<span class="self">self</span>) -&gt; f32 {
+<a href=#647 id=647 data-nosnippet>647</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#648 id=648 data-nosnippet>648</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">40.0</span>,
+<a href=#649 id=649 data-nosnippet>649</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="number">32.0</span>,
+<a href=#650 id=650 data-nosnippet>650</a>        }
+<a href=#651 id=651 data-nosnippet>651</a>    }
+<a href=#652 id=652 data-nosnippet>652</a>
+<a href=#653 id=653 data-nosnippet>653</a>    <span class="doccomment">/// Text inputs.
+<a href=#654 id=654 data-nosnippet>654</a>    </span><span class="kw">pub const fn </span>input_height(<span class="self">self</span>) -&gt; f32 {
+<a href=#655 id=655 data-nosnippet>655</a>        <span class="self">self</span>.button_height()
+<a href=#656 id=656 data-nosnippet>656</a>    }
+<a href=#657 id=657 data-nosnippet>657</a>
+<a href=#658 id=658 data-nosnippet>658</a>    <span class="doccomment">/// A list or activity row with a title and a subtitle.
+<a href=#659 id=659 data-nosnippet>659</a>    </span><span class="kw">pub const fn </span>row_height(<span class="self">self</span>) -&gt; f32 {
+<a href=#660 id=660 data-nosnippet>660</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#661 id=661 data-nosnippet>661</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">64.0</span>,
+<a href=#662 id=662 data-nosnippet>662</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">52.0</span>,
+<a href=#663 id=663 data-nosnippet>663</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">44.0</span>,
+<a href=#664 id=664 data-nosnippet>664</a>        }
+<a href=#665 id=665 data-nosnippet>665</a>    }
+<a href=#666 id=666 data-nosnippet>666</a>
+<a href=#667 id=667 data-nosnippet>667</a>    <span class="doccomment">/// The avatar or icon tile at the start of a row.
+<a href=#668 id=668 data-nosnippet>668</a>    </span><span class="kw">pub const fn </span>avatar(<span class="self">self</span>) -&gt; f32 {
+<a href=#669 id=669 data-nosnippet>669</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#670 id=670 data-nosnippet>670</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">40.0</span>,
+<a href=#671 id=671 data-nosnippet>671</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">32.0</span>,
+<a href=#672 id=672 data-nosnippet>672</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">28.0</span>,
+<a href=#673 id=673 data-nosnippet>673</a>        }
+<a href=#674 id=674 data-nosnippet>674</a>    }
+<a href=#675 id=675 data-nosnippet>675</a>
+<a href=#676 id=676 data-nosnippet>676</a>    <span class="doccomment">/// Icon size in controls and rows.
+<a href=#677 id=677 data-nosnippet>677</a>    </span><span class="kw">pub const fn </span>icon(<span class="self">self</span>) -&gt; f32 {
+<a href=#678 id=678 data-nosnippet>678</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#679 id=679 data-nosnippet>679</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">24.0</span>,
+<a href=#680 id=680 data-nosnippet>680</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">20.0</span>,
+<a href=#681 id=681 data-nosnippet>681</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">18.0</span>,
+<a href=#682 id=682 data-nosnippet>682</a>        }
+<a href=#683 id=683 data-nosnippet>683</a>    }
+<a href=#684 id=684 data-nosnippet>684</a>
+<a href=#685 id=685 data-nosnippet>685</a>    <span class="doccomment">/// The round quick-action buttons on the balance card.
+<a href=#686 id=686 data-nosnippet>686</a>    </span><span class="kw">pub const fn </span>quick_action(<span class="self">self</span>) -&gt; f32 {
+<a href=#687 id=687 data-nosnippet>687</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#688 id=688 data-nosnippet>688</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="number">52.0</span>,
+<a href=#689 id=689 data-nosnippet>689</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; <span class="number">44.0</span>,
+<a href=#690 id=690 data-nosnippet>690</a>            <span class="self">Self</span>::Compact =&gt; <span class="number">40.0</span>,
+<a href=#691 id=691 data-nosnippet>691</a>        }
+<a href=#692 id=692 data-nosnippet>692</a>    }
+<a href=#693 id=693 data-nosnippet>693</a>
+<a href=#694 id=694 data-nosnippet>694</a>    <span class="doccomment">/// Screen margin (phones) or content gutter (desktop).
+<a href=#695 id=695 data-nosnippet>695</a>    </span><span class="kw">pub const fn </span>gutter(<span class="self">self</span>) -&gt; f32 {
+<a href=#696 id=696 data-nosnippet>696</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#697 id=697 data-nosnippet>697</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; space::SCREEN_MARGIN,
+<a href=#698 id=698 data-nosnippet>698</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable =&gt; space::DESKTOP_GUTTER,
+<a href=#699 id=699 data-nosnippet>699</a>            <span class="self">Self</span>::Compact =&gt; space::MD,
+<a href=#700 id=700 data-nosnippet>700</a>        }
+<a href=#701 id=701 data-nosnippet>701</a>    }
+<a href=#702 id=702 data-nosnippet>702</a>
+<a href=#703 id=703 data-nosnippet>703</a>    <span class="doccomment">/// The type role for a screen title.
+<a href=#704 id=704 data-nosnippet>704</a>    </span><span class="kw">pub const fn </span>screen_title(<span class="self">self</span>) -&gt; <span class="kw">crate</span>::TextRole {
+<a href=#705 id=705 data-nosnippet>705</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#706 id=706 data-nosnippet>706</a>            <span class="self">Self</span>::Phone | <span class="self">Self</span>::Touch =&gt; <span class="kw">crate</span>::TextRole::Title2,
+<a href=#707 id=707 data-nosnippet>707</a>            <span class="self">Self</span>::Desktop | <span class="self">Self</span>::Comfortable | <span class="self">Self</span>::Compact =&gt; <span class="kw">crate</span>::TextRole::Title1,
+<a href=#708 id=708 data-nosnippet>708</a>        }
+<a href=#709 id=709 data-nosnippet>709</a>    }
+<a href=#710 id=710 data-nosnippet>710</a>}
+</code></pre></div></section></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cli_claim_bearer_voucher","cli_create_bearer_voucher"]};

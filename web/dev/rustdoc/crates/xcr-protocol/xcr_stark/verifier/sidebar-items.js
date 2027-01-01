@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MIN_VERIFIER_BLOWUP","MIN_VERIFIER_QUERIES"],"enum":["VerifyError"],"fn":["verify","verify_384","verify_384_unchecked_params","verify_envelope","verify_envelope_unchecked_params","verify_envelope_with_expected_suite","verify_envelope_with_expected_suite_unchecked_params","verify_rpo","verify_rpo_unchecked_params","verify_unchecked_params"]};

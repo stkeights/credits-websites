@@ -1,0 +1,72 @@
+<div class="doc-intro">
+  <figure class="xd-figure">
+    <div class="xd-figure-head">
+      <p class="xd-figure-title">Credits Layered Protocol Architecture</p>
+      <span class="xd-figure-tag">System Overview</span>
+    </div>
+    <svg class="xd" viewBox="0 0 780 358" role="img" aria-labelledby="wp-arch-t wp-arch-d">
+      <title id="wp-arch-t">Credits four-layer protocol architecture</title>
+      <desc id="wp-arch-d">Four stacked protocol layers from bottom to top: Layer 0 Hybrid Post-Quantum Cryptography and STARKs, Layer 1 Proof of Network Compute 60-second Epoch Share-DAG, Layer 2 Rotating BFT Fast-Pay Committee and Deterministic Contracts, and Layer 3 Self-Custody Applications, Safety Vault, SDK, and Merchant Gateway.</desc>
+      <defs>
+        <pattern id="wp-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+        </pattern>
+        <linearGradient id="wp-brand" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" class="xd-stop-brand-1"/>
+          <stop offset="100%" class="xd-stop-brand-2"/>
+        </linearGradient>
+      </defs>
+
+      <rect class="xd-bg" x="2" y="2" width="776" height="354" rx="14"/>
+      <rect x="2" y="2" width="776" height="354" rx="14" fill="url(#wp-grid)"/>
+
+      <!-- Layer 3: Applications & Custody -->
+      <rect class="xd-zone" x="18" y="16" width="744" height="72" rx="12"/>
+      <text class="xd-zone-label" x="32" y="34">LAYER 3 · APPLICATIONS, CUSTODY &amp; COMMERCE</text>
+      <rect class="xd-node" x="32" y="42" width="170" height="36" rx="8"/>
+      <text class="xd-title-sm xd-mid" x="117" y="64">Mobile &amp; Desktop Apps</text>
+      <rect class="xd-node" x="212" y="42" width="170" height="36" rx="8"/>
+      <text class="xd-title-sm xd-mid" x="297" y="64">24h Safety Vault &amp; Duress</text>
+      <rect class="xd-node" x="392" y="42" width="170" height="36" rx="8"/>
+      <text class="xd-title-sm xd-mid" x="477" y="64">Merchant Gateway (HTTP)</text>
+      <rect class="xd-node" x="572" y="42" width="176" height="36" rx="8"/>
+      <text class="xd-title-sm xd-mid" x="660" y="64">xcr-sdk · CLI · Console</text>
+
+      <!-- Layer 2: Execution & Settlement -->
+      <rect class="xd-zone-primary" x="18" y="98" width="744" height="78" rx="12"/>
+      <text class="xd-zone-label-primary" x="32" y="116">LAYER 2 · EXECUTION &amp; DUAL-SPEED SETTLEMENT</text>
+      <rect class="xd-node-hero" x="32" y="124" width="234" height="42" rx="8" fill="url(#wp-brand)"/>
+      <text class="xd-on xd-mid" x="149" y="143">Fast-Pay BFT Committee</text>
+      <text class="xd-on-sub xd-mid" x="149" y="159">≤ 21 nodes · 1 RTT · ~0.2 s final</text>
+      <rect class="xd-node" x="278" y="124" width="230" height="42" rx="8"/>
+      <text class="xd-title-sm xd-mid" x="393" y="143">Deterministic Contracts</text>
+      <text class="xd-sub xd-mid" x="393" y="159">Swaps, escrow, CredScript, DEX</text>
+      <rect class="xd-node-success" x="520" y="124" width="228" height="42" rx="8"/>
+      <text class="xd-txt-success xd-mid" x="634" y="143">Shielded Pool &amp; Stealth</text>
+      <text class="xd-sub xd-mid" x="634" y="159">ZK-STARK notes · Proof of Innocence</text>
+
+      <!-- Layer 1: Consensus & Network -->
+      <rect class="xd-zone" x="18" y="186" width="744" height="74" rx="12"/>
+      <text class="xd-zone-label" x="32" y="204">LAYER 1 · CONSENSUS, EPOCHS &amp; PEER-TO-PEER</text>
+      <rect class="xd-node" x="32" y="212" width="234" height="38" rx="8"/>
+      <text class="xd-title-sm xd-mid" x="149" y="235">PoNC 60s Epoch Share-DAG</text>
+      <rect class="xd-node" x="278" y="212" width="230" height="38" rx="8"/>
+      <text class="xd-title-sm xd-mid" x="393" y="235">Recursive STARK Epoch Folding</text>
+      <rect class="xd-node" x="520" y="212" width="228" height="38" rx="8"/>
+      <text class="xd-title-sm xd-mid" x="634" y="235">UDP P2P · Sharded DHT · WAL</text>
+
+      <!-- Layer 0: Cryptography & Constitutional Invariants -->
+      <rect class="xd-zone-success" x="18" y="270" width="744" height="72" rx="12"/>
+      <text class="xd-zone-label-success" x="32" y="288">LAYER 0 · HYBRID POST-QUANTUM CRYPTOGRAPHY &amp; IMMUTABLE CONSTITUTION</text>
+      <rect class="xd-node" x="32" y="296" width="174" height="36" rx="8"/>
+      <text class="xd-mono-sm xd-mid" x="119" y="318">Schnorr + ML-DSA-65</text>
+      <rect class="xd-node" x="216" y="296" width="174" height="36" rx="8"/>
+      <text class="xd-mono-sm xd-mid" x="303" y="318">X25519 + ML-KEM-768</text>
+      <rect class="xd-node" x="400" y="296" width="166" height="36" rx="8"/>
+      <text class="xd-mono-sm xd-mid" x="483" y="318">RPO-256 / M31 STARK</text>
+      <rect class="xd-node-warning" x="576" y="296" width="172" height="36" rx="8"/>
+      <text class="xd-txt-warning xd-mid" x="662" y="318">0 Premine · No Freeze</text>
+    </svg>
+    <figcaption>Every consensus rule, cryptographic primitive, wire codec, and constitutional invariant lives in the deterministic <code>#![no_std]</code> <strong>xcr-protocol</strong> workspace (zero third-party dependencies), frozen read-only before Mainnet Epoch 0.</figcaption>
+  </figure>
+</div>

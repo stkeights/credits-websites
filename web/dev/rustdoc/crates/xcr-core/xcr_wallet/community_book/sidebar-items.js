@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["community_book_path","refresh_community"],"struct":["CommunityBook","CommunitySnapshot","HeldPaymentView"]};

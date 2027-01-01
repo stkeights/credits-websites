@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["UriError"],"fn":["parse_bip21"],"struct":["PaymentUri"]};

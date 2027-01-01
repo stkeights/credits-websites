@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["HANDLE_FREED_DOMAIN","HANDLE_SWEEP_EVERY_EPOCHS","MAX_ABANDONED_HANDLES_PER_SWEEP"],"fn":["build_abandoned_handle_release_records","handle_freed_tx_id"],"struct":["AbandonedHandleSweep"]};

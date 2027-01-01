@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ACCESS_LIST_DISCOUNT_BPS"],"fn":["cross_shard_bridge_id","cross_shard_outbound_lock_digest","execute_consensus_tx","execute_consensus_tx_on_shard","execute_cross_shard_outbound_lock","execute_cross_shard_receipt_claim","required_consensus_fee"]};

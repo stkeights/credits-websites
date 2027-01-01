@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gen:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>xcr_sdk::paychan · Credits for developers</title>
+<meta name="description" content="Payment channels for many tiny payments to one recipient.">
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<script src="../../../shared/theme.js"></script>
+<link rel="stylesheet" href="../../../shared/credits.css">
+<link rel="stylesheet" href="../../assets/dev.css">
+<script src="../../assets/dev.js" defer></script>
+<!-- /gen:head -->
+</head>
+<body data-root="../../">
+<!-- gen:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/" aria-current="true">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+  </div>
+</nav>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../">
+      <img src="../../../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Developers</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Safety</a><a href="../../accept-payments/">Payments</a><a href="../../sdk/" aria-current="true">Reference</a><a href="../../run-a-node/">Run a node</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192V40a88,88,0,0,1,0,176Z"/></svg></button>
+      <details class="mobile-nav">
+        <summary class="icon-btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation"><a href="../../how-it-works/">How it works</a><a href="../../quick-start/">Quick start</a><a href="../../building-safely/">Building safely</a><a href="../../accept-payments/">Accept payments</a><a href="../../sdk/" aria-current="true">SDK reference</a><a href="../../rpc/">RPC reference</a><a href="../../cli/">CLI reference</a><a href="../../rustdoc/">Rustdoc API</a><a href="../../maps/">Codebase maps</a><a href="../../run-a-node/">Run a node</a><a class="menu-cta" href="../../#hello">Start building</a></nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="../../#hello">Start building</a>
+    </div>
+  </div>
+</header>
+<!-- /gen:header -->
+<div class="container">
+<div class="docs-layout">
+<!-- gen:sidebar -->
+<aside class="docs-nav" aria-label="Developer docs">
+  <div class="docs-search" data-search hidden>
+    <label for="docs-search-input" class="visually-hidden">Search the docs</label>
+    <div class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-describedby="docs-search-status" aria-controls="docs-search-results"></div>
+    <p id="docs-search-status" class="search-status" role="status" aria-live="polite"></p>
+    <ul id="docs-search-results" class="search-results"></ul>
+  </div>
+  <details class="docs-menu" open>
+    <summary>Contents</summary>
+    <h4>Get started</h4>
+    <a href="../../how-it-works/">How it works</a>
+    <a href="../../quick-start/">Quick start</a>
+    <a href="../../building-safely/">Building safely</a>
+    <h4>Build</h4>
+    <a href="../../accept-payments/">Accept payments</a>
+    <h4>Reference</h4>
+    <a href="../../sdk/" aria-current="true">SDK reference</a>
+    <ul class="toc">
+      <li><a href="#main" aria-current="page">paychan</a></li>
+      <li><a href="#types">Types</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#constants">Constants</a></li>
+    </ul>
+    <a href="../../rpc/">RPC reference</a>
+    <a href="../../cli/">CLI reference</a>
+    <a href="../../rustdoc/">Rustdoc API</a>
+    <a href="../../maps/">Codebase maps</a>
+    <h4>Operate</h4>
+    <a href="../../run-a-node/">Run a node</a>
+    <h4>Elsewhere</h4>
+    <a href="https://xcr-credits.net/">Network status</a>
+    <a href="https://github.com/xcr-org/xcr-core">Source code</a>
+  </details>
+</aside>
+<!-- /gen:sidebar -->
+<main id="main" class="docs-main" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">SDK reference</a> <span aria-hidden="true">/</span> <span aria-current="page">paychan</span></nav>
+<div class="prose wide">
+<h1><code>xcr_sdk::paychan</code></h1>
+<p class="lead">Payment channels for many tiny payments to one recipient.</p>
+<p class="muted">Generated from <code>crates/xcr-contracts/src/paychan.rs</code>. Items re-exported at the crate root are shown with their short path. <a href="../../rustdoc/crates/xcr-core/xcr_sdk/paychan/index.html">Open in Rustdoc</a>.</p>
+<h2 id="types">Types</h2>
+<article class="ref-item" id="PayChanVoucher">
+<h3><code>xcr_sdk::PayChanVoucher</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct PayChanVoucher</code></pre>
+<p>Cumulative off-chain streaming micropayment voucher (<code>xcrchan1_&lt;hex&gt;</code>): a 40-byte body and the payer's signature (105 bytes in all for Schnorr keys; hybrid keys embed their key bundle, 5,399 bytes, which no longer fits a single QR code).</p>
+<details class="members"><summary>Public fields and methods (11)</summary><ul>
+<li><code>pub channel_id: Hash32</code></li>
+<li><code>pub cumulative_amount: Amount</code></li>
+<li><code>pub signature_bytes: Vec&lt;u8&gt;</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub const BODY_LEN: usize</code><br><span class="muted">Length of the body before the payer signature (<code>channel_id</code> 32B + <code>cumulative_amount</code> 16B).</span></li>
+<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Largest encoded voucher (suite-agile PQ signature up to <code>MAX_ACCOUNT_SIG_BYTES</code>, including <code>SLH-DSA-256s</code> <code>0x07</code>).</span></li>
+<li><code>pub fn sign_tick(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], channel_id: Hash32, cumulative_amount: Amount) -&gt; Self</code><br><span class="muted">Signs a new cumulative off-chain tick voucher in <code>~35 µs</code> with zero network I/O.</span></li>
+<li><code>pub fn verify_offchain(&amp;self, chain: &amp;ChainDomain, expected_channel: &amp;Hash32, payer_pubkey: &amp;PublicKey, channel_deposit: Amount, previous_cumulative: Amount) -&gt; bool</code><br><span class="muted">Instant off-chain merchant/API verification (<code>~45 µs</code>): checks signature, cap, and monotonicity.</span></li>
+<li><code>pub fn verify_signature(&amp;self, chain: &amp;ChainDomain, payer_pubkey: &amp;PublicKey) -&gt; bool</code><br><span class="muted">Verifies the payer's signature against <code>payer_pubkey</code>.</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="SubBitPayChanVoucher">
+<h3><code>xcr_sdk::SubBitPayChanVoucher</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct SubBitPayChanVoucher</code></pre>
+<p>High-precision (<code>10^-18 XCR</code>) off-chain streaming voucher (<code>xcrchanp1_&lt;hex&gt;</code>) allowing AI inference, per-packet mesh routing, and joule-scale energy metering even if <code>1 bit</code> (<code>10^-12 XCR</code>) appreciates above <code>$0.01</code> over centuries. Rounds down to whole <code>bits</code> at L1 channel close.</p>
+<details class="members"><summary>Public fields and methods (12)</summary><ul>
+<li><code>pub channel_id: Hash32</code></li>
+<li><code>pub cumulative_pico_xcr: u128</code></li>
+<li><code>pub signature: Vec&lt;u8&gt;</code></li>
+<li><code>pub const PREFIX: &amp;'static str</code></li>
+<li><code>pub const BODY_LEN: usize</code></li>
+<li><code>pub const MAX_RAW_LEN: usize</code><br><span class="muted">Largest encoded sub-bit voucher (suite-agile PQ signature up to <code>MAX_ACCOUNT_SIG_BYTES</code>, including <code>SLH-DSA-256s</code> <code>0x07</code>).</span></li>
+<li><code>pub fn sign_subbit_tick(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], channel_id: Hash32, cumulative_pico_xcr: u128) -&gt; Self</code></li>
+<li><code>pub fn settleable_l1_amount(&amp;self, channel_deposit: Amount) -&gt; Amount</code><br><span class="muted">Whole-bit Layer-1 settlement amount (<code>floor(cumulative_pico_xcr / 1_000_000)</code>), clamped to <code>channel_deposit</code>.</span></li>
+<li><code>pub fn verify_offchain(&amp;self, chain: &amp;ChainDomain, expected_channel: &amp;Hash32, payer_pubkey: &amp;PublicKey, channel_deposit: Amount, previous_pico_xcr: u128) -&gt; bool</code></li>
+<li><code>pub fn verify_signature(&amp;self, chain: &amp;ChainDomain, payer_pubkey: &amp;PublicKey) -&gt; bool</code><br><span class="muted">Verifies the payer's signature against <code>payer_pubkey</code>.</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ChannelCloseProof">
+<h3><code>xcr_sdk::ChannelCloseProof</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ChannelCloseProof</code></pre>
+<p>The voucher a channel is closed with: either kind the payer may have signed.</p>
+<details class="members"><summary>Variants and methods (6)</summary><ul>
+<li><code>WholeBit</code></li>
+<li><code>SubBit</code></li>
+<li><code>pub const fn channel_id(&amp;self) -&gt; &amp;Hash32</code><br><span class="muted">The channel the voucher names.</span></li>
+<li><code>pub fn from_uri(uri: &amp;str) -&gt; Option&lt;Self&gt;</code><br><span class="muted">Reads either voucher code: <code>xcrchan1_...</code> or <code>xcrchanp1_...</code>.</span></li>
+<li><code>pub fn to_uri(&amp;self) -&gt; String</code></li>
+<li><code>pub fn settle_amount_bits(&amp;self, chain: &amp;ChainDomain, channel_id: &amp;Hash32, payer_pubkey: &amp;PublicKey, deposit: Amount, already_settled: Amount) -&gt; Result&lt;Amount, ChannelCloseError&gt;</code><br><span class="muted">The channel's new settled total, in whole bits, if it is closed with this voucher.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="ChannelCloseError">
+<h3><code>xcr_sdk::ChannelCloseError</code> <span class="chip">enum</span></h3>
+<pre class="sig"><code>pub enum ChannelCloseError</code></pre>
+<p>Why a channel close is refused.</p>
+<details class="members"><summary>Variants and methods (6)</summary><ul>
+<li><code>WrongChannel</code><br><span class="muted">The voucher was signed for another channel.</span></li>
+<li><code>CapacityOverflow</code><br><span class="muted">What the channel still holds plus what it has paid does not fit in 64 bits.</span></li>
+<li><code>ExceedsDeposit</code><br><span class="muted">A whole-bit voucher for more than the channel ever held.</span></li>
+<li><code>BadSignature</code><br><span class="muted">The signature is not the payer's over this voucher.</span></li>
+<li><code>Zero</code><br><span class="muted">The voucher is worth no whole bit.</span></li>
+<li><code>Stale</code><br><span class="muted">The voucher is worth no more than the channel has already paid.</span></li>
+</ul></details>
+</article>
+<article class="ref-item" id="WatchtowerBlob">
+<h3><code>xcr_sdk::paychan::WatchtowerBlob</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct WatchtowerBlob</code></pre>
+<p>Encrypted state backup and bounty held by an outsourcing watchtower (<code>E-05</code>).</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub encrypted_state: Vec&lt;u8&gt;</code></li>
+<li><code>pub bounty: Amount</code></li>
+<li><code>pub channel_id: Hash32</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="StreamingMicroVoucher">
+<h3><code>xcr_sdk::paychan::StreamingMicroVoucher</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct StreamingMicroVoucher</code></pre>
+<p>Single off-chain streaming micropayment voucher compressed into one L1 settlement delta (<code>Stage-2 #17</code>).</p>
+<details class="members"><summary>Public fields and methods (3)</summary><ul>
+<li><code>pub seq: u64</code></li>
+<li><code>pub cumulative_paid: Amount</code></li>
+<li><code>pub hash_chain_preimage: Option&lt;[u8; 32]&gt;</code></li>
+</ul></details>
+</article>
+<article class="ref-item" id="CompressedChannelSettlement">
+<h3><code>xcr_sdk::paychan::CompressedChannelSettlement</code> <span class="chip">struct</span></h3>
+<pre class="sig"><code>pub struct CompressedChannelSettlement</code></pre>
+<p>Collapsed L1 settlement delta produced by <code>verify_and_compress_voucher_batch</code>.</p>
+<details class="members"><summary>Public fields and methods (7)</summary><ul>
+<li><code>pub channel_id: Hash32</code></li>
+<li><code>pub voucher_count: u16</code></li>
+<li><code>pub first_seq: u64</code></li>
+<li><code>pub final_seq: u64</code></li>
+<li><code>pub final_cumulative_paid: Amount</code></li>
+<li><code>pub settlement_delta: Amount</code></li>
+<li><code>pub new_hash_chain_anchor: Option&lt;Hash32&gt;</code></li>
+</ul></details>
+</article>
+<h2 id="functions">Functions</h2>
+<article class="ref-item" id="paychan_open_signing_digest">
+<h3><code>xcr_sdk::paychan_open_signing_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paychan_open_signing_digest(chain: &amp;ChainDomain, payer: &amp;Address, payee: &amp;Address, deposit: Amount, fee: Amount, expiry_unix: u64, salt: &amp;[u8; 16]) -&gt; Hash32</code></pre>
+<p>Canonical signing digest for opening a unidirectional <code>PayChan</code> on Layer 1.</p>
+</article>
+<article class="ref-item" id="sign_paychan_open">
+<h3><code>xcr_sdk::sign_paychan_open</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_paychan_open(chain: &amp;ChainDomain, master_seed: &amp;[u8; 32], payee: &amp;Address, deposit: Amount, fee: Amount, expiry_unix: u64, salt: [u8; 16]) -&gt; (Address, PublicKey, Hash32, Vec&lt;u8&gt;)</code></pre>
+<p>Signs an <code>OpenPayChannel</code> request using <code>master_seed</code>.</p>
+</article>
+<article class="ref-item" id="paychan_tick_digest">
+<h3><code>xcr_sdk::paychan_tick_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paychan_tick_digest(chain: &amp;ChainDomain, channel_id: &amp;Hash32, cumulative_amount: Amount) -&gt; Hash32</code></pre>
+<p>Canonical digest signed by each off-chain cumulative <code>PayChanVoucher</code>.</p>
+</article>
+<article class="ref-item" id="paychan_subbit_tick_digest">
+<h3><code>xcr_sdk::paychan_subbit_tick_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paychan_subbit_tick_digest(chain: &amp;ChainDomain, channel_id: &amp;Hash32, cumulative_pico_xcr: u128) -&gt; Hash32</code></pre>
+<p>Canonical digest signed by each sub-bit (<code>10^-18 XCR</code>) streaming voucher.</p>
+</article>
+<article class="ref-item" id="is_valid_eltoo_replacement">
+<h3><code>xcr_sdk::paychan::is_valid_eltoo_replacement</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn is_valid_eltoo_replacement(old_seq: u64, new_seq: u64) -&gt; bool</code></pre>
+<p>Returns <code>true</code> when an Eltoo channel update strictly advances <code>state_seq</code> (<code>new_seq &gt; old_seq</code>).</p>
+</article>
+<article class="ref-item" id="paychan_reclaim_opens_at">
+<h3><code>xcr_sdk::paychan_reclaim_opens_at</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub const fn paychan_reclaim_opens_at(expiry_unix: u64) -&gt; u64</code></pre>
+<p>The first seal time at which the payer of a channel expiring at <code>expiry_unix</code> may reclaim it.</p>
+</article>
+<article class="ref-item" id="paychan_reclaim_digest">
+<h3><code>xcr_sdk::paychan_reclaim_digest</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paychan_reclaim_digest(chain: &amp;ChainDomain, channel_id: &amp;Hash32) -&gt; Hash32</code></pre>
+<p>What the payer signs to take back what an expired channel still holds.</p>
+</article>
+<article class="ref-item" id="sign_paychan_reclaim">
+<h3><code>xcr_sdk::sign_paychan_reclaim</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn sign_paychan_reclaim(chain: &amp;ChainDomain, payer_seed: &amp;[u8; 32], channel_id: &amp;Hash32) -&gt; Vec&lt;u8&gt;</code></pre>
+<p>The payer's signed reclaim of <code>channel_id</code>.</p>
+</article>
+<article class="ref-item" id="verify_paychan_reclaim">
+<h3><code>xcr_sdk::verify_paychan_reclaim</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_paychan_reclaim(chain: &amp;ChainDomain, channel_id: &amp;Hash32, payer_pubkey: &amp;PublicKey, sig: &amp;[u8]) -&gt; bool</code></pre>
+<p>Checks a reclaim against the payer key the channel stores.</p>
+</article>
+<article class="ref-item" id="paychan_hash_chain_step">
+<h3><code>xcr_sdk::paychan::paychan_hash_chain_step</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paychan_hash_chain_step(channel_id: &amp;Hash32, value: &amp;[u8; 32]) -&gt; Hash32</code></pre>
+<p>Single domain-separated PayWord hash-chain step bound to <code>channel_id</code>.</p>
+</article>
+<article class="ref-item" id="paychan_hash_chain_advance">
+<h3><code>xcr_sdk::paychan::paychan_hash_chain_advance</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn paychan_hash_chain_advance(channel_id: &amp;Hash32, preimage: &amp;[u8; 32], steps: u64) -&gt; Option&lt;Hash32&gt;</code></pre>
+<p>Advances a PayWord hash-chain value <code>steps</code> times (<code>steps &lt;= MAX_CHANNEL_BATCH_VOUCHERS</code>).</p>
+</article>
+<article class="ref-item" id="verify_and_compress_voucher_batch">
+<h3><code>xcr_sdk::paychan::verify_and_compress_voucher_batch</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_and_compress_voucher_batch(channel_id: &amp;Hash32, hash_chain_anchor: Option&lt;&amp;Hash32&gt;, vouchers: &amp;[StreamingMicroVoucher]) -&gt; Result&lt;CompressedChannelSettlement, &amp;'static str&gt;</code></pre>
+<p>Verifies and compresses up to <code>MAX_CHANNEL_BATCH_VOUCHERS</code> (<code>1,024</code>) off-chain streaming micropayments starting from <code>seq = 0</code> / <code>already_settled = 0</code> into a single L1 settlement delta.</p>
+</article>
+<article class="ref-item" id="verify_and_compress_voucher_batch_from">
+<h3><code>xcr_sdk::paychan::verify_and_compress_voucher_batch_from</code> <span class="chip">fn</span></h3>
+<pre class="sig"><code>pub fn verify_and_compress_voucher_batch_from(channel_id: &amp;Hash32, base_seq: u64, already_settled: Amount, hash_chain_anchor: Option&lt;&amp;Hash32&gt;, vouchers: &amp;[StreamingMicroVoucher]) -&gt; Result&lt;CompressedChannelSettlement, &amp;'static str&gt;</code></pre>
+<p>Like <code>verify_and_compress_voucher_batch</code>, resuming from an existing on-chain checkpoint <code>(base_seq, already_settled, hash_chain_anchor)</code> and computing <code>settlement_delta = final_cumulative_paid - already_settled</code>.</p>
+</article>
+<h2 id="constants">Constants</h2>
+<article class="ref-item" id="PICO_PER_BIT">
+<h3><code>xcr_sdk::PICO_PER_BIT</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PICO_PER_BIT: u128</code></pre>
+<p>Sub-bit resolution inside <code>PayChan</code> streaming vouchers (<code>1 bit = 1,000,000 pico_xcr</code>, so <code>1 pico_xcr = 10^-18 XCR</code> — 18 decimal places, <code>docs/LONG_TERM_SUSTAINABILITY.md</code> #13).</p>
+</article>
+<article class="ref-item" id="PAYCHAN_DISPUTE_QUOTA_BPS">
+<h3><code>xcr_sdk::paychan::PAYCHAN_DISPUTE_QUOTA_BPS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAYCHAN_DISPUTE_QUOTA_BPS: u16</code></pre>
+<p>Reserved blockspace quota for payment-channel dispute transactions (<code>2,000 bps = 20%</code>, <code>E-05</code>).</p>
+</article>
+<article class="ref-item" id="PAYCHAN_RECLAIM_GRACE_SECS">
+<h3><code>xcr_sdk::PAYCHAN_RECLAIM_GRACE_SECS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const PAYCHAN_RECLAIM_GRACE_SECS: u64</code></pre>
+<p>How long after a channel's expiry the payee alone may still close it with a voucher. Only after this may the payer take the rest back (<code>paychan_reclaim_digest</code>), so a payee who is briefly offline at expiry still collects what the payer signed.</p>
+</article>
+<article class="ref-item" id="MAX_CHANNEL_BATCH_VOUCHERS">
+<h3><code>xcr_sdk::paychan::MAX_CHANNEL_BATCH_VOUCHERS</code> <span class="chip">const</span></h3>
+<pre class="sig"><code>pub const MAX_CHANNEL_BATCH_VOUCHERS: usize</code></pre>
+<p>Maximum number of off-chain streaming micro-vouchers collapsed in one batch (<code>Stage-2 #17</code>).</p>
+</article>
+</div>
+</main>
+</div>
+</div>
+<!-- gen:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="https://xcr-credits.com/"><img src="../../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Credits sites</h2>
+        <ul>
+          <li><a href="https://xcr-credits.com/">Product</a></li>
+          <li><a href="https://xcr-credits.org/">Project</a></li>
+          <li><a href="https://xcr-credits.dev/">Developers</a></li>
+          <li><a href="https://xcr-credits.net/">Network</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Trust</h2>
+        <ul>
+          <li><a href="https://xcr-credits.org/claims/">Proof of claims</a></li>
+          <li><a href="https://xcr-credits.org/security/">Security</a></li>
+          <li><a href="https://xcr-credits.org/licence/">Licence</a></li>
+          <li><a href="https://xcr-credits.org/brand/">Brand</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Help</h2>
+        <ul>
+          <li><a href="../../rustdoc/">Rustdoc API</a></li>
+          <li><a href="../../maps/">Codebase maps</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
+          <li><a href="https://xcr-credits.com/help/">Help centre</a></li>
+          <li><a href="https://github.com/xcr-org/xcr-core">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies.</p>
+  </div>
+</footer>
+<!-- /gen:footer -->
+</body>
+</html>

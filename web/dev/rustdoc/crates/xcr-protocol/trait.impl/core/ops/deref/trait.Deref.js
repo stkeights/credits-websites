@@ -1,0 +1,9 @@
+(function() {
+    const implementors = Object.fromEntries([["xcr_csprng",[["impl&lt;T: <a class=\"trait\" href=\"xcr_csprng/zeroize/trait.Zeroize.html\" title=\"trait xcr_csprng::zeroize::Zeroize\">Zeroize</a>&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/ops/deref/trait.Deref.html\" title=\"trait core::ops::deref::Deref\">Deref</a> for <a class=\"struct\" href=\"xcr_csprng/zeroize/struct.Zeroizing.html\" title=\"struct xcr_csprng::zeroize::Zeroizing\">Zeroizing</a>&lt;T&gt;",0]]],["xcr_state",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/ops/deref/trait.Deref.html\" title=\"trait core::ops::deref::Deref\">Deref</a> for <a class=\"struct\" href=\"xcr_state/undo/struct.LedgerStage.html\" title=\"struct xcr_state::undo::LedgerStage\">LedgerStage</a>&lt;'_&gt;",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/ops/deref/trait.Deref.html\" title=\"trait core::ops::deref::Deref\">Deref</a> for <a class=\"struct\" href=\"xcr_state/wal_engine/struct.WalEngine.html\" title=\"struct xcr_state::wal_engine::WalEngine\">WalEngine</a>",0],["impl&lt;T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/ops/deref/trait.Deref.html\" title=\"trait core::ops::deref::Deref\">Deref</a> for <a class=\"struct\" href=\"xcr_state/shared_set/struct.SharedSet.html\" title=\"struct xcr_state::shared_set::SharedSet\">SharedSet</a>&lt;T&gt;",0]]]]);
+    if (window.register_implementors) {
+        window.register_implementors(implementors);
+    } else {
+        window.pending_implementors = implementors;
+    }
+})()
+//{"start":59,"fragment_lengths":[449,923]}

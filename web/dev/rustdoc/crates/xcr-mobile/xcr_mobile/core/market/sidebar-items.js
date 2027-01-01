@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["fetch_market"],"struct":["MarketAsset","MarketSnapshot","OrderRow","PoolView"]};

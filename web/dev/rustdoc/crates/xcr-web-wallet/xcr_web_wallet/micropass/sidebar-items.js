@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["EMBED_MICROPASS_JS","MAX_CHALLENGE_TTL_SECS","MAX_PENDING_CONFIRMS","MAX_SITES","MAX_USED_CHALLENGES","MICROPASS_PAGE_HTML"],"enum":["Decision"],"fn":["decide","envelope_name","normalize_origin"],"struct":["MicropassBook","MicropassRequest","SiteAllowance","SiteRule"]};

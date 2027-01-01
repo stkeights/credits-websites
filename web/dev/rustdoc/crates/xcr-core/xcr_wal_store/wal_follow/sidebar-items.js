@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_RECORDS_PER_POLL"],"struct":["FollowPoll","WalFollower"]};

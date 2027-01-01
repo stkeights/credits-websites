@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_MAX_SEGMENT_BYTES","DEFAULT_SEGMENTED_STORE_DOMAIN","HARD_MAX_SEGMENT_BYTES","MIN_SEGMENT_BYTES","SEGMENT_HEADER_MAGIC","SEGMENT_INDEX_MAGIC"],"struct":["EncryptedSegmentedLog","SegmentMeta","SegmentedOwnerOnlyStore","SegmentedRecord","SegmentedRecordIter","SegmentedStoreConfig"]};

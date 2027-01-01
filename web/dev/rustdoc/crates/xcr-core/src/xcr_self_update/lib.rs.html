@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates\xcr-self-update\src\lib.rs`."><title>lib.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="xcr_self_update" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">xcr_self_update/</div>lib.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// ============================================================================================== //
+<a href=#2 id=2 data-nosnippet>2</a>//                          ..::-----::..                                                         //
+<a href=#3 id=3 data-nosnippet>3</a>//                    ..::--=============--::..                     CREDITS (XCR)                 //
+<a href=#4 id=4 data-nosnippet>4</a>//              ..::--=========================--::..               ----------------------------- //
+<a href=#5 id=5 data-nosnippet>5</a>//        ..::--=====================================--::..         PEOPLE * PROGRESS * SECURITY  //
+<a href=#6 id=6 data-nosnippet>6</a>//  ..::--==================-------------==================--::..                                 //
+<a href=#7 id=7 data-nosnippet>7</a>// :==================-------------------------==================:  INTEGRITY                     //
+<a href=#8 id=8 data-nosnippet>8</a>// :==============---------------------------------==============:  INNOVATION                    //
+<a href=#9 id=9 data-nosnippet>9</a>// :==========-----------------------------------------==========:  OPPORTUNITY FOR ALL           //
+<a href=#10 id=10 data-nosnippet>10</a>// :=========--------###---------------------###--------=========:                                //
+<a href=#11 id=11 data-nosnippet>11</a>// :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      //
+<a href=#12 id=12 data-nosnippet>12</a>// :=========--------#####-----------------#####--------=========:  Apache-2.0                    //
+<a href=#13 id=13 data-nosnippet>13</a>// :=================#####=================#####=================:  Copyright (c) 2026 Credits    //
+<a href=#14 id=14 data-nosnippet>14</a>// :---------======###############################======---------:                                //
+<a href=#15 id=15 data-nosnippet>15</a>// :---------======###############################======---------:  ----------------------------- //
+<a href=#16 id=16 data-nosnippet>16</a>// :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci //
+<a href=#17 id=17 data-nosnippet>17</a>// :---------=============#####=======#####=============---------:  rbcv sxal cupc inxn zczz wjjy //
+<a href=#18 id=18 data-nosnippet>18</a>//  :---------========#########################========---------:   zlpn jdzq tmkj ggpe rxjt bwoe //
+<a href=#19 id=19 data-nosnippet>19</a>//  :---------=========#######################=========---------:   lnlk qsyw sbyw jrpd verh sjhs //
+<a href=#20 id=20 data-nosnippet>20</a>//  :----------=============######+######=============----------:   xgdo xgfu                     //
+<a href=#21 id=21 data-nosnippet>21</a>//   :----------=============###########=============----------:    ----------------------------- //
+<a href=#22 id=22 data-nosnippet>22</a>//    :----------=============#########=============----------:                                   //
+<a href=#23 id=23 data-nosnippet>23</a>//     :-----------============#######============-----------:       VALORES * CONNEXIO * AUCTIO  //
+<a href=#24 id=24 data-nosnippet>24</a>//      :-----------============#####============-----------:                                     //
+<a href=#25 id=25 data-nosnippet>25</a>//        :-----------===========###===========-----------:                                       //
+<a href=#26 id=26 data-nosnippet>26</a>//         :------------==========#==========------------:                                        //
+<a href=#27 id=27 data-nosnippet>27</a>//           :-------------===============-------------:                                          //
+<a href=#28 id=28 data-nosnippet>28</a>//             ::---------------=====---------------::                                            //
+<a href=#29 id=29 data-nosnippet>29</a>//                ::-------------------------------::                                             //
+<a href=#30 id=30 data-nosnippet>30</a>//                   ::-------------------------::                                                //
+<a href=#31 id=31 data-nosnippet>31</a>//                       :::---------------:::                                                    //
+<a href=#32 id=32 data-nosnippet>32</a>//                            :::::::::::                                                         //
+<a href=#33 id=33 data-nosnippet>33</a>// ============================================================================================== //
+<a href=#34 id=34 data-nosnippet>34</a>
+<a href=#35 id=35 data-nosnippet>35</a></span><span class="attr">#![forbid(unsafe_code)]
+<a href=#36 id=36 data-nosnippet>36</a>
+<a href=#37 id=37 data-nosnippet>37</a></span><span class="doccomment">//! **P2P Merkle-Swarm Node Self-Updater (`NodeSwarmUpdater`)** with **`1% -&gt; 10% -&gt; 100%` Canary
+<a href=#38 id=38 data-nosnippet>38</a>//! Health Waves**, **Pre-Flight `--self-check` Verification**, **Boot-Health Watchdog Rollback**,
+<a href=#39 id=39 data-nosnippet>39</a>//! and **Testnet `PRACTICE_NETWORK_RUN` Auto-Migration**.
+<a href=#40 id=40 data-nosnippet>40</a>//!
+<a href=#41 id=41 data-nosnippet>41</a>//! Designed for `100,000+` everyday home &amp; server operators:
+<a href=#42 id=42 data-nosnippet>42</a>//! 1. **Zero GitHub / CDN Single Point of Failure:** Releases propagate as post-quantum signed
+<a href=#43 id=43 data-nosnippet>43</a>//!    [`NodeReleaseManifest`]s over P2P (`AnnounceNodeRelease`) and `32 KiB` Merkle-verified
+<a href=#44 id=44 data-nosnippet>44</a>//!    chunks (`RequestReleaseChunk` / `ReleaseChunkData`). A node relays verified chunks to
+<a href=#45 id=45 data-nosnippet>45</a>//!    neighbors even before its own download finishes (pipelined BitTorrent swarm).
+<a href=#46 id=46 data-nosnippet>46</a>//! 2. **Consensus Sovereignty:** Installing a binary never changes consensus rules on its own;
+<a href=#47 id=47 data-nosnippet>47</a>//!    protocol rules still activate strictly via `RuleSchedule` (`&gt;= 85%` compute signalling +
+<a href=#48 id=48 data-nosnippet>48</a>//!    grace period, `docs/UPGRADES.md` §3).
+<a href=#49 id=49 data-nosnippet>49</a>//! 3. **Safe Fleet Rollouts:** Deterministic per-node rollout slots (`1%` canary -&gt; `9%` early -&gt;
+<a href=#50 id=50 data-nosnippet>50</a>//!    `90%` smooth wave) prevent simultaneous network-wide reboots and halt rollouts if epoch
+<a href=#51 id=51 data-nosnippet>51</a>//!    sealing stalls.
+<a href=#52 id=52 data-nosnippet>52</a>//! 4. **Pre-Flight + Watchdog Rollback:** Every staged binary must pass `&lt;bin&gt; --self-check` in a
+<a href=#53 id=53 data-nosnippet>53</a>//!    subprocess before swapping `&lt;exe&gt;` -&gt; `&lt;exe&gt;.prev`, and `update_boot_guard.txt` reverts to
+<a href=#54 id=54 data-nosnippet>54</a>//!    `&lt;exe&gt;.prev` automatically if the new binary crashes twice before reaching a healthy mesh loop.
+<a href=#55 id=55 data-nosnippet>55</a>//! 5. **Who May Publish (`docs/UPGRADES.md` §11):** the release keys decide when an update can
+<a href=#56 id=56 data-nosnippet>56</a>//!    be sent. There is no second phase. While the compute vote is too small or too concentrated
+<a href=#57 id=57 data-nosnippet>57</a>//!    to mean a network, the keys and the shadow run are enough and compute cannot veto. Once
+<a href=#58 id=58 data-nosnippet>58</a>//!    the window is full and no author holds more than 15%, a node installs only after 85% have
+<a href=#59 id=59 data-nosnippet>59</a>//!    signalled for a real rebuild and the grace period has passed (`handover`, `shadow`).
+<a href=#60 id=60 data-nosnippet>60</a>
+<a href=#61 id=61 data-nosnippet>61</a></span><span class="kw">use </span>std::collections::{BTreeMap, BTreeSet};
+<a href=#62 id=62 data-nosnippet>62</a><span class="kw">use </span>std::env;
+<a href=#63 id=63 data-nosnippet>63</a><span class="kw">use </span>std::fs;
+<a href=#64 id=64 data-nosnippet>64</a><span class="kw">use </span>std::io;
+<a href=#65 id=65 data-nosnippet>65</a><span class="kw">use </span>std::net::SocketAddr;
+<a href=#66 id=66 data-nosnippet>66</a><span class="kw">use </span>std::path::{Path, PathBuf};
+<a href=#67 id=67 data-nosnippet>67</a><span class="kw">use </span>std::process::Command;
+<a href=#68 id=68 data-nosnippet>68</a><span class="kw">use </span>std::sync::{Mutex, OnceLock};
+<a href=#69 id=69 data-nosnippet>69</a><span class="kw">use </span>std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+<a href=#70 id=70 data-nosnippet>70</a>
+<a href=#71 id=71 data-nosnippet>71</a><span class="kw">use </span>xcr_bulletproofs::BulletproofRange64;
+<a href=#72 id=72 data-nosnippet>72</a><span class="kw">use </span>xcr_consensus::{NetworkProfile, RuleSchedule, SignalledDeploymentStatus};
+<a href=#73 id=73 data-nosnippet>73</a><span class="kw">use </span>xcr_crypto::{Keypair, Scalar, SignatureScheme};
+<a href=#74 id=74 data-nosnippet>74</a><span class="kw">use </span>xcr_p2p::{NodeUpdateStatusWire, P2pMessage, SeedNodeReleaseChunkWire};
+<a href=#75 id=75 data-nosnippet>75</a><span class="kw">use </span>xcr_ponc::{ComputeShare, PoncVmConfig};
+<a href=#76 id=76 data-nosnippet>76</a><span class="kw">use </span>xcr_primitives::{Address, Amount, EpochId, Hash32};
+<a href=#77 id=77 data-nosnippet>77</a><span class="attr">#[cfg(test)]
+<a href=#78 id=78 data-nosnippet>78</a></span><span class="kw">use </span>xcr_release::verify_binary_chunk;
+<a href=#79 id=79 data-nosnippet>79</a><span class="kw">use </span>xcr_release::{
+<a href=#80 id=80 data-nosnippet>80</a>    BinaryChunkTree, CanaryWave, NODE_RELEASE_CHUNK_BYTES, NodeBinaryArtifact, NodeReleaseManifest,
+<a href=#81 id=81 data-nosnippet>81</a>    PlatformTarget, ReleaseAuthority, ReleaseAuthorityChain, ReleaseAuthorityPhase,
+<a href=#82 id=82 data-nosnippet>82</a>    ReleaseHandoverRules, ReleaseSignalTally, SealedComputeWindow, effective_release_phase,
+<a href=#83 id=83 data-nosnippet>83</a>};
+<a href=#84 id=84 data-nosnippet>84</a><span class="kw">pub use </span>xcr_release::{
+<a href=#85 id=85 data-nosnippet>85</a>    CompactSealedComputeWindow, EpochReleaseWorkTally, ReleaseAuthorityCheckpoint,
+<a href=#86 id=86 data-nosnippet>86</a>};
+<a href=#87 id=87 data-nosnippet>87</a><span class="kw">pub use </span>xcr_wire_protocol::p2p::SwarmBitfieldWire;
+<a href=#88 id=88 data-nosnippet>88</a><span class="kw">pub use </span>xcr_wire_protocol::release_wire::{PreSunsetAnchor, verify_authority_chain_at_epoch};
+<a href=#89 id=89 data-nosnippet>89</a><span class="kw">pub use </span>xcr_wire_protocol::update_machine::{
+<a href=#90 id=90 data-nosnippet>90</a>    ChunkAssemblyError, ChunkIngestStatus, ConductBreachKind, EPOCH_SECS, MaySwapBinary,
+<a href=#91 id=91 data-nosnippet>91</a>    NoticePeriodAndRolloutGate, RolloutGateRefused, RolloutSchedule, ShadowReplayEvidence,
+<a href=#92 id=92 data-nosnippet>92</a>    SwapAuthorizationError, SwarmChunkAssembler, TrialConductGate, TrialConductPolicy,
+<a href=#93 id=93 data-nosnippet>93</a>    TrialRollbackReason, TrialVerdict, authorize_binary_swap,
+<a href=#94 id=94 data-nosnippet>94</a>};
+<a href=#95 id=95 data-nosnippet>95</a>
+<a href=#96 id=96 data-nosnippet>96</a><span class="doccomment">/// Max concurrent `32 KiB` chunks requested in flight across P2P peers (`3 * 33 KiB = 99 KiB`),
+<a href=#97 id=97 data-nosnippet>97</a>/// sized below Linux's default `net.core.rmem_default = 212992` (`~106 KiB` after `sk_buff`
+<a href=#98 id=98 data-nosnippet>98</a>/// accounting) so pipelined chunk bursts never tail-drop in kernel UDP receive buffers.
+<a href=#99 id=99 data-nosnippet>99</a></span><span class="kw">const </span>MAX_IN_FLIGHT_SWARM_CHUNKS: usize = <span class="number">3</span>;
+<a href=#100 id=100 data-nosnippet>100</a><span class="doccomment">/// Retry a chunk from a different peer if unanswered after `600ms`.
+<a href=#101 id=101 data-nosnippet>101</a></span><span class="kw">const </span>CHUNK_REQUEST_TIMEOUT: Duration = Duration::from_millis(<span class="number">600</span>);
+<a href=#102 id=102 data-nosnippet>102</a><span class="doccomment">/// Boot-health marker written right before swapping `&lt;exe&gt;` and cleared once `READY` is reached.
+<a href=#103 id=103 data-nosnippet>103</a></span><span class="kw">const </span>BOOT_GUARD_FILE: <span class="kw-2">&amp;</span>str = <span class="string">"update_boot_guard.txt"</span>;
+<a href=#104 id=104 data-nosnippet>104</a><span class="doccomment">/// SHA-256 of the bytes moved to `&lt;exe&gt;.prev`, written beside [`BOOT_GUARD_FILE`] at swap time.
+<a href=#105 id=105 data-nosnippet>105</a></span><span class="kw">const </span>PREV_IMAGE_HASH_FILE: <span class="kw-2">&amp;</span>str = <span class="string">"update_boot_prev.sha256"</span>;
+<a href=#106 id=106 data-nosnippet>106</a>
+<a href=#107 id=107 data-nosnippet>107</a><span class="doccomment">/// Whether a verified release that is already installed over the executable should replace this
+<a href=#108 id=108 data-nosnippet>108</a>/// process. Mainnet stages that image and keeps running until the operator restarts. Devnet and
+<a href=#109 id=109 data-nosnippet>109</a>/// testnet replace the process (`exec_or_spawn_updated_node`).
+<a href=#110 id=110 data-nosnippet>110</a></span><span class="kw">pub fn </span>exec_replaces_after_staged_release(network: NetworkProfile) -&gt; bool {
+<a href=#111 id=111 data-nosnippet>111</a>    <span class="kw">match </span>network {
+<a href=#112 id=112 data-nosnippet>112</a>        NetworkProfile::Mainnet =&gt; <span class="bool-val">false</span>,
+<a href=#113 id=113 data-nosnippet>113</a>        NetworkProfile::TestnetBeta | NetworkProfile::LocalDevnet =&gt; <span class="bool-val">true</span>,
+<a href=#114 id=114 data-nosnippet>114</a>    }
+<a href=#115 id=115 data-nosnippet>115</a>}
+<a href=#116 id=116 data-nosnippet>116</a>
+<a href=#117 id=117 data-nosnippet>117</a><span class="doccomment">/// `true` when `guard_text` is an `update_boot_guard.txt` whose `target_build` is `build`.
+<a href=#118 id=118 data-nosnippet>118</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>boot_guard_names_build(guard_text: <span class="kw-2">&amp;</span>str, build: u64) -&gt; bool {
+<a href=#119 id=119 data-nosnippet>119</a>    guard_text.lines().any(|line| {
+<a href=#120 id=120 data-nosnippet>120</a>        line.split_once(<span class="string">'='</span>).is_some_and(|(k, v)| {
+<a href=#121 id=121 data-nosnippet>121</a>            k.trim() == <span class="string">"target_build" </span>&amp;&amp; v.trim().parse::&lt;u64&gt;().ok() == <span class="prelude-val">Some</span>(build)
+<a href=#122 id=122 data-nosnippet>122</a>        })
+<a href=#123 id=123 data-nosnippet>123</a>    })
+<a href=#124 id=124 data-nosnippet>124</a>}
+<a href=#125 id=125 data-nosnippet>125</a>
+<a href=#126 id=126 data-nosnippet>126</a><span class="doccomment">/// Mainnet has already installed `build`: its boot guard names it. Swapping that build again
+<a href=#127 id=127 data-nosnippet>127</a>/// would replace the previous binary. Devnet and testnet restart on the first swap, so this
+<a href=#128 id=128 data-nosnippet>128</a>/// stays false for them.
+<a href=#129 id=129 data-nosnippet>129</a></span><span class="kw">pub fn </span>mainnet_build_already_staged(network: NetworkProfile, data_dir: <span class="kw-2">&amp;</span>Path, build: u64) -&gt; bool {
+<a href=#130 id=130 data-nosnippet>130</a>    <span class="kw">if </span>exec_replaces_after_staged_release(network) {
+<a href=#131 id=131 data-nosnippet>131</a>        <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#132 id=132 data-nosnippet>132</a>    }
+<a href=#133 id=133 data-nosnippet>133</a>    <span class="kw">let </span>text = fs::read_to_string(data_dir.join(BOOT_GUARD_FILE)).unwrap_or_default();
+<a href=#134 id=134 data-nosnippet>134</a>    boot_guard_names_build(<span class="kw-2">&amp;</span>text, build)
+<a href=#135 id=135 data-nosnippet>135</a>}
+<a href=#136 id=136 data-nosnippet>136</a>
+<a href=#137 id=137 data-nosnippet>137</a><span class="kw">mod </span>binary_swap;
+<a href=#138 id=138 data-nosnippet>138</a><span class="kw">pub mod </span>constitution;
+<a href=#139 id=139 data-nosnippet>139</a><span class="kw">mod </span>handover;
+<a href=#140 id=140 data-nosnippet>140</a><span class="kw">pub mod </span>health;
+<a href=#141 id=141 data-nosnippet>141</a><span class="kw">mod </span>https_fallback;
+<a href=#142 id=142 data-nosnippet>142</a><span class="kw">mod </span>rollout;
+<a href=#143 id=143 data-nosnippet>143</a><span class="kw">mod </span>safeguards;
+<a href=#144 id=144 data-nosnippet>144</a><span class="kw">mod </span>self_check;
+<a href=#145 id=145 data-nosnippet>145</a><span class="kw">mod </span>settings;
+<a href=#146 id=146 data-nosnippet>146</a><span class="kw">pub mod </span>shadow;
+<a href=#147 id=147 data-nosnippet>147</a><span class="kw">pub mod </span>supervisor;
+<a href=#148 id=148 data-nosnippet>148</a><span class="kw">mod </span>swarm;
+<a href=#149 id=149 data-nosnippet>149</a><span class="kw">mod </span>swarm_chunks;
+<a href=#150 id=150 data-nosnippet>150</a><span class="kw">mod </span>trial;
+<a href=#151 id=151 data-nosnippet>151</a>
+<a href=#152 id=152 data-nosnippet>152</a><span class="kw">pub use </span>binary_swap::<span class="kw-2">*</span>;
+<a href=#153 id=153 data-nosnippet>153</a><span class="kw">pub use </span>handover::{SealedShareWork, is_release_side_document};
+<a href=#154 id=154 data-nosnippet>154</a><span class="kw">pub use </span>self_check::<span class="kw-2">*</span>;
+<a href=#155 id=155 data-nosnippet>155</a><span class="kw">pub use </span>settings::<span class="kw-2">*</span>;
+<a href=#156 id=156 data-nosnippet>156</a><span class="kw">pub use </span>supervisor::<span class="kw-2">*</span>;
+<a href=#157 id=157 data-nosnippet>157</a><span class="kw">pub use </span>swarm::<span class="kw-2">*</span>;
+<a href=#158 id=158 data-nosnippet>158</a><span class="kw">pub use </span>swarm_chunks::{
+<a href=#159 id=159 data-nosnippet>159</a>    HTTPS_CANARY_STALL_MAX_SECS, HTTPS_CANARY_STALL_MIN_SECS, HTTPS_STALL_MAX_SECS,
+<a href=#160 id=160 data-nosnippet>160</a>    HTTPS_STALL_MIN_SECS, HTTPS_WAVE_CANARY_SLOT_LIMIT, HttpsFallbackSchedule,
+<a href=#161 id=161 data-nosnippet>161</a>    MAX_HTTPS_FALLBACK_ATTEMPTS, MAX_PENDING_SEEDER_ADVERTISED_PEERS, TARGET_ORIGIN_SEEDERS,
+<a href=#162 id=162 data-nosnippet>162</a>};
+<a href=#163 id=163 data-nosnippet>163</a>
+<a href=#164 id=164 data-nosnippet>164</a><span class="attr">#[cfg(test)]
+<a href=#165 id=165 data-nosnippet>165</a></span><span class="kw">mod </span>audit_hardening_tests;
+<a href=#166 id=166 data-nosnippet>166</a><span class="attr">#[cfg(test)]
+<a href=#167 id=167 data-nosnippet>167</a></span><span class="kw">mod </span>notice_tests;
+<a href=#168 id=168 data-nosnippet>168</a><span class="attr">#[cfg(test)]
+<a href=#169 id=169 data-nosnippet>169</a></span><span class="kw">mod </span>release_authority_attack_tests;
+<a href=#170 id=170 data-nosnippet>170</a><span class="attr">#[cfg(test)]
+<a href=#171 id=171 data-nosnippet>171</a></span><span class="kw">mod </span>tests;
+</code></pre></div></section></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_BUILD_SUMS_FILE_BYTES","MAX_DESKTOP_FILE_BYTES","MAX_MANIFEST_BYTES","USAGE","VALUE_OPTIONS"],"fn":["authority","desktop_tag_matches","main","parse_args","read_capped","read_manifest_text","run","run_archives","run_build_sums","run_desktop"],"struct":["Args"]};

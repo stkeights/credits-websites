@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_GROUP_PLEDGE_SPAN_SECS"],"fn":["group_pledge_create_digest","group_pledge_deadline_ok","group_pledge_join_digest","group_pledge_total","sign_group_pledge_create","sign_group_pledge_join"]};

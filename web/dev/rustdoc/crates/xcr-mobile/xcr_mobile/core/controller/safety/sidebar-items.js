@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["EPOCHS_PER_DAY","LEGACY_GRACE_DAYS_RANGE","LEGACY_INACTIVITY_DAYS_RANGE"],"enum":["SafetyCommand"],"fn":["parse_and_combine_shamir_uris","vault_state_from_wire"],"mod":["estate","shield","sos"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LABEL_CHARS","MAX_TILL","PAID_IN_SHOWN"],"enum":["RefundRoute"],"fn":["clean_label","label_of","load_setup","paid_in","plan_refund","refund_route","request_link","route_words","save_refund","save_setup","split_incoming","till_book_file"],"struct":["PaidIn","RefundPlan","TillSetup","TillsView"]};

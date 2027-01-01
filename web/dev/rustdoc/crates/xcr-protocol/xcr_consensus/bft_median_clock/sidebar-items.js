@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_CLOCK_STEP_PER_EPOCH_SECS"],"fn":["weighted_median_unix"],"struct":["ConsensusClock","ValidatorTimeSample"]};

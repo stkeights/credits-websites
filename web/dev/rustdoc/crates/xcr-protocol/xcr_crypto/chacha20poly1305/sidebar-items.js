@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CHACHA20_NONCE_LEN","POLY1305_TAG_LEN","XCHACHA20_NONCE_LEN"],"fn":["chacha20_xor","hchacha20","open_in_place","seal_in_place","try_chacha20_xor","try_seal_in_place","try_xchacha20_seal_in_place","xchacha20_open_in_place","xchacha20_seal_in_place"]};

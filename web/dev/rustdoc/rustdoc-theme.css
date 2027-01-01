@@ -1,0 +1,310 @@
+/* ============================================================================================== */
+/*                          ..::-----::..                                                         */
+/*                    ..::--=============--::..                     CREDITS (XCR)                 */
+/*              ..::--=========================--::..               ----------------------------- */
+/*        ..::--=====================================--::..         PEOPLE * PROGRESS * SECURITY  */
+/*  ..::--==================-------------==================--::..                                 */
+/* :==================-------------------------==================:  INTEGRITY                     */
+/* :==============---------------------------------==============:  INNOVATION                    */
+/* :==========-----------------------------------------==========:  OPPORTUNITY FOR ALL           */
+/* :=========--------###---------------------###--------=========:                                */
+/* :=========-------#####-------------------#####-------=========:  SPDX-License-Identifier:      */
+/* :=========--------#####-----------------#####--------=========:  Apache-2.0                    */
+/* :=================#####=================#####=================:  Copyright (c) 2026 Credits    */
+/* :---------======###############################======---------:                                */
+/* :---------======###############################======---------:  ----------------------------- */
+/* :---------=======+++++#####+++++++++#####+++++=======---------:  nllv jpap lqxn dwdn uhlr xbci */
+/* :---------=============#####=======#####=============---------:  rbcv sxal cupc inxn zczz wjjy */
+/*  :---------========#########################========---------:   zlpn jdzq tmkj ggpe rxjt bwoe */
+/*  :---------=========#######################=========---------:   lnlk qsyw sbyw jrpd verh sjhs */
+/*  :----------=============######+######=============----------:   xgdo xgfu                     */
+/*   :----------=============###########=============----------:    ----------------------------- */
+/*    :----------=============#########=============----------:                                   */
+/*     :-----------============#######============-----------:       VALORES * CONNEXIO * AUCTIO  */
+/*      :-----------============#####============-----------:                                     */
+/*        :-----------===========###===========-----------:                                       */
+/*         :------------==========#==========------------:                                        */
+/*           :-------------===============-------------:                                          */
+/*             ::---------------=====---------------::                                            */
+/*                ::-------------------------------::                                             */
+/*                   ::-------------------------::                                                */
+/*                       :::---------------:::                                                    */
+/*                            :::::::::::                                                         */
+/* ============================================================================================== */
+
+/*
+ * Credits (XCR) rustdoc theme override.
+ * Matches web/shared/credits.css tokens (Smoked Gunmetal dark + cool slate light, Inter +
+ * JetBrains Mono typography, brand blue/teal accents) with clean flat surfaces and no ambient
+ * canvas background.
+ *
+ * Appended to crates/<repo>/static.files/rustdoc-*.css by scripts/build-rustdoc.{sh,ps1} and
+ * scripts/build-sites.sh. Relative font paths resolve to /shared/fonts/ on xcr-credits.dev and
+ * to web/shared/fonts/ when previewing from the repository root.
+ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../../../../../shared/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../../../../shared/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+:root.sans-serif-fonts {
+  --font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family-code: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --button-border-radius: 6px;
+  --toolbar-button-border-radius: 8px;
+  --code-block-border-radius: 8px;
+}
+
+/* ---------- Credits Light Theme ---------- */
+:root[data-theme="light"],
+:root:not([data-theme]) {
+  color-scheme: light;
+  --main-background-color: #f1f3f6;
+  --main-color: #181d26;
+  --settings-input-color: #0b5eaa;
+  --settings-input-border-color: #646f80;
+  --settings-button-color: #181d26;
+  --settings-button-border-focus: #0b5eaa;
+  --sidebar-background-color: #e6e9ef;
+  --sidebar-background-color-hover: #dce0e8;
+  --sidebar-border-color: #cfd5df;
+  --code-block-background-color: #e6e9ef;
+  --scrollbar-track-background-color: #dce0e8;
+  --scrollbar-thumb-background-color: #b4bdc9;
+  --scrollbar-color: #b4bdc9 #dce0e8;
+  --headings-border-bottom-color: #cfd5df;
+  --border-color: #cfd5df;
+  --button-background-color: #f7f8fa;
+  --right-side-color: #4a5363;
+  --code-attribute-color: #586274;
+  --toggles-color: #586274;
+  --toggle-filter: none;
+  --mobile-sidebar-menu-filter: none;
+  --search-input-focused-border-color: #0b5eaa;
+  --copy-path-button-color: #586274;
+  --code-example-button-color: #586274;
+  --code-example-button-hover-color: #181d26;
+  --warning-border-color: #994c00;
+  --type-link-color: #8b2d7a;
+  --trait-link-color: #5b3fb5;
+  --assoc-item-link-color: #0b5eaa;
+  --function-link-color: #994c00;
+  --macro-link-color: #0c7046;
+  --keyword-link-color: #0b5eaa;
+  --attribute-link-color: #0b5eaa;
+  --mod-link-color: #0b5eaa;
+  --link-color: #0b5eaa;
+  --sidebar-link-color: #094d8e;
+  --sidebar-current-link-background-color: #f7f8fa;
+  --search-result-link-focus-background-color: #dce8f5;
+  --search-result-border-color: #cfd5df;
+  --search-color: #181d26;
+  --search-error-code-background-color: #dce0e8;
+  --search-results-alias-color: #181d26;
+  --search-results-grey-color: #586274;
+  --search-tab-title-count-color: #586274;
+  --search-tab-button-not-selected-border-top-color: #cfd5df;
+  --search-tab-button-not-selected-background: #dce0e8;
+  --search-tab-button-selected-border-top-color: #0b5eaa;
+  --search-tab-button-selected-background: #f1f3f6;
+  --stab-background-color: #f2e4d4;
+  --stab-code-color: #181d26;
+  --code-highlight-kw-color: #7c3aed;
+  --code-highlight-kw-2-color: #0b5eaa;
+  --code-highlight-lifetime-color: #994c00;
+  --code-highlight-prelude-color: #094d8e;
+  --code-highlight-prelude-val-color: #bd2319;
+  --code-highlight-number-color: #0c7046;
+  --code-highlight-string-color: #0c7046;
+  --code-highlight-literal-color: #bd2319;
+  --code-highlight-attribute-color: #586274;
+  --code-highlight-self-color: #094d8e;
+  --code-highlight-macro-color: #0e7490;
+  --code-highlight-question-mark-color: #994c00;
+  --code-highlight-comment-color: #586274;
+  --code-highlight-doc-comment-color: #4a5363;
+  --src-line-numbers-span-color: #586274;
+  --src-line-number-highlighted-background-color: #dce8f5;
+  --target-background-color: #dce8f5;
+  --target-border-color: #0b5eaa;
+  --kbd-color: #181d26;
+  --kbd-background: #f7f8fa;
+  --kbd-box-shadow-color: #b4bdc9;
+  --crate-search-hover-border: #0b5eaa;
+  --src-sidebar-background-selected: #f7f8fa;
+  --src-sidebar-background-hover: #dce0e8;
+  --table-alt-row-background-color: #e6e9ef;
+  --codeblock-link-background: #dce0e8;
+  --scrape-example-toggle-line-background: #b4bdc9;
+  --scrape-example-toggle-line-hover-background: #646f80;
+  --scrape-example-code-line-highlight: #dce8f5;
+  --scrape-example-code-line-highlight-focus: #c5dcf3;
+  --scrape-example-help-border-color: #646f80;
+  --scrape-example-help-color: #4a5363;
+  --scrape-example-help-hover-border-color: #181d26;
+  --scrape-example-help-hover-color: #181d26;
+  --scrape-example-code-wrapper-background-start: rgba(241, 243, 246, 1);
+  --scrape-example-code-wrapper-background-end: rgba(241, 243, 246, 0);
+  --sidebar-resizer-hover: #1888b8;
+  --sidebar-resizer-active: #0b5eaa;
+}
+
+/* ---------- Credits Dark Theme (Smoked Gunmetal) ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --main-background-color: #0c0e11;
+  --main-color: #edf0f5;
+  --settings-input-color: #4aa8de;
+  --settings-input-border-color: #363d49;
+  --settings-button-color: #edf0f5;
+  --settings-button-border-focus: #4aa8de;
+  --sidebar-background-color: #13161b;
+  --sidebar-background-color-hover: #1b1f26;
+  --sidebar-border-color: #262b33;
+  --code-block-background-color: #090b0e;
+  --scrollbar-track-background-color: #090b0e;
+  --scrollbar-thumb-background-color: #363d49;
+  --scrollbar-color: #363d49 #090b0e;
+  --headings-border-bottom-color: #262b33;
+  --border-color: #262b33;
+  --button-background-color: #1b1f26;
+  --right-side-color: #9da5b4;
+  --code-attribute-color: #848d9d;
+  --toggles-color: #848d9d;
+  --toggle-filter: invert(90%);
+  --mobile-sidebar-menu-filter: invert(90%);
+  --search-input-focused-border-color: #4aa8de;
+  --copy-path-button-color: #9da5b4;
+  --copy-path-img-filter: invert(70%);
+  --copy-path-img-hover-filter: invert(95%);
+  --code-example-button-color: #9da5b4;
+  --code-example-button-hover-color: #edf0f5;
+  --warning-border-color: #fbbf24;
+  --type-link-color: #38d9c5;
+  --trait-link-color: #b794f4;
+  --assoc-item-link-color: #4aa8de;
+  --function-link-color: #34d399;
+  --macro-link-color: #fbbf24;
+  --keyword-link-color: #4aa8de;
+  --attribute-link-color: #4aa8de;
+  --mod-link-color: #4aa8de;
+  --link-color: #4aa8de;
+  --sidebar-link-color: #73bce6;
+  --sidebar-current-link-background-color: #132738;
+  --search-result-link-focus-background-color: #132738;
+  --search-result-border-color: #262b33;
+  --search-color: #edf0f5;
+  --search-error-code-background-color: #1b1f26;
+  --search-results-alias-color: #edf0f5;
+  --search-results-grey-color: #9da5b4;
+  --search-tab-title-count-color: #848d9d;
+  --search-tab-button-not-selected-border-top-color: #13161b;
+  --search-tab-button-not-selected-background: #13161b;
+  --search-tab-button-selected-border-top-color: #4aa8de;
+  --search-tab-button-selected-background: #0c0e11;
+  --settings-menu-filter: invert(70%);
+  --settings-menu-hover-filter: invert(95%);
+  --stab-background-color: #132738;
+  --stab-code-color: #edf0f5;
+  --code-highlight-kw-color: #c099ff;
+  --code-highlight-kw-2-color: #4aa8de;
+  --code-highlight-lifetime-color: #fbbf24;
+  --code-highlight-prelude-color: #73bce6;
+  --code-highlight-prelude-val-color: #f87171;
+  --code-highlight-number-color: #34d399;
+  --code-highlight-string-color: #34d399;
+  --code-highlight-literal-color: #f87171;
+  --code-highlight-attribute-color: #9da5b4;
+  --code-highlight-self-color: #73bce6;
+  --code-highlight-macro-color: #38d9c5;
+  --code-highlight-question-mark-color: #fbbf24;
+  --code-highlight-comment-color: #848d9d;
+  --code-highlight-doc-comment-color: #9da5b4;
+  --src-line-numbers-span-color: #67707e;
+  --src-line-number-highlighted-background-color: rgba(74, 168, 222, 0.14);
+  --target-background-color: rgba(74, 168, 222, 0.14);
+  --target-border-color: #4aa8de;
+  --kbd-color: #edf0f5;
+  --kbd-background: #1b1f26;
+  --kbd-box-shadow-color: #363d49;
+  --crate-search-hover-border: #4aa8de;
+  --src-sidebar-background-selected: #132738;
+  --src-sidebar-background-hover: #1b1f26;
+  --table-alt-row-background-color: #13161b;
+  --codeblock-link-background: #1b1f26;
+  --scrape-example-toggle-line-background: #67707e;
+  --scrape-example-toggle-line-hover-background: #9da5b4;
+  --scrape-example-code-line-highlight: #132738;
+  --scrape-example-code-line-highlight-focus: #1d3a52;
+  --scrape-example-help-border-color: #67707e;
+  --scrape-example-help-color: #edf0f5;
+  --scrape-example-help-hover-border-color: #edf0f5;
+  --scrape-example-help-hover-color: #ffffff;
+  --scrape-example-code-wrapper-background-start: rgba(12, 14, 17, 1);
+  --scrape-example-code-wrapper-background-end: rgba(12, 14, 17, 0);
+  --sidebar-resizer-hover: #1888b8;
+  --sidebar-resizer-active: #4aa8de;
+}
+
+/* ---------- Typography & Surface Polish ---------- */
+body.rustdoc {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(74, 168, 222, 0.28);
+}
+
+:root[data-theme="light"] ::selection,
+:root:not([data-theme]) ::selection {
+  background: rgba(11, 94, 170, 0.22);
+}
+
+.sidebar {
+  border-right: 1px solid var(--sidebar-border-color);
+}
+
+pre.rust,
+.docblock pre {
+  border: 1px solid var(--border-color);
+}
+
+.search-input,
+#search-button > a,
+.settings-menu > a,
+.help-menu > a,
+#toggle-all-docs {
+  border-radius: var(--toolbar-button-border-radius);
+}
+
+:root[data-theme="dark"] .search-input {
+  background-color: #13161b;
+  color: #edf0f5;
+  border: 1px solid #262b33;
+}
+
+:root[data-theme="dark"] .search-input::placeholder {
+  color: #848d9d;
+}
+
+:root[data-theme="light"] .search-input,
+:root:not([data-theme]) .search-input {
+  background-color: #f7f8fa;
+  color: #181d26;
+  border: 1px solid #cfd5df;
+}

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["OPERATOR_PHRASE_KDF"],"fn":["accepted_phrase","derive_launch_signing_seed","derive_launch_signing_seed_with","sha512"]};

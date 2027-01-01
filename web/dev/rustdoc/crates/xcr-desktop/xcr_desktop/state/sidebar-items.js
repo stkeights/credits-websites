@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_LEGACY_GRACE_DAYS","DEFAULT_LEGACY_INACTIVITY_DAYS","EPOCHS_PER_DAY"],"fn":["compile_legacy_recipient_specs","days_to_epochs","epochs_ago","format_epochs_window","sum_draft_rows_bps","vault_state_from_wire"],"struct":["LegacyDraftRow","LegacyUiState","ShamirUiState"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["PHRASE_KDF"],"fn":["accepted_phrase","cli_main","derive_authentication","derive_authentication_with","derive_classical","derive_classical_with","derive_enroll","derive_enroll_with","phrase_digest"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_DEVICE_NAME_BYTES","MAX_FRAME_BYTES","PROTOCOL_VERSION","WINDOWS_CREATE_NO_WINDOW","WORKER_COMMAND"],"enum":["WorkerMessage"],"fn":["configure_isolated_command","configure_worker_command","read_message","run_worker_on_stdio","serve","write_message"],"struct":["SearchRequest"],"trait":["BatchSearch"]};

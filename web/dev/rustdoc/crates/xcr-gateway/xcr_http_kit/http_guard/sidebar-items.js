@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_ROUTE_POLICY"],"enum":["Endpoint"],"fn":["admit","admit_with","came_through_a_proxy","cross_site","endpoint","has_session_token","header","host_is_local","refuse_popup_request_from","refuse_wallet_request_from","response_headers"],"struct":["RoutePolicy"]};

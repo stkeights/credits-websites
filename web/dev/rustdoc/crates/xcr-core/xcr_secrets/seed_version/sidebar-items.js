@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MOVE_TO_NEW_WALLET_MEMO","SEED_MARK","SEED_MARK_TAG"],"fn":["is_current_seed","new_master_seed"]};

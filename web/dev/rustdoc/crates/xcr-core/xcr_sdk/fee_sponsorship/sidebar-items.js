@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PAYMASTER_SIG_BYTES","PAYMASTER_VOUCHER_TAG"],"fn":["covered_fee_digest","paymaster_voucher_digest","sign_covered_fee"],"struct":["PaymasterVoucher"]};

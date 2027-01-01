@@ -1,0 +1,261 @@
+<section class="lede-hero" aria-labelledby="privacy-title">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Privacy</span>
+      <h1 id="privacy-title">Privacy you can choose</h1>
+      <p class="lede">Some payments should be public, like a charity showing what it raised. Others are nobody's business. Credits lets you pick, payment by payment, and show only what someone actually needs.</p>
+    </div>
+    <figure class="hero-picture">
+      <svg class="xd" viewBox="0 0 540 342" role="img" aria-labelledby="pv-t pv-d">
+        <title id="pv-t">What an on-chain observer sees across Credits' three privacy modes</title>
+        <desc id="pv-d">The same 4.50 XCR coffee payment from Sam to a café shown across three modes: Public address reveals sender, recipient, and amount; Private address hides the recipient behind a one-time stealth address; Private balance hides sender, recipient, and amount inside a zero-knowledge STARK proof.</desc>
+        <defs>
+          <pattern id="opv1-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+          </pattern>
+        </defs>
+        <rect class="xd-bg" x="2" y="2" width="536" height="338" rx="16"/>
+        <rect x="2" y="2" width="536" height="338" rx="16" fill="url(#opv1-grid)"/>
+
+        <!-- Header -->
+        <text class="xd-kicker" x="20" y="28">ON-CHAIN OBSERVER VIEW · SAME 4.50 XCR COFFEE</text>
+        <!-- Column Headers -->
+        <text class="xd-micro" x="34" y="52">SENDER</text>
+        <text class="xd-micro" x="196" y="52">RECIPIENT</text>
+        <text class="xd-micro xd-end" x="506" y="52">AMOUNT</text>
+
+        <!-- Row 1: Public Address -->
+        <rect class="xd-node" x="18" y="60" width="504" height="78" rx="12"/>
+        <rect class="xd-rail-warning" x="18" y="60" width="5" height="78" rx="2.5"/>
+        <text class="xd-title-sm" x="34" y="82">1. Public Address</text>
+        <rect class="xd-pill-warning" x="424" y="68" width="84" height="20" rx="10"/>
+        <text class="xd-txt-warning xd-mid" x="466" y="82">All visible</text>
+        <rect class="xd-node-sunken" x="34" y="96" width="110" height="28" rx="7"/>
+        <text class="xd-mono" x="46" y="114">@sam.xcr</text>
+        <text class="xd-sub xd-mid" x="168" y="114">→</text>
+        <rect class="xd-node-sunken" x="194" y="96" width="144" height="28" rx="7"/>
+        <text class="xd-mono" x="206" y="114">@cafe.xcr</text>
+        <rect class="xd-node-sunken" x="412" y="96" width="96" height="28" rx="7"/>
+        <text class="xd-mono xd-end" x="498" y="114">4.50 XCR</text>
+
+        <!-- Row 2: Private Address (Stealth) -->
+        <rect class="xd-node" x="18" y="150" width="504" height="78" rx="12"/>
+        <rect class="xd-rail-primary" x="18" y="150" width="5" height="78" rx="2.5"/>
+        <text class="xd-title-sm" x="34" y="172">2. Private Address (Stealth)</text>
+        <rect class="xd-pill-primary" x="388" y="158" width="120" height="20" rx="10"/>
+        <text class="xd-txt-primary xd-mid" x="448" y="172">Recipient hidden</text>
+        <rect class="xd-node-sunken" x="34" y="186" width="110" height="28" rx="7"/>
+        <text class="xd-mono" x="46" y="204">@sam.xcr</text>
+        <text class="xd-sub xd-mid" x="168" y="204">→</text>
+        <rect class="xd-node-success" x="194" y="186" width="174" height="28" rx="7"/>
+        <text class="xd-txt-success" x="206" y="204">one-time 7fQ2… (unlinked)</text>
+        <rect class="xd-node-sunken" x="412" y="186" width="96" height="28" rx="7"/>
+        <text class="xd-mono xd-end" x="498" y="204">4.50 XCR</text>
+
+        <!-- Row 3: Private Balance (Shielded Pool) -->
+        <rect class="xd-node-success" x="18" y="240" width="504" height="82" rx="12"/>
+        <rect class="xd-rail-success" x="18" y="240" width="5" height="82" rx="2.5"/>
+        <text class="xd-title-sm" x="34" y="262">3. Private Balance (ZK-STARK Pool)</text>
+        <rect class="xd-pill-success" x="374" y="248" width="134" height="20" rx="10"/>
+        <text class="xd-txt-success xd-mid" x="441" y="262">All hidden · PQ-safe</text>
+        <rect class="xd-zone-success" x="34" y="276" width="110" height="30" rx="7"/>
+        <text class="xd-txt-success xd-mid" x="89" y="295">Hidden</text>
+        <text class="xd-sub xd-mid" x="168" y="295">→</text>
+        <rect class="xd-zone-success" x="194" y="276" width="174" height="30" rx="7"/>
+        <text class="xd-txt-success xd-mid" x="281" y="295">Hidden (ZK proof)</text>
+        <rect class="xd-zone-success" x="412" y="276" width="96" height="30" rx="7"/>
+        <text class="xd-txt-success xd-mid" x="460" y="295">Hidden</text>
+      </svg>
+      <figcaption>The same 4.50 XCR coffee, paid three ways. You and the café always see your own details; strangers reading the network see only what the chosen mode reveals.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section-tight" aria-labelledby="levels">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">Three ways to pay</span>
+      <h2 id="levels">Pick how much is shown</h2>
+    </div>
+    <div class="see-grid">
+      <div class="see">
+        <span class="icon-tile">{{icon:storefront}}</span>
+        <h3>Public address</h3>
+        <p class="for">An <code>address:</code> address, or an <code>@handle</code> without a private address attached. Good for shops, fundraising and anything you want on the record.</p>
+        <dl>
+          <div><dt>Who paid</dt><dd><span class="chip shown">{{icon:eye}}Shown</span></dd></div>
+          <div><dt>Who was paid</dt><dd><span class="chip shown">{{icon:eye}}Shown</span></dd></div>
+          <div><dt>How much</dt><dd><span class="chip shown">{{icon:eye}}Shown</span></dd></div>
+        </dl>
+      </div>
+      <div class="see">
+        <span class="icon-tile">{{icon:user-switch}}</span>
+        <h3>Private address</h3>
+        <p class="for">The person you pay shares an <code>address/private:</code> address (or attaches one to their <code>@handle</code>). Each payment lands at a new one-time address that can't be linked to them or to their other payments.</p>
+        <dl>
+          <div><dt>Who paid</dt><dd><span class="chip shown">{{icon:eye}}Shown</span></dd></div>
+          <div><dt>Who was paid</dt><dd><span class="chip success">{{icon:eye-slash}}Hidden</span></dd></div>
+          <div><dt>How much</dt><dd><span class="chip shown">{{icon:eye}}Shown</span></dd></div>
+        </dl>
+      </div>
+      <div class="see">
+        <span class="icon-tile success">{{icon:lock}}</span>
+        <h3>Private balance</h3>
+        <p class="for">Move money into your private balance (<code>address/shielded:</code>) first. Payments from it hide everything, with protection designed to hold up against quantum computers. The shielded pool ships open from Mainnet genesis (<code>shielded_pool_deposits: true</code>) as well as on the practice network, so <code>xcr-cli pay</code> uses it by default from day one.</p>
+        <dl>
+          <div><dt>Who paid</dt><dd><span class="chip success">{{icon:eye-slash}}Hidden</span></dd></div>
+          <div><dt>Who was paid</dt><dd><span class="chip success">{{icon:eye-slash}}Hidden</span></dd></div>
+          <div><dt>How much</dt><dd><span class="chip success">{{icon:eye-slash}}Hidden</span></dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="muted rule-gap">Payments that must be public by nature, such as cancellable payments and payments passed on without a connection, use a public address.</p>
+  </div>
+</section>
+
+<section class="section-tight" aria-labelledby="examples">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">Everyday examples</span>
+      <h2 id="examples">Privacy where it matters to you</h2>
+    </div>
+    <div class="examples two">
+      <article class="example">
+        <span class="icon-tile">{{icon:user-switch}}</span>
+        <p class="situation">Paying rent every month</p>
+        <h3>Your landlord's payments stay unlinked</h3>
+        <p class="how">Pay their private address. Each month's payment goes to a fresh one-time address, so nobody reading the network can tie the payments to your landlord or to each other.</p>
+      </article>
+      <article class="example">
+        <span class="icon-tile success">{{icon:lock}}</span>
+        <p class="situation">Buying something personal</p>
+        <h3>Nobody sees who, whom or how much</h3>
+        <p class="how">Pay from your private balance. The network checks the payment is valid without learning the sender, the recipient or the amount.</p>
+      </article>
+      <article class="example">
+        <span class="icon-tile">{{icon:receipt}}</span>
+        <p class="situation">Getting a refund from a shop</p>
+        <h3>The shop never learns an address you reuse</h3>
+        <p class="how">Pay with a receipt and leave <strong>one-time return address</strong> on. A refund arrives like a private payment, labelled with the invoice, and the address works once only. The receipt is encrypted so only the shop can read it.</p>
+      </article>
+      <article class="example">
+        <span class="icon-tile">{{icon:magnifying-glass}}</span>
+        <p class="situation">Your accountant needs your records</p>
+        <h3>Share a read-only view</h3>
+        <p class="how">Give them a viewing key for your private balance. They can see the activity; they can't spend a thing. You decide who gets one.</p>
+      </article>
+      <article class="example">
+        <span class="icon-tile">{{icon:storefront}}</span>
+        <p class="situation">A shop or exchange needs assurance</p>
+        <h3>Prove what they need, nothing more</h3>
+        <p class="how">Your wallet can attach a proof that your money didn't come from a flagged source, without showing your balance or your history. Exchanges that must record who sends them money get those details inside an encrypted receipt only they can open.</p>
+      </article>
+      <article class="example">
+        <span class="icon-tile">{{icon:eye-slash}}</span>
+        <p class="situation">Opening your wallet in a café</p>
+        <h3>Hide the numbers on screen</h3>
+        <p class="how"><strong>Hide balances</strong> masks every amount in the app, which helps in public or when you're sharing your screen.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" aria-labelledby="share">
+  <div class="container picture-section">
+    <header>
+      <span class="kicker">Show only what's needed</span>
+      <h2 id="share">You hold the details; you choose who sees them</h2>
+    </header>
+    <figure class="diagram-card">
+      <svg class="xd" viewBox="0 0 780 300" role="img" aria-labelledby="sh-t sh-d">
+        <title id="sh-t">Selective disclosure: choosing what each party sees</title>
+        <desc id="sh-d">Your wallet keeps your full history encrypted locally. From it, you selectively disclose only what each counterparty needs: a shop receives an encrypted receipt and optional Proof of Innocence; an accountant receives a read-only viewing key that cannot spend; strangers on the network see only the zero-knowledge validity proof.</desc>
+        <defs>
+          <pattern id="opv2-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.9" class="xd-grid-dot"/>
+          </pattern>
+          <linearGradient id="opv2-brand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" class="xd-stop-brand-1"/>
+            <stop offset="100%" class="xd-stop-brand-2"/>
+          </linearGradient>
+          <marker id="opv2-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-primary" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="opv2-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head-success" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+          <marker id="opv2-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="xd-head" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+          </marker>
+        </defs>
+
+        <rect class="xd-bg" x="2" y="2" width="776" height="296" rx="14"/>
+        <rect x="2" y="2" width="776" height="296" rx="14" fill="url(#opv2-grid)"/>
+
+        <!-- Left Trust Zone: Your Device -->
+        <rect class="xd-zone-primary" x="18" y="18" width="222" height="264" rx="14"/>
+        <text class="xd-zone-label-primary" x="32" y="38">YOUR DEVICE · PRIVATE</text>
+
+        <rect class="xd-node-hero" x="30" y="64" width="198" height="172" rx="14" fill="url(#opv2-brand)"/>
+        <circle class="xd-badge-on" cx="129" cy="100" r="18"/>
+        <path class="xd-ico-on" d="M123,101 V97 A6,6 0 0,1 135,97 V101 M121,101 H137 V111 H121 Z"/>
+        <text class="xd-on-lg xd-mid" x="129" y="140">Your Wallet</text>
+        <text class="xd-on-sub xd-mid" x="129" y="160">Full balance &amp; history</text>
+        <text class="xd-on-sub xd-mid" x="129" y="176">stored locally only</text>
+        <rect class="xd-pill-on" x="48" y="194" width="162" height="26" rx="13"/>
+        <text class="xd-on xd-mid" x="129" y="211">Zero standing access</text>
+
+        <!-- Clean Smooth Bezier Disclosure Channels -->
+        <!-- Path 1: Shop -->
+        <path class="xd-conn-primary" d="M228,112 H286 C318,112 318,62 356,62 H436" marker-end="url(#opv2-ap)"/>
+        <rect class="xd-pill-primary" x="278" y="48" width="144" height="24" rx="12"/>
+        <text class="xd-txt-primary xd-mid" x="350" y="64">Clean-money proof</text>
+
+        <!-- Path 2: Accountant -->
+        <path class="xd-conn-success" d="M228,150 H436" marker-end="url(#opv2-as)"/>
+        <rect class="xd-pill-success" x="282" y="138" width="136" height="24" rx="12"/>
+        <text class="xd-txt-success xd-mid" x="350" y="154">Read-only view key</text>
+
+        <!-- Path 3: Strangers / Network -->
+        <path class="xd-conn-dash" d="M228,188 H286 C318,188 318,238 356,238 H436" marker-end="url(#opv2-am)"/>
+        <rect class="xd-pill" x="282" y="226" width="136" height="24" rx="12"/>
+        <text class="xd-micro xd-mid" x="350" y="242">ZK validity proof only</text>
+
+        <!-- Right Cards: Counterparties -->
+        <!-- Party 1: Shop or Exchange -->
+        <rect class="xd-node" x="444" y="22" width="316" height="78" rx="12"/>
+        <rect class="xd-rail-primary" x="444" y="22" width="5" height="78" rx="2.5"/>
+        <text class="xd-title" x="462" y="46">Shop or Exchange</text>
+        <text class="xd-sub" x="462" y="66">Gets encrypted receipt (xcrreceipt1_) &amp; Proof of</text>
+        <text class="xd-sub" x="462" y="82">Innocence. Never sees your balance or history.</text>
+
+        <!-- Party 2: Accountant / Auditor -->
+        <rect class="xd-node" x="444" y="111" width="316" height="78" rx="12"/>
+        <rect class="xd-rail-success" x="444" y="111" width="5" height="78" rx="2.5"/>
+        <text class="xd-title" x="462" y="135">Accountant or Auditor</text>
+        <text class="xd-sub" x="462" y="155">Gets viewing key (xcrivk1_ / xcrfvk1_).</text>
+        <text class="xd-txt-success" x="462" y="173">Can inspect activity · Can never spend funds</text>
+
+        <!-- Party 3: Public Network / Strangers -->
+        <rect class="xd-node-sunken" x="444" y="200" width="316" height="78" rx="12"/>
+        <rect class="xd-rail-muted" x="444" y="200" width="5" height="78" rx="2.5"/>
+        <text class="xd-title" x="462" y="224">Strangers &amp; Network Nodes</text>
+        <text class="xd-sub" x="462" y="244">Verifies math without learning who or how much.</text>
+        <text class="xd-micro" x="462" y="262">Neutral protocol · Zero freeze or backdoor keys</text>
+      </svg>
+      <figcaption>Nobody gets standing access to your money or history. You generate scoped proofs and viewing keys on demand, while the underlying network remains neutral.</figcaption>
+    </figure>
+    <details class="readmore">
+      <summary>Read more: how it works underneath</summary>
+      <div class="readmore-body">
+        <ul>
+          <li><strong>Private addresses</strong> (<code>address/private:</code>) combine a classical X25519 key exchange and a post-quantum ML-KEM-768 one into a shared secret that gives each payment its own one-time address.</li>
+          <li><strong>The private balance</strong> is the quantum-safe shielded pool: zero-knowledge STARK proofs show a payment is valid without revealing it. Viewing keys (<code>xcrivk1_</code>, <code>xcrfvk1_</code>) let an auditor read without spending. It hasn't been independently audited yet.</li>
+          <li><strong>Proofs that money is clean</strong> (Proof of Innocence) are zero-knowledge STARK proofs that the private notes a payment spends are on a list of clean deposits that others publish, without showing which ones. Only the party receiving the proof checks it; the network stays neutral.</li>
+          <li><strong>Receipts</strong> (<code>xcrreceipt1_</code>) are sealed to the shop's private address and never touch a node.</li>
+        </ul>
+        <p><a href="{{root}}how-it-works/privacy/">Read the full privacy specification</a></p>
+      </div>
+    </details>
+  </div>
+</section>

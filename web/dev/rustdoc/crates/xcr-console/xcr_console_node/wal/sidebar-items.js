@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["run_compact_wal_cmd","run_repair_wal_cmd"]};

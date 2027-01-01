@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["approve_device_pairing_for_active_wallet","approve_device_pairing_full_seed_for_active_wallet","cancel_stuck_nonce","complete_device_pairing_into_profile","parse_reward_split_spec","send_batch_payment_csv","send_direct_stealth_payment","set_reward_split_policy"],"struct":["ApprovedDevicePairing","DevicePairingReceiver"]};

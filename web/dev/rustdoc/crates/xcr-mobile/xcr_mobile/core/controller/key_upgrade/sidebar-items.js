@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["KeyUpgradeCommand","KeyUpgradeScheme"],"fn":["scheme_label"],"struct":["KeyUpgradeView"]};

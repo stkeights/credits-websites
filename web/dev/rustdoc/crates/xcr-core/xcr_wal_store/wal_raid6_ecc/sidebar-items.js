@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SCRUB_MAGIC","SCRUB_MAGIC_V2","SCRUB_MAGIC_V3","SCRUB_SECTOR_BYTES","SCRUB_STRIPE_SECTORS"],"fn":["parity_sidecar_path","verify_and_heal_wal_file","write_wal_parity_sidecar","write_wal_parity_sidecar_v3"]};

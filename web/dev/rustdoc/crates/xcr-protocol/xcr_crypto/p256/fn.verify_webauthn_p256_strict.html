@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Strictly verifies a WebAuthn P-256 assertion per W3C WebAuthn §7.2 (`M-05`)."><title>verify_webauthn_p256_strict in xcr_crypto::p256 - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="xcr_crypto" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">verify_webauthn_p256_strict</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../xcr_crypto/index.html">xcr_<wbr>crypto</a><span class="version">0.5.7</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">verify_<wbr>webauthn_<wbr>p256_<wbr>strict</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In xcr_<wbr>crypto::<wbr>p256</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">xcr_crypto</a>::<wbr><a href="index.html">p256</a></div><h1>Function <span class="fn">verify_<wbr>webauthn_<wbr>p256_<wbr>strict</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/xcr_crypto/p256.rs.html#968-1003">Source</a> </span></div><pre class="rust item-decl"><code>pub fn verify_webauthn_p256_strict(
+    pk_sec1: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
+    authenticator_data: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
+    client_data_json: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
+    expected_challenge: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
+    expected_rp_id_hash: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">32</a>],
+    expected_origin: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>],
+    require_uv: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a>,
+    sig_rs: &amp;[<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u8.html">u8</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">64</a>],
+) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Strictly verifies a WebAuthn P-256 assertion per W3C WebAuthn §7.2 (<code>M-05</code>).</p>
+<p>Enforces:</p>
+<ul>
+<li><code>authenticator_data.len() &gt;= 37</code> and constant-time equality of <code>authenticator_data[0..32]</code>
+against <code>expected_rp_id_hash</code>,</li>
+<li>the User Present (<code>UP</code>, <code>0x01</code>) flag bit (and User Verified <code>UV</code>, <code>0x04</code> when <code>require_uv</code>),</li>
+<li>strictly parsed RFC 8259 root JSON object with unique top-level string fields
+<code>"type" == "webauthn.get"</code>, <code>"origin" == expected_origin</code>, and
+<code>"challenge" == base64url_nopad(expected_challenge)</code> (no duplicate target keys, no <code>\u</code>
+escapes in top-level keys, no trailing non-whitespace bytes),</li>
+<li><code>"crossOrigin"</code> absent or explicitly <code>false</code> (rejects cross-origin iframe assertions),</li>
+<li>canonical low-S P-256 ECDSA verification over
+<code>SHA-256(authenticator_data || SHA-256(client_data_json))</code>.</li>
+</ul>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>Examples</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>xcr_crypto::{p256_public_key_from_secret, sha256, verify_webauthn_p256_strict};
+
+<span class="kw">let </span>pk = p256_public_key_from_secret(<span class="kw-2">&amp;</span>[<span class="number">1u8</span>; <span class="number">32</span>]).expect(<span class="string">"valid scalar"</span>);
+<span class="kw">let </span>rp_hash = sha256(<span class="string">b"wallet.credits.example"</span>);
+<span class="kw">let </span><span class="kw-2">mut </span>auth_data = [<span class="number">0u8</span>; <span class="number">37</span>];
+auth_data[..<span class="number">32</span>].copy_from_slice(<span class="kw-2">&amp;</span>rp_hash);
+auth_data[<span class="number">32</span>] = <span class="number">0x05</span>; <span class="comment">// UP | UV
+</span><span class="kw">let </span>client_data = <span class="string">br#"{"type":"webauthn.create","challenge":"AAEC","origin":"https://wallet.credits.example"}"#</span>;
+
+<span class="comment">// Ceremony confusion (`webauthn.create` instead of `webauthn.get`) is rejected immediately.
+</span><span class="macro">assert!</span>(!verify_webauthn_p256_strict(
+    <span class="kw-2">&amp;</span>pk,
+    <span class="kw-2">&amp;</span>auth_data,
+    client_data,
+    <span class="kw-2">&amp;</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>],
+    <span class="kw-2">&amp;</span>rp_hash,
+    <span class="string">b"https://wallet.credits.example"</span>,
+    <span class="bool-val">true</span>,
+    <span class="kw-2">&amp;</span>[<span class="number">1u8</span>; <span class="number">64</span>],
+));</code></pre></div></div></details></section></div></main></body></html>

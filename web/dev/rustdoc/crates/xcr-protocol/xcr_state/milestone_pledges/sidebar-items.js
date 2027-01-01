@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MILESTONE_COMPLETED","MILESTONE_FUNDED","MILESTONE_OPEN","MILESTONE_REFUNDED","MILESTONE_VETOED","TAG_UPSERT_MILESTONE_PLEDGE"],"fn":["leaf_hash"],"struct":["MilestonePledge","StoredMilestonePledge","StoredTranche"]};

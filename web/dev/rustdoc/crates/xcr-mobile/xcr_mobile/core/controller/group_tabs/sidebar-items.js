@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["GroupTabCommand","ShareWhat","SplitChoice"],"fn":["agree_to","group_tab_book_path"],"mod":["view"]};

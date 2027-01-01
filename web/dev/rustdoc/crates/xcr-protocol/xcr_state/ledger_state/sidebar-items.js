@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_TRACKED_PROVEN_MINERS","SNAPSHOT_FINALIZED_TX_ORDER_CHUNK"],"struct":["LedgerState"]};
