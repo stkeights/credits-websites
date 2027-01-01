@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://live.xcr-credits.net https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Explorer · Credits Network</title>
-  <meta name="description" content="Inspect addresses and transactions with live Merkle proofs, plus epoch status and aggregate totals on Credits (XCR) mainnet.">
+  <meta name="description" content="Inspect the latest epoch and aggregate totals on Credits (XCR) mainnet. Epoch, address and payment lookups are live via live.xcr-credits.net; @handle lookups require a public handle-resolution endpoint.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../../shared/logo.svg" type="image/svg+xml">
   <script src="../../shared/theme.js"></script>
@@ -63,17 +63,17 @@
     <div class="page-head">
       <span class="chip success" data-network-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Mainnet</span>
       <h1>Explorer</h1>
-      <p class="lead">Inspect any <span class="mono">address:…</span> or transaction ID with a verified Merkle inclusion proof, plus live epoch and aggregate network totals.</p>
+      <p class="lead">Inspect the latest epoch and aggregate network totals. Epoch, address and payment lookups are live via <span class="mono">live.xcr-credits.net</span>; <span class="mono">@handle</span> lookups require a public handle-resolution endpoint.</p>
       <form class="net-search" action="./" method="get" role="search">
-        <label for="q">Look up an address, payment or epoch</label>
+        <label for="q">Look up an epoch</label>
         <div class="controls">
           <div class="search">
             <svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#magnifying-glass"/></svg>
-            <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Address, transaction ID, or epoch" aria-describedby="q-hint">
+            <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Epoch number (e.g. 1200)" aria-describedby="q-hint">
           </div>
           <button class="btn btn-primary" type="submit">Search</button>
         </div>
-        <p class="hint" id="q-hint">Enter an <span class="mono">address:…</span>, transaction ID in hex, or epoch number.</p>
+        <p class="hint" id="q-hint">Enter an epoch number such as <span class="mono">1200</span>. Epoch, address and payment lookups are live via <span class="mono">live.xcr-credits.net</span>; <span class="mono">@handle</span> lookups require a public handle-resolution endpoint.</p>
       </form>
       <div class="see-legend" role="group" aria-label="What the explorer shows and what stays private">
         <div class="see-col">
@@ -110,7 +110,7 @@
         <svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#wifi-slash"/></svg>
         <div>
           <strong>Couldn't load the latest network data</strong>
-          <p data-live="error-detail">Check your connection. This page tries again every minute.</p>
+          <p data-live="error-detail">Check your connection. This page tries again automatically.</p>
         </div>
       </div>
 
@@ -178,7 +178,7 @@
             <div><dt>minutes</dt><dd data-live="cd-minutes">–</dd></div>
             <div><dt>seconds</dt><dd data-live="cd-seconds">–</dd></div>
           </dl>
-          <p class="data-note mt-4" id="genesis-note"><span data-live="genesis-line">Mainnet opens on <span data-live="genesis">1 January 2027 at 00:00 UTC</span> (<code>2027-01-01T00:00:00Z</code>).</span> Credits Desktop can move to mainnet by itself when it opens, if you chose that during setup. On a phone you switch in Settings. Practice balances don't carry over.</p>
+          <p class="data-note mt-4" id="genesis-note"><span data-live="genesis-line">Mainnet launched on <span data-live="genesis">1 January 2027 at 00:00 UTC</span> (<code>2027-01-01T00:00:00Z</code>).</span> Credits Desktop can move to mainnet by itself when it opens, if you chose that during setup. On a phone you switch in Settings. Practice balances don't carry over.</p>
         </div>
       </section>
     </div>
@@ -195,7 +195,7 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="https://xcr-credits.com/"><img src="../../shared/logo.svg" alt="" width="28" height="28"><span>Credits</span></a>
-        <p class="muted footer-blurb">Private, instant digital cash. Mainnet opens on 1 January 2027 (2027-01-01T00:00:00Z).</p>
+        <p class="muted footer-blurb">Private, instant digital cash. Mainnet launched on 1 January 2027 (2027-01-01T00:00:00Z).</p>
       </div>
       <div>
         <h2>Credits sites</h2>
@@ -222,7 +222,7 @@
         </ul>
       </div>
     </div>
-    <p class="legal">© 2026 Credits contributors. Software under Apache-2.0. No trackers, no cookies. Icons: Phosphor (MIT).</p>
+    <p class="legal">© 2026-2027 Credits contributors. Software under Apache-2.0. No trackers, no cookies. Icons: Phosphor (MIT).</p>
   </div>
 </footer>
 </body>
