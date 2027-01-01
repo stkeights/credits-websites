@@ -276,7 +276,8 @@ ol.plain-steps > li + li { margin-top: var(--space-3); }
   background: var(--primary-hover);
   color: var(--on-primary);
 }
-.platform-card { display: flex; flex-direction: column; gap: var(--space-4); scroll-margin-top: 96px; }
+.platform-card { display: flex; flex-direction: column; gap: var(--space-4); scroll-margin-top: 96px; min-width: 0; }
+.platform-card > * { min-width: 0; }
 .platform-card h3 { margin: 0; }
 .platform-card p { margin: 0; }
 .platform-card .facts { list-style: none; margin: 0; padding: 0; font-size: 0.875rem; color: var(--text-muted); display: grid; gap: var(--space-1); }
@@ -399,7 +400,7 @@ kbd {
   background: var(--surface);
   font-size: 0.8125rem;
 }
-.prose code, .feature-item code, .faq code { overflow-wrap: anywhere; }
+.prose code, .feature-item code, .faq code, .platform-card code, .split code { overflow-wrap: anywhere; }
 .tbl-scroll { overflow-x: auto; }
 .center .row { justify-content: center; }
 figure.card { margin: 0; }
@@ -494,17 +495,19 @@ main { overflow-x: clip; }
  */
 .platform-grid .platform-card .needs { display: flex; gap: var(--space-2); align-items: center; font-size: 0.875rem; color: var(--text-muted); }
 .platform-grid .platform-card .needs svg { width: 16px; height: 16px; flex: none; }
-.platform-grid .install { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
+.platform-grid .install { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; min-width: 0; }
+.platform-grid .install > * { min-width: 0; }
 .platform-grid .install-label { font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); }
-.platform-grid .install-steps { margin: 0; padding-left: 1.25rem; font-size: 0.875rem; display: grid; gap: var(--space-2); }
-.platform-grid .install-note { font-size: 0.8125rem; color: var(--text-muted); }
-.platform-grid .install .cmd { margin: 0; font-size: 0.75rem; line-height: 1.55; }
-.platform-grid .actions { display: grid; gap: var(--space-2); justify-items: center; margin-top: auto; }
+.platform-grid .install-steps { margin: 0; padding-left: 1.25rem; font-size: 0.875rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.platform-grid .install-steps > li { min-width: 0; }
+.platform-grid .install-note { font-size: 0.8125rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.platform-grid .install .cmd { margin: 0; font-size: 0.75rem; line-height: 1.55; max-width: 100%; }
+.platform-grid .actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); justify-items: center; margin-top: auto; min-width: 0; }
 .platform-grid .actions .btn { width: 100%; }
 .platform-grid .check-link { font-size: 0.875rem; font-weight: 500; min-height: 32px; display: inline-flex; align-items: center; }
 @supports (grid-template-rows: subgrid) {
   @media (min-width: 900px) {
-    .platform-grid .platform-card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: var(--space-4); }
+    .platform-grid .platform-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 6; grid-template-rows: subgrid; row-gap: var(--space-4); min-width: 0; }
     .platform-grid .actions { margin-top: 0; align-self: end; }
   }
 }

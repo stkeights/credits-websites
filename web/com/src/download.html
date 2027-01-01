@@ -42,7 +42,7 @@ nav: download
                 <li>Right-click the <code>.zip</code> file and click <strong>Extract All...</strong></li>
                 <li>Double-click <strong><code>Start-Credits.cmd</code></strong> to open Credits Console (wallet, node, and miner in one window — no Git, Rust, or command line needed).</li>
               </ol>
-              <p class="install-note">SHA-256: <code>b1083174ae0437c911367a817dd4fed5c1a5c10269044fb8cc1e0e31d5c7bda2</code>. Developers can view <a href="https://github.com/stkeights/credits/releases/latest">all releases</a> or <a href="https://github.com/stkeights/credits/tree/main/core/crates/xcr-console">build from source</a>.</p>
+              <p class="install-note">Developers can view <a href="https://github.com/stkeights/credits/releases/latest">all releases</a> or <a href="https://github.com/stkeights/credits/tree/main/core/crates/xcr-console">build from source</a>.</p>
             </div>
             <div class="actions">
               <a class="btn btn-primary" data-primary data-label="Download for Windows (v0.5.10)" href="https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-windows-x86_64.zip">{{i:download-simple}}Download for Windows (v0.5.10)</a>
@@ -63,7 +63,7 @@ nav: download
             </div>
             <div class="actions">
               <span class="btn btn-outline" data-unavailable data-primary>Coming soon</span>
-              <a class="btn btn-ghost" href="https://github.com/stkeights/credits/tree/main/apps/apps/desktop">View the source</a>
+              <a class="check-link" href="https://github.com/stkeights/credits/tree/main/apps/apps/desktop">View the source</a>
             </div>
           </article>
 
@@ -80,7 +80,7 @@ nav: download
               <pre class="cmd"><code>tar -xzf credits-v0.5.10-linux-x86_64.tar.gz
 cd credits-v0.5.10-linux-x86_64
 ./xcr-console</code></pre>
-              <p class="install-note">SHA-256: <code>2a9f7fc73cafd887558bf6f71d4b5ccf4a41347afcefec7317c4fe07f4c919e7</code>. For Linux ARM64 or building from source: <code>git clone https://github.com/stkeights/credits.git &amp;&amp; cd credits/core &amp;&amp; sh ./crates/xcr-console/install.sh</code>.</p>
+              <p class="install-note">For Linux ARM64 or building from source, see the <a href="https://github.com/stkeights/credits/tree/main/core/crates/xcr-console">install script</a> or <a href="https://github.com/stkeights/credits/releases/latest">all releases</a>.</p>
             </div>
             <div class="actions">
               <a class="btn btn-primary" data-primary data-label="Download for Linux (v0.5.10)" href="https://github.com/stkeights/credits/releases/download/v0.5.10/credits-v0.5.10-linux-x86_64.tar.gz">{{i:download-simple}}Download for Linux (v0.5.10)</a>
@@ -137,10 +137,10 @@ cd credits-v0.5.10-linux-x86_64
             <p>Only download or clone Credits from this page, <a href="https://xcr-credits.net/releases/">xcr-credits.net/releases/</a>, or the official GitHub repositories <a href="https://github.com/stkeights/credits">github.com/stkeights/credits</a> and <a href="https://github.com/stkeights/credits-protocol">github.com/stkeights/credits-protocol</a>. A copy from anywhere else could be a fake that steals your money.</p>
             <h3>1. Compare the checksum</h3>
             <p>Every published release includes <a href="https://github.com/stkeights/credits/releases/download/v0.5.10/SHA256SUMS.txt"><code>SHA256SUMS.txt</code></a> alongside the archives on <a href="https://github.com/stkeights/credits/releases/tag/v0.5.10">GitHub Releases</a> and <a href="https://xcr-credits.net/releases/">xcr-credits.net/releases/</a>:</p>
-            <ul>
-              <li><strong>Windows (<code>credits-v0.5.10-windows-x86_64.zip</code>):</strong> <code>b1083174ae0437c911367a817dd4fed5c1a5c10269044fb8cc1e0e31d5c7bda2</code></li>
-              <li><strong>Linux (<code>credits-v0.5.10-linux-x86_64.tar.gz</code>):</strong> <code>2a9f7fc73cafd887558bf6f71d4b5ccf4a41347afcefec7317c4fe07f4c919e7</code></li>
-            </ul>
+            <p class="mb-0"><strong>Windows</strong> (<code>credits-v0.5.10-windows-x86_64.zip</code>):</p>
+            <code class="hash cmd">b1083174ae0437c911367a817dd4fed5c1a5c10269044fb8cc1e0e31d5c7bda2</code>
+            <p class="mb-0"><strong>Linux</strong> (<code>credits-v0.5.10-linux-x86_64.tar.gz</code>):</p>
+            <code class="hash cmd">2a9f7fc73cafd887558bf6f71d4b5ccf4a41347afcefec7317c4fe07f4c919e7</code>
             <p class="mb-0"><strong>Windows</strong>, in PowerShell, in the folder where you saved the download:</p>
             <pre class="cmd"><code>Get-FileHash .\credits-v0.5.10-windows-x86_64.zip -Algorithm SHA256</code></pre>
             <p>PowerShell prints the hash in capitals; that's the same value as lowercase.</p>
