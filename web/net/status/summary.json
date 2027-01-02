@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "page": {
+    "name": "Credits (XCR) Network Status",
+    "url": "https://xcr-credits.net/status/",
+    "summary_url": "https://xcr-credits.net/status/summary.json",
+    "feed_url": "https://xcr-credits.net/status/feed.atom",
+    "time_zone": "Etc/UTC",
+    "updated_at": "2027-01-02T08:05:00Z"
+  },
+  "status": {
+    "indicator": "minor",
+    "label": "Degraded Performance · Remediation Rolling Out",
+    "description": "Intermittent post-launch epoch-sealing delays are being resolved via v0.5.11. Funds and finalized transactions remain 100% safe.",
+    "funds_safe": true,
+    "next_update_at": "2027-01-02T14:00:00Z"
+  },
+  "banner": {
+    "show": true,
+    "level": "warning",
+    "title": "Network Advisory · Mainnet v0.5.11 Rollout & Upcoming Protocol v2",
+    "detail": "Intermittent post-launch epoch-sealing delays are being resolved via v0.5.11. Funds are 100% safe. Node operators should upgrade once to v0.5.11 to enable automatic Tier 2 updates ahead of Protocol v2.",
+    "funds_safe": true,
+    "link_text": "View status, remediations & Protocol v2 notice",
+    "href": "status/"
+  },
+  "components": [
+    {
+      "id": "consensus-sealing",
+      "group": "Core Network",
+      "name": "Epoch Sealing & BFT Consensus",
+      "description": "60-second epoch committee rotation, PoNC share settlement, and canonical state root finalization.",
+      "status": "degraded_performance",
+      "live_signal": "consensus"
+    },
+    {
+      "id": "fast-payments",
+      "group": "Core Network",
+      "name": "1-RTT Fast Payments",
+      "description": "Single-owner instant Account transfers with ~150-250 ms finality.",
+      "status": "operational",
+      "live_signal": "online"
+    },
+    {
+      "id": "shielded-pool",
+      "group": "Core Network",
+      "name": "Shielded Pool & Privacy Proofs",
+      "description": "Private notes, STARK clean-origin verification, and stealth announcements.",
+      "status": "operational",
+      "live_signal": "online"
+    },
+    {
+      "id": "gateway-api",
+      "group": "Ecosystem & Access",
+      "name": "Public Gateway API (live.xcr-credits.net)",
+      "description": "Stateless HTTPS explorer & wallet read/submit bridge across public gateway nodes.",
+      "status": "under_maintenance",
+      "live_signal": "gateway"
+    },
+    {
+      "id": "network-explorer",
+      "group": "Ecosystem & Access",
+      "name": "Network Explorer & Status (xcr-credits.net)",
+      "description": "Out-of-band Cloudflare edge site serving live metrics, explorer search, and public advisories.",
+      "status": "operational",
+      "live_signal": "none"
+    },
+    {
+      "id": "web-wallet",
+      "group": "Ecosystem & Access",
+      "name": "Non-Custodial Web Wallet (wallet.xcr-credits.net)",
+      "description": "Isolated browser WASM wallet with client-side hybrid ML-DSA-65 signing and .xcrwallet support.",
+      "status": "operational",
+      "live_signal": "none"
+    },
+    {
+      "id": "auto-update-pipeline",
+      "group": "Ecosystem & Access",
+      "name": "Signed Tier 2 Node Auto-Updates",
+      "description": "Cryptographically verified release manifests and zero-downtime binary swaps (active from v0.5.11+).",
+      "status": "operational",
+      "live_signal": "none"
+    }
+  ],
+  "daily_history": [
+    {
+      "date": "2027-01-01",
+      "status": "degraded",
+      "note": "Mainnet Genesis launch (00:00 UTC). Intermittent epoch-sealing delays observed during initial validator mesh churn; zero lost funds, zero forks."
+    },
+    {
+      "date": "2027-01-02",
+      "status": "degraded",
+      "note": "Zone-1 v0.5.11 remediation shipped (polka verification, 27-node scaling & auto-update activation); gateway API rollout in progress."
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC-2027-01-01-STALL",
+      "title": "Intermittent epoch-sealing delays during post-launch validator churn",
+      "severity": "SEV-2",
+      "state": "monitoring",
+      "impact": "minor",
+      "funds_safe": true,
+      "started_at": "2027-01-01T14:00:00Z",
+      "updated_at": "2027-01-02T08:05:00Z",
+      "next_update_at": "2027-01-02T14:00:00Z",
+      "resolved_at": null,
+      "affected_components": [
+        "consensus-sealing"
+      ],
+      "user_impact": "All funds, finalized balances, and recovery phrases are 100% safe. No chain fork occurred. Some transactions or epoch seals may experience temporary confirmation delays while validators roll onto v0.5.11.",
+      "operator_action": "Upgrade once to v0.5.11 (build 212) from GitHub Releases and restart your node. Starting with v0.5.11, signed Tier 2 runtime fixes apply automatically without manual restarts.",
+      "updates": [
+        {
+          "id": "upd-2027-01-02-0800",
+          "state": "monitoring",
+          "timestamp": "2027-01-02T08:00:00Z",
+          "body": "Signed release v0.5.11 (build 212) has been published on GitHub with the polka-verification fix, multi-node round-progression remediation, and Mainnet Tier 2 auto-update activation. Monitoring validator adoption across the committee."
+        },
+        {
+          "id": "upd-2027-01-02-0230",
+          "state": "identified",
+          "timestamp": "2027-01-02T02:30:00Z",
+          "body": "Root causes isolated and verified under a 27-node multi-epoch regression test: BFT polka-certificate verification mismatch (Bug A1), round-timeout catch-up stalls when lagging committee peers drop votes, and disabled Mainnet auto-restart on <= v0.5.10 builds."
+        },
+        {
+          "id": "upd-2027-01-01-1800",
+          "state": "investigating",
+          "timestamp": "2027-01-01T18:00:00Z",
+          "body": "Confirmed zero chain splits and zero fund impact. Telemetry points to seal-agreement round stalls when validator peers lag or run mismatched builds."
+        },
+        {
+          "id": "upd-2027-01-01-1400",
+          "state": "investigating",
+          "timestamp": "2027-01-01T14:00:00Z",
+          "body": "Investigating intermittent delays in 60-second epoch sealing following Mainnet Genesis launch."
+        }
+      ],
+      "postmortem": {
+        "status": "preliminary",
+        "root_cause": "Multiple interacting post-genesis liveness issues: strict polka-certificate verification mismatch (Bug A1), round-timeout catch-up stalls when lagging committee members dropped votes, and disabled Mainnet auto-restart on <= v0.5.10 builds.",
+        "contributing_factors": [
+          "Validators running mixed pre-v0.5.11 builds could not auto-swap onto runtime fixes without a manual restart.",
+          "Small-mesh committee retention rules kept persistently offline or stale-version incumbents in the active quorum (addressed in upcoming Protocol v2)."
+        ],
+        "preventive_actions": [
+          "Shipped v0.5.11 with polka/catch-up/scaling fixes and activated Mainnet signed Tier 2 auto-restarts.",
+          "Added a 27-node multi-epoch seal-agreement regression test to CI.",
+          "Drafted Protocol v2 (Bug A3 quadratic inactivity leak + stale-version validator drop-off) for signalled Mainnet activation."
+        ]
+      }
+    }
+  ],
+  "ongoing_work": [
+    {
+      "id": "WORK-V0511-ROLLOUT",
+      "title": "Mainnet v0.5.11 Stabilization & Auto-Update Rollout",
+      "status": "in_progress",
+      "owner_area": "Core Node & Console",
+      "target": "v0.5.11 (build 212)",
+      "summary": "Rolling out signed v0.5.11 binaries fixing epoch-sealing stalls, polka verification, and share-gossip catch-up, while activating Mainnet signed Tier 2 automatic restarts."
+    },
+    {
+      "id": "WORK-GATEWAY-WALLET-API",
+      "title": "Public Gateway Keyless Wallet API Rollout",
+      "status": "in_progress",
+      "owner_area": "Public Gateways (live.xcr-credits.net)",
+      "target": "3 public gateway nodes",
+      "summary": "Deploying the updated xcr-explorer binary exposing stateless /api/wallet/account, /api/wallet/handle, and allowlisted /api/wallet/submit endpoints to power wallet.xcr-credits.net."
+    },
+    {
+      "id": "WORK-PROTOCOL-V2-REVIEW",
+      "title": "Protocol v2 Final Security Review & Activation Scheduling",
+      "status": "in_review",
+      "owner_area": "Protocol & Consensus",
+      "target": "Signalled Mainnet v2",
+      "summary": "Completing review of the drafted protocol-v2 branch (Bug A3 inactivity leak & stale-version eviction, archival/undo/paymaster fixes, OMR & STARK hardening) before publishing the signalled activation window."
+    }
+  ],
+  "protocol_changes": [
+    {
+      "id": "PROTOCOL-V2",
+      "name": "Protocol v2 — Signalled Mainnet Upgrade",
+      "protocol_version": 2,
+      "phase": "drafted",
+      "activation_epoch": null,
+      "activation_display": "TBD — scheduled after v0.5.11 adoption via >= 85% compute signalling + holder-veto grace period",
+      "funds_guarantee": "Zero-Fund-Loss Guarantee: every account balance, shielded note, @handle, vault, and 24-word recovery phrase carries over 100% intact. Non-upgrading miners never lose previously mined XCR.",
+      "summary": "An epoch-gated protocol upgrade drafted separately from the frozen Epoch-0 baseline. Epochs 0..E_upgrade-1 continue replaying v1 rules deterministically; at E_upgrade, v2 rules activate seamlessly across upgraded nodes.",
+      "user_actions": [
+        "No action required for regular wallet holders — your 24-word recovery phrase, balances, and @handles carry over automatically.",
+        "Keep your Console, Desktop, or Web Wallet updated to the latest signed release."
+      ],
+      "operator_actions": [
+        "Required pre-step: upgrade once manually onto v0.5.11 so signed automatic Tier 2 updates are active on Mainnet.",
+        "Watch this page (or subscribe to feed.atom) for the scheduled Protocol v2 signalling start epoch and activation epoch E_upgrade.",
+        "Nodes still running v1 at E_upgrade will drop cleanly off the active committee without losing any previously mined XCR until upgraded."
+      ],
+      "technical_changes": [
+        "Protocol-neutral stale-miner & offline-validator drop-off (Bug A3): activates quadratic inactivity leak without the v1 weight floor and enforces v2 share/vote admission at E_upgrade so offline or non-upgrading nodes drop cleanly even on small meshes (<= 14 validators).",
+        "Archival & state-transition hardening (P3-CRIT-01..04, P3-HIGH-01): preserves parallel-lane replay protection across archival, enables key-rotated archived accounts to revive cleanly, fixes undo-log boundary rollbacks (4,096 pool notes / 65,536 hot miners), and enforces strict paymaster supply conservation.",
+        "Cryptography & ZK hardening (P4-CRIT-01, P4-HIGH-01, STARK Suite 0x05): restricts OMR wire decoding to canonical production profiles + 16 MiB cap, zeroizes RnsPoly on drop, fixes Suite 0x05 outer PoW precheck, and adds O(1) periodic-column bounds."
+      ],
+      "links": [
+        {
+          "label": "Upgrades specification (UPGRADES.md)",
+          "href": "https://github.com/stkeights/credits/blob/main/docs/UPGRADES.md"
+        },
+        {
+          "label": "GitHub Releases",
+          "href": "https://github.com/stkeights/credits/releases"
+        }
+      ]
+    },
+    {
+      "id": "V0511-PREREQ",
+      "name": "Mandatory Operator Prerequisite — Upgrade Once to v0.5.11",
+      "protocol_version": 1,
+      "phase": "code_released",
+      "activation_epoch": null,
+      "activation_display": "Available now (v0.5.11 / build 212)",
+      "funds_guarantee": "Zero consensus change — 100% compatible with frozen Mainnet Epoch-0 rules (4c2076e).",
+      "summary": "Existing <= v0.5.10 Mainnet binaries had automatic post-staging restarts disabled. Completing one manual upgrade onto v0.5.11 enables verified automatic Tier 2 restarts so future runtime fixes and Protocol v2 staging roll out smoothly.",
+      "user_actions": [
+        "Optional: update xcr-console to v0.5.11 for native clipboard copy/paste, searchable command palette, and filterable node logs."
+      ],
+      "operator_actions": [
+        "Download or install signed release v0.5.11 and restart your node once.",
+        "Verify your node reports build 212 and keeps self-update enabled."
+      ],
+      "technical_changes": [
+        "Enables exec_replaces_after_staged_release on Mainnet after full manifest, signature, and constitution-report parity verification.",
+        "Pins official stkeights/credits release verifier SHA-256 hashes in install.sh and install.ps1."
+      ],
+      "links": [
+        {
+          "label": "Download v0.5.11 on GitHub",
+          "href": "https://github.com/stkeights/credits/releases/tag/v0.5.11"
+        }
+      ]
+    }
+  ],
+  "remediations": [
+    {
+      "id": "REM-2027-01-02-STALL",
+      "date": "2027-01-02",
+      "timestamp": "2027-01-02T07:56:00Z",
+      "title": "Mainnet epoch-stall, polka verification & 27-node scaling remediation",
+      "release": "v0.5.11",
+      "category": "Consensus & Liveness",
+      "impact": "Eliminates post-launch seal-agreement deadlocks and enables Mainnet Tier 2 auto-updates.",
+      "summary": "Fixed BFT polka-certificate verification (Bug A1), multi-node round-progression timeouts, share-gossip catch-up, and post-2027 clock-dependent test regressions.",
+      "verification": "Verified with a 27-node multi-epoch seal-agreement regression test, 0 workspace clippy warnings, and 79/79 launch-readiness claims."
+    },
+    {
+      "id": "REM-2027-01-02-INGRESS",
+      "date": "2027-01-02",
+      "timestamp": "2027-01-02T06:30:00Z",
+      "title": "Zero-split defensive node ingress guards (Lane 1)",
+      "release": "v0.5.11",
+      "category": "Security Hardening",
+      "impact": "Blocks edge-case protocol abuse at node ingress with zero consensus split risk.",
+      "summary": "Added strict node-side ingress filtering protecting live Mainnet peers ahead of the Protocol v2 state-transition upgrade.",
+      "verification": "Verified against frozen Mainnet Epoch-0 pin guard (4c2076eb) and full node hardening suites."
+    },
+    {
+      "id": "REM-2027-01-02-WEBWALLET",
+      "date": "2027-01-02",
+      "timestamp": "2027-01-02T07:57:00Z",
+      "title": "Non-custodial Rust-to-WASM Web Wallet MVP launch (wallet.xcr-credits.net)",
+      "release": "wallet.xcr-credits.net",
+      "category": "Wallet & Access",
+      "impact": "Browser-based wallet creation, .xcrwallet import/export, and client-side hybrid ML-DSA-65 signing on an isolated origin.",
+      "summary": "Deployed isolated static Cloudflare Worker serving a 328 KiB zero-dependency WASM core under strict 'wasm-unsafe-eval' CSP and frame-ancestors 'none'.",
+      "verification": "Verified XCRENC06 roundtrip, 672-byte Bulletproof range proving, and live HTTPS/CSP headers."
+    },
+    {
+      "id": "REM-2027-01-02-CONSOLE",
+      "date": "2027-01-02",
+      "timestamp": "2027-01-02T07:15:00Z",
+      "title": "xcr-console clipboard, command palette & operator telemetry upgrades",
+      "release": "v0.5.11",
+      "category": "Operator UX",
+      "impact": "Improves daily node management and wallet safety across Windows and Unix terminals.",
+      "summary": "Added native Win32/Unix clipboard copy & Ctrl+V paste, multi-line paste bracketing, searchable [?] command palette, filterable node logs, and legacy Windows conhost.exe fallback.",
+      "verification": "Passed 103 console unit tests, 7 doctests, --self-check, and --constitution-report parity."
+    }
+  ]
+}

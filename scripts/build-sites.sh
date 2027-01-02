@@ -137,6 +137,26 @@ for site in "${sites[@]}"; do
   Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
 EOF
 
+  if [ "$site" = net ]; then
+    if command -v node >/dev/null 2>&1 && [ -f "$root/scripts/build-status-feed.mjs" ]; then
+      node "$root/scripts/build-status-feed.mjs" --out "$dst/status/feed.atom"
+    fi
+    cat >> "$dst/_headers" <<EOF
+
+/status/summary.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=60
+
+/status/feed.atom
+  Content-Type: application/atom+xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=60
+EOF
+  fi
+
   # Raw `cargo doc` HTML under /rustdoc/crates/* uses rustdoc's self-hosted inline font-preload
   # script and inline style attributes; scope that relaxation strictly to /rustdoc/crates/* so
   # every other page on xcr-credits.dev (including /rustdoc/ and /maps/) stays zero-'unsafe-inline'.

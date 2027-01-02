@@ -436,3 +436,278 @@ pre { white-space: pre-wrap; word-break: break-all; }
 /* Stat tiles share a row evenly however many are showing (a zero counter stays hidden). */
 .stat-row { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .data-note > .i { display: inline-block; vertical-align: -2px; margin-right: 4px; color: var(--success); }
+
+/* ---------- Status & Protocol Advisory Center (xcr-credits.net/status/) ---------- */
+.advisory-banner { padding-bottom: 0; }
+.advisory-banner .banner { margin-bottom: 0; align-items: flex-start; }
+.advisory-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.advisory-actions .btn { margin-top: 0; }
+
+.status-head-bars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.status-jump,
+.subscribe-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.status-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #ffffff;
+  background: rgba(6, 20, 38, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  text-decoration: none;
+}
+.status-jump a:hover { background: rgba(6, 20, 38, 0.48); color: #ffffff; }
+.subscribe-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  text-decoration: none;
+}
+.subscribe-bar a:hover { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+
+.funds-safe-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--success-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.funds-safe-callout > .i { color: var(--success-on-soft); margin-top: 2px; }
+.funds-safe-callout strong { display: block; color: var(--success-on-soft); font-size: 0.9375rem; }
+.funds-safe-callout p { margin: 2px 0 0; font-size: 0.875rem; color: var(--text); }
+
+/* Component status matrix */
+.component-groups { display: grid; gap: var(--space-5); }
+.component-group-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 var(--space-2);
+}
+.component-list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--surface);
+}
+.component-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.component-row:last-child { border-bottom: 0; }
+.component-info { min-width: 0; flex: 1 1 240px; }
+.component-name { font-weight: 600; font-size: 0.9375rem; color: var(--text); }
+.component-desc { font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px; }
+
+/* Daily reliability strip (scales cleanly from Genesis to 90 days) */
+.uptime-strip {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.uptime-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.uptime-head h3 { margin: 0; font-size: 1rem; }
+.uptime-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 32px;
+}
+.uptime-day {
+  flex: 1 1 0;
+  min-width: 6px;
+  max-width: 28px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+.uptime-day.is-operational { background: var(--success); border-color: var(--success); }
+.uptime-day.is-degraded { background: var(--warning); border-color: var(--warning); }
+.uptime-day.is-outage { background: var(--danger); border-color: var(--danger); }
+.uptime-day.is-maintenance { background: var(--primary); border-color: var(--primary); }
+.uptime-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.uptime-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.uptime-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.uptime-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.uptime-swatch.is-operational { background: var(--success); }
+.uptime-swatch.is-degraded { background: var(--warning); }
+.uptime-swatch.is-outage { background: var(--danger); }
+.uptime-swatch.is-maintenance { background: var(--primary); }
+.uptime-notes { margin: var(--space-3) 0 0; padding-left: 1.25rem; font-size: 0.8125rem; color: var(--text-muted); }
+.uptime-notes li + li { margin-top: 4px; }
+
+/* Incident, work, protocol & remediation feed items */
+.status-feed { display: grid; gap: var(--space-4); }
+.status-item {
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  scroll-margin-top: 84px;
+}
+.status-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.status-item-title { margin: 0; font-size: 1.0625rem; line-height: 1.35; }
+.status-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.status-meta { font-size: 0.8125rem; color: var(--text-muted); margin: 0 0 var(--space-3); }
+.status-item > p { margin: 0 0 var(--space-3); font-size: 0.9375rem; }
+.status-list { margin: var(--space-2) 0 0; padding-left: 1.25rem; font-size: 0.9375rem; }
+.status-list li + li { margin-top: 6px; }
+
+/* Audience segmentation (For Users vs For Node Operators) */
+.audience-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+@media (min-width: 720px) { .audience-grid { grid-template-columns: 1fr 1fr; } }
+.audience-box {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.audience-box h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.audience-box p,
+.audience-box ul { margin: 0; font-size: 0.875rem; color: var(--text-muted); }
+.audience-box ul { padding-left: 1.15rem; }
+.audience-box li + li { margin-top: 4px; }
+
+/* Incident chronological timeline & expandable postmortem */
+.incident-timeline {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0 0 0 var(--space-4);
+  border-left: 2px solid var(--border-strong);
+  display: grid;
+  gap: var(--space-3);
+}
+.timeline-entry { position: relative; }
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 4px;
+}
+.timeline-time { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-muted); }
+.timeline-entry p { margin: 0; font-size: 0.875rem; }
+
+.postmortem-details {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.postmortem-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.postmortem-body { margin-top: var(--space-3); display: grid; gap: var(--space-3); font-size: 0.875rem; }
+.postmortem-body h4 { margin: 0 0 4px; font-size: 0.875rem; }
+.postmortem-body p { margin: 0; color: var(--text-muted); }
+
+/* Protocol upgrade 6-stage phase track */
+.phase-track {
+  list-style: none;
+  margin: var(--space-3) 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-2);
+}
+.phase-step {
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+.phase-step.is-done { background: var(--success-soft); color: var(--success-on-soft); border-color: var(--success); }
+.phase-step.is-current { background: var(--primary-soft); color: var(--primary-on-soft); border-color: var(--primary); }
+.countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.status-links { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); font-size: 0.875rem; }

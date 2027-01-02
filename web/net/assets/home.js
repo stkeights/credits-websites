@@ -33,7 +33,7 @@
 // ============================================================================================== //
 
 // xcr-credits.net home: network health, aggregate network totals, latest epoch, live stream, and mainnet uptime.
-import { $, fill, showTileWhen, fmtInt, amountNodes, renderHealth, startLive, startCountdown, statusChip, longDate, $$ } from "./ui.js";
+import { $, $$, el, icon, fill, showTileWhen, fmtInt, amountNodes, renderHealth, startLive, startCountdown, statusChip, longDate } from "./ui.js";
 import { renderEpochPulse, startEpochTicker } from "./live-epoch.js";
 import { renderUptimeCard, startUptimeTicker } from "./live-uptime.js";
 import { recordSnapshotEvent, tickTapeAges } from "./live-tape.js";
@@ -92,6 +92,47 @@ function render(s) {
   recordSnapshotEvent(s);
 }
 
+async function loadNetworkAdvisory() {
+  const mount = $("[data-network-advisory]");
+  if (!mount) return;
+  try {
+    const res = await fetch("status/summary.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const b = data && data.banner;
+    if (!b || !b.show) {
+      mount.hidden = true;
+      return;
+    }
+    const cls = b.level === "danger" ? "banner danger" : b.level === "warning" ? "banner warning" : "banner";
+    const ico = b.level === "danger" ? "x-circle" : b.level === "warning" ? "warning" : "info";
+    const actions = [
+      el("a", { class: "btn btn-outline btn-sm", href: b.href || "status/" }, b.link_text || "View status & advisories"),
+    ];
+    if (b.funds_safe) {
+      actions.push(el("span", { class: "chip success" }, icon("shield-check", "i i-sm"), "Funds 100% safe"));
+    }
+    mount.replaceChildren(
+      el(
+        "div",
+        { class: cls, role: "note" },
+        icon(ico),
+        el(
+          "div",
+          {},
+          el("strong", {}, b.title || "Network advisory"),
+          el("p", {}, b.detail || ""),
+          el("div", { class: "advisory-actions" }, ...actions)
+        )
+      )
+    );
+    mount.hidden = false;
+  } catch {
+    // Advisory banner stays cleanly hidden if summary.json is unavailable.
+  }
+}
+
+loadNetworkAdvisory();
 startLive(render);
 startCountdown(() => genesis);
 startEpochTicker(() => latestSnapshot);

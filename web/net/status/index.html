@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://live.xcr-credits.net https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Status · Credits Network</title>
-  <meta name="description" content="Live status of Credits (XCR) mainnet: consensus health, ledger state, upgrade signalling and incidents.">
+  <title>Status &amp; Protocol Advisories · Credits Network</title>
+  <meta name="description" content="Out-of-band Credits (XCR) mainnet status: service components, live consensus health, active incidents, completed remediations, upcoming protocol changes, and Atom/JSON feeds.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../../shared/logo.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="Credits Network Status &amp; Protocol Advisories" href="feed.atom">
   <script src="../../shared/theme.js"></script>
   <link rel="stylesheet" href="../../shared/credits.css">
   <link rel="stylesheet" href="../assets/net.css">
+  <link rel="stylesheet" href="../assets/live-epoch.css">
+  <link rel="stylesheet" href="../assets/live-polish.css">
   <noscript><link rel="stylesheet" href="../assets/noscript.css"></noscript>
   <script type="module" src="../assets/status.js"></script>
 </head>
@@ -38,6 +41,7 @@
       <a href="../status/" aria-current="page">Status</a>
       <a href="../validators/">Nodes</a>
       <a href="../releases/">Releases</a>
+      <a href="https://wallet.xcr-credits.net/">Web Wallet</a>
     </nav>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme" title="Switch light or dark theme">
@@ -52,6 +56,7 @@
           <a href="../status/" aria-current="page">Status</a>
           <a href="../validators/">Nodes</a>
           <a href="../releases/">Releases</a>
+          <a href="https://wallet.xcr-credits.net/">Web Wallet</a>
         </nav>
       </details>
     </div>
@@ -62,16 +67,30 @@
   <div class="container">
     <div class="page-head">
       <span class="chip success" data-network-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#flag-banner"/></svg>Mainnet</span>
-      <h1>Network status</h1>
-      <p class="lead">Is the network confirming payments? Ledger state, upgrade signalling and incidents, from the latest snapshot.</p>
+      <h1>Network status &amp; protocol advisories</h1>
+      <p class="lead">Out-of-band transparency for Credits (XCR) mainnet: component health, active outages, ongoing engineering work, completed remediations, and upcoming protocol changes.</p>
+      <div class="status-head-bars">
+        <nav class="status-jump" aria-label="Status sections">
+          <a href="#components">Components</a>
+          <a href="#outages">Incidents</a>
+          <a href="#protocol-changes">Protocol changes</a>
+          <a href="#activity">Work &amp; fixes</a>
+          <a href="#ledger">Ledger state</a>
+        </nav>
+        <div class="subscribe-bar" aria-label="Machine-readable status feeds">
+          <a href="feed.atom"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#share-network"/></svg>Atom / RSS feed</a>
+          <a href="summary.json"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#terminal-window"/></svg>JSON status API</a>
+          <a href="https://github.com/stkeights/credits/releases"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#download-simple"/></svg>Releases</a>
+        </div>
+      </div>
     </div>
 
     <noscript>
       <div class="banner" role="note">
         <svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#info"/></svg>
         <div>
-          <strong>Live reachability needs JavaScript</strong>
-          <p>Everything else on this page works without it. The same figures are in the <a href="https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json">raw network snapshot</a> (JSON, updated every minute).</p>
+          <strong>Live 1-second metrics need JavaScript</strong>
+          <p>Static status summaries, advisories, the <a href="summary.json">JSON status API</a>, and the <a href="feed.atom">Atom feed</a> work without JavaScript. Raw telemetry is also published in the <a href="https://raw.githubusercontent.com/stkeights/credits/explorer-data/explorer.json">60-second network snapshot</a>.</p>
         </div>
       </div>
     </noscript>
@@ -79,8 +98,8 @@
     <div class="banner danger live-only" data-live-error hidden role="alert">
       <svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#wifi-slash"/></svg>
       <div>
-        <strong>Couldn't load the latest status</strong>
-        <p data-live="error-detail">Check your connection. This page tries again automatically.</p>
+        <strong>Couldn't load live network telemetry</strong>
+        <p data-live="error-detail">Check your connection. Declared status notices below remain available out-of-band.</p>
       </div>
     </div>
 
@@ -91,7 +110,14 @@
           <div>
             <h2 id="hs-title" class="hs-q">Is the network healthy?</h2>
             <p class="hs-answer"><span data-live="health-answer" class="skeleton">Checking the network now</span></p>
-            <p class="hs-meta">Checked <span data-live="checked" class="skeleton">a few minutes ago</span></p>
+            <p class="hs-meta"><span data-live="live-pill"></span> Checked <span data-live="checked" class="skeleton">a few minutes ago</span> · Advisory updated <span data-status-updated>2027-01-02 08:05 UTC</span></p>
+          </div>
+        </div>
+        <div class="funds-safe-callout" data-funds-safe>
+          <svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#shield-check"/></svg>
+          <div>
+            <strong>Funds &amp; Balances: 100% Safe</strong>
+            <p>All finalized balances, shielded notes, @handles, vaults, and 24-word recovery phrases are unaffected by post-launch epoch-sealing delays or upcoming protocol upgrades.</p>
           </div>
         </div>
         <dl class="hs-stats">
@@ -106,7 +132,10 @@
               <svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#cube"/></svg>Latest epoch
               <details class="tip"><summary><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#question"/></svg><span class="visually-hidden">What is an epoch?</span></summary><p class="tip-body">An epoch is one numbered 60-second round of the network. A rising number means the network is moving forward.</p></details>
             </dt>
-            <dd><span class="hs-value skeleton" data-live="epoch">0,000</span></dd>
+            <dd>
+              <span class="hs-value skeleton" data-live="epoch">0,000</span>
+              <div class="epoch-progress-wrap" data-epoch-progress></div>
+            </dd>
           </div>
           <div class="hs-stat">
             <dt>
@@ -117,71 +146,234 @@
           </div>
         </dl>
       </section>
-      <p class="hs-meta">Chain ID: <span data-live="network" class="mono skeleton">xcr-mainnet-2027</span></p>
+      <p class="hs-meta">Chain ID: <span data-live="network" class="mono skeleton">xcr-mainnet-2027</span> · Hosted out-of-band on Cloudflare edge, independent of Mainnet nodes and gateways.</p>
     </div>
 
-    <div class="two-col">
-      <section class="net-section" aria-labelledby="ledger-title">
-        <div class="card">
-          <div class="card-head"><h2 id="ledger-title" class="section-title mb-0">Ledger and consensus state</h2></div>
-          <p class="muted">Aggregate protocol state from the latest snapshot. No individual nodes or IP addresses are listed.</p>
-          <dl class="kv kv-plain live-only">
-            <div>
-              <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#scales"/></svg>Consensus</dt>
-              <dd><span data-live="consensus-chip"><span class="chip skeleton">Checking</span></span></dd>
-            </div>
-            <div>
-              <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#receipt"/></svg>Transactions confirmed</dt>
-              <dd><span data-live="tx-count" class="skeleton">0</span></dd>
-            </div>
-            <div>
-              <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#coins"/></svg>XCR in circulation</dt>
-              <dd><span data-live="supply" class="skeleton">0.00 XCR</span></dd>
-            </div>
-            <div>
-              <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#fire"/></svg>XCR burned in fees</dt>
-              <dd><span data-live="burned" class="skeleton">0.00 XCR</span></dd>
-            </div>
-            <div>
-              <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#fingerprint"/></svg>Ledger fingerprint</dt>
-              <dd><span data-live="state-root" class="skeleton">0000000000000000000000000000000000000000</span></dd>
-            </div>
-          </dl>
-          <p class="data-note mt-4">Live network figures refresh every second from Credits nodes (with automatic fallback to a 60-second public snapshot).</p>
-        </div>
-      </section>
-
-      <section class="net-section" aria-labelledby="incidents-title">
-        <div class="card">
-          <div class="card-head"><h2 id="incidents-title" class="section-title mb-0">Incidents</h2></div>
-          <div class="live-only" data-incident-now>
-            <span class="skeleton skeleton-line w80"></span>
-          </div>
-          <div class="empty">
-            <span class="icon-tile"><svg class="i" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#clock"/></svg></span>
-            <h3>No incident history published yet</h3>
-            <p>Past outages and fixes will be listed here, each with what happened and what was done. Until then, issues are tracked in <a href="https://github.com/stkeights/credits/issues">GitHub issues</a>.</p>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <section class="net-section" aria-labelledby="upgrades-title">
+    <section class="net-section" id="components" aria-labelledby="components-title">
       <div class="card">
         <div class="card-head">
-          <h2 id="upgrades-title" class="section-title mb-0">Upgrade signalling</h2>
-          <span class="chip info"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#info"/></svg>None in progress</span>
+          <h2 id="components-title" class="section-title mb-0">Service component status</h2>
+          <span class="chip warning" data-overall-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#warning"/></svg>Degraded · Remediation Rolling Out</span>
         </div>
-        <p>Mainnet (<code>xcr-mainnet-2027</code>) consensus rules freeze permanently at Epoch 0 with <code>xcr-protocol</code> read-only: post-launch Mainnet releases are strictly Tier 1 client/gateway updates or Tier 2 signed node-binary updates carrying identical consensus rules. Compute signalling and grace periods govern Tier 2 node-binary rollouts and non-Mainnet rule schedules (<code>TestnetBeta</code>, <code>LocalDevnet</code>). No signalled rollout is in progress, and this page doesn't show a live tally yet.</p>
-        <h3 class="mt-4">How signalled rollouts work (node updates &amp; non-Mainnet schedules)</h3>
+        <p class="muted">Component states fuse live Mainnet telemetry with declared advisories using the most conservative signal so degraded services are never masked as green.</p>
+        <div class="component-groups" data-component-matrix>
+          <div class="component-group">
+            <h3 class="component-group-title">Core Network</h3>
+            <div class="component-list">
+              <div class="component-row">
+                <div class="component-info">
+                  <div class="component-name">Epoch Sealing &amp; BFT Consensus</div>
+                  <div class="component-desc">60-second epoch committee rotation, PoNC share settlement, and canonical state root finalization.</div>
+                </div>
+                <span class="chip warning"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#warning"/></svg>Degraded</span>
+              </div>
+              <div class="component-row">
+                <div class="component-info">
+                  <div class="component-name">1-RTT Fast Payments</div>
+                  <div class="component-desc">Single-owner instant Account transfers with ~150–250 ms finality.</div>
+                </div>
+                <span class="chip success"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#check-circle"/></svg>Operational</span>
+              </div>
+              <div class="component-row">
+                <div class="component-info">
+                  <div class="component-name">Shielded Pool &amp; Privacy Proofs</div>
+                  <div class="component-desc">Private notes, STARK clean-origin verification, and stealth announcements.</div>
+                </div>
+                <span class="chip success"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#check-circle"/></svg>Operational</span>
+              </div>
+            </div>
+          </div>
+          <div class="component-group">
+            <h3 class="component-group-title">Ecosystem &amp; Access</h3>
+            <div class="component-list">
+              <div class="component-row">
+                <div class="component-info">
+                  <div class="component-name">Public Gateway API (live.xcr-credits.net)</div>
+                  <div class="component-desc">Stateless HTTPS explorer &amp; wallet read/submit bridge across public gateway nodes.</div>
+                </div>
+                <span class="chip info"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#clock"/></svg>Maintenance</span>
+              </div>
+              <div class="component-row">
+                <div class="component-info">
+                  <div class="component-name">Network Explorer &amp; Status (xcr-credits.net)</div>
+                  <div class="component-desc">Out-of-band Cloudflare edge site serving live metrics, explorer search, and public advisories.</div>
+                </div>
+                <span class="chip success"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#check-circle"/></svg>Operational</span>
+              </div>
+              <div class="component-row">
+                <div class="component-info">
+                  <div class="component-name">Non-Custodial Web Wallet (wallet.xcr-credits.net)</div>
+                  <div class="component-desc">Isolated browser WASM wallet with client-side hybrid ML-DSA-65 signing and .xcrwallet support.</div>
+                </div>
+                <span class="chip success"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#check-circle"/></svg>Operational</span>
+              </div>
+              <div class="component-row">
+                <div class="component-info">
+                  <div class="component-name">Signed Tier 2 Node Auto-Updates</div>
+                  <div class="component-desc">Cryptographically verified release manifests and zero-downtime binary swaps (active from v0.5.11+).</div>
+                </div>
+                <span class="chip success"><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#check-circle"/></svg>Operational</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="uptime-strip" id="uptime" data-uptime-strip>
+          <div class="uptime-head">
+            <h3>Daily reliability history (since Mainnet Genesis · 2027-01-01)</h3>
+            <span class="muted">Scales to a 90-day rolling window</span>
+          </div>
+          <div class="uptime-bars" role="img" aria-label="Daily network reliability since 2027-01-01: 2027-01-01 degraded, 2027-01-02 degraded">
+            <span class="uptime-day is-degraded" title="2027-01-01 · Degraded: Mainnet Genesis launch; intermittent epoch-sealing delays during initial validator churn."></span>
+            <span class="uptime-day is-degraded" title="2027-01-02 · Degraded: Zone-1 v0.5.11 remediation shipped; gateway API rollout in progress."></span>
+          </div>
+          <div class="uptime-foot">
+            <span>2027-01-01 (Genesis)</span>
+            <div class="uptime-legend">
+              <span><i class="uptime-swatch is-operational"></i>Operational</span>
+              <span><i class="uptime-swatch is-degraded"></i>Degraded</span>
+              <span><i class="uptime-swatch is-maintenance"></i>Maintenance</span>
+              <span><i class="uptime-swatch is-outage"></i>Outage</span>
+            </div>
+            <span>Today</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="net-section" id="outages" aria-labelledby="outages-title">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="outages-title" class="section-title mb-0">Current outages &amp; active incidents</h2>
+          <span class="chip warning" data-incidents-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#warning"/></svg>1 active</span>
+        </div>
+        <div class="live-only" data-incident-now>
+          <span class="skeleton skeleton-line w80"></span>
+        </div>
+        <div class="status-feed mt-4" data-active-incidents>
+          <article class="status-item" id="INC-2027-01-01-STALL">
+            <div class="status-item-head">
+              <h3 class="status-item-title">Intermittent epoch-sealing delays during post-launch validator churn</h3>
+              <div class="status-tags">
+                <span class="chip warning">SEV-2 · Monitoring</span>
+                <span class="chip success">Funds 100% safe</span>
+              </div>
+            </div>
+            <p class="status-meta">Started 2027-01-01 14:00 UTC · Updated 2027-01-02 08:05 UTC · Next update 2027-01-02 14:00 UTC</p>
+            <div class="audience-grid">
+              <div class="audience-box">
+                <h4>For users</h4>
+                <p>All funds, finalized balances, and recovery phrases are 100% safe. No chain fork occurred. Some transactions or epoch seals may experience temporary confirmation delays while validators roll onto v0.5.11.</p>
+              </div>
+              <div class="audience-box">
+                <h4>For node operators</h4>
+                <p>Upgrade once to v0.5.11 (build 212) from GitHub Releases and restart your node. Starting with v0.5.11, signed Tier 2 runtime fixes apply automatically without manual restarts.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="net-section" id="protocol-changes" aria-labelledby="protocol-title">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="protocol-title" class="section-title mb-0">Upcoming major protocol changes</h2>
+          <span class="chip info" data-protocol-chip><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#info"/></svg>Protocol v2 drafted</span>
+        </div>
+        <p class="muted">Every protocol change is announced here in advance with its phase, activation epoch countdown, funds-safety guarantee, and clear actions for both users and node operators.</p>
+        <div class="status-feed mt-4" data-protocol-changes>
+          <article class="status-item" id="PROTOCOL-V2">
+            <div class="status-item-head">
+              <h3 class="status-item-title">Protocol v2 — Signalled Mainnet Upgrade</h3>
+              <span class="chip info">Drafted · Activation TBD</span>
+            </div>
+            <p class="status-meta">Zero-Fund-Loss Guarantee: every account balance, shielded note, @handle, vault, and 24-word recovery phrase carries over 100% intact.</p>
+            <p>Includes protocol-neutral stale-miner &amp; offline-validator drop-off on small meshes (Bug A3), archival &amp; undo-log hardening (P3-CRIT-01..04, P3-HIGH-01), OMR DoS &amp; zeroization fixes (P4-CRIT-01, P4-HIGH-01), and STARK Suite 0x05 precheck fixes. Read the full details in <a href="summary.json">summary.json</a>.</p>
+          </article>
+        </div>
+
+        <h3 class="mt-4">How signalled rollouts &amp; protocol upgrades work</h3>
         <ol class="steps">
-          <li><div><div class="title">A release defines it</div><div class="sub">Its specification, signed manifest (and signal bit / start epoch on non-Mainnet schedules) are in the release notes. Mainnet consensus rules never change.</div></div></li>
-          <li><div><div class="title">Nodes signal for 30 days</div><div class="sub">From the start epoch, nodes running the release mark their compute shares. Only upgraded nodes' compute counts.</div></div></li>
-          <li><div><div class="title">Locked in at 85% of compute</div><div class="sub">When the 43,200-epoch window closes, 85% or more locks it in. Less, and it fails for good.</div></div></li>
-          <li><div><div class="title">30 days' grace</div><div class="sub">Everyone has 30 days to verify and update (or 24 hours for a unanimous n-of-n emergency Tier 2 binary patch).</div></div></li>
-          <li><div><div class="title">Active</div><div class="sub">Nodes swap after passing constitution and shadow-replay checks; non-Mainnet schedules switch at the same activation epoch.</div></div></li>
+          <li><div><div class="title">Specification &amp; public advisory</div><div class="sub">Changes are drafted, audited, and published here with release notes, hashes, and the exact signal bit before any signalling begins.</div></div></li>
+          <li><div><div class="title">Nodes signal compute readiness</div><div class="sub">From the start epoch, upgraded nodes mark their PoNC compute shares. Outdated zombie compute decays out of the governance denominator.</div></div></li>
+          <li><div><div class="title">Locked in at 85% of compute (subject to holder veto)</div><div class="sub">When the signalling window closes at &ge;85% compute support and clears the holder-veto window, activation locks in deterministically.</div></div></li>
+          <li><div><div class="title">Grace window &amp; automatic staging</div><div class="sub">Operators on v0.5.11+ stage verified signed binaries automatically during the grace window ahead of activation epoch <span class="mono">E_upgrade</span>.</div></div></li>
+          <li><div><div class="title">Epoch-gated activation with zero fund loss</div><div class="sub">Epochs <span class="mono">0..E_upgrade-1</span> stay byte-identical for historical replay; at <span class="mono">E_upgrade</span>, new rules activate cleanly and un-upgraded nodes drop off without losing any funds.</div></div></li>
         </ol>
-        <p class="data-note mt-4">From <a href="https://github.com/stkeights/credits/blob/main/docs/UPGRADES.md">docs/UPGRADES.md</a>. Read more about <a href="https://xcr-credits.org/upgrades/">upgrades and governance</a>.</p>
+        <p class="data-note mt-4">Specification: <a href="https://github.com/stkeights/credits/blob/main/docs/UPGRADES.md">docs/UPGRADES.md</a> · Overview: <a href="https://xcr-credits.org/upgrades/">xcr-credits.org/upgrades/</a></p>
+      </div>
+    </section>
+
+    <section class="net-section" id="activity" aria-labelledby="activity-title">
+      <div class="card">
+        <div class="filter-bar">
+          <div>
+            <h2 id="activity-title" class="section-title mb-0">What is being worked on &amp; completed remediations</h2>
+            <p class="muted mb-0">Transparent record of active engineering rollouts and verified fixes.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Filter network activity">
+            <button type="button" role="tab" aria-selected="true" data-feed-filter="all">All</button>
+            <button type="button" role="tab" aria-selected="false" data-feed-filter="work">Active work</button>
+            <button type="button" role="tab" aria-selected="false" data-feed-filter="remediations">Remediations</button>
+          </div>
+        </div>
+
+        <div id="active-work" data-panel="work">
+          <h3 class="component-group-title">Active engineering &amp; rollouts</h3>
+          <div class="status-feed" data-ongoing-work>
+            <article class="status-item" id="WORK-V0511-ROLLOUT">
+              <div class="status-item-head">
+                <h4 class="status-item-title">Mainnet v0.5.11 Stabilization &amp; Auto-Update Rollout</h4>
+                <span class="chip info">In progress</span>
+              </div>
+              <p>Rolling out signed v0.5.11 binaries fixing epoch-sealing stalls, polka verification, and share-gossip catch-up, while activating Mainnet signed Tier 2 automatic restarts.</p>
+            </article>
+          </div>
+        </div>
+
+        <div id="remediations" class="mt-4" data-panel="remediations">
+          <h3 class="component-group-title">Completed remediations</h3>
+          <div class="status-feed" data-remediations>
+            <article class="status-item" id="REM-2027-01-02-STALL">
+              <div class="status-item-head">
+                <h4 class="status-item-title">Mainnet epoch-stall, polka verification &amp; 27-node scaling remediation</h4>
+                <span class="chip success">v0.5.11 · 2027-01-02</span>
+              </div>
+              <p>Fixed BFT polka-certificate verification (Bug A1), multi-node round-progression timeouts, share-gossip catch-up, and enabled Mainnet Tier 2 auto-restarts. Verified on a 27-node regression mesh.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="net-section" id="ledger" aria-labelledby="ledger-title">
+      <div class="card">
+        <div class="card-head"><h2 id="ledger-title" class="section-title mb-0">Aggregate ledger &amp; consensus state</h2></div>
+        <p class="muted">Aggregate protocol state from the latest snapshot. No individual nodes, balances, or IP addresses are listed.</p>
+        <dl class="kv kv-plain live-only">
+          <div>
+            <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#scales"/></svg>Consensus</dt>
+            <dd><span data-live="consensus-chip"><span class="chip skeleton">Checking</span></span></dd>
+          </div>
+          <div>
+            <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#receipt"/></svg>Transactions confirmed</dt>
+            <dd><span data-live="tx-count" class="skeleton">0</span></dd>
+          </div>
+          <div>
+            <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#coins"/></svg>XCR in circulation</dt>
+            <dd><span data-live="supply" class="skeleton">0.00 XCR</span></dd>
+          </div>
+          <div>
+            <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#fire"/></svg>XCR burned in fees</dt>
+            <dd><span data-live="burned" class="skeleton">0.00 XCR</span></dd>
+          </div>
+          <div>
+            <dt><svg class="i i-sm" aria-hidden="true" focusable="false"><use href="../assets/icons.svg#fingerprint"/></svg>Ledger fingerprint</dt>
+            <dd><span data-live="state-root" class="skeleton">0000000000000000000000000000000000000000</span></dd>
+          </div>
+        </dl>
+        <p class="data-note mt-4">Live network figures refresh every second from Credits nodes (with automatic fallback to a 60-second public snapshot). Subscribe to status updates without tracking via <a href="feed.atom">feed.atom</a> or <a href="summary.json">summary.json</a>.</p>
       </div>
     </section>
   </div>

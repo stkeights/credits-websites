@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Credits (XCR) Network Status</title>
+  <subtitle>Intermittent post-launch epoch-sealing delays are being resolved via v0.5.11. Funds and finalized transactions remain 100% safe.</subtitle>
+  <id>urn:xcr-credits:status:feed:v1</id>
+  <updated>2027-01-02T08:05:00Z</updated>
+  <link rel="alternate" type="text/html" href="https://xcr-credits.net/status/"/>
+  <link rel="self" type="application/atom+xml" href="https://xcr-credits.net/status/feed.atom"/>
+  <author>
+    <name>Credits Network Contributors</name>
+    <uri>https://xcr-credits.net/status/</uri>
+  </author>
+  <entry>
+    <id>urn:xcr-credits:status:incident:INC-2027-01-01-STALL</id>
+    <title>[SEV-2 · MONITORING] Intermittent epoch-sealing delays during post-launch validator churn</title>
+    <link rel="alternate" type="text/html" href="https://xcr-credits.net/status/#INC-2027-01-01-STALL"/>
+    <published>2027-01-01T14:00:00Z</published>
+    <updated>2027-01-02T08:05:00Z</updated>
+    <category term="incident"/>
+    <summary type="text">Severity: SEV-2 · State: MONITORING
+Funds safety: All funds and finalized balances remain 100% safe.
+For users: All funds, finalized balances, and recovery phrases are 100% safe. No chain fork occurred. Some transactions or epoch seals may experience temporary confirmation delays while validators roll onto v0.5.11.
+For node operators: Upgrade once to v0.5.11 (build 212) from GitHub Releases and restart your node. Starting with v0.5.11, signed Tier 2 runtime fixes apply automatically without manual restarts.
+
+Timeline:
+- [2027-01-02T08:00:00Z] (MONITORING) Signed release v0.5.11 (build 212) has been published on GitHub with the polka-verification fix, multi-node round-progression remediation, and Mainnet Tier 2 auto-update activation. Monitoring validator adoption across the committee.
+- [2027-01-02T02:30:00Z] (IDENTIFIED) Root causes isolated and verified under a 27-node multi-epoch regression test: BFT polka-certificate verification mismatch (Bug A1), round-timeout catch-up stalls when lagging committee peers drop votes, and disabled Mainnet auto-restart on &lt;= v0.5.10 builds.
+- [2027-01-01T18:00:00Z] (INVESTIGATING) Confirmed zero chain splits and zero fund impact. Telemetry points to seal-agreement round stalls when validator peers lag or run mismatched builds.
+- [2027-01-01T14:00:00Z] (INVESTIGATING) Investigating intermittent delays in 60-second epoch sealing following Mainnet Genesis launch.</summary>
+  </entry>
+  <entry>
+    <id>urn:xcr-credits:status:protocol:PROTOCOL-V2</id>
+    <title>[Protocol Advisory] Protocol v2 — Signalled Mainnet Upgrade</title>
+    <link rel="alternate" type="text/html" href="https://xcr-credits.net/status/#PROTOCOL-V2"/>
+    <published>2027-01-02T08:05:00Z</published>
+    <updated>2027-01-02T08:05:00Z</updated>
+    <category term="protocol-change"/>
+    <summary type="text">Phase: DRAFTED · Activation: TBD — scheduled after v0.5.11 adoption via &gt;= 85% compute signalling + holder-veto grace period
+Zero-Fund-Loss Guarantee: every account balance, shielded note, @handle, vault, and 24-word recovery phrase carries over 100% intact. Non-upgrading miners never lose previously mined XCR.
+
+An epoch-gated protocol upgrade drafted separately from the frozen Epoch-0 baseline. Epochs 0..E_upgrade-1 continue replaying v1 rules deterministically; at E_upgrade, v2 rules activate seamlessly across upgraded nodes.
+
+Operator actions:
+- Required pre-step: upgrade once manually onto v0.5.11 so signed automatic Tier 2 updates are active on Mainnet.
+- Watch this page (or subscribe to feed.atom) for the scheduled Protocol v2 signalling start epoch and activation epoch E_upgrade.
+- Nodes still running v1 at E_upgrade will drop cleanly off the active committee without losing any previously mined XCR until upgraded.</summary>
+  </entry>
+  <entry>
+    <id>urn:xcr-credits:status:protocol:V0511-PREREQ</id>
+    <title>[Protocol Advisory] Mandatory Operator Prerequisite — Upgrade Once to v0.5.11</title>
+    <link rel="alternate" type="text/html" href="https://xcr-credits.net/status/#V0511-PREREQ"/>
+    <published>2027-01-02T08:05:00Z</published>
+    <updated>2027-01-02T08:05:00Z</updated>
+    <category term="protocol-change"/>
+    <summary type="text">Phase: CODE RELEASED · Activation: Available now (v0.5.11 / build 212)
+Zero consensus change — 100% compatible with frozen Mainnet Epoch-0 rules (4c2076e).
+
+Existing &lt;= v0.5.10 Mainnet binaries had automatic post-staging restarts disabled. Completing one manual upgrade onto v0.5.11 enables verified automatic Tier 2 restarts so future runtime fixes and Protocol v2 staging roll out smoothly.
+
+Operator actions:
+- Download or install signed release v0.5.11 and restart your node once.
+- Verify your node reports build 212 and keeps self-update enabled.</summary>
+  </entry>
+  <entry>
+    <id>urn:xcr-credits:status:remediation:REM-2027-01-02-WEBWALLET</id>
+    <title>[Remediation · wallet.xcr-credits.net] Non-custodial Rust-to-WASM Web Wallet MVP launch (wallet.xcr-credits.net)</title>
+    <link rel="alternate" type="text/html" href="https://xcr-credits.net/status/#REM-2027-01-02-WEBWALLET"/>
+    <published>2027-01-02T07:57:00Z</published>
+    <updated>2027-01-02T07:57:00Z</updated>
+    <category term="remediation"/>
+    <summary type="text">Release: wallet.xcr-credits.net · Category: Wallet &amp; Access
+Impact: Browser-based wallet creation, .xcrwallet import/export, and client-side hybrid ML-DSA-65 signing on an isolated origin.
+Deployed isolated static Cloudflare Worker serving a 328 KiB zero-dependency WASM core under strict &apos;wasm-unsafe-eval&apos; CSP and frame-ancestors &apos;none&apos;.
+Verification: Verified XCRENC06 roundtrip, 672-byte Bulletproof range proving, and live HTTPS/CSP headers.</summary>
+  </entry>
+  <entry>
+    <id>urn:xcr-credits:status:remediation:REM-2027-01-02-STALL</id>
+    <title>[Remediation · v0.5.11] Mainnet epoch-stall, polka verification &amp; 27-node scaling remediation</title>
+    <link rel="alternate" type="text/html" href="https://xcr-credits.net/status/#REM-2027-01-02-STALL"/>
+    <published>2027-01-02T07:56:00Z</published>
+    <updated>2027-01-02T07:56:00Z</updated>
+    <category term="remediation"/>
+    <summary type="text">Release: v0.5.11 · Category: Consensus &amp; Liveness
+Impact: Eliminates post-launch seal-agreement deadlocks and enables Mainnet Tier 2 auto-updates.
+Fixed BFT polka-certificate verification (Bug A1), multi-node round-progression timeouts, share-gossip catch-up, and post-2027 clock-dependent test regressions.
+Verification: Verified with a 27-node multi-epoch seal-agreement regression test, 0 workspace clippy warnings, and 79/79 launch-readiness claims.</summary>
+  </entry>
+  <entry>
+    <id>urn:xcr-credits:status:remediation:REM-2027-01-02-CONSOLE</id>
+    <title>[Remediation · v0.5.11] xcr-console clipboard, command palette &amp; operator telemetry upgrades</title>
+    <link rel="alternate" type="text/html" href="https://xcr-credits.net/status/#REM-2027-01-02-CONSOLE"/>
+    <published>2027-01-02T07:15:00Z</published>
+    <updated>2027-01-02T07:15:00Z</updated>
+    <category term="remediation"/>
+    <summary type="text">Release: v0.5.11 · Category: Operator UX
+Impact: Improves daily node management and wallet safety across Windows and Unix terminals.
+Added native Win32/Unix clipboard copy &amp; Ctrl+V paste, multi-line paste bracketing, searchable [?] command palette, filterable node logs, and legacy Windows conhost.exe fallback.
+Verification: Passed 103 console unit tests, 7 doctests, --self-check, and --constitution-report parity.</summary>
+  </entry>
+  <entry>
+    <id>urn:xcr-credits:status:remediation:REM-2027-01-02-INGRESS</id>
+    <title>[Remediation · v0.5.11] Zero-split defensive node ingress guards (Lane 1)</title>
+    <link rel="alternate" type="text/html" href="https://xcr-credits.net/status/#REM-2027-01-02-INGRESS"/>
+    <published>2027-01-02T06:30:00Z</published>
+    <updated>2027-01-02T06:30:00Z</updated>
+    <category term="remediation"/>
+    <summary type="text">Release: v0.5.11 · Category: Security Hardening
+Impact: Blocks edge-case protocol abuse at node ingress with zero consensus split risk.
+Added strict node-side ingress filtering protecting live Mainnet peers ahead of the Protocol v2 state-transition upgrade.
+Verification: Verified against frozen Mainnet Epoch-0 pin guard (4c2076eb) and full node hardening suites.</summary>
+  </entry>
+</feed>
