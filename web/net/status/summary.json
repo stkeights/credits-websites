@@ -6,7 +6,7 @@
     "summary_url": "https://xcr-credits.net/status/summary.json",
     "feed_url": "https://xcr-credits.net/status/feed.atom",
     "time_zone": "Etc/UTC",
-    "updated_at": "2027-01-02T08:05:00Z"
+    "updated_at": "2027-01-02T08:25:00Z"
   },
   "status": {
     "indicator": "minor",
@@ -54,7 +54,7 @@
       "group": "Ecosystem & Access",
       "name": "Public Gateway API (live.xcr-credits.net)",
       "description": "Stateless HTTPS explorer & wallet read/submit bridge across public gateway nodes.",
-      "status": "under_maintenance",
+      "status": "operational",
       "live_signal": "gateway"
     },
     {
@@ -91,7 +91,7 @@
     {
       "date": "2027-01-02",
       "status": "degraded",
-      "note": "Zone-1 v0.5.11 remediation shipped (polka verification, 27-node scaling & auto-update activation); gateway API rollout in progress."
+      "note": "Zone-1 v0.5.11 remediation shipped (polka verification, 27-node scaling & auto-update activation); public gateway wallet API rollout completed across all 3 live.xcr-credits.net nodes."
     }
   ],
   "incidents": [
@@ -160,14 +160,6 @@
       "owner_area": "Core Node & Console",
       "target": "v0.5.11 (build 212)",
       "summary": "Rolling out signed v0.5.11 binaries fixing epoch-sealing stalls, polka verification, and share-gossip catch-up, while activating Mainnet signed Tier 2 automatic restarts."
-    },
-    {
-      "id": "WORK-GATEWAY-WALLET-API",
-      "title": "Public Gateway Keyless Wallet API Rollout",
-      "status": "in_progress",
-      "owner_area": "Public Gateways (live.xcr-credits.net)",
-      "target": "3 public gateway nodes",
-      "summary": "Deploying the updated xcr-explorer binary exposing stateless /api/wallet/account, /api/wallet/handle, and allowlisted /api/wallet/submit endpoints to power wallet.xcr-credits.net."
     },
     {
       "id": "WORK-PROTOCOL-V2-REVIEW",
@@ -242,6 +234,17 @@
     }
   ],
   "remediations": [
+    {
+      "id": "REM-2027-01-02-GATEWAY",
+      "date": "2027-01-02",
+      "timestamp": "2027-01-02T08:25:00Z",
+      "title": "Public Gateway keyless wallet API rolled out across live.xcr-credits.net",
+      "release": "live.xcr-credits.net",
+      "category": "Wallet & Access",
+      "impact": "Enables live balance lookups, Merkle verification, @handle resolution, and pre-signed transaction submission for wallet.xcr-credits.net with zero downtime.",
+      "summary": "Completed rolling deployment of updated xcr-explorer binaries and hardened nginx rate-limited wallet proxy routes (/api/wallet/account, /api/wallet/handle, allowlisted POST /api/wallet/submit) across all 3 public gateway nodes.",
+      "verification": "Verified locally on all 3 gateway origins and end-to-end through Cloudflare HTTPS (200 on wallet reads/CORS preflight, 403 allowlist enforcement on disallowed RPCs, 405 on invalid methods)."
+    },
     {
       "id": "REM-2027-01-02-STALL",
       "date": "2027-01-02",

@@ -14,7 +14,7 @@ biometrics change, the OS deletes it and the passcode is needed again.</li>
 <h2 id="post-launch-change-impact-custody-storage-frozen"><a class="doc-anchor" href="#post-launch-change-impact-custody-storage-frozen">§</a>Post-Launch Change Impact: <code>[CUSTODY-STORAGE-FROZEN]</code></h2>
 <p>Changing the device passphrase wrapper (<code>wallet_passphrase</code>), secure-store slot names, or
 key-wrapping conventions locks existing local device installs (24-word recovery phrase
-restore still works). See <code>xcr-org/.github/docs/POST_LAUNCH_CHANGE_BOUNDARIES.md</code>.</p>
+restore still works). See <code>stkeights/credits/docs/POST_LAUNCH_CHANGE_BOUNDARIES.md</code>.</p>
 </div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.MemoryStore.html" title="struct xcr_mobile::core::secure::MemoryStore">Memory<wbr>Store</a></dt><dd>An in-memory store for tests and the desktop preview. It has no hardware behind it, so it
 protects nothing; <code>biometric</code> only simulates the flow.</dd><dt><a class="struct" href="struct.ZeroizingBytes.html" title="struct xcr_mobile::core::secure::ZeroizingBytes">Zeroizing<wbr>Bytes</a></dt><dd>A heap-allocated secret byte buffer overwritten with volatile writes on <code>Drop</code>.
 Redacts itself in <code>Debug</code> and compares in constant time.</dd><dt><a class="struct" href="struct.ZeroizingString.html" title="struct xcr_mobile::core::secure::ZeroizingString">Zeroizing<wbr>String</a></dt><dd>A heap-allocated secret string whose bytes (including spare capacity) are overwritten with

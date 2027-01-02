@@ -2,7 +2,7 @@
 <h2 id="post-launch-change-impact-interop-frozen"><a class="doc-anchor" href="#post-launch-change-impact-interop-frozen">§</a>Post-Launch Change Impact: <code>[INTEROP-FROZEN]</code></h2>
 <p>Changing existing <code>JSON-RPC 2.0</code> method names (<code>xcr_*</code>), request parameter layouts, response
 schemas, or error codes breaks deployed SDKs, explorers, wallets, and third-party indexers.
-See <code>xcr-org/.github/docs/POST_LAUNCH_CHANGE_BOUNDARIES.md</code>.</p>
+See <code>stkeights/credits/docs/POST_LAUNCH_CHANGE_BOUNDARIES.md</code>.</p>
 </div></details><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.handle_jsonrpc_post.html" title="fn xcr_gateway::jsonrpc::handle_jsonrpc_post">handle_<wbr>jsonrpc_<wbr>post</a></dt><dd>Handles a raw <code>POST /rpc</code> body and returns a valid <code>JSON-RPC 2.0</code> response string.</dd><dt><a class="fn" href="fn.handle_jsonrpc_post_readonly.html" title="fn xcr_gateway::jsonrpc::handle_jsonrpc_post_readonly">handle_<wbr>jsonrpc_<wbr>post_<wbr>readonly</a></dt><dd>Handles a raw <code>POST /rpc</code> body in strict read-only mode (for public explorers):
 <code>xcr_sendRawTransaction</code> is blocked so unauthenticated callers cannot relay transactions.</dd><dt><a class="fn" href="fn.is_admitted_raw_transaction.html" title="fn xcr_gateway::jsonrpc::is_admitted_raw_transaction">is_<wbr>admitted_<wbr>raw_<wbr>transaction</a></dt><dd>Returns <code>true</code> iff <code>req</code> is a stateless, cryptographically signed Mainnet user/contract
 transaction admitted for broadcast via <code>xcr_sendRawTransaction</code>.</dd></dl></section></div></main></body></html>

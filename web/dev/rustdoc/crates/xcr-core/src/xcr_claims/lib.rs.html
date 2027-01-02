@@ -439,7 +439,7 @@
 <a href=#439 id=439 data-nosnippet>439</a><span class="doccomment">/// Where the protocol documents live.
 <a href=#440 id=440 data-nosnippet>440</a>///
 <a href=#441 id=441 data-nosnippet>441</a>/// A tree that still has `docs/CLAIMS.md` (the temporary fixtures included) is its own document
-<a href=#442 id=442 data-nosnippet>442</a>/// root. A code checkout does not keep a second copy: it reads `xcr-org/.github` from
+<a href=#442 id=442 data-nosnippet>442</a>/// root. A code checkout does not keep a second copy: it reads `stkeights/credits` from
 <a href=#443 id=443 data-nosnippet>443</a>/// `XCR_ORG_DOCS`, or from a sibling or ancestor `.github` directory that has `profile/` and the
 <a href=#444 id=444 data-nosnippet>444</a>/// ledger. Fixture directories have no `Cargo.toml`, so the search stays inside them.
 <a href=#445 id=445 data-nosnippet>445</a></span><span class="kw">pub fn </span>document_root(code_root: <span class="kw-2">&amp;</span>Path) -&gt; PathBuf {
@@ -580,10 +580,10 @@
 <a href=#580 id=580 data-nosnippet>580</a>        .and_then(|lock| {
 <a href=#581 id=581 data-nosnippet>581</a>            lock.lines().find_map(|l| {
 <a href=#582 id=582 data-nosnippet>582</a>                <span class="kw">let </span>s = l
-<a href=#583 id=583 data-nosnippet>583</a>                    .strip_prefix(<span class="string">"source = \"git+https://github.com/xcr-org/xcr-protocol.git"</span>)
+<a href=#583 id=583 data-nosnippet>583</a>                    .strip_prefix(<span class="string">"source = \"git+https://github.com/stkeights/credits-protocol.git"</span>)
 <a href=#584 id=584 data-nosnippet>584</a>                    .or_else(|| {
 <a href=#585 id=585 data-nosnippet>585</a>                        l.strip_prefix(
-<a href=#586 id=586 data-nosnippet>586</a>                            <span class="string">"source = \"git+https://github.com/xcr-org/xcr-immutable.git"</span>,
+<a href=#586 id=586 data-nosnippet>586</a>                            <span class="string">"source = \"git+https://github.com/stkeights/credits-protocol.git"</span>,
 <a href=#587 id=587 data-nosnippet>587</a>                        )
 <a href=#588 id=588 data-nosnippet>588</a>                    })<span class="question-mark">?</span>;
 <a href=#589 id=589 data-nosnippet>589</a>                <span class="kw">let </span>(<span class="kw">_</span>, sha) = s.trim_end_matches(<span class="string">'"'</span>).rsplit_once(<span class="string">'#'</span>)<span class="question-mark">?</span>;

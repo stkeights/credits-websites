@@ -55,7 +55,7 @@
 <a href=#55 id=55 data-nosnippet>55</a>
 <a href=#56 id=56 data-nosnippet>56</a>    <span class="kw">const </span>SEED: [u8; <span class="number">32</span>] = [<span class="number">0x3c</span>; <span class="number">32</span>];
 <a href=#57 id=57 data-nosnippet>57</a>    <span class="kw">const </span>FAKE_EXE: <span class="kw-2">&amp;</span>[u8] = <span class="string">b"MZ\x90\x00-credits-desktop-release-binary-payload"</span>;
-<a href=#58 id=58 data-nosnippet>58</a>    <span class="kw">const </span>URL: <span class="kw-2">&amp;</span>str = <span class="string">"https://github.com/xcr-org/xcr-credits/releases/download/v0.4.0-testnet/xcr-desktop-windows-x86_64.exe"</span>;
+<a href=#58 id=58 data-nosnippet>58</a>    <span class="kw">const </span>URL: <span class="kw-2">&amp;</span>str = <span class="string">"https://github.com/stkeights/credits/releases/download/v0.4.0-testnet/xcr-desktop-windows-x86_64.exe"</span>;
 <a href=#59 id=59 data-nosnippet>59</a>
 <a href=#60 id=60 data-nosnippet>60</a>    <span class="kw">fn </span>sign_v2(protocol: ReleaseProtocol) -&gt; (DesktopUpdateManifest, ReleaseAuthority) {
 <a href=#61 id=61 data-nosnippet>61</a>        DesktopUpdateManifest::sign_for_binary_with_protocol(
@@ -384,7 +384,7 @@
 <a href=#384 id=384 data-nosnippet>384</a>            protocol,
 <a href=#385 id=385 data-nosnippet>385</a>        );
 <a href=#386 id=386 data-nosnippet>386</a>        manifest.linux_x86_64 = <span class="prelude-val">Some</span>((
-<a href=#387 id=387 data-nosnippet>387</a>            <span class="string">"https://github.com/xcr-org/xcr-credits/releases/download/v0.5.0/xcr-desktop-linux"
+<a href=#387 id=387 data-nosnippet>387</a>            <span class="string">"https://github.com/stkeights/credits/releases/download/v0.5.0/xcr-desktop-linux"
 <a href=#388 id=388 data-nosnippet>388</a>                </span>.to_owned(),
 <a href=#389 id=389 data-nosnippet>389</a>            sha256(<span class="string">b"linux build"</span>),
 <a href=#390 id=390 data-nosnippet>390</a>        ));

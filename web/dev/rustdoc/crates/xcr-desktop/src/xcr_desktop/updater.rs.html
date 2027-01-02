@@ -54,7 +54,7 @@
 <a href=#54 id=54 data-nosnippet>54</a>//! `UPDATE_MANIFEST_URLS`, pinned `ReleaseAuthority`, manifest verification, and the matching
 <a href=#55 id=55 data-nosnippet>55</a>//! reproducible-builder trust list (`contrib/repro/builders/allowed_signers`) form the deployed
 <a href=#56 id=56 data-nosnippet>56</a>//! upgrade trust anchor; breaking them strands installed desktop clients on old versions.
-<a href=#57 id=57 data-nosnippet>57</a>//! See `xcr-org/.github/docs/POST_LAUNCH_CHANGE_BOUNDARIES.md`.
+<a href=#57 id=57 data-nosnippet>57</a>//! See `stkeights/credits/docs/POST_LAUNCH_CHANGE_BOUNDARIES.md`.
 <a href=#58 id=58 data-nosnippet>58</a>
 <a href=#59 id=59 data-nosnippet>59</a></span><span class="kw">use </span>std::env;
 <a href=#60 id=60 data-nosnippet>60</a><span class="kw">use </span>std::fs;
@@ -74,10 +74,10 @@
 <a href=#74 id=74 data-nosnippet>74</a><span class="kw">pub const </span>APP_FULL_VERSION: <span class="kw-2">&amp;</span>str = <span class="macro">env!</span>(<span class="string">"XCR_DESKTOP_FULL_VERSION"</span>);
 <a href=#75 id=75 data-nosnippet>75</a>
 <a href=#76 id=76 data-nosnippet>76</a><span class="kw">pub const </span>UPDATE_MANIFEST_URLS: <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>str] = <span class="kw-2">&amp;</span>[
-<a href=#77 id=77 data-nosnippet>77</a>    <span class="string">"https://raw.githubusercontent.com/xcr-org/xcr-desktop/desktop-binaries/desktop-update.manifest"</span>,
-<a href=#78 id=78 data-nosnippet>78</a>    <span class="string">"https://github.com/xcr-org/xcr-desktop/releases/latest/download/desktop-update.manifest"</span>,
-<a href=#79 id=79 data-nosnippet>79</a>    <span class="string">"https://raw.githubusercontent.com/xcr-org/xcr-core/desktop-binaries/desktop-update.manifest"</span>,
-<a href=#80 id=80 data-nosnippet>80</a>    <span class="string">"https://github.com/xcr-org/xcr-core/releases/latest/download/desktop-update.manifest"</span>,
+<a href=#77 id=77 data-nosnippet>77</a>    <span class="string">"https://raw.githubusercontent.com/stkeights/credits/desktop-binaries/desktop-update.manifest"</span>,
+<a href=#78 id=78 data-nosnippet>78</a>    <span class="string">"https://github.com/stkeights/credits/releases/latest/download/desktop-update.manifest"</span>,
+<a href=#79 id=79 data-nosnippet>79</a>    <span class="string">"https://raw.githubusercontent.com/stkeights/credits/desktop-binaries/desktop-update.manifest"</span>,
+<a href=#80 id=80 data-nosnippet>80</a>    <span class="string">"https://github.com/stkeights/credits/releases/latest/download/desktop-update.manifest"</span>,
 <a href=#81 id=81 data-nosnippet>81</a>];
 <a href=#82 id=82 data-nosnippet>82</a>
 <a href=#83 id=83 data-nosnippet>83</a><span class="doccomment">/// Alias for [`UPDATE_MANIFEST_URLS`].
@@ -192,7 +192,7 @@
 <a href=#192 id=192 data-nosnippet>192</a>
 <a href=#193 id=193 data-nosnippet>193</a><span class="doccomment">/// What the updater says when this build has no such authority: it checks nothing and installs
 <a href=#194 id=194 data-nosnippet>194</a>/// nothing, with no fallback to an unsigned checksum.
-<a href=#195 id=195 data-nosnippet>195</a></span><span class="kw">pub const </span>NO_RELEASE_AUTHORITY: <span class="kw-2">&amp;</span>str = <span class="string">"This version of Credits has no pinned authentication key and release key, so it can't check an updated version and installs none. Download the newest updated version from https://github.com/xcr-org/xcr-desktop/releases."</span>;
+<a href=#195 id=195 data-nosnippet>195</a></span><span class="kw">pub const </span>NO_RELEASE_AUTHORITY: <span class="kw-2">&amp;</span>str = <span class="string">"This version of Credits has no pinned authentication key and release key, so it can't check an updated version and installs none. Download the newest updated version from https://github.com/stkeights/credits/releases."</span>;
 <a href=#196 id=196 data-nosnippet>196</a>
 <a href=#197 id=197 data-nosnippet>197</a><span class="doccomment">/// The authority every update is checked under, or [`NO_RELEASE_AUTHORITY`] when
 <a href=#198 id=198 data-nosnippet>198</a>/// [`release_authority_is_ready`] refuses the pinned one.
@@ -648,7 +648,7 @@
 <a href=#648 id=648 data-nosnippet>648</a>    <span class="kw">use </span>xcr_sdk::desktop_update::ReleaseProtocol;
 <a href=#649 id=649 data-nosnippet>649</a>
 <a href=#650 id=650 data-nosnippet>650</a>    <span class="kw">const </span>SEED: [u8; <span class="number">32</span>] = [<span class="number">0x44</span>; <span class="number">32</span>];
-<a href=#651 id=651 data-nosnippet>651</a>    <span class="kw">const </span>BASE: <span class="kw-2">&amp;</span>str = <span class="string">"https://github.com/xcr-org/xcr-desktop/releases/download/desktop-0.5.300/"</span>;
+<a href=#651 id=651 data-nosnippet>651</a>    <span class="kw">const </span>BASE: <span class="kw-2">&amp;</span>str = <span class="string">"https://github.com/stkeights/credits/releases/download/desktop-0.5.300/"</span>;
 <a href=#652 id=652 data-nosnippet>652</a>
 <a href=#653 id=653 data-nosnippet>653</a>    <span class="doccomment">/// A release-sized payload that starts like `os`'s package.
 <a href=#654 id=654 data-nosnippet>654</a>    </span><span class="kw">fn </span>package(os: <span class="kw-2">&amp;</span>str, fill: u8) -&gt; Vec&lt;u8&gt; {
@@ -1052,7 +1052,7 @@
 <a href=#1052 id=1052 data-nosnippet>1052</a>
 <a href=#1053 id=1053 data-nosnippet>1053</a>    <span class="attr">#[test]
 <a href=#1054 id=1054 data-nosnippet>1054</a>    </span><span class="kw">fn </span>manifest_selection_checks_all_candidates_and_picks_highest_verified_build() {
-<a href=#1055 id=1055 data-nosnippet>1055</a>        <span class="kw">let </span>url = <span class="string">"https://github.com/xcr-org/xcr-credits/releases/latest/download/xcr-desktop.exe"</span>;
+<a href=#1055 id=1055 data-nosnippet>1055</a>        <span class="kw">let </span>url = <span class="string">"https://github.com/stkeights/credits/releases/latest/download/xcr-desktop.exe"</span>;
 <a href=#1056 id=1056 data-nosnippet>1056</a>        <span class="kw">let </span>exe = <span class="string">b"MZ\x90\x00-desktop-payload"</span>;
 <a href=#1057 id=1057 data-nosnippet>1057</a>
 <a href=#1058 id=1058 data-nosnippet>1058</a>        <span class="kw">let </span>sign = |version: <span class="kw-2">&amp;</span>str, build: u64, notes: <span class="kw-2">&amp;</span>str| {
