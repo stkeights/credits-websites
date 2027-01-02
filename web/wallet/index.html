@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://live.xcr-credits.net; base-uri 'none'; form-action 'self'; object-src 'none'; frame-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Credits Web Wallet — Non-Custodial Browser Vault (XCR)</title>
+  <meta name="description" content="Non-custodial, post-quantum Credits (XCR) browser wallet. Your keys stay encrypted in your browser as XCRENC06 and never touch a server.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../shared/logo.svg" type="image/svg+xml">
+  <script src="../shared/theme.js"></script>
+  <link rel="stylesheet" href="../shared/credits.css">
+  <link rel="stylesheet" href="assets/wallet.css">
+  <script type="module" src="assets/wallet.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-switcher" aria-label="Credits sites">
+  <div class="container">
+    <a href="https://xcr-credits.com/">Product</a>
+    <a href="https://xcr-credits.org/">Project</a>
+    <a href="https://xcr-credits.dev/">Developers</a>
+    <a href="https://xcr-credits.net/">Network</a>
+    <a href="./" aria-current="true">Web Wallet</a>
+  </div>
+</nav>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="./">
+      <img src="../shared/logo.svg" alt="" width="28" height="28">
+      <span>Credits</span><span class="site-name">Wallet</span>
+    </a>
+    <div class="header-actions">
+      <span class="chip" id="net-pill">Mainnet · Non-Custodial WASM</span>
+      <button class="btn btn-sm" type="button" id="btn-lock" hidden>Lock Wallet</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container wallet-main" tabindex="-1">
+  <section id="status-banner" class="banner" role="status" aria-live="polite" hidden></section>
+
+  <section id="view-onboarding" class="wallet-grid">
+    <article class="card">
+      <span class="chip">Self-Custody · Zero Server Keys</span>
+      <h1>Create or open your Credits account</h1>
+      <p class="lead">Keys are generated inside a zero-dependency Rust WebAssembly sandbox, encrypted locally using <code>XCRENC06</code> (Argon2id + ChaCha20-Poly1305), and are 100% compatible with <code>xcr-console</code> and Credits Desktop.</p>
+      <div class="wallet-tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-create" role="tab" aria-selected="true">Create New Wallet</button>
+        <button type="button" class="tab-btn" id="tab-unlock" role="tab" aria-selected="false">Unlock Saved Vault</button>
+        <button type="button" class="tab-btn" id="tab-import" role="tab" aria-selected="false">Import .xcrwallet / Seed</button>
+      </div>
+
+      <form id="form-create" class="wallet-form">
+        <label for="create-pass">Vault passphrase (minimum 8 characters)</label>
+        <input id="create-pass" type="password" autocomplete="new-password" minlength="8" required placeholder="Choose a strong passphrase">
+        <label for="create-pass2">Confirm passphrase</label>
+        <input id="create-pass2" type="password" autocomplete="new-password" minlength="8" required placeholder="Repeat passphrase">
+        <button class="btn btn-primary" type="submit">Create Non-Custodial Wallet</button>
+      </form>
+
+      <form id="form-unlock" class="wallet-form" hidden>
+        <p class="muted" id="unlock-hint">Unlock the encrypted <code>XCRENC06</code> vault stored in this browser's IndexedDB.</p>
+        <label for="unlock-pass">Vault passphrase</label>
+        <input id="unlock-pass" type="password" autocomplete="current-password" required placeholder="Enter your vault passphrase">
+        <button class="btn btn-primary" type="submit">Unlock Vault</button>
+      </form>
+
+      <form id="form-import" class="wallet-form" hidden>
+        <label for="import-file">Import <code>.xcrwallet</code> file (<code>XCRENC01</code>–<code>XCRENC06</code>)</label>
+        <input id="import-file" type="file" accept=".xcrwallet,.wallet,.bin,application/octet-stream">
+        <label for="import-seed">Or paste 64-hex master seed</label>
+        <input id="import-seed" type="password" autocomplete="off" spellcheck="false" placeholder="Optional 64-character hex master seed">
+        <label for="import-pass">Passphrase (to unlock file or seal seed locally)</label>
+        <input id="import-pass" type="password" autocomplete="new-password" minlength="8" required placeholder="Vault passphrase">
+        <button class="btn btn-primary" type="submit">Import &amp; Open Wallet</button>
+      </form>
+    </article>
+
+    <aside class="card security-card">
+      <h2>How your money stays safe</h2>
+      <ul>
+        <li><strong>Client-side post-quantum signing:</strong> Hybrid Schnorr25519 + ML-DSA-65 signatures and 672-byte Bulletproofs run locally in WASM.</li>
+        <li><strong>Merkle-verified balances:</strong> Balances fetched from <code>live.xcr-credits.net</code> carry cryptographic state-root inclusion checks.</li>
+        <li><strong>Portable backups:</strong> Download your standard <code>.xcrwallet</code> file anytime and open it in <code>xcr-console</code> or Credits Desktop.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section id="view-dashboard" hidden>
+    <div class="hero-card gradient-surface">
+      <div>
+        <span class="chip on-gradient" id="merkle-chip">Connecting to live.xcr-credits.net…</span>
+        <h1 class="balance-fig" id="bal-display">0.000000000000 XCR</h1>
+        <p class="mono addr-line" id="addr-display"></p>
+      </div>
+      <div class="hero-btns">
+        <button class="btn btn-cta" type="button" id="btn-refresh">Refresh Balance</button>
+        <button class="btn" type="button" id="btn-export">Download .xcrwallet Backup</button>
+      </div>
+    </div>
+
+    <div class="wallet-grid">
+      <article class="card">
+        <h2>Send XCR</h2>
+        <form id="form-send" class="wallet-form">
+          <label for="send-to">Recipient (<code>address:…</code> or <code>@handle.xcr</code>)</label>
+          <input id="send-to" type="text" autocomplete="off" spellcheck="false" required placeholder="address:... or @alice.xcr">
+          <label for="send-amount">Amount (XCR)</label>
+          <input id="send-amount" type="text" inputmode="decimal" required placeholder="1.5">
+          <label for="send-fee">Network fee (XCR, default 0.0005)</label>
+          <input id="send-fee" type="text" inputmode="decimal" value="0.0005" required>
+          <button class="btn btn-primary" type="submit">Sign Locally &amp; Send</button>
+        </form>
+        <p class="muted" id="send-result"></p>
+      </article>
+
+      <article class="card">
+        <h2>Receive &amp; Backup</h2>
+        <div class="receive-box">
+          <span class="label">Payable Address (Hybrid PQ)</span>
+          <code class="mono wrap-code" id="recv-address"></code>
+          <button class="btn btn-sm" type="button" id="btn-copy-addr">Copy Address</button>
+        </div>
+        <div class="receive-box">
+          <span class="label">Private Stealth V3 Receive URI</span>
+          <code class="mono wrap-code" id="recv-stealth"></code>
+          <button class="btn btn-sm" type="button" id="btn-copy-stealth">Copy Stealth URI</button>
+        </div>
+        <div class="receive-box">
+          <span class="label">Account Metadata</span>
+          <p class="muted" id="acct-meta">Nonce: 0 · Epoch: —</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+</body>
+</html>

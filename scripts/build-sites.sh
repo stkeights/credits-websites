@@ -95,6 +95,8 @@ for site in "${sites[@]}"; do
   #     (SNAPSHOT_URL in web/net/assets/data.js), and only it has a form (the explorer search).
   connect="'self'"
   form="'none'"
+  script_src="'self'"
+  img_src="'self'"
   if [ "$site" = net ]; then
     snapshot_url="$(sed -nE 's/^const SNAPSHOT_URL = "([^"]+)";$/\1/p' "$src/assets/data.js")"
     case "$snapshot_url" in
@@ -116,8 +118,13 @@ for site in "${sites[@]}"; do
       connect="'self' $snapshot_url"
     fi
     form="'self'"
+  elif [ "$site" = wallet ]; then
+    script_src="'self' 'wasm-unsafe-eval'"
+    img_src="'self' data:"
+    connect="'self' https://live.xcr-credits.net"
+    form="'self'"
   fi
-  csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src $connect; object-src 'none'; base-uri 'none'; form-action $form; frame-ancestors 'none'; frame-src 'none'"
+  csp="default-src 'self'; script-src $script_src; style-src 'self'; img-src $img_src; font-src 'self'; connect-src $connect; object-src 'none'; base-uri 'none'; form-action $form; frame-ancestors 'none'; frame-src 'none'"
   cat > "$dst/_headers" <<EOF
 /*
   Content-Security-Policy: $csp
@@ -186,7 +193,11 @@ EOF
   # and the copy above publishes it. Contact is the private channel named in xcr-core's
   # docs/SECURITY.md; Expires and Policy are fixed in that file, so this build must not rewrite it.
   sec="$dst/.well-known/security.txt"
-  canonical="https://xcr-credits.$site/.well-known/security.txt"
+  if [ "$site" = wallet ]; then
+    canonical="https://wallet.xcr-credits.net/.well-known/security.txt"
+  else
+    canonical="https://xcr-credits.$site/.well-known/security.txt"
+  fi
   if [ ! -f "$sec" ] || ! grep -qxF "Canonical: $canonical" "$sec"; then
     echo "web/$site: .well-known/security.txt must be present and contain Canonical: $canonical" >&2
     exit 1
@@ -241,7 +252,7 @@ EOF
   # inline <script>, <style>, style= attribute, on*= event handler, external script/stylesheet,
   # or unsafe JS sink (eval / new Function / document.write / .innerHTML =) is introduced.
   csp_fail=0
-  if awk '/^\/\*$/{in_root=1; next} /^$/{in_root=0} in_root {print}' "$dst/_headers" | grep -qE "unsafe-inline|unsafe-eval"; then
+  if awk '/^\/\*$/{in_root=1; next} /^$/{in_root=0} in_root {print}' "$dst/_headers" | grep -qE "'unsafe-inline'|'unsafe-eval'"; then
     echo "  $site: root _headers CSP must never allow unsafe-inline or unsafe-eval" >&2
     csp_fail=1
   fi

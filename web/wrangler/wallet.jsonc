@@ -1,0 +1,22 @@
+// Cloudflare Workers settings for wallet.xcr-credits.net: isolated non-custodial static Web Wallet.
+// Built into target/sites/wallet by scripts/build-sites.sh wallet; served with strict WASM CSP headers.
+{
+  "name": "wallet-xcr-credits-net",
+  "compatibility_date": "2027-01-02",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "wallet.xcr-credits.net", "custom_domain": true }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../../target/sites/wallet",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
